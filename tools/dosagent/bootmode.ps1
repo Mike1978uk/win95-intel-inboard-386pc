@@ -23,9 +23,10 @@ $work = Join-Path $env:TEMP 'bootmode'
 New-Item -ItemType Directory -Force $work | Out-Null
 
 function Get-Agent {
-    $r = & $ctl ping -EndpointHost $EndpointHost -Json 2>$null | ConvertFrom-Json
+    # The build ID does not name the platform in release builds; the OS version does.
+    $r = & $ctl info -EndpointHost $EndpointHost -Json 2>$null | ConvertFrom-Json
     if (-not $r -or -not $r.Success) { return $null }
-    if ($r.AgentBuild -like 'dev-dos*') { 'dos' } else { 'windows' }
+    if ($r.WindowsVersion -like 'DOS*') { 'dos' } else { 'windows' }
 }
 
 function Get-Config {
