@@ -41,10 +41,11 @@ M8DDB mode or a small DirectDraw test at 640x480 with a 300 KB system-memory bac
    with Doom at 640x480; then whose pages (300 KB back buffer in RAM, Doom's heap, our DLL).
 3. Then the 640x480 send path (pixels vs engine), and old items: M8FEED adaptive budget, skip unchanged
    frames (#54), M8FEED avoiding SBDS's tick.
-4. Card run last, by the owner. Include V9x DOS agent 0.20.1 on the 5160: detach, probes, HMA without
-   EMM, the stray-connection case. If it passes: swap `dist/dos-agent` to the 0.20.1 binaries, add
-   INSTALL.BAT, regenerate SHA256.TXT, mark `tools/dosagent/watt32_txbuf.patch` obsolete, repoint
-   `tools/dosagent/stage_dosnet.py` and `bootmode.ps1`.
+4. Card run last, by the owner.
+5. V9x DOS agent 0.20.1 on the 5160: tested 2026-11-30, passed
+   ([results](captures/2026-11-30_v9x_dos_0201_card/README.md)); `dist/dos-agent` now holds the release.
+   Open: repoint `tools/dosagent/stage_dosnet.py` and `bootmode.ps1` to the release; the stray-connection
+   case; card root directory near full (446/512 entries), tidy more test files.
 
 ## Also (unchanged)
 
