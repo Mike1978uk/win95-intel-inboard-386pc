@@ -5009,7 +5009,7 @@ static DWORD m8dd_vga_flip( M8DD_FLIP *fd )
  * the next call after a write starts a new run. Unlock and Flip are timed apart: a title that draws
  * with Lock/Unlock may flip once for several frames. A gap over M8DD_RUN_PAUSE is a menu or load,
  * not a frame, so it is left out of the time. */
-#define M8DD_RUN_PAUSE  1000
+#define M8DD_RUN_PAUSE  3000
 
 typedef struct {
     DWORD   n;                          /* calls */

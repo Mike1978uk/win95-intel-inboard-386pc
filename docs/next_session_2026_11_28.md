@@ -36,7 +36,7 @@ M8DDB mode or a small DirectDraw test at 640x480 with a 300 KB system-memory bac
 
 ## Next, in order
 
-1. ~~Counter fix (no run): time Unlocks as well as Flips; leave gaps > 1 s out of the elapsed time.~~ Done 11-30. Bed-checked: Flip 21.2/s = M8DDB 21.4-21.6 (`captures/2026-11-30_counter_bed/`). Decide the 1 s pause limit before the 640x480 Doom run.
+1. ~~Counter fix (no run): time Unlocks as well as Flips; leave gaps > 1 s out of the elapsed time.~~ Done 11-30. Bed-checked: Flip 21.2/s = M8DDB 21.4-21.6 (`captures/2026-11-30_counter_bed/`). Pause limit raised to 3 s (owner, 11-30): a slow 640x480 frame must count as a frame.
 2. Where the 640x480 page-ins come from. Cheapest first: System Properties Performance tab (free memory)
    with Doom at 640x480; then whose pages (300 KB back buffer in RAM, Doom's heap, our DLL).
 3. Then the 640x480 send path (pixels vs engine), and old items: M8FEED adaptive budget, skip unchanged
