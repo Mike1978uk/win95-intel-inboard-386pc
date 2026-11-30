@@ -3,11 +3,12 @@
 The DOS build of Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) with the
 additions this project made to drive a real XT-class machine over the network from a host PC: run a program with
 the agent unloaded, switch the agent off, and read or write memory, I/O ports, the text screen and the keyboard
-buffer, and reboot. These files are byte-identical to the ones running on the 5160 (2026-11-18).
+buffer, and reboot. These files are byte-identical to the ones running on the 5160 (2026-11-30).
 
-Source: [michaeldale/V9x-Remote-Agent#2](https://github.com/michaeldale/V9x-Remote-Agent/pull/2), branch
-`dos-agent-handoff-probes` on [Mike1978uk/V9x-Remote-Agent](https://github.com/Mike1978uk/V9x-Remote-Agent/tree/dos-agent-handoff-probes),
-commit `f221774`, on top of V9x 0.19.0.
+Source: the [v0.20.1 release](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.20.1) of
+michaeldale/V9x-Remote-Agent, which carries our work from
+[PR #2](https://github.com/michaeldale/V9x-Remote-Agent/pull/2). Results on the 5160:
+[`docs/captures/2026-11-30_v9x_dos_0201_card/`](../../docs/captures/2026-11-30_v9x_dos_0201_card/README.md).
 
 ## Credits
 
@@ -16,17 +17,19 @@ commit `f221774`, on top of V9x 0.19.0.
 - **COMrade** - Kevin Moonlight, [github.com/yyzkevin/COMrade](https://github.com/yyzkevin/COMrade) (MIT). The probe
   set (memory, ports, screen, BIOS key buffer, reboot) and the reboot steps follow COMrade; no code is copied.
 - **Watt-32** - Erick Engelke, Gisle Vanem and contributors, [github.com/gvanem/Watt-32](https://github.com/gvanem/Watt-32).
-  Linked into `V9XAGNT.EXE` with one fix: the fast packet receiver's Tx buffer was 46 bytes short and broke the
-  DOS memory chain, so no program could be run ([gvanem/Watt-32#133](https://github.com/gvanem/Watt-32/issues/133)).
+  Built upstream against the pinned commit `9dab1c2`, which fixes the fast packet receiver's Tx buffer being 46 bytes
+  short ([gvanem/Watt-32#133](https://github.com/gvanem/Watt-32/issues/133)). Our `tools/dosagent/watt32_txbuf.patch`
+  is superseded by 0.20.1 and is kept for the record only.
 - **DOS/4GW 1.97** - Rational Systems / Tenberry, as shipped with Open Watcom.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `V9XAGNT.EXE` | the agent (DOS/4GW, Watt-32), build `dev-dos-con3` |
+| `V9XAGNT.EXE` | the agent (DOS/4GW, Watt-32), 0.20.1 |
 | `DOS4GW.EXE` | the DOS extender it needs, on `PATH` |
 | `V9XLOOP.BAT` | the loop: agent, then any handed-over job, then the agent again |
+| `INSTALL.BAT` | the release's installer |
 | `AGENT.INI` | port and the one host allowed to connect |
 | `WATTCP.CFG` | network settings (`my_ip = dhcp`) |
 | `V9X-LICENSE.TXT` | the V9x licence |
@@ -86,17 +89,22 @@ a failed agent start falls through to Windows so the machine stays reachable.
 ## Use
 
 - **At the machine:** the agent prints `V9x DOS agent on <address>:9869 - Esc for a DOS prompt`. Esc gives a prompt;
-  `V9XLOOP` hands the machine back to the agent. N at the 3-second prompt skips it for one boot, and a file
-  `C:\V9XREMOT\OFF` keeps it off.
+  `V9XLOOP` hands the machine back to the agent. A file `C:\V9XREMOT\OFF` keeps it off.
 - **Files and programs, from the host:** `v9xctl.ps1` from the V9x repo (`ping`, `info`, `put`, `get`, `exec`,
   `shell`). `exec`/`shell` run with the agent resident; add `-Detach` to hand the machine over: the agent exits, the
-  job runs with all conventional memory, and the agent restarts.
+  job runs with all conventional memory, and the agent restarts. `-Detach` works only when the agent was started by
+  `V9XLOOP.BAT`.
 - **Probes:** [`tools/dosagent/v9xdos.py`](../../tools/dosagent/v9xdos.py) - `mem`, `memw`, `in`, `out`, `screen`,
   `keys`, `reboot`. They answer while the agent is waiting, not while a handed-over program runs.
 - **Switching boots unattended:** [`tools/dosagent/bootmode.ps1`](../../tools/dosagent/bootmode.ps1) `dos | windows |
   status` edits `menudefault` through whichever agent is up and reboots.
 
 ## What it was tested on
+
+0.20.1 on the real 5160, 2026-11-30: info, memory reads (BIOS ROM, HMA via DPMI without EMM386), port read, shell,
+and a detached job with the agent coming back. Not tested: the stray-connection case, HMA under EMM386, Esc at the
+keyboard. It prints a harmless Watt-32 `watcom.err` compiler-version warning at start-up. Details in the capture
+README linked above. Earlier builds:
 
 86Box (MS-DOS 6.22, 3C509B, packet driver) and the real IBM 5160 + Inboard 386/PC (Windows 95's DOS 7, 3C509B at
 320h, IRQ 9 delivered as 2): ping, info, file put/get, exec, the handoff with the agent coming back, the off flag,
