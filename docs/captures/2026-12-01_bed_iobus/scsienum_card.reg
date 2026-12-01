@@ -1,0 +1,219 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\MATSHITALS-120_COSM___040]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\MATSHITALS-120_COSM___040\ROOT&SCSIADAPTER&000200]
+"SCSITargetID"="0"
+"SCSILUN"="0"
+"RevisionLevel"="0270"
+"ProductId"="LS-120 COSM   04"
+"Manufacturer"="MATSHITA"
+"DeviceType"=hex:00
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="D"
+"HardwareID"="MATSHITALS-120_COSM___040,GenDisk,SCSI\\MATSHITALS-120_COSM___040"
+"Class"="DiskDrive"
+"Driver"="DiskDrive\\0007"
+"Mfg"="(Standard disk drives)"
+"DeviceDesc"="MATSHITA LS-120 COSM   04"
+"ConfigFlags"=hex:00,00,00,00
+"SyncDataXfer"=hex:00
+"Disconnect"=hex:00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\XT-IDE__TRANSCEND_______1]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\XT-IDE__TRANSCEND_______1\ROOT&SCSIADAPTER&000000]
+"SCSITargetID"="0"
+"SCSILUN"="0"
+"RevisionLevel"="1.0 "
+"ProductId"="TRANSCEND       "
+"Manufacturer"="XT-IDE  "
+"DeviceType"=hex:00
+"Int13"=hex:01
+"CurrentDriveLetterAssignment"="C"
+"HardwareID"="XT-IDE__TRANSCEND_______1,GenDisk,SCSI\\XT-IDE__TRANSCEND_______1"
+"Class"="DiskDrive"
+"Driver"="DiskDrive\\0004"
+"Mfg"="(Standard disk drives)"
+"DeviceDesc"="XT-IDE TRANSCEND       "
+"ConfigFlags"=hex:00,00,00,00
+"SyncDataXfer"=hex:00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NECITSU_M2512A__________1]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NECITSU_M2512A__________1\ROOT&SCSIADAPTER&000100]
+"SCSITargetID"="0"
+"SCSILUN"="0"
+"RevisionLevel"="1408"
+"ProductId"="M2512A          "
+"Manufacturer"="NECITSU "
+"DeviceType"=hex:00
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="E"
+"HardwareID"="NECITSU_M2512A__________1,GenDisk,SCSI\\NECITSU_M2512A__________1"
+"Class"="DiskDrive"
+"Driver"="DiskDrive\\0005"
+"Mfg"="(Standard disk drives)"
+"DeviceDesc"="NECITSU M2512A          "
+"ConfigFlags"=hex:00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\YAMAHA__CRW4416S________1]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\YAMAHA__CRW4416S________1\ROOT&SCSIADAPTER&000110]
+"AutoInsertNotification"=hex:00
+"SCSITargetID"="1"
+"SCSILUN"="0"
+"RevisionLevel"="1.0f"
+"ProductId"="CRW4416S        "
+"Manufacturer"="YAMAHA  "
+"DeviceType"=hex:05
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="E"
+"HardwareID"="YAMAHA__CRW4416S________1,GenCD,SCSI\\YAMAHA__CRW4416S________1"
+"Class"="CDROM"
+"Driver"="CDROM\\0000"
+"Mfg"="(Standard CD-ROM device)"
+"DeviceDesc"="YAMAHA CRW4416S        "
+"ConfigFlags"=hex:00,00,00,00
+"Disconnect"=hex:01
+"SyncDataXfer"=hex:00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\UMAX____ASTRA_610S______V]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\UMAX____ASTRA_610S______V\ROOT&SCSIADAPTER&000160]
+"SCSITargetID"="6"
+"SCSILUN"="0"
+"RevisionLevel"="V1.3"
+"ProductId"="Astra 610S      "
+"Manufacturer"="UMAX    "
+"DeviceType"=hex:06
+"CurrentDriveLetterAssignment"=""
+"HardwareID"="UMAX____ASTRA_610S______V,Unknown,SCSI\\UMAX____ASTRA_610S______V"
+"Class"="Unknown"
+"DeviceDesc"="UMAX Astra 610S      "
+"ConfigFlags"=hex:40,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NAKAMICHMJ-5.16S________1]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NAKAMICHMJ-5.16S________1\ROOT&SCSIADAPTER&000120]
+"AutoInsertNotification"=hex:00
+"SCSITargetID"="2"
+"SCSILUN"="0"
+"RevisionLevel"="1.07"
+"ProductId"="MJ-5.16S        "
+"Manufacturer"="NAKAMICH"
+"DeviceType"=hex:05
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="E"
+"HardwareID"="NAKAMICHMJ-5.16S________1,GenCD,SCSI\\NAKAMICHMJ-5.16S________1"
+"Class"="CDROM"
+"Driver"="CDROM\\0001"
+"Mfg"="(Standard CD-ROM device)"
+"DeviceDesc"="NAKAMICH MJ-5.16S        "
+"ConfigFlags"=hex:00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NAKAMICHMJ-5.16S________1\ROOT&SCSIADAPTER&000121]
+"AutoInsertNotification"=hex:00
+"SCSITargetID"="2"
+"SCSILUN"="1"
+"RevisionLevel"="1.07"
+"ProductId"="MJ-5.16S        "
+"Manufacturer"="NAKAMICH"
+"DeviceType"=hex:05
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="F"
+"HardwareID"="NAKAMICHMJ-5.16S________1,GenCD,SCSI\\NAKAMICHMJ-5.16S________1"
+"Class"="CDROM"
+"Driver"="CDROM\\0002"
+"Mfg"="(Standard CD-ROM device)"
+"DeviceDesc"="NAKAMICH MJ-5.16S        "
+"ConfigFlags"=hex:00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NAKAMICHMJ-5.16S________1\ROOT&SCSIADAPTER&000122]
+"AutoInsertNotification"=hex:00
+"SCSITargetID"="2"
+"SCSILUN"="2"
+"RevisionLevel"="1.07"
+"ProductId"="MJ-5.16S        "
+"Manufacturer"="NAKAMICH"
+"DeviceType"=hex:05
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="G"
+"HardwareID"="NAKAMICHMJ-5.16S________1,GenCD,SCSI\\NAKAMICHMJ-5.16S________1"
+"Class"="CDROM"
+"Driver"="CDROM\\0003"
+"Mfg"="(Standard CD-ROM device)"
+"DeviceDesc"="NAKAMICH MJ-5.16S        "
+"ConfigFlags"=hex:00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NAKAMICHMJ-5.16S________1\ROOT&SCSIADAPTER&000123]
+"AutoInsertNotification"=hex:00
+"SCSITargetID"="2"
+"SCSILUN"="3"
+"RevisionLevel"="1.07"
+"ProductId"="MJ-5.16S        "
+"Manufacturer"="NAKAMICH"
+"DeviceType"=hex:05
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="H"
+"HardwareID"="NAKAMICHMJ-5.16S________1,GenCD,SCSI\\NAKAMICHMJ-5.16S________1"
+"Class"="CDROM"
+"Driver"="CDROM\\0004"
+"Mfg"="(Standard CD-ROM device)"
+"DeviceDesc"="NAKAMICH MJ-5.16S        "
+"ConfigFlags"=hex:00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\NAKAMICHMJ-5.16S________1\ROOT&SCSIADAPTER&000124]
+"AutoInsertNotification"=hex:00
+"SCSITargetID"="2"
+"SCSILUN"="4"
+"RevisionLevel"="1.07"
+"ProductId"="MJ-5.16S        "
+"Manufacturer"="NAKAMICH"
+"DeviceType"=hex:05
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="I"
+"HardwareID"="NAKAMICHMJ-5.16S________1,GenCD,SCSI\\NAKAMICHMJ-5.16S________1"
+"Class"="CDROM"
+"Driver"="CDROM\\0005"
+"Mfg"="(Standard CD-ROM device)"
+"DeviceDesc"="NAKAMICH MJ-5.16S        "
+"ConfigFlags"=hex:00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\IOMEGA__ZIP_100_________E]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\IOMEGA__ZIP_100_________E\ROOT&SCSIADAPTER&000130]
+"SCSITargetID"="3"
+"SCSILUN"="0"
+"RevisionLevel"="E.08"
+"ProductId"="ZIP 100         "
+"Manufacturer"="IOMEGA  "
+"DeviceType"=hex:00
+"Removable"=hex:01
+"CurrentDriveLetterAssignment"="D"
+"HardwareID"="IOMEGA__ZIP_100_________E,GenDisk,SCSI\\IOMEGA__ZIP_100_________E"
+"Class"="DiskDrive"
+"Driver"="DiskDrive\\0006"
+"Mfg"="(Standard disk drives)"
+"DeviceDesc"="IOMEGA ZIP 100         "
+"ConfigFlags"=hex:00,00,00,00
+"SyncDataXfer"=hex:00
+"Disconnect"=hex:00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\HP______C1537A__________L]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\HP______C1537A__________L\ROOT&SCSIADAPTER&000140]
+"SCSITargetID"="4"
+"SCSILUN"="0"
+"RevisionLevel"="L907"
+"ProductId"="C1537A          "
+"Manufacturer"="HP      "
+"DeviceType"=hex:01
+"CurrentDriveLetterAssignment"=""
+"HardwareID"="HP______C1537A__________L,Unknown,SCSI\\HP______C1537A__________L"
+"Class"="Unknown"
+"DeviceDesc"="HP C1537A          "
+"ConfigFlags"=hex:40,00,00,00
+

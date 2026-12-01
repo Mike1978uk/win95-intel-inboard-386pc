@@ -1,0 +1,47 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\Enum\Root\SCSIAdapter]
+
+[HKEY_LOCAL_MACHINE\Enum\Root\SCSIAdapter\0000]
+"Class"="SCSIAdapter"
+"Driver"="SCSIAdapter\\0000"
+"Mfg"="win95-intel-inboard-386pc"
+"DeviceDesc"="Lo-tech XT-CF / XT-IDE 8-bit disk controller (polled)"
+"ConfigFlags"=hex:04,00,00,00
+"ForcedConfig"=hex:00,04,00,00,00,00,00,00,44,00,00,00,02,00,00,00,04,00,0c,00,\
+  00,03,1f,03,00,00,00,03,ff,ff,20,00,00,03,1f,03,00,00,00,03,ff,ff,20,00,20,\
+  03,3f,03,00,00,00,03,ff,ff,20,00,40,03,5f,03,00,00,00,03,ff,ff,20,00,60,03,\
+  7f,03,00,00,00,03,00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\Root\SCSIAdapter\0000\LogConfig]
+"0"=hex:00,04,00,00,00,c0,00,00,44,00,00,00,02,00,00,00,04,00,0c,00,00,00,00,\
+  00,00,00,00,00,ff,ff,20,00,00,03,1f,03,00,00,00,03,ff,ff,20,00,20,03,3f,03,\
+  00,00,00,03,ff,ff,20,00,40,03,5f,03,00,00,00,03,ff,ff,20,00,60,03,7f,03,00,\
+  00,00,03,00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\Root\SCSIAdapter\0002]
+"Class"="SCSIAdapter"
+"Driver"="SCSIAdapter\\0002"
+"Mfg"="Imation Enterprises Corp."
+"HardwareID"="epatls"
+"DeviceDesc"="Imation SuperDisk Drive - Parallel Port"
+"ConfigFlags"=hex:00,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\Root\SCSIAdapter\0001]
+"Class"="SCSIAdapter"
+"Driver"="SCSIAdapter\\0001"
+"Mfg"="Trantor"
+"DeviceDesc"="T130 SCSI Miniport Driver (XT / Inboard, IRQ 3)"
+"ConfigFlags"=hex:04,00,00,00
+"ForcedConfig"=hex:00,04,00,00,00,00,00,00,44,00,00,00,02,00,00,00,04,00,0c,00,\
+  40,03,4f,03,00,00,00,03,ff,ff,10,00,40,03,4f,03,00,00,00,03,ff,ff,10,00,40,\
+  02,4f,02,00,00,00,03,ff,ff,10,00,50,03,5f,03,00,00,00,03,ff,ff,10,00,50,02,\
+  5f,02,00,00,00,03,10,00,00,00,04,00,00,00,00,00,03,00,08,00,00,00,00,00,00,\
+  00
+
+[HKEY_LOCAL_MACHINE\Enum\Root\SCSIAdapter\0001\LogConfig]
+"0"=hex:00,04,00,00,00,c0,00,00,44,00,00,00,02,00,00,00,04,00,0c,00,00,00,00,\
+  00,00,00,00,00,ff,ff,10,00,40,03,4f,03,00,00,00,03,ff,ff,10,00,40,02,4f,02,\
+  00,00,00,03,ff,ff,10,00,50,03,5f,03,00,00,00,03,ff,ff,10,00,50,02,5f,02,00,\
+  00,00,03,10,00,00,00,04,00,00,00,00,00,00,00,08,00,00,00,00,00,00,00
+

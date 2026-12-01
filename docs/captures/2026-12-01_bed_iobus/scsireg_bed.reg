@@ -1,0 +1,25 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Class\SCSIAdapter]
+@="SCSI controllers"
+"EnumPropPages"="iosclass.dll,SCSIEnumPropPages"
+"Icon"="-10"
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Class\SCSIAdapter\0000]
+"DevLoader"="*IOS"
+"DontLoadIfConflict"="Y"
+"PortDriver"="XTIDEMP.MPD"
+"AdapterSettings"="PORT=0x300"
+"Polling"="1"
+"InfPath"="OEM1.INF"
+"InfSection"="XTCF_ISA"
+"DriverDesc"="Lo-tech XT-CF / XT-IDE 8-bit disk controller (polled)"
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Class\SCSIAdapter\0001]
+"DevLoader"="*IOS"
+"DontLoadIfConflict"="Y"
+"PortDriver"="T130.MPD"
+"InfPath"="OEM14.INF"
+"InfSection"="T_ISA"
+"DriverDesc"="T130 SCSI Miniport Driver (XT / Inboard, IRQ 3)"
+

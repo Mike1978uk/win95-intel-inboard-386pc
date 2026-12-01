@@ -48,3 +48,12 @@ not yet identified.
   is boot-time only.
 
 Tools: `tools/m8mem/M8MEM.EXE` (VMM counters, `M8MEM <label>`), `MEMBENCH.BAT`.
+
+## SCSI polling: a bed artefact, fixed (12-01 late)
+
+SCSI command log (`IO_CENSUS=1`): every bed CD target got TEST UNIT READY + REQUEST SENSE about once a second,
+with or without the V9x agent (agent delayed by `V9XDELAY.BAT`: 92-98 per target per ~99 s). The bed's five
+86Box CD-ROMs had their own Enum entries with AutoInsertNotification=01; the card's real CDs (Yamaha, Nakamichi
+LUN 0-4) have 00, and the T130 has IRQ 3 allocated on both (`decode_forced.py`). `AIN_OFF_86B.REG` set 00 on
+the bed: after a reboot, 0 TURs since. T130.MPD waits for each command with a 500 Hz SCSIPORT timer
+(RequestTimerCall 0x7D0 us, HwTimer 0x10857), which is why each poll cost ~330 port accesses.

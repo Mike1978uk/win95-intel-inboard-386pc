@@ -1,0 +1,3 @@
+@echo off
+regedit /e C:\SCSIENUM.TXT HKEY_LOCAL_MACHINE\Enum\SCSI
+regedit /e C:\ROOTSCSI.TXT HKEY_LOCAL_MACHINE\Enum\Root\SCSIAdapter
