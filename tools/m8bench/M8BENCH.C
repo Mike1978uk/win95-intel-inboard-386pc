@@ -5,7 +5,8 @@
  * PIT, 0.84 us). A fixed sequence of the same operation then draws into a cleared area,
  * which is read back and hashed: equal hashes under two drivers mean equal pixels.
  *
- *   M8BENCH <label>      appends to C:\M8BENCH.TXT and exits (about 45 s)
+ *   M8BENCH <label>      appends to C:\M8BENCH.TXT and exits (about 45 s); a label holding
+ *                        "census" also marks each test on port 80h for the bed's port count
  *
  * tools/m8_bench_compare.py sets two labels' results side by side.
  * Build: wcl386 -q -bt=nt -l=nt_win -ox -fe=M8BENCH.EXE M8BENCH.C advapi32.lib
@@ -155,6 +156,9 @@ static void reset_pictures( void )
  * file first, so a fault leaves the test that caused it on record. */
 #define TEST_COUNT  36
 static int  test_no;
+/* Writing C5h to port 80h makes the IO_CENSUS bed build (86box_auto io.c) log its port counts and
+ * start again: done at each test's start and at the end, so each block is one test. */
+static int  census;
 
 /* To the disk, not only the cache: a hang on the real card ends in a power-off,
  * and the line naming the test must survive it. */
@@ -203,6 +207,9 @@ static void run( const char *name, OP op, int fixed )
 
     clear();
     rnd = 12345;
+    if( census ) {
+        outp( 0x80, 0xC5 );
+    }
     if( prof ) {
         prof_read( &pf, 1 );
         memcpy( stat0, pf.stats, sizeof( stat0 ) );
@@ -699,6 +706,7 @@ int WINAPI WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
                           WIN_W, WIN_H, NULL, NULL, inst, NULL );
     UpdateWindow( wnd );
     dc = GetDC( wnd );
+    census = strstr( cmd, "census" ) != NULL;
     out = fopen( "C:\\M8BENCH.TXT", "a" );
     if( out == NULL ) {
         return 1;
@@ -756,6 +764,9 @@ int WINAPI WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
     /* Last: it faulted in the DIB Engine under our driver's fallback (10-17). */
     run( "ellipse", t_ellipse, 10 );
     run( "focus_rect", t_focus, 41 );
+    if( census ) {
+        outp( 0x80, 0xC5 );
+    }
 
     fprintf( out, "\n" );
     fclose( out );
