@@ -169,6 +169,21 @@ arguments at load time and will silently corrupt the surrounding command.
   the next person at something useful. Name plus URL plus one line on what it actually gave us.
   Record what a source did **not** contain too: that saves the next reader a dead end.
 
+## Models and agents — standing, every session
+
+Owner's rule (2026-11-13, restated 11-21 and 12-01): prescribed work goes to a cheaper agent, without
+being asked. Name the agent and model when starting one.
+
+- **Opus (main session):** driver code, diagnosis, reading measurements, card runs, deciding what a
+  result means. Never hands diagnosis to another model.
+- **Haiku agent:** every commit and push. Exact paths, never `git add -A`; message via temp file +
+  `git commit -F`; push from PowerShell; report hash and push line.
+- **Sonnet agent:** research, write-ups, downloads, prescribed bed chores — from a written brief. No
+  commits, no diagnosis.
+- **Fable:** only when the owner says he has time for it.
+
+Every handoff in `docs/next_session_*.md` restates this section's first line.
+
 ## How to spend a session
 
 Also from @andrew-hoffman, on [issue #3](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/3):

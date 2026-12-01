@@ -1,5 +1,8 @@
 # Next session (written 2026-12-01, owner out; session limit near)
 
+**Standing:** prescribed tasks (commits/pushes, research, write-ups, bed chores) go to cheaper agents —
+Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
+
 Plan for the round: `docs/plan_2026_12_01.md`. Bed results: `captures/2026-12-01_bed_iobus/README.md`.
 
 ## Done 12-01
