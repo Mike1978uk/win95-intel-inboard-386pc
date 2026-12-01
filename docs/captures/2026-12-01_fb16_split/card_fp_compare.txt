@@ -1,0 +1,42 @@
+idle: {"Success":true,"RequestId":668014689,"AgentBuild":"v0.19.0","BootCounter":534,"Mode":"Direct","ExitCode":0,"ResultCategory":0,"NativeError":0,"ElapsedMilliseconds":41040,"Stdout":"  1 s  cpu 100 %  quiet 0\r\n  2 s  cpu 100 %  quiet 0\r\n  3 s  cpu 100 %  quiet 0\r\n  4 s  cpu 100 %  quiet 0\r\n  5 s  cpu   0 %  quiet 1\r\n  6 s  cpu   0 %  quiet 2\r\n  7 s  cpu   0 %  quiet 3\r\n  8 s  cpu   5 %  quiet 4\r\n  9 s  cpu   0 %  quiet 5\r\n 10 s  cpu  16 %  quiet 0\r\n 11 s  cpu  11 %  quiet 0\r\n 12 s  cpu   9 %  quiet 1\r\n 13 s  cpu  17 %  quiet 0\r\n 14 s  cpu   8 %  quiet 1\r\n 15 s  cpu   7 %  quiet 2\r\n 16 s  cpu   4 %  quiet 3\r\n 17 s  cpu  21 %  quiet 0\r\n 18 s  cpu  13 %  quiet 0\r\n 19 s  cpu  15 %  quiet 0\r\n 20 s  cpu  15 %  quiet 0\r\n 21 s  cpu  10 %  quiet 1\r\n 22 s  cpu   9 %  quiet 2\r\n 23 s  cpu  26 %  quiet 0\r\n 24 s  cpu   0 %  quiet 1\r\n 25 s  cpu   2 %  quiet 2\r\n 26 s  cpu   2 %  quiet 3\r\n 27 s  cpu   2 %  quiet 4\r\n 28 s  cpu   6 %  quiet 5\r\n 29 s  cpu   6 %  quiet 6\r\n 30 s  cpu   2 %  quiet 7\r\n 31 s  cpu   2 %  quiet 8\r\n 32 s  cpu   3 %  quiet 9\r\n 33 s  cpu   5 %  quiet 10\r\n","Stderr":"","StdoutBytes":892,"StderrBytes":0,"StdoutTruncated":false,"StderrTruncated":false,"TimedOut":false,"Cancelled":false,"CaptureMode":"pipes","GuiWindow":false,"Detached":false,"Orphaned":false}
+== card_cwb1  driver m8cw.drv  800x600x16  2026-11-23 20:09  1000 ms + == card_cwb2  driver m8cw.drv  800x600x16  2026-11-23 20:10  1000 ms + == card_cwd1  driver m8cw.drv  800x600x16  2026-12-01 10:14  1000 ms
+== card_fp2  driver m8fp.drv  800x600x16  2026-12-01 10:42  1000 ms
+test             card_cwb1,card_cwb2,card_cwd1 ops/s card_fp2 ops/s     B/A  pixels
+text_sys                  264.8          341.9    1.29  same
+text_same                 292.1          289.6    0.99  same
+text_gui                  389.1          372.9    0.96  same
+text_varied               181.1          180.3    1.00  same
+fill_small                392.1          388.3    0.99  same
+fill_large                  9.1            9.2    1.00  same
+fill_hatch                 58.5           55.6    0.95  same
+fill_xor                  114.2          113.2    0.99  same
+dstinvert                  24.0           33.9    1.41  same
+blit_small                581.7          589.0    1.01  same
+blit_large                 39.4           40.0    1.01  same
+scroll                      8.4            8.7    1.03  same
+bmp_icon                  358.6          371.9    1.04  same
+bmp_card                  122.6          115.6    0.94  same  <--
+bmp_changing              118.2          119.3    1.01  same
+bmp_large                   5.4            5.6    1.03  same
+dib_8bpp                   21.3           21.6    1.02  same
+stretch_dib                27.4           27.6    1.00  same
+stretchblt                 42.9           43.3    1.01  same
+mono_bmp                    9.4            9.2    0.98  same
+draw_icon                  82.2           81.4    0.99  same
+scr_to_mem                262.6          273.8    1.04  same
+mem_to_mem                 90.9           95.0    1.04  same
+drag_frame                 12.9           13.2    1.03  same
+lines                      96.3           96.9    1.01  same
+lines_hv                   47.6           46.6    0.98  same
+lines_dash                 84.7           84.9    1.00  same
+rubber_band               161.1          159.5    0.99  same
+setpixel                 1082.2         1056.5    0.98  same
+getpixel                 2376.5         2367.8    1.00  same
+polygon                    15.8           15.9    1.01  same
+rectangle                 108.4          107.3    0.99  same
+floodfill                   1.5            1.6    1.02  same
+cursor_move               368.4          375.3    1.02  same
+ellipse                    24.5           24.8    1.01  same
+focus_rect                213.1          212.4    1.00  same
+card_fp2 faster in 2, slower in 1; pixels differ in 0 tests
+geometric mean B/A 1.018

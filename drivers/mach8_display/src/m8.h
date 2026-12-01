@@ -279,7 +279,7 @@ extern void m8_cur_lift( int l, int t, int r, int b );
 extern void m8_cur_reset( void );
 extern void m8_cur_suspend( void );
 extern void __far m8_fb16_check( DWORD FAR *out );
-extern void m8_fb16_refine( DWORD FAR *out );
+extern void __far m8_fb16_refine( DWORD FAR *out );
 extern void m8_fb16_send_rect( int l, int t, int r, int b, int solid );
 extern DWORD __far m8_fb16_lin( void );
 extern void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b );

@@ -540,6 +540,46 @@ static void m8_fb16_entered( void )
     ++m8_fb16_sending;
 }
 
+static void m8_fb16_solid_core( int l, int t, int r, int b, WORD c );
+
+/* In the cold segment: the one-colour box in a group of changed rows, even-edged, to box[] as
+ * l, t, r, b, its 5-6-5 colour to *c; 0 if none is worth a fill. */
+int __far m8_fb16_box_far( int l, int t, int r, int b, int FAR *box, WORD FAR *c );
+
+/* Smaller groups go as pixels without looking for a box: the scan would cost more than it saves. */
+#define M8_FB16_BOX_MIN     2048
+
+static void m8_fb16_part( int x, int y, int w, int h, const BYTE *p, WORD pitch )
+{
+    if( w > 0 && h > 0 ) {
+        m8_hw_write_rect( x, y, w, h, p, pitch );
+    }
+}
+
+/* A group of rows whose changed span is l .. r, dithered in m8_fb16_band, to the card. The
+ * fingerprints already describe these rows, so a one-colour box in them goes as a fill and the
+ * rest from the band, never through m8_fb16_send again: it would find nothing changed. Only
+ * pixels that changed are looked at, so content redrawn the same stays skipped. */
+static void m8_fb16_emit( int l, int y, int r, int n )
+{
+    int         box[4];
+    WORD        c;
+    int         w = r - l;
+    const BYTE  *p = m8_fb16_band;
+
+    if( (long)w * n < M8_FB16_BOX_MIN || m8_ov_hits( l, y, r, y + n ) ||
+        !m8_fb16_box_far( l, y, r, y + n, (int FAR *)box, (WORD FAR *)&c ) ) {
+        m8_hw_write_rect( l, y, w, n, p, (WORD)w );
+        return;
+    }
+    m8_fb16_part( l, y, w, box[1] - y, p, (WORD)w );
+    m8_fb16_part( l, box[3], w, y + n - box[3], p + (box[3] - y) * w, (WORD)w );
+    p += (box[1] - y) * w;
+    m8_fb16_part( l, box[1], box[0] - l, box[3] - box[1], p, (WORD)w );
+    m8_fb16_part( box[2], box[1], r - box[2], box[3] - box[1], p + (box[2] - l), (WORD)w );
+    m8_fb16_solid_core( box[0], box[1], box[2], box[3], c );
+}
+
 static void m8_fb16_send( int l, int t, int r, int b )
 {
     int w;
@@ -607,7 +647,7 @@ static void m8_fb16_send( int l, int t, int r, int b )
                 cr = (cr + 1) & ~1;
             }
             if( bn > 0 && (cl != bl || cr != br || (bn + 1) * (br - bl) > (int)sizeof( m8_fb16_band )) ) {
-                m8_hw_write_rect( bl, by, br - bl, bn, m8_fb16_band, (WORD)(br - bl) );
+                m8_fb16_emit( bl, by, br, bn );
                 m8_fb16_stat[2] += (DWORD)(br - bl) * bn;
                 bn = 0;
             }
@@ -623,7 +663,7 @@ static void m8_fb16_send( int l, int t, int r, int b )
             ++bn;
         }
         if( bn > 0 ) {
-            m8_hw_write_rect( bl, by, br - bl, bn, m8_fb16_band, (WORD)(br - bl) );
+            m8_fb16_emit( bl, by, br, bn );
             m8_fb16_stat[2] += (DWORD)(br - bl) * bn;
         }
     }
@@ -660,85 +700,6 @@ static void __far m8_fb16_row_fine( BYTE FAR *dst, int y, int l, int r )
     }
 }
 
-/* M8_ESC_FB16FINE, from M8FINE.EXE's timer: once nothing has been drawn for
- * M8_FB16_STILL ticks, the next rows of pieces the card shows as RAM holds them
- * (fingerprint set) but with the 4x4 dither go again with the fine one. A piece
- * both ways alike (a colour on a palette entry: most of a desktop) costs the CPU
- * only. out: pixels sent, pieces made fine, rows looked at, 1 once a whole pass
- * found nothing to do. */
-static int      m8_fb16_fine_y;
-static int      m8_fb16_fine_left;      /* pieces made fine since the pass began */
-
-void m8_fb16_refine( DWORD FAR *out )
-{
-    BYTE    *coarse = m8_fb16_band;
-    BYTE    *fine = m8_fb16_band + M8_FB16_MAXW;
-    long    sent = 0;
-    int     rows = 0;
-    int     y;
-
-    out[0] = out[1] = out[2] = out[3] = 0;
-    if( m8_fb16_hash == NULL || m8_fb16_fine == NULL || m8_fb16_sending || m8_fb16_depth ||
-        m8_fb16_sel != m8_fb16_msel || m8_ov.on ||
-        M8_FB16_TICKS - m8_fb16_drawn < M8_FB16_STILL ) {
-        return;
-    }
-    m8_fb16_entered();
-    while( sent < M8_FB16_FINE_PX && rows < m8_scr_y ) {
-        DWORD FAR   *h;
-        BYTE FAR    *fb;
-        int         s;
-        int         any = 0;
-        int         run = -1;
-
-        if( m8_fb16_fine_y >= m8_scr_y ) {
-            m8_fb16_fine_y = 0;
-            if( m8_fb16_fine_left == 0 ) {
-                out[3] = 1;
-                break;
-            }
-            m8_fb16_fine_left = 0;
-        }
-        y = m8_fb16_fine_y++;
-        ++rows;
-        h = m8_fb16_hash + (long)y * m8_fb16_nseg;
-        fb = m8_fb16_fine + (long)y * m8_fb16_nseg;
-        for( s = 0; s < m8_scr_x / M8_FB16_SEG_W; ++s ) {
-            any |= h[s] != 0 && fb[s] == 0;
-        }
-        if( !any ) {
-            continue;
-        }
-        m8_fb16_row( (BYTE FAR *)coarse, y, 0, m8_scr_x );
-        m8_fb16_row_fine( (BYTE FAR *)fine, y, 0, m8_scr_x );
-        m8_cur_lift( 0, y, m8_scr_x, y + 1 );
-        for( s = 0; s <= m8_scr_x / M8_FB16_SEG_W; ++s ) {
-            int x = s * M8_FB16_SEG_W;
-            int differ = 0;
-
-            if( s < m8_scr_x / M8_FB16_SEG_W && h[s] != 0 && fb[s] == 0 ) {
-                differ = _fmemcmp( coarse + x, fine + x, M8_FB16_SEG_W ) != 0;
-                fb[s] = 1;
-                ++out[1];
-                ++m8_fb16_fine_left;
-            }
-            if( differ && run < 0 ) {
-                run = x;
-            } else if( !differ && run >= 0 ) {
-                m8_hw_write_rect( run, y, x - run, 1, (BYTE FAR *)(fine + run), (WORD)(x - run) );
-                sent += x - run;
-                run = -1;
-            }
-        }
-        m8_fb16_bg_keep( 0, y, m8_scr_x, y + 1 );
-        m8_leave();
-    }
-    out[0] = sent;
-    out[2] = rows;
-    m8_fb16_stat[2] += sent;
-    --m8_fb16_sending;
-}
-
 /* Smaller than this, a one-colour rectangle goes as pixels: the scan and the
  * copies would cost more than the bytes. */
 #define M8_FB16_SOLID_MIN   64
@@ -764,7 +725,9 @@ static int m8_fb16_uniform( int l, int t, int r, int b, WORD *c )
  * 4 pixels both ways, so a 4x4 block crosses the bus and engine copies double
  * it across and then down, each distance a multiple of 4. A colour that
  * dithers to one index is a plain fill. */
-static void m8_fb16_solid( int l, int t, int r, int b, WORD c )
+/* The card's part of m8_fb16_solid, for a caller that has lifted the pointer and keeps the
+ * fingerprints itself. */
+static void m8_fb16_solid_core( int l, int t, int r, int b, WORD c )
 {
     BYTE    blk[16];
     int     w = r - l;
@@ -775,10 +738,6 @@ static void m8_fb16_solid( int l, int t, int r, int b, WORD c )
     int     n;
     int     k;
 
-    if( m8_fb16_edge_fine( l, t, r, b ) ) {
-        m8_fb16_send( l, t, r, b );
-        return;
-    }
     for( k = 0; k < 4; ++k ) {
         m8_fb16_src[k] = c;
     }
@@ -789,13 +748,9 @@ static void m8_fb16_solid( int l, int t, int r, int b, WORD c )
     }
     ++m8_fb16_stat[3];
     if( k == bw * bh ) {
-        m8_cur_lift( l, t, r, b );
         m8_hw_fill( l, t, w, h, blk[0] );
-        m8_leave();
-        m8_fb16_known( l, t, r, b, c );
         return;
     }
-    m8_cur_lift( l, t, r, b );
     /* Host words carry two pixels: an odd-width block goes a pixel at a time. */
     if( bw & 1 ) {
         for( k = 0; k < bw * bh; ++k ) {
@@ -812,6 +767,16 @@ static void m8_fb16_solid( int l, int t, int r, int b, WORD c )
         n = h - done < done ? h - done : done;
         m8_hw_copy( l, t, l, t + done, w, n );
     }
+}
+
+static void m8_fb16_solid( int l, int t, int r, int b, WORD c )
+{
+    if( m8_fb16_edge_fine( l, t, r, b ) ) {
+        m8_fb16_send( l, t, r, b );
+        return;
+    }
+    m8_cur_lift( l, t, r, b );
+    m8_fb16_solid_core( l, t, r, b, c );
     m8_leave();
     m8_fb16_known( l, t, r, b, c );
 }
@@ -1484,6 +1449,11 @@ static void __far m8_fb16_out_far( int y, int l, int r )
     m8_hw_write_rect( l, y, r - l, 1, m8_fb16_bgrow, (WORD)(r - l) );
 }
 static void __far m8_fb16_rowdiff_far( void ) { M8_FB16_ROWDIFF( FP_OFF( &m8_fb16_rd ) ); }
+static void __far m8_fb16_row_far( BYTE FAR *dst, int y, int l, int r ) { m8_fb16_row( dst, y, l, r ); }
+static void __far m8_fb16_write_far( int x, int y, int w, int h, const BYTE FAR *src, WORD pitch )
+{
+    m8_hw_write_rect( x, y, w, h, src, pitch );
+}
 
 #pragma code_seg ( "M8DD_TEXT", "CODE" )
 /* The same row a pixel at a time in C: FB16CHK's reference, so the check
@@ -1742,6 +1712,192 @@ void __far m8_fb16_bg_lend( int on )
 {
     m8_fb16_bg_lent = on != 0;
     m8_fb16_bg_flush();
+}
+
+/* Row y's longest one-colour run within l .. r - 1, from RAM, to *rl .. *rr (relative to l) and
+ * *rc. The row is left in m8_fb16_src. Nothing is stored in the run loop: the cache writes
+ * through to the slow bus. */
+static void m8_fb16_longest( int y, int l, int r, int *rl, int *rr, WORD *rc )
+{
+    int     w = r - l;
+    int     x;
+    int     x0;
+    int     cl = 0;
+    int     cr = 0;
+    WORD    cc = 0;
+
+    m8_copy32( m8_fb16_sel, M8_FB16_ROWOFF( y ) + (DWORD)l * 2, (BYTE FAR *)m8_fb16_src,
+               (WORD)(w * 2) );
+    for( x0 = 0; x0 < w; x0 = x ) {
+        WORD v = m8_fb16_src[x0];
+
+        for( x = x0 + 1; x < w && m8_fb16_src[x] == v; ++x ) {
+        }
+        if( x - x0 > cr - cl ) {
+            cl = x0;
+            cr = x;
+            cc = v;
+        }
+    }
+    *rl = cl;
+    *rr = cr;
+    *rc = cc;
+}
+
+/* A group of changed rows is often one colour inside a frame: a box redrawn in a new colour,
+ * a window's client area. Where the same longest run repeats down the most rows is that box;
+ * it is worth a fill when it covers at least half the group (less, and the extra writes round
+ * it cost more than the fill saves). Areas in 4x4 blocks, 16-bit: this segment cannot call the
+ * 32-bit multiply. The middle row is looked at first, so a group with no long run costs one
+ * row's read. Edges are made even: host words carry two pixels. */
+int __far m8_fb16_box_far( int l, int t, int r, int b, int FAR *box, WORD FAR *c )
+{
+    int     w = r - l;
+    int     y;
+    int     cl;
+    int     cr;
+    WORD    cc;
+    int     sl = 0;
+    int     sr = 0;
+    int     st = 0;
+    WORD    sc = 0;
+    int     bl = 0;
+    int     br = 0;
+    int     bt = 0;
+    int     bb = 0;
+    WORD    best = 0;
+    WORD    bc = 0;
+    WORD    half = (WORD)(w >> 2) * (WORD)((b - t) >> 2) / 2;
+    WORD    a;
+
+    if( w <= 0 || w > M8_FB16_MAXW || half == 0 ) {
+        return( 0 );
+    }
+    m8_fb16_longest( (t + b) / 2, l, r, &cl, &cr, &cc );
+    if( (cr - cl) * 2 < w ) {
+        return( 0 );
+    }
+    for( y = t; y <= b; ++y ) {
+        cl = cr = 0;
+        if( y < b ) {
+            m8_fb16_longest( y, l, r, &cl, &cr, &cc );
+            if( (cr - cl) * 2 < w ) {
+                cl = cr = 0;
+            }
+        }
+        if( sr > sl && (cl != sl || cr != sr || cc != sc) ) {
+            a = (WORD)((sr - sl) >> 2) * (WORD)((y - st) >> 2);
+            if( a > best ) {
+                best = a;
+                bl = sl;
+                br = sr;
+                bt = st;
+                bb = y;
+                bc = sc;
+            }
+            sl = sr = 0;
+        }
+        if( sr <= sl && cr > cl ) {
+            sl = cl;
+            sr = cr;
+            sc = cc;
+            st = y;
+        }
+    }
+    bl = (l + bl + 1) & ~1;
+    br = (l + br) & ~1;
+    if( best < half || br <= bl ) {
+        return( 0 );
+    }
+    box[0] = bl;
+    box[1] = bt;
+    box[2] = br;
+    box[3] = bb;
+    *c = bc;
+    return( 1 );
+}
+
+/* Runs only when the screen has been still, so it lives here, its helpers reached far. */
+/* M8_ESC_FB16FINE, from M8FINE.EXE's timer: once nothing has been drawn for
+ * M8_FB16_STILL ticks, the next rows of pieces the card shows as RAM holds them
+ * (fingerprint set) but with the 4x4 dither go again with the fine one. A piece
+ * both ways alike (a colour on a palette entry: most of a desktop) costs the CPU
+ * only. out: pixels sent, pieces made fine, rows looked at, 1 once a whole pass
+ * found nothing to do. */
+static int      m8_fb16_fine_y;
+static int      m8_fb16_fine_left;      /* pieces made fine since the pass began */
+
+void __far m8_fb16_refine( DWORD FAR *out )
+{
+    BYTE    *coarse = m8_fb16_band;
+    BYTE    *fine = m8_fb16_band + M8_FB16_MAXW;
+    long    sent = 0;
+    int     rows = 0;
+    int     y;
+
+    out[0] = out[1] = out[2] = out[3] = 0;
+    if( m8_fb16_hash == NULL || m8_fb16_fine == NULL || m8_fb16_sending || m8_fb16_depth ||
+        m8_fb16_sel != m8_fb16_msel || m8_ov.on ||
+        M8_FB16_TICKS - m8_fb16_drawn < M8_FB16_STILL ) {
+        return;
+    }
+    if( m8_fb16_sending != 0 ) {
+        ++m8_fb16_reenter;
+    }
+    ++m8_fb16_sending;
+    while( sent < M8_FB16_FINE_PX && rows < m8_scr_y ) {
+        DWORD FAR   *h;
+        BYTE FAR    *fb;
+        int         s;
+        int         any = 0;
+        int         run = -1;
+
+        if( m8_fb16_fine_y >= m8_scr_y ) {
+            m8_fb16_fine_y = 0;
+            if( m8_fb16_fine_left == 0 ) {
+                out[3] = 1;
+                break;
+            }
+            m8_fb16_fine_left = 0;
+        }
+        y = m8_fb16_fine_y++;
+        ++rows;
+        h = m8_fb16_hash + (WORD)y * m8_fb16_nseg;
+        fb = m8_fb16_fine + (WORD)y * m8_fb16_nseg;
+        for( s = 0; s < m8_scr_x / M8_FB16_SEG_W; ++s ) {
+            any |= h[s] != 0 && fb[s] == 0;
+        }
+        if( !any ) {
+            continue;
+        }
+        m8_fb16_row_far( (BYTE FAR *)coarse, y, 0, m8_scr_x );
+        m8_fb16_row_fine( (BYTE FAR *)fine, y, 0, m8_scr_x );
+        m8_fb16_lift_far( 0, y, m8_scr_x, y + 1 );
+        for( s = 0; s <= m8_scr_x / M8_FB16_SEG_W; ++s ) {
+            int x = s * M8_FB16_SEG_W;
+            int differ = 0;
+
+            if( s < m8_scr_x / M8_FB16_SEG_W && h[s] != 0 && fb[s] == 0 ) {
+                differ = _fmemcmp( coarse + x, fine + x, M8_FB16_SEG_W ) != 0;
+                fb[s] = 1;
+                ++out[1];
+                ++m8_fb16_fine_left;
+            }
+            if( differ && run < 0 ) {
+                run = x;
+            } else if( !differ && run >= 0 ) {
+                m8_fb16_write_far( run, y, x - run, 1, (BYTE FAR *)(fine + run), (WORD)(x - run) );
+                sent += x - run;
+                run = -1;
+            }
+        }
+        m8_fb16_bg_keep( 0, y, m8_scr_x, y + 1 );
+        m8_fb16_leave_far();
+    }
+    out[0] = sent;
+    out[2] = rows;
+    m8_fb16_stat[2] += sent;
+    --m8_fb16_sending;
 }
 #pragma code_seg ( "_TEXT", "CODE" )
 
