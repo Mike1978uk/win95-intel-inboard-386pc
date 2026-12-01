@@ -1,0 +1,18 @@
+== pg640 0 par0  driver m8pcl.drv  800x600x16  1980-01-02 00:05  1000 ms  directdraw
+caps  hw 85404c41  ckey 00002200  vidmem 0  HAL
+== par0  pg640  hog 0 KB  15000 ms
+setmode 00000000
+flipchain 00000000
+frames 36  locks 180  fails 0  fps100 238  pageins 192  per lock x100 106
+availphys KB before 0  during 0  load 100%
+restore 00000000
+
+== pg640 512 par512  driver m8pcl.drv  800x600x16  1980-01-02 00:07  1000 ms  directdraw
+caps  hw 85404c41  ckey 00002200  vidmem 0  HAL
+== par512  pg640  hog 512 KB  15000 ms
+setmode 00000000
+flipchain 00000000
+frames 27  locks 135  fails 0  fps100 177  pageins 494  per lock x100 365
+availphys KB before 0  during 0  load 100%
+restore 00000000
+
