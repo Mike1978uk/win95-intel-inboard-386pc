@@ -237,3 +237,6 @@ vm_vpicdbuf_net/
 # Backups left by the bed FPU change; stray MASM listing from a build to NUL.
 vm_*/86box.cfg.prefpu
 **/NUL.lst
+# Driver copies beside card captures: rebuildable from each run's source commit (owner, 12-01).
+docs/captures/**/M8DD32.DLL
+docs/captures/**/M8DISP.DRV
