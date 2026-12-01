@@ -32,10 +32,10 @@ typedef struct {
 #define DISPLAY_SIZE_EN     325
 #define DISPLAY_SIZE_TWP    2340
 
-extern int  m8_screen_init( LPDIBENGINE screen );
-extern void m8_screen_done( void );
-extern void m8_screen_suspend( void );
-extern void m8_screen_resume( void );
+extern int  __far m8_screen_init( LPDIBENGINE screen );
+extern void __far m8_screen_done( void );
+extern void __far m8_screen_suspend( void );
+extern void __far m8_screen_resume( void );
 
 /* switch.asm: the INT 2Fh hook and, in its code segment, the previous vector. */
 extern void __far M8_INT2F_HOOK( void );
@@ -96,9 +96,13 @@ static WORD m8_int2f_get_vm( unsigned ax );
 /* The depth Windows started in: only a 16 bpp desktop changes depth live (ReEnable). */
 static int m8_desk16;
 
+/* Mode-set code runs only inside GDI calls, where a page fault is allowed, so it lives
+ * in dd16.c's pageable segment, not the locked one the cursor needs. What it calls in
+ * _TEXT must be __far. */
+#pragma code_seg ( "M8DD_TEXT", "CODE" )
 /* vga_ok: DirectDraw's SetDisplayMode (ReEnable) may ask for M8_MODE_VGA; a
  * desktop may not, its PDevice being one nobody sees. */
-static void m8_read_mode( int vga_ok )
+static void __far m8_read_mode( int vga_ok )
 {
     M8_DISPLAYINFO  di;
     int             i;
@@ -126,6 +130,7 @@ static void m8_read_mode( int vga_ok )
     }
     m8_hw_mode_size( m8_mode, &m8_scr_x, &m8_scr_y );
 }
+#pragma code_seg ( "_TEXT", "CODE" )
 
 /* The 20 static colours: first ten and last ten of the 8 bpp table. */
 static const DIBColorEntry m8_static_lo[] = {
@@ -178,6 +183,7 @@ static void int_2Fh( unsigned ax );
 static void int_10h( unsigned ax );
 #pragma aux int_10h = "int 10h" parm [ax];
 
+#pragma code_seg ( "M8DD_TEXT", "CODE" )
 static void m8_fill_gdiinfo( LPGDIINFO lpInfo )
 {
     lpInfo->dpVersion    = 0x0400;
@@ -262,6 +268,7 @@ static void m8_hook_int2f( void )
     m8_set_vec( 0x2F, (void __far *)M8_INT2F_HOOK );
     m8_int2f_hooked = 1;
 }
+#pragma code_seg ( "_TEXT", "CODE" )
 
 static void m8_unhook_int2f( void )
 {
@@ -271,7 +278,7 @@ static void m8_unhook_int2f( void )
     }
 }
 
-static void m8_request_repaint( void )
+static void __far m8_request_repaint( void )
 {
     if( m8_repaint == NULL ) {
         return;
@@ -306,7 +313,7 @@ void __cdecl m8_switch_out( void )
  * the BIOS palette into the DAC, which both halves share, so ours goes back
  * after it. The VDD's INT 10h hook also clears PASS_THROUGH on a Mach8
  * (ATI.VXD MiniVDD_PreInt10ModeSet). */
-static void m8_vga_show( void )
+static void __far m8_vga_show( void )
 {
     m8_hw_passthrough();
     int_10h( 0x0013 );
@@ -343,6 +350,7 @@ void __cdecl m8_switch_in( void )
     m8_request_repaint();
 }
 
+#pragma code_seg ( "M8DD_TEXT", "CODE" )
 /* GDI calls Enable twice: style bit 0 set to fill in GDIINFO, then clear to
  * build the PDevice and set the mode. */
 UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
@@ -459,6 +467,7 @@ UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
     M8_STEP( 0xA025 );
     return( 1 );
 }
+#pragma code_seg ( "_TEXT", "CODE" )
 
 UINT WINAPI __loadds Disable( LPVOID lpDevice )
 {
@@ -565,6 +574,7 @@ LONG WINAPI __loadds Control( LPVOID lpDevice, UINT function, LPVOID lpInput, LP
     return( DIB_Control( lpDevice, function, lpInput, lpOutput ) );
 }
 
+#pragma code_seg ( "M8DD_TEXT", "CODE" )
 /* Display Properties changed the resolution: set the new mode and rebuild the
  * PDevice in place (GDI's allocation does not change size); if that fails, the
  * old mode goes back. Then GDIINFO for the new mode. */
@@ -652,6 +662,7 @@ UINT WINAPI __loadds ValidateMode( DISPVALMODE FAR *lpMode )
     M8_STEP( 0xA072 );
     return( VALMODE_NO_UNKNOWN );
 }
+#pragma code_seg ( "_TEXT", "CODE" )
 
 /* USER asks which font resource suits the DPI (ordinal 450). */
 DWORD WINAPI __loadds GetDriverResourceID( WORD wResID, LPSTR lpResType )

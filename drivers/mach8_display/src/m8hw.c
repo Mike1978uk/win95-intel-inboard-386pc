@@ -341,7 +341,7 @@ void m8_hw_feed_cut( void )
     outpw( M8_SRC_CMP_FN, 0 );
 }
 
-int m8_hw_set_mode( int mode )
+int __far m8_hw_set_mode( int mode )
 {
     const M8_MODE   *m;
     int             i;
@@ -386,7 +386,7 @@ int m8_hw_set_mode( int mode )
 }
 
 /* Hand the monitor back to the VGA half (DOS, Disable). */
-void m8_hw_passthrough( void )
+void __far m8_hw_passthrough( void )
 {
     m8_hw_wait_idle();
     outpw( M8_ADVFUNC_CNTL, 0x0002 );
@@ -394,7 +394,7 @@ void m8_hw_passthrough( void )
 }
 
 /* The 8514 DAC ports; the RAMDAC is an IMSG176, 6 bits per gun. */
-void m8_hw_set_palette( UINT start, UINT count, RGBQUAD FAR *pal )
+void __far m8_hw_set_palette( UINT start, UINT count, RGBQUAD FAR *pal )
 {
     UINT i;
     BYTE *q = m8_xrow;

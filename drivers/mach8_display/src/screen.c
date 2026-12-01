@@ -5376,7 +5376,7 @@ VOID WINAPI __loadds CheckCursor( VOID )
 
 /* ------------------------------------------------------------ set up/down */
 
-int m8_screen_init( LPDIBENGINE screen )
+int __far m8_screen_init( LPDIBENGINE screen )
 {
     M8_RECT one;
 
@@ -5413,7 +5413,7 @@ int m8_screen_init( LPDIBENGINE screen )
 /* DOS has the screen (INT 2Fh 4001h), or the mode is changing. The cursor and a
  * saved menu area are left in video memory nobody will repaint for us; forget
  * both. Busy until m8_screen_resume, so a cursor move is only recorded. */
-void m8_screen_suspend( void )
+void __far m8_screen_suspend( void )
 {
     m8_px_flush( NULL, M8_PX_WHY_SUSPEND );
     m8_busy = 1;
@@ -5426,7 +5426,7 @@ void m8_screen_suspend( void )
 }
 
 /* Windows has the screen again; USER repaints everything after this. */
-void m8_screen_resume( void )
+void __far m8_screen_resume( void )
 {
 #if defined( M8_TRACE ) || defined( M8_PROF )
     m8_tm_init();
@@ -5441,7 +5441,7 @@ void m8_screen_resume( void )
     m8_cursor_show();
 }
 
-void m8_screen_done( void )
+void __far m8_screen_done( void )
 {
     m8_busy = 1;
     m8_cursor_hide();

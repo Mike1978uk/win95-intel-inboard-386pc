@@ -1,0 +1,41 @@
+== card_fp1  driver m8fp.drv  800x600x16  2026-12-01 10:41  1000 ms + == card_fp2  driver m8fp.drv  800x600x16  2026-12-01 10:42  1000 ms
+== card_seg2  driver m8seg.drv  800x600x16  2026-12-01 15:21  1000 ms
+test             card_fp1,card_fp2 ops/s card_seg2 ops/s     B/A  pixels
+text_sys                  345.0          342.4    0.99  same
+text_same                 293.2          298.0    1.02  same
+text_gui                  360.3          378.6    1.05  same
+text_varied               180.0          175.5    0.98  same
+fill_small                391.9          388.4    0.99  same
+fill_large                  9.2            9.2    1.01  same
+fill_hatch                 57.0           58.3    1.02  same
+fill_xor                  112.6          112.8    1.00  same
+dstinvert                  33.8           33.9    1.01  same
+blit_small                587.9          584.5    0.99  same
+blit_large                 40.1           38.7    0.96  same
+scroll                      8.6            8.5    0.99  same
+bmp_icon                  364.7          353.6    0.97  same
+bmp_card                  115.6          114.3    0.99  same
+bmp_changing              118.8          120.0    1.01  same
+bmp_large                   5.2            5.5    1.05  same
+dib_8bpp                   21.6           21.6    1.00  same
+stretch_dib                27.6           27.4    0.99  same
+stretchblt                 42.6           43.2    1.01  same
+mono_bmp                    9.2            9.2    1.00  same
+draw_icon                  82.1           83.0    1.01  same
+scr_to_mem                271.1          265.2    0.98  same
+mem_to_mem                 83.3           82.0    0.98  same
+drag_frame                 13.1           13.0    1.00  same
+lines                      97.9           99.2    1.01  same
+lines_hv                   47.0           47.2    1.00  same
+lines_dash                 86.8           86.3    1.00  same
+rubber_band               159.7          163.2    1.02  same
+setpixel                 1080.4         1133.5    1.05  same
+getpixel                 2380.7         2396.4    1.01  same
+polygon                    16.0           16.0    1.00  same
+rectangle                 108.1          109.9    1.02  same
+floodfill                   1.5            1.5    1.00  same
+cursor_move               372.0          440.2    1.18  same
+ellipse                    24.8           25.0    1.01  same
+focus_rect                213.8          211.3    0.99  same
+card_seg2 faster in 3, slower in 0; pixels differ in 0 tests
+geometric mean B/A 1.008

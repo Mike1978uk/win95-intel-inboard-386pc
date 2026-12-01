@@ -216,12 +216,12 @@ extern M8_HOT m8_hot;
 extern DWORD m8_stats[M8_STAT_COUNT];
 
 /* m8hw.c */
-extern int  m8_hw_set_mode( int mode );
+extern int  __far m8_hw_set_mode( int mode );
 extern int  __far m8_hw_mode_size( int mode, int *x, int *y );
 extern WORD m8_vga;                     /* the VGA half is shown (M8_MODE_VGA) */
 extern void __far m8dd_vga_clear( void );
-extern void m8_hw_passthrough( void );
-extern void m8_hw_set_palette( UINT start, UINT count, RGBQUAD FAR *pal );
+extern void __far m8_hw_passthrough( void );
+extern void __far m8_hw_set_palette( UINT start, UINT count, RGBQUAD FAR *pal );
 extern int  m8_hw_wait_idle( void );
 extern void m8_hw_feed_cut( void );
 extern void m8_hw_wait_vblank( void );
@@ -274,7 +274,7 @@ extern DWORD   m8_fb16_stat[5];
 extern int  __far m8_fb16_alloc( void );
 extern void __far m8_fb16_device( LPDIBENGINE dev, LPBITMAPINFO info );
 extern void __far m8_fb16_bg_lend( int on );
-extern void m8_fb16_send_all( void );
+extern void __far m8_fb16_send_all( void );
 extern void m8_cur_lift( int l, int t, int r, int b );
 extern void m8_cur_reset( void );
 extern void m8_cur_suspend( void );

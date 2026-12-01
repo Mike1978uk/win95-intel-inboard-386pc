@@ -1995,7 +1995,7 @@ void m8_fb16_batch( const WORD FAR *in, DWORD FAR *out )
  * held, the pointer and its masks among it, is gone. A mode set does not clear
  * video memory, and the send takes a visible time row by row, so one fill first
  * or the old contents show as static at the new pitch. */
-void m8_fb16_send_all( void )
+void __far m8_fb16_send_all( void )
 {
     m8_fb16_bg_flush();
     m8_hw_set_palette( 0, 256, m8_fb16_pal );
