@@ -217,3 +217,23 @@ references/jhhoward/
 tools/**/*.obj
 tools/**/*.err
 tools/**/*.LST
+
+# Beds and 86Box working clones added 11-18 to 12-01 (per-experiment, untracked by design).
+vm_5160_dbg/
+vm_5160_fox/
+vm_5160_mtm/
+vm_5160_page/
+vm_dosagent/
+vm_simon5150/
+vm_vpicdbuf/
+vm_vpicdbuf_net/
+86box_fifofix/
+86box_h2/
+86box_masterd4f/
+86box_mastr0/
+86box_x22base/
+86box_x22pr/
+86box_x22v2/
+# Backups left by the bed FPU change; stray MASM listing from a build to NUL.
+vm_*/86box.cfg.prefpu
+**/NUL.lst
