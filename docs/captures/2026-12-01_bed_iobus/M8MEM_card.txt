@@ -1,0 +1,36 @@
+== card_mem-before  11:12:57
+VMM\cpgCommit                14008320
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             262144
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6279168
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                3119
+VMM\cPageOuts                3130
+VMM\cPageIns                 6943
+VMM\cInstanceFaults          445
+VMM\cPageFaults              11603
+VMM\cpgOther                 4653056
+VMM\cpgSwap                  9355264
+VMM\cpgLocked                1892352
+VMM\cpgFree                  0
+
+== card_mem-after  11:14:39
+VMM\cpgCommit                13975552
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             225280
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6471680
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                3879
+VMM\cPageOuts                3591
+VMM\cPageIns                 8280
+VMM\cInstanceFaults          980
+VMM\cPageFaults              14903
+VMM\cpgOther                 4616192
+VMM\cpgSwap                  9359360
+VMM\cpgLocked                1855488
+VMM\cpgFree                  0
+

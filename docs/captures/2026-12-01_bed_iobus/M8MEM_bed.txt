@@ -1,0 +1,36 @@
+== bed_mem-before  00:14:01
+VMM\cpgCommit                13713408
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6029312
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2441
+VMM\cPageOuts                3122
+VMM\cPageIns                 6364
+VMM\cInstanceFaults          1175
+VMM\cPageFaults              11248
+VMM\cpgOther                 4509696
+VMM\cpgSwap                  9203712
+VMM\cpgLocked                1777664
+VMM\cpgFree                  0
+
+== bed_mem-after  00:16:15
+VMM\cpgCommit                13721600
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6103040
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                3176
+VMM\cPageOuts                3521
+VMM\cPageIns                 7562
+VMM\cInstanceFaults          1891
+VMM\cPageFaults              14283
+VMM\cpgOther                 4509696
+VMM\cpgSwap                  9211904
+VMM\cpgLocked                1777664
+VMM\cpgFree                  0
+

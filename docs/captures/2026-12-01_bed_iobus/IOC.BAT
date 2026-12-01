@@ -1,0 +1,2 @@
+@echo off
+C:\WINDOWS\COMMAND\DEBUG.EXE < C:\C5.SCR > NUL
