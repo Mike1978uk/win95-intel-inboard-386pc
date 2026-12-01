@@ -66,19 +66,19 @@ for card runs). Each item lists the measure that closes it. Update this table in
 
 | ID | Item | Where | Closes when | Status |
 |---|---|---|---|---|
-| P1.1 | One-pass 1-bit mask build (X17.2), masks default on if it wins | desk, C | flip2d fps on card, twice | doing: C one-pass, no stores in the loop: build 0.150 -> 0.055 s, **flip2d 2.8 -> 3.37 fps** (`docs/captures/2026-11-17_regmask_card/`, bed pixels clean). Left: asm (60 cycles/px), default on |
-| P1.2 | Row hash and extent scan | desk, C | flip2d fps | doing: hash without imul 0.070 -> 0.043 s (RAM floor 0.024). Left: extent scans by dword, fuse hash + scan + build into one read of each row |
+| P1.1 | One-pass 1-bit mask build (X17.2), masks default on if it wins | desk, C | flip2d fps on card, twice | done 11-17 (3768ba1): C one-pass, no stores in the loop: build 0.150 -> 0.055 s, **flip2d 2.8 -> 3.37 fps**, 4.33 fps with P1.7/P1.9 (`docs/captures/2026-11-17_regmask_card/`, bed pixels clean). Asm mask build not built (P1.10 is the asm pass) |
+| P1.2 | Row hash and extent scan | desk, C | flip2d fps | done 11-17 (312e5aa, 3768ba1): hash without imul 0.070 -> 0.043 s (RAM floor 0.024). Remainder (extent scans by dword, one fused read of each row) is P1.10 |
 | P1.7 | **Spans at Unlock**: a changed row's single-colour runs sent as engine spans, priced against masks per run (`[ddraw] spans=1`, default on). Same primitive as VBE/AF `DrawScanList` and the DOS core | desk, B, C | flip2d fps | done 11-17: ~480 spans a frame, send 0.061 -> 0.018 s, **flip2d 4.13 fps** (`2026-11-17_spans_card`, bed pixels clean) |
 | P1.8 | Where the ~1,000 page-ins a run are | C | counted per entry point | done 11-17: Flip 158-207, Blt 7-13, Lock/Unlock 0; ~80 % are outside our driver (flip2d, DirectDraw, GDI code on a full 5 MB). Not ours to fix in Windows; absent under DOS (`2026-11-17_callbacks_card`) |
 | P1.9 | Held clear wipes only what the page's last flush found drawn | desk, B, C | Blt time | done 11-17: Blt 37 -> 11 ms a frame, 126 of 130 clears partial, **flip2d 4.33 fps** (`2026-11-17_partclear_card`, bed clean) |
 | P1.10 | Fused row pass in asm: hash, extents and spans in one read of each row, no stores in the loop | desk, C | flip2d fps | todo - next (hash 0.047 + find 0.028 s; RAM floor 0.024) |
 | P1.11 | Whole faces as engine polygons (cmd 5) when a colour's spans form one convex shape: one command a face, not one a row | desk, B, C | send time | todo |
 | P1.12 | Split the rest of Flip (~0.05 s untimed) | C | timers | todo |
-| P1.13 | **Regression and spread** of the 11-17 changes: every DDraw SDK sample (wormhole, donuts, stretch, fswindow, memtime) and twist/tunnel on the card; then carry the lessons over: store-free loops in `m8d3d.c` join/sort and the 16 bpp paths, imul-free hashes in `hash.asm` and 16 bpp detection (#54), spans at Unlock for MTM (X13), Fury3, Doom 95; page-in counters on twist | B, C | no sample slower or wrong | regression done 11-17: wormhole, donuts, stretch pixels clean on the bed and run on the card; donuts now reaches its title (was silent); **twist 6.73 fps** at 16 bpp (was ~5.7), ours 31 ms of a 149 ms frame (`2026-11-17_p113_*`). Spread: see P1-S |
+| P1.13 | **Regression and spread** of the 11-17 changes: every DDraw SDK sample (wormhole, donuts, stretch, fswindow, memtime) and twist/tunnel on the card; then carry the lessons over: store-free loops in `m8d3d.c` join/sort and the 16 bpp paths, imul-free hashes in `hash.asm` and 16 bpp detection (#54), spans at Unlock for MTM (X13), Fury3, Doom 95; page-in counters on twist | B, C | no sample slower or wrong | done 11-17 (da650a3): regression: wormhole, donuts, stretch pixels clean on the bed and run on the card; donuts now reaches its title (was silent); **twist 6.73 fps** at 16 bpp (was ~5.7), ours 31 ms of a 149 ms frame (`2026-11-17_p113_*`). Spread: see P1-S |
 | P1.3 | Feeder overlaps the send with the program's next frame | C | flip2d ~5 fps target | todo |
-| P1.4 | Mode-change selector damage (X19) - **gate for any public showcase** | B (gdb), C | flip2d then PERFLOG from a 16 bpp desktop, 5/5 clean | todo |
+| P1.4 | Mode-change selector damage (X19) - **gate for any public showcase** | B (gdb), C | flip2d then PERFLOG from a 16 bpp desktop, 5/5 clean | todo. Two more blue screens, cause not isolated: 11-18 Foxbear restart, 0D at `0117:5B0A` (`next_session_2026_11_19.md`, `captures/2026-11-18_foxbear_bed/bsod_restart.png`); 11-24 bed restart onto the SBDS release build, 0D at `0337:235x` (`next_session_2026_11_25.md`) |
 | P1.5 | Per-program display mode launcher (X21) | desk, C | a title starts in its mode without a manual change | todo |
-| P1.6 | 86Box `CRT_OFFSET` at the next frame (X22), so the bed flips pages | upstream code, owner decides | bed flip2d shows even frames | todo |
+| P1.6 | 86Box `CRT_OFFSET` at the next frame (X22), so the bed flips pages | upstream code, owner decides | bed flip2d shows even frames | done 11-17 (50bef7c): bed flips both 8 bpp pages; upstream 86Box#8994/#8995 raised 11-18 (52c5b4d), merged 11-19 (64f5f72) |
 
 ### P1-S. Spread every learning across the driver (owner, 11-17: "keep using the learnings in one path across the whole")
 
@@ -92,8 +92,8 @@ reason. New learnings get a row the day they are found. Measure before and after
 | S3 | **Never rewrite what is already right:** wipe only what the last frame drew (Blt 37 -> 11 ms) | S3a Direct3D per-frame clears and Z-less sort buffers; S3b 16 bpp held clears; S3c DOS core frame clear | todo |
 | S4 | **Describe, then send the cheapest shape:** spans priced against masks against pixels per run | S4a Lock-heavy titles: MTM (X13), Fury3, Doom 95; S4b 16 bpp Unlock; S4c Direct3D fallback paths that Lock the back buffer; S4d DOS core as its base primitive | S4a MTM measured 11-17 (bed, `[diag] runs=1`): its Locked art averages **124 colour runs a row** (30 % of rows <= 4): spans would cut a card frame ~2.3 -> ~1.6 s only, so not built. MTM lesson: in cockpit view the art is the same every frame - keep it on the card (S9). Rest todo |
 | S5 | **Read each row once:** hash, extent and runs in one pass (RAM 78 ns/B is the floor) | S5a 8 bpp flush (P1.10); S5b 16 bpp change scan; S5c Lock held-row hashes | todo |
-| S6 | **Count before theorising:** page-ins and ticks per entry point showed 80 % of paging outside our driver | S6a same counters on twist/tunnel (Direct3D callbacks); S6b on MTM; S6c GDI desktop idle | S6a done 11-17: twist ~0 page-ins in our entry points, Flip 33 ms, Blt 6 ms; ~118 ms a frame is twist + D3DIM geometry (the DOS core's gain). S6b, S6c todo |
-| S7 | **Allocation already page-locked:** `GMEM_FIXED` from a DLL is locked, so pinning added nothing; locked RAM is the 5 MB budget | S7a audit every fixed allocation (shadows, caches, D3D buffers) for size; S7b release the 8 bpp shadow when DirectDraw ends | todo |
+| S6 | **Count before theorising:** page-ins and ticks per entry point showed 80 % of paging outside our driver | S6a same counters on twist/tunnel (Direct3D callbacks); S6b on MTM; S6c GDI desktop idle | S6a done 11-17: twist ~0 page-ins in our entry points, Flip 33 ms, Blt 6 ms; ~118 ms a frame is twist + D3DIM geometry (the DOS core's gain). Page-ins counted per run in `HKLM\Software\M8DD` (b17c4da, 73a0168). S6b, S6c todo |
+| S7 | **Allocation already page-locked:** `GMEM_FIXED` from a DLL is locked, so pinning added nothing; locked RAM is the 5 MB budget | S7a audit every fixed allocation (shadows, caches, D3D buffers) for size; S7b release the 8 bpp shadow when DirectDraw ends | todo. 12-01: 640x480 paging reproduced unattended (`M8DDB pg640`, `captures/2026-12-01_pg640_bed/`); VCACHE 128/256 moves the cliff ~512 KB; one-shadow mode (~300 KB locked) next. |
 | S8 | **One FIFO check per batch, height register written once** (spans) | S8a every engine burst in `m8hw.c` and `m8d3d.c` feed; S8b XFree86-style slot counting (worklist A.6) | S8b already in `m8d3d_room` (Direct3D feed counts slots); twist's ~474 status reads a frame sit inside ~50 engine-bound waits: the lever there is overlap (feeder), not fewer reads. S8a for `m8hw.c` todo |
 | S9 | **Static art stays on the card** (MTM 11-17: cockpit, dials, sky rows identical each frame, 124 runs a row so spans cannot carry it) | S9a keep a Locked underlay/overlay that hashes the same as last frame in spare VRAM and restore it by an on-card copy (X17.4 shape cache); S9b room at 16 bpp (design first: which rows are free); S9c DOS core: HUD and cockpit as cached card copies from the start | todo (design) |
 
@@ -104,16 +104,16 @@ Files: `docs/test_titles_2026_11_13.md`, `Downloads\test_titles\`.
 
 | ID | Title | API | Why it is here | Status |
 |---|---|---|---|---|
-| P2.1 | Donuts (SDK) | DDraw 8 bpp, keyed blits | a real arcade game, tiny sprites; silent at 30 s in the bed | todo |
-| P2.2 | Doom 95 shareware | DDraw 8 bpp | 486/50 title; `-emulate` gives the A/B | todo |
+| P2.1 | Donuts (SDK) | DDraw 8 bpp, keyed blits | a real arcade game, tiny sprites; silent at 30 s in the bed | doing: reaches its title (da650a3); SBDS gives DirectSound (dxdiag passes, 11-24, `captures/2026-11-24_sbds_dxdiag/`); no play run since |
+| P2.2 | Doom 95 shareware | DDraw 8 bpp | 486/50 title; `-emulate` gives the A/B | doing: 320x200 plays on the card with sound (96e99b9, 55d37f3; 11-26 `captures/2026-11-26_sbds_card/`, 2 underruns); 640x480 ~1.5 fps, paging (`next_session_2026_11_28.md`; 12-01 `captures/2026-12-01_pg640_bed/`) |
 | P2.3 | Red Alert Win95 demo | DDraw 8 bpp | scrolling + keyed blits; `HardwareFills` uses our fills | todo |
 | P2.4 | Warcraft II demo | WinG | 486/33 title; DIB blits path | todo |
 | P2.5 | Hover! (Win95 CD) | nv | 486/33 3D first-person; the period's own showcase | todo - check API first |
 | P2.6 | Fury3 trial | Lock-heavy 8 bpp | 486DX/66 minimum; tests X17 on a real game | todo |
 | P2.7 | Direct3D flat demo of our own on the HAL (cube field, flat + Gouraud bands) | D3D | shows D3D on the card at a playable rate where SDK samples cannot | todo |
-| P2.6b | Foxbear (DX3a SDK, never run) | DDraw, scrolling + keyed sprites | scrolling suits CRT_OFFSET flips; found missing by the 11-17 review | todo |
+| P2.6b | Foxbear (DX3a SDK, never run) | DDraw, scrolling + keyed sprites | scrolling suits CRT_OFFSET flips; found missing by the 11-17 review | doing: runs but crawls on 5 MB (`next_session_2026_11_19.md`); 17 MB bed test staged, result not recorded |
 | P2.8 | Hellbender trial, MTM trial (X13) | D3D | long shots. MTM measured 11-17: its Locked cockpit art is 124 colour runs a row, so spans cannot carry it; too heavy for Windows on 5 MB (owner) | parked behind P2.1-P2.7 |
-| P2.9 | MTM with Dashboard off and chase view (its own Graphic Options; 11-14 the settings did not save to `MTMHW.INI`): no Locked art, so frames are triangles only on our HAL. One bed run with `[diag] runs=1` confirms; then a card number. Lesson for every title: turn off what the card cannot carry before building for it | B, C | todo (cheap) |
+| P2.9 | MTM with Dashboard off and chase view (its own Graphic Options; 11-14 the settings did not save to `MTMHW.INI`): no Locked art, so frames are triangles only on our HAL. One bed run with `[diag] runs=1` confirms; then a card number. Lesson for every title: turn off what the card cannot carry before building for it | B, C | done 11-17 (95cc1e8): runs a row 124 -> 17; back buffer still Locked whole; card number not taken |
 
 Target: **three P2 rows playable** by the definition above, one of them Direct3D.
 
@@ -122,9 +122,9 @@ Target: **three P2 rows playable** by the definition above, one of them Direct3D
 | ID | Item | Where | Closes when | Status |
 |---|---|---|---|---|
 | P3.1 | Factor the platform-free core out of `m8d3d.c` (no behaviour change; twist fps and pixels unchanged) | desk, B, C | twist pixels = before, fps within noise | todo |
-| P3.2 | DOS card layer: `m8hw` primitives built for DOS/4GW (Open Watcom, already our compiler) | desk, B | M8SPAN numbers reproduced from DOS on the card | todo |
-| P3.3 | DOS bench: flat triangles/s and Gouraud-band triangles/s, 640x480x8, page-flipped, raster-timed | C | numbers in `docs/captures/` | todo |
-| P3.4 | Port the SDK tunnel/flipcube scene to DOS on the core (Z29's "what leaving Windows saves") | C | DOS fps vs Windows fps, same scene | todo |
+| P3.2 | DOS card layer: `m8hw` primitives built for DOS/4GW (Open Watcom, already our compiler) | desk, B | M8SPAN numbers reproduced from DOS on the card | done 11-18 (92c1ee2, 456010b); card cube 56.9 fps (77ce61f, fda6127) |
+| P3.3 | DOS bench: flat triangles/s and Gouraud-band triangles/s, 640x480x8, page-flipped, raster-timed | C | numbers in `docs/captures/` | doing: DOS fps numbers exist (M8CUBE32 56.9, M8SHOW 36.8, `captures/2026-11-20_m8show_card`); flat and Gouraud triangles/s not stated |
+| P3.4 | Port the SDK tunnel/flipcube scene to DOS on the core (Z29's "what leaving Windows saves") | C | DOS fps vs Windows fps, same scene | todo: DOS side is M8SHOW; Windows side (same scene in Direct3D, X36 step 3) not built |
 | P3.5 | M8 3D API (own front end): begin/end frame, triangles, strips, flat/banded colour, palette, overlays/text | desk | P3.4 and P4 build on it | todo |
 | P3.6 | Shape and glyph cache in spare VRAM for HUDs and sprites (X17.4) | desk, C | HUD costs ~0 bytes a frame when static | todo |
 
@@ -149,7 +149,7 @@ Each gets an offline ABI read first (no card), and a stop rule: if the ABI is no
 | P5.3 | **BRender `.BDD`** (X24) | shown: a renamed `mcga.bdd` ran | MIT source; flat/Gouraud renderer in `softrend` | read the device export table (1.1.2 DOS tree, 1997 tree) | todo |
 | P5.4 | **8514/A Adapter Interface** (HDILOAD) | the card's own API | programs exist (Halo, BGI driver); not 3D | find ATI's AI driver and a test program | todo |
 | P5.5 | **Creative CGL** (3D Blaster VLB, X16) | linked into the exe on VLB games; separate `.CGL` files only on the PCI Verite builds | the only 486/VLB-era 3D API: what a 1995 card was handed per triangle, how a game split setup between CPU and card | disassemble the Hi-Octane demo exe's CGL entry points; list the Actua Soccer demo files for `*.CGL`; look for the RReady VLB wrapper source | todo - reading |
-| P5.6 | **S3D, ATI CIF, Speedy3D, PowerVR SGL, Matrox MSI** | per title, not shown | each solved our problem on a different budget: S3D and CIF triangle setup, Speedy3D's span-based DOS API (dosbox-rendition reimplements it), SGL's scene-at-once sorting without Z - closest to our depth sort | find the public SDK or reimplementation for each, read the triangle and span interfaces | todo - reading |
+| P5.6 | **S3D, ATI CIF, Speedy3D, PowerVR SGL, Matrox MSI** | per title, not shown | each solved our problem on a different budget: S3D and CIF triangle setup, Speedy3D's span-based DOS API (dosbox-rendition reimplements it), SGL's scene-at-once sorting without Z - closest to our depth sort | find the public SDK or reimplementation for each, read the triangle and span interfaces | doing: SGL read 11-19 (e94fe3a); S3D, CIF, Speedy3D, MSI not read |
 
 Read 11-17 (Sonnet, `docs/p5_api_reading_2026_11_17.md`): ranked BRender (MIT, `BrDrv1Begin`, trapezoid cut in
 `ZB/TRIGEN.C`), VBE/AF (`DrawScanList`/`DrawTrap`/`PutMonoImage` = our engine's set; FreeBE/AF has no Mach8
@@ -165,7 +165,7 @@ it did not contain.
 
 | ID | Item | Status |
 |---|---|---|
-| P6.1 | `dist/mach8` refreshed to each card-proven build, MD5s, byte-identical (X25, `repo-hygiene`) | todo - still `32bfaac` |
+| P6.1 | `dist/mach8` refreshed to each card-proven build, MD5s, byte-identical (X25, `repo-hygiene`) | todo - `dist/mach8` is the `e3544f3` build (3c20277, 11-22); the card now runs the M8CW build (`253b949`), not shipped |
 | P6.2 | Have Disk INF for the Windows driver; owner checks it on a clean install | todo |
 | P6.3 | `M8D3D.INI` documented setting by setting; per-program mode table (P1.5) ships with it | todo |
 | P6.4 | DOS kit `dist/mach8_dos3d`: library, headers, demos, VBEAF.DRV / GLIDE2X.OVL when they exist, README with requirements and measured fps | todo |
