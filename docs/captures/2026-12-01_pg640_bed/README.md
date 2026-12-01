@@ -39,3 +39,18 @@ Bed left with the card's `SYSTEM.INI`; its drifted one is in the guest as `C:\WI
 as `SYSTEM.INI.before`. The card is unchanged.
 
 Raw: `M8DDB_vcache512_1024.txt`, `M8DDB_vcache128_256.txt`. Tool: `tools/m8ddbench/M8DDB.C` `pg640`.
+
+## Same test on the I/O-priced bed (12-01 afternoon)
+
+The runs above predate the bed pricing I/O as the 5160 (`86box_auto` `0e06740ab`); they flatter paging.
+Priced, one run each, card `SYSTEM.INI`, 16 bpp desktop:
+
+| Driver | Hog KB | fps | Page-ins | Per Lock |
+|---|---|---|---|---|
+| M8FP code (HEAD `7488946`) | 0   | 0.19 | 292 | 19.5 |
+| M8FP code                  | 512 | 0.28 | 349 | 14.0 |
+| shadow, strips, VGA copy pageable | 0   | 0.06 | 288 | 57.6 |
+| shadow, strips, VGA copy pageable | 512 | 0.05 | 389 | 77.8 |
+
+Pageable lost: the shadow is written on every Lock, so it was paged back in each frame. Reverted. 1-5 frames
+a run, so fps is coarse; page-ins a Lock agree. Raw: `M8DDB_iopriced_ab.txt`, `M8MEM_iopriced_ab.txt`.
