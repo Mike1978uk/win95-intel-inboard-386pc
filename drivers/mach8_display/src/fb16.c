@@ -101,6 +101,14 @@ static HGLOBAL          m8_fb16_bgcmem;
 static DWORD FAR        *m8_fb16_bgh;   /* fingerprint | M8_FB16_BG_FINE if fine; 0 empty */
 static WORD FAR         *m8_fb16_bgc;   /* low half of the last content not kept */
 static int              m8_fb16_bg_lent;
+/* [display] bgpaint=1: the desktop colour M8_BG_MAGIC is painted over (m8_bg_paint). The desktop
+ * colour must be RGB(255, 0, 255): the DIB Engine fills with a 4x4 dither any colour it cannot
+ * hold exactly, which leaves few or no pixels in the magic value; full and empty channels it
+ * always holds exactly. */
+#define M8_BG_MAGIC     0xF81F
+static int              m8_bg_on;
+static int              m8_bg_skip;     /* set while DirectDraw's own sends pass through */
+void __far m8_bg_paint( int l, int t, int r, int b );
 
 #pragma pack( push, 1 )
 typedef struct {
@@ -840,6 +848,15 @@ static void m8_fb16_flush( const M8_FB16_RECT *d )
     if( r <= l || b <= t ) {
         return;
     }
+    /* The desktop's fills and its icon labels' boxes start on a magic pixel: one read, not a scan. */
+    if( m8_bg_on && !m8_bg_skip ) {
+        WORD v;
+
+        m8_copy32( m8_fb16_msel, M8_FB16_ROWOFF( t ) + (DWORD)l * 2, (BYTE FAR *)&v, 2 );
+        if( v == M8_BG_MAGIC ) {
+            m8_bg_paint( l, t, r, b );
+        }
+    }
     if( (long)(r - l) * (b - t) >= M8_FB16_SOLID_MIN && !m8_ov_hits( l, t, r, b ) &&
         m8_fb16_uniform( l, t, r, b, &c ) ) {
         m8_fb16_solid( l, t, r, b, c );
@@ -883,7 +900,9 @@ void m8_fb16_send_rect( int l, int t, int r, int b, int solid )
     d.t = t;
     d.r = r;
     d.b = b;
+    m8_bg_skip = 1;
     m8_fb16_flush( &d );
+    m8_bg_skip = 0;
 }
 
 /* The screen copied from (sx, sy) to l, t .. r, b, already done in RAM. The
@@ -1207,6 +1226,13 @@ static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPR
     if( !any ) {
         return;
     }
+    /* USER fills the desktop's update region as scanlines: in the magic colour it is painted, and
+     * the box's corner need not be in the region, so the flush's one-pixel check would miss it. */
+    if( m8_bg_on && c == M8_BG_MAGIC ) {
+        m8_bg_paint( box.l, box.t, box.r, box.b );
+        m8_fb16_flush( &box );
+        return;
+    }
     ix = one ? m8_fb16_flat( c ) : -1;
     if( ix < 0 || m8_fb16_edge_fine( box.l, box.t, box.r, box.b ) ) {
         m8_fb16_flush( &box );
@@ -1426,6 +1452,47 @@ void __far m8_fb16_device( LPDIBENGINE dev, LPBITMAPINFO info )
     dev->deEndAccess = (void (WINAPI *)())m8_fb16_end;
     m8_fb16_dev = dev;
     m8_fb16_depth = 0;
+    m8_bg_on = GetPrivateProfileInt( "display", "bgpaint", 0, "system.ini" ) != 0;
+}
+
+/* The painted desktop background (X41, docs/x41_painted_background_2026_12_01.md). With
+ * [display] bgpaint=1, every pixel GDI leaves in M8_BG_MAGIC is replaced, before it is sent,
+ * by an aperiodic pattern computed from its position under the 800x600 lettering (bgpaint.h).
+ * A wallpaper bitmap costs ~2.3 MB on the 5160; this costs a few KB of code and the lettering's
+ * 8 KB, both in this fixed segment. */
+#define M8_BG_FAR       __based( __segname( "M8DD_TEXT" ) )
+
+/* a * b: one 386 multiply, no helper. */
+static long m8_bg_mul( int a, long b );
+#pragma aux m8_bg_mul = ".386" "movsx eax, ax" "shl edx, 16" "mov dx, bx" "imul eax, edx" "mov edx, eax" "shr edx, 16" parm [ax] [dx bx] value [dx ax];
+
+/* To sel:off, a 32-bit offset, n bytes from the near buffer src. */
+static void m8_bg_put( WORD sel, DWORD off, const void *src, WORD n );
+#pragma aux m8_bg_put = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx esi, si" "movzx ecx, ax" "cld" "db 67h, 0F3h, 0A4h" "pop es" parm [dx] [cx bx] [si] [ax] modify [cx si di];
+
+#include "bgpaint.h"
+
+/* Row y's magic pixels in [l, r), painted in the frame buffer. */
+static void m8_bg_row( int y, int l, int r )
+{
+    WORD    *px = m8_fb16_src;
+    DWORD   off = M8_FB16_ROWOFF( y ) + (DWORD)l * 2;
+    int     n = r - l;
+
+    m8_copy32( m8_fb16_msel, off, (BYTE FAR *)px, (WORD)(n * 2) );
+    if( m8_bg_paint_px( px, n, l, y, m8_scr_x, m8_scr_y ) ) {
+        m8_bg_put( m8_fb16_msel, off, px, (WORD)(n * 2) );
+    }
+}
+
+/* Before a dirty rectangle goes to the card: its magic pixels become the background. */
+void __far m8_bg_paint( int l, int t, int r, int b )
+{
+    int y;
+
+    for( y = t; y < b; ++y ) {
+        m8_bg_row( y, l, r );
+    }
 }
 #pragma code_seg ( "_TEXT", "CODE" )
 
