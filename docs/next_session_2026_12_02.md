@@ -25,7 +25,23 @@ Plan for the round: `docs/plan_2026_12_01.md`. Bed results: `captures/2026-12-01
    bed README if it landed. Research: `docs/win95_media_polling_research_2026_12_01.md` (CDVSD via AIN).
 4. Boot-time polling of 3DAh (3.5 M) and DMA port 0 (2.3 M): boot only.
 
-## Next, in order
+## Owner's direction (12-01 close): real driver traction next session
+
+Aim: visible progress on the driver, then move on to other issues and the BlueSCSI work (#50). Gains count even
+when slow. A bed that tracks the card is the means: build and bench on the bed, card only to confirm.
+
+Session shape (pick per the cost of each, say which need the card):
+1. **Titles as tests:** DirectDraw, Direct3D and DirectX titles not yet run (`docs/test_titles_2026_11_13.md`,
+   `docs/period_benchmarks_and_titles_2026_12_01.md`, P2 table in `playable_3d_plan.md`); each names what the
+   driver lacks, fixed for the class.
+2. **Our own demo:** M8SHOW / X36 scene through Direct3D on Windows (X36 step 3) and the DirectXT side (X29,
+   X40): shows off the card and doubles as a repeatable bench.
+3. **A system-wide bench:** WinBench 96 (`Downloads\Winstone_96.rar`, Graphics WinMark) or similar, to find
+   areas beyond graphics to zone in on. Run unattended on the bed first.
+4. **Bed alignment round 2** alongside (below, item 4), so more of this moves off the card.
+5. RAM items (locked RAM, tiled wallpaper) stay on the list: paging is the largest cost measured.
+
+## Next, in order (from 12-01's findings)
 
 1. **Locked RAM:** list VxDs and resident drivers on the card (SYSTEM.INI, VMM32, BOOTLOG.TXT), price each,
    M8MEM before/after removing candidates on the bed (bed memory matches the card).
