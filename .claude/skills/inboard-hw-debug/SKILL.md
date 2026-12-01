@@ -8602,3 +8602,19 @@ VMCPD reports coprocessor type >= 3 (DSOUND.DLL `beb36ee8`); without one it mixe
 - A `Hook_Device_Service` hook that reports zero needs a positive control: count every call it sees, or a
   broken hook reads as "the service is never called".
 - Kept in place by `tools/bed_launch.ps1`, which refuses a BL3 Inboard bed without `fpu_type = 387`.
+
+## Technique 155: a 16 bpp Mach8 picture is dithered twice - read RAM before diagnosing it
+
+2026-12-01, X41 painted background. The first bed capture showed the pattern stippled; it was read as a GDI
+dither and the magic colour was changed twice, which broke a working paint. Two dithers stack here:
+
+- **The card's own.** The Mach8 shows 256 colours; `fb16.c` keeps a 5-6-5 frame in RAM and dithers it to the
+  palette (4x4 Bayer, later the fine R2 pass). A stipple in any capture of a 16 bpp desktop is normal.
+- **The DIB Engine's.** A brush colour it cannot hold exactly in 5-6-5 is filled as a 4x4 dither *in RAM*.
+  RGB(33,65,33) left 1 pixel in 16 at 2204h; RGB(32,64,32) and RGB(64,0,64) left none. Channels of 0 or 255
+  are always exact.
+
+How to tell them apart: per 4x4 block of the capture, are 15 of 16 pixels still the unpainted colour's
+dither (RAM is wrong) or is every pixel a palette mix of the intended colour (the card's dither, fine)?
+Better: FB16CHK or the RAM frame itself. Any magic value or colour key compared in a 16 bpp RAM frame must
+be exact in 5-6-5 (worklist X44).
