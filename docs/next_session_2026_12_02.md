@@ -62,3 +62,25 @@ Session shape (pick per the cost of each, say which need the card):
 - 86box_auto: `0e06740ab` (I/O price + port census) committed locally; `src/scsi/scsi_device.c` SCSI log and the
   older `vid_ati_mach8.c` diagnostic uncommitted.
 - Card: M8FP.DRV, idle at the desktop.
+
+## 12-01 evening state (usage limit hit mid-task)
+
+Pushed: `baf981a` standing agent rule; `4e3b64f` mode-set code to M8DD_TEXT (trace build fixed; NO RAM saved:
+M8DD_TEXT is a fixed segment, correction in `captures/2026-12-01_text_seg/README.md`, uncommitted); `2465fa5`
+pageable shadow lost; `6cf2376` SB Pro block fix (on card and bed, confirmed by ear); `755254a` bed stub ports;
+`be84c65` demo_run; `a31c771` X41 design + tile tool.
+
+Uncommitted, in the tree:
+- **X41 painted background** (`fb16.c` m8_bg_*, `bglogo.h`, `tools/wallpaper/pentagrid.py`,
+  `docs/captures/2026-12-01_x41/`): first bed try painted nothing (RGB 8,4,8 is stored as black) and cost 0.76x
+  (scan on every flush). Fixed: magic RGB(33,65,33) = 2204h, one-pixel check first. Built
+  (`scratchpad\bg2_rel`); the bed deploy failed at a `put` (exit 11) - not looked at. Bed has `[display]
+  bgpaint=1`, desktop colour 33 65 33 set, `DXTWALL.BMP` renamed `.OFF`, SYSTEM.INI backup `SYSTEM.BGB`.
+  Next: deploy M8BG2 on the bed, look, bench vs `lk_head1`, M8MEM, FB16CHK; then the card.
+- **One-shadow** (`dd16.c`, `m8dd32.c`, opt-in `[ddraw] oneshadow=1`): bed A/B showed no gain, but engagement is
+  NOT proven - add a trace of the shadow size first. Do not commit until then.
+- The enable.c / text_seg README corrections above.
+
+Findings: wallpaper costs ~2.3 MB on the card (card runs with none now); the bitmap differences after an 8 bpp
+DirectDraw session are bed-only (card clean with a real round trip); card pg640 no heap, no wallpaper 0.97 fps.
+Bed `vm_5160_dbg` running; ATI bed closed. Card on M8SEG, sound patch in, no wallpaper.
