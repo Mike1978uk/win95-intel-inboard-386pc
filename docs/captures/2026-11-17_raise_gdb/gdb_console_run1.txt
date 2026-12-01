@@ -1,0 +1,5 @@
+The target architecture is set to "i386".
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0xfffffff0 in ?? ()
+Hardware assisted breakpoint 1 at 0xbff9a00e

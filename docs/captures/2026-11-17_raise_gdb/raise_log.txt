@@ -1,0 +1,10 @@
+warning: No executable has been specified and target does not support
+determining executable automatically.  Try using the "file" command.
+0xfffffff0 in ?? ()
+Hardware assisted breakpoint 1 at 0xbff9a013
+RAISE eip=bff9a013 esp=0063fcf4
+0x63fcf4:	0x00401061	0xe0c0ffee	0x00000000	0x00000002
+0x63fd04:	0x0063fd08	0x11111111
+0x63fd08:	0x11111111	0x22222222	0x81526d00	0x81527e84
+0x63fd18:	0x00000000	0x0063fd28	0x004017b3	0x0063fe38
+[Inferior 1 (Remote target) exited normally]
