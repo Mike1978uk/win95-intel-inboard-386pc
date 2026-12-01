@@ -96,9 +96,8 @@ static WORD m8_int2f_get_vm( unsigned ax );
 /* The depth Windows started in: only a 16 bpp desktop changes depth live (ReEnable). */
 static int m8_desk16;
 
-/* Mode-set code runs only inside GDI calls, where a page fault is allowed, so it lives
- * in dd16.c's pageable segment, not the locked one the cursor needs. What it calls in
- * _TEXT must be __far. */
+/* Mode-set code lives in dd16.c's segment: the compact model's one code segment is full.
+ * Both are fixed, so this moves room, not RAM. What it calls in _TEXT must be __far. */
 #pragma code_seg ( "M8DD_TEXT", "CODE" )
 /* vga_ok: DirectDraw's SetDisplayMode (ReEnable) may ask for M8_MODE_VGA; a
  * desktop may not, its PDevice being one nobody sees. */
