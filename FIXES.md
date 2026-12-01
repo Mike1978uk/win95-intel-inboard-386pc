@@ -42,6 +42,32 @@ following the references out of `[PNPB002_Device]` transitively, so the install 
 byte for byte and only the file source changes. It is nonetheless **untested** — built and
 internally consistent, never installed. Suggested by @andrew-hoffman on issue #5.
 
+### `MSSBLST.DRV` — Sound Blaster Pro start-up stutter
+
+**[⬇ MSSBLST_INBOARD.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/sound/MSSBLST_INBOARD.DRV)** · md5 `bdb2c63f1cc9ec2678be71f0ddad5fb8` · 40,848 bytes
+· [stock original](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/sound/MSSBLST_stock.DRV) `832370426db9827742fb13e5aa838697`
+· [patcher](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/sound/patch_mssblst_drv_block.py)
+
+Fixes the **Windows start-up sound stuttering**. The stock 16-bit wave driver sets the DSP auto-init
+block (the sound played between two interrupts) to bytes-per-second / 16: 1,376 bytes, 62 ms at
+22,050 Hz 8-bit mono. During start-up the PIO disk (XT-CF) and paging hold the interrupt off for
+longer than 62 ms, so the sound gaps.
+
+One byte: `seg06:160B` `mov cl,4` → `mov cl,2` (file offset `0x856B`). The block becomes bytes/s / 4:
+5,512 bytes, 250 ms, still under the driver's half-buffer cap, so no new memory. Desktop sounds may
+start up to 250 ms later. DirectSound (`SBDS.VXD`) does not use this path.
+
+**Install.** Windows holds the driver open, so copy it from DOS, or with the CF card in a reader, to
+`C:\WINDOWS\SYSTEM\MSSBLST.DRV`. Or stage it as `MSSBLST.NEW` and add to `WININIT.INI`:
+`[rename]` / `C:\WINDOWS\SYSTEM\MSSBLST.DRV=C:\WINDOWS\SYSTEM\MSSBLST.NEW`, then restart. Do it after
+the Sound Blaster Pro driver is installed, as with `MSSBLST.VXD`. Keep the stock file to undo. It is
+independent of the `.VXD` fix; use both. The patcher refuses any file but the stock md5.
+
+**Confirmed on real hardware 2026-12-01:** start-up sound clean (owner, by ear); md5 of the loaded
+file verified on the card. **Not separately tested:** other desktop sounds, a DirectSound game.
+The [Have Disk package](https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/dist/havedisk-sbpro) still ships the stock `MSSBLST.DRV` for now.
+Research: [`docs/win95_sb_wave_buffer_research_2026_12_01.md`](docs/win95_sb_wave_buffer_research_2026_12_01.md).
+
 ### `VDMAD.VXD` — Sound Blaster Pro BSOD
 
 **[⬇ VDMAD_INBOARD_FIXED.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/VDMAD_INBOARD_FIXED.VXD)** · md5 `09af55b032aa7139d92d34b4246e7a05` · 41,844 bytes

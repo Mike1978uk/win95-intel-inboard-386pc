@@ -54,6 +54,30 @@ else needs to change.
 | stock | `cc7e63aacb1f599fcd5b3fa1eb98169c` |
 | patched | `dcf32b4a7d8dbcc47e659847742417b6` |
 
+## The start-up stutter fix (MSSBLST.DRV)
+
+**Confirmed on real hardware 2026-12-01:** start-up sound clean (owner, by ear); md5 of the loaded
+file verified on the card. One byte changed (`mov cl,4` to `mov cl,2`): the wave driver's DSP block
+goes from 62 ms to 250 ms, so the PIO disk and paging cannot starve it during start-up. Not
+separately tested: other desktop sounds, a DirectSound game. The Have Disk package still ships the
+stock `MSSBLST.DRV` for now.
+
+Windows holds the driver open. Install the Sound Blaster Pro driver first, then either copy
+`MSSBLST_INBOARD.DRV` over `C:\WINDOWS\SYSTEM\MSSBLST.DRV` from DOS (or with the CF in a reader), or
+copy it as `MSSBLST.NEW` and add to `WININIT.INI`:
+
+```
+[rename]
+C:\WINDOWS\SYSTEM\MSSBLST.DRV=C:\WINDOWS\SYSTEM\MSSBLST.NEW
+```
+
+Restart. Keep the stock file to undo. Independent of the `.VXD` fix; use both.
+
+| File | md5 |
+|---|---|
+| stock | `832370426db9827742fb13e5aa838697` |
+| patched | `bdb2c63f1cc9ec2678be71f0ddad5fb8` |
+
 ## Checking any other driver
 
 `scripts/vxd_dma_audit.py` is read-only and takes seconds:

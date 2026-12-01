@@ -92,6 +92,8 @@ at the center of the fix.
   ([analysis](docs/ls120_keyboard_root_cause.md))
 - Network working using stock Windows 95 3com 3c509b driver from Windows. Hand configured IP, gateway and subnet and navigated to frogfind.com
 - Sound Blaster Pro audio, clean, confirmed on real hardware 2026-08-24 (see below)
+- Start-up sound stutter: one-byte `MSSBLST.DRV` patch, confirmed on real hardware 2026-12-01 (start-up
+  sound clean, by ear; other sounds not separately tested) ([FIXES.md](FIXES.md))
 - Accelerated video — ATI Mach8 (Graphics Ultra) at 1024x768x256, confirmed on real hardware
   2026-08-24 (see below)
 
