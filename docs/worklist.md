@@ -331,6 +331,7 @@ like a timer tick (~170 us measured for #45). Ideas, cheapest first - measure be
 - [ ] **S3 Fewer bytes - the card as decoder:** the SB's DSP decodes Creative ADPCM (4-, 2.6- and 2-bit) in hardware.
       Same principle as the Mach8 work - send intent, not samples: 4-bit ADPCM halves the DMA traffic of 8-bit PCM.
       Check the SB Pro's DSP version supports auto-init ADPCM, and the quality. Dropped: ADPCM does not fit, DirectSound hands us mixed PCM (see S6).
+- [x] **S7 Start-up sound stutter (owner, 12-01).** The 16-bit wave driver `MSSBLST.DRV` played 62 ms between interrupts; one byte makes it 250 ms. On the card and the bed, confirmed by ear (`6cf2376`, FIXES.md, post-install bundle). Card start-up clean again on 12-01 evening with the painted background; a stutter heard on the bed that evening was the bed's.
 - [ ] **S4 Mix on the 486** into one stream (FastDoom's approach) rather than several; the CPU has cycles, the bus has none.
 - [ ] **S5 The demoscene end:** cycle-exact PC-speaker / DAC tricks are a later, separate study.
 - [ ] **S6 SBDS mixes - THE AIM for DirectSound (owner, 11-24: "exactly the design we aim for"):**

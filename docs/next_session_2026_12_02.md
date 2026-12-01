@@ -84,3 +84,30 @@ Uncommitted, in the tree:
 Findings: wallpaper costs ~2.3 MB on the card (card runs with none now); the bitmap differences after an 8 bpp
 DirectDraw session are bed-only (card clean with a real round trip); card pg640 no heap, no wallpaper 0.97 fps.
 Bed `vm_5160_dbg` running; ATI bed closed. Card on M8SEG, sound patch in, no wallpaper.
+
+## 12-01 late (owner present; ends here)
+
+**Standing:** prescribed tasks go to cheaper agents (Haiku commits, Sonnet write-ups); Opus diagnoses.
+
+Done and pushed: X41 painted background (`1bf7109`, card 1.039x, pixels same, owner: looks right, start-up sound
+clean); dist/mach8 refreshed to the card build with the install steps (`f53c39e`); retrospective + technique 155
+(`fa87938`, `44f27f5`); plan X45-X47, X42 Doom census, X44 audit (`e386fd9`). Card: `m8x41.drv`, `bgpaint=1`,
+desktop 255 0 255, original `SYSTEM.INI` as `C:\WINDOWS\SYSTEM.X41`.
+
+Lesson of the evening (technique 155): the first bed picture was right; the card's 256-colour dither was misread
+as a fault and the magic colour changed twice. Read RAM before diagnosing a 16 bpp picture.
+
+In the tree, not committed (in this order next session):
+1. **One-shadow** (`dd16.c`, `m8dd32.c` struct field + `m8dd_row`, `m8d3d.c` stat note, `M8CENSUS.C`): census
+   line `flipchain oneshadow N shadow BYTES`. Off: shadow 1,174,958 bytes locked (not the ~300 KB assumed). The
+   on/off pg640 run on the bed (`o2_*` labels in the bed's `C:\M8DDB.TXT`, `M8CENSUS.TXT`, `M8MEM.TXT`) - result
+   below if it landed. The `oneshadow=1` line went in LF-only; the census says whether it took.
+2. **X45 doubled rows** (`m8dd32.c` `m8dd_dfr_flush`: `dup[]`, copy from the row above after the fills, stat
+   [116]) and `M8DDB pg640d` (`tools/m8ddbench/M8DDB.C`). Built (`x45_rel` in the session scratchpad; rebuild
+   from the tree). Not yet run. Test: bed `pg640d 0` before (M8BG7) and after, census "rows copied" > 0 and
+   frames/s up; then the card; then Doom 95 by the owner. m8dd32.c holds both changes: commit one-shadow first
+   (or revert it), then X45.
+3. `docs/worklist.md` S7 line (sound fix recorded as done) - commit with the next batch.
+
+Bed `vm_5160_dbg` left running (owner: keep it for one-shadow) on `M8BG7` (X41 + one-shadow code), desktop
+magenta, `bgpaint=1`.
