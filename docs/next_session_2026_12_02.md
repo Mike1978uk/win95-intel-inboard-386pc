@@ -111,3 +111,8 @@ In the tree, not committed (in this order next session):
 
 Bed `vm_5160_dbg` left running (owner: keep it for one-shadow) on `M8BG7` (X41 + one-shadow code), desktop
 magenta, `bgpaint=1`.
+
+**One-shadow engaged (12-01 late, bed census):** off: shadow 1,172,622 bytes (hog 0), 1,198,037 (hog 512);
+on: `oneshadow 1`, shadow 745,781 - 427 KB less locked RAM during DirectDraw. fps and page-ins of the `o2_*`
+runs: in the bed's `C:\M8DDB.TXT` (the last run was finishing at session end). X47 (slow redraw after each
+DirectDraw run with the painted background) now first on the list - worklist note in the tree.
