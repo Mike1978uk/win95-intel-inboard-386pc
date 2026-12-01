@@ -379,7 +379,8 @@ Full write-up of the original submission, with the testing matrix and known limi
   suppressors applied **at install**, so the keyboard survives it. One INF line differs from
   the vendor original
 - **[`dist/mach8/`](dist/mach8/)** — Windows 95 driver for the ATI Graphics Ultra (Mach8) with a
-  DirectDraw/Direct3D HAL: copy two files, merge a `.REG`, restart. Preview; the files the 5160 runs
+  DirectDraw/Direct3D HAL: copy two files, merge a `.REG`, restart. Preview; the files the 5160 runs,
+  with the optional painted desktop background (a pentagrid instead of a 2.3 MB wallpaper bitmap)
 - **[`dist/scsicache/`](dist/scsicache/)** — `SCSICACH.EXE`: reads each SCSI device's cache
   settings through Windows 95's ASPI layer, read only
 - **`tools/`** — deployment and capture scripts (`deploy_sound_fix.sh`, `deploy_premonolith.sh`,
