@@ -148,6 +148,22 @@ Write-Host "scale $Scale"
 # 4. Launch with the MSYS2 runtime on PATH; -P and -L, plus the automation socket when asked (see src/86box.c).
 $env:PATH = "$msys;$env:PATH"
 if (Test-Path $Log) { Remove-Item $Log }
+# Each running bed needs a GDB stub port of its own. Windows lets a second bed listen on a port
+# another bed holds, and the release below then reaches the first bed: the second stays paused.
+$cfgText = [IO.File]::ReadAllText($cfg)
+$gm = [regex]::Match($cfgText, '(?m)^gdbstub_port\s*=\s*(\d+)')
+$want = if ($gm.Success) { [int]$gm.Groups[1].Value } else { 12345 }
+$held = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $_.LocalPort })
+if ($held -contains $want) {
+  $free = 12346..12445 | Where-Object { $held -notcontains $_ } | Select-Object -First 1
+  if ($gm.Success) { $cfgText = $cfgText.Remove($gm.Index, $gm.Length).Insert($gm.Index, "gdbstub_port = $free") }
+  elseif ($cfgText -match '(?m)^\[General\]\r?$') { $cfgText = $cfgText -replace '(?m)^\[General\]\r?$', "[General]`r`ngdbstub_port = $free" }
+  else { $cfgText = "[General]`r`ngdbstub_port = $free`r`n`r`n" + $cfgText }
+  $tmp = "$cfg.tmp"
+  [IO.File]::WriteAllText($tmp, $cfgText)
+  Move-Item -Force $tmp $cfg
+  Write-Host "gdb   port $want held by another bed: this bed uses $free"
+}
 $launchArgs = @('-P', $VmPath, '-L', $Log)
 if ($Automation -gt 0) { $launchArgs += @('--automation', "tcp:127.0.0.1:$Automation", '--automation-token-file', (Join-Path $VmPath 'automation.token')) }
 $p = Start-Process $Exe -ArgumentList $launchArgs -WorkingDirectory $VmPath -PassThru
