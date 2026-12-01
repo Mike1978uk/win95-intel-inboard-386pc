@@ -30,6 +30,24 @@ and swap in use 6.28 -> 4.42 MB with it removed; one reading each, different upt
 - Which entry points carry USER's desktop fill at 16 bpp (PatBlt PATCOPY with the desktop brush; Output
   rectangles): confirm on the bed with the trace build before hooking.
 
+## Retrospective (owner, 12-01: "could that have further use ... in the driver work in directx")
+
+What X41 taught, checked against `m8d3d.c`, `m8dd32.c`, `fb16.c` and `tools/dos3d/m8dos.c`:
+
+1. **Distance to the next change, not a test per pixel.** `m8_bg_next` gives the pixels until a projection
+   next changes what it draws, so the colour is worked out once a run (about 12 pixels). Direct3D textures
+   are drawn today as one colour a triangle (`m8d3d_pal_quad`, a vote over 3x3 texels). A magnified
+   texture has the same shape: the next texel edge is one division away, and a run of one texel can go to
+   the card as an engine fill. Break-even against host pixels is ~10 pixels a run, as here. X42.
+2. **Computed surfaces.** A floor or sky from position costs no texture RAM and no upload. The pentagrid
+   is flat rhombs, so in a 3D scene it is polygon fills, the engine's cheapest work. For the X36 scene and
+   the X40 racer. X43.
+3. **A magic value at 16 bpp must be exact in 5-6-5.** The DIB Engine dithers a brush it cannot hold, which
+   left 1 pixel in 16 or none at the magic value. Any colour key compared in a 16 bpp frame (DirectDraw at
+   16 bpp, `fb16.c`) needs the same care. X44.
+4. **Read RAM before diagnosing a picture.** The 16 bpp desktop is dithered to 256 colours on the card;
+   a stipple in a capture is that dither. FB16CHK or the RAM frame first. For `inboard-hw-debug`.
+
 ## Test
 
 Bed then card: M8MEM committed/swap against `DXTWALL.BMP` and against none; FB16CHK 0 after full refine;
