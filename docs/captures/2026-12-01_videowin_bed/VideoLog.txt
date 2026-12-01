@@ -1,0 +1,28 @@
+
+    ***************************************************************************
+
+      Windows 9X/NT/2K/XP Video Test Version 3.2, 2/1/1980 0:8:52 
+
+                  Copyright (C) 2001, Roy Longbottom
+
+               .......... Millions of Pixels Per Second ........... ..Frames/Second..
+  Resolution   BitBlt1  Ellipse Rectfill SetPixel DrawLine  BitBlt2 Lines10K Ellips1K
+
+
+    ***************************************************************************
+
+      Windows 9X/NT/2K/XP Video Test Version 3.2, 2/1/1980 0:19:39 
+
+                  Copyright (C) 2001, Roy Longbottom
+
+               .......... Millions of Pixels Per Second ........... ..Frames/Second..
+  Resolution   BitBlt1  Ellipse Rectfill SetPixel DrawLine  BitBlt2 Lines10K Ellips1K
+
+  800  600 16     0.15    0.025     0.12    0.003     0.05     0.19     0.00     0.01
+
+  Windows 95 Version 4.0, build 950, 
+  CPU Type 80486
+  Memory 4996 KB, Free 0 KB
+
+  Run Time Each Test 5 seconds, end at 2/1/1980 0:44:44 
+ 
