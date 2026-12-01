@@ -24,3 +24,5 @@ Suggested by @andrew-hoffman on [#50](https://github.com/Mike1978uk/win95-intel-
 
 ## Next
 Nothing built. Order if pursued: LUN test, DaynaPORT NDIS question, then read jcs's host client once published.
+
+Host client (Andrew, #50, 2026-11-30 18:05): Detritus, jcs's browser for classic Mac System 6, https://jcs.org/2026/11/25/detritus - the intended client of the TLS device. Mac-only; nothing for Win9x yet. Not read in detail.

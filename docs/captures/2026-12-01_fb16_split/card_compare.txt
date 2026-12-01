@@ -1,0 +1,70 @@
+Transport error: No connection could be made because the target machine actively refused it.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: Connection to 192.168.68.62:9869 timed out.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: Connection to 192.168.68.62:9869 timed out.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: Connection to 192.168.68.62:9869 timed out.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: Connection to 192.168.68.62:9869 timed out.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: Connection to 192.168.68.62:9869 timed out.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: No connection could be made because the target machine actively refused it.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: No connection could be made because the target machine actively refused it.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: No connection could be made because the target machine actively refused it.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: No connection could be made because the target machine actively refused it.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: No connection could be made because the target machine actively refused it.
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+Transport error: Unable to read data from the transport connection: A connection attempt failed because the connected party did not properly respond after a period of time, or established connection failed because connected host has failed to respond..
+Target was 192.168.68.62:9869. Is the guest up and the agent's port forwarded? Choose another target with -Host <address> -Port <n>.
+exit 0
+idle: {"Success":true,"RequestId":1572400598,"AgentBuild":"v0.19.0","BootCounter":532,"Mode":"Direct","ExitCode":0,"ResultCategory":0,"NativeError":0,"ElapsedMilliseconds":51630,"Stdout":"  1 s  cpu 100 %  quiet 0\r\n  2 s  cpu 100 %  quiet 0\r\n  3 s  cpu 100 %  quiet 0\r\n  4 s  cpu 100 %  quiet 0\r\n  5 s  cpu 100 %  quiet 0\r\n  6 s  cpu 100 %  quiet 0\r\n  7 s  cpu 100 %  quiet 0\r\n  8 s  cpu   0 %  quiet 1\r\n  9 s  cpu   0 %  quiet 2\r\n 10 s  cpu   0 %  quiet 3\r\n 11 s  cpu  11 %  quiet 0\r\n 12 s  cpu  11 %  quiet 0\r\n 13 s  cpu  10 %  quiet 1\r\n 14 s  cpu   9 %  quiet 2\r\n 15 s  cpu  19 %  quiet 0\r\n 16 s  cpu  17 %  quiet 0\r\n 17 s  cpu   5 %  quiet 1\r\n 18 s  cpu  10 %  quiet 2\r\n 19 s  cpu   4 %  quiet 3\r\n 20 s  cpu   7 %  quiet 4\r\n 21 s  cpu   7 %  quiet 5\r\n 22 s  cpu   9 %  quiet 6\r\n 23 s  cpu   1 %  quiet 7\r\n 24 s  cpu  15 %  quiet 0\r\n 25 s  cpu   8 %  quiet 1\r\n 26 s  cpu  11 %  quiet 0\r\n 27 s  cpu   7 %  quiet 1\r\n 28 s  cpu  15 %  quiet 0\r\n 29 s  cpu   1 %  quiet 1\r\n 30 s  cpu   0 %  quiet 2\r\n 31 s  cpu   0 %  quiet 3\r\n 32 s  cpu   2 %  quiet 4\r\n 33 s  cpu   2 %  quiet 5\r\n 34 s  cpu   6 %  quiet 6\r\n 35 s  cpu   0 %  quiet 7\r\n 36 s  cpu   5 %  quiet 8\r\n 37 s  cpu   2 %  quiet 9\r\n 38 s  cpu   0 %  quiet 10\r\n","Stderr":"","StdoutBytes":1027,"StderrBytes":0,"StdoutTruncated":false,"StderrTruncated":false,"TimedOut":false,"Cancelled":false,"CaptureMode":"pipes","GuiWindow":false,"Detached":false,"Orphaned":false}
+== card_cwb1  driver m8cw.drv  800x600x16  2026-11-23 20:09  1000 ms + == card_cwb2  driver m8cw.drv  800x600x16  2026-11-23 20:10  1000 ms
+== card_splt2  driver m8splt2.drv  800x600x16  2026-12-01 10:06  1000 ms
+test             card_cwb1,card_cwb2 ops/s card_splt2 ops/s     B/A  pixels
+text_sys                  225.1          240.0    1.07  same
+text_same                 293.9          191.7    0.65  same  <--
+text_gui                  394.5          271.3    0.69  same  <--
+text_varied               181.6          167.7    0.92  same  <--
+fill_small                388.1          349.9    0.90  same  <--
+fill_large                  9.1            9.2    1.01  same
+fill_hatch                 58.5           28.5    0.49  same  <--
+fill_xor                  114.7          182.6    1.59  same
+dstinvert                  23.6           66.2    2.80  same
+blit_small                582.3          579.7    1.00  same
+blit_large                 39.3           40.0    1.02  same
+scroll                      8.4            8.6    1.02  same
+bmp_icon                  360.1          293.2    0.81  same  <--
+bmp_card                  120.0           71.0    0.59  same  <--
+bmp_changing              117.1           76.4    0.65  same  <--
+bmp_large                   5.3            4.8    0.92  same  <--
+dib_8bpp                   21.5           17.4    0.81  same  <--
+stretch_dib                27.3           12.9    0.47  same  <--
+stretchblt                 43.0           23.5    0.55  same  <--
+mono_bmp                    9.4            8.1    0.86  same  <--
+draw_icon                  82.2           72.1    0.88  same  <--
+scr_to_mem                265.2          273.6    1.03  same
+mem_to_mem                 93.0           75.0    0.81  same  <--
+drag_frame                 12.7           11.8    0.93  same  <--
+lines                      96.2           99.1    1.03  same
+lines_hv                   47.6           46.8    0.98  same
+lines_dash                 83.2           89.8    1.08  same
+rubber_band               160.0          148.3    0.93  same  <--
+setpixel                 1068.8         1112.1    1.04  same
+getpixel                 2361.0         2357.7    1.00  same
+polygon                    15.7           15.8    1.00  same
+rectangle                 109.1          109.8    1.01  same
+floodfill                   1.5            1.6    1.01  same
+cursor_move               382.1          430.9    1.13  same
+ellipse                    24.3           25.0    1.03  same
+focus_rect                213.1          217.6    1.02  same
+card_splt2 faster in 5, slower in 17; pixels differ in 0 tests
+geometric mean B/A 0.915
+
+
+[exited with code 0]

@@ -1,0 +1,141 @@
+diff --git a/drivers/mach8_display/src/fb16.c b/drivers/mach8_display/src/fb16.c
+index 4842715..0d6fa07 100644
+--- a/drivers/mach8_display/src/fb16.c
++++ b/drivers/mach8_display/src/fb16.c
+@@ -863,6 +863,13 @@ static void m8_fb16_add( const M8_FB16_RECT *n )
+     m8_fb16_union( &m8_fb16_dirty[best], n );
+ }
+ 
++/* In the cold segment (below): a one-colour box inside the rectangle as a fill, the rest round it
++ * through m8_fb16_piece_far. 0 = no box worth it, nothing drawn. */
++int __far m8_fb16_split( int l, int t, int r, int b );
++
++/* Set while the split's pieces are flushed: a piece is not split again. */
++static int m8_fb16_nosplit;
++
+ /* One dirty rectangle to the card, clipped to the screen. */
+ static void m8_fb16_flush( const M8_FB16_RECT *d )
+ {
+@@ -878,11 +885,27 @@ static void m8_fb16_flush( const M8_FB16_RECT *d )
+     if( (long)(r - l) * (b - t) >= M8_FB16_SOLID_MIN && !m8_ov_hits( l, t, r, b ) &&
+         m8_fb16_uniform( l, t, r, b, &c ) ) {
+         m8_fb16_solid( l, t, r, b, c );
++    } else if( !m8_fb16_nosplit && (long)(r - l) * (b - t) >= M8_FB16_HASH_MIN &&
++               !m8_ov_hits( l, t, r, b ) && m8_fb16_split( l, t, r, b ) ) {
++        return;
+     } else {
+         m8_fb16_send( l, t, r, b );
+     }
+ }
+ 
++void __far m8_fb16_piece_far( int l, int t, int r, int b )
++{
++    M8_FB16_RECT    d;
++
++    d.l = l;
++    d.t = t;
++    d.r = r;
++    d.b = b;
++    m8_fb16_nosplit = 1;
++    m8_fb16_flush( &d );
++    m8_fb16_nosplit = 0;
++}
++
+ /* A rectangle DirectDraw changed (M8_ESC_FB16SEND), as GDI's are sent;
+  * `solid` 1: DirectDraw filled it with one colour, so it is not scanned;
+  * 2: it is exactly what changed, so it is sent whole. */
+@@ -1743,6 +1766,94 @@ void __far m8_fb16_bg_lend( int on )
+     m8_fb16_bg_lent = on != 0;
+     m8_fb16_bg_flush();
+ }
++
++void __far m8_fb16_piece_far( int l, int t, int r, int b );
++
++/* Shortest run that may be the box, and the least box worth a split, in 4x4 blocks: areas are
++ * compared as (w / 4) * (h / 4) in 16 bits, as this segment cannot call the 32-bit multiply. */
++#define M8_FB16_RUN_MIN     16
++#define M8_FB16_SPLIT_BLKS  32
++
++/* A rectangle that is not one colour is often one colour inside a frame: a filled box with a
++ * border, a window's client area, a button. Its rows' longest one-colour runs, where the same run
++ * repeats down the most rows, are that box: it goes as one fill, and the four pieces round it as
++ * fills where they are one colour (a border line), else as pixels. Each row of the rectangle is
++ * read once; nothing is stored in the run loop. */
++int __far m8_fb16_split( int l, int t, int r, int b )
++{
++    int     w = r - l;
++    int     y;
++    int     x;
++    int     x0;
++    int     cl;
++    int     cr;
++    WORD    cc = 0;
++    int     sl = 0;
++    int     sr = 0;
++    int     st = 0;
++    WORD    sc = 0;
++    int     bl = 0;
++    int     br = 0;
++    int     bt = 0;
++    int     bb = 0;
++    WORD    best = 0;
++    WORD    a;
++
++    if( w <= 0 || w > M8_FB16_MAXW ) {
++        return( 0 );
++    }
++    for( y = t; y <= b; ++y ) {
++        cl = cr = 0;
++        if( y < b ) {
++            m8_copy32( m8_fb16_sel, M8_FB16_ROWOFF( y ) + (DWORD)l * 2, (BYTE FAR *)m8_fb16_src,
++                       (WORD)(w * 2) );
++            for( x0 = 0; x0 < w; x0 = x ) {
++                WORD v = m8_fb16_src[x0];
++
++                for( x = x0 + 1; x < w && m8_fb16_src[x] == v; ++x ) {
++                }
++                if( x - x0 > cr - cl ) {
++                    cl = x0;
++                    cr = x;
++                    cc = v;
++                }
++            }
++            if( cr - cl < M8_FB16_RUN_MIN ) {
++                cl = cr = 0;
++            }
++        }
++        if( sr > sl && (cl != sl || cr != sr || cc != sc) ) {
++            a = (WORD)((sr - sl) >> 2) * (WORD)((y - st) >> 2);
++            if( a > best ) {
++                best = a;
++                bl = sl;
++                br = sr;
++                bt = st;
++                bb = y;
++            }
++            sl = sr = 0;
++        }
++        if( sr <= sl && cr > cl ) {
++            sl = cl;
++            sr = cr;
++            sc = cc;
++            st = y;
++        }
++    }
++    /* A box under half the rectangle (a line of text, an icon) saves less bus than the extra
++     * sends round it cost: the rectangle goes whole. */
++    if( best < M8_FB16_SPLIT_BLKS || best < (WORD)(w >> 2) * (WORD)((b - t) >> 2) / 2 ) {
++        return( 0 );
++    }
++    bl += l;
++    br += l;
++    m8_fb16_piece_far( bl, bt, br, bb );
++    m8_fb16_piece_far( l, t, r, bt );
++    m8_fb16_piece_far( l, bb, r, b );
++    m8_fb16_piece_far( l, bt, bl, bb );
++    m8_fb16_piece_far( br, bt, r, bb );
++    return( 1 );
++}
+ #pragma code_seg ( "_TEXT", "CODE" )
+ 
+ /* M8_ESC_FB16BATCH: M8DD32's flip in one call. `in` is a count, then that
