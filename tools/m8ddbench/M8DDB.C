@@ -14,6 +14,7 @@
  *   M8DDB modex <label>  the same file: 320x200 at 8 bpp, full screen, with
  *                      DDSCL_ALLOWMODEX (DirectDraw's own Mode X or a driver
  *                      mode), then the desktop back
+ *   M8DDB pg640 <hogKB> <label>  640x480x8 page-ins under memory pressure (pg640)
  *
  * tools/m8_bench_compare.py sets two labels' results side by side.
  * Build: wcl386 -q -bt=nt -l=nt_win -ox -fe=M8DDB.EXE M8DDB.C advapi32.lib winmm.lib
@@ -1020,6 +1021,167 @@ static int modex( const char *label )
     return( 0 );
 }
 
+/* VMM page-ins so far (System Monitor's counter); 0 if unreadable. */
+static DWORD pageins( void )
+{
+    static HKEY h;
+    DWORD       v = 0;
+    DWORD       type;
+    DWORD       size = sizeof( v );
+
+    if( h == NULL ) {
+        HKEY s;
+
+        /* StatData only counts once StartStat has been read. */
+        if( RegOpenKeyEx( HKEY_DYN_DATA, "PerfStats\\StartStat", 0, KEY_READ, &s ) == ERROR_SUCCESS ) {
+            RegQueryValueEx( s, "VMM\\cPageIns", NULL, &type, (BYTE *)&v, &size );
+            RegCloseKey( s );
+        }
+        if( RegOpenKeyEx( HKEY_DYN_DATA, "PerfStats\\StatData", 0, KEY_READ, &h ) != ERROR_SUCCESS ) {
+            h = NULL;
+            return( 0 );
+        }
+        size = sizeof( v );
+    }
+    RegQueryValueEx( h, "VMM\\cPageIns", NULL, &type, (BYTE *)&v, &size );
+    return( v );
+}
+
+/* A stand-in for Doom 95 at 640x480x8, to find where paging starts without a person
+ * playing: a two-page flip chain; each frame is drawn into the program's own 300 KB
+ * buffer and copied into the back page through five band Locks, as Doom's ~5 Lock/Unlock
+ * pairs a Flip; `hog_kb` more of the program's memory is touched every frame as a game's
+ * heap would be. Every row changes every frame, with many runs a row, so the driver sends
+ * pixels as it does for Doom. */
+#define PG_W        640
+#define PG_H        480
+#define PG_BANDS    5
+#define PG_MS       15000
+
+static int pg640( int hog_kb, const char *label )
+{
+    DDSURFACEDESC       sd;
+    DDSCAPS             caps;
+    PALETTEENTRY        pe[256];
+    LPDIRECTDRAWPALETTE pal;
+    LPDIRECTDRAWSURFACE back = NULL;
+    HRESULT             res;
+    MEMORYSTATUS        ms0;
+    MEMORYSTATUS        ms1;
+    BYTE                *buf;
+    BYTE                *hog = NULL;
+    BYTE                ramp[2048];
+    DWORD               t0;
+    DWORD               t;
+    DWORD               p0;
+    DWORD               p1;
+    DWORD               frames = 0;
+    DWORD               locks = 0;
+    DWORD               fails = 0;
+    DWORD               k;
+    int                 b;
+    int                 y;
+
+    for( y = 0; y < (int)sizeof( ramp ); ++y ) {
+        ramp[y] = (BYTE)((y * 7) ^ (y >> 3));
+    }
+    buf = (BYTE *)VirtualAlloc( NULL, PG_W * PG_H, MEM_COMMIT, PAGE_READWRITE );
+    if( hog_kb > 0 ) {
+        hog = (BYTE *)VirtualAlloc( NULL, (DWORD)hog_kb * 1024, MEM_COMMIT, PAGE_READWRITE );
+    }
+    fprintf( out, "== %s  pg640  hog %d KB%s  %d ms\n", label, hog_kb,
+             hog_kb > 0 && hog == NULL ? " (alloc failed)" : "", PG_MS );
+    if( buf == NULL ) {
+        fprintf( out, "no buffer\n\n" );
+        return( 1 );
+    }
+    ms0.dwLength = sizeof( ms0 );
+    GlobalMemoryStatus( &ms0 );
+    res = dd->lpVtbl->SetCooperativeLevel( dd, wnd, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN );
+    if( res == DD_OK ) {
+        res = dd->lpVtbl->SetDisplayMode( dd, PG_W, PG_H, 8 );
+    }
+    fprintf( out, "setmode %08lx\n", (unsigned long)res );
+    flush_out();
+    if( res != DD_OK ) {
+        return( 1 );
+    }
+    memset( &sd, 0, sizeof( sd ) );
+    sd.dwSize = sizeof( sd );
+    sd.dwFlags = DDSD_CAPS | DDSD_BACKBUFFERCOUNT;
+    sd.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE | DDSCAPS_FLIP | DDSCAPS_COMPLEX;
+    sd.dwBackBufferCount = 1;
+    res = dd->lpVtbl->CreateSurface( dd, &sd, &prim, NULL );
+    if( res == DD_OK ) {
+        caps.dwCaps = DDSCAPS_BACKBUFFER;
+        res = prim->lpVtbl->GetAttachedSurface( prim, &caps, &back );
+    }
+    fprintf( out, "flipchain %08lx\n", (unsigned long)res );
+    flush_out();
+    if( res == DD_OK ) {
+        for( k = 0; k < 256; ++k ) {
+            pe[k].peRed = (BYTE)k;
+            pe[k].peGreen = (BYTE)(255 - k);
+            pe[k].peBlue = (BYTE)(k * 3);
+            pe[k].peFlags = 0;
+        }
+        if( dd->lpVtbl->CreatePalette( dd, DDPCAPS_8BIT | DDPCAPS_ALLOW256, pe, &pal, NULL ) == DD_OK ) {
+            prim->lpVtbl->SetPalette( prim, pal );
+        }
+        p0 = pageins();
+        t0 = timeGetTime();
+        do {
+            for( y = 0; y < PG_H; ++y ) {
+                memcpy( buf + (DWORD)y * PG_W, ramp + ((y + frames * 3) & 1023), PG_W );
+            }
+            for( k = 0; hog != NULL && k < (DWORD)hog_kb * 1024; k += 4096 ) {
+                ++hog[k];
+            }
+            for( b = 0; b < PG_BANDS; ++b ) {
+                RECT r;
+
+                r.left = 0;
+                r.right = PG_W;
+                r.top = b * (PG_H / PG_BANDS);
+                r.bottom = r.top + PG_H / PG_BANDS;
+                memset( &sd, 0, sizeof( sd ) );
+                sd.dwSize = sizeof( sd );
+                if( back->lpVtbl->Lock( back, &r, &sd, DDLOCK_WAIT, NULL ) != DD_OK ) {
+                    ++fails;
+                    continue;
+                }
+                for( y = 0; y < PG_H / PG_BANDS; ++y ) {
+                    memcpy( (BYTE *)sd.lpSurface + y * sd.lPitch, buf + (DWORD)(r.top + y) * PG_W, PG_W );
+                }
+                back->lpVtbl->Unlock( back, sd.lpSurface );
+                ++locks;
+            }
+            prim->lpVtbl->Flip( prim, NULL, DDFLIP_WAIT );
+            ++frames;
+            t = timeGetTime() - t0;
+        } while( t < PG_MS );
+        p1 = pageins();
+        ms1.dwLength = sizeof( ms1 );
+        GlobalMemoryStatus( &ms1 );
+        fprintf( out, "frames %lu  locks %lu  fails %lu  fps100 %lu  pageins %lu  per lock x100 %lu\n",
+                 frames, locks, fails, frames * 100000UL / t, p1 - p0,
+                 locks ? (p1 - p0) * 100UL / locks : 0UL );
+        fprintf( out, "availphys KB before %lu  during %lu  load %lu%%\n", ms0.dwAvailPhys / 1024,
+                 ms1.dwAvailPhys / 1024, ms1.dwMemoryLoad );
+        back->lpVtbl->Release( back );
+        prim->lpVtbl->Release( prim );
+    }
+    res = dd->lpVtbl->RestoreDisplayMode( dd );
+    dd->lpVtbl->SetCooperativeLevel( dd, wnd, DDSCL_NORMAL );
+    fprintf( out, "restore %08lx\n\n", (unsigned long)res );
+    flush_out();
+    if( hog != NULL ) {
+        VirtualFree( hog, 0, MEM_RELEASE );
+    }
+    VirtualFree( buf, 0, MEM_RELEASE );
+    return( 0 );
+}
+
 int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
 {
     WNDCLASS        wc;
@@ -1092,6 +1254,15 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
         mx_h = 480;
         mx_bpp = 16;
         i = modex( cmd + 5 );
+        fclose( out );
+        dd->lpVtbl->Release( dd );
+        DestroyWindow( wnd );
+        return( i );
+    }
+    if( strncmp( cmd, "pg640 ", 6 ) == 0 ) {
+        char *lab = strchr( cmd + 6, ' ' );
+
+        i = pg640( atoi( cmd + 6 ), lab != NULL ? lab + 1 : "-" );
         fclose( out );
         dd->lpVtbl->Release( dd );
         DestroyWindow( wnd );

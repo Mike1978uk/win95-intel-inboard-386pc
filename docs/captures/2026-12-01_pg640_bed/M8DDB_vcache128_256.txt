@@ -1,0 +1,36 @@
+== pg640 0 vc0  driver m8pcl.drv  800x600x16  1980-01-02 00:02  1000 ms  directdraw
+caps  hw 85404c41  ckey 00002200  vidmem 0  HAL
+== vc0  pg640  hog 0 KB  15000 ms
+setmode 00000000
+flipchain 00000000
+frames 31  locks 155  fails 0  fps100 200  pageins 302  per lock x100 194
+availphys KB before 0  during 0  load 100%
+restore 00000000
+
+== pg640 512 vc512  driver m8pcl.drv  800x600x16  1980-01-02 00:04  1000 ms  directdraw
+caps  hw 85404c41  ckey 00002200  vidmem 0  HAL
+== vc512  pg640  hog 512 KB  15000 ms
+setmode 00000000
+flipchain 00000000
+frames 22  locks 110  fails 0  fps100 144  pageins 603  per lock x100 548
+availphys KB before 0  during 0  load 100%
+restore 00000000
+
+== pg640 512 vc512b  driver m8pcl.drv  800x600x16  1980-01-02 00:05  1000 ms  directdraw
+caps  hw 85404c41  ckey 00002200  vidmem 0  HAL
+== vc512b  pg640  hog 512 KB  15000 ms
+setmode 00000000
+flipchain 00000000
+frames 30  locks 150  fails 0  fps100 197  pageins 456  per lock x100 304
+availphys KB before 0  during 0  load 100%
+restore 00000000
+
+== pg640 1024 vc1024  driver m8pcl.drv  800x600x16  1980-01-02 00:06  1000 ms  directdraw
+caps  hw 85404c41  ckey 00002200  vidmem 0  HAL
+== vc1024  pg640  hog 1024 KB  15000 ms
+setmode 00000000
+flipchain 00000000
+frames 4  locks 20  fails 0  fps100 24  pageins 1400  per lock x100 7000
+availphys KB before 0  during 0  load 100%
+restore 00000000
+
