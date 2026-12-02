@@ -200,7 +200,7 @@ static void run( const char *name, OP op, int fixed )
     ++test_no;
     sprintf( title, "M8BENCH %d/%d %s", test_no, TEST_COUNT, name );
     SetWindowText( wnd, title );
-    fprintf( out, "started %d/%d %s\n", test_no, TEST_COUNT, name );
+    fprintf( out, "started %d/%d %s at %lu ms\n", test_no, TEST_COUNT, name, GetTickCount() );
     flush_out();
     /* Let the taskbar repaint before the timing starts. */
     Sleep( 300 );

@@ -21,7 +21,8 @@ param(
   [int]$Runs = 1,
   [int]$Settle = 600,
   [switch]$FetchOnly,
-  [switch]$BenchOnly
+  [switch]$BenchOnly,
+  [string[]]$Rename = @()  # more WININIT [rename] lines (dest=source) for the same restart
 )
 $ErrorActionPreference = 'Stop'
 $ctl = 'C:\Users\lycet\tools\v9x-remote-agent\host\v9xremote-0.12.0\scripts\v9xctl.ps1'
@@ -55,7 +56,7 @@ if (-not $FetchOnly -and -not $BenchOnly) {
     if ($wi.Exists) { throw 'C:\WINDOWS\WININIT.INI already exists: a rename is pending, look first' }
     Agent put @{ Source = $dd32; Destination = 'C:\WINDOWS\SYSTEM\M8DD32.NEW' } | Out-Null
     $ini = Join-Path $env:TEMP 'WININIT.INI'
-    "[rename]`r`nC:\WINDOWS\SYSTEM\M8DD32.DLL=C:\WINDOWS\SYSTEM\M8DD32.NEW`r`n" |
+    ("[rename]`r`nC:\WINDOWS\SYSTEM\M8DD32.DLL=C:\WINDOWS\SYSTEM\M8DD32.NEW`r`n" + (($Rename | ForEach-Object { "$_`r`n" }) -join '')) |
       Set-Content -NoNewline -Encoding ascii $ini
     Agent put @{ Source = $ini; Destination = 'C:\WINDOWS\WININIT.INI' } | Out-Null
   }
