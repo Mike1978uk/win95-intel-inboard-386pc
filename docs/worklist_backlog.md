@@ -16,7 +16,6 @@ when it is next; the owner drops what has not moved in a month.
 - [ ] **A7 follow-up (inside done A7)** - INMOS IMSG176 DAC model.
 - [ ] **A8 Siblings of #8289 (TC1995, Discord 10-12)** - widen gated fixes (118 lines on `ATI_GRAPHICS_ULTRA`) to the 8514/ULTRA add-on and Mach32 at 8 bpp; regress four cards (G11); boot add-on on #8294 build.
 - [ ] **A10 Host-side harness for the 8514 family (skiretic, 10-12)** - replay `MACH8_WLOG` captures against device sources; step 1 tap `e8a50f66a` on `mach8-tap`; makes A8 cheap.
-- [ ] **X27 Model: polygon-fill blit draws nothing from DOS in the bed (owner, 11-18)** - card fills; bed `vm_6695_w2` leaves 261,924 of ~264,000 mesh pixels background (`26fd9ec4c`). Diff against M8PF first; bed probes must count pixels drawn. -> docs/captures/2026-11-19_tp_bed/
 - [ ] **B1 28800 knobs from static sources (desk)** - register/bits/trade table from the 10 registers where card and bed differ; VVESA, XFree86 `aticlock.c`, Ferraro ch. 19.
 - [ ] **C1 Settle the facts (both halves)** - open: is the DAC shared; can the CPU use VGA memory while the Mach8 drives output (owner, 10-16); M8FLIP v2 clock index. -> docs/captures/2026-10-11_m8probes/
 - [ ] **C4 Pick the winner for driver and demo**, TXTBENCH-style counts.

@@ -128,7 +128,7 @@ Card: real 5160, 486BL3 ~83.5 MHz, Graphics Ultra on the 8-bit XT bus. `M8DDB.EX
 Hashes are identical on the bed (`vm_5160_dbg`) and in two card runs. Restore to the desktop returns DD_OK. Planned ceiling ~14 fps; Doom on the 8514 route was ~4 fps. The flip is bound by the bus (64,000 bytes to A0000 in ~75 ms); asm would not help.
 
 ### Known gaps
-- GDI drawing on the primary: fixed 12-02 on the bed (see below); card check owed.
+- GDI drawing on the primary: fixed 12-02 (see below).
 - Lock on the front of a flip chain is refused (DDRAW rule).
 - D3D HAL claims stay in VGA mode.
 - One page, so each flip is a full 64 KB copy. Next lever: delta flip (write only bytes changed since the last frame, from a RAM shadow). Real page flips need Mode X.
@@ -158,3 +158,5 @@ In 320x200 the screen PDevice is now a DIB Engine frame buffer at A0000 (KERNEL 
 are freed. Its begin-access marks M8DD32's A0000 record stale. `M8DDB modex` now opens with a probe:
 WHITENESS 100x50 through `GetDC(NULL)`, counted through a lock. Bed `vm_5160_dbg`: old driver
 `in 0 of 5000`, new `in 5000 of 5000, outside 0`; all seven Mode X hashes unchanged; desktop restored.
+Card (boot 555, `card_x1g`): probe 5000/5000, outside 0; Mode X hashes unchanged; mx_flip 42.1 fps,
+mx_fill 8.68 (recent card runs 8.9-11.7). M8BENCH `card_x1g1` pixels same in all 36 vs `card_x45i`.

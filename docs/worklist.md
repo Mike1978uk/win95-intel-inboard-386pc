@@ -7,7 +7,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Now
 
-- [ ] **X1 sub: GDI on the VGA primary** (#58) - at 320x200 on the VGA half, GDI drawing on the primary (GetDC, dialogs) goes to the unseen 8514 half; built 12-02: bed probe 5000/5000 (was 0), Mode X hashes unchanged; card check owed (`M8DDB modex`). -> docs/directdraw_modex_vga_half_2026_11_21.md
+- [ ] **X27 Model: polygon-fill blit draws nothing from DOS in the bed (owner, 11-18)** - card fills; bed `vm_6695_w2` leaves 261,924 of ~264,000 mesh pixels background (`26fd9ec4c`). Diff against M8PF first; bed probes must count pixels drawn. -> docs/captures/2026-11-19_tp_bed/
 - [ ] **Bench noise** (*local*) - card_noise1/2 (boot 550, X48) agree within 12% in every test, geomean 1.011; mem_to_mem slow mode in both (82, 109 vs 328): still bimodal, a second cause. text_sys 1.26x the x45i baseline in both (baseline ran with two Open With dialogs up; unproven).
 - [ ] **Locked RAM** (*local*) - bed 12-02: fresh boot 1,728,512 B locked; after pg640d 1,859,584 then 1,753,088 after a second: no DirectDraw leak, the count swings ~130 KB. Unneeded loads (card BOOTLOG): DRVSPACX 54 KB, MTRR 12 KB (init fails), TORISAN3, ATAPCHNG 11 KB each; UMAXIS11 stays (scanner fitted). Lead: Deb386.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
@@ -16,7 +16,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Next card trip
 
-- [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** (#58) - 28 of 55 Locks read back; GDI into a surface not marked dirty. `M8EPOCH.EXE 30`, owner present.
+- [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** (#58) - 28 of 55 Locks read back. X31 not reproduced 12-02: bed flip2d counter advances (frame 92 -> 100), bed flips 8 bpp (model `26fd9ec4c`). `M8EPOCH.EXE 30`, owner present.
 - [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails; boot 549's "hang" was M8BENCH faulting in DIBENG Output on a pen with style FFFF (GDI heap overwritten) after a pg640d. Card soak 12-02 (pg640d, pg640, M8BENCH x6) hung in round 1 inside M8BENCH setup (ellipses into memory bitmaps; no dialog, hourglass); setup now logs each step. Second soak: pg640d/pg640 failed 3 of 8 (exit -1), round 5 hung at DirectDraw start (only the header line). Bed same sequence clean: card-only. Owner: likely resource exhaustion. Not forced again (owner 12-02): capture when one occurs (photo, M8BENCH/M8DDB step lines; M8DDB availphys reads 0 on every card run, so use M8MEM). -> docs/directdraw_raise_bsod_2026_11_15.md
 - [ ] **X39 Hung before the taskbar, 2 of 3 boots** (*local*) - 12-02: boots 548/549 clean, logs identical, CONFIG.BMD = CONFIG.SYS but menudefault. BOOTLOG ends at driver init; after the next hang read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE).
 - [ ] **X30 FS3 via `CUSTOM.GRA`** (#58) - step 2 card run owed. -> docs/indy500_fs_renderer_2026_11_18.md
