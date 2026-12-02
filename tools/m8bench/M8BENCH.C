@@ -610,6 +610,13 @@ static void t_cursor( int i )
 
 /* ------------------------------------------------------------------- setup */
 
+/* Setup has hung the card with no fault dialog: a line per step, on the disk, names the call. */
+static void step( const char *what )
+{
+    fprintf( out, "setup %s at %lu ms\n", what, GetTickCount() );
+    flush_out();
+}
+
 static HBITMAP picture( int w, int h, int seed )
 {
     HBITMAP b = CreateCompatibleBitmap( dc, w, h );
@@ -636,11 +643,17 @@ static void setup( void )
     static WORD mono_bits[50 * 26];
     int         k;
 
+    step( "dc" );
     mem = CreateCompatibleDC( dc );
+    step( "card" );
     bmp_card = picture( 71, 96, 1 );
+    step( "card2" );
     bmp_card2 = picture( 71, 96, 5 );
+    step( "icon" );
     bmp_icon = picture( 32, 32, 9 );
+    step( "large" );
     bmp_large = picture( 300, 200, 3 );
+    step( "saves" );
     save_a = CreateCompatibleBitmap( dc, 71, 96 );
     save_b = CreateCompatibleBitmap( dc, 71, 96 );
     for( k = 0; k < 50 * 26; ++k ) {
@@ -724,8 +737,10 @@ int WINAPI WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
              GetDeviceCaps( dc, TEXTCAPS ) );
     flush_out();
     setup();
+    step( "cursor" );
     /* The cursor away from the window, except for its own test. */
     SetCursorPos( GetDeviceCaps( dc, HORZRES ) - 1, GetDeviceCaps( dc, VERTRES ) - 1 );
+    step( "done" );
 
     run( "text_sys", t_text_sys, 24 );
     run( "text_same", t_text_same, 24 );
