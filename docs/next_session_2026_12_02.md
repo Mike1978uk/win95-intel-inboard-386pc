@@ -85,40 +85,52 @@ Findings: wallpaper costs ~2.3 MB on the card (card runs with none now); the bit
 DirectDraw session are bed-only (card clean with a real round trip); card pg640 no heap, no wallpaper 0.97 fps.
 Bed `vm_5160_dbg` running; ATI bed closed. Card on M8SEG, sound patch in, no wallpaper.
 
-## 12-01 late (owner present; ends here)
+## 12-01 late - state at session end (supersedes the evening notes above where they differ)
 
-**Standing:** prescribed tasks go to cheaper agents (Haiku commits, Sonnet write-ups); Opus diagnoses.
+**Standing:** prescribed tasks go to cheaper agents (Haiku commits, Sonnet write-ups); Opus diagnoses. Beds are
+shut down at session end unless the owner asks otherwise.
 
-Done and pushed: X41 painted background (`1bf7109`, card 1.039x, pixels same, owner: looks right, start-up sound
-clean); dist/mach8 refreshed to the card build with the install steps (`f53c39e`); retrospective + technique 155
-(`fa87938`, `44f27f5`); plan X45-X47, X42 Doom census, X44 audit (`e386fd9`). Card: `m8x41.drv`, `bgpaint=1`,
-desktop 255 0 255, original `SYSTEM.INI` as `C:\WINDOWS\SYSTEM.X41`.
+### Done and pushed
+- **X41 painted background** (`1bf7109`): the driver paints a pentagrid with the DirectXT lettering instead of a
+  ~2.3 MB wallpaper bitmap. On: `[display] bgpaint=1` in `SYSTEM.INI`, desktop colour RGB 255 0 255. Card 1.039x
+  vs M8SEG, pixels same 36/36; owner: looks as the preview, start-up sound clean.
+- **dist/mach8** refreshed to the card build with install steps, `M8FINE.EXE`, `BGPAINT.REG` (`f53c39e`).
+- Retrospective and technique 155 (`fa87938`, `44f27f5`); plan X45-X48, X42 Doom census, X44 audit, S7 sound fix
+  recorded (`e386fd9` .. `2d75c8c`).
+- **Card:** `m8x41.drv`, `bgpaint=1`, desktop magenta, original `SYSTEM.INI` kept as `C:\WINDOWS\SYSTEM.X41`.
 
-Lesson of the evening (technique 155): the first bed picture was right; the card's 256-colour dither was misread
-as a fault and the magic colour changed twice. Read RAM before diagnosing a 16 bpp picture.
+### Lesson (technique 155)
+The first bed picture of the background was right: the card's 256-colour dither was misread as a fault and the
+magic colour changed twice. Read RAM before diagnosing a 16 bpp picture. Magenta, because the DIB Engine dithers
+any colour it cannot hold exactly in 5-6-5.
 
-In the tree, not committed (in this order next session):
-1. **One-shadow** (`dd16.c`, `m8dd32.c` struct field + `m8dd_row`, `m8d3d.c` stat note, `M8CENSUS.C`): census
-   line `flipchain oneshadow N shadow BYTES`. Off: shadow 1,174,958 bytes locked (not the ~300 KB assumed). The
-   on/off pg640 run on the bed (`o2_*` labels in the bed's `C:\M8DDB.TXT`, `M8CENSUS.TXT`, `M8MEM.TXT`) - result
-   below if it landed. The `oneshadow=1` line went in LF-only; the census says whether it took.
-2. **X45 doubled rows** (`m8dd32.c` `m8dd_dfr_flush`: `dup[]`, copy from the row above after the fills, stat
-   [116]) and `M8DDB pg640d` (`tools/m8ddbench/M8DDB.C`). Built (`x45_rel` in the session scratchpad; rebuild
-   from the tree). Not yet run. Test: bed `pg640d 0` before (M8BG7) and after, census "rows copied" > 0 and
-   frames/s up; then the card; then Doom 95 by the owner. m8dd32.c holds both changes: commit one-shadow first
-   (or revert it), then X45.
-3. `docs/worklist.md` S7 line (sound fix recorded as done) - commit with the next batch.
+### Measured on the bed tonight
+- **One-shadow** frees locked RAM during 8 bpp DirectDraw: shadow 1,172,622 -> 745,781 bytes (hog 0),
+  1,198,037 -> 862,255 (hog 512). pg640 fps 0.38 -> 0.32 and 0.11 -> 0.10, page-ins 167 -> 164 and 417 -> 410:
+  no measurable change in 2-6 frames a run. Risk: both flip pages share RAM (a program that redraws only what
+  changed shows wrong frames) and the second page's rows are lost to off-screen surfaces. Plan X48: per program,
+  default off, on for Doom after an owner run on the card.
+- **Doom census (X42):** in Doom 95's 320-wide 3D view the mean one-colour run is 2.6 pixels; runs are no lever
+  there. Doom's 640x400 frame is exactly doubled both ways: that is X45.
+- **X47:** after each DirectDraw run the bed takes a minute or more to bring back the icons and taskbar over the
+  painted desktop: returning from DirectDraw empties the background store, so the whole pattern is computed and
+  sent as pixels (~480 KB over the bus). Owner watched it after twist.
 
-Bed `vm_5160_dbg` left running (owner: keep it for one-shadow) on `M8BG7` (X41 + one-shadow code), desktop
-magenta, `bgpaint=1`.
+### Saved, untested: branch `wip-oneshadow-x45` (`11b04bb`, pushed)
+One-shadow (`dd16.c`, `m8dd32.c`, `m8d3d.c`), census line (`M8CENSUS.C`), X45 doubled-row copy (`m8dd32.c`
+`m8dd_dfr_flush`: a row equal to the row above is copied on the card after the fills; stat [116]), and
+`M8DDB pg640d` (doubled frames). Master holds tested code only.
 
-**One-shadow engaged (12-01 late, bed census):** off: shadow 1,172,622 bytes (hog 0), 1,198,037 (hog 512);
-on: `oneshadow 1`, shadow 745,781 - 427 KB less locked RAM during DirectDraw. fps and page-ins of the `o2_*`
-runs: in the bed's `C:\M8DDB.TXT` (the last run was finishing at session end). X47 (slow redraw after each
-DirectDraw run with the painted background) now first on the list - worklist note in the tree.
+### Next session, in order
+1. **X47 previews first** (owner: "keep the look and it costs less than now then it's all good"): two renders
+   from `tools/wallpaper/pentagrid.py` - palette-exact shades with the gradient in steps; one shade a tile with
+   the gradient in the edges. Owner picks. Then `m8_bg_paint_px` sends palette-exact runs as engine fills while
+   painting; time the redraw after twist exits against 12-01.
+2. Merge `wip-oneshadow-x45`; **X45** bed A/B with `M8DDB pg640d 0` (census "rows copied from the row above"
+   > 0, fps up); then the card; then Doom 95 at 640x400 by the owner.
+3. **X48** one-shadow per program.
 
-**Saved at session end (owner: "i don't want to lose work"):** the untested driver code is on branch
-`wip-oneshadow-x45` (pushed), not master: one-shadow (`dd16.c`, `m8dd32.c`, `m8d3d.c`), X45 doubled-row copy
-(`m8dd32.c` `m8dd_dfr_flush`), census line (`M8CENSUS.C`), `M8DDB pg640d` (`M8DDB.C`). Master's tree is back to
-tested code. Next session: `git merge --no-ff wip-oneshadow-x45` (or check the files out) before building, then
-X47 previews, X45 bed A/B, X48 per-program one-shadow.
+### Beds
+`vm_5160_dbg` shut down cleanly at session end (it ran `M8BG7`: X41 + one-shadow code, desktop magenta,
+`bgpaint=1`). Its `C:\M8DDB.TXT`, `M8CENSUS.TXT`, `M8MEM.TXT` hold the `o2_*` runs; twist's census is
+`%TEMP%\demo_run\bg_twist.census.txt` on the host.
