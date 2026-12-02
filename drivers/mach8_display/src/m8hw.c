@@ -608,15 +608,61 @@ int m8_hw_fill_fast( int x, int y, int w, int h, BYTE color, WORD mix )
 
 /* A solid polyline of up to six points when the engine holds m8_plain's data
  * path for this mix; as m8_hw_fill_fast. */
+/* Short stroke vectors for a polyline whose segments are all horizontal, vertical or
+ * 45-degree: one vector per 15 pixels, two a write, from CUR_X/CUR_Y. With LAST_PEL_OFF a
+ * vector of length L draws the L pixels LINEDRAW draws and leaves the pen on the next point
+ * (card, M8SSV5). The vectors go in v; returns how many, or 0 if a segment does not fit. */
+static WORD m8_strokes_of( const POINT FAR *pts, WORD count, BYTE *v )
+{
+    static const BYTE   dir[3][3] = { { 3, 2, 1 }, { 4, 0xFF, 0 }, { 5, 6, 7 } };  /* [sy+1][sx+1] */
+    WORD                i;
+    WORD                nv = 0;
+
+    for( i = 1; i < count; ++i ) {
+        int     dx = pts[i].xcoord - pts[i - 1].xcoord;
+        int     dy = pts[i].ycoord - pts[i - 1].ycoord;
+        int     ax = dx < 0 ? -dx : dx;
+        int     ay = dy < 0 ? -dy : dy;
+        int     len = ax > ay ? ax : ay;
+        BYTE    d;
+
+        if( len == 0 ) {
+            continue;
+        }
+        if( ax != 0 && ay != 0 && ax != ay ) {
+            return( 0 );
+        }
+        d = dir[(dy > 0) - (dy < 0) + 1][(dx > 0) - (dx < 0) + 1];
+        while( len > 0 ) {
+            int l = len > 15 ? 15 : len;
+
+            if( nv == 2 * 5 ) {
+                return( 0 );            /* v holds five writes; longer runs go by LINEDRAW */
+            }
+            v[nv++] = (BYTE)( d << 5 | 0x10 | l );
+            len -= l;
+        }
+    }
+    return( nv );
+}
+
 int m8_hw_line_fast( const POINT FAR *pts, WORD count, BYTE color, WORD mix )
 {
     WORD    i;
     int     n = 3 + 2 * count;
+    BYTE    v[2 * 5];
+    WORD    nv;
 
     mix |= M8_MIX_SRC_FRGD;
     if( m8_hw_off || !m8_dp_ok || !m8_dp_plain || m8_dp_mix != mix || !m8_room_ok ||
         !m8_sh_ok[M8_SH_FRGD_COLOR] || count > 6 ) {
         return( 0 );
+    }
+    nv = m8_strokes_of( pts, count, v );
+    if( nv != 0 && 4 + ( nv + 1 ) / 2 < n ) {
+        n = 4 + ( nv + 1 ) / 2;
+    } else {
+        nv = 0;
     }
     if( m8_room < n && !m8_fifo_need( n ) ) {
         return( 0 );
@@ -625,6 +671,16 @@ int m8_hw_line_fast( const POINT FAR *pts, WORD count, BYTE color, WORD mix )
     if( m8_sh_val[M8_SH_FRGD_COLOR] != color ) {
         m8_sh_val[M8_SH_FRGD_COLOR] = color;
         outpw( M8_FRGD_COLOR, color );
+    }
+    if( nv != 0 ) {
+        /* Not cached, and not restored: every LINEDRAW_OPT user writes it first. */
+        outpw( M8_LINEDRAW_OPT, M8_LINEDRAW_DEGREE | M8_LINEDRAW_LAST_OFF );
+        outpw( M8_CUR_X, pts[0].xcoord );
+        outpw( M8_CUR_Y, pts[0].ycoord );
+        for( i = 0; i < nv; i += 2 ) {
+            outpw( M8_EXT_SHORT_STROKE, (WORD)v[i] << 8 | ( i + 1 < nv ? v[i + 1] : 0 ) );
+        }
+        return( 1 );
     }
     /* Not cached: a CMD write sets LINEDRAW_OPT's line bits from its own. */
     outpw( M8_LINEDRAW_OPT, M8_LINEDRAW_LAST_OFF );

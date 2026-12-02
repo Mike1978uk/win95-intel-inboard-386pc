@@ -2559,6 +2559,80 @@ static void m8dd_page_wait( void )
     m8d3d_stat[19] += t1.LowPart - t0.LowPart;
 }
 
+/* DDHAL_WAITFORVERTICALBLANKDATA. */
+typedef struct {
+    DWORD   lpDD;
+    DWORD   dwFlags;
+    DWORD   bIsInVB;
+    DWORD   hEvent;
+    HRESULT ddRVal;
+    DWORD   WaitForVerticalBlank;
+} M8DD_WAITVB;
+
+#define M8DD_WAITVB_BLOCKBEGIN  0x00000001
+#define M8DD_WAITVB_BLOCKEND    0x00000004
+#define M8DD_WAITVB_TESTVB      0x80000006
+
+/* The 8514 side's blank, from the SUBSYS_STAT latch: without this DirectDraw times the VGA's
+ * 3DAh, which runs at the VGA half's rate, not the picture's. The latch sets again for as long
+ * as a blank lasts, so "in a blank" is the latch setting again straight after an
+ * acknowledge. Seeing it set also means a blank began since the last CRT_OFFSET write (that
+ * write acknowledges it), so a pending page has been shown. The VGA half keeps DirectDraw's own. */
+static int m8dd_vb_set( void )
+{
+    if( inpw( M8DD_SUBSYS ) & 1 ) {
+        m8dd_page_pending = 0;
+        return( 1 );
+    }
+    return( 0 );
+}
+
+static int m8dd_vb_in( void )
+{
+    outpw( M8DD_SUBSYS, 0x0001 );
+    m8dd_spin();
+    return( m8dd_vb_set() );
+}
+
+/* One acknowledge can read clear inside a blank (card: BLOCKEND returned in 8 ms, faster than
+ * the refresh), so the blank is taken as over only after two clear reads in a row. */
+static int m8dd_vb_still( void )
+{
+    return( m8dd_vb_in() || m8dd_vb_in() );
+}
+
+static DWORD __stdcall m8dd_wait_vblank( M8DD_WAITVB *wd )
+{
+    unsigned n = 480;                   /* ~40 ms */
+
+    if( m8dd->vga ) {
+        return( DDHAL_DRIVER_NOTHANDLED );
+    }
+    switch( wd->dwFlags ) {
+    case M8DD_WAITVB_TESTVB:
+        wd->bIsInVB = m8dd_vb_set() && m8dd_vb_still();
+        break;
+    case M8DD_WAITVB_BLOCKBEGIN:
+    case M8DD_WAITVB_BLOCKEND:
+        while( m8dd_vb_still() && --n != 0 ) {
+        }
+        while( n != 0 && !m8dd_vb_set() ) {
+            m8dd_spin();
+            --n;
+        }
+        if( wd->dwFlags == M8DD_WAITVB_BLOCKEND ) {
+            while( m8dd_vb_still() && n != 0 ) {
+                --n;
+            }
+        }
+        break;
+    default:
+        return( DDHAL_DRIVER_NOTHANDLED );
+    }
+    wd->ddRVal = DD_OK;
+    return( DDHAL_DRIVER_HANDLED );
+}
+
 /* Buffer k's triangles on the hidden page, then that page shown. 0, with page 0 shown and
  * the card not as described, if the engine could not be used. */
 static int m8dd_page_frame( int k )
@@ -5333,6 +5407,7 @@ DWORD __stdcall DriverInit( LPVOID context )
     m8dd->unlock = (DWORD)m8dd_unlock_t;
     m8dd->blt = (DWORD)m8dd_blt_t;
     m8dd->flip = (DWORD)m8dd_flip_t;
+    m8dd->wait_vblank = (DWORD)m8dd_wait_vblank;
     m8d3d_init( &m8dd->d3d_global, &m8dd->d3d_callbacks, &m8dd->d3d_info );
     m8dd->create_surface = (DWORD)m8dd_create_surface;
     m8dd->destroy_surface = (DWORD)m8dd_destroy_surface;

@@ -127,6 +127,8 @@ extern M8_HOT m8_hot;
 #define M8_LINEDRAW_INDEX   0x9AEE      /* write; 0 = move to, then line ends from 2 */
 #define M8_LINEDRAW_OPT     0xA2EE
 #define M8_LINEDRAW_LAST_OFF 0x0004     /* LAST_PEL_OFF: each segment leaves its end pixel */
+#define M8_LINEDRAW_DEGREE  0x0008      /* DIR_TYPE: short stroke direction bits are degrees */
+#define M8_EXT_SHORT_STROKE 0xC6EE      /* two short stroke vectors, bits 15:8 first */
 #define M8_LINEDRAW_POLY    0x0002      /* POLY_MODE: the last pixel of each row it crosses */
 #define M8_ALU_FG_FN        0xBAEE      /* the mix function alone, sources untouched */
 #define M8_ALU_BG_FN        0xB6EE
