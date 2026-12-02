@@ -7,8 +7,10 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Now
 
-- [ ] **X45 Doubled-row copy** (#58) - Unlock path on `wip-oneshadow-x45` (`78aaa52`); bed: 240 rows/frame, read-back 0 differ. Card A/B, then Doom 95 by owner, then merge.
-- [ ] **X48 One-shadow per program** (#58) - frees 336-427 KB locked; `[PROGRAM.EXE] oneshadow`, default off; Doom on after a card run. Absorbs X20: hash only the locked rows too.
+- [ ] **X49 Doom 95 to the VGA half at 320x200** (#58) - card 12-02: Doom's mode change never reached our 8 bpp path (locks, X45 rows unchanged; 12 flips 26.7 s; quarter picture, wrong colours, as 11-21). Find why on the bed (mode-change log), then Doom 320x200 on the VGA half: 64 KB a frame vs 256 KB. -> docs/directdraw_modex_vga_half_2026_11_21.md
+- [ ] **X45 Doubled-row copy** (#58) - merged `eb77548`: card pg640d 0.92 -> 1.15-1.21 fps, pixels same. Doom 95 untested: waits on X49.
+- [ ] **X48 One-shadow per program** (#58) - `[NAME.EXE] oneshadow` in `C:\M8D3D.INI`, else `[ddraw]`, default off. Card pg640d 0.79 -> 1.24 fps, page-ins 480 -> 170, 300 KB less locked. Card read-back check owed (rowcheck in the first `[diag]`); Doom waits on X49. Absorbs X20.
+- [ ] **Bench noise** (*local*) - idle-priority M8FINE fixed mem_to_mem/cursor_move in 5 of 6 card runs; card_x48_1 slow again (mem 72, text_gui 252): a second cause. bmp_card 114 vs 128 mode too.
 - [ ] **Locked RAM** (*local*) - 1.8 MB of 5 MB locked, holders unknown: list VxDs/resident drivers, M8MEM before/after; lead: Deb386 (VMM debugger) to name the holders.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
 - [ ] **X14 Test titles** (#58) - SDK samples left, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md
@@ -17,9 +19,10 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 ## Next card trip
 
 - [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** (#58) - 28 of 55 Locks read back; GDI into a surface not marked dirty. `M8EPOCH.EXE 30`, owner present.
-- [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`; two more unisolated. -> docs/directdraw_raise_bsod_2026_11_15.md
+- [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`; two more unisolated. -> docs/directdraw_raise_bsod_2026_11_15.md 12-02: card pg640d, pg640d, pg640 -> CreateSurface fails, desktop left at 640x480 in black and white; bed runs the same 4 clean: card-only, look at the flip/mode path.
 - [ ] **X39 Hung before the taskbar, 2 of 3 boots** (*local*) - BOOTLOG.TXT, CONFIG.SYS vs CONFIG.BMD.
 - [ ] **X30 FS3 via `CUSTOM.GRA`** (#58) - step 2 card run owed. -> docs/indy500_fs_renderer_2026_11_18.md
+- [ ] **X45 columns: CLOCK_SEL divide-by-2** (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor.
 - [ ] **B2-B5 28800 and Mach8 bus knobs** (#43) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
 
 ## Open, by issue

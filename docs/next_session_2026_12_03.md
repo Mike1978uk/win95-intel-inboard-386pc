@@ -1,0 +1,58 @@
+# Next session (written 2026-12-02)
+
+**Standing:** prescribed tasks (commits/pushes, research, write-ups, bed chores) go to cheaper agents —
+Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
+
+Plan: `docs/worklist.md` (lean, 30 items, cap 30). Owner's order for graphics: X49 first, then the #49 driver
+order in a fresh session each.
+
+## Done 12-02
+
+- Work list made lean: 30 items tied to issues; backlog and done files; audit restored lost detail (`b37ddae`).
+  Own-log issues #59, #53, #54, #48 retired. Rule in `CLAUDE.md` ("The work list stays lean").
+- **X45 merged** (`eb77548`): card pg640d 0.92 -> 1.15-1.21 fps, pixels same in all M8BENCH tests.
+- **X48 one-shadow per program:** `[NAME.EXE] oneshadow` in `C:\M8D3D.INI`, else `[ddraw]`, default off
+  (`dd16.c`, the task database's module name at mode set). Bed 3/3 cases; card pg640d 0.79 -> 1.24 fps,
+  page-ins 480 -> 170, shadow 634,880 -> 327,680 B.
+- **M8FINE at idle priority:** the old one took the CPU from busy off-screen work. mem_to_mem/cursor_move
+  were bimodal on the card for weeks (75-100 / 330-440 usually; 250-335 / 1,290-1,340 one run in five):
+  card_x411 (12-01) was a fast-mode run, so X45's "4x regression" was noise. Idle build: 5 of 6 runs fast.
+- New card baseline: **`card_x45i_1,card_x45i_2`** (X45, idle M8FINE), 1.065x vs the X41 control.
+- M8BENCH "started" lines carry the tick time; `m8_card_cycle.ps1 -Rename` adds WININIT lines to its restart.
+- Column stretch (X45 columns): no engine stretch on the Mach8 (guide, ATIM8, XFree86); one lead, CLOCK_SEL
+  pixel clock /2, needs the owner at the monitor. Report: Sonnet's, summarised in the work list.
+
+## Findings for the next session
+
+1. **Doom 95 never reaches our 8 bpp DirectDraw path on the card (X49).** Owner picked 640x400 in Doom's
+   launcher: quarter-size picture top-left, wrong colours, very slow menus (photo
+   `C:\Users\lycet\OneDrive\Desktop\XT_project\photos\doomed.jpg`). Census: 8 bpp locks and X45 rows did not
+   move; 12 flips took 26.7 s; flipwhy unknown 8, cardunknown 8, slow 9. Same as the 11-21 note in
+   `docs/directdraw_modex_vga_half_2026_11_21.md` (SetDisplayMode accepted, no real mode change). Plan:
+   find why on the bed (log the mode-set and CreateSurface path for DOOM95.EXE), then route Doom at 320x200
+   to the VGA half: the VGA doubles it in hardware, 64 KB a frame by memory writes instead of 256 KB by
+   PIX_TRANS. Owner's choice 12-02. No owner Doom run until a fix is on the bed.
+2. **X19 is card-only.** Card: pg640d, pg640d, pg640 -> pg640's CreateSurface fails, desktop left at
+   640x480 geometry in black and white (photo `...\photos\crash.jpeg`), agent unreachable, power cycle needed.
+   Bed: the same four runs clean (pg640 2.4 fps). The bed cannot flip 8 bpp pages: look at the flip and
+   mode-change path on the card.
+3. **A second bench-noise cause:** card_x48_1 had mem_to_mem 72 and text_gui 252 with idle M8FINE; X48 does
+   not touch those paths. bmp_card also has a 114 vs 128 mode (seen with both M8FINE builds). Refine log
+   showed only 3 refines in a 72 s bench, none in bmp_card. Bench twice before believing either test.
+4. The restart through Start > Shut Down missed 2 of 3 times with a 15 s wait; 30 s worked.
+
+## State
+
+- **Card:** `M8X48.DRV` + X45 `M8DD32.DLL`; idle M8FINE in StartUp (old as `M8FINE.B41`, logging build as
+  `M8FINE.LOG`); `C:\M8D3D.INI` has `[DOOM95.EXE] oneshadow=1`; `C:\M8BENCH.EXE` is the timestamped build
+  (old `C:\M8BENCH.B41`).
+- **Bed `vm_5160_dbg`:** `M8X48`, unpriced exe; closed at session end.
+- `dist/mach8/M8FINE.EXE` is the idle build the card ran (owner signed off 12-02).
+
+## Next, in order
+
+1. X49 on the bed (above), then one owner Doom run at 320x200.
+2. X48: card read-back check (`[diag] rowcheck=1` in the existing `[diag]` section), then close it.
+3. #49 driver order, one item per session: check each item's real state in `docs/mach8_driver_design.md`
+   first; device bitmaps and the glyph cache are bigger than one session.
+4. Card trip with the owner: X18/X31, X19 flip path, CLOCK_SEL /2.
