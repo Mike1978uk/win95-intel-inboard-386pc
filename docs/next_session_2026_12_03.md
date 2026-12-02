@@ -75,3 +75,20 @@ the bed's Doom 640x400 census had EngineWrites 0. Whether Doom's 640x400 is doub
 3. #49 driver order, one item per session: check each item's real state in `docs/mach8_driver_design.md`
    first; device bitmaps and the glyph cache are bigger than one session.
 4. Card trip with the owner: X18/X31, X19 flip path, CLOCK_SEL /2.
+
+## Done 12-02 evening
+
+- **X27 fixed:** the model drew nothing for LINEDRAW with LINEDRAW_OPT POLY_MODE (read it as a fill toggle).
+  Fork `auto-irq9` `1de1577b4`; tileprobe in the DOS bed now equals the card's; A6 set unchanged except
+  M8STAT (timing, varies every run). `docs/captures/2026-12-02_x27_bed/README.md`.
+- **One working branch each:** fork `86box_auto` branch `auto-irq9` now pushed to `mike` (it never had been);
+  every fork commit goes there and is pushed. Project repo: cloud branches merged (BlueSCSI hosted LUNs for #50,
+  AVIINFO, DINPROBE, driver review/IDLECOST), all merged branches and agent worktrees deleted, both WIP driver
+  branches found superseded (glyph cache `29419f9a`, slot counting `a517d007`) and deleted. Master only.
+- **Foxbear parked** (owner, like MTM): pulled from runs until the hang is understood or the driver changes.
+
+## Next
+
+- A3 model fixes on the DOS bed (`vm_6695_w2`, `tools/a6_regress.sh`, control = pre-fix exe): (7) reads outside
+  the scissors = FFh first, then (6) fixed-pattern fill one row of four. Diff A6 labels with cmp.
+- X18 Lock read-back on the card needs the owner present.
