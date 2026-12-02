@@ -7,7 +7,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Now
 
-- [ ] **X1 sub: GDI on the VGA primary** (#58) - at 320x200 on the VGA half, GDI drawing on the primary (GetDC, dialogs) goes to the unseen 8514 half; describe the 320x200 PDevice as a DIB Engine frame buffer at A0000. -> docs/directdraw_modex_vga_half_2026_11_21.md
+- [ ] **X1 sub: GDI on the VGA primary** (#58) - at 320x200 on the VGA half, GDI drawing on the primary (GetDC, dialogs) goes to the unseen 8514 half; built 12-02: bed probe 5000/5000 (was 0), Mode X hashes unchanged; card check owed (`M8DDB modex`). -> docs/directdraw_modex_vga_half_2026_11_21.md
 - [ ] **Bench noise** (*local*) - card_noise1/2 (boot 550, X48) agree within 12% in every test, geomean 1.011; mem_to_mem slow mode in both (82, 109 vs 328): still bimodal, a second cause. text_sys 1.26x the x45i baseline in both (baseline ran with two Open With dialogs up; unproven).
 - [ ] **Locked RAM** (*local*) - bed 12-02: fresh boot 1,728,512 B locked; after pg640d 1,859,584 then 1,753,088 after a second: no DirectDraw leak, the count swings ~130 KB. Unneeded loads (card BOOTLOG): DRVSPACX 54 KB, MTRR 12 KB (init fails), TORISAN3, ATAPCHNG 11 KB each; UMAXIS11 stays (scanner fitted). Lead: Deb386.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.

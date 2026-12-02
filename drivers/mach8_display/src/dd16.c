@@ -274,7 +274,7 @@ static int m8dd_vga_alloc( void )
     return( 1 );
 }
 
-/* Mode 13h was just set, which clears A0000: the record no longer holds. */
+/* A0000 changed outside Flip (mode 13h clears it; GDI draws on it): the record no longer holds. */
 void __far m8dd_vga_clear( void )
 {
     if( m8dd != NULL ) {

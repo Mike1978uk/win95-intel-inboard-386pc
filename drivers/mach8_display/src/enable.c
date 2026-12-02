@@ -353,6 +353,44 @@ void __cdecl m8_switch_in( void )
 }
 
 #pragma code_seg ( "M8DD_TEXT", "CODE" )
+/* GDI draws on A0000 itself in 320x200: what M8DD32's Flip last sent no longer holds. */
+static VOID WINAPI __loadds m8_vga_begin( LPPDEVICE lpDevice, WORD wLeft, WORD wTop, WORD wRight,
+                                          WORD wBottom, WORD wFlags )
+{
+    DIB_BeginAccess( lpDevice, wLeft, wTop, wRight, wBottom, wFlags );
+    m8dd_vga_clear();
+}
+
+static VOID WINAPI __loadds m8_vga_end( LPPDEVICE lpDevice, WORD wFlags )
+{
+    DIB_EndAccess( lpDevice, wFlags );
+}
+
+/* 320x200 on the VGA half: the screen is a frame buffer at A0000 (KERNEL's __A000H), so every
+ * entry passes it to the DIB Engine as a memory bitmap (fb16.c's way) and GDI's drawing is
+ * seen. No screen strips: the 8514 half is not shown. */
+static void m8_vga_device( LPDIBENGINE lpEng, LPBITMAPINFO lpInfo )
+{
+    lpInfo->bmiHeader.biWidth = 320;
+    lpInfo->bmiHeader.biHeight = 200;
+    lpEng->deType         = TYPE_DIBENG;
+    lpEng->deFlags        = MINIDRIVER | PALETTIZED | VRAM;
+    lpEng->deWidth        = 320;
+    lpEng->deHeight       = 200;
+    lpEng->deWidthBytes   = 320;
+    lpEng->deDeltaScan    = 320;
+    lpEng->dePlanes       = 1;
+    lpEng->deBitsPixel    = 8;
+    lpEng->deReserved1    = 0;
+    lpEng->delpPDevice    = 0;
+    lpEng->deBitsOffset   = 0;
+    lpEng->deBitsSelector = (WORD)FP_OFF( GetProcAddress( GetModuleHandle( "KERNEL" ), "__A000H" ) );
+    lpEng->deBitmapInfo   = lpInfo;
+    lpEng->deVersion      = 0x400;
+    lpEng->deBeginAccess  = (void (WINAPI *)())m8_vga_begin;
+    lpEng->deEndAccess    = (void (WINAPI *)())m8_vga_end;
+}
+
 /* GDI calls Enable twice: style bit 0 set to fill in GDIINFO, then clear to
  * build the PDevice and set the mode. */
 UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
@@ -454,6 +492,14 @@ UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
     lpEng->deBeginAccess  = 0;
     lpEng->deEndAccess    = 0;
 
+    if( m8_mode == M8_MODE_VGA ) {
+        m8_screen_done();
+        m8_vga_device( lpEng, lpInfo );
+        m8_pdevice = lpEng;
+        m8_hook_int2f();
+        m8_vga_show();
+        return( 1 );
+    }
     m8_pdevice = lpEng;
     M8_STEP( 0xA024 );
     if( !m8_screen_init( lpEng ) ) {
@@ -463,9 +509,6 @@ UINT WINAPI __loadds Enable( LPVOID lpDevice, UINT style, LPSTR lpDeviceType,
     }
     m8_hw_set_palette( 0, 256, m8_color_table );
     m8_hook_int2f();
-    if( m8_mode == M8_MODE_VGA ) {
-        m8_vga_show();
-    }
     M8_STEP( 0xA025 );
     return( 1 );
 }
@@ -613,7 +656,7 @@ UINT WINAPI __loadds ReEnable( LPVOID lpDevice, LPGDIINFO lpInfo )
     if( rc ) {
         Enable( lpInfo, 1, NULL, NULL, NULL );
         m8dd_mode_changed();
-        /* Back from the VGA half: the 8514 half held GDI's unseen 320x200 picture. */
+        /* Back from the VGA half: the 8514 half holds an old picture. */
         if( m8_fb16 != old_fb16 || old_vga ) {
             m8_request_repaint();
         }

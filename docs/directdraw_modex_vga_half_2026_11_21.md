@@ -128,7 +128,7 @@ Card: real 5160, 486BL3 ~83.5 MHz, Graphics Ultra on the 8-bit XT bus. `M8DDB.EX
 Hashes are identical on the bed (`vm_5160_dbg`) and in two card runs. Restore to the desktop returns DD_OK. Planned ceiling ~14 fps; Doom on the 8514 route was ~4 fps. The flip is bound by the bus (64,000 bytes to A0000 in ~75 ms); asm would not help.
 
 ### Known gaps
-- GDI drawing on the primary (GetDC) goes to the unseen 8514 half. Fix: describe the 320x200 PDevice as a DIB Engine frame buffer at A0000.
+- GDI drawing on the primary: fixed 12-02 on the bed (see below); card check owed.
 - Lock on the front of a flip chain is refused (DDRAW rule).
 - D3D HAL claims stay in VGA mode.
 - One page, so each flip is a full 64 KB copy. Next lever: delta flip (write only bytes changed since the last frame, from a RAM shadow). Real page flips need Mode X.
@@ -144,3 +144,11 @@ no bus bytes: the gain is no tearing and drawing the next page while one is show
 CRTC 0Ch/0Dh, at vertical retrace). Programs that change part of the frame keep the delta-flip saving only if the
 delta is taken against the page being drawn, two frames back. DirectDraw's Lock gives a linear surface: the HAL
 must convert linear to planar at Unlock/Flip (a RAM pass per frame, priced at ~1/4 of a bus byte here, `docs/next_session_2026_11_22.md:26`).
+
+## GDI on the VGA primary (2026-12-02, bed)
+
+In 320x200 the screen PDevice is now a DIB Engine frame buffer at A0000 (KERNEL `__A000H`, pitch
+320, no NOT_FRAMEBUFFER), so every entry hands it to the DIB Engine, as fb16 does; the 8514 strips
+are freed. Its begin-access marks M8DD32's A0000 record stale. `M8DDB modex` now opens with a probe:
+WHITENESS 100x50 through `GetDC(NULL)`, counted through a lock. Bed `vm_5160_dbg`: old driver
+`in 0 of 5000`, new `in 5000 of 5000, outside 0`; all seven Mode X hashes unchanged; desktop restored.
