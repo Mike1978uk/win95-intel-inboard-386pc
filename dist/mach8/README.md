@@ -12,14 +12,14 @@ and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does n
 |---|---|---|
 | `M8DISP.DRV` | the display driver (16-bit) | `1ADFE0155BA7F7D82B3B8AF9DA2EA7E7` |
 | `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `84262708A8A9C6AFC603EBC0CBA302C0` |
-| `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither | `2AA3BB544CBADD256B1B554BEF9B12AC` |
+| `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither, only while nothing else runs | `C641BCEA62CE05D3CC217C3EA19DABA6` |
 | `BGPAINT.REG` | sets the desktop colour to magenta (RGB 255 0 255) for the current user | |
 | `M8DISP.REG` | selects `m8disp.drv` and adds the 16-bit colour modes | |
 | `ATIM8.REG` | puts ATI's driver back | |
 | `M8D3D.INI` | optional settings for DirectX programs | |
 
 Built from commit `1bf7109` of `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8FINE.EXE` is built
-from `tools/fb16test/M8FINE.C` (commit `d2e0a4d`). The driver files have run on the 5160 since 2026-12-01, `M8FINE.EXE` since 2026-11-20. Source licence
+from `tools/fb16test/M8FINE.C` (commit `aa017cf`). The driver files have run on the 5160 since 2026-12-01, `M8FINE.EXE` since 2026-12-02. Source licence
 GPL-3.0-or-later; the driver frame is from boxv9x / vmdisp9x (MIT, `drivers/mach8_display/src/LICENSE-MIT.txt`).
 
 ## Requirements
