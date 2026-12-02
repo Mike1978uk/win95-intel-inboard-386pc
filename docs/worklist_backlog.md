@@ -1,0 +1,77 @@
+# Work list backlog
+
+Open items not on `docs/worklist.md`, IDs kept. Search, do not load. An item moves to the work list
+when it is next; the owner drops what has not moved in a month.
+
+- [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
+- [ ] **X29 DirectXT, DirectX under DOS via HX (owner, 11-18)** - HX runs a Win32 program (`8e8acf3`); Windows-vs-DOS compare started (`8f9f3b4`); title list not made. -> docs/hx_dos_directx_2026_11_18.md
+- [ ] **X40 Own playable flat-shaded 3D game (owner, 11-20)** - m8dos and Direct3D front ends from one source; also X36 step 3. -> docs/d3d_benchmarks_and_games.md
+- [ ] **X1 sub: GDI on the VGA primary** (DIB Engine frame buffer at A0000) - open under X1. -> docs/directdraw_modex_vga_half_2026_11_21.md
+- [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - same doc.
+- [ ] **X32 DOS agent** - refuse a detached run of a missing file; make Esc exit at the card's keyboard (Esc build `6e5637c`, not tested on 0.20.1). -> docs/next_session_2026_11_19_pm.md
+- [ ] **L4 Card sitting (M)** - open: EXT_SHORT_STROKE follow-up M8SSV3. -> docs/mach8_levers.md
+- [ ] **D3 3D probes (M)** - polygon-fill triangle cost, pre-scaled column blits; Vectrex model: short strokes (9EE8) as vector list, re-probe EXT_SHORT_STROKE; read M8POLY first. -> tools/m8seq/M8POLY.ASM
+- [ ] **A1 Chapter 9 coverage (desk), after the PR (owner, 10-11)** - ATI extended registers into `docs/mach8_card_coverage.md`.
+- [ ] **A3 Model fixes from A1/A2** - open: (6) fixed-pattern fill draws one row of four; (7) reads outside scissors = FFh; (8) blit source past x=1023; (9) SUBSYS_STAT monitor-ID bit; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
+- [ ] **A4 Appendices (desk), after the PR (owner, 10-11)** - EEPROM map, BIOS interface, CRT parameters, clocks, RAMDAC vs model.
+- [ ] **A7 follow-up (inside done A7)** - INMOS IMSG176 DAC model.
+- [ ] **A8 Siblings of #8289 (TC1995, Discord 10-12)** - widen gated fixes (118 lines on `ATI_GRAPHICS_ULTRA`) to the 8514/ULTRA add-on and Mach32 at 8 bpp; regress four cards (G11); boot add-on on #8294 build.
+- [ ] **A10 Host-side harness for the 8514 family (skiretic, 10-12)** - replay `MACH8_WLOG` captures against device sources; step 1 tap `e8a50f66a` on `mach8-tap`; makes A8 cheap.
+- [ ] **X27 Model: polygon-fill blit draws nothing from DOS in the bed (owner, 11-18)** - card fills; bed `vm_6695_w2` leaves 261,924 of ~264,000 mesh pixels background (`26fd9ec4c`). Diff against M8PF first; bed probes must count pixels drawn. -> docs/captures/2026-11-19_tp_bed/
+- [ ] **B1 28800 knobs from static sources (desk)** - register/bits/trade table from the 10 registers where card and bed differ; VVESA, XFree86 `aticlock.c`, Ferraro ch. 19.
+- [ ] **C1 Settle the facts (both halves)** - open: is the DAC shared; can the CPU use VGA memory while the Mach8 drives output (owner, 10-16); M8FLIP v2 clock index. -> docs/captures/2026-10-11_m8probes/
+- [ ] **C4 Pick the winner for driver and demo**, TXTBENCH-style counts.
+- [ ] **L3 Desk** - left: EEPROM byte map vs `docs/rom_and_eeprom_dumps.md`; ROM mode tables (B0/B1/B4/B5/BA/BB/BD/BF); ROM API arguments (72DDh). -> docs/mach8_levers.md
+- [ ] **L6 Whole card for 3D (owner, 11-19: primary focus)** - open: P2 other two outline loops; P4 in Windows HAL Z; status-read census (182,605 reads for 342,811 writes); P5b tilings; P6 in Windows; full-width strips; frame < 17.6 ms. M8D3DF grab hung the card once. -> docs/l6_card_for_3d_2026_11_19.md
+- [ ] **D1 TXTBENCH extensions** - bitmap, long fill, palette tests; count port writes.
+- [ ] **D2 Glyph cache in the driver (#49)**, then icon/brush/save-under caches, encoding bitmap path. (see Driver order 2)
+- [ ] **D4 More than 256 colours (owner, 10-11)** - dithered fills (PATT_DATA), palette split per band, error diffusion for stills; RAMDAC is 6-bit.
+- [ ] **D5 DirectDraw, Mach8 first (owner, 10-17)** - (a) Mach8 HAL ships (`m8dd32.c`/`dd16.c`); open (b) VGA-half back end (= X1/X12), registry choice, default Mach8 HAL. -> docs/mach8_directdraw_plan.md
+- [ ] **D6 VGA-half framebuffer driver on VFLATD (owner, 10-16)** - 640x480/800x600 x 256 fallback, base for D5.
+- [ ] **D9 New league (owner, 10-16)** - open: colour-compare transparency, bitmap cache LRU + room; styled pens, polyline off-grid, Pixel gets, ScanLR, StretchBlt, DibToDevice edges.
+- [ ] **D8c Parity with ATIM8 modes (owner, 10-16)** - open: 16 colours at 800x600, 1024x768 (4-bit mode); 256 colours built `9bd77c2`. D8 regression list per build: `docs/mach8_driver_design.md`.
+- [ ] **S4 Mix on the 486 into one stream** (FastDoom's approach).
+- [ ] **S5 Demoscene end** - cycle-exact speaker/DAC tricks, later study.
+- [ ] **S6 SBDS mixes - the aim for DirectSound (owner, 11-24)** - open: stage 2 (store cost), stage 5 engine path untested. -> docs/sbds_mixer_plan.md
+- [ ] **P1-S Spread every learning across the whole driver (S1-S8)** - a win is done when each place has it.
+- [ ] **P1 Finish the DirectDraw lessons** - asm masks, asm hash, feeder; X19 gates any showcase.
+- [ ] **P2 Three Windows titles playable, one Direct3D**
+- [ ] **P3 Engine core factored out, DOS back end, Windows-vs-DOS number**
+- [ ] **P4 First playable DOS demos** (flat-shaded flight, raycaster)
+- [ ] **P5 Period API reads, then cleanest port**
+- [ ] **P6 Distribution** - dist refresh, Have Disk INF, DOS kit, showcase write-up.
+- [ ] **X2 Card surfaces at 16 bpp** - RAM 5-6-5 copy + dithered card copy; blits by multiples of 4.
+- [ ] **X3 GDI caches in spare card rows at 16 bpp** (icons, text, saved bits), dithered once.
+- [ ] **X4 Exact-colour copies at any offset** as engine copies. (ID also used in section E)
+- [ ] **X5 Fewer row set-ups per send** (merge runs, keep the set-up).
+- [ ] **X7 3D stage 2: engine-drawn 3D at 8 bpp** - wireframe lines, raycaster columns not started; HAL `e05650a`. -> docs/mach8_3d_research.md
+- [ ] **X9 Frame rates, RAM, paging** - order of work in `docs/mach8_frame_rate_plan.md`; card hang (boot 226) open. -> docs/captures/2026-11-06_v10/README.md
+- [ ] **X10 Direct3D playable approximations (owner, 11-07)** - D1-D12 in `mach8_frame_rate_plan.md`; open: cut-outs, mips, blends, bilinear, clip cost, speed to 60 fps; card hang needs a cause.
+- [ ] **X11 Burst-shaped sends (11-12)** - left: FIFO-wait trim at stop points, burst shape of Flip. -> docs/next_session_2026_11_12.md
+- [ ] **X12 VGA-half memory path for whole-frame pushes (11-12)** - 1.83 us/B, no flush; FastDoom (#47). -> docs/video_playback_plan_2026_11_12.md
+- [ ] **X13 Monster Truck Madness on our D3D HAL (parked 11-13, owner)** - Locks the whole back buffer before triangles; open: lockscan black screen, stall before first Flip. -> docs/next_session_2026_11_13.md
+- [ ] **X15 Own DOS 3D renderer (owner, 11-13)** - engine fills, mask strips, keyed copies, textures resident as rows, 320x240; seed X7.
+- [ ] **X16 Showcase on existing 3D software (owner, 11-14)** - own-8514/A-mode titles, then a DOS 3D API (Creative CGL first) on the Mach8. -> docs/showcase_3d_candidates_2026_11_14.md
+- [ ] **X17 8 bpp Lock programs: describe at Unlock (owner, 11-17)** - open: recolour in place, shape cache (~384 KB), masks default off; flip2d 4.33 fps; next asm row pass, faces as polygons. -> docs/playable_3d_plan.md, docs/captures/2026-11-17_partclear_card/
+- [ ] **X21 Per-program display mode (owner, 11-17)** - launcher table or driver pop-up; depth change needs restart on Win95 retail; 8 bpp from 16 bpp already switches (`32bfaac`).
+- [ ] **X23 Fable leftovers** - F2 4 (join count), F3 4 (teardown owner check), F3 5 (`m8dd_mode_changed` from `m8_switch_in`), F4 = M8CURVE hang (pack committed first, owner OK). -> docs/fable_review_f2.md, docs/fable_review_f3.md
+- [ ] **X24 BRender `.BDD` as X16 lead (parked 11-20, owner)** - read export table in BRender MIT trees vs `mcga.bdd`; then Creative CGL. -> docs/x16_dos3d_api_sourcing_2026_11_17.md
+- [ ] **X26 Own DirectX stability and DirectSound (#58)** - stability A/B open (D3DIM patch `69f3ece`); Doom 95 sound benches; DOS 3D driver (`594650a`) after X12. -> docs/sbds_design_2026_11_23.md, docs/next_session_2026_11_23.md
+- [ ] **X34 P6 in the Windows driver (owner, 11-19: A + C)** - A: 16 bpp fills on pattern registers reproducing `fb16.c` 4x4 Bayer; C: aperiodic P6 dither for D3D shading, never copied.
+- [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
+- [ ] **X38 Port the desktop store to DirectXT under DOS (owner, 11-20)** - after X29; fingerprint-skipped sends, background store in m8dos.
+- [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
+- [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
+- [ ] **X4 (E) XT-CF wedged-drive recovery (Fable finding 7, owner 11-14)** - recovery must redo XUB's init after SRST; wedge in bed with `IDE_COMMIT_US`, card after. -> docs/fable_review_2026_11_13_xtide.md
+- [ ] **Mach8: queue writes per call** - fill `55d5624`, replay `1a18626`, joins `ffe9df0`, spans `3768ba1`; copy and lines open.
+- [ ] **Upstream timing and correctness fixes to 86Box** once driver work settles.
+- [ ] **WINDISK ideas for xtide_mpd** - retry + soft reset, media-change counter, real sense (#52).
+- [ ] **BlueSCSI hot-swap** - removable LUN media change via sense; read WINUSB for mass storage/HID on Win9x.
+- [ ] **CH376 file-level FAT access** (#51) - chip does FAT; sources dfmcwhir repos, `docs/resources_and_sources.md`.
+- [ ] **XT-IDE review leftovers (Fable 11-13)** - finding 1: `-SkipDrvHd` after SRST (run DEBUG `i 30c` or drop switch, owner decides); finding 8 (low). -> docs/fable_review_2026_11_13_xtide.md
+- [ ] **Apply the Mach8 levers to the other drivers (owner, 11-01)** - after Mach8/DirectDraw. -> docs/cross_driver_levers_2026_11_01.md
+- [ ] **B6 Custom card ROM (idea)** - EEPROM full, BIOS image 249 B free; needs EPROM programmer; boot/DOS-only gains. Confirm ROM paging (A4/A5) first.
+- [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
+- [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
+- [ ] **Iomega Jaz 2 GB on the T130B** - add to `docs/5160_tuned_config.md`.
+- [ ] **dxdiag Music tab fault, card only (owner, 11-24)** - USER.EXE `0004:4E8E` on slider drag; no repro in bed. -> docs/next_session_2026_11_25.md
