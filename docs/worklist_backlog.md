@@ -3,8 +3,6 @@
 Open items not on `docs/worklist.md`, IDs kept. Search, do not load. An item moves to the work list
 when it is next; the owner drops what has not moved in a month.
 
-- [ ] **X50 VGA half: unchained (Mode X) page flips (owner, 12-02; next up once the list is under 30)** - X1 is mode 13h, one 64 KB page, each flip a copy (delta flip on the card); unchained 256 KB gives 3-4 pages at 320x200 and a flip is a start-address write. 11-02 ddraw Mode X died in SetPalette: build it in our HAL as X1 was. Demoscene method. -> docs/directdraw_modex_vga_half_2026_11_21.md
-- [ ] **X51 Start-address scrolling, both halves (owner, 12-02; next up once the list is under 30)** - scroll by CRT_OFFSET (8514) or 0Ch/0Dh (VGA) instead of redrawing; first use a scrolling DirectDraw program. Owner at the monitor. -> docs/directdraw_modex_vga_half_2026_11_21.md
 - [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
 - [ ] **X29 DirectXT, DirectX under DOS via HX (owner, 11-18)** - HX runs a Win32 program (`8e8acf3`); Windows-vs-DOS compare started (`8f9f3b4`); title list not made. -> docs/hx_dos_directx_2026_11_18.md
 - [ ] **X40 Own playable flat-shaded 3D game (owner, 11-20)** - m8dos and Direct3D front ends from one source; also X36 step 3. -> docs/d3d_benchmarks_and_games.md
