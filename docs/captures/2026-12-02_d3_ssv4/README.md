@@ -25,7 +25,11 @@ DOSNET boot (V9x DOS agent 0.20.1).
   length and draws nothing.
 - **M8COLS** (`5160_M8COLS.BIN`, card = bed): a 1-pixel column blit keeps MAJ/MIN_AXIS, so 5 writes a
   column (CUR_X, CUR_Y, DESTX, DESTY, CMD); CUR_Y and DESTY move after each blit, so 3 writes do not
-  work. Timing: 1-2 ticks a arm, too coarse - rerun with N 20,000.
+  work. Timing at N 20,000 (`5160_M8COLS_n20k.BIN`): 38.4 us a 64-high column with 7, 5 or 3 writes,
+  76.9 at 128 high: **engine-bound, ~0.6 us a pixel**; the writes overlap the copy. 5 writes still frees
+  bus and CPU. A 320-column view averaging 100 rows: ~19 ms of engine time a frame, CPU free meanwhile.
 - **First use: M8SHOW's HUD digits** as strokes (`m8_strokes` in m8dos; 25 vectors a digit, any digit).
   Bed A/B, `docs/captures/2026-12-02_d3_hud/ab/run/`: 1,450 -> 1,357 writes a frame (-93, 6.3%); the
   grab decodes every digit exactly (`../2026-12-02_d3_hud/run/M8SHOW.RAW`).
+- Tried and reverted: writing m8dos dither-tile sizes once a run. Tiles are 384x512, so at 640x480 no two
+  tiles in a row match: 0 writes saved (M8DTEST card 918 = 918, screens identical).

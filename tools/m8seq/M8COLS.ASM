@@ -14,7 +14,7 @@
 
         org     100h
 
-N               equ     2000
+N               equ     20000
 NARM            equ     4
 RROWS           equ     130
 RES             equ     1000h
