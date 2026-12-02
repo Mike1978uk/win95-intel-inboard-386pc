@@ -905,10 +905,41 @@ void m8_fb16_send_rect( int l, int t, int r, int b, int solid )
     m8_bg_skip = 0;
 }
 
+/* How many of the n words (n > 0) at sel:off equal v before the first that does not. */
+static WORD m8_fb16_run( WORD sel, DWORD off, WORD n, WORD v );
+#pragma aux m8_fb16_run = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0AFh" "setnz al" "mov ah, 0" "add ax, cx" "sub si, ax" "pop es" parm [dx] [cx bx] [si] [ax] value [si] modify [ax cx di];
+
+static int m8_fb16_flat( WORD c );
+
+/* 1 if every pixel of l, t .. r, b dithers to one index at every phase: the card's copy of
+ * such pixels is exact at any offset. Checked a run of one colour at a time, and given up at
+ * the first other pixel, so a picture costs little to refuse. */
+static int m8_fb16_all_flat( int l, int t, int r, int b )
+{
+    DWORD   off;
+    WORD    v;
+    WORD    k;
+    int     x;
+    int     y;
+
+    for( y = t; y < b; ++y ) {
+        off = M8_FB16_ROWOFF( y ) + (DWORD)l * 2;
+        for( x = l; x < r; x += k, off += (DWORD)k * 2 ) {
+            m8_copy32( m8_fb16_sel, off, (BYTE FAR *)&v, 2 );
+            if( m8_fb16_flat( v ) < 0 ) {
+                return( 0 );
+            }
+            k = m8_fb16_run( m8_fb16_sel, off, (WORD)(r - x), v );
+        }
+    }
+    return( 1 );
+}
+
 /* The screen copied from (sx, sy) to l, t .. r, b, already done in RAM. The
  * 4x4 dither depends on x & 3 and y & 3 only, so a copy that moves by a multiple
- * of 4 both ways, from no fine piece, is the card's own copy, exact; any other
- * is sent. The pointer
+ * of 4 both ways, from no fine piece, is the card's own copy, exact; so is one at
+ * any offset whose pixels each dither to one index (RAM's destination now holds
+ * them). Any other is sent. The pointer
  * is lifted from both areas, as the engine would copy it too. */
 void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b )
 {
@@ -920,10 +951,11 @@ void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b )
         return;
     }
     if( !m8_ov_hits( l, t, r, b ) && !m8_ov_hits( sx, sy, sx + w, sy + h ) &&
-        ((sx - l) & 3) == 0 && ((sy - t) & 3) == 0 && l >= 0 && t >= 0 && sx >= 0 &&
+        l >= 0 && t >= 0 && sx >= 0 &&
         sy >= 0 && r <= m8_scr_x && b <= m8_scr_y && sx + w <= m8_scr_x &&
         sy + h <= m8_scr_y && !m8_fb16_any_fine( sx, sy, sx + w, sy + h ) &&
-        !m8_fb16_edge_fine( l, t, r, b ) ) {
+        !m8_fb16_edge_fine( l, t, r, b ) &&
+        ( ( ((sx - l) & 3) == 0 && ((sy - t) & 3) == 0 ) || m8_fb16_all_flat( l, t, r, b ) ) ) {
         ++m8_fb16_stat[3];
         m8_fb16_forget( l, t, r, b );
         m8_cur_lift( l < sx ? l : sx, t < sy ? t : sy, r > sx + w ? r : sx + w,
@@ -1371,9 +1403,9 @@ BOOL m8_fb16_bitblt( LPPDEVICE lpDestDev, WORD wDestX, WORD wDestY, LPPDEVICE lp
 
     if( (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev && (LPVOID)lpSrcDev == (LPVOID)m8_fb16_dev &&
         m8_fb16_sel == m8_fb16_msel &&
-        dwRop3 == 0x00CC0020UL && m8_fb16_depth == 0 && (short)wXext > 0 && (short)wYext > 0 &&
-        ((wSrcX - wDestX) & 3) == 0 && ((wSrcY - wDestY) & 3) == 0 ) {
-        /* Nothing marked while the DIB Engine copies; the card copies after. */
+        dwRop3 == 0x00CC0020UL && m8_fb16_depth == 0 && (short)wXext > 0 && (short)wYext > 0 ) {
+        /* Nothing marked while the DIB Engine copies; then the card copies, or sends what it cannot
+         * copy exactly (m8_fb16_copy_rect). */
         m8_fb16_lim.l = m8_fb16_lim.r = 0;
         m8_fb16_lim_on = 1;
         rc = DIB_BitBlt( lpDestDev, wDestX, wDestY, lpSrcDev, wSrcX, wSrcY, wXext, wYext,
