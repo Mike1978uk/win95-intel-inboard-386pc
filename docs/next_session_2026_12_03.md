@@ -35,6 +35,9 @@ order in a fresh session each.
 - **X50 (Mode X page flips) and X51 (start-address scrolling)** in the backlog, owner's: next up now the list is 29.
   320x200 today is mode 13h (one chained page), not Mode X.
 
+Card hung again on boot 549: `m8_card_cycle -BenchOnly` failed at its first exec, after one pg640d (rowcheck)
+and file reads; cause not looked at, owner restarting. Bench-noise runs not taken.
+
 Unexplained, not looked at: boot 548's first rowcheck run copied 0 rows at 0.64 fps (census 7,440 before and after);
 the bed's Doom 640x400 census had EngineWrites 0. Whether Doom's 640x400 is doubled rows is unknown.
 

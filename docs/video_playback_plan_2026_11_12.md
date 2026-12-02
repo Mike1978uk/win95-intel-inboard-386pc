@@ -122,9 +122,19 @@ Result gives the VGA-half fps ceiling without X1/D6.
 - "~90 KB/s" at 12 fps is a bitrate, not a bus figure; decode and send costs are separate
   and unmeasured for these codecs here.
 
+## Update 2026-12-02 (read from later results, nothing new run)
+
+- **VGA-half write cost is known:** X1 on the card wrote 64,000 B to A0000 in 73-75 ms (`mx_frame`), ~1.15 us/B,
+  about a third of PIX_TRANS (3.819). `docs/directdraw_modex_vga_half_2026_11_21.md`, Results. M8VGAW is not needed.
+- **Path 2 exists for DirectDraw players:** X1 gives 320x200x8 on the VGA half with a delta flip (card 45 fps on
+  partial changes, 13.4 on full frames). A 160x120 frame is 19,200 B, ~22 ms to send there.
+- **Players that use GDI stay on path 1:** the driver refuses DCI's own requests (`enable.c:507-516`), so a Video
+  for Windows player draws through the driver's StretchDIBits (`screen.c:4900`) on the 8514 half.
+- Left to decide: which player the card has and whether it uses DirectDraw; decode cost on this CPU.
+
 ## Next steps
 
-- [ ] Run M8VGAW twice on the card (P5/X8). Owner-driven.
+- [x] ~~Run M8VGAW~~ - answered by X1's card run, ~1.15 us/B (update above).
 - [ ] BUSFLUSH variant with memory writes; run on the card.
 - [ ] Time XT-CF sustained reads at 64 KB and 1 MB.
 - [ ] Encode the clips; play `cp160.avi` in MPLAYER, note fps and idle.
