@@ -27,7 +27,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Open, by issue
 
-- [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Started: branch `glyph-cache-wip` (engine 2,516 -> ~830 us/call, font widths read wrongly), `queue-wip` (slot counting, pixels equal, 0.97x until batching).
+- [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Glyph cache shipped `29419f9a`, slot counting in the fast paths `a517d007`; their WIP branches deleted 12-02.
 - [ ] **#49 Mach8 upstream** - A1/A3/A4/A8/A10 model work and #8289 siblings. Backlog A-items.
 - [ ] **#58 DirectDraw/3D engine** - L6 whole card for 3D (owner's primary focus 11-19), X10 D3D approximations, X17 describe-at-Unlock. -> docs/l6_card_for_3d_2026_11_19.md
 - [ ] **#58 DirectSound** - X26 stability A/B; S6 stage 2 and 5. -> docs/sbds_mixer_plan.md
