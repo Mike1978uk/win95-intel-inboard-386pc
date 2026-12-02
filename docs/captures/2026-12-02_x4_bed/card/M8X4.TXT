@@ -1,0 +1,12 @@
+M8X4 card_x4
+flat  dx 221 dy 0      sends    1  pixels   26880  copies 4
+flat  dx 223 dy 1      sends    1  pixels   19776  copies 2
+flat  dx 225 dy 7      sends    1  pixels   21888  copies 3
+flat  dx 222 dy 2      sends    0  pixels       0  copies 1
+flat  dx 224 dy 4      sends    0  pixels       0  copies 1
+grad  dx 221 dy 0      sends    1  pixels   26880  copies 0
+grad  dx 223 dy 1      sends    1  pixels   24240  copies 0
+grad  dx 225 dy 7      sends    1  pixels   24240  copies 0
+grad  dx 222 dy 2      sends    1  pixels   24000  copies 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+flat  overlap 3,1      sends    1  pixels   19392  copies 2

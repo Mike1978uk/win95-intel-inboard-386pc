@@ -1,0 +1,5 @@
+x41_before: BLOCKBEGIN 0.0 Hz, BLOCKEND 0.0 Hz, in blank 2139 of 4278 polls (hr 80004001)
+card_vbl: BLOCKBEGIN 60.3 Hz, BLOCKEND 38.3 Hz, in blank 251 of 3320 polls (hr 00000000)
+card_vbl_t1: BLOCKBEGIN 51.0 Hz, BLOCKEND 64.2 Hz, in blank 181 of 2497 polls (hr 00000000); BLOCKEND calls 11.9-116.7 ms, 1 over 20, 1 over 38
+card_vbl_t2: BLOCKBEGIN 57.7 Hz, BLOCKEND 72.0 Hz, in blank 199 of 2527 polls (hr 00000000); BLOCKEND calls 8.4-19.0 ms, 0 over 20, 0 over 38
+card_x4: BLOCKBEGIN 68.8 Hz, BLOCKEND 72.0 Hz, in blank 261 of 3549 polls (hr 00000000); BLOCKEND calls 11.0-16.6 ms, 0 over 20, 0 over 38

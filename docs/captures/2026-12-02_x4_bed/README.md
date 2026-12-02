@@ -10,3 +10,10 @@ called `m8_fb16_copy_rect` for multiples of 4, so the flat check was never reach
 Run 2 (gate removed, `M8X4.TXT`): every flat copy at 1,0 / 3,1 / 5,7 / 2,2 / 4,4 and the overlapping 3,1
 move sends 0 pixels, one engine copy each (was 14,132-24,240 pixels); the gradient is still sent
 (24,000-25,168). FB16CHK 0 differ. Card run: `card/` (one `m8_card_cycle`, then M8X4, FB16CHK, M8VBT).
+
+Card (`card/`, label `card_x41`): M8BENCH against `card_x45i_1,card_x45i_2` pixels same in all tests,
+0.971x (one run). FB16CHK 0 differ. X4 only partly on the card: flat copies at 2,2 and 4,4 are engine
+copies (0 sent), but at odd x (1,0 / 3,1 / 5,7 and the 3,1 overlap) the card still sends (19,392-26,880
+pixels), where the bed sent 0. Not explained yet; the card runs M8FINE (fine-dither pieces refuse a copy),
+the bed does not - check first. M8VBT: BLOCKBEGIN 68.8 Hz, BLOCKEND 72.0 Hz, calls 11.0-16.6 ms (two-read
+fix: shortest call 8.4 -> 11.0 ms, still ends early).

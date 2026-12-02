@@ -32,6 +32,10 @@ order in a fresh session each.
   mismatch. Use `vm_5160_dbg` (`m8x49.drv`); check the M8BENCH header's driver name first.
 - **DOS agent leaves no XMS** for DOS/32A programs (M8SHOW `fatal 4003`); .COM probes run. On X28.
 
+**Card run done 12-02 late** (`docs/captures/2026-12-02_x4_bed/README.md`): pixels same, 0.971x, FB16CHK 0;
+X4 works on the card at even offsets but odd-x copies still send (bed: 0) - first job, check M8FINE's fine pieces;
+BLOCKEND still ends early (calls 11-16.6 ms).
+
 **Next, in order:** one `tools/m8_card_cycle.ps1` run of the `%TEMP%\m8x4` build (strokes + vblank +
 two-read + X4): bench vs `card_x45i_1,card_x45i_2`, then `M8VBT`, `M8X4`, `FB16CHK` on the card. Then
 X3 (icons/text in spare rows), X2, X5. Retro batch for 12-02 still owed (Sonnet agent).
