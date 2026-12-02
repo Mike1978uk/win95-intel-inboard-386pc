@@ -3,7 +3,7 @@ Done items moved out of worklist.md; search, do not load.
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
 - [x] **Backlog triage (12-02)** - 92 -> 48: 23 merged and the full-text sections moved to `docs/worklist_detail.md`; X45, X48 done; B6 and X23 F4 dropped. -> docs/backlog_triage_2026_12_02.md
-- [x] **B6 Custom card ROM** - dropped 12-02 (owner): not planned.
+- [x] **B6 Custom card ROM** - dropped 12-02 (owner): staying on the stock ROM keeps every gain open to anyone with a stock card.
 - [x] **X27 bed polygon fill drew nothing (12-02)** - direct linedraw read POLY_MODE as a fill toggle; model fixed, tileprobe = card. -> docs/captures/2026-12-02_x27_bed/
 - [x] **PR gate (owner, 10-10)** - PR covers the Mach8 accelerator only; VGA half is own-use work.
 - [x] **XTWLAT on the card (10-10)** - ~3 ms to DRQ, ~110 ms commit, 1.1 ms per 16 KB boundary. `docs/captures/2026-10-10_xtlat/`
