@@ -9,8 +9,8 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 - [ ] **X45 Doubled-row copy** (#58) - Unlock path on `wip-oneshadow-x45` (`78aaa52`); bed: 240 rows/frame, read-back 0 differ. Card A/B, then Doom 95 by owner, then merge.
 - [ ] **X48 One-shadow per program** (#58) - frees 336-427 KB locked; `[PROGRAM.EXE] oneshadow`, default off; Doom on after a card run. Absorbs X20: hash only the locked rows too.
-- [ ] **Locked RAM** (#48) - 1.8 MB of 5 MB locked, holders unknown: list VxDs/resident drivers, M8MEM before/after.
-- [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time.
+- [ ] **Locked RAM** (*local*) - 1.8 MB of 5 MB locked, holders unknown: list VxDs/resident drivers, M8MEM before/after; lead: Deb386 (VMM debugger) to name the holders.
+- [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
 - [ ] **X14 Test titles** (#58) - SDK samples left, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md
 - [ ] **X36 DirectXT showcase** (#58) - step 3 M8SHOW scene as Direct3D on Windows; step 4 DirectXT vs it.
 
@@ -37,5 +37,6 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **#57 Mach8 levers to other drivers** - after DirectDraw. -> docs/cross_driver_levers_2026_11_01.md
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built.
 - [ ] **#60 AVI playback** - path and frame size.
-- [ ] **Timer** (*local*) - T2 DOS box and serial at MinTimeSlice; T3 cost per tick.
+- [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF.
+- [ ] **Timer** (*local*) - T2 DOS box and serial at MinTimeSlice; T3 cost per tick; lead: lordofmice TimerRes.
 - [ ] **X28 DOS agent** (*local*) - C4 live tail, stray connection, Esc at the keyboard.
