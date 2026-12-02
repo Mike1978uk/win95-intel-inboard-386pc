@@ -92,3 +92,11 @@ the bed's Doom 640x400 census had EngineWrites 0. Whether Doom's 640x400 is doub
 - A3 model fixes on the DOS bed (`vm_6695_w2`, `tools/a6_regress.sh`, control = pre-fix exe): (7) reads outside
   the scissors = FFh first, then (6) fixed-pattern fill one row of four. Diff A6 labels with cmp.
 - X18 Lock read-back on the card needs the owner present.
+
+
+## Backlog triage applied (12-02, owner)
+
+- Backlog 92 -> 48. Detail for live items now in `docs/worklist_detail.md`. B6 dropped; X23 F4 dropped;
+  BRender (X24) kept parked.
+- **Graphics pass next session includes X2-X5:** check `b58beddb`/`d2e0a4d3` against them and close what they
+  cover, alongside A3 and D3.
