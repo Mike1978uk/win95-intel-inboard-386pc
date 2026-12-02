@@ -145,6 +145,12 @@ CRTC 0Ch/0Dh, at vertical retrace). Programs that change part of the frame keep 
 delta is taken against the page being drawn, two frames back. DirectDraw's Lock gives a linear surface: the HAL
 must convert linear to planar at Unlock/Flip (a RAM pass per frame, priced at ~1/4 of a bus byte here, `docs/next_session_2026_11_22.md:26`).
 
+Owner's choices before X50 is built (raised 12-02):
+- Delta flip in planar mode needs a record per page: +64 KB RAM (two pages), +128 KB (three).
+- GDI's A0000 frame buffer (below) is linear; in unchained mode GDI drawing (dialogs, `M8DDB` titles)
+  is garbled unless the driver goes back to chain-4 around it or keeps unchained only while a flip chain lives.
+- The gain is no tearing; frame rate does not rise.
+
 ## GDI on the VGA primary (2026-12-02, bed)
 
 In 320x200 the screen PDevice is now a DIB Engine frame buffer at A0000 (KERNEL `__A000H`, pitch

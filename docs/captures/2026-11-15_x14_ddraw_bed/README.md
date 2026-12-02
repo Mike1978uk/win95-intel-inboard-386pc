@@ -48,5 +48,12 @@ fast Flip on every other frame. Owner to choose.
 Owner chose (b). The descriptions now live in dd16.c's shared block (m8.h `M8_DDDESC`); fb16's deBeginAccess
 writes the colour into RAM over GDI's rectangle, outside the boxes RAM holds, and adds the rectangle as a box
 (the whole buffer once the boxes run out). Bed: the F1 dialog draws in full over the running animation; M8BENCH
-pixels match `bed_x48_1` in all 36 tests. Card bench owed before it merges. Desktop icons came back after quit
+pixels match `bed_x48_1` in all 36 tests. Card (boot 554, `card_x14b`, untraced build) vs `card_x45i_1,2`: pixels same in all 36, geomean 0.968; the moved tests are today's noise ones (mem_to_mem slow mode 79, text_sys 1.30, bmp_card/bmp_large within 12%). Desktop icons came back after quit
 (slow repaint on the bed, not a fault).
+
+## Foxbear (2026-12-02, bed, `FOXBEAR.EXE -S`, 640x480x8)
+
+Stayed on its loading screen ~6 min; Esc returned to the desktop cleanly. M8DD run record: 10 flips,
+1,143 Lock/Unlock, 3,627 Blts, unlock gaps 345 s: the art load is Lock-bound and slow on the bed, not a
+frozen flip. The loading screen showed yellow and blue bands and a black square where the hourglass had
+been; not judged against a reference. Next: the same run on the card, owner watching, then the bands.
