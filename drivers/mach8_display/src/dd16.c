@@ -69,6 +69,8 @@ typedef struct {
     DWORD   vga;                        /* 1: m8_vga; M8DD32's m8dd_vga_* serve the VGA half */
     DWORD   vga_sent;                   /* linear: what A0000 holds, as M8DD32's Flip sent it */
     DWORD   vga_sent_ok;                /* 0: vga_sent is not what A0000 holds */
+    DWORD   oneshadow;                  /* 1: card rows from M8_PAGE1_Y share the shadow's from 0 */
+    DWORD   shadow_size;                /* bytes locked for the shadow */
     /* This side only from here. */
     DDHALINFO_t                 info;
     DDHAL_DDCALLBACKS_t         cb;
@@ -149,25 +151,37 @@ static int m8dd_alloc( void )
  * for the heap, the screen alone. One for a smaller mode is not freed: a
  * DirectDraw object made then may still hold its address. 0 = no memory: no
  * HAL, rather than a primary at linear 0. It is fixed memory, page-locked, so
- * a 16 bpp desktop frees it on the way back (m8dd_shadow_free). */
+ * a 16 bpp desktop frees it on the way back (m8dd_shadow_free).
+ * [ddraw] oneshadow=1 in C:\M8D3D.INI, in a mode with a second page: card rows from
+ * M8_PAGE1_Y share the shadow's rows from 0, so both pages of a flip chain are drawn in
+ * one and M8_PAGE1_Y rows less stay locked. A program then finds the last frame in its
+ * back buffer, not the one before, and the off-screen heap loses the second page's rows. */
 static int m8dd_shadow_alloc( void )
 {
     int     top;
     int     rows;
     int     pass;
+    int     one;
+    DWORD   end;
     DWORD   size;
     HGLOBAL h;
 
+    one = M8_SCREEN_Y <= M8_PAGE1_Y &&
+          GetPrivateProfileInt( "ddraw", "oneshadow", 0, "C:\\M8D3D.INI" ) != 0;
     m8_dd_heap( &top, &rows );
     for( pass = 0; pass < 2; ++pass ) {
         if( pass == 1 ) {
             rows = 0;
         }
-        size = m8dd_mul( M8_SCREEN_X, rows > 0 ? top + rows : M8_SCREEN_Y );
+        end = rows > 0 ? top + rows : M8_SCREEN_Y;
         /* A mode with room for a second page has M8DD32's 8 bpp back buffer there: its rows too. */
-        if( pass == 0 && M8_SCREEN_Y <= M8_PAGE1_Y && size < m8dd_mul( M8_SCREEN_X, M8_PAGE1_Y + M8_SCREEN_Y ) ) {
-            size = m8dd_mul( M8_SCREEN_X, M8_PAGE1_Y + M8_SCREEN_Y );
+        if( pass == 0 && M8_SCREEN_Y <= M8_PAGE1_Y && end < M8_PAGE1_Y + M8_SCREEN_Y ) {
+            end = M8_PAGE1_Y + M8_SCREEN_Y;
         }
+        if( one ) {
+            end = end > 2 * M8_PAGE1_Y ? end - M8_PAGE1_Y : M8_PAGE1_Y;
+        }
+        size = m8dd_mul( M8_SCREEN_X, (int)end );
         if( m8dd_shadow != NULL && m8dd_shadow_size >= size ) {
             break;
         }
@@ -184,9 +198,11 @@ static int m8dd_shadow_alloc( void )
         return( 0 );
     }
     m8dd->shadow = m8dd_shadow_lin;
+    m8dd->oneshadow = one;
+    m8dd->shadow_size = m8dd_shadow_size;
     m8dd->heap_top = rows > 0 ? top : 0;
     m8dd->heap_rows = rows;
-    m8dd->heap = rows > 0 ? m8dd_shadow_lin + m8dd_mul( M8_SCREEN_X, top ) : 0;
+    m8dd->heap = rows > 0 ? m8dd_shadow_lin + m8dd_mul( M8_SCREEN_X, one && top >= M8_PAGE1_Y ? top - M8_PAGE1_Y : top ) : 0;
     return( 1 );
 }
 

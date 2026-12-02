@@ -15,6 +15,8 @@
  *                      DDSCL_ALLOWMODEX (DirectDraw's own Mode X or a driver
  *                      mode), then the desktop back
  *   M8DDB pg640 <hogKB> <label>  640x480x8 page-ins under memory pressure (pg640)
+ *   M8DDB pg640d <hogKB> <label> the same with every frame a 320x240 picture doubled
+ *                                both ways, as Doom 95 shows 320x200 at 640x400
  *
  * tools/m8_bench_compare.py sets two labels' results side by side.
  * Build: wcl386 -q -bt=nt -l=nt_win -ox -fe=M8DDB.EXE M8DDB.C advapi32.lib winmm.lib
@@ -1058,7 +1060,7 @@ static DWORD pageins( void )
 #define PG_BANDS    5
 #define PG_MS       15000
 
-static int pg640( int hog_kb, const char *label )
+static int pg640( int hog_kb, const char *label, int dbl )
 {
     DDSURFACEDESC       sd;
     DDSCAPS             caps;
@@ -1089,7 +1091,7 @@ static int pg640( int hog_kb, const char *label )
     if( hog_kb > 0 ) {
         hog = (BYTE *)VirtualAlloc( NULL, (DWORD)hog_kb * 1024, MEM_COMMIT, PAGE_READWRITE );
     }
-    fprintf( out, "== %s  pg640  hog %d KB%s  %d ms\n", label, hog_kb,
+    fprintf( out, "== %s  pg640%s  hog %d KB%s  %d ms\n", label, dbl ? " doubled" : "", hog_kb,
              hog_kb > 0 && hog == NULL ? " (alloc failed)" : "", PG_MS );
     if( buf == NULL ) {
         fprintf( out, "no buffer\n\n" );
@@ -1132,7 +1134,20 @@ static int pg640( int hog_kb, const char *label )
         t0 = timeGetTime();
         do {
             for( y = 0; y < PG_H; ++y ) {
-                memcpy( buf + (DWORD)y * PG_W, ramp + ((y + frames * 3) & 1023), PG_W );
+                BYTE *row = buf + (DWORD)y * PG_W;
+
+                if( !dbl ) {
+                    memcpy( row, ramp + ((y + frames * 3) & 1023), PG_W );
+                } else if( y & 1 ) {
+                    memcpy( row, row - PG_W, PG_W );
+                } else {
+                    const BYTE  *src = ramp + ((y / 2 + frames * 3) & 1023);
+                    int         x;
+
+                    for( x = 0; x < PG_W / 2; ++x ) {
+                        row[x * 2] = row[x * 2 + 1] = src[x];
+                    }
+                }
             }
             for( k = 0; hog != NULL && k < (DWORD)hog_kb * 1024; k += 4096 ) {
                 ++hog[k];
@@ -1259,10 +1274,11 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
         DestroyWindow( wnd );
         return( i );
     }
-    if( strncmp( cmd, "pg640 ", 6 ) == 0 ) {
-        char *lab = strchr( cmd + 6, ' ' );
+    if( strncmp( cmd, "pg640 ", 6 ) == 0 || strncmp( cmd, "pg640d ", 7 ) == 0 ) {
+        int  d = cmd[5] == 'd';
+        char *lab = strchr( cmd + 6 + d, ' ' );
 
-        i = pg640( atoi( cmd + 6 ), lab != NULL ? lab + 1 : "-" );
+        i = pg640( atoi( cmd + 6 + d ), lab != NULL ? lab + 1 : "-", d );
         fclose( out );
         dd->lpVtbl->Release( dd );
         DestroyWindow( wnd );

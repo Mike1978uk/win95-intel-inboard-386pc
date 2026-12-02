@@ -130,6 +130,8 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
                      (unsigned long)st[24], (unsigned long)st[12], (unsigned long)st[14], (unsigned long)st[15],
                      (unsigned long)st[19] );
             fprintf( o, "writes %lu pieces %lu\n", (unsigned long)st[25], (unsigned long)st[26] );
+            fprintf( o, "flipchain oneshadow %lu shadow %lu  rows copied from the row above %lu  checked %lu differed %lu\n", (unsigned long)st[129],
+                     (unsigned long)st[130], (unsigned long)st[128], (unsigned long)st[131], (unsigned long)st[132] );
             fprintf( o, "fifo full reads %lu waits %lu sending %lu forced %lu\n", (unsigned long)st[34], (unsigned long)st[35],
                      (unsigned long)st[44], (unsigned long)st[45] );
             fprintf( o, "phases %lu %lu %lu %lu %lu %lu %lu %lu\n", (unsigned long)st[36], (unsigned long)st[37],
