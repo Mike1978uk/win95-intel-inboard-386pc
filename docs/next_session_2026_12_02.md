@@ -116,3 +116,9 @@ magenta, `bgpaint=1`.
 on: `oneshadow 1`, shadow 745,781 - 427 KB less locked RAM during DirectDraw. fps and page-ins of the `o2_*`
 runs: in the bed's `C:\M8DDB.TXT` (the last run was finishing at session end). X47 (slow redraw after each
 DirectDraw run with the painted background) now first on the list - worklist note in the tree.
+
+**Saved at session end (owner: "i don't want to lose work"):** the untested driver code is on branch
+`wip-oneshadow-x45` (pushed), not master: one-shadow (`dd16.c`, `m8dd32.c`, `m8d3d.c`), X45 doubled-row copy
+(`m8dd32.c` `m8dd_dfr_flush`), census line (`M8CENSUS.C`), `M8DDB pg640d` (`M8DDB.C`). Master's tree is back to
+tested code. Next session: `git merge --no-ff wip-oneshadow-x45` (or check the files out) before building, then
+X47 previews, X45 bed A/B, X48 per-program one-shadow.
