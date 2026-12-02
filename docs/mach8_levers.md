@@ -217,6 +217,9 @@ Per-read costs match the 2026-09-20 I/O measurement (~5.7 us per byte-wide port 
   length 15 -> 9. The guide's "IBM-compatible SSV" (eight directions) does not hold; the model follows the guide.
   Possibly LINEDRAW_OPT (A2EEh) changes it - untested. **Not a lever as found**; the 8514 SHORT_STROKE (9EE8h) is
   card-measured correct (M8ROW3) and is the one to use.
+- **Correction 12-02 (M8SSV4, `docs/captures/2026-12-02_d3_ssv4/`):** LINEDRAW_OPT bit 3 (DIR_TYPE) decides it. Clear,
+  the direction bits are octant bits (YDIR, YMAJOR, XDIR), hence the diagonals; set (08h), all eight directions as the
+  guide. EXT_SHORT_STROKE **is** a lever after one LINEDRAW_OPT write; model now follows DIR_TYPE.
 - **M8FLIP4 (owner watched):** A text mode -> white, but **not for the full 3 s**; B after mode 12h -> white; C mode 12h +
   DISP_CNTL 23h -> white; **D DISP_CNTL 60h -> black** (ENA_DISPLAY reset turns the 8514 output off, as the guide says).
   So a BIOS mode set does **not** cause M8FLIP3's black. Reading: **each switch between the halves makes the monitor

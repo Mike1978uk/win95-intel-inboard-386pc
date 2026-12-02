@@ -29,7 +29,7 @@ Two facts shape every design:
 |---|---|---|---|
 | Polyline (LINEDRAW) | LINEDRAW_INDEX 9AEE, LINEDRAW FEEE | **2 per connected vertex** (15.3 us); a disjoint line 5 (38 us) | plain LINEDRAW card = bed (TS2); throughput unmeasured; modelled (`vid_ati_mach8.c` cmd_type 3) |
 | 8514 Bresenham line | CUR_X/Y, ERR_TERM, AXSTP, DIASTP, MAJ_AXIS, CMD | 7 (53 us) | card-proven; modelled |
-| Short strokes | SHORT_STROKE 9EE8 | 1 write = 2 vectors, 8 directions, length 0-15 (3.8 us/vector) | card-proven M8ROW3; modelled (`vid_8514a.c:607`). EXT_SHORT_STROKE C6EE: 45-degree only on the card (M8SSV3), model follows the guide - not a lever |
+| Short strokes | SHORT_STROKE 9EE8 | 1 write = 2 vectors, 8 directions, length 0-15 (3.8 us/vector) | card-proven M8ROW3; modelled (`vid_8514a.c:607`). EXT_SHORT_STROKE C6EE: eight directions with LINEDRAW_OPT 08h (DIR_TYPE), octant diagonals with 00h (M8SSV4, 12-02); model = card |
 | One-row span | CUR_Y, CUR_X, SCAN_TO_X CAEE | 1 per span + CUR_X/CUR_Y when they change; consecutive SCAN_TO_X writes continue from the last X | card-proven (M8CONF, M8PATT s, M8PF fill flag); modelled (cmd_type 5) |
 | Colour change | FRGD_COLOR A6E8 | 1 | - |
 | Rectangle fill | CUR_X/Y, MAJ, MIN, CMD | 4-5 (31-38 us), any size | card-proven |
