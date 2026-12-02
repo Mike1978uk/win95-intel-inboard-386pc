@@ -116,3 +116,14 @@ bytes than ATI: stretch_dib sends the source once and the engine enlarges it (10
 | Merge collinear polyline points (horizontal, vertical, 45 degrees) | ours | **no gain** (10-23): GDI's ellipse outline points are not unit-step runs; the test made each call slower (3551 -> 4080 us) |
 | Memory window into the Mach8's memory through the VGA (ATI Win 3.1 docs: "aperture" in the VGA area) | `ATIDESK/MACH8.WRI:140`, MACH.DRV v2.3 `seg03:02c6` | **not on this card** (10-23): ATI's "Virtual Aperture" serves 4bpp modes on 512 KB boards (SUBSYS_STAT bit 7); `M8APERT.C` finds only the VGA's text page in A0000-BFFFFh |
 | Dword OUTs to PIX_TRANS | bus plan A20 | **no** (`M8DWORD.C`, 10-23): the upper word lands in the DAC mask (E2EAh = 02EAh) |
+
+## Thesis and ethos (owner, 10-17 and 10-20; moved here from the work list 12-02)
+
+- **Thesis:** ATIM8 keeps nothing on the card and re-uploads every draw; we have ~424 KB off-screen and an
+  engine that copies on-card. Put it on the card once, draw it with the engine. Scoreboard: M8BENCH on the
+  real card against `card_ati1,card_ati2`; the bed misprices port writes, so its speeds do not rank work.
+- **Ethos:** the whole card is the point; velocity9x and vmdisp9x are only the frame. Take the best part of
+  every driver (ATI, XFree86, velocity9x, the DDK samples) and fit it to this card; build custom where none
+  covers it. A win is less CPU, bus traffic or code, not only less time: every fallback the engine can take
+  over is removed as a decision, even where the tally shows little time, because each one is bus noise for
+  disk, network and sound.

@@ -77,3 +77,42 @@ when it is next; the owner drops what has not moved in a month.
 - [ ] **dxdiag Music tab fault, card only (owner, 11-24)** - USER.EXE `0004:4E8E` on slider drag; no repro in bed. -> docs/next_session_2026_11_25.md
 - [ ] **#57 Background I/O cost (from #59)** - IDLECOST nolan, noext, tick, three runs each against the 11-06 base. -> docs/captures/2026-11-06_noagent/
 - [ ] **#57 BIOS at F0000 in the L1 (from #59)** - CTCHIP 1001h:1 = &10000011 (back up CPUSET.BAT), IDLECOST f0cache vs base, timed DIR /S.
+
+## Full text of items on the work list (12-02)
+
+- [ ] **X45 Doubled-row copy (Doom 640x400)** - code on branch `wip-oneshadow-x45` (`11b04bb`), untested: merge, bed A/B `M8DDB pg640d 0`, card, then Doom 95 by owner. 640 B row ~2.4 ms over the bus vs ~55 us engine copy (7 register writes); no Mach8 column stretch known. -> docs/next_session_2026_12_02.md
+- [ ] **X48 One-shadow per program (owner, 12-01)** - frees 336-427 KB locked RAM, fps unchanged on bed; per-program `oneshadow` (`[PROGRAM.EXE]`), default off, Doom 95 on after an owner card run. -> X20, docs/next_session_2026_12_02.md
+- [ ] **Locked RAM (handoff, no ID)** - 1.8 MB of 5 MB locked, holders unknown: list VxDs and resident drivers, M8MEM before/after on bed. -> docs/next_session_2026_12_02.md
+- [ ] **Bed alignment round 2 (handoff, no ID)** - cache-hit memory cost in `inboard386.c`, then Mach8 engine busy time, vs `card_fp2`/`card_cwd1`; align bed SCSI chain to the card's. -> docs/next_session_2026_12_02.md, docs/captures/2026-12-01_bed_iobus/README.md
+- [ ] **X14 Test titles** - DX SDK ddraw samples (Fswindow, Donuts, Stretch, Memtime left), Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; steps 2, 4-7 untouched. WinBench/Winstone 96 as system bench, bed first. -> docs/test_titles_2026_11_13.md, docs/period_benchmarks_and_titles_2026_12_01.md
+- [ ] **X36 DirectXT showcase** - open: step 3 (M8SHOW scene as Direct3D on Windows, card fps), step 4 (DirectXT steps vs it); DOS fps is the yardstick. -> docs/captures/2026-11-20_m8show_card/RESULTS_FIXED.TXT
+- [ ] **X18 flip2d Lock read-back** - 28 of 55 Locks read the page back (bed 0 of 1,269); suspect `cur_hide`; `tools/m8epoch/M8EPOCH.EXE 30`, owner present. -> docs/captures/2026-11-17_flip2d_card/
+- [ ] **X19 DirectDraw blue screen** - 8 bpp from 16 bpp desktop, then PERFLOG: GPF `0001:49DB` then `0E at 0137:BFF9A07C`; two more (11-18, 11-24) unisolated. -> docs/directdraw_raise_bsod_2026_11_15.md
+- [ ] **X30 FS3 on the 8514 side via `CUSTOM.GRA` (owner, 11-18)** - step 2 card run owed; step 3 a drawing GRA; Indy 500 after. -> docs/indy500_fs_renderer_2026_11_18.md, docs/fs3_gra_log_2026_11_18.md
+- [ ] **X39 Windows hung before the taskbar, 2 of 3 boots (11-20)** - boot DOSNET, read BOOTLOG.TXT, CONFIG.SYS vs CONFIG.BMD, Run/StartUp; no agent traffic until taskbar.
+- [ ] **B2 One probe per 28800 field (M)** - AB bits 0/5 (zero-wait-state writes, off on card): M8BUS timing then a soak; B6h bits 2/5/6, B0h. -> docs/mach8_card_coverage.md
+- [ ] **B3 Mach8 knobs under load (M)** - FIFO_OPT W_STATE_ENA, MAX_WAITSTATES in a FIFO-full burst.
+- [ ] **B4 Inboard write-through cache over A0000 (M)** - coherent for packed-256 if flushed on bank switch.
+- [ ] **B5 Combine the winners** - M8CONF + TEST.COM after each (SNP 8A hung the 5160 once).
+- [ ] **Driver order (owner, 10-20)** - (1) device bitmaps (`RC_DEVBITS`), one off-screen allocator; (2) glyph cache keyed by font + character, mono expansion from video memory (XFree86 51 us/glyph); (3) PATT_DATA brush cache; (4) polygon fill, short strokes, floodfill; (5) source colour compare; (6) FIFO slot counting, batched set-up, `-oi`; (7)-(9) DirectDraw HAL, 3D, more colours. -> docs/next_session_2026_10_21.md
+- [ ] **X20 Paging in the 8 bpp Lock path** - hash only locked rows; shrink shadow to two pages (= X48); VCACHE 128/256 moves cliff ~512 KB. -> docs/captures/2026-12-01_pg640_bed/, docs/mach8_frame_rate_plan.md
+- [ ] **X25 Publish the Mach8 driver package** - `dist/mach8` preview (`32bfaac`, refreshed `f53c39e`); next Have Disk INF (owner checks), refresh after X19. -> dist/mach8
+- [ ] **X31 flip2d GetDC text never sent (11-18)** - GDI into a DirectDraw surface does not mark rows changed; mark ReleaseDC/GDI rows dirty; fix with X18. Driver bug.
+- [ ] **T2 (B) DOS box and serial at the chosen MinTimeSlice**, then owner puts it on the card.
+- [ ] **T3 (B) Cost per tick** - bus cycles per tick interrupt. -> docs/captures/2026-10-10_timer/
+- [ ] **X28 DOS network agent (owner, 11-18)** - released 0.20.0, 0.20.1 on card (`74c11c3`); open: C4 live tail, stray connection, Esc at keyboard. -> docs/dos_agent_capability_plan_2026_11_18.md
+
+## Detail kept from the old list (6f92739), by item
+
+- **X19** - no DirectDraw on the card until fixed (old rule; owner to confirm it still stands); read every Disable / ReEnable / m8_screen_done path for a selector used after free or freed twice.
+- **X25** - full release gate: X19 fixed and TEST.COM clean.
+- **X45** - column doubling: no Mach8 stretch known; look for one (guide, ATIM8) before giving up; the same check helps Quake's low modes, MS Flight Sim, X10 titles.
+- **X48** - risk mechanism: a program that redraws only what changed (expecting the frame from two flips ago in its back buffer) shows wrong frames.
+- **X42/X46** - counter of texels against screen pixels per textured triangle (twist, tunnel, MONSTERX).
+- **D5** - whether our GDI driver can leave pitch 1024 while DirectDraw is exclusive; one card probe: CRT_PITCH 100 + CRT_OFFSET flip, no tearing. Mach8 1 MB, VGA half 512 KB: the VGA half cannot double-buffer 640x480x256; flips at 640x400 and below. VGA half or Mach8 as a registry/Display Properties choice, default Mach8 HAL.
+- **X1** - a DirectDraw mode of 320x240 or smaller goes to the VGA half by default.
+- **X20** - twist 23-24 page-ins / 10-11 page-outs a second vs 1.6 / 1.1 idle (11-18).
+- **A3/A6** - check head_mach32_fixed has DONE.TXT and cmp every BIN against base_mach32, head_8514a against base_8514a.
+- **D9** - string cache done 10-16 in bit-planes (83% hits); the 51 us/glyph target is unproven until a timed 5160 run. Polyline points off the 0-1023 grid: card coordinate range unprobed.
+- **L6 (f)** - one 15-px stroke a byte: long edges cost more than LINEDRAW's 5.
+- **X26/S6** - 12-01 status: stages 1, 3, 4 done; 5 built, VGA-mode busy reverted (fac0d15), engine path untested; 6 done once 11-26 (8211307).

@@ -60,3 +60,4 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 - [x] **X1 Mode X on the VGA half** - closed 12-02 (owner): proven 11-21, docs/directdraw_modex_vga_half_2026_11_21.md; two sub-items in the backlog
 - [x] **X35(a) Aperiodic background** - dropped 12-02 (owner): covered by X41 painted background `1bf7109`
 - [x] **X47 Background redraw after DirectDraw** - dropped 12-02 (owner), `6f92739`
+- [x] **Card probes ready from A2 (10-10 sitting)** - closed 12-02: stale, A2 closed 10-11.

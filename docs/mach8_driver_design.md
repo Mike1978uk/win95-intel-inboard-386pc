@@ -574,3 +574,9 @@ Entries to cover: BitBlt, Output, Pixel, ExtTextOut, StrBlt, ScanLR, StretchBlt,
 DeviceBitmapBits, BitmapBits. Open: whether a full-screen DOS box overwrites off-screen memory (then save on
 `m8_screen_suspend`). M8BENCH's bitmaps are `CreateCompatibleBitmap`, so the bmp_* tests exercise this directly.
 Supersedes the held-bitmap proxies and the 32-bit hashing item for colour bitmaps.
+
+## Build order step 2 (owner, 10-12; moved here from the work list 12-02)
+
+Step 1 is our drawing driver on top of ATI.VXD, which costs nothing while Windows owns the card
+(`docs/ati_vxd_traps.md`). Step 2: our own VxD, to save the registers ATI.VXD does not know (DEST_CMP_FN,
+BOUNDS) across DOS boxes.
