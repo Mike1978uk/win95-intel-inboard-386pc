@@ -100,3 +100,12 @@ the bed's Doom 640x400 census had EngineWrites 0. Whether Doom's 640x400 is doub
   BRender (X24) kept parked.
 - **Graphics pass next session includes X2-X5:** check `b58beddb`/`d2e0a4d3` against them and close what they
   cover, alongside A3 and D3.
+
+## Lists grouped by component (12-02, owner)
+
+- `docs/worklist.md` and `docs/worklist_backlog.md` are now grouped Graphics / Sound / Storage and peripherals /
+  System / Tools; graphics work stays together. Card-trip items carry a *card trip* tag instead of a section.
+- Live list: 18 graphics, 1 sound, 5 storage, 5 system, 1 tools. Backlog: 35 graphics, 3, 3, 3.
+- X2-X5 moved from the backlog into live Graphics as one check item; X50 and X51 merged (same doc, same trip)
+  to hold the 30 cap. Graphics runs bed items first, then *card trip*, then the issue umbrellas.
+- Next session works the top of Graphics: A3, D3, X2-X5 check, all on the bed.

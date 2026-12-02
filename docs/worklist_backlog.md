@@ -3,7 +3,8 @@
 Open items not on `docs/worklist.md`, IDs kept. Search, do not load. An item moves to the work list
 when it is next; the owner drops what has not moved in a month.
 
-- [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
+## Graphics (Mach8, VGA half, DirectDraw/3D, video model)
+
 - [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
 - [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - same doc.
 - [ ] **A1 Chapter 9 coverage (desk), after the PR (owner, 10-11)** - ATI extended registers into `docs/mach8_card_coverage.md`.
@@ -19,18 +20,12 @@ when it is next; the owner drops what has not moved in a month.
 - [ ] **D6 VGA-half framebuffer driver on VFLATD (owner, 10-16)** - 640x480/800x600 x 256 fallback, base for D5.
 - [ ] **D9 New league (owner, 10-16)** - open: colour-compare transparency, bitmap cache LRU + room; styled pens, polyline off-grid, Pixel gets, ScanLR, StretchBlt, DibToDevice edges.
 - [ ] **D8c Parity with ATIM8 modes (owner, 10-16)** - open: 16 colours at 800x600, 1024x768 (4-bit mode); 256 colours built `9bd77c2`. D8 regression list per build: `docs/mach8_driver_design.md`.
-- [ ] **S4 Mix on the 486 into one stream** (FastDoom's approach).
-- [ ] **S5 Demoscene end** - cycle-exact speaker/DAC tricks, later study.
 - [ ] **P1-S Spread every learning across the whole driver (S1-S8)** - a win is done when each place has it.
 - [ ] **P1 Finish the DirectDraw lessons** - asm masks, asm hash, feeder; X19 gates any showcase.
 - [ ] **P2 Three Windows titles playable, one Direct3D**
 - [ ] **P3 Engine core factored out, DOS back end, Windows-vs-DOS number**
 - [ ] **P5 Period API reads, then cleanest port**
 - [ ] **P6 Distribution** - dist refresh, Have Disk INF, DOS kit, showcase write-up.
-- [ ] **X2 Card surfaces at 16 bpp** - RAM 5-6-5 copy + dithered card copy; blits by multiples of 4. Graphics pass next session: check `b58beddb`/`d2e0a4d3` against X2-X5, close what they cover.
-- [ ] **X3 GDI caches in spare card rows at 16 bpp** (icons, text, saved bits), dithered once.
-- [ ] **X4 Exact-colour copies at any offset** as engine copies. (ID also used in section E)
-- [ ] **X5 Fewer row set-ups per send** (merge runs, keep the set-up).
 - [ ] **X7 3D stage 2: engine-drawn 3D at 8 bpp** - wireframe lines, raycaster columns not started; HAL `e05650a`. -> docs/mach8_3d_research.md
 - [ ] **X9 Frame rates, RAM, paging** - order of work in `docs/mach8_frame_rate_plan.md`; card hang (boot 226) open. -> docs/captures/2026-11-06_v10/README.md
 - [ ] **X11 Burst-shaped sends (11-12)** - left: FIFO-wait trim at stop points, burst shape of Flip. -> docs/next_session_2026_11_12.md
@@ -44,10 +39,22 @@ when it is next; the owner drops what has not moved in a month.
 - [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
 - [ ] **Mach8: queue writes per call** - fill `55d5624`, replay `1a18626`, joins `ffe9df0`, spans `3768ba1`; copy and lines open.
+- [ ] **X20 Paging in the 8 bpp Lock path** - hash only locked rows; shrink shadow to two pages (= X48); VCACHE 128/256 moves cliff ~512 KB. -> docs/captures/2026-12-01_pg640_bed/, docs/mach8_frame_rate_plan.md
+
+## Sound
+
+- [ ] **S4 Mix on the 486 into one stream** (FastDoom's approach).
+- [ ] **S5 Demoscene end** - cycle-exact speaker/DAC tricks, later study.
+- [ ] **dxdiag Music tab fault, card only (owner, 11-24)** - USER.EXE `0004:4E8E` on slider drag; no repro in bed. -> docs/next_session_2026_11_25.md
+
+## Storage and peripherals
+
 - [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
 - [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
 - [ ] **Iomega Jaz 2 GB on the T130B** - add to `docs/5160_tuned_config.md`.
-- [ ] **dxdiag Music tab fault, card only (owner, 11-24)** - USER.EXE `0004:4E8E` on slider drag; no repro in bed. -> docs/next_session_2026_11_25.md
+
+## System (memory, timing, beds, benches)
+
+- [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 - [ ] **#57 Background I/O cost (from #59)** - IDLECOST nolan, noext, tick, three runs each against the 11-06 base. -> docs/captures/2026-11-06_noagent/
 - [ ] **#57 BIOS at F0000 in the L1 (from #59)** - CTCHIP 1001h:1 = &10000011 (back up CPUSET.BAT), IDLECOST f0cache vs base, timed DIR /S.
-- [ ] **X20 Paging in the 8 bpp Lock path** - hash only locked rows; shrink shadow to two pages (= X48); VCACHE 128/256 moves cliff ~512 KB. -> docs/captures/2026-12-01_pg640_bed/, docs/mach8_frame_rate_plan.md
