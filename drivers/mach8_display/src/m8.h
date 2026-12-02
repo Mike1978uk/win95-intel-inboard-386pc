@@ -268,6 +268,20 @@ typedef struct {
     DWORD   key;                        /* source colour shown through; > 0xFFFF = none */
 } M8_OV;
 extern M8_OV m8_ov;
+
+/* M8DD32's description of one 16 bpp DirectDraw buffer (m8dd32.c M8DD_DESC), shared through
+ * dd16.c's block. Buffer 0 is GDI's frame buffer: while `known` and not `filled`, RAM outside
+ * the rectangles d does not yet hold `colour`, so fb16.c writes it there before GDI draws. */
+#define M8_DD_RECTS     8
+typedef struct {
+    long    known;
+    long    filled;
+    WORD    colour;
+    WORD    pad;
+    long    n;
+    long    d[M8_DD_RECTS + 1][4];      /* left, top, right, bottom */
+} M8_DDDESC;
+extern M8_DDDESC FAR *m8_fb16_desc0;
 extern void __far m8_ov_take( void );
 extern void __far m8_ov_merge( WORD FAR *src, int y, int l, int r );
 

@@ -71,6 +71,7 @@ typedef struct {
     DWORD   vga_sent_ok;                /* 0: vga_sent is not what A0000 holds */
     DWORD   oneshadow;                  /* 1: card rows from M8_PAGE1_Y share the shadow's from 0 */
     DWORD   shadow_size;                /* bytes locked for the shadow */
+    M8_DDDESC desc[2];                  /* M8DD32's buffer descriptions; fb16.c reads 0 */
     /* This side only from here. */
     DDHALINFO_t                 info;
     DDHAL_DDCALLBACKS_t         cb;
@@ -140,6 +141,7 @@ static int m8dd_alloc( void )
     m8dd = (M8DD_SHARE FAR *)GlobalLock( h );
     m8dd_lin = GetSelectorBase( FP_SEG( m8dd ) ) + FP_OFF( m8dd );
     m8dd->dwSize = sizeof( M8DD_SHARE );
+    m8_fb16_desc0 = &m8dd->desc[0];
     m8dd->hot = GetSelectorBase( FP_SEG( (LPVOID)&m8_hot ) ) + FP_OFF( (LPVOID)&m8_hot );
     return( 1 );
 }

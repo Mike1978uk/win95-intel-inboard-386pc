@@ -942,6 +942,65 @@ void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b )
 
 static int m8_fb16_flushing;
 
+/* n words of v from sel:off (32-bit offset). */
+static void m8_fb16_fillw( WORD sel, DWORD off, WORD n, WORD v );
+#pragma aux m8_fb16_fillw = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0ABh" "pop es" parm [dx] [cx bx] [si] [ax] modify [cx di];
+
+M8_DDDESC FAR   *m8_fb16_desc0;
+
+#pragma code_seg ( "M8DD_TEXT", "CODE" )
+/* GDI is about to draw c in the frame buffer while M8DD32 describes it (m8.h M8_DDDESC): the
+ * colour goes into RAM over c, outside the rectangles RAM already holds, and c joins them, so
+ * M8DD32 never writes the colour over what GDI draws. With no rectangle free, the whole buffer. */
+static void __far m8_fb16_desc_take( int cl, int ct, int cr, int cb )
+{
+    M8_DDDESC FAR   *d = m8_fb16_desc0;
+    const long FAR  *q;
+    int             whole = d->n >= M8_DD_RECTS;
+    int             l = whole || cl < 0 ? 0 : cl;
+    int             t = whole || ct < 0 ? 0 : ct;
+    int             r = whole || cr > m8_scr_x ? m8_scr_x : cr;
+    int             b = whole || cb > m8_scr_y ? m8_scr_y : cb;
+    int             y;
+    int             x;
+    int             e;
+    int             i;
+
+    for( y = t; y < b; ++y ) {
+        x = l;
+        while( x < r ) {
+            e = r;
+            for( i = 0; i < (int)d->n; ++i ) {
+                q = d->d[i];
+                if( y < q[1] || y >= q[3] || q[2] <= x || q[0] >= e ) {
+                    continue;
+                }
+                if( q[0] <= x ) {
+                    x = (int)q[2];
+                    e = -1;
+                    break;
+                }
+                e = (int)q[0];
+            }
+            if( e >= 0 ) {
+                m8_fb16_fillw( m8_fb16_msel, M8_FB16_ROWOFF( y ) + (DWORD)x * 2, (WORD)(e - x),
+                               d->colour );
+                x = e;
+            }
+        }
+    }
+    if( whole ) {
+        d->filled = 1;
+    } else if( r > l && b > t ) {
+        i = (int)d->n++;
+        d->d[i][0] = l;
+        d->d[i][1] = t;
+        d->d[i][2] = r;
+        d->d[i][3] = b;
+    }
+}
+#pragma code_seg ( "_TEXT", "CODE" )
+
 /* Right and bottom are the last pixel drawn, not one past it. */
 static VOID WINAPI __loadds m8_fb16_begin( LPPDEVICE lpDevice, WORD wLeft, WORD wTop,
                                            WORD wRight, WORD wBottom, WORD wFlags )
@@ -962,6 +1021,10 @@ static VOID WINAPI __loadds m8_fb16_begin( LPPDEVICE lpDevice, WORD wLeft, WORD 
     n.t = (short)wTop;
     n.r = ((short)wRight >= n.l ? (short)wRight : n.l) + 1;
     n.b = ((short)wBottom >= n.t ? (short)wBottom : n.t) + 1;
+    if( m8_fb16_bsel != 0 && m8_fb16_desc0 != NULL && m8_fb16_desc0->known &&
+        !m8_fb16_desc0->filled ) {
+        m8_fb16_desc_take( n.l, n.t, n.r, n.b );
+    }
     if( m8_fb16_lim_on ) {
         if( m8_fb16_lim.l > n.l ) n.l = m8_fb16_lim.l;
         if( m8_fb16_lim.t > n.t ) n.t = m8_fb16_lim.t;

@@ -42,3 +42,11 @@ writes page 0 out and drops its description - covers the body, not a frame paint
 it out itself before GDI's first draw (a flag alone is too late: M8DD32 acts only at its next call) - covers all,
 keeps the fast Flip; recommended; (c) materialise page 0 at each Flip to it - simplest, loses the
 fast Flip on every other frame. Owner to choose.
+
+## Fix (b) built (2026-12-02, bed)
+
+Owner chose (b). The descriptions now live in dd16.c's shared block (m8.h `M8_DDDESC`); fb16's deBeginAccess
+writes the colour into RAM over GDI's rectangle, outside the boxes RAM holds, and adds the rectangle as a box
+(the whole buffer once the boxes run out). Bed: the F1 dialog draws in full over the running animation; M8BENCH
+pixels match `bed_x48_1` in all 36 tests. Card bench owed before it merges. Desktop icons came back after quit
+(slow repaint on the bed, not a fault).

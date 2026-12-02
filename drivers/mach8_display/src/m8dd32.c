@@ -45,6 +45,18 @@ extern int  m8d3d_feed_blank;
 extern DWORD m8d3d_feed_showms;
 extern DWORD m8d3d_flip_why[6];
 
+#define M8DD_DIRTY_MAX      8           /* m8.h M8_DD_RECTS */
+
+/* m8.h M8_DDDESC; see m8dd_desc. */
+typedef struct {
+    int     known;
+    int     filled;
+    WORD    colour;
+    WORD    pad;
+    int     n;
+    RECT    d[M8DD_DIRTY_MAX + 1];      /* one over: m8dd_dirty */
+} M8DD_DESC;
+
 /* The head of dd16.c's M8DD_SHARE. */
 #pragma pack( push, 1 )
 typedef struct {
@@ -89,6 +101,7 @@ typedef struct {
     DWORD   vga_sent_ok;        /* 0: vga_sent is not what A0000 holds */
     DWORD   oneshadow;          /* 1: card rows from M8DD_PAGE1_Y share the shadow's from 0 */
     DWORD   shadow_size;        /* bytes locked for the shadow */
+    M8DD_DESC desc[2];          /* m8dd_desc */
 } M8DD_SHARE;
 
 /* DDHAL_LOCKDATA and DDHAL_UNLOCKDATA as DDRAW passes them (Microsoft's
@@ -1008,21 +1021,16 @@ static int m8dd_key_rect( const RECT *d, int sx, int sy, BYTE key )
  *
  * Direct3D's triangles are part of the description too, over the rectangles:
  * RAM does not hold them until something reads the buffer (m8dd_tris_to_ram),
- * and Flip has the engine draw them. */
-#define M8DD_DIRTY_MAX      8
+ * and Flip has the engine draw them.
+ *
+ * The descriptions live in dd16.c's shared block (m8.h M8_DDDESC): GDI draws
+ * into buffer 0 without a call here, so fb16.c puts the colour into RAM, and
+ * adds GDI's rectangle, before it draws. */
 #define M8DD_TRIS_MAX       1024
-
-typedef struct {
-    int     known;
-    int     filled;
-    WORD    colour;
-    int     n;
-    RECT    d[M8DD_DIRTY_MAX + 1];      /* one over: m8dd_dirty */
-} M8DD_DESC;
+#define m8dd_desc           (m8dd->desc)
 
 static DWORD        m8dd_back;          /* the back buffer's linear address, 0 = none */
 static int          m8dd_front;
-static M8DD_DESC    m8dd_desc[2];
 static M8DD_DESC    m8dd_card;          /* what the card shows, while its `known` */
 static DWORD        m8dd_gdi_seen;      /* fb16.c's GDI call count at the last Flip */
 static int          m8dd_tri_n[2];
