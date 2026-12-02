@@ -11,7 +11,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **Bench noise** (*local*) - card_noise1/2 (boot 550, X48) agree within 12% in every test, geomean 1.011; mem_to_mem slow mode in both (82, 109 vs 328): still bimodal, a second cause. text_sys 1.26x the x45i baseline in both (baseline ran with two Open With dialogs up; unproven).
 - [ ] **Locked RAM** (*local*) - bed 12-02: fresh boot 1,728,512 B locked; after pg640d 1,859,584 then 1,753,088 after a second: no DirectDraw leak, the count swings ~130 KB. Unneeded loads (card BOOTLOG): DRVSPACX 54 KB, MTRR 12 KB (init fails), TORISAN3, ATAPCHNG 11 KB each; UMAXIS11 stays (scanner fitted). Lead: Deb386.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
-- [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear bed 12-02: loading Lock-bound (~6 min), card run next; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
+- [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear: card stops on a static loading screen (owner), bed Lock-bound ~6 min; no card run until the bed loads; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
 - [ ] **X36 DirectXT showcase** (#58) - step 3 M8SHOW scene as Direct3D on Windows; step 4 DirectXT vs it.
 
 ## Next card trip
@@ -27,7 +27,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Open, by issue
 
-- [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog.
+- [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Started: branch `glyph-cache-wip` (engine 2,516 -> ~830 us/call, font widths read wrongly), `queue-wip` (slot counting, pixels equal, 0.97x until batching).
 - [ ] **#49 Mach8 upstream** - A1/A3/A4/A8/A10 model work and #8289 siblings. Backlog A-items.
 - [ ] **#58 DirectDraw/3D engine** - L6 whole card for 3D (owner's primary focus 11-19), X10 D3D approximations, X17 describe-at-Unlock. -> docs/l6_card_for_3d_2026_11_19.md
 - [ ] **#58 DirectSound** - X26 stability A/B; S6 stage 2 and 5. -> docs/sbds_mixer_plan.md
