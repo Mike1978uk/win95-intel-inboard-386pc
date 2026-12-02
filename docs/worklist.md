@@ -18,7 +18,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 - [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** (#58) - 28 of 55 Locks read back; GDI into a surface not marked dirty. `M8EPOCH.EXE 30`, owner present.
 - [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`; two more unisolated. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails, desktop at 640x480 in black and white; later the second pg640d of a boot hung before setmode (power cycle). Bed runs clean: card-only, look at the flip/mode path. -> docs/directdraw_raise_bsod_2026_11_15.md
-- [ ] **X39 Hung before the taskbar, 2 of 3 boots** (*local*) - BOOTLOG.TXT, CONFIG.SYS vs CONFIG.BMD.
+- [ ] **X39 Hung before the taskbar, 2 of 3 boots** (*local*) - 12-02: boots 548/549 clean, logs identical, CONFIG.BMD = CONFIG.SYS but menudefault. BOOTLOG ends at driver init; after the next hang read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE).
 - [ ] **X30 FS3 via `CUSTOM.GRA`** (#58) - step 2 card run owed. -> docs/indy500_fs_renderer_2026_11_18.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor.
 - [ ] **X50 VGA half: unchained (Mode X) page flips (owner, 12-02)** - X1 is mode 13h, one 64 KB page, each flip a copy (delta flip on the card); unchained 256 KB gives 3-4 pages at 320x200 and a flip is a start-address write. 11-02 ddraw Mode X died in SetPalette: build it in our HAL as X1 was. Demoscene method. -> docs/directdraw_modex_vga_half_2026_11_21.md
