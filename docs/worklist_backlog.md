@@ -3,13 +3,13 @@
 Open items not on `docs/worklist.md`, IDs kept. Search, do not load. An item moves to the work list
 when it is next; the owner drops what has not moved in a month.
 
+- [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 - [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
 - [ ] **X29 DirectXT, DirectX under DOS via HX (owner, 11-18)** - HX runs a Win32 program (`8e8acf3`); Windows-vs-DOS compare started (`8f9f3b4`); title list not made. -> docs/hx_dos_directx_2026_11_18.md
 - [ ] **X40 Own playable flat-shaded 3D game (owner, 11-20)** - m8dos and Direct3D front ends from one source; also X36 step 3. -> docs/d3d_benchmarks_and_games.md
 - [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - same doc.
 - [ ] **X32 DOS agent** - refuse a detached run of a missing file; make Esc exit at the card's keyboard (Esc build `6e5637c`, not tested on 0.20.1). -> docs/next_session_2026_11_19_pm.md
 - [ ] **L4 Card sitting (M)** - open: EXT_SHORT_STROKE follow-up M8SSV3. -> docs/mach8_levers.md
-- [ ] **D3 3D probes (M)** - polygon-fill triangle cost, pre-scaled column blits; Vectrex model: short strokes (9EE8) as vector list, re-probe EXT_SHORT_STROKE; read M8POLY first. -> tools/m8seq/M8POLY.ASM
 - [ ] **A1 Chapter 9 coverage (desk), after the PR (owner, 10-11)** - ATI extended registers into `docs/mach8_card_coverage.md`.
 - [ ] **A4 Appendices (desk), after the PR (owner, 10-11)** - EEPROM map, BIOS interface, CRT parameters, clocks, RAMDAC vs model.
 - [ ] **A7 follow-up (inside done A7)** - INMOS IMSG176 DAC model.
