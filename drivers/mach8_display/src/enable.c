@@ -120,6 +120,9 @@ static void __far m8_read_mode( int vga_ok )
         if( vga_ok && di.diBpp == 8 && di.diXRes == 320 && di.diYRes == 200 ) {
             m8_mode = M8_MODE_VGA;
         }
+        if( vga_ok && di.diBpp == 8 && di.diXRes == 640 && di.diYRes == 400 ) {
+            m8_mode = M8_MODE_400;
+        }
         if( di.diBpp == 16 ) {
             if( m8_mode != M8_MODE_800 ) {
                 m8_mode = M8_MODE_640;
@@ -627,7 +630,7 @@ UINT WINAPI __loadds ReEnable( LPVOID lpDevice, LPGDIINFO lpInfo )
 }
 
 /* 640x480, 800x600 and 1024x768 at 8 bpp; 640x480 and 800x600 at 16 bpp (fb16.c);
- * 320x200x8 on the VGA half, reached only through ReEnable (m8_read_mode). */
+ * 320x200x8 on the VGA half and 640x400x8, reached only through ReEnable (m8_read_mode). */
 UINT WINAPI __loadds ValidateMode( DISPVALMODE FAR *lpMode )
 {
     int i;
@@ -646,7 +649,8 @@ UINT WINAPI __loadds ValidateMode( DISPVALMODE FAR *lpMode )
         M8_STEP( 0xA071 );
         return( VALMODE_YES );
     }
-    if( lpMode->dvmBpp == 8 && lpMode->dvmXRes == 320 && lpMode->dvmYRes == 200 ) {
+    if( lpMode->dvmBpp == 8 && ((lpMode->dvmXRes == 320 && lpMode->dvmYRes == 200) ||
+                                 (lpMode->dvmXRes == 640 && lpMode->dvmYRes == 400)) ) {
         M8_STEP( 0xA071 );
         return( VALMODE_YES );
     }

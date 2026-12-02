@@ -323,6 +323,11 @@ int __far m8_hw_mode_size( int mode, int *x, int *y )
         *y = 200;
         return( 1 );
     }
+    if( mode == M8_MODE_400 ) {
+        *x = 640;
+        *y = 400;
+        return( 1 );
+    }
     if( mode < 0 || mode >= M8_MODE_COUNT ) {
         return( 0 );
     }
@@ -345,7 +350,11 @@ int __far m8_hw_set_mode( int mode )
 {
     const M8_MODE   *m;
     int             i;
+    int             short400 = mode == M8_MODE_400;
 
+    if( short400 ) {
+        mode = M8_MODE_640;
+    }
     if( mode < 0 || mode >= M8_MODE_COUNT ) {
         return( 0 );
     }
@@ -363,6 +372,14 @@ int __far m8_hw_set_mode( int mode )
     for( i = 0; i < 8; ++i ) {
         if( i < 4 || i == 7 ) {
             outp( m8_crtc_port[i], (BYTE)m->crtc[i] );
+        } else if( i == 5 && short400 ) {
+            /* V_DISP, 2n-1 half-lines: 400 shown; the off-screen rows stay blanked. */
+            outpw( m8_crtc_port[i], 0x031F );
+        } else if( i == 6 && short400 ) {
+            /* V_SYNC_STRT 40 lines early (490 -> 450): the picture starts 40 lines lower,
+             * black above and below. V_TOTAL and sync width as 640x480, so the monitor
+             * sees the same line count and frequencies. */
+            outpw( m8_crtc_port[i], 0x0384 );
         } else {
             outpw( m8_crtc_port[i], m->crtc[i] );
         }
@@ -382,6 +399,9 @@ int __far m8_hw_set_mode( int mode )
     outpw( M8_CRT_OFFSET_LO, 0 );
     outpw( M8_CRT_OFFSET_HI, 0 );
     m8_hw_fill( 0, 0, M8_SCREEN_X, M8_SCREEN_Y, 0 );
+    if( short400 ) {
+        m8_scr_y = 400;
+    }
     return( m8_hw_wait_idle() );
 }
 

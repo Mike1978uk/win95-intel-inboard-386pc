@@ -7,7 +7,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Now
 
-- [ ] **X49 Doom 95 to the VGA half at 320x200** (#58) - card 12-02: Doom's mode change never reached our 8 bpp path (locks, X45 rows unchanged; 12 flips 26.7 s; quarter picture, wrong colours, as 11-21). Find why on the bed (mode-change log), then Doom 320x200 on the VGA half: 64 KB a frame vs 256 KB. -> docs/directdraw_modex_vga_half_2026_11_21.md
+- [ ] **X49 Doom 95 640x400** (#58) - cause: no 640x400x8 in the HAL, so SetDisplayMode failed and Doom drew into the 16 bpp desktop. Mode added (640x480 timings, V_DISP 400, sync moved for a letterbox); bed: Doom draws, 0.58 fps, 3,067 page-ins (no oneshadow, trace on). 320x200 on the VGA half stays the Doom route. Owed: card letterbox look; 86Box ignores V_DISP 400 (`vid_ati_mach8.c:3265`). -> docs/directdraw_modex_vga_half_2026_11_21.md
 - [ ] **X45 Doubled-row copy** (#58) - merged `eb77548`: card pg640d 0.92 -> 1.15-1.21 fps, pixels same. Doom 95 untested: waits on X49.
 - [ ] **X48 One-shadow per program** (#58) - `[NAME.EXE] oneshadow` in `C:\M8D3D.INI`, else `[ddraw]`, default off. Card pg640d 0.79 -> 1.24 fps, page-ins 480 -> 170, 300 KB less locked. Card read-back check owed (rowcheck in the first `[diag]`); Doom waits on X49. Absorbs X20.
 - [ ] **Bench noise** (*local*) - idle-priority M8FINE fixed mem_to_mem/cursor_move in 5 of 6 card runs; card_x48_1 slow again (mem 72, text_gui 252): a second cause. bmp_card 114 vs 128 mode too.

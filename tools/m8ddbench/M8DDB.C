@@ -1274,6 +1274,16 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
         DestroyWindow( wnd );
         return( i );
     }
+    if( strncmp( cmd, "m400 ", 5 ) == 0 ) {
+        /* Doom 95's 640x400 (the driver's M8_MODE_400). */
+        mx_w = 640;
+        mx_h = 400;
+        i = modex( cmd + 5 );
+        fclose( out );
+        dd->lpVtbl->Release( dd );
+        DestroyWindow( wnd );
+        return( i );
+    }
     if( strncmp( cmd, "pg640 ", 6 ) == 0 || strncmp( cmd, "pg640d ", 7 ) == 0 ) {
         int  d = cmd[5] == 'd';
         char *lab = strchr( cmd + 6 + d, ' ' );

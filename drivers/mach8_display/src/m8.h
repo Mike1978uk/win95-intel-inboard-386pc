@@ -23,6 +23,10 @@
 /* 320x200x8 on the VGA half (BIOS mode 13h), for a full-screen program's
  * SetDisplayMode only: never a desktop, not in m8hw.c's table. */
 #define M8_MODE_VGA         3
+/* 640x400x8 on the 8514 half, for a full-screen program only (Doom 95 offers it):
+ * DirectDraw cannot set a mode the driver does not list. The
+ * card has no 400-line timings: 640x480's, with the display ended at line 400. */
+#define M8_MODE_400         4
 
 extern int m8_scr_x;
 extern int m8_scr_y;
