@@ -1,0 +1,2 @@
+dbg_today_16: BLOCKBEGIN 45.3 Hz, BLOCKEND 44.1 Hz, in blank 2 of 4406 polls (hr 00000000)
+dbg_today_8: BLOCKBEGIN 24.7 Hz, BLOCKEND 18.3 Hz, in blank 0 of 2877 polls (hr 00000000)

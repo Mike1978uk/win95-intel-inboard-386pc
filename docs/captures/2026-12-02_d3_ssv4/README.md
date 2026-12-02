@@ -33,3 +33,5 @@ DOSNET boot (V9x DOS agent 0.20.1).
   grab decodes every digit exactly (`../2026-12-02_d3_hud/run/M8SHOW.RAW`).
 - Tried and reverted: writing m8dos dither-tile sizes once a run. Tiles are 384x512, so at 640x480 no two
   tiles in a row match: 0 writes saved (M8DTEST card 918 = 918, screens identical).
+- LINEDRAW_OPT (M8LDO, card, `5160_M8LDO.BIN`): LAST_OFF kept across a DEST_Y_END fill and a SCAN_TO_X
+  span; a CMD write resets it (x 108 drawn), as the control without LAST_OFF.

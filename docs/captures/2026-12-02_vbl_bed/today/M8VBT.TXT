@@ -1,0 +1,1 @@
+bed_today8: BLOCKBEGIN 0.0 Hz, BLOCKEND 0.0 Hz, in blank 43 of 86 polls (hr 80004001)

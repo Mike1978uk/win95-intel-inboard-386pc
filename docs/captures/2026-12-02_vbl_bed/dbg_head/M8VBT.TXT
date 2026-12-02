@@ -1,0 +1,2 @@
+dbg_head_16: BLOCKBEGIN 0.0 Hz, BLOCKEND 0.0 Hz, in blank 4776 of 9553 polls (hr 80004001); BLOCKEND calls 1000000000.0-0.0 ms, 0 over 20, 0 over 38
+dbg_head_8: BLOCKBEGIN 0.0 Hz, BLOCKEND 0.0 Hz, in blank 984 of 1969 polls (hr 80004001); BLOCKEND calls 1000000000.0-0.0 ms, 0 over 20, 0 over 38

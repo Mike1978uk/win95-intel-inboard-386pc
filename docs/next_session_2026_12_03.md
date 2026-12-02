@@ -6,6 +6,36 @@ Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
 Plan: `docs/worklist.md` (lean, 30 items, cap 30). Owner's order for graphics: X49 first, then the #49 driver
 order in a fresh session each.
 
+## Evening 12-02 - read this first
+
+**State of the tree:** committed at the end of the session, with the open points below.
+
+- **GDI lines as short strokes** (`m8hw.c` `m8_hw_line_fast`): a polyline whose segments are all H/V/45
+  goes as EXT_SHORT_STROKE (CUR_X, CUR_Y, then one write per two 15-pixel vectors). Bed `vm_5160_dbg`
+  800x600x8: pixels same as HEAD in all 36 M8BENCH tests. **Card at 8 bpp not run** (the card desktop is
+  16 bpp, where lines go through the frame buffer).
+- **DirectDraw WaitForVerticalBlank from the SUBSYS_STAT latch** (`m8dd32.c`): card BLOCKBEGIN 51-58 Hz,
+  BLOCKEND 64-72 Hz (was unsupported); BLOCKEND calls of 8 ms showed it ending early, so a blank now ends
+  only after two clear reads (`m8dd_vb_still`). **The two-read fix is not yet on the card.**
+- **X4 exact-colour copies at any offset** (`fb16.c`): a screen copy whose pixels all dither to one index
+  is an engine copy at any offset. First bed run sent everything: `m8_fb16_bitblt` gated on multiples of
+  4; gate removed, bed rerun result in `docs/captures/2026-12-02_x4_bed/README.md`. **Card not run.**
+- **Card probes:** column blits engine-bound (~0.6 us a pixel, M8COLS); LINEDRAW_OPT LAST_OFF survives
+  DEST_Y_END fills and SCAN_TO_X, only CMD resets it (M8LDO): m8dos outlines are right.
+- **Retired** the 12-01 I/O pricing commit (fork `cb343b80b`): a rebuild had silently made every bed
+  boot ~3 min. Any fork build is unpriced; check the boot time after a rebuild.
+- **Card root tidy** (owner approved): 168 logs/backups MOVED to `C:\M8SEQ\OLDROOT`, root 468 -> 300
+  entries; list and undo in `docs/card_tidy_2026_11_18/moved_2026_12_02.txt`. The DOS-agent switch had
+  failed on a full root.
+- **Wrong turn, recorded so it is not repeated:** `vm_5160_mcp` loads `m8ef.drv`, not `m8d3gg.drv`; four
+  runs paired an old DRV with a new DLL and showed DOS-session hangs and blue screens that were the
+  mismatch. Use `vm_5160_dbg` (`m8x49.drv`); check the M8BENCH header's driver name first.
+- **DOS agent leaves no XMS** for DOS/32A programs (M8SHOW `fatal 4003`); .COM probes run. On X28.
+
+**Next, in order:** one `tools/m8_card_cycle.ps1` run of the `%TEMP%\m8x4` build (strokes + vblank +
+two-read + X4): bench vs `card_x45i_1,card_x45i_2`, then `M8VBT`, `M8X4`, `FB16CHK` on the card. Then
+X3 (icons/text in spare rows), X2, X5. Retro batch for 12-02 still owed (Sonnet agent).
+
 ## Done 12-02
 
 - Work list made lean: 30 items tied to issues; backlog and done files; audit restored lost detail (`b37ddae`).
