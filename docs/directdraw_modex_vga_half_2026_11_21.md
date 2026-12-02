@@ -135,3 +135,12 @@ Hashes are identical on the bed (`vm_5160_dbg`) and in two card runs. Restore to
 - Alt-Tab / DOS box from VGA mode (`m8_switch_in` path) not tested on the card.
 
 Captures: `docs/captures/2026-11-21_vga_card/` (`run.log`, `M8DDB.TXT`).
+
+## X50 sizing (2026-12-02, arithmetic, not run)
+
+Unchained 320x200 is 16,000 bytes a plane per page; the VGA half's 256 KB holds 4 pages. A full frame is still
+64,000 bytes across the bus (4 passes, one Map Mask OUT each), so a program that redraws everything (Doom) gains
+no bus bytes: the gain is no tearing and drawing the next page while one is shown (Flip = a start-address write,
+CRTC 0Ch/0Dh, at vertical retrace). Programs that change part of the frame keep the delta-flip saving only if the
+delta is taken against the page being drawn, two frames back. DirectDraw's Lock gives a linear surface: the HAL
+must convert linear to planar at Unlock/Flip (a RAM pass per frame, priced at ~1/4 of a bus byte here, `docs/next_session_2026_11_22.md:26`).
