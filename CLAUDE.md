@@ -153,10 +153,11 @@ arguments at load time and will silently corrupt the surrounding command.
   directories and emulator dumps by design.
 - Verify a claim before committing it. `stat` the built exe against `git log` before
   trusting a test run; re-read GitHub state after any `gh` write.
-- **The work list stays lean** (owner, 2026-12-02): at most 30 open items in `docs/worklist.md`, one or two
-  lines each, each tied to a GitHub issue or marked local. Progress goes in the linked doc, never in the item.
+- **The work list stays lean** (owner, 2026-12-02): one list, `docs/worklist.md`, grouped by component with
+  graphics together; no item cap and no separate backlog (owner, 12-03). One or two lines per item, tied to a
+  GitHub issue or marked local once picked up. Progress goes in the linked doc, never in the item.
   An item done moves to `docs/worklist_done.md` in the commit that lands it; one not worked for a month goes
-  to `docs/worklist_backlog.md` or is dropped, the owner's call. Issues stay as short as the list: the opening
+  under its section's `### Later` or is dropped, the owner's call. Issues stay as short as the list: the opening
   states the goal, comments record results in a line or two with the link.
 - Patch scripts can silently no-op — always confirm `Patched: N` with N > 0.
 - Never propose disabling `INBRDPC.SYS` as a test variable; it is required, not optional.
