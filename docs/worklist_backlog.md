@@ -6,7 +6,6 @@ when it is next; the owner drops what has not moved in a month.
 - [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
 - [ ] **X29 DirectXT, DirectX under DOS via HX (owner, 11-18)** - HX runs a Win32 program (`8e8acf3`); Windows-vs-DOS compare started (`8f9f3b4`); title list not made. -> docs/hx_dos_directx_2026_11_18.md
 - [ ] **X40 Own playable flat-shaded 3D game (owner, 11-20)** - m8dos and Direct3D front ends from one source; also X36 step 3. -> docs/d3d_benchmarks_and_games.md
-- [ ] **X1 sub: GDI on the VGA primary** (DIB Engine frame buffer at A0000) - open under X1. -> docs/directdraw_modex_vga_half_2026_11_21.md
 - [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - same doc.
 - [ ] **X32 DOS agent** - refuse a detached run of a missing file; make Esc exit at the card's keyboard (Esc build `6e5637c`, not tested on 0.20.1). -> docs/next_session_2026_11_19_pm.md
 - [ ] **L4 Card sitting (M)** - open: EXT_SHORT_STROKE follow-up M8SSV3. -> docs/mach8_levers.md

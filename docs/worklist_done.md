@@ -63,3 +63,4 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 - [x] **Card probes ready from A2 (10-10 sitting)** - closed 12-02: stale, A2 closed 10-11.
 - [x] **X48 One-shadow per program (12-02)** - `[NAME.EXE] oneshadow` in `C:\M8D3D.INI`; card pg640d 0.79 -> 1.24 fps, page-ins 480 -> 170. Card read-back (`[diag] rowcheck=1`, boot 549): 2,160 rows copied, 2,160 read back, 0 differed.
 - [x] **X45 Doubled-row copy (12-02)** - merged `eb77548`: card pg640d 0.92 -> 1.15-1.21 fps, pixels same; card read-back under one-shadow 2,160 rows, 0 differed. Whether Doom 95's 640x400 is doubled rows: under X49.
+- [x] **X49 Doom 95 (12-02)** - 640x400x8 listed (`8f5132f`); 320x200 on the VGA half: bed full screen, card with sound, speed as before (owner). Letterbox look moved to the X45 card trip. -> docs/directdraw_modex_vga_half_2026_11_21.md
