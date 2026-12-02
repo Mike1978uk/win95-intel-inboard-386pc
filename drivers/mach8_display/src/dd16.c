@@ -152,10 +152,27 @@ static int m8dd_alloc( void )
  * DirectDraw object made then may still hold its address. 0 = no memory: no
  * HAL, rather than a primary at linear 0. It is fixed memory, page-locked, so
  * a 16 bpp desktop frees it on the way back (m8dd_shadow_free).
- * [ddraw] oneshadow=1 in C:\M8D3D.INI, in a mode with a second page: card rows from
+ * oneshadow=1 in C:\M8D3D.INI, in a mode with a second page: card rows from
  * M8_PAGE1_Y share the shadow's rows from 0, so both pages of a flip chain are drawn in
  * one and M8_PAGE1_Y rows less stay locked. A program then finds the last frame in its
- * back buffer, not the one before, and the off-screen heap loses the second page's rows. */
+ * back buffer, not the one before, and the off-screen heap loses the second page's rows,
+ * so it is chosen per program: section [NAME.EXE], else [ddraw], default off. */
+static int m8dd_oneshadow( void )
+{
+    char        sec[13];
+    BYTE FAR    *tdb = (BYTE FAR *)MK_FP( (WORD)GetCurrentTask(), 0 );
+    int         n;
+
+    /* The mode is set on the program's own thread, so the current task is the program;
+     * its task database holds the module name at F2h, 8 bytes, padded with zeros. */
+    for( n = 0; n < 8 && tdb[0xF2 + n] > ' '; ++n ) {
+        sec[n] = tdb[0xF2 + n];
+    }
+    _fstrcpy( sec + n, ".EXE" );
+    return( GetPrivateProfileInt( sec, "oneshadow",
+            GetPrivateProfileInt( "ddraw", "oneshadow", 0, "C:\\M8D3D.INI" ), "C:\\M8D3D.INI" ) != 0 );
+}
+
 static int m8dd_shadow_alloc( void )
 {
     int     top;
@@ -166,8 +183,7 @@ static int m8dd_shadow_alloc( void )
     DWORD   size;
     HGLOBAL h;
 
-    one = M8_SCREEN_Y <= M8_PAGE1_Y &&
-          GetPrivateProfileInt( "ddraw", "oneshadow", 0, "C:\\M8D3D.INI" ) != 0;
+    one = M8_SCREEN_Y <= M8_PAGE1_Y && m8dd_oneshadow();
     m8_dd_heap( &top, &rows );
     for( pass = 0; pass < 2; ++pass ) {
         if( pass == 1 ) {
