@@ -942,6 +942,49 @@ static void ds_stop( void )
     }
 }
 
+/* GDI on the primary (GetDC(NULL)) must reach A0000 in 320x200 on the VGA half: a whiteness
+ * rectangle 100x50 at (50,50) on a cleared screen, then the 0xFF pixels counted in it and
+ * outside it through a lock. Expect 5000 and 0. */
+static void mx_gdi_probe( void )
+{
+    DDSURFACEDESC   sd;
+    HDC             dc;
+    BYTE            *p;
+    long            in = 0;
+    long            out_n = 0;
+    int             x;
+    int             y;
+
+    if( fill( prim, 0, 0, mx_w, mx_h, 0 ) != DD_OK ) {
+        fprintf( out, "gdi_primary fill failed\n" );
+        return;
+    }
+    dc = GetDC( NULL );
+    PatBlt( dc, 50, 50, 100, 50, WHITENESS );
+    ReleaseDC( NULL, dc );
+    memset( &sd, 0, sizeof( sd ) );
+    sd.dwSize = sizeof( sd );
+    if( prim->lpVtbl->Lock( prim, NULL, &sd, DDLOCK_WAIT, NULL ) != DD_OK ) {
+        fprintf( out, "gdi_primary lock failed\n" );
+        return;
+    }
+    for( y = 0; y < mx_h; ++y ) {
+        p = (BYTE *)sd.lpSurface + (long)y * sd.lPitch;
+        for( x = 0; x < mx_w; ++x ) {
+            if( p[x * bpp] == 0xFF ) {
+                if( x >= 50 && x < 150 && y >= 50 && y < 100 ) {
+                    ++in;
+                } else {
+                    ++out_n;
+                }
+            }
+        }
+    }
+    prim->lpVtbl->Unlock( prim, sd.lpSurface );
+    fprintf( out, "gdi_primary in %ld of 5000  outside %ld\n", in, out_n );
+    flush_out();
+}
+
 static int modex( const char *label )
 {
     DDSURFACEDESC   sd;
@@ -1007,6 +1050,7 @@ static int modex( const char *label )
         }
         bpp = mx_bpp / 8;
         pixmask = bpp == 2 ? 0xFFFF : 0xFF;
+        mx_gdi_probe();
         mx_run( "mx_fill", t_mx_fill, 4 );
         mx_run( "mx_frame", t_mx_frame, 2 );
         mx_run( "mx_box", t_mx_box, 4 );
