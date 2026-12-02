@@ -11,7 +11,6 @@ when it is next; the owner drops what has not moved in a month.
 - [ ] **L4 Card sitting (M)** - open: EXT_SHORT_STROKE follow-up M8SSV3. -> docs/mach8_levers.md
 - [ ] **D3 3D probes (M)** - polygon-fill triangle cost, pre-scaled column blits; Vectrex model: short strokes (9EE8) as vector list, re-probe EXT_SHORT_STROKE; read M8POLY first. -> tools/m8seq/M8POLY.ASM
 - [ ] **A1 Chapter 9 coverage (desk), after the PR (owner, 10-11)** - ATI extended registers into `docs/mach8_card_coverage.md`.
-- [ ] **A3 Model fixes from A1/A2** - open: (6) fixed-pattern fill draws one row of four; (7) reads outside scissors = FFh; (8) blit source past x=1023; (9) SUBSYS_STAT monitor-ID bit; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
 - [ ] **A4 Appendices (desk), after the PR (owner, 10-11)** - EEPROM map, BIOS interface, CRT parameters, clocks, RAMDAC vs model.
 - [ ] **A7 follow-up (inside done A7)** - INMOS IMSG176 DAC model.
 - [ ] **A8 Siblings of #8289 (TC1995, Discord 10-12)** - widen gated fixes (118 lines on `ATI_GRAPHICS_ULTRA`) to the 8514/ULTRA add-on and Mach32 at 8 bpp; regress four cards (G11); boot add-on on #8294 build.

@@ -7,7 +7,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Now
 
-- [ ] **X27 Model: polygon-fill blit draws nothing from DOS in the bed (owner, 11-18)** - card fills; bed `vm_6695_w2` leaves 261,924 of ~264,000 mesh pixels background (`26fd9ec4c`). Diff against M8PF first; bed probes must count pixels drawn. -> docs/captures/2026-11-19_tp_bed/
+- [ ] **A3 Model fixes from A1/A2** - open: (6) fixed-pattern fill draws one row of four; (7) reads outside scissors = FFh; (8) blit source past x=1023; (9) SUBSYS_STAT monitor-ID bit; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
 - [ ] **Bench noise** (*local*) - card_noise1/2 (boot 550, X48) agree within 12% in every test, geomean 1.011; mem_to_mem slow mode in both (82, 109 vs 328): still bimodal, a second cause. text_sys 1.26x the x45i baseline in both (baseline ran with two Open With dialogs up; unproven).
 - [ ] **Locked RAM** (*local*) - bed 12-02: fresh boot 1,728,512 B locked; after pg640d 1,859,584 then 1,753,088 after a second: no DirectDraw leak, the count swings ~130 KB. Unneeded loads (card BOOTLOG): DRVSPACX 54 KB, MTRR 12 KB (init fails), TORISAN3, ATAPCHNG 11 KB each; UMAXIS11 stays (scanner fitted). Lead: Deb386.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.

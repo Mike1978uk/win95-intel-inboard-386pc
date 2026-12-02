@@ -2,6 +2,7 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **X27 bed polygon fill drew nothing (12-02)** - direct linedraw read POLY_MODE as a fill toggle; model fixed, tileprobe = card. -> docs/captures/2026-12-02_x27_bed/
 - [x] **PR gate (owner, 10-10)** - PR covers the Mach8 accelerator only; VGA half is own-use work.
 - [x] **XTWLAT on the card (10-10)** - ~3 ms to DRQ, ~110 ms commit, 1.1 ms per 16 KB boundary. `docs/captures/2026-10-10_xtlat/`
 - [x] **RSOAK2 warm (10-10)** - XMS + conventional clean at 64; `REFR64` re-applied.
