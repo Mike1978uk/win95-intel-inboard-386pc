@@ -31,7 +31,7 @@
 extern void m8d3d_init( DWORD *global, DWORD *callbacks, DWORD *driver_info );
 extern int  m8d3d_replay( const RECT *erase, int erase_n, BYTE black, int dy, const short *v,
                          const WORD *index, const DWORD *rgb, int n );
-extern DWORD m8d3d_stat[128];
+extern DWORD m8d3d_stat[136];
 extern void m8d3d_feed_finish( void );
 extern void m8d3d_feed_stop( int site );
 extern int m8d3d_lores_on( void );
@@ -757,6 +757,10 @@ static void m8dd_span( RECT *run, BYTE c )
     run->right = (r + 1) & ~1;
 }
 
+static int m8dd_plain( WORD mix );
+static int m8dd_rect( const RECT *d, int copy, int sx, int sy );
+static int m8dd_rowcheck = -1;
+
 DWORD __stdcall m8dd_unlock( M8DD_UNLOCK *ud )
 {
     M8DD_SURF   s;
@@ -786,24 +790,43 @@ DWORD __stdcall m8dd_unlock( M8DD_UNLOCK *ud )
         int         y = h->top;
         int         p = m8dd_dfr_page( h );
 
+        static BYTE snd[1024];
+        static BYTE dup[1024];
+        DWORD       rh;
+        DWORD       prev = 0;
+        int         w = h->right - h->left;
+        int         ndup = 0;
+        int         i;
+
         /* A held page goes to the card at Flip; until then the shadow is the page. */
         if( p >= 0 && m8dd_dfr_on[p] ) {
             y = h->bottom;
         }
-        /* Runs of changed rows, each one transfer. */
+        /* Rows changed since Lock are sent, except one equal to the row above: that goes as an
+         * engine copy of it once the sends are done, 7 writes against a row of PIX_TRANS words.
+         * A frame shown doubled (Doom 95's 320x200 at 640x400) crosses the bus once a row pair.
+         * Rows past the 1024 hashed are always sent. */
+        for( i = 0; y < h->bottom && i < h->bottom - h->top && i < 1024; ++i ) {
+            const BYTE *r = (const BYTE *)((DWORD)m8dd_row( h->top + i )) + h->left;
+
+            rh = m8dd_row_hash( r, w );
+            dup[i] = i > 0 && rh != m8dd_held_sum[k][i] && rh == prev &&
+                     memcmp( r, (const BYTE *)((DWORD)m8dd_row( h->top + i - 1 )) + h->left, w ) == 0;
+            snd[i] = rh != m8dd_held_sum[k][i] && !dup[i];
+            ndup += dup[i];
+            prev = rh;
+        }
+        /* Runs of rows to send, each one transfer. */
         while( ok && y < h->bottom ) {
             RECT    run;
 
-            if( y - h->top < 1024 && m8dd_row_hash( (const BYTE *)((DWORD)m8dd_row( y )) + h->left, h->right - h->left ) ==
-                m8dd_held_sum[k][y - h->top] ) {
+            if( y - h->top < 1024 && !snd[y - h->top] ) {
                 ++y;
                 continue;
             }
             run = *h;
             run.top = y;
-            while( y < h->bottom && (y - h->top >= 1024 ||
-                   m8dd_row_hash( (const BYTE *)((DWORD)m8dd_row( y )) + h->left, h->right - h->left ) !=
-                   m8dd_held_sum[k][y - h->top]) ) {
+            while( y < h->bottom && (y - h->top >= 1024 || snd[y - h->top]) ) {
                 ++y;
             }
             run.bottom = y;
@@ -815,6 +838,41 @@ DWORD __stdcall m8dd_unlock( M8DD_UNLOCK *ud )
             }
             m8d3d_stat[75] += (DWORD)(run.right - run.left) * (run.bottom - run.top);
             ok = m8dd_transfer( &run, 1 );
+        }
+        /* Top down: the row above is final on the card, unchanged, sent or copied itself. */
+        if( ok && ndup > 0 ) {
+            BYTE    *hot = (BYTE *)m8dd->hot;
+
+            /* [diag] rowcheck=1: each copied row read back from the card into the shadow and
+             * compared with the row above; [131] rows read, [132] that differed. rowcheck=2
+             * copies from two rows up instead, so the check is seen to fail. */
+            if( m8dd_rowcheck < 0 ) {
+                m8dd_rowcheck = (int)GetPrivateProfileInt( "diag", "rowcheck", 0, "C:\\M8D3D.INI" );
+            }
+            hot[H_BUSY] = 1;
+            ok = m8dd_plain( M8_MIX_VRAM_REPLACE );
+            for( i = 1; ok && i < h->bottom - h->top && i < 1024; ++i ) {
+                RECT    d;
+
+                if( dup[i] ) {
+                    SetRect( &d, h->left, h->top + i, h->right, h->top + i + 1 );
+                    ok = m8dd_rect( &d, 1, h->left, h->top + i - (m8dd_rowcheck == 2 && i >= 2 ? 2 : 1) );
+                }
+            }
+            m8dd_forget( hot );
+            hot[H_BUSY] = 0;
+            m8d3d_stat[128] += ndup;
+            for( i = 1; ok && m8dd_rowcheck > 0 && i < h->bottom - h->top && i < 1024; ++i ) {
+                RECT    d;
+
+                if( dup[i] ) {
+                    SetRect( &d, h->left, h->top + i, h->right, h->top + i + 1 );
+                    ok = m8dd_transfer( &d, 0 );
+                    ++m8d3d_stat[131];
+                    m8d3d_stat[132] += memcmp( (const BYTE *)((DWORD)m8dd_row( h->top + i )) + h->left,
+                                               (const BYTE *)((DWORD)m8dd_row( h->top + i - 1 )) + h->left, w ) != 0;
+                }
+            }
         }
         m8dd_fill_on = 0;
         ud->ddRVal = ok ? DD_OK : M8DD_DDERR_GENERIC;
@@ -3108,7 +3166,7 @@ static int m8dd_send_spans( const RECT *r, BYTE bg, int *ok )
  * the card since its rows were recorded, the page is filled first, as the clear would have done. */
 /* A row equal to the row above goes as an engine copy of it, after everything else: a frame shown
  * doubled (Doom 95's 320x200 at 640x400) crosses the bus once a row pair. 7 writes against 320.
- * [104] ticks in the epoch check, [105] in the row hashes, [116] rows copied from the row above. */
+ * [104] ticks in the epoch check, [105] in the row hashes, [128] rows copied from the row above. */
 static int m8dd_dfr_flush( int p )
 {
     static RECT clr[M8DD_DFR_ROWS];
@@ -3281,7 +3339,7 @@ static int m8dd_dfr_flush( int p )
         }
         m8dd_forget( hot );
         hot[H_BUSY] = 0;
-        m8d3d_stat[116] += ndup;
+        m8d3d_stat[128] += ndup;
     }
     m8dd_card_known[p] = ok;
     m8dd_shadow_clean[p] = ok;
@@ -4106,8 +4164,9 @@ static DWORD m8dd_create8_flip( M8DD_CREATE *cd )
         cd->ddRVal = DDERR_OUTOFVIDEOMEMORY;
         return( DDHAL_DRIVER_HANDLED );
     }
-    m8d3d_stat[118] = m8dd->oneshadow;
-    m8d3d_stat[119] = m8dd->shadow_size;
+    m8dd_rowcheck = -1;
+    m8d3d_stat[129] = m8dd->oneshadow;
+    m8d3d_stat[130] = m8dd->shadow_size;
     for( k = 0; m8dd_placed[k].gbl != NULL; ++k ) {
     }
     for( i = 0; i < 2; ++i ) {
