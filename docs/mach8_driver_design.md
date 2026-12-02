@@ -182,7 +182,7 @@ From `docs/mach8_levers.md` (census, VVESA, ROM, three card sittings) and M8TIME
 
 **Ruled out by measurement:** switching the output between the halves (>1 s blank, M8FLIP4 - so no alternate-frame or
 raster-split use of the two chips); split read/write banking for speed (no gain, M8SPLIT); EXT_SHORT_STROKE (diagonals
-only, M8SSV3); 28800 zero-wait bits AB (no gain, 10-10); the unknown 28800 bits (no effect, M8BITS).
+only with LINEDRAW_OPT 00h; eight directions with DIR_TYPE 08h, M8SSV4 12-02, now a lever); 28800 zero-wait bits AB (no gain, 10-10); the unknown 28800 bits (no effect, M8BITS).
 
 **Resolution (owner's question, 10-16):** the engine accelerates 640x480, 800x600 and 1024x768 alike; per-operation
 cost hardly changes. Resolution sets the off-screen cache (about 424 KB at 800x600, 256 KB at 1024x768 - less cache,

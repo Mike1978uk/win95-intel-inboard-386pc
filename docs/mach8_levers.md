@@ -20,7 +20,7 @@ Script: `tools/ati_port_census.py`; full output `docs/captures/2026-10-16_ati_po
 | 92EE / EAEE | source colour compare function / colour (Mach8 only, not in the Mach32 guide) | TEST.COM only | **transparent blits**: sprites, DirectDraw colour keys, icons without masks. Measured and modelled (`8283ed2bc`) |
 | EEEE | DEST_CMP_FN | tools, ATIDESK - no write to it in the Win95 ATIM8 (port census, `docs/atim8_port_census.md`) nor any Windows 3.x driver | destination colour key, nibble tests 40h-78h (measured 10-10) |
 | 9EE8 | SHORT_STROKE | TEST.COM, tools | two vectors per write: line art, glyph strokes. 8514/A form measured (M8ROW3) |
-| C6EE | EXT_SHORT_STROKE | TEST.COM, MACH (W31), ATIM32 - not ULTRA, not MACHW3 | packed mono short strokes, colour patterns; implemented, **not card-measured** |
+| C6EE | EXT_SHORT_STROKE | TEST.COM, MACH (W31), ATIM32 - not ULTRA, not MACHW3 | packed mono short strokes, colour patterns; implemented; card-measured 12-02 (M8SSV4, `captures/2026-12-02_d3_ssv4`): eight directions with LINEDRAW_OPT 08h, diagonals only with 00h |
 | 22EE, 46E8, 5AEE, 7AEE, F6EE | setup / EXT_GE_CONFIG / alias of CUR_Y | TEST.COM, ROM | configuration; 7AEE is EXT_GE_CONFIG (pitch, bpp, monitor alias) |
 | 7EEE, 66EE, 86EE, 92EE (read) | MISC_CNTL / VERT_OVERSCAN / - | tools only | to identify |
 
@@ -45,7 +45,7 @@ display memory (the XFree86 glyph cache path).
 |---|---|---|
 | 28800 indices nothing uses | VVESA.COM disassembly (ATI's 28800 banking/mode/clock code); ROM's mode tables (A0/A6/B7/B9); Sutty and Blair (18800), Ferraro ch. 15-21 | B2: one probe per field |
 | DP_CONFIG mono expansion fidelity (text path C) | ATIM8 / MACHW3 call sequences | one probe, compared with the bed |
-| EXT_SHORT_STROKE (C6EE) | MACH (W31) and ATIM32 usage | one probe |
+| EXT_SHORT_STROKE (C6EE) | MACH (W31) and ATIM32 usage | direction answered 12-02 (M8SSV4); cost one write per two vectors, engine keeps up (M8SSVT, `captures/2026-12-02_d3_ssv4`) |
 | 7EEE / 66EE / 86EE meaning | guide, tools' disassembly | read-back probe |
 | Mach8 bus knobs (FIFO_OPT, MAX_WAITSTATES) | guide 9-x | B3 under load |
 | EEPROM: all 128 bytes accounted for? | `mach8_card_coverage.md` EEPROM map, INSTALL.EXE | - |

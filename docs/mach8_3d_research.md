@@ -123,7 +123,7 @@ the poly blit (DP_CONFIG bit 1), both colour compares. Enough to check pixels fo
 
 Missing, so the bed cannot give frame rates: I/O is priced ~1 us per OUT against 7.64 on the card
 (`bed_misprices_io_vs_memory`); the engine finishes each command instantly (busy is a flag cleared on the
-next status read), so engine-bound cases do not exist in the bed. C6EE follows the guide, not the card.
+next status read), so engine-bound cases do not exist in the bed. C6EE: the model follows DIR_TYPE and equals the card (M8SSV4, `captures/2026-12-02_d3_ssv4`).
 SCAN_TO_X starts a mono pattern at bit 7 (dithered spans differ). Every rate must come from the 5160.
 
 ## 3. First experiment (under an hour): M8SPAN

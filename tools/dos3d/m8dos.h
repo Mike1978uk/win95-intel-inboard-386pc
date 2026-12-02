@@ -56,6 +56,7 @@ void    m8_clear( int col );                                    /* the whole bac
 void    m8_rect( int l, int t, int r, int b, int col );         /* inclusive */
 void    m8_hline( int y, int x0, int x1, int col );             /* inclusive */
 void    m8_line( int x0, int y0, int x1, int y1, int col );
+void    m8_strokes( int x, int y, const unsigned char *v, int n, int col ); /* short stroke vectors */
 void    m8_poly( int n, const M8PT *v, int col );               /* convex, 3..16 corners */
 /* Hardware depth test for the polygons that follow: z 0 (nearest) to 15, -1 off. With it on,
  * col must carry the depth too: col = z x 16 + colour (16 colours; the palette can shade

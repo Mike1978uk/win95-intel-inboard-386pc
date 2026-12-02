@@ -42,7 +42,7 @@ What changes, Graphics Ultra only unless stated:
 
 Tested:
 - ATI TEST.COM passes on the Graphics Ultra model (AT bed, `942e2de86`, new-card EEPROM default, watched 10-11).
-- Register-level probes run on the real card and in 86Box (including an 82-test conformance set built from ATI's Windows 3.1 driver): pixels and read-backs match; SUBSYS_STAT's monitor-ID and vblank bits differ, which depend on the monitor and timing.
+- Register-level probes run on the real card and in 86Box (including an 82-test conformance set built from ATI's Windows 3.1 driver): pixels and read-backs match; SUBSYS_STAT's monitor-ID bits differ, which depend on the monitor; the vblank latch was fixed in the model 12-02 (`captures/2026-10-10_a6/a3_m8a2_vblankack2`).
 - Mach32 and IBM 8514/A: the same probe set before and after. The only differences are the two
   guide-documented fixes above.
 

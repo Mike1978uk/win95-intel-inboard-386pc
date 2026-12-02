@@ -14,3 +14,18 @@ DOSNET boot (V9x DOS agent 0.20.1).
 - Model fix: take DIR_TYPE from LINEDRAW_OPT. Bed run `docs/captures/2026-10-10_a6/d3_m8ssv4_fix/` = card, all 36.
 - EXT_SHORT_STROKE is a lever: one write, two vectors, eight directions, extended data path, after one
   LINEDRAW_OPT write. Its cost against SHORT_STROKE (9EE8h) is not measured.
+
+## Cost and details, same day (DOSNET runs)
+
+- **M8SSVT** (`5160_M8SSVT.BIN`, 20,000 a arm, BIOS ticks): one write ~5.5 us net. A stroke pair (18 px)
+  costs one write, 9EE8h and C6EEh alike: the engine keeps up. CUR_X + CUR_Y + C6EE 13.7 us; LINEDRAW
+  (5 writes) 19.2; m8dos `m8_line` (7) 27.5. A primitive's cost here is its write count.
+- **M8SSV5** (`5160_M8SSV5.BIN`, card = bed): length n draws n+1 pixels, n with LAST_PEL_OFF (LINEDRAW_OPT
+  0Ch); the pen ends on the end point, so a corner shares its pixel; a move vector moves the pen its
+  length and draws nothing.
+- **M8COLS** (`5160_M8COLS.BIN`, card = bed): a 1-pixel column blit keeps MAJ/MIN_AXIS, so 5 writes a
+  column (CUR_X, CUR_Y, DESTX, DESTY, CMD); CUR_Y and DESTY move after each blit, so 3 writes do not
+  work. Timing: 1-2 ticks a arm, too coarse - rerun with N 20,000.
+- **First use: M8SHOW's HUD digits** as strokes (`m8_strokes` in m8dos; 25 vectors a digit, any digit).
+  Bed A/B, `docs/captures/2026-12-02_d3_hud/ab/run/`: 1,450 -> 1,357 writes a frame (-93, 6.3%); the
+  grab decodes every digit exactly (`../2026-12-02_d3_hud/run/M8SHOW.RAW`).

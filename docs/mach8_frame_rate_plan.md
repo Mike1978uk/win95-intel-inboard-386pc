@@ -48,7 +48,7 @@ P1, P3, P4, P8 and O12 are one Win32 probe, `tools/m8probe/M8P0.C` (arms R, O, H
 | O one IN (EXT_FIFO_STATUS) | 4.52 us | 4.52 us | a status read costs a whole OUT: poll less (O15) |
 | H A9h | 126 wraps/s, 00-FF | 128 | the counter runs, but the loop managed only ~4,350 samples/s (~230 us each): the 28800 index ports look trapped under Windows (DOS: 11.5 us). Not usable for beam racing in Windows |
 | H VERT_SYNC / LINE_SYNC | 13 / 15 edges/s; toggles per frame 41-1068 | - | undersampled by the slow A9h reads: inconclusive |
-| V V_BLANK latch, looked at every 1 ms | 170 per s | 159 per s | not one per frame (refresh ~56 Hz); the bed gave 72 = its refresh. Unexplained: next arm logs the hit intervals |
+| V V_BLANK latch, looked at every 1 ms | 170 per s | 159 per s | not one per frame (refresh ~56 Hz); the bed gave 72 = its refresh. Unexplained; one guess (12-02, unmeasured): the bit sets again while a blank lasts, so a 1 ms look counts one blank 2-3 times. Next arm logs the hit intervals |
 | M8CUBE 3 cubes, 10 s | 111.0 fps, 864 faces/s | 112.2 fps, 875 faces/s | **the baseline for T1, A1 and D2** |
 | M8CUBE 3 cubes, `v` (T1, boot 189, `m8vbl`) | 68.5 fps, 535 faces/s | - | locked to the 72 Hz refresh. The owner's stills (`photos/dxcubes/IMG_2095-2111`) show no tear line: what looked like tearing was the polygon fill leaking where both edges share a pixel (spurs, combs, notches), fixed by an XOR outline plus the outline drawn over the fill |
 | M8CUBE 3 cubes, fill fixed (`m8solid`, boot 191) | 101.8 fps, 787 faces/s | 100.1 fps, 775 faces/s | owner: solid, clean edges, no issues. The outline over each face costs ~12 %: A1 wins it back. `v` 69.2 fps. Bench: pixels = ATI in 35, geomean 1.79 |
@@ -210,8 +210,8 @@ handling; refresh (REFR64 on the card) bounds how long IOCHRDY may be held (P11)
 
 Output switching between the halves (C2, C3: >1 s blank); 28800 zero-wait bits AB 0/1/5 and the unknown 28800
 bits; split banking for speed; a 128 KB VGA window; the VGA half's 512 KB as a cache for the 8514; VGA-half
-double buffering at 640x480; EXT_SHORT_STROKE C6EE (diagonals only); A14 blind bursts; byte pairs to word
-registers; GE_IDLE_INT as an idle test; PATT_LENGTH bits, LINEDRAW_OPT bit 3, the 8x8 tile, block write, split
+double buffering at 640x480; EXT_SHORT_STROKE C6EE (diagonals only with LINEDRAW_OPT 00h; eight directions with 08h, M8SSV4 12-02); A14 blind bursts; byte pairs to word
+registers; GE_IDLE_INT as an idle test; PATT_LENGTH bits, LINEDRAW_OPT bit 3 (answered 12-02: DIR_TYPE, sets C6EE's directions), the 8x8 tile, block write, split
 GE_OFFSET, gray-scale font assist (Mach32); CLIP_MODE pre-clip; the ROM API; an 8-bit or HiColor DAC (the IMSG176
 is 6-bit); INSTALL's 16-bit bus option; SW1 OFF (#40); CPU clock above 2x; Inboard wait states (already 0);
 XTOUT (already clear since 09-28); hardware polygon fill for GDI `Polygon` (GDI sends spans); a per-glyph VRAM cache; linear fingerprint hashes;

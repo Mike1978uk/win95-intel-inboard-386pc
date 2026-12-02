@@ -76,7 +76,7 @@ Cost model the ranking rests on: each engine command is ~40-60 us whatever is se
 - Block write and 64-bit fill: ATI68800-6/AX only (G:7099-7131); 64-bit fill needs 2 MB; the card is a 28800-5/6 with 1 MB.
 - Clip modes 1-3, CLIP_OVERRUN, EXT_GE_STATUS 62EE: Mach32 only; 62EE reads 0 on the Mach8 (`docs/mach8_guide_rules.md` FIFO table; G:6995-7010).
 - 8x8 mono tiling, hardware cursor: Mach32 only (FRP line 129).
-- SHORT_STROKE 9EE8: 8 directions, up to 15 px; tunnel edges are arbitrary slopes. EXT_SHORT_STROKE C6EE: card does 4 diagonals only (levers doc, M8SSV3).
+- SHORT_STROKE 9EE8: 8 directions, up to 15 px; tunnel edges are arbitrary slopes. EXT_SHORT_STROKE C6EE: eight directions with LINEDRAW_OPT 08h, diagonals only with 00h (M8SSV4, `captures/2026-12-02_d3_ssv4`).
 - DEST_CMP (EEEE) depth bands: the joined path only handles non-overlapping pieces, so Z8 is not needed there; unprobed (FRP P7, line 33).
 - Raster palette splits (A8/A9) and halves switching: 11.5 us a poll, and each switch re-syncs the monitor for over a second (levers doc, M8RAST, M8FLIP4). VGA half Mode X: no memory path to the engine (PRB M8XMEM; VGA-half findings summary 1-2); only the shared DAC.
 - Engine-idle IRQ (Z22/Z31): no free 8-bit IRQ (FRP O13, line 150).

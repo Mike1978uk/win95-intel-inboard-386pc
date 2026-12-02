@@ -13,7 +13,8 @@
  * LINEDRAW_OPT last pixel off. Every path that leaves it restores it before returning, so a
  * rectangle or span needs only its colour and coordinates.
  *
- * Costs in port writes (~7.6 us each on the 5160): rect 5 (+1 colour), span 3, line 6,
+ * Costs in port writes (~7.6 us each on the 5160): rect 5 (+1 colour), span 3, line 7, strokes
+ * 4 + one per two vectors,
  * polygon by polygon fill 5 an edge + 2 a corner + ~21, polygon by spans 3 a row + 1.
  *
  * GPL-3.0-or-later, as drivers/mach8_display.
@@ -51,6 +52,7 @@ typedef unsigned long   DWORD;
 #define M8_CMD              0x9AE8
 #define M8_CMD_FILL         0x40F3
 #define M8_SCAN_TO_X        0xCAEE      /* draws CUR_X up to (not including) it on CUR_Y */
+#define M8_EXT_SHORT_STROKE 0xC6EE      /* two short stroke vectors, bits 15:8 first */
 #define M8_DESTX_DIASTP     0x8EE8
 #define M8_DESTY_AXSTP      0x8AE8
 #define M8_DP_CONFIG        0xCEEE
@@ -63,6 +65,7 @@ typedef unsigned long   DWORD;
 #define M8_CMP_LESS         0x0018      /* code 3: screen pixel < COLOR_CMP */
 #define M8_LINEDRAW_LAST_OFF 0x0004
 #define M8_LINEDRAW_POLY    0x0002
+#define M8_LINEDRAW_DEGREE  0x0008      /* DIR_TYPE: stroke direction bits are degrees */
 #define M8_SRC_X_START      0xB2EE
 #define M8_SRC_X_END        0xBEEE
 #define M8_SRC_Y_DIR        0xC2EE
@@ -1688,6 +1691,33 @@ void m8_line( int x0, int y0, int x1, int y1, int col )
     Q( M8_LINEDRAW, dy + ay );
     Q( M8_LINEDRAW, bx );
     Q( M8_LINEDRAW, dy + by );
+    Q( M8_LINEDRAW_OPT, M8_LINEDRAW_LAST_OFF );
+    ++st.lines;
+    q_room();
+}
+
+/* Short stroke vectors from (x, y): byte = direction x 20h (0 right, 45-degree steps
+ * anticlockwise, 6 down) + 10h to draw + length. Length L draws L pixels and moves the pen L;
+ * without 10h it only moves. Not clipped in software: the scissors clip. DIR_TYPE must be
+ * set after the last CMD write, as a CMD write sets LINEDRAW_OPT's line bits. */
+void m8_strokes( int x, int y, const unsigned char *v, int n, int col )
+{
+    int i;
+
+    if( !in_frame || n <= 0 ) {
+        return;
+    }
+    batch_flush();
+    q_col( col & 0xFF );
+    Q( M8_LINEDRAW_OPT, M8_LINEDRAW_DEGREE | M8_LINEDRAW_LAST_OFF );
+    Q( M8_CUR_X, x );
+    Q( M8_CUR_Y, dy + y );
+    for( i = 0; i < n; i += 2 ) {
+        Q( M8_EXT_SHORT_STROKE, v[i] << 8 | ( i + 1 < n ? v[i + 1] : 0 ) );
+        if( ( i & 63 ) == 62 ) {
+            q_room();
+        }
+    }
     Q( M8_LINEDRAW_OPT, M8_LINEDRAW_LAST_OFF );
     ++st.lines;
     q_room();

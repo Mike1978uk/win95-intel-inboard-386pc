@@ -94,7 +94,7 @@ Value is for the playable goal (>= 12 fps, 640x480x8 or 320x240 lores, 8-bit ISA
 | GE-idle IRQ (Z22) | Unverified | **Med if real**: feeder without polling (Z31) | Static read first |
 | VGA half / Mode X | Not used (X1 not done) | **Med**: 1.83 us/B, no flush, but 64 KB a frame = ~117 ms (8 fps cap); 5160 only wins with partial updates or 320x200 polygons (3DR row 4, unmeasured) | Probe (section 1), then decide a P section |
 | Palette per raster band, temporal dither (D4, G5) | Not used | **Low** for playable; **med** for showcase looks | After P3.3 |
-| EXT_SHORT_STROKE C6EE | Card does 45 degree only (M8SSV3) | Low | Close |
+| EXT_SHORT_STROKE C6EE | Card does 45 degree only with LINEDRAW_OPT 00h; eight directions with 08h (M8SSV4, 12-02) | Low | Reopen |
 | Split read/write banks (BEh bit 3) | Works, no time gain | Low | Close |
 | ROM entry 64h/68h, EEPROM timing records | Not used | **Low-med**: the DOS core needs a way to set the 8514 mode; the ROM call is unproven from protected mode | Read the `.COM` set-up in `tools/m8seq`; try 64h/68h in P3.2 |
 | 4 bpp mode, BG_COLOR_SRC, mirrored copy (Z9) | Not used | Low | Park |

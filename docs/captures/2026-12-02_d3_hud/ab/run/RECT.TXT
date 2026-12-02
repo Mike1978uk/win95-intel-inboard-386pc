@@ -1,0 +1,2 @@
+DOS/32A warning (9004): mouse initialization failed
+M8SHOW 300 frames in 5.27 s = 56.90 fps; writes 435105 (1450.4 a frame), status reads 61928; depth 1 parity 1 shadows 1 spot 1 glass 1 hud 1 vsync 1 skip 0

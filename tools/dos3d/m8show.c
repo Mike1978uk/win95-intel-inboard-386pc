@@ -647,29 +647,45 @@ static void draw_solids( void )
     m8_depth( -1 );
 }
 
-/* The readout: seven-segment digits, one rectangle a lit segment. */
-static void digit( int x, int y, int d )
-{
-    static const unsigned char  segs[10] = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
-    unsigned                    m = segs[d];
-
-    if( m & 0x01 ) m8_rect( x + 1, y,      x + 6, y + 1,  HUD_FG );
-    if( m & 0x02 ) m8_rect( x + 6, y + 1,  x + 7, y + 6,  HUD_FG );
-    if( m & 0x04 ) m8_rect( x + 6, y + 7,  x + 7, y + 12, HUD_FG );
-    if( m & 0x08 ) m8_rect( x + 1, y + 12, x + 6, y + 13, HUD_FG );
-    if( m & 0x10 ) m8_rect( x,     y + 7,  x + 1, y + 12, HUD_FG );
-    if( m & 0x20 ) m8_rect( x,     y + 1,  x + 1, y + 6,  HUD_FG );
-    if( m & 0x40 ) m8_rect( x + 1, y + 6,  x + 6, y + 7,  HUD_FG );
-}
+/* The readout: seven-segment digits as short stroke vectors. Each segment is a 6x2 bar drawn as
+ * two strokes; every digit takes the same path, an unlit segment's strokes only moving the pen,
+ * so a digit is 25 vectors (13 writes) whatever its value, against 5 writes a lit segment as
+ * rectangles. Path: a b c d e f, back up a b c d e f one pixel in, then g twice; then on to the
+ * next digit's top-left, 10 pixels right. */
+#define SEG_MOVE    7
+static const unsigned char  digit_path[25][3] = {      /* segment (SEG_MOVE = move), direction, length */
+    { 0, 0, 6 }, { SEG_MOVE, 6, 1 }, { 1, 6, 6 }, { 2, 6, 6 }, { SEG_MOVE, 4, 1 }, { 3, 4, 6 },
+    { SEG_MOVE, 2, 1 }, { 4, 2, 6 }, { 5, 2, 6 }, { SEG_MOVE, 7, 1 }, { 0, 0, 6 }, { SEG_MOVE, 4, 1 },
+    { 1, 6, 6 }, { 2, 6, 6 }, { SEG_MOVE, 2, 1 }, { 3, 4, 6 }, { SEG_MOVE, 0, 1 }, { 4, 2, 6 },
+    { 5, 2, 6 }, { SEG_MOVE, 6, 6 }, { 6, 0, 6 }, { SEG_MOVE, 5, 1 }, { 6, 4, 6 },
+    { SEG_MOVE, 1, 7 }, { SEG_MOVE, 0, 4 }
+};
 
 static void number( int x, int y, unsigned long v, int digits )
 {
-    int i;
+    static const unsigned char  segs[10] = { 0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F };
+    unsigned char               vec[8 * 25];
+    int                         d[8];
+    int                         i;
+    int                         k;
+    int                         n = 0;
 
     for( i = digits - 1; i >= 0; --i ) {
-        digit( x + i * 10, y, (int)( v % 10 ) );
+        d[i] = (int)( v % 10 );
         v /= 10;
     }
+    for( i = 0; i < digits; ++i ) {
+        unsigned m = segs[d[i]];
+        int      last = i == digits - 1 ? 23 : 25;      /* no move after the last digit */
+
+        for( k = 0; k < last; ++k ) {
+            const unsigned char *p = digit_path[k];
+            int                 draw = p[0] != SEG_MOVE && ( m >> p[0] & 1 );
+
+            vec[n++] = (unsigned char)( p[1] << 5 | draw << 4 | p[2] );
+        }
+    }
+    m8_strokes( x + 1, y, vec, n, HUD_FG );
 }
 
 /* Readout: fps x 10, writes a frame, and a lamp a lever (lit = on): depth, parity, vsync,
@@ -681,7 +697,7 @@ static void draw_hud( unsigned long fps10, unsigned long writes )
     m8_rect( 4, y - 2, 4 + 8 * 10 + 112, y + 15, HUD_BG );
     number( 8, y, fps10 / 10, 3 );
     m8_rect( 38, y + 12, 39, y + 13, HUD_FG );
-    digit( 42, y, (int)( fps10 % 10 ) );
+    number( 42, y, fps10 % 10, 1 );
     number( 58, y, writes > 9999 ? 9999 : writes, 4 );
     if( use_depth ) m8_rect( 104, y, 113, y + 4, HUD_FG );
     if( use_parity ) m8_rect( 118, y, 127, y + 4, HUD_FG );
