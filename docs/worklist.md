@@ -7,17 +7,17 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Now
 
-- [ ] **X49 Doom 95 640x400** (#58) - cause: no 640x400x8 in the HAL, so SetDisplayMode failed and Doom drew into the 16 bpp desktop. Mode added (640x480 timings, V_DISP 400, sync moved for a letterbox); bed: Doom draws, 0.58 fps, 3,067 page-ins (no oneshadow, trace on). 320x200 on the VGA half stays the Doom route. Owed: card letterbox look; whether Doom draws doubled rows (bed census EngineWrites 0); 86Box ignores V_DISP 400 (`vid_ati_mach8.c:3265`). -> docs/directdraw_modex_vga_half_2026_11_21.md
-- [ ] **Bench noise** (*local*) - idle-priority M8FINE fixed mem_to_mem/cursor_move in 5 of 6 card runs; card_x48_1 slow again (mem 72, text_gui 252): a second cause. bmp_card 114 vs 128 mode too.
+- [ ] **X49 Doom 95** (#58) - 640x400x8 added (8514 side, letterbox; bed 0.58 fps). 320x200 works: bed 12-02 full screen, right colours; card 12-02 with sound, speed as before (owner, by eye). Launcher ignores `-320x200` (choice in HKCU `Software\id\Doom95\Session` screenrez). Owed: card letterbox look at 640x400. -> docs/directdraw_modex_vga_half_2026_11_21.md
+- [ ] **Bench noise** (*local*) - card_noise1/2 (boot 550, X48) agree within 12% in every test, geomean 1.011; mem_to_mem slow mode in both (82, 109 vs 328): still bimodal, a second cause. text_sys 1.26x the x45i baseline in both (baseline ran with two Open With dialogs up; unproven).
 - [ ] **Locked RAM** (*local*) - 1.8 MB of 5 MB locked, holders unknown: list VxDs/resident drivers, M8MEM before/after; lead: Deb386 (VMM debugger) to name the holders.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
-- [ ] **X14 Test titles** (#58) - SDK samples left, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md
+- [ ] **X14 Test titles** (#58) - fswindow cause found 12-02 (the HAL writes a page's pending description over the dialog GDI drew; fix options a-c, owner's choice); switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
 - [ ] **X36 DirectXT showcase** (#58) - step 3 M8SHOW scene as Direct3D on Windows; step 4 DirectXT vs it.
 
 ## Next card trip
 
 - [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** (#58) - 28 of 55 Locks read back; GDI into a surface not marked dirty. `M8EPOCH.EXE 30`, owner present.
-- [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`; two more unisolated. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails, desktop at 640x480 in black and white; later the second pg640d of a boot hung before setmode (power cycle). Bed runs clean: card-only, look at the flip/mode path. -> docs/directdraw_raise_bsod_2026_11_15.md
+- [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails; boot 549's "hang" was M8BENCH faulting in DIBENG Output on a pen with style FFFF (GDI heap overwritten) after a pg640d. Not reproduced on bed or card (boot 550): intermittent, card-only. -> docs/directdraw_raise_bsod_2026_11_15.md
 - [ ] **X39 Hung before the taskbar, 2 of 3 boots** (*local*) - 12-02: boots 548/549 clean, logs identical, CONFIG.BMD = CONFIG.SYS but menudefault. BOOTLOG ends at driver init; after the next hang read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE).
 - [ ] **X30 FS3 via `CUSTOM.GRA`** (#58) - step 2 card run owed. -> docs/indy500_fs_renderer_2026_11_18.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor.

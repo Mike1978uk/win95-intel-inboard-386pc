@@ -23,3 +23,22 @@ taskbar entry left.
 
 Next: flip2d first (no sound, no input), then fswindow (GDI over an exclusive 8 bpp mode), then
 donuts with sound off.
+
+## fswindow cause (2026-12-02, bed vm_5160_dbg, M8X49)
+
+Re-run: 640x480x16 flip chain; F1 dialog area shows black, the bouncing ball is clipped at the dialog's edge
+(the clipper is right), a Tab afterwards draws the focus rectangle and it stays. fswindow takes the "GDI
+hardware" branch: FlipToGDISurface, then each frame `Blt(front, back)` clipped to its own window.
+
+Cause, read from `drivers/mach8_display/src/m8dd32.c` `m8dd_blt16_do`: a Blt to the shown buffer first calls
+`m8dd_ready_all(dk)`, which writes that buffer's pending description (a colour fill and boxes, never written to
+RAM by the fast Flip) into RAM. GDI drew the dialog into that RAM (fb16 page 0, `deBitsSelector` = `msel`)
+before, so the write covers it. GDI drawing invalidates only the card's state (`gdi_lin` check in Flip), never
+the buffer's description. Later GDI drawing survives because the buffer is then fully written.
+
+Fix options, not built: (a) a HAL FlipToGDISurface callback (`DDHAL_CB32_FLIPTOGDISURFACE`, none today) that
+writes page 0 out and drops its description - covers the body, not a frame painted before the call;
+(b) M8DD32 keeps page 0's pending description (colour, boxes) in shared memory and fb16's deBeginAccess writes
+it out itself before GDI's first draw (a flag alone is too late: M8DD32 acts only at its next call) - covers all,
+keeps the fast Flip; recommended; (c) materialise page 0 at each Flip to it - simplest, loses the
+fast Flip on every other frame. Owner to choose.

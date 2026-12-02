@@ -1,0 +1,42 @@
+== card_x45i_1  driver m8x45.drv  800x600x16  2026-12-02 11:23  1000 ms + == card_x45i_2  driver m8x45.drv  800x600x16  2026-12-02 11:24  1000 ms
+== card_noise2  driver m8x48.drv  800x600x16  2026-12-02 14:03  1000 ms
+test             card_x45i_1,card_x45i_2 ops/s card_noise2 ops/s     B/A  pixels
+text_sys                  277.1          351.5    1.27  same
+text_same                 302.0          297.3    0.98  same
+text_gui                  385.8          392.2    1.02  same
+text_varied               180.4          176.6    0.98  same
+fill_small                374.0          344.4    0.92  same  <--
+fill_large                  9.0            9.3    1.03  same
+fill_hatch                 57.6           57.8    1.00  same
+fill_xor                  115.3          112.1    0.97  same
+dstinvert                  33.9           33.9    1.00  same
+blit_small                573.5          561.3    0.98  same
+blit_large                 40.0           39.5    0.99  same
+scroll                      8.5            8.5    1.00  same
+bmp_icon                  367.4          358.2    0.97  same
+bmp_card                  128.8          126.5    0.98  same
+bmp_changing              117.9          118.4    1.00  same
+bmp_large                   6.1            5.5    0.91  same  <--
+dib_8bpp                   21.9           21.8    0.99  same
+stretch_dib                27.4           27.0    0.99  same
+stretchblt                 43.6           43.6    1.00  same
+mono_bmp                    8.9            8.9    1.00  same
+draw_icon                  82.6           82.9    1.00  same
+scr_to_mem                272.2          276.8    1.02  same
+mem_to_mem                327.8          109.1    0.33  same  <--
+drag_frame                 13.1           13.2    1.01  same
+lines                      95.7           94.5    0.99  same
+lines_hv                   47.0           46.6    0.99  same
+lines_dash                 85.4           90.4    1.06  same
+rubber_band               161.5          149.8    0.93  same  <--
+setpixel                 1049.4         1132.6    1.08  same
+getpixel                 2343.6         2374.2    1.01  same
+polygon                    15.8           15.9    1.01  same
+rectangle                 108.7          108.8    1.00  same
+floodfill                   1.5            1.5    1.00  same
+cursor_move              1119.4         1319.7    1.18  same
+ellipse                    24.7           24.3    0.98  same
+focus_rect                210.3          212.6    1.01  same
+card_noise2 faster in 4, slower in 4; pixels differ in 0 tests
+geometric mean B/A 0.975
+

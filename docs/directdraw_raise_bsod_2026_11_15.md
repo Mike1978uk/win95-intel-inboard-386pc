@@ -45,3 +45,26 @@ cannot show the dialog (e.g. the Win16 lock held - true inside DirectDraw HAL ca
 2. If the caller is M8DD32.DLL or the Watcom runtime in it: the HAL runs in every DirectDraw
    process from the shared arena; read its exception and runtime set-up first.
 3. Until then: **no DirectDraw programs on the card.** The bed reproduces it.
+
+## 2026-12-02 (boot 549): DIBENG GPF after DirectDraw, card only
+
+Photos `C:\Users\lycet\OneDrive\Desktop\XT_project\photos\crash1-3.jpeg`. The boot-549 "hang" was a GP fault
+dialog, not a hang: the agent stops answering while it is up (Win16 lock).
+
+- `M8BENCH caused a general protection fault in module DIBENG.DLL at 0007:000001EA`, ESI=0000FFFF.
+  Bytes `67 2E 8B 04 75 5A 00 00 00` = `mov ax,cs:[esi*2+5Ah]` (matches `references/atim8_disasm/bin/DIBENG.DLL`).
+- The routine is DIBENG's Output (`retf 1Ch`). It loads the physical pen's style word (`lds si,[bp+12h]`,
+  `mov cx,[si]`) and guards with `cmp cl,5; jge` - signed, CL only - so style `FFFF` indexes word -1.
+- Our driver never builds a pen: `RealizeObject` (`thunks.asm`) forwards pens to `DIB_RealizeObjectExt`, and the
+  16 bpp Output (`m8_fb16_output`) passes the pen through. **A realised pen in GDI's heap was overwritten.**
+- M8BENCH had written its header and caps line but not "started 1/36": it faulted in `setup()` (ellipses into
+  memory bitmaps), after one pg640d with `[diag] rowcheck=1` earlier in the boot.
+- Not reproduced (boot 550): bed pg640d then M8BENCH clean; card pg640d then M8BENCH clean; card pg640d with
+  rowcheck=1 then M8BENCH clean (that was the boot's second pg640d, boot 548's hang position). Intermittent.
+- Read and ruled out: PDEVICE size (always has room for 256 colours, `enable.c:382`); shadow pointers in the
+  shared block (cleared by `m8dd_build16`); rowcheck read-back (bounded to the held rectangle).
+- Open lead: `m8dd_flip8_back` and the deferred-row state are cleared in DestroySurface only while the mode is
+  still 8 bpp (`m8dd32.c` ~4855); M8DDB restores the mode before releasing, so they may outlive the chain.
+  Not a writer found yet.
+- Side finding: `M8FINE.B41` and `M8FINE.LOG` were parked in the card's StartUp folder, so every boot opened two
+  "Open With" dialogs. Moved to `C:\M8FINE\` (`M8FINELG.EXE` is the logging build). X39 predates them (11-20).
