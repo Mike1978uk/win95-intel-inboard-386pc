@@ -7,8 +7,8 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Graphics (Mach8, VGA half, DirectDraw/3D, video model)
 
-- [ ] **A3 Model fixes from A1/A2** - open: (6) fixed-pattern fill draws one row of four; (7) reads outside scissors = FFh; (8) blit source past x=1023; (9) SUBSYS_STAT monitor-ID bit; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
-- [ ] **D3 3D probes (M)** (bed first, polygon fill fixed by X27) - polygon-fill triangle cost, pre-scaled column blits; Vectrex model: short strokes (9EE8) as vector list, re-probe EXT_SHORT_STROKE; read M8POLY first. -> tools/m8seq/M8POLY.ASM
+- [ ] **A3 Model fixes from A1/A2** - open: A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
+- [ ] **D3 3D probes (M)** - triangle cost answered (L6 census); open: pre-scaled column blits; EXT_SHORT_STROKE with LINEDRAW_OPT set *card trip* (M8SSV4: card drew only 45-degree vectors in M8SSV3, model follows the guide). -> docs/mach8_levers.md, docs/l6_card_for_3d_2026_11_19.md
 - [ ] **X2-X5 16 bpp check** (#49) - check `b58beddb`/`d2e0a4d3` against card surfaces at 16 bpp (X2), GDI caches in spare rows (X3), exact-colour copies at any offset (X4), fewer row set-ups per send (X5); close what they cover, return the rest to the backlog.
 - [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
 - [ ] **X36 DirectXT showcase** (#58) - step 3 M8SHOW scene as Direct3D on Windows; step 4 DirectXT vs it.
