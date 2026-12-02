@@ -22,6 +22,22 @@ order in a fresh session each.
 - Column stretch (X45 columns): no engine stretch on the Mach8 (guide, ATIM8, XFree86); one lead, CLOCK_SEL
   pixel clock /2, needs the owner at the monitor. Report: Sonnet's, summarised in the work list.
 
+## Done 12-02 afternoon
+
+- **X49 cause:** the HAL listed no 640x400x8, so Doom's `SetDisplayMode(640,400,8)` failed and Doom drew 8 bpp into
+  the 16 bpp desktop (quarter picture). Read from source; velocity9x saw the same on a SiS. Fix `8f5132f`: 640x400x8
+  on the 8514 side, 640x480 timings, V_DISP 400, V_SYNC_STRT 450 (letterbox). M8DDB `m400`. Bed Doom 640x400 draws,
+  0.58 fps, 3,067 page-ins (bed INI had no oneshadow for Doom, trace on). 86Box ignores V_DISP 400
+  (`86box_auto/src/video/vid_ati_mach8.c:3265`), so the letterbox is card-only. 320x200 on the VGA half stays the
+  Doom route; owner keeps 640x400 for other titles.
+- **X48 closed:** card rowcheck (boot 549, first DirectDraw run of the boot): 2,160 rows copied, read back, 0 differed.
+- **Card hang (boot 548):** the second pg640d of a boot hung before setmode; power cycle. Added to X19.
+- **X50 (Mode X page flips) and X51 (start-address scrolling)** in the backlog, owner's: next up now the list is 29.
+  320x200 today is mode 13h (one chained page), not Mode X.
+
+Unexplained, not looked at: boot 548's first rowcheck run copied 0 rows at 0.64 fps (census 7,440 before and after);
+the bed's Doom 640x400 census had EngineWrites 0. Whether Doom's 640x400 is doubled rows is unknown.
+
 ## Findings for the next session
 
 1. **Doom 95 never reaches our 8 bpp DirectDraw path on the card (X49).** Owner picked 640x400 in Doom's

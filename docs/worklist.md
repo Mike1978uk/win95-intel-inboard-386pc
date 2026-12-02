@@ -9,7 +9,6 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 - [ ] **X49 Doom 95 640x400** (#58) - cause: no 640x400x8 in the HAL, so SetDisplayMode failed and Doom drew into the 16 bpp desktop. Mode added (640x480 timings, V_DISP 400, sync moved for a letterbox); bed: Doom draws, 0.58 fps, 3,067 page-ins (no oneshadow, trace on). 320x200 on the VGA half stays the Doom route. Owed: card letterbox look; 86Box ignores V_DISP 400 (`vid_ati_mach8.c:3265`). -> docs/directdraw_modex_vga_half_2026_11_21.md
 - [ ] **X45 Doubled-row copy** (#58) - merged `eb77548`: card pg640d 0.92 -> 1.15-1.21 fps, pixels same. Doom 95 untested: waits on X49.
-- [ ] **X48 One-shadow per program** (#58) - `[NAME.EXE] oneshadow` in `C:\M8D3D.INI`, else `[ddraw]`, default off. Card pg640d 0.79 -> 1.24 fps, page-ins 480 -> 170, 300 KB less locked. Card read-back check owed (rowcheck in the first `[diag]`); Doom waits on X49. Absorbs X20.
 - [ ] **Bench noise** (*local*) - idle-priority M8FINE fixed mem_to_mem/cursor_move in 5 of 6 card runs; card_x48_1 slow again (mem 72, text_gui 252): a second cause. bmp_card 114 vs 128 mode too.
 - [ ] **Locked RAM** (*local*) - 1.8 MB of 5 MB locked, holders unknown: list VxDs/resident drivers, M8MEM before/after; lead: Deb386 (VMM debugger) to name the holders.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
@@ -19,7 +18,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 ## Next card trip
 
 - [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** (#58) - 28 of 55 Locks read back; GDI into a surface not marked dirty. `M8EPOCH.EXE 30`, owner present.
-- [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`; two more unisolated. -> docs/directdraw_raise_bsod_2026_11_15.md 12-02: card pg640d, pg640d, pg640 -> CreateSurface fails, desktop left at 640x480 in black and white; bed runs the same 4 clean: card-only, look at the flip/mode path.
+- [ ] **X19 DirectDraw blue screen** (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`; two more unisolated. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails, desktop at 640x480 in black and white; later the second pg640d of a boot hung before setmode (power cycle). Bed runs clean: card-only, look at the flip/mode path. -> docs/directdraw_raise_bsod_2026_11_15.md
 - [ ] **X39 Hung before the taskbar, 2 of 3 boots** (*local*) - BOOTLOG.TXT, CONFIG.SYS vs CONFIG.BMD.
 - [ ] **X30 FS3 via `CUSTOM.GRA`** (#58) - step 2 card run owed. -> docs/indy500_fs_renderer_2026_11_18.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor.
