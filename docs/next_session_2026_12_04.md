@@ -5,6 +5,24 @@ Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
 
 Plan: `docs/worklist.md`, graphics first.
 
+## Done 12-03, later: T130B miniport (#61, branch `t130b-miniport`)
+
+- **DaynaPORT junk explained and fixed.** The 53C400 passes a 128-byte block to the host only when full; a short
+  read leaves its last block behind and the buffer port re-serves the previous block, which T130.MPD copies into
+  the caller's buffer. Measured on the card: `docs/captures/2026-12-03_c400_card/`.
+- **Fork model** (`scsi_ncr53c400.c`, `617f42704` on `auto-irq9`) now does the same; bed = card line for line.
+- **`drivers/t130b_mpd/` T130X.MPD stage 1** (C, gcc -mrtd + DDK LINK; README there). Bed and card: short reads
+  exact, writes exact, **DaynaPORT ARP answered in 28.8 ms**; empty poll ~12 ms (was ~139).
+  `docs/captures/2026-12-03_t130x_card/`, plan `docs/t130b_miniport_plan.md`.
+- **Card is on T130X.MPD now** (`SCSIAdapter\0001`); `C:\T130X_OFF.REG` + reboot restores T130.MPD.
+- No Trantor source published anywhere (NT DDKs: binaries + T13B.DBG only, `references/scsi_53c400/ddk_trantor/`).
+
+**Next for #61 (owner: "get rid of polling"):** stage 2 - IRQ 3 interrupt handler, IDENTIFY with disconnect,
+Select Enable + reselection; the fork model needs a disconnecting target first. Then BlueSCSI firmware holds a
+DaynaPORT READ until a packet arrives. Then a Win95 NDIS driver over it (#50). Open: bed MODE SELECT target
+status FC. Bed `vm_5160_dbg` carries an extra test disk at ID 6 (`c400test.img`; config backup
+`86box.cfg.pre_c400`). Every iteration commits to `t130b-miniport` via Haiku, README/plan linked to #61.
+
 ## Done 12-03 (unattended, card + desk)
 
 - **X4 closed.** Card odd-x flat copies still sent: M8FINE had refined the desktop, and the destination's

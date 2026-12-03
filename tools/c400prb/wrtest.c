@@ -5,6 +5,7 @@
  *
  * Writes 1, 3 and 8 sectors (512, 1536 and 4096 bytes: whole 128-byte blocks), then a
  * 12-byte MODE SELECT header (a short write by PIO), reading each write back and comparing.
+ * The 12 sectors used are read first and written back at the end.
  * Writes C:\WRTEST.TXT. No C runtime. */
 #include <windows.h>
 
@@ -28,7 +29,7 @@ typedef DWORD (__cdecl *ASPI_SEND)( void * );
 
 static ASPI_SEND send_srb;
 static HANDLE    out_file, out_con;
-static BYTE      wbuf[4096], rbuf[4096];
+static BYTE      wbuf[4096], rbuf[4096], keep[12 * 512];
 
 void *memset( void *d, int c, unsigned n )
 {
@@ -107,6 +108,12 @@ static int split( char *p, char **argv, int max )
 
 static int fails;
 
+static int differ( const BYTE *a, const BYTE *b, DWORD n )
+{
+    while( n-- ) if( *a++ != *b++ ) return( 1 );
+    return( 0 );
+}
+
 static void round_trip( int ha, int t, int lun, DWORD lba, int count, BYTE seed )
 {
     BYTE     cdb[6];
@@ -134,7 +141,8 @@ static void run( int argc, char **argv )
 {
     HINSTANCE dll = LoadLibraryA( "WNASPI32.DLL" );
     BYTE      ms[12] = { 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 2, 0 };    /* header + block descriptor: 512-byte blocks */
-    BYTE      cdb[6] = { 0x15, 0x10, 0, 0, 12, 0 };               /* MODE SELECT(6), PF, 12 bytes */
+    BYTE      sel[6] = { 0x15, 0x10, 0, 0, 12, 0 };               /* MODE SELECT(6), PF, 12 bytes */
+    BYTE      cdb[6];
     SRB_EXEC  s;
     int       ha, t, lun;
     DWORD     lba;
@@ -144,12 +152,20 @@ static void run( int argc, char **argv )
     send_srb = dll ? (ASPI_SEND)GetProcAddress( dll, "SendASPI32Command" ) : NULL;
     if( send_srb == NULL ) { say( "no WNASPI32\r\n" ); return; }
     say( "WRTEST %d:%d:%d from LBA %lu\r\n", ha, t, lun, lba );
+    cdb[0] = 0x08; cdb[1] = (BYTE)(lba >> 16); cdb[2] = (BYTE)(lba >> 8); cdb[3] = (BYTE)lba; cdb[4] = 12; cdb[5] = 0;
+    if( exec( ha, t, lun, cdb, 6, 0x08, keep, sizeof( keep ), &s ) != 1 ) { say( "cannot save the sectors: stopping\r\n" ); return; }
     round_trip( ha, t, lun, lba, 1, 0x11 );
     round_trip( ha, t, lun, lba + 1, 3, 0x22 );
     round_trip( ha, t, lun, lba + 4, 8, 0x33 );
     round_trip( ha, t, lun, lba, 1, 0x44 );
-    say( "MODE SELECT 12 bytes: status %02X target %02X\r\n", exec( ha, t, lun, cdb, 6, 0x10, ms, 12, &s ), s.TargStat );
+    say( "MODE SELECT 12 bytes: status %02X target %02X\r\n", exec( ha, t, lun, sel, 6, 0x10, ms, 12, &s ), s.TargStat );
     round_trip( ha, t, lun, lba + 2, 1, 0x55 );
+    cdb[0] = 0x0A; cdb[1] = (BYTE)(lba >> 16); cdb[2] = (BYTE)(lba >> 8); cdb[3] = (BYTE)lba; cdb[4] = 12; cdb[5] = 0;
+    say( "restore 12 sectors: status %02X\r\n", exec( ha, t, lun, cdb, 6, 0x10, keep, sizeof( keep ), &s ) );
+    cdb[0] = 0x08;
+    memset( wbuf, 0xA5, sizeof( wbuf ) );
+    exec( ha, t, lun, cdb, 6, 0x08, wbuf, 4096, &s );
+    say( "restored check (first 8 sectors): %s\r\n", differ( wbuf, keep, 4096 ) ? "DIFFERS" : "same" );
     say( "%s\r\n", fails ? "FAIL" : "PASS" );
 }
 

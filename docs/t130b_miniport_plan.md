@@ -69,3 +69,11 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
   it loads, shuts down cleanly, and returns every short read correctly (READ CAPACITY 8 bytes, MODE SENSE 210).
   Source the owner hoped for: Trantor's NT miniport T13B.SYS was built from the NT DDK's
   `private/ntos/miniport/t13b/` (`n53c400.c`, `n5380.c`, `card.c`); a published DDK copy is being looked for.
+- 12-03, no published Trantor source: the NT 3.1/3.5/3.51 DDKs ship T13B.SYS/T128.SYS and `.DBG` symbols only
+  (`references/scsi_53c400/ddk_trantor/README.md`); the 1994 build tree was `nt\private\ntos\miniport\trantor\`.
+- 12-03, **on the 5160** (`docs/captures/2026-12-03_t130x_card/`): short reads exact, writes read back exact,
+  DaynaPORT ARP answered in 28.8 ms; empty network poll ~12 ms (T130.MPD ~139 ms). Card left on T130X.MPD
+  (`C:\T130X_OFF.REG` rolls back).
+- Next, stage 2 (owner: get rid of polling): IRQ 3 handler (53C80 interrupt, 53C400 gated IRQ), IDENTIFY with
+  disconnect, Select Enable for reselection; fork model needs a target that disconnects before the bed can test it.
+  Open: bed MODE SELECT returned target status FC (card 00) - unexplained.
