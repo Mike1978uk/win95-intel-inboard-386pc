@@ -3,7 +3,7 @@
  * a fixed interval costs, so a protected-mode NDIS driver can pick its interval
  * from numbers rather than guesses (#50). Writes C:\DAYNAPRB.TXT.
  *
- *   DAYNAPRB [ha target lun] [-arp a.b.c.d] [-s seconds]
+ *   DAYNAPRB [ha target lun] [-arp a.b.c.d [-src a.b.c.d]] [-s seconds]
  *
  * Without ha/target/lun it sends INQUIRY to LUN 0 of every target and uses the
  * first one whose vendor is "Dayna". -arp sends an ARP probe (sender IP 0.0.0.0,
@@ -186,7 +186,7 @@ static void run( int argc, char **argv )
     SRB_EXEC  s;
     /* 128, not Ethernet's 60: on the 5160's T130B path a data-out whose length is not a multiple
      * of 128 loses its tail (cloud/bluescsi/REMOTE_ACCESS.md). Receivers ignore the padding. */
-    BYTE      inq[36], mac[18], frame[128], arp_ip[4];
+    BYTE      inq[36], mac[18], frame[128], arp_ip[4], src_ip[4] = { 0, 0, 0, 0 };
     BYTE      c_inq[6]  = { 0x12, 0, 0, 0, 36, 0 };
     BYTE      c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
     BYTE      c_on[6]   = { 0x0E, 0, 0, 0, 0, 0x80 };
@@ -201,6 +201,8 @@ static void run( int argc, char **argv )
         if( lstrcmpiA( argv[i], "-arp" ) == 0 && i + 1 < argc ) {
             do_arp = parse_ip( argv[++i], arp_ip );
             if( !do_arp ) { say( "bad IP %s\r\n", argv[i] ); return; }
+        } else if( lstrcmpiA( argv[i], "-src" ) == 0 && i + 1 < argc ) {
+            if( !parse_ip( argv[++i], src_ip ) ) { say( "bad IP %s\r\n", argv[i] ); return; }
         } else if( lstrcmpiA( argv[i], "-s" ) == 0 && i + 1 < argc ) {
             secs = num( argv[++i] );
             if( secs < 1 ) secs = 1;
@@ -265,7 +267,8 @@ static void run( int argc, char **argv )
         frame[12] = 0x08; frame[13] = 0x06;          /* ARP */
         frame[15] = 1; frame[16] = 0x08;              /* Ethernet, IPv4 */
         frame[18] = 6; frame[19] = 4; frame[21] = 1;  /* request */
-        memcpy( frame + 22, mac, 6 );                 /* sender IP stays 0.0.0.0 */
+        memcpy( frame + 22, mac, 6 );
+        memcpy( frame + 28, src_ip, 4 );              /* 0.0.0.0 unless -src: some routers ignore that */
         memcpy( frame + 38, arp_ip, 4 );
         if( !exec( ha, t, lun, c_send, SRB_DIR_OUT, frame, sizeof( frame ), &s, &us ) ) {
             say( "FAIL: send (0Ah), status %02X\r\n", s.Status );
@@ -275,13 +278,23 @@ static void run( int argc, char **argv )
             while( !got_reply && us_since( &t0 ) < 3000000 ) {
                 DWORD off = 0;
 
+                /* A marker shows how much of the buffer the read really wrote: on the T130B a
+                 * read shorter than requested may leave its last partial block undelivered. */
+                memset( rbuf, 0xA5, READ_SIZE );
                 if( !exec( ha, t, lun, c_read, SRB_DIR_IN, rbuf, READ_SIZE, &s, NULL ) ) break;
+                if( rbuf[0] != 0xA5 || rbuf[1] != 0xA5 || rbuf[2] != 0xA5 || rbuf[6] != 0xA5 ) {
+                    say( "read %02X %02X %02X %02X %02X %02X | %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X\r\n",
+                         rbuf[0], rbuf[1], rbuf[2], rbuf[3], rbuf[4], rbuf[5], rbuf[6], rbuf[7], rbuf[8], rbuf[9],
+                         rbuf[18], rbuf[19], rbuf[20], rbuf[21], rbuf[22], rbuf[23] );
+                }
                 while( off + 6 <= READ_SIZE ) {
                     DWORD len = ((DWORD)rbuf[off] << 8) | rbuf[off + 1];
                     BYTE  fl = rbuf[off + 5];
                     BYTE *f = rbuf + off + 6;
 
                     if( len == 0 ) break;
+                    say( "  frame %lu B type %02X%02X op %02X from %02X:%02X:%02X:%02X:%02X:%02X ip %d.%d.%d.%d\r\n",
+                         len, f[12], f[13], f[21], f[6], f[7], f[8], f[9], f[10], f[11], f[28], f[29], f[30], f[31] );
                     if( len >= 42 && f[12] == 0x08 && f[13] == 0x06 && f[21] == 2 &&
                         f[28] == arp_ip[0] && f[29] == arp_ip[1] && f[30] == arp_ip[2] && f[31] == arp_ip[3] ) {
                         say( "PASS: ARP reply from %02X:%02X:%02X:%02X:%02X:%02X after %lu us\r\n",
@@ -301,13 +314,14 @@ static void run( int argc, char **argv )
     say( "interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%%\r\n" );
     for( i = 0; i < (int)(sizeof( intervals ) / sizeof( intervals[0] )); ++i ) {
         LARGE_INTEGER t0;
-        DWORD reads = 0, empty = 0, frames = 0, bytes = 0, mores = 0;
+        DWORD reads = 0, empty = 0, frames = 0, bytes = 0, mores = 0, undelivered = 0;
         DWORD cmin = 0xFFFFFFFF, cmax = 0, csum_ms = 0, csum_us = 0, elapsed;
 
         QueryPerformanceCounter( &t0 );
         while( us_since( &t0 ) < (DWORD)secs * 1000000 ) {
-            int n, more;
+            int n, more = 0;
 
+            memset( rbuf, 0xA5, READ_SIZE );
             if( !exec( ha, t, lun, c_read, SRB_DIR_IN, rbuf, READ_SIZE, &s, &us ) ) {
                 say( "FAIL: read (08h), status %02X sense %X/%02X\r\n", s.Status,
                      s.Sense[2] & 0x0F, s.Sense[12] );
@@ -318,7 +332,9 @@ static void run( int argc, char **argv )
             if( us > cmax ) cmax = us;
             csum_us += us;
             if( csum_us >= 1000 ) { csum_ms += csum_us / 1000; csum_us %= 1000; }
-            n = count_frames( READ_SIZE, &bytes, &more );
+            /* Still all marker: nothing reached the buffer, whatever the target sent. */
+            n = rbuf[0] == 0xA5 && rbuf[1] == 0xA5 ? 0 : count_frames( READ_SIZE, &bytes, &more );
+            if( rbuf[0] == 0xA5 && rbuf[1] == 0xA5 ) ++undelivered;
             if( n == 0 ) ++empty;
             frames += n;
             mores += more;
@@ -328,6 +344,7 @@ static void run( int argc, char **argv )
         say( "%5d ms  %5lu  %5lu  %6lu  %6lu  %4lu  %lu/%lu/%lu  %lu\r\n", intervals[i], reads, empty,
              frames, bytes, mores, reads ? cmin : 0, reads ? (csum_ms * 1000 + csum_us) / reads : 0,
              cmax, elapsed ? csum_ms * 100 / elapsed : 0 );
+        say( "          %lu of %lu reads left the buffer untouched\r\n", undelivered, reads );
     }
 
     exec( ha, t, lun, c_off, 0, NULL, 0, &s, NULL );

@@ -50,3 +50,13 @@ ACK via base+9 `|10h` then `&EFh`). The read routine `0x11a23` mirrors it (`0x10
 No write to ICR (base+9) sets Assert Data Bus (bit 0) before the remainder, and nothing switches the 53C400 out
 of block mode after the blocks. Fits both 5160 symptoms (a 276-byte write's last 20 bytes repeat bytes from 128
 earlier; a 33-byte write never completes), but not proved: next is a bed repro on 86Box's T130B model.
+
+## Short reads deliver junk (5160, 12-03) and the 53C400 rule
+
+A DaynaPORT READ asks for 4,096 bytes and gets 6-240; through T130.MPD the host buffer then holds stale bytes, not
+the target's (`docs/captures/2026-12-03_daynaport_card/`). Linux's g_NCR5380 work on 53C400 boards met the same
+class of fault: the datasheet says transfers that are not a multiple of 128 bytes should use PIO, and resetting the
+53C400 logic after a short transfer kept writes clean - thread at https://lists.openwall.net/linux-kernel/2017/06/27/872
+(DTC3181E, not the T130B; no BlueSCSI/ZuluSCSI/SCSI2SD report with the T130B was found). For our miniport: block
+(PDMA) mode only for whole 128-byte blocks the target is known to send, PIO for the rest and for any read of unknown
+length, and a 53C400 reset after a short transfer.

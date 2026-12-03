@@ -1,0 +1,60 @@
+ASPI status 01, adapters 2, QPC 1193180 Hz
+device 1:5:1 type 03 "Dayna   " "SCSI/Link       " "2.0f", INQUIRY 72072 us
+MAC 00:80:19:8B:9E:8F
+interface enabled
+ARP probe for 192.168.68.1 sent, 66218 us
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+read FF 11 7E DB C0 A8 | 44 41 FF FF 69 42 00 00 55 AA
+  frame 65297 B type 6942 op 00 from C0:02:1A:0B:00:C4 ip 0.172.0.0
+no ARP reply within 3 s
+interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%
+    0 ms     12      0      12  783564     0  158533/171996/199766  99
+          0 of 12 reads left the buffer untouched
+   14 ms     10      0      10  652970     0  140545/178270/196659  85
+          0 of 10 reads left the buffer untouched
+   28 ms     10      0      10  549669     2  184318/185639/188766  84
+          0 of 10 reads left the buffer untouched
+   55 ms      8      0       8  369424     8  140218/179472/188290  66
+          0 of 8 reads left the buffer untouched
+  110 ms      7      0       7  277302     6  182492/184775/187525  56
+          0 of 7 reads left the buffer untouched
+  220 ms      5      0       5  230890     5  156503/174904/185406  37
+          0 of 5 reads left the buffer untouched
+interface disabled, done

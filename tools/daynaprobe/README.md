@@ -6,7 +6,7 @@ Design: `cloud/bluescsi/DESIGN.md` §3 (branch `claude/bluescsi-5160-firmware-o1
 `cloud/bluescsi/REPORT.md` test 4.
 
 ```
-DAYNAPRB [ha target lun] [-arp a.b.c.d] [-s seconds]
+DAYNAPRB [ha target lun] [-arp a.b.c.d [-src a.b.c.d]] [-s seconds]
 ```
 
 Steps: INQUIRY (or scan LUN 0 for vendor `Dayna`), MAC (09h), enable (0Eh), optional ARP

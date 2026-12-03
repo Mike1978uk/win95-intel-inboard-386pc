@@ -1,0 +1,41 @@
+ASPI status 01, adapters 2, QPC 1193180 Hz
+device 1:5:1 type 03 "Dayna   " "SCSI/Link       " "2.0f", INQUIRY 30567 us
+MAC 00:80:19:8B:9E:8F
+interface enabled
+ARP probe for 192.168.68.1 sent, 20804 us
+read 20 27 62 6C 75 65 | 73 63 73 69 32 37 32 31 33 37
+read 00 40 00 00 00 10 | FF FF FF FF 08 06 00 01 08 00
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+read 00 00 00 00 00 00 | 00 00 0A 93 32 37 32 31 33 37
+no ARP reply within 3 s
+interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%
+    0 ms     18      1      18  1045080     1  139905/166215/193394  99
+          0 of 18 reads left the buffer untouched
+   14 ms     15      0      15  979455     0  141989/180427/215763  84
+          0 of 15 reads left the buffer untouched
+   28 ms     14      0      14  914158     0  183703/185068/189997  82
+          0 of 14 reads left the buffer untouched
+   55 ms     12      0      12  783564     0  162059/183801/194686  68
+          0 of 12 reads left the buffer untouched
+  110 ms     10      0      10  652970     0  145959/182948/213682  56
+          0 of 10 reads left the buffer untouched
+  220 ms      7      0       7  457079     0  180405/183782/185811  41
+          0 of 7 reads left the buffer untouched
+interface disabled, done
