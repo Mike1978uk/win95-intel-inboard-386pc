@@ -1,0 +1,38 @@
+# Next session (written 2026-12-03)
+
+**Standing:** prescribed tasks (commits/pushes, research, write-ups, bed chores) go to cheaper agents —
+Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
+
+Plan: `docs/worklist.md`, graphics first.
+
+## Done 12-03 (unattended, card + desk)
+
+- **X4 closed.** Card odd-x flat copies still sent: M8FINE had refined the desktop, and the destination's
+  edges cut refined 32-px pieces, so `m8_fb16_edge_fine` refused the copy (the bed runs no M8FINE). Now
+  the engine copies and only the two cut edge pieces go out: 6,912-7,680 pixels (was 19,392-26,880).
+  Same for solid fills (`m8_fb16_solid`): 7,680 pixels for a 200x120 fill (was ~26,880). FB16CHK 0 both runs.
+  `docs/captures/2026-12-02_x4_bed/README.md`.
+- **GDI short strokes switched off** (`M8_GDI_STROKES 0`, m8hw.c). Card at 8 bpp against a pre-strokes
+  control: `lines` pixels differ, lines/lines_hv/rubber_band/rectangle 0.95-0.97x. The bed drew the same
+  pixels, so card and model disagree on EXT_SHORT_STROKE as the GDI path drives it; which pixels is
+  unmeasured (now under A3). `docs/captures/2026-12-03_strokes_card8/`.
+- **R1 closed:** the card refreshes at 72-73 Hz (EEPROM, 10-12), so M8VBT BLOCKEND 72.0 Hz is right; the
+  "ends early" premise assumed 56 Hz. Open question moved to X53: the 11-19 vsync-on 28.4 fps fits ~57 Hz.
+- **D3 closed, X5 closed** (X5: merging 32-px spans costs more bus than an emit's set-up).
+- **A3:** M8A2 bed = card except SUBSYS_STAT bit 0 (latch timing); items (6)-(9) were already done.
+- **Retro batch** `docs/retro_2026_12_03_batch.md` (Sonnet); carry-overs as X52, X53; stale docs corrected
+  (frame-budget ones wait on X53).
+
+## State
+
+- **Card:** `M8EDGE.DRV` (X4 + solid edges + strokes off) at 800x600x16, booted and benched (`card_edge1`).
+  16 bpp settings backup `C:\V9XREMOTE\BPP16.REG`; `C:\BPP.REG` switches to 8 bpp. `C:\M8X4.EXE` has the
+  fill case. Two 16 bpp benches of the X4 code (`card_x4e1`, `card_edge1`): pixels same in 36 both.
+- **Bed:** not started this session.
+
+## Next, in order
+
+1. X52 open parts (scanline fills over fine pieces, flat-source copies, send widening) - bed, then one card run.
+2. X53: one vsync-on run with M8VBT in the same boot (card).
+3. X2/X3 are design items (S9b): decide with the owner whether to start them.
+4. Card trips needing the owner: X18/X31, X19, X30, X45 CLOCK_SEL /2, X50, X51, B2-B5.

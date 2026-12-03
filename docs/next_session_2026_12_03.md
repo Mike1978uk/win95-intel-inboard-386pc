@@ -14,12 +14,12 @@ order in a fresh session each.
   goes as EXT_SHORT_STROKE (CUR_X, CUR_Y, then one write per two 15-pixel vectors). Bed `vm_5160_dbg`
   800x600x8: pixels same as HEAD in all 36 M8BENCH tests. **Card at 8 bpp not run** (the card desktop is
   16 bpp, where lines go through the frame buffer).
-- **DirectDraw WaitForVerticalBlank from the SUBSYS_STAT latch** (`m8dd32.c`): card BLOCKBEGIN 51-58 Hz,
-  BLOCKEND 64-72 Hz (was unsupported); BLOCKEND calls of 8 ms showed it ending early, so a blank now ends
-  only after two clear reads (`m8dd_vb_still`). **The two-read fix is not yet on the card.**
+- **DirectDraw WaitForVerticalBlank from the SUBSYS_STAT latch** (`m8dd32.c`): card refresh 72-73 Hz;
+  BLOCKEND 72.0 Hz (M8VBT, one blank a call), BLOCKBEGIN 51-69 Hz is the call rate (was unsupported); a
+  blank ends after two clear reads (`m8dd_vb_still`). **The two-read fix is not yet on the card.**
 - **X4 exact-colour copies at any offset** (`fb16.c`): a screen copy whose pixels all dither to one index
   is an engine copy at any offset. First bed run sent everything: `m8_fb16_bitblt` gated on multiples of
-  4; gate removed, bed rerun result in `docs/captures/2026-12-02_x4_bed/README.md`. **Card not run.**
+  4; gate removed, bed rerun result in `docs/captures/2026-12-02_x4_bed/README.md`. Card run: `worklist_done.md:74` (card_x4e).
 - **Card probes:** column blits engine-bound (~0.6 us a pixel, M8COLS); LINEDRAW_OPT LAST_OFF survives
   DEST_Y_END fills and SCAN_TO_X, only CMD resets it (M8LDO): m8dos outlines are right.
 - **Retired** the 12-01 I/O pricing commit (fork `cb343b80b`): a rebuild had silently made every bed
@@ -34,11 +34,11 @@ order in a fresh session each.
 
 **Card run done 12-02 late** (`docs/captures/2026-12-02_x4_bed/README.md`): pixels same, 0.971x, FB16CHK 0;
 X4 works on the card at even offsets but odd-x copies still send (bed: 0) - first job, check M8FINE's fine pieces;
-BLOCKEND still ends early (calls 11-16.6 ms).
+BLOCKEND 72.0 Hz; the 8-16 ms calls are the wait to the next blank (`worklist_done.md:72`).
 
 **Next, in order:** one `tools/m8_card_cycle.ps1` run of the `%TEMP%\m8x4` build (strokes + vblank +
 two-read + X4): bench vs `card_x45i_1,card_x45i_2`, then `M8VBT`, `M8X4`, `FB16CHK` on the card. Then
-X3 (icons/text in spare rows), X2, X5. Retro batch for 12-02 still owed (Sonnet agent).
+X3 (icons/text in spare rows), X2, X5. Retro batch: `docs/retro_2026_12_03_batch.md`.
 
 ## Done 12-02
 
