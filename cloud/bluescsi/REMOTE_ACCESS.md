@@ -91,3 +91,24 @@ Vendor opcodes, all 10-byte CDBs:
 Recommendation: (a) first, to prove log and ini reads; it needs no firmware. If MB-size
 transfer from the host is wanted without touching the 5160, do (b) as TFTP read-only for
 `log` and ini, idle-only. (c) is unverified.
+
+## Measured on the 5160 (12-03): Toolbox over Win32 ASPI, and a write-length fault
+
+`tools/tbget/TBGET.EXE` (Watcom, WNASPI32) lists, gets and puts files in the shared folder (`ToolBoxSharedDir = /`),
+with the board fitted: COUNT/LIST/GET/SEND all complete. SCSITB from an MS-DOS Prompt finds no device. In LEAN the
+LS-120 miniport does not start, so the T130B is ASPI adapter 1 (2 under FULL).
+
+**Writes whose length is not a multiple of 128 lose their tail.** A 1,300-byte file put as 512 + 512 + 276 and read
+back: bytes 0-1279 right, 1280-1299 equal to bytes 1152-1171, i.e. the last 20 bytes of the 276-byte data-out phase
+were taken from 128 bytes earlier. Reads are not affected: the 280-byte LIST_FILES reply (256 + 24) carried the last
+entry's size field (bytes 276-279) intact. Below the Toolbox: T130.MPD or Win95's ASPI layer, data-out only, not yet
+told apart. Consequence for DaynaPORT: WRITE 0Ah of an arbitrary-length frame would send a corrupt tail; the NDIS
+driver must pad data-out to a multiple of 128 (or the fault be fixed). Files put for staging (`bluescsi.ini`) are
+padded with blank lines to a multiple of 128.
+
+**A data-out shorter than 128 bytes can wedge the adapter (12-03, boot 586).** TBGET `-put` sends SEND_FILE_PREP
+with a 33-byte data-out; the BlueSCSI log shows DATA_OUT, then `scsi_accel_rp2040_finishRead timeout` 5 s later
+with 33 of 33 bytes unfilled (filename `''`), CHECK_CONDITION, BUS_FREE - and no SELECTION after it: every later
+command (COUNT_FILES) failed on the host with SRB status 00 and never reached the target. So the fault is on the
+host side (T130.MPD or ASPI), and a short write can stop the adapter until restart, not only corrupt a tail.
+Every DaynaPORT write must be padded to a multiple of 128 (`DAYNAPRB` pads its ARP frame to 128 bytes).

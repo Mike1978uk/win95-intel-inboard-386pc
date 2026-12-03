@@ -1,0 +1,1383 @@
+Platform: BlueSCSI (Pico2/W)
+FW Version: 2026.08.18-dev Oct 23 2026 18:02:49
+Flash chip size: 4096 kB
+I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Oct 23 2026 18:02:42 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[106ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+Reclock Pico 2/2W based boards to standardized speed
+Initial Clock set to 150MHz
+Reclocking the MCU to 155MHz
+Setting the SDIO clock to 26MHz
+After reclocking, system reports clock set to 155MHz
+ 
+=== SD Card Info ===
+SD card detected, exFAT volume size: 7446 MB
+SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+-- Quirks = 0
+-- EnableLUNs = Yes
+[614ms] -- Debug = Yes
+[617ms] 
+[617ms] === Global Config ===
+[617ms] Reading configuration from bluescsi.ini
+[665ms] -- Quirks = 0
+[665ms] -- EnableLUNs = Yes
+[669ms] 
+[669ms] === Finding images ===
+[927ms] === Finding images in / ===
+[929ms] DBG -- Using block size, 512 from filename: HD5_512.hda
+[953ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[955ms] DBG ---- Image file is contiguous, SD card sectors 12672 to 4207103
+[955ms] ---- Configuring as disk drive
+[955ms] DBG ---- Geometry set from image size: SectorsPerTrack=44 HeadsPerCylinder=16 total sectors 4194432 (divisible)
+[955ms] DBG ---- Read prefetch enabled: 8192 bytes
+[967ms] === Finding hosted LUN images in / ===
+[993ms] == Opening /NE51.hda for ID:0 LUN:0
+[995ms] ---- Configuring as network based on image name
+[995ms] ---- Hosted as ID 5 LUN 1 in slot 0
+[1006ms] 
+[1006ms] == Platform supports ROM drive up to 2848 kB
+[1006ms] DBG ---- ROM drive image not detected
+[1006ms]  
+[1006ms] === Configured SCSI Devices ===
+[1006ms] Slot 0 is ID 5 LUN 1:
+[1006ms] ID: 0, Type: Network
+[1006ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1007ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[1007ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[1007ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[1007ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[1007ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[1007ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[1007ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[1207ms]  
+[1207ms] === Network Initialization ===
+[1208ms] DBG Unique board id: 0x2C 0xF8 0x9D 0x8B 0x9E 0x8F 0x3E 0xEB
+[1929ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[2087ms] 
+[2137ms] DBG Waiting for USB enumeration to enter Card Reader mode.
+[3237ms] DBG Waiting for USB enumeration timed out after 1000ms.
+[3237ms] DBG -- Try increasing 'USBMassStorageWaitPeriod' in the bluescsi.ini
+[3237ms] Clock set to: 155MHz
+[3237ms] Initialization complete!
+[3237ms] Disabling status LED
+[3238ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[3238ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[3238ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[3238ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[3238ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[3238ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[3238ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[3251ms] INFO: Pico Voltage: 3.232V.
+[112055ms] DBG BUS RESET
+[112056ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[112056ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[112056ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[112056ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[112056ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[112056ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[112056ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[115040ms] DBG -- BUS_BUSY
+[115049ms] DBG -- BUS_FREE
+[115054ms] DBG -- BUS_BUSY
+[115061ms] DBG -- BUS_FREE
+[115072ms] DBG -- BUS_BUSY
+[115081ms] DBG -- BUS_FREE
+[115085ms] DBG -- BUS_BUSY
+[115091ms] DBG -- BUS_FREE
+[115096ms] DBG -- BUS_BUSY
+[115103ms] DBG -- BUS_FREE
+[115116ms] DBG -- BUS_BUSY
+[115123ms] DBG -- BUS_FREE
+[115127ms] DBG -- BUS_BUSY
+[115134ms] DBG -- BUS_FREE
+[115138ms] DBG -- BUS_BUSY
+[115145ms] DBG -- BUS_FREE
+[115149ms] DBG -- BUS_BUSY
+[115155ms] DBG -- BUS_FREE
+[115159ms] DBG -- BUS_BUSY
+[115166ms] DBG -- BUS_FREE
+[115168ms] DBG -- BUS_BUSY
+[115176ms] DBG -- BUS_FREE
+[115180ms] DBG -- BUS_BUSY
+[115189ms] DBG -- BUS_FREE
+[115190ms] DBG -- BUS_BUSY
+[115199ms] DBG -- BUS_FREE
+[115203ms] DBG -- BUS_BUSY
+[115212ms] DBG -- BUS_FREE
+[115213ms] DBG ---- SELECTION: 5
+[115215ms] DBG ---- COMMAND: 0x12 (Inquiry) LUN 0
+[115215ms] DBG ------ OUT: 0x12 0x00 0x00 0x00 0x24 0x00 
+[115217ms] DBG BlueSCSI Toolbox enabled = enabled
+[115217ms] DBG ---- DATA_IN
+[115221ms] DBG ---- Total IN: 36 OUT: 0 CHECKSUM: 20893
+[115221ms] DBG ---- STATUS: 0 GOOD
+[115235ms] DBG ---- MESSAGE_IN
+[115235ms] DBG ------ IN: 0x00 
+[115236ms] DBG -- BUS_FREE
+[115240ms] DBG ---- SELECTION: 5
+[115241ms] DBG ---- COMMAND: 0x12 (Inquiry) LUN 1
+[115241ms] DBG ------ OUT: 0x12 0x20 0x00 0x00 0x24 0x00 
+[115241ms] DBG ---- DATA_IN
+[115246ms] DBG ---- Total IN: 36 OUT: 0 CHECKSUM: 24828
+[115246ms] DBG ---- STATUS: 0 GOOD
+[115258ms] DBG ---- MESSAGE_IN
+[115258ms] DBG ------ IN: 0x00 
+[115259ms] DBG -- BUS_FREE
+[115281ms] DBG ---- SELECTION: 5
+[115283ms] DBG ---- COMMAND: 0x12 (Inquiry) LUN 2
+[115283ms] DBG ------ OUT: 0x12 0x40 0x00 0x00 0x24 0x00 
+[115283ms] DBG ---- DATA_IN
+[115288ms] DBG ---- Total IN: 36 OUT: 0 CHECKSUM: 12717
+[115288ms] DBG ---- STATUS: 0 GOOD
+[115296ms] DBG ---- MESSAGE_IN
+[115296ms] DBG ------ IN: 0x00 
+[115298ms] DBG -- BUS_FREE
+[115299ms] DBG -- BUS_BUSY
+[115314ms] DBG -- BUS_FREE
+[115318ms] DBG -- BUS_BUSY
+[115333ms] DBG -- BUS_FREE
+[115475ms] DBG -- BUS_BUSY
+[115478ms] DBG -- BUS_FREE
+[115479ms] DBG -- BUS_BUSY
+[115483ms] DBG -- BUS_FREE
+[115484ms] DBG -- BUS_BUSY
+[115486ms] DBG -- BUS_FREE
+[115487ms] DBG -- BUS_BUSY
+[115489ms] DBG -- BUS_FREE
+[115490ms] DBG -- BUS_BUSY
+[115492ms] DBG -- BUS_FREE
+[115492ms] DBG -- BUS_BUSY
+[115496ms] DBG -- BUS_FREE
+[115497ms] DBG -- BUS_BUSY
+[115499ms] DBG -- BUS_FREE
+[115499ms] DBG -- BUS_BUSY
+[115503ms] DBG -- BUS_FREE
+[115511ms] DBG -- BUS_BUSY
+[115513ms] DBG -- BUS_FREE
+[115514ms] DBG -- BUS_BUSY
+[115518ms] DBG -- BUS_FREE
+[115519ms] DBG -- BUS_BUSY
+[118301ms] DBG -- BUS_FREE
+[118302ms] DBG -- BUS_BUSY
+[118317ms] DBG -- BUS_FREE
+[118319ms] DBG -- BUS_BUSY
+[118320ms] DBG -- BUS_FREE
+[118321ms] DBG -- BUS_BUSY
+[118324ms] DBG -- BUS_FREE
+[118325ms] DBG -- BUS_BUSY
+[118381ms] DBG -- BUS_FREE
+[118382ms] DBG -- BUS_BUSY
+[118401ms] DBG -- BUS_FREE
+[118403ms] DBG ---- SELECTION: 5
+[118405ms] DBG ---- COMMAND: 0x00 (TestUnitReady) LUN 0
+[118405ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 0x00 0x00 
+[118405ms] DBG ---- STATUS: 0 GOOD
+[118413ms] DBG ---- MESSAGE_IN
+[118414ms] DBG ------ IN: 0x00 
+[118415ms] DBG -- BUS_FREE
+[118415ms] DBG ---- SELECTION: 5
+[118416ms] DBG ---- COMMAND: 0x25 (ReadCapacity) LUN 0
+[118416ms] DBG ------ OUT: 0x25 0x00 0x00 0x00 0x00 0x00 
+[118417ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[118417ms] DBG ---- DATA_IN
+[118419ms] DBG ---- Total IN: 8 OUT: 0 CHECKSUM: 61449
+[118419ms] DBG ---- STATUS: 0 GOOD
+[118424ms] DBG ---- MESSAGE_IN
+[118424ms] DBG ------ IN: 0x00 
+[118425ms] DBG -- BUS_FREE
+[118425ms] DBG ---- SELECTION: 5
+[118427ms] DBG ---- COMMAND: 0x28 (Read10) LUN 0
+[118427ms] DBG ------ OUT: 0x28 0x00 0x00 0x00 0x00 0x00 
+[118427ms] DBG ------ OUT: 0x00 0x00 0x01 0x00 
+[118427ms] DBG ------ Read 1x512 starting at 0
+[118428ms] DBG ---- DATA_IN
+[118429ms] DBG ---- Total IN: 512 OUT: 0 CHECKSUM: 58900
+[118429ms] DBG ---- STATUS: 0 GOOD
+[118433ms] DBG ---- MESSAGE_IN
+[118433ms] DBG ------ IN: 0x00 
+[118434ms] DBG -- BUS_FREE
+[118434ms] DBG ---- SELECTION: 5
+[118436ms] DBG ---- COMMAND: 0x28 (Read10) LUN 0
+[118436ms] DBG ------ OUT: 0x28 0x00 0x00 0x00 0x00 0x3F 
+[118437ms] DBG ------ OUT: 0x00 0x00 0x01 0x00 
+[118437ms] DBG ------ Read 1x512 starting at 63
+[118437ms] DBG ---- DATA_IN
+[118438ms] DBG ---- Total IN: 512 OUT: 0 CHECKSUM: 40721
+[118438ms] DBG ---- STATUS: 0 GOOD
+[118443ms] DBG ---- MESSAGE_IN
+[118443ms] DBG ------ IN: 0x00 
+[118444ms] DBG -- BUS_FREE
+[118444ms] DBG ---- SELECTION: 5
+[118446ms] DBG ---- COMMAND: 0x28 (Read10) LUN 0
+[118446ms] DBG ------ OUT: 0x28 0x00 0x00 0x00 0x00 0x3F 
+[118446ms] DBG ------ OUT: 0x00 0x00 0x01 0x00 
+[118447ms] DBG ------ Read 1x512 starting at 63
+[118447ms] DBG ---- DATA_IN
+[118448ms] DBG ---- Total IN: 512 OUT: 0 CHECKSUM: 40721
+[118448ms] DBG ---- STATUS: 0 GOOD
+[118453ms] DBG ---- MESSAGE_IN
+[118453ms] DBG ------ IN: 0x00 
+[118455ms] DBG -- BUS_FREE
+[239031ms] DBG ---- SELECTION: 5
+[239032ms] DBG ---- COMMAND: 0xD2 (Vendor 0xD2 Command (Toolbox count files)) LUN 0
+[239032ms] DBG ------ OUT: 0xD2 0x00 0x00 0x00 0x00 0x00 
+[239033ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[239033ms] DBG BLUESCSI_TOOLBOX_COUNT_FILES
+[239034ms] DBG TOOLBOX COUNT FILES: truncated filename is 'System Volume Information'
+[239034ms] DBG TOOLBOX COUNT FILES: truncated filename is 'log.txt'
+[239034ms] DBG TOOLBOX COUNT FILES: truncated filename is 'lastlog.txt'
+[239034ms] DBG TOOLBOX COUNT FILES: truncated filename is 'tbtest.bin'
+[239035ms] DBG TOOLBOX COUNT FILES: truncated filename is 'spare'
+[239035ms] DBG TOOLBOX COUNT FILES: truncated filename is 'HD5_512.hda'
+[239035ms] DBG TOOLBOX COUNT FILES: truncated filename is 'bluescsi.ini'
+[239035ms] DBG TOOLBOX COUNT FILES: truncated filename is 'NE51.hda'
+[239035ms] DBG ---- DATA_IN
+[239036ms] DBG ---- Total IN: 1 OUT: 0 CHECKSUM: 8
+[239036ms] DBG ---- STATUS: 0 GOOD
+[239042ms] DBG ---- MESSAGE_IN
+[239043ms] DBG ------ IN: 0x00 
+[239044ms] DBG -- BUS_FREE
+[239047ms] DBG ---- SELECTION: 5
+[239049ms] DBG ---- COMMAND: 0xD0 (Vendor 0xD0 Command (Toolbox list files)) LUN 0
+[239049ms] DBG ------ OUT: 0xD0 0x00 0x00 0x00 0x00 0x00 
+[239050ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[239050ms] DBG BLUESCSI_TOOLBOX_LIST_FILES
+[239051ms] DBG TOOLBOX LIST FILES: truncated filename is 'System Volume Information'
+[239051ms] DBG TOOLBOX LIST FILES: truncated filename is 'log.txt'
+[239051ms] DBG TOOLBOX LIST FILES: truncated filename is 'lastlog.txt'
+[239051ms] DBG TOOLBOX LIST FILES: truncated filename is 'tbtest.bin'
+[239051ms] DBG TOOLBOX LIST FILES: truncated filename is 'spare'
+[239051ms] DBG TOOLBOX LIST FILES: truncated filename is 'HD5_512.hda'
+[239052ms] DBG TOOLBOX LIST FILES: truncated filename is 'bluescsi.ini'
+[239052ms] DBG TOOLBOX LIST FILES: truncated filename is 'NE51.hda'
+[239052ms] DBG TOOLBOX LIST FILES: returning 0x08 files for size 320
+[239052ms] DBG ---- DATA_IN
+[239090ms] DBG ---- Total IN: 320 OUT: 0 CHECKSUM: 16912
+[239090ms] DBG ---- STATUS: 0 GOOD
+[239097ms] DBG ---- MESSAGE_IN
+[239097ms] DBG ------ IN: 0x00 
+[239098ms] DBG -- BUS_FREE
+[242257ms] DBG ---- SELECTION: 5
+[242259ms] DBG ---- COMMAND: 0xD2 (Vendor 0xD2 Command (Toolbox count files)) LUN 0
+[242259ms] DBG ------ OUT: 0xD2 0x00 0x00 0x00 0x00 0x00 
+[242259ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[242259ms] DBG BLUESCSI_TOOLBOX_COUNT_FILES
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'System Volume Information'
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'log.txt'
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'lastlog.txt'
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'tbtest.bin'
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'spare'
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'HD5_512.hda'
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'bluescsi.ini'
+[242261ms] DBG TOOLBOX COUNT FILES: truncated filename is 'NE51.hda'
+[242261ms] DBG ---- DATA_IN
+[242262ms] DBG ---- Total IN: 1 OUT: 0 CHECKSUM: 8
+[242262ms] DBG ---- STATUS: 0 GOOD
+[242269ms] DBG ---- MESSAGE_IN
+[242269ms] DBG ------ IN: 0x00 
+[242270ms] DBG -- BUS_FREE
+[242276ms] DBG ---- SELECTION: 5
+[242278ms] DBG ---- COMMAND: 0xD0 (Vendor 0xD0 Command (Toolbox list files)) LUN 0
+[242278ms] DBG ------ OUT: 0xD0 0x00 0x00 0x00 0x00 0x00 
+[242279ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[242279ms] DBG BLUESCSI_TOOLBOX_LIST_FILES
+[242280ms] DBG TOOLBOX LIST FILES: truncated filename is 'System Volume Information'
+[242280ms] DBG TOOLBOX LIST FILES: truncated filename is 'log.txt'
+[242280ms] DBG TOOLBOX LIST FILES: truncated filename is 'lastlog.txt'
+[242280ms] DBG TOOLBOX LIST FILES: truncated filename is 'tbtest.bin'
+[242280ms] DBG TOOLBOX LIST FILES: truncated filename is 'spare'
+[242280ms] DBG TOOLBOX LIST FILES: truncated filename is 'HD5_512.hda'
+[242281ms] DBG TOOLBOX LIST FILES: truncated filename is 'bluescsi.ini'
+[242281ms] DBG TOOLBOX LIST FILES: truncated filename is 'NE51.hda'
+[242281ms] DBG TOOLBOX LIST FILES: returning 0x08 files for size 320
+[242281ms] DBG ---- DATA_IN
+[242319ms] DBG ---- Total IN: 320 OUT: 0 CHECKSUM: 49580
+[242319ms] DBG ---- STATUS: 0 GOOD
+[242326ms] DBG ---- MESSAGE_IN
+[242326ms] DBG ------ IN: 0x00 
+[242327ms] DBG -- BUS_FREE
+[242353ms] DBG ---- SELECTION: 5
+[242355ms] DBG ---- COMMAND: 0xD1 (Vendor 0xD1 Command (Toolbox get file)) LUN 0
+[242355ms] DBG ------ OUT: 0xD1 0x01 0x00 0x00 0x00 0x00 
+[242355ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[242355ms] DBG BLUESCSI_TOOLBOX_GET_FILE
+[242357ms] DBG ---- DATA_IN
+[242367ms] DBG ---- Total IN: 4096 OUT: 0 CHECKSUM: 42002
+[242367ms] DBG ---- STATUS: 0 GOOD
+[242373ms] DBG ---- MESSAGE_IN
+[242373ms] DBG ------ IN: 0x00 
+[242374ms] DBG -- BUS_FREE
+[242383ms] DBG ---- SELECTION: 5
+[242384ms] DBG ---- COMMAND: 0xD1 (Vendor 0xD1 Command (Toolbox get file)) LUN 0
+[242384ms] DBG ------ OUT: 0xD1 0x01 0x00 0x00 0x00 0x01 
+[242385ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[242385ms] DBG BLUESCSI_TOOLBOX_GET_FILE
+[242386ms] DBG ---- DATA_IN
+[242396ms] DBG ---- Total IN: 4096 OUT: 0 CHECKSUM: 3397
+[242396ms] DBG ---- STATUS: 0 GOOD
+[242402ms] DBG ---- MESSAGE_IN
+[242402ms] DBG ------ IN: 0x00 
+[242403ms] DBG -- BUS_FREE
+[242410ms] DBG ---- SELECTION: 5
+[242411ms] DBG ---- COMMAND: 0xD1 (Vendor 0xD1 Command (Toolbox get file)) LUN 0
+[242411ms] DBG ------ OUT: 0xD1 0x01 0x00 0x00 0x00 0x02 
+[242412ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[242412ms] DBG BLUESCSI_TOOLBOX_GET_FILE
+[242413ms] DBG ---- DATA_IN
+[242423ms] DBG ---- Total IN: 4096 OUT: 0 CHECKSUM: 50568
+[242423ms] DBG ---- STATUS: 0 GOOD
+[242429ms] DBG ---- MESSAGE_IN
+[242429ms] DBG ------ IN: 0x00 
+[242431ms] DBG -- BUS_FREE
+[242437ms] DBG ---- SELECTION: 5
+[242439ms] DBG ---- COMMAND: 0xD1 (Vendor 0xD1 Command (Toolbox get file)) LUN 0
+[242439ms] DBG ------ OUT: 0xD1 0x01 0x00 0x00 0x00 0x03 
+[242439ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[242439ms] DBG BLUESCSI_TOOLBOX_GET_FILE
+[242441ms] DBG ---- DATA_IN
+[242444ms] DBG ---- Total IN: 1206 OUT: 0 CHECKSUM: 46801
+[242444ms] DBG ---- STATUS: 0 GOOD
+[242572ms] DBG ---- MESSAGE_IN
+[242572ms] DBG ------ IN: 0x00 
+[242573ms] DBG -- BUS_FREE
+[257716ms] DBG ---- SELECTION: 5
+[257718ms] DBG ---- COMMAND: 0x12 (Inquiry) LUN 1
+[257718ms] DBG ------ OUT: 0x12 0x20 0x00 0x00 0x24 0x00 
+[257718ms] DBG ---- DATA_IN
+[257723ms] DBG ---- Total IN: 36 OUT: 0 CHECKSUM: 24828
+[257723ms] DBG ---- STATUS: 0 GOOD
+[257727ms] DBG ---- MESSAGE_IN
+[257727ms] DBG ------ IN: 0x00 
+[257729ms] DBG -- BUS_FREE
+[257748ms] DBG ---- SELECTION: 5
+[257750ms] DBG ---- COMMAND: 0x09 (Unknown) LUN 1
+[257750ms] DBG ------ OUT: 0x09 0x20 0x00 0x00 0x12 0x00 
+[257750ms] DBG ---- DATA_IN
+[257753ms] DBG ---- Total IN: 18 OUT: 0 CHECKSUM: 4286
+[257753ms] DBG ---- STATUS: 0 GOOD
+[257759ms] DBG ---- MESSAGE_IN
+[257759ms] DBG ------ IN: 0x00 
+[257760ms] DBG -- BUS_FREE
+[257766ms] DBG ---- SELECTION: 5
+[257768ms] DBG ---- COMMAND: 0x0E (Unknown) LUN 1
+[257768ms] DBG ------ OUT: 0x0E 0x20 0x00 0x00 0x00 0x80 
+[257768ms] DBG ---- STATUS: 0 GOOD
+[257773ms] DBG ---- MESSAGE_IN
+[257773ms] DBG ------ IN: 0x00 
+[257774ms] DBG -- BUS_FREE
+[257793ms] DBG ---- SELECTION: 5
+[257794ms] DBG ---- COMMAND: 0x0A (Write6) LUN 1
+[257794ms] DBG ------ OUT: 0x0A 0x20 0x00 0x00 0x80 0x00 
+[257795ms] DBG ---- DATA_OUT
+[257796ms] DBG ---- Total IN: 0 OUT: 128 CHECKSUM: 3689
+[257796ms] DBG ---- STATUS: 0 GOOD
+[257800ms] DBG ---- MESSAGE_IN
+[257800ms] DBG ------ IN: 0x00 
+[257801ms] DBG -- BUS_FREE
+[257817ms] DBG ---- SELECTION: 5
+[257818ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[257818ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[257819ms] DBG ---- DATA_IN
+[257819ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[257819ms] DBG ---- STATUS: 0 GOOD
+[257946ms] DBG ---- MESSAGE_IN
+[257947ms] DBG ------ IN: 0x00 
+[257948ms] DBG -- BUS_FREE
+[257959ms] DBG ---- SELECTION: 5
+[257960ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[257960ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[257961ms] DBG ---- DATA_IN
+[257961ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[257961ms] DBG ---- STATUS: 0 GOOD
+[258089ms] DBG ---- MESSAGE_IN
+[258089ms] DBG ------ IN: 0x00 
+[258090ms] DBG -- BUS_FREE
+[258097ms] DBG ---- SELECTION: 5
+[258099ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[258099ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[258099ms] DBG ---- DATA_IN
+[258099ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[258099ms] DBG ---- STATUS: 0 GOOD
+[258227ms] DBG ---- MESSAGE_IN
+[258227ms] DBG ------ IN: 0x00 
+[258228ms] DBG -- BUS_FREE
+[258236ms] DBG ---- SELECTION: 5
+[258237ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[258237ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[258238ms] DBG ---- DATA_IN
+[258238ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[258238ms] DBG ---- STATUS: 0 GOOD
+[258366ms] DBG ---- MESSAGE_IN
+[258366ms] DBG ------ IN: 0x00 
+[258367ms] DBG -- BUS_FREE
+[258377ms] DBG ---- SELECTION: 5
+[258379ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[258379ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[258379ms] DBG ---- DATA_IN
+[258380ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[258380ms] DBG ---- STATUS: 0 GOOD
+[258507ms] DBG ---- MESSAGE_IN
+[258507ms] DBG ------ IN: 0x00 
+[258508ms] DBG -- BUS_FREE
+[258516ms] DBG ---- SELECTION: 5
+[258518ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[258518ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[258518ms] DBG ---- DATA_IN
+[258519ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[258519ms] DBG ---- STATUS: 0 GOOD
+[258646ms] DBG ---- MESSAGE_IN
+[258646ms] DBG ------ IN: 0x00 
+[258647ms] DBG -- BUS_FREE
+[258656ms] DBG ---- SELECTION: 5
+[258657ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[258657ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[258658ms] DBG ---- DATA_IN
+[258658ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[258658ms] DBG ---- STATUS: 0 GOOD
+[258786ms] DBG ---- MESSAGE_IN
+[258786ms] DBG ------ IN: 0x00 
+[258787ms] DBG -- BUS_FREE
+[258794ms] DBG ---- SELECTION: 5
+[258796ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[258796ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[258797ms] DBG ---- DATA_IN
+[258797ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[258797ms] DBG ---- STATUS: 0 GOOD
+[258925ms] DBG ---- MESSAGE_IN
+[258925ms] DBG ------ IN: 0x00 
+[258926ms] DBG -- BUS_FREE
+[258933ms] DBG ---- SELECTION: 5
+[258935ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[258935ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[258935ms] DBG ---- DATA_IN
+[258935ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[258935ms] DBG ---- STATUS: 0 GOOD
+[259063ms] DBG ---- MESSAGE_IN
+[259063ms] DBG ------ IN: 0x00 
+[259064ms] DBG -- BUS_FREE
+[259073ms] DBG ---- SELECTION: 5
+[259075ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[259075ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[259075ms] DBG ---- DATA_IN
+[259075ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[259075ms] DBG ---- STATUS: 0 GOOD
+[259203ms] DBG ---- MESSAGE_IN
+[259203ms] DBG ------ IN: 0x00 
+[259204ms] DBG -- BUS_FREE
+[259212ms] DBG ---- SELECTION: 5
+[259214ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[259214ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[259214ms] DBG ---- DATA_IN
+[259215ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[259215ms] DBG ---- STATUS: 0 GOOD
+[259342ms] DBG ---- MESSAGE_IN
+[259342ms] DBG ------ IN: 0x00 
+[259343ms] DBG -- BUS_FREE
+[259351ms] DBG ---- SELECTION: 5
+[259353ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[259353ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[259354ms] DBG ---- DATA_IN
+[259354ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[259354ms] DBG ---- STATUS: 0 GOOD
+[259482ms] DBG ---- MESSAGE_IN
+[259482ms] DBG ------ IN: 0x00 
+[259483ms] DBG -- BUS_FREE
+[259504ms] DBG ---- SELECTION: 5
+[259506ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[259506ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[259506ms] DBG ---- DATA_IN
+[259507ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[259507ms] DBG ---- STATUS: 0 GOOD
+[259634ms] DBG ---- MESSAGE_IN
+[259634ms] DBG ------ IN: 0x00 
+[259635ms] DBG -- BUS_FREE
+[259644ms] DBG ---- SELECTION: 5
+[259646ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[259646ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[259647ms] DBG ---- DATA_IN
+[259647ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[259647ms] DBG ---- STATUS: 0 GOOD
+[259774ms] DBG ---- MESSAGE_IN
+[259775ms] DBG ------ IN: 0x00 
+[259776ms] DBG -- BUS_FREE
+[259783ms] DBG ---- SELECTION: 5
+[259785ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[259785ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[259785ms] DBG ---- DATA_IN
+[259785ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[259785ms] DBG ---- STATUS: 0 GOOD
+[259913ms] DBG ---- MESSAGE_IN
+[259913ms] DBG ------ IN: 0x00 
+[259914ms] DBG -- BUS_FREE
+[259921ms] DBG ---- SELECTION: 5
+[259923ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[259923ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[259924ms] DBG ---- DATA_IN
+[259924ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[259924ms] DBG ---- STATUS: 0 GOOD
+[260051ms] DBG ---- MESSAGE_IN
+[260052ms] DBG ------ IN: 0x00 
+[260053ms] DBG -- BUS_FREE
+[260060ms] DBG ---- SELECTION: 5
+[260062ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[260062ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[260062ms] DBG ---- DATA_IN
+[260063ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[260063ms] DBG ---- STATUS: 0 GOOD
+[260190ms] DBG ---- MESSAGE_IN
+[260190ms] DBG ------ IN: 0x00 
+[260191ms] DBG -- BUS_FREE
+[260199ms] DBG ---- SELECTION: 5
+[260201ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[260201ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[260201ms] DBG ---- DATA_IN
+[260202ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[260202ms] DBG ---- STATUS: 0 GOOD
+[260329ms] DBG ---- MESSAGE_IN
+[260329ms] DBG ------ IN: 0x00 
+[260330ms] DBG -- BUS_FREE
+[260338ms] DBG ---- SELECTION: 5
+[260339ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[260339ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[260340ms] DBG ---- DATA_IN
+[260340ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[260340ms] DBG ---- STATUS: 0 GOOD
+[260467ms] DBG ---- MESSAGE_IN
+[260468ms] DBG ------ IN: 0x00 
+[260469ms] DBG -- BUS_FREE
+[260478ms] DBG ---- SELECTION: 5
+[260479ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[260479ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[260480ms] DBG ---- DATA_IN
+[260480ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[260480ms] DBG ---- STATUS: 0 GOOD
+[260607ms] DBG ---- MESSAGE_IN
+[260607ms] DBG ------ IN: 0x00 
+[260609ms] DBG -- BUS_FREE
+[260618ms] DBG ---- SELECTION: 5
+[260620ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[260620ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[260620ms] DBG ---- DATA_IN
+[260621ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[260621ms] DBG ---- STATUS: 0 GOOD
+[260748ms] DBG ---- MESSAGE_IN
+[260748ms] DBG ------ IN: 0x00 
+[260749ms] DBG -- BUS_FREE
+[260758ms] DBG ---- SELECTION: 5
+[260760ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[260760ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[260761ms] DBG ---- DATA_IN
+[260761ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[260761ms] DBG ---- STATUS: 0 GOOD
+[260888ms] DBG ---- MESSAGE_IN
+[260889ms] DBG ------ IN: 0x00 
+[260890ms] DBG -- BUS_FREE
+[260902ms] DBG ---- SELECTION: 5
+[260903ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[260903ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[260904ms] DBG ---- DATA_IN
+[260904ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[260904ms] DBG ---- STATUS: 0 GOOD
+[261032ms] DBG ---- MESSAGE_IN
+[261032ms] DBG ------ IN: 0x00 
+[261033ms] DBG -- BUS_FREE
+[261044ms] DBG ---- SELECTION: 5
+[261046ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[261046ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[261047ms] DBG ---- DATA_IN
+[261047ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[261047ms] DBG ---- STATUS: 0 GOOD
+[261175ms] DBG ---- MESSAGE_IN
+[261175ms] DBG ------ IN: 0x00 
+[261176ms] DBG -- BUS_FREE
+[261184ms] DBG ---- SELECTION: 5
+[261185ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[261185ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[261186ms] DBG ---- DATA_IN
+[261186ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[261186ms] DBG ---- STATUS: 0 GOOD
+[261314ms] DBG ---- MESSAGE_IN
+[261314ms] DBG ------ IN: 0x00 
+[261315ms] DBG -- BUS_FREE
+[261322ms] DBG ---- SELECTION: 5
+[261324ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[261324ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[261324ms] DBG ---- DATA_IN
+[261325ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[261325ms] DBG ---- STATUS: 0 GOOD
+[261452ms] DBG ---- MESSAGE_IN
+[261452ms] DBG ------ IN: 0x00 
+[261453ms] DBG -- BUS_FREE
+[261462ms] DBG ---- SELECTION: 5
+[261463ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[261463ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[261464ms] DBG ---- DATA_IN
+[261464ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[261464ms] DBG ---- STATUS: 0 GOOD
+[261592ms] DBG ---- MESSAGE_IN
+[261592ms] DBG ------ IN: 0x00 
+[261593ms] DBG -- BUS_FREE
+[261601ms] DBG ---- SELECTION: 5
+[261603ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[261603ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[261604ms] DBG ---- DATA_IN
+[261604ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[261604ms] DBG ---- STATUS: 0 GOOD
+[261731ms] DBG ---- MESSAGE_IN
+[261732ms] DBG ------ IN: 0x00 
+[261733ms] DBG -- BUS_FREE
+[261743ms] DBG ---- SELECTION: 5
+[261744ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[261744ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[261745ms] DBG ---- DATA_IN
+[261745ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[261745ms] DBG ---- STATUS: 0 GOOD
+[261872ms] DBG ---- MESSAGE_IN
+[261872ms] DBG ------ IN: 0x00 
+[261873ms] DBG -- BUS_FREE
+[261881ms] DBG ---- SELECTION: 5
+[261883ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[261883ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[261884ms] DBG ---- DATA_IN
+[261884ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[261884ms] DBG ---- STATUS: 0 GOOD
+[262011ms] DBG ---- MESSAGE_IN
+[262011ms] DBG ------ IN: 0x00 
+[262013ms] DBG -- BUS_FREE
+[262020ms] DBG ---- SELECTION: 5
+[262022ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[262022ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[262023ms] DBG ---- DATA_IN
+[262023ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[262023ms] DBG ---- STATUS: 0 GOOD
+[262150ms] DBG ---- MESSAGE_IN
+[262151ms] DBG ------ IN: 0x00 
+[262152ms] DBG -- BUS_FREE
+[262160ms] DBG ---- SELECTION: 5
+[262161ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[262161ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[262162ms] DBG ---- DATA_IN
+[262162ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[262162ms] DBG ---- STATUS: 0 GOOD
+[262290ms] DBG ---- MESSAGE_IN
+[262290ms] DBG ------ IN: 0x00 
+[262291ms] DBG -- BUS_FREE
+[262300ms] DBG ---- SELECTION: 5
+[262302ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[262302ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[262302ms] DBG ---- DATA_IN
+[262303ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[262303ms] DBG ---- STATUS: 0 GOOD
+[262430ms] DBG ---- MESSAGE_IN
+[262430ms] DBG ------ IN: 0x00 
+[262431ms] DBG -- BUS_FREE
+[262438ms] DBG ---- SELECTION: 5
+[262440ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[262440ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[262441ms] DBG ---- DATA_IN
+[262441ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[262441ms] DBG ---- STATUS: 0 GOOD
+[262568ms] DBG ---- MESSAGE_IN
+[262568ms] DBG ------ IN: 0x00 
+[262570ms] DBG -- BUS_FREE
+[262577ms] DBG ---- SELECTION: 5
+[262578ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[262578ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[262579ms] DBG ---- DATA_IN
+[262579ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[262579ms] DBG ---- STATUS: 0 GOOD
+[262707ms] DBG ---- MESSAGE_IN
+[262707ms] DBG ------ IN: 0x00 
+[262708ms] DBG -- BUS_FREE
+[262716ms] DBG ---- SELECTION: 5
+[262718ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[262718ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[262718ms] DBG ---- DATA_IN
+[262719ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[262719ms] DBG ---- STATUS: 0 GOOD
+[262846ms] DBG ---- MESSAGE_IN
+[262846ms] DBG ------ IN: 0x00 
+[262847ms] DBG -- BUS_FREE
+[262857ms] DBG ---- SELECTION: 5
+[262858ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[262858ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[262859ms] DBG ---- DATA_IN
+[262859ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[262859ms] DBG ---- STATUS: 0 GOOD
+[262987ms] DBG ---- MESSAGE_IN
+[262987ms] DBG ------ IN: 0x00 
+[262988ms] DBG -- BUS_FREE
+[262999ms] DBG ---- SELECTION: 5
+[263000ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263000ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263001ms] DBG ---- DATA_IN
+[263001ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263001ms] DBG ---- STATUS: 0 GOOD
+[263129ms] DBG ---- MESSAGE_IN
+[263129ms] DBG ------ IN: 0x00 
+[263130ms] DBG -- BUS_FREE
+[263144ms] DBG ---- SELECTION: 5
+[263145ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263145ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263146ms] DBG ---- DATA_IN
+[263146ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263146ms] DBG ---- STATUS: 0 GOOD
+[263273ms] DBG ---- MESSAGE_IN
+[263274ms] DBG ------ IN: 0x00 
+[263275ms] DBG -- BUS_FREE
+[263283ms] DBG ---- SELECTION: 5
+[263284ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263284ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263285ms] DBG ---- DATA_IN
+[263285ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263285ms] DBG ---- STATUS: 0 GOOD
+[263412ms] DBG ---- MESSAGE_IN
+[263412ms] DBG ------ IN: 0x00 
+[263414ms] DBG -- BUS_FREE
+[263421ms] DBG ---- SELECTION: 5
+[263423ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263423ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263423ms] DBG ---- DATA_IN
+[263423ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263423ms] DBG ---- STATUS: 0 GOOD
+[263551ms] DBG ---- MESSAGE_IN
+[263551ms] DBG ------ IN: 0x00 
+[263552ms] DBG -- BUS_FREE
+[263560ms] DBG ---- SELECTION: 5
+[263562ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263562ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263562ms] DBG ---- DATA_IN
+[263562ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263562ms] DBG ---- STATUS: 0 GOOD
+[263690ms] DBG ---- MESSAGE_IN
+[263690ms] DBG ------ IN: 0x00 
+[263691ms] DBG -- BUS_FREE
+[263698ms] DBG ---- SELECTION: 5
+[263700ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263700ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263700ms] DBG ---- DATA_IN
+[263701ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263701ms] DBG ---- STATUS: 0 GOOD
+[263828ms] DBG ---- MESSAGE_IN
+[263828ms] DBG ------ IN: 0x00 
+[263829ms] DBG -- BUS_FREE
+[263837ms] DBG ---- SELECTION: 5
+[263839ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263839ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263840ms] DBG ---- DATA_IN
+[263840ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263840ms] DBG ---- STATUS: 0 GOOD
+[263968ms] DBG ---- MESSAGE_IN
+[263968ms] DBG ------ IN: 0x00 
+[263969ms] DBG -- BUS_FREE
+[263981ms] DBG ---- SELECTION: 5
+[263982ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[263982ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[263983ms] DBG ---- DATA_IN
+[263983ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[263983ms] DBG ---- STATUS: 0 GOOD
+[264111ms] DBG ---- MESSAGE_IN
+[264111ms] DBG ------ IN: 0x00 
+[264112ms] DBG -- BUS_FREE
+[264153ms] DBG ---- SELECTION: 5
+[264155ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[264155ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[264156ms] DBG ---- DATA_IN
+[264156ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[264156ms] DBG ---- STATUS: 0 GOOD
+[264283ms] DBG ---- MESSAGE_IN
+[264283ms] DBG ------ IN: 0x00 
+[264284ms] DBG -- BUS_FREE
+[264351ms] DBG ---- SELECTION: 5
+[264353ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[264353ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[264354ms] DBG ---- DATA_IN
+[264354ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[264354ms] DBG ---- STATUS: 0 GOOD
+[264481ms] DBG ---- MESSAGE_IN
+[264482ms] DBG ------ IN: 0x00 
+[264483ms] DBG -- BUS_FREE
+[264516ms] DBG ---- SELECTION: 5
+[264517ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[264517ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[264518ms] DBG ---- DATA_IN
+[264518ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[264518ms] DBG ---- STATUS: 0 GOOD
+[264645ms] DBG ---- MESSAGE_IN
+[264646ms] DBG ------ IN: 0x00 
+[264647ms] DBG -- BUS_FREE
+[264680ms] DBG ---- SELECTION: 5
+[264682ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[264682ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[264683ms] DBG ---- DATA_IN
+[264683ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[264683ms] DBG ---- STATUS: 0 GOOD
+[264810ms] DBG ---- MESSAGE_IN
+[264810ms] DBG ------ IN: 0x00 
+[264812ms] DBG -- BUS_FREE
+[264844ms] DBG ---- SELECTION: 5
+[264846ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[264846ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[264846ms] DBG ---- DATA_IN
+[264846ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[264846ms] DBG ---- STATUS: 0 GOOD
+[264974ms] DBG ---- MESSAGE_IN
+[264974ms] DBG ------ IN: 0x00 
+[264975ms] DBG -- BUS_FREE
+[265013ms] DBG ---- SELECTION: 5
+[265015ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[265015ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[265015ms] DBG ---- DATA_IN
+[265016ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[265016ms] DBG ---- STATUS: 0 GOOD
+[265143ms] DBG ---- MESSAGE_IN
+[265143ms] DBG ------ IN: 0x00 
+[265144ms] DBG -- BUS_FREE
+[265175ms] DBG ---- SELECTION: 5
+[265177ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[265177ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[265177ms] DBG ---- DATA_IN
+[265177ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[265177ms] DBG ---- STATUS: 0 GOOD
+[265305ms] DBG ---- MESSAGE_IN
+[265305ms] DBG ------ IN: 0x00 
+[265306ms] DBG -- BUS_FREE
+[265340ms] DBG ---- SELECTION: 5
+[265341ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[265341ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[265342ms] DBG ---- DATA_IN
+[265342ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[265342ms] DBG ---- STATUS: 0 GOOD
+[265469ms] DBG ---- MESSAGE_IN
+[265470ms] DBG ------ IN: 0x00 
+[265471ms] DBG -- BUS_FREE
+[265504ms] DBG ---- SELECTION: 5
+[265506ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[265506ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[265507ms] DBG ---- DATA_IN
+[265507ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[265507ms] DBG ---- STATUS: 0 GOOD
+[265634ms] DBG ---- MESSAGE_IN
+[265634ms] DBG ------ IN: 0x00 
+[265636ms] DBG -- BUS_FREE
+[265669ms] DBG ---- SELECTION: 5
+[265671ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[265671ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[265671ms] DBG ---- DATA_IN
+[265672ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[265672ms] DBG ---- STATUS: 0 GOOD
+[265799ms] DBG ---- MESSAGE_IN
+[265799ms] DBG ------ IN: 0x00 
+[265800ms] DBG -- BUS_FREE
+[265834ms] DBG ---- SELECTION: 5
+[265836ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[265836ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[265836ms] DBG ---- DATA_IN
+[265837ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[265837ms] DBG ---- STATUS: 0 GOOD
+[265964ms] DBG ---- MESSAGE_IN
+[265964ms] DBG ------ IN: 0x00 
+[265965ms] DBG -- BUS_FREE
+[266002ms] DBG ---- SELECTION: 5
+[266004ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[266004ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[266004ms] DBG ---- DATA_IN
+[266004ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[266004ms] DBG ---- STATUS: 0 GOOD
+[266132ms] DBG ---- MESSAGE_IN
+[266132ms] DBG ------ IN: 0x00 
+[266133ms] DBG -- BUS_FREE
+[266164ms] DBG ---- SELECTION: 5
+[266166ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[266166ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[266166ms] DBG ---- DATA_IN
+[266166ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[266166ms] DBG ---- STATUS: 0 GOOD
+[266294ms] DBG ---- MESSAGE_IN
+[266294ms] DBG ------ IN: 0x00 
+[266295ms] DBG -- BUS_FREE
+[266328ms] DBG ---- SELECTION: 5
+[266330ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[266330ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[266330ms] DBG ---- DATA_IN
+[266331ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[266331ms] DBG ---- STATUS: 0 GOOD
+[266458ms] DBG ---- MESSAGE_IN
+[266458ms] DBG ------ IN: 0x00 
+[266459ms] DBG -- BUS_FREE
+[266493ms] DBG ---- SELECTION: 5
+[266495ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[266495ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[266495ms] DBG ---- DATA_IN
+[266496ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[266496ms] DBG ---- STATUS: 0 GOOD
+[266623ms] DBG ---- MESSAGE_IN
+[266623ms] DBG ------ IN: 0x00 
+[266624ms] DBG -- BUS_FREE
+[266658ms] DBG ---- SELECTION: 5
+[266659ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[266659ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[266660ms] DBG ---- DATA_IN
+[266660ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[266660ms] DBG ---- STATUS: 0 GOOD
+[266788ms] DBG ---- MESSAGE_IN
+[266788ms] DBG ------ IN: 0x00 
+[266789ms] DBG -- BUS_FREE
+[266823ms] DBG ---- SELECTION: 5
+[266824ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[266824ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[266825ms] DBG ---- DATA_IN
+[266825ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[266825ms] DBG ---- STATUS: 0 GOOD
+[266952ms] DBG ---- MESSAGE_IN
+[266953ms] DBG ------ IN: 0x00 
+[266954ms] DBG -- BUS_FREE
+[266992ms] DBG ---- SELECTION: 5
+[266994ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[266994ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[266994ms] DBG ---- DATA_IN
+[266995ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[266995ms] DBG ---- STATUS: 0 GOOD
+[267122ms] DBG ---- MESSAGE_IN
+[267122ms] DBG ------ IN: 0x00 
+[267123ms] DBG -- BUS_FREE
+[267207ms] DBG ---- SELECTION: 5
+[267209ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[267209ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[267209ms] DBG ---- DATA_IN
+[267210ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[267210ms] DBG ---- STATUS: 0 GOOD
+[267337ms] DBG ---- MESSAGE_IN
+[267337ms] DBG ------ IN: 0x00 
+[267338ms] DBG -- BUS_FREE
+[267427ms] DBG ---- SELECTION: 5
+[267429ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[267429ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[267429ms] DBG ---- DATA_IN
+[267429ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[267429ms] DBG ---- STATUS: 0 GOOD
+[267557ms] DBG ---- MESSAGE_IN
+[267557ms] DBG ------ IN: 0x00 
+[267558ms] DBG -- BUS_FREE
+[267647ms] DBG ---- SELECTION: 5
+[267649ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[267649ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[267649ms] DBG ---- DATA_IN
+[267650ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[267650ms] DBG ---- STATUS: 0 GOOD
+[267777ms] DBG ---- MESSAGE_IN
+[267777ms] DBG ------ IN: 0x00 
+[267778ms] DBG -- BUS_FREE
+[267866ms] DBG ---- SELECTION: 5
+[267868ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[267868ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[267868ms] DBG ---- DATA_IN
+[267869ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[267869ms] DBG ---- STATUS: 0 GOOD
+[267996ms] DBG ---- MESSAGE_IN
+[267996ms] DBG ------ IN: 0x00 
+[267997ms] DBG -- BUS_FREE
+[268086ms] DBG ---- SELECTION: 5
+[268088ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[268088ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[268088ms] DBG ---- DATA_IN
+[268089ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[268089ms] DBG ---- STATUS: 0 GOOD
+[268216ms] DBG ---- MESSAGE_IN
+[268216ms] DBG ------ IN: 0x00 
+[268217ms] DBG -- BUS_FREE
+[268306ms] DBG ---- SELECTION: 5
+[268308ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[268308ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[268308ms] DBG ---- DATA_IN
+[268308ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[268308ms] DBG ---- STATUS: 0 GOOD
+[268436ms] DBG ---- MESSAGE_IN
+[268436ms] DBG ------ IN: 0x00 
+[268437ms] DBG -- BUS_FREE
+[268526ms] DBG ---- SELECTION: 5
+[268528ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[268528ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[268528ms] DBG ---- DATA_IN
+[268528ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[268528ms] DBG ---- STATUS: 0 GOOD
+[268656ms] DBG ---- MESSAGE_IN
+[268656ms] DBG ------ IN: 0x00 
+[268657ms] DBG -- BUS_FREE
+[268746ms] DBG ---- SELECTION: 5
+[268747ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[268747ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[268748ms] DBG ---- DATA_IN
+[268748ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[268748ms] DBG ---- STATUS: 0 GOOD
+[268876ms] DBG ---- MESSAGE_IN
+[268876ms] DBG ------ IN: 0x00 
+[268877ms] DBG -- BUS_FREE
+[268965ms] DBG ---- SELECTION: 5
+[268967ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[268967ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[268967ms] DBG ---- DATA_IN
+[268967ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[268967ms] DBG ---- STATUS: 0 GOOD
+[269095ms] DBG ---- MESSAGE_IN
+[269095ms] DBG ------ IN: 0x00 
+[269096ms] DBG -- BUS_FREE
+[269185ms] DBG ---- SELECTION: 5
+[269186ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[269186ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[269187ms] DBG ---- DATA_IN
+[269187ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[269187ms] DBG ---- STATUS: 0 GOOD
+[269314ms] DBG ---- MESSAGE_IN
+[269315ms] DBG ------ IN: 0x00 
+[269316ms] DBG -- BUS_FREE
+[269405ms] DBG ---- SELECTION: 5
+[269407ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[269407ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[269407ms] DBG ---- DATA_IN
+[269407ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[269407ms] DBG ---- STATUS: 0 GOOD
+[269535ms] DBG ---- MESSAGE_IN
+[269535ms] DBG ------ IN: 0x00 
+[269536ms] DBG -- BUS_FREE
+[269624ms] DBG ---- SELECTION: 5
+[269626ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[269626ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[269626ms] DBG ---- DATA_IN
+[269627ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[269627ms] DBG ---- STATUS: 0 GOOD
+[269754ms] DBG ---- MESSAGE_IN
+[269754ms] DBG ------ IN: 0x00 
+[269755ms] DBG -- BUS_FREE
+[269844ms] DBG ---- SELECTION: 5
+[269846ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[269846ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[269846ms] DBG ---- DATA_IN
+[269847ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[269847ms] DBG ---- STATUS: 0 GOOD
+[269974ms] DBG ---- MESSAGE_IN
+[269974ms] DBG ------ IN: 0x00 
+[269976ms] DBG -- BUS_FREE
+[270068ms] DBG ---- SELECTION: 5
+[270070ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[270070ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[270070ms] DBG ---- DATA_IN
+[270070ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[270070ms] DBG ---- STATUS: 0 GOOD
+[270198ms] DBG ---- MESSAGE_IN
+[270198ms] DBG ------ IN: 0x00 
+[270199ms] DBG -- BUS_FREE
+[270283ms] DBG ---- SELECTION: 5
+[270285ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[270285ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[270285ms] DBG ---- DATA_IN
+[270286ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[270286ms] DBG ---- STATUS: 0 GOOD
+[270413ms] DBG ---- MESSAGE_IN
+[270413ms] DBG ------ IN: 0x00 
+[270414ms] DBG -- BUS_FREE
+[270503ms] DBG ---- SELECTION: 5
+[270504ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[270504ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[270505ms] DBG ---- DATA_IN
+[270505ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[270505ms] DBG ---- STATUS: 0 GOOD
+[270632ms] DBG ---- MESSAGE_IN
+[270633ms] DBG ------ IN: 0x00 
+[270634ms] DBG -- BUS_FREE
+[270722ms] DBG ---- SELECTION: 5
+[270724ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[270724ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[270724ms] DBG ---- DATA_IN
+[270725ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[270725ms] DBG ---- STATUS: 0 GOOD
+[270852ms] DBG ---- MESSAGE_IN
+[270852ms] DBG ------ IN: 0x00 
+[270853ms] DBG -- BUS_FREE
+[270942ms] DBG ---- SELECTION: 5
+[270944ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[270944ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[270945ms] DBG ---- DATA_IN
+[270945ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[270945ms] DBG ---- STATUS: 0 GOOD
+[271073ms] DBG ---- MESSAGE_IN
+[271073ms] DBG ------ IN: 0x00 
+[271074ms] DBG -- BUS_FREE
+[271162ms] DBG ---- SELECTION: 5
+[271163ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[271163ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[271164ms] DBG ---- DATA_IN
+[271164ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[271164ms] DBG ---- STATUS: 0 GOOD
+[271292ms] DBG ---- MESSAGE_IN
+[271292ms] DBG ------ IN: 0x00 
+[271293ms] DBG -- BUS_FREE
+[271381ms] DBG ---- SELECTION: 5
+[271383ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[271383ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[271384ms] DBG ---- DATA_IN
+[271384ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[271384ms] DBG ---- STATUS: 0 GOOD
+[271511ms] DBG ---- MESSAGE_IN
+[271511ms] DBG ------ IN: 0x00 
+[271513ms] DBG -- BUS_FREE
+[271601ms] DBG ---- SELECTION: 5
+[271603ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[271603ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[271603ms] DBG ---- DATA_IN
+[271604ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[271604ms] DBG ---- STATUS: 0 GOOD
+[271731ms] DBG ---- MESSAGE_IN
+[271731ms] DBG ------ IN: 0x00 
+[271732ms] DBG -- BUS_FREE
+[271821ms] DBG ---- SELECTION: 5
+[271823ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[271823ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[271823ms] DBG ---- DATA_IN
+[271823ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[271823ms] DBG ---- STATUS: 0 GOOD
+[271951ms] DBG ---- MESSAGE_IN
+[271951ms] DBG ------ IN: 0x00 
+[271952ms] DBG -- BUS_FREE
+[272041ms] DBG ---- SELECTION: 5
+[272043ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[272043ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[272043ms] DBG ---- DATA_IN
+[272044ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[272044ms] DBG ---- STATUS: 0 GOOD
+[272171ms] DBG ---- MESSAGE_IN
+[272171ms] DBG ------ IN: 0x00 
+[272172ms] DBG -- BUS_FREE
+[272260ms] DBG ---- SELECTION: 5
+[272262ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[272262ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[272262ms] DBG ---- DATA_IN
+[272263ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[272263ms] DBG ---- STATUS: 0 GOOD
+[272390ms] DBG ---- MESSAGE_IN
+[272390ms] DBG ------ IN: 0x00 
+[272391ms] DBG -- BUS_FREE
+[272480ms] DBG ---- SELECTION: 5
+[272482ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[272482ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[272482ms] DBG ---- DATA_IN
+[272483ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[272483ms] DBG ---- STATUS: 0 GOOD
+[272610ms] DBG ---- MESSAGE_IN
+[272610ms] DBG ------ IN: 0x00 
+[272611ms] DBG -- BUS_FREE
+[272700ms] DBG ---- SELECTION: 5
+[272701ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[272701ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[272702ms] DBG ---- DATA_IN
+[272702ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[272702ms] DBG ---- STATUS: 0 GOOD
+[272830ms] DBG ---- MESSAGE_IN
+[272830ms] DBG ------ IN: 0x00 
+[272831ms] DBG -- BUS_FREE
+[272919ms] DBG ---- SELECTION: 5
+[272921ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[272921ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[272922ms] DBG ---- DATA_IN
+[272922ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[272922ms] DBG ---- STATUS: 0 GOOD
+[273049ms] DBG ---- MESSAGE_IN
+[273049ms] DBG ------ IN: 0x00 
+[273050ms] DBG -- BUS_FREE
+[273133ms] DBG ---- SELECTION: 5
+[273135ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[273135ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[273135ms] DBG ---- DATA_IN
+[273136ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[273136ms] DBG ---- STATUS: 0 GOOD
+[273263ms] DBG ---- MESSAGE_IN
+[273263ms] DBG ------ IN: 0x00 
+[273264ms] DBG -- BUS_FREE
+[273414ms] DBG ---- SELECTION: 5
+[273416ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[273416ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[273417ms] DBG ---- DATA_IN
+[273417ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[273417ms] DBG ---- STATUS: 0 GOOD
+[273544ms] DBG ---- MESSAGE_IN
+[273544ms] DBG ------ IN: 0x00 
+[273545ms] DBG -- BUS_FREE
+[273689ms] DBG ---- SELECTION: 5
+[273691ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[273691ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[273692ms] DBG ---- DATA_IN
+[273692ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[273692ms] DBG ---- STATUS: 0 GOOD
+[273820ms] DBG ---- MESSAGE_IN
+[273820ms] DBG ------ IN: 0x00 
+[273821ms] DBG -- BUS_FREE
+[273964ms] DBG ---- SELECTION: 5
+[273966ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[273966ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[273966ms] DBG ---- DATA_IN
+[273966ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[273966ms] DBG ---- STATUS: 0 GOOD
+[274094ms] DBG ---- MESSAGE_IN
+[274094ms] DBG ------ IN: 0x00 
+[274095ms] DBG -- BUS_FREE
+[274239ms] DBG ---- SELECTION: 5
+[274241ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[274241ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[274241ms] DBG ---- DATA_IN
+[274241ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[274241ms] DBG ---- STATUS: 0 GOOD
+[274369ms] DBG ---- MESSAGE_IN
+[274369ms] DBG ------ IN: 0x00 
+[274370ms] DBG -- BUS_FREE
+[274513ms] DBG ---- SELECTION: 5
+[274515ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[274515ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[274516ms] DBG ---- DATA_IN
+[274516ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[274516ms] DBG ---- STATUS: 0 GOOD
+[274643ms] DBG ---- MESSAGE_IN
+[274643ms] DBG ------ IN: 0x00 
+[274644ms] DBG -- BUS_FREE
+[274788ms] DBG ---- SELECTION: 5
+[274790ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[274790ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[274790ms] DBG ---- DATA_IN
+[274791ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[274791ms] DBG ---- STATUS: 0 GOOD
+[274918ms] DBG ---- MESSAGE_IN
+[274918ms] DBG ------ IN: 0x00 
+[274919ms] DBG -- BUS_FREE
+[275063ms] DBG ---- SELECTION: 5
+[275064ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[275064ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[275065ms] DBG ---- DATA_IN
+[275065ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[275065ms] DBG ---- STATUS: 0 GOOD
+[275193ms] DBG ---- MESSAGE_IN
+[275193ms] DBG ------ IN: 0x00 
+[275194ms] DBG -- BUS_FREE
+[275337ms] DBG ---- SELECTION: 5
+[275339ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[275339ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[275339ms] DBG ---- DATA_IN
+[275340ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[275340ms] DBG ---- STATUS: 0 GOOD
+[275467ms] DBG ---- MESSAGE_IN
+[275467ms] DBG ------ IN: 0x00 
+[275469ms] DBG -- BUS_FREE
+[275612ms] DBG ---- SELECTION: 5
+[275613ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[275613ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[275614ms] DBG ---- DATA_IN
+[275614ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[275614ms] DBG ---- STATUS: 0 GOOD
+[275742ms] DBG ---- MESSAGE_IN
+[275742ms] DBG ------ IN: 0x00 
+[275743ms] DBG -- BUS_FREE
+[275873ms] DBG ---- SELECTION: 5
+[275874ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[275874ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[275875ms] DBG ---- DATA_IN
+[275875ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[275875ms] DBG ---- STATUS: 0 GOOD
+[276003ms] DBG ---- MESSAGE_IN
+[276003ms] DBG ------ IN: 0x00 
+[276004ms] DBG -- BUS_FREE
+[276166ms] DBG ---- SELECTION: 5
+[276168ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[276168ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[276168ms] DBG ---- DATA_IN
+[276169ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[276169ms] DBG ---- STATUS: 0 GOOD
+[276296ms] DBG ---- MESSAGE_IN
+[276296ms] DBG ------ IN: 0x00 
+[276297ms] DBG -- BUS_FREE
+[276546ms] DBG ---- SELECTION: 5
+[276548ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[276548ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[276548ms] DBG ---- DATA_IN
+[276549ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[276549ms] DBG ---- STATUS: 0 GOOD
+[276676ms] DBG ---- MESSAGE_IN
+[276676ms] DBG ------ IN: 0x00 
+[276677ms] DBG -- BUS_FREE
+[276931ms] DBG ---- SELECTION: 5
+[276933ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[276933ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[276934ms] DBG ---- DATA_IN
+[276934ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[276934ms] DBG ---- STATUS: 0 GOOD
+[277061ms] DBG ---- MESSAGE_IN
+[277062ms] DBG ------ IN: 0x00 
+[277063ms] DBG -- BUS_FREE
+[277315ms] DBG ---- SELECTION: 5
+[277317ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[277317ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[277318ms] DBG ---- DATA_IN
+[277318ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[277318ms] DBG ---- STATUS: 0 GOOD
+[277445ms] DBG ---- MESSAGE_IN
+[277445ms] DBG ------ IN: 0x00 
+[277446ms] DBG -- BUS_FREE
+[277700ms] DBG ---- SELECTION: 5
+[277701ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[277701ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[277702ms] DBG ---- DATA_IN
+[277702ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[277702ms] DBG ---- STATUS: 0 GOOD
+[277830ms] DBG ---- MESSAGE_IN
+[277830ms] DBG ------ IN: 0x00 
+[277831ms] DBG -- BUS_FREE
+[278084ms] DBG ---- SELECTION: 5
+[278086ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[278086ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[278086ms] DBG ---- DATA_IN
+[278087ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[278087ms] DBG ---- STATUS: 0 GOOD
+[278214ms] DBG ---- MESSAGE_IN
+[278214ms] DBG ------ IN: 0x00 
+[278215ms] DBG -- BUS_FREE
+[278469ms] DBG ---- SELECTION: 5
+[278471ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[278471ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[278471ms] DBG ---- DATA_IN
+[278472ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[278472ms] DBG ---- STATUS: 0 GOOD
+[278599ms] DBG ---- MESSAGE_IN
+[278599ms] DBG ------ IN: 0x00 
+[278600ms] DBG -- BUS_FREE
+[278856ms] DBG ---- SELECTION: 5
+[278858ms] DBG ---- COMMAND: 0x08 (Read6) LUN 1
+[278858ms] DBG ------ OUT: 0x08 0x20 0x00 0x10 0x00 0xC0 
+[278858ms] DBG ---- DATA_IN
+[278859ms] DBG ---- Total IN: 6 OUT: 0 CHECKSUM: 0
+[278859ms] DBG ---- STATUS: 0 GOOD
+[278986ms] DBG ---- MESSAGE_IN
+[278986ms] DBG ------ IN: 0x00 
+[278987ms] DBG -- BUS_FREE
+[279239ms] DBG ---- SELECTION: 5
+[279241ms] DBG ---- COMMAND: 0x0E (Unknown) LUN 1
+[279241ms] DBG ------ OUT: 0x0E 0x20 0x00 0x00 0x00 0x00 
+[279241ms] DBG ---- STATUS: 0 GOOD
+[279248ms] DBG ---- MESSAGE_IN
+[279248ms] DBG ------ IN: 0x00 
+[279249ms] DBG -- BUS_FREE
+[300357ms] DBG ---- SELECTION: 5
+[300359ms] DBG ---- COMMAND: 0xD2 (Vendor 0xD2 Command (Toolbox count files)) LUN 0
+[300359ms] DBG ------ OUT: 0xD2 0x00 0x00 0x00 0x00 0x00 
+[300360ms] DBG ------ OUT: 0x00 0x00 0x00 0x00 
+[300360ms] DBG BLUESCSI_TOOLBOX_COUNT_FILES
+[300361ms] DBG TOOLBOX COUNT FILES: truncated filename is 'System Volume Information'
+[300361ms] DBG TOOLBOX COUNT FILES: truncated filename is 'log.txt'
+[300361ms] DBG TOOLBOX COUNT FILES: truncated filename is 'lastlog.txt'
+[300361ms] DBG TOOLBOX COUNT FILES: truncated filename is 'tbtest.bin'
+[300361ms] DBG TOOLBOX COUNT FILES: truncated filename is 'spare'
+[300361ms] DBG TOOLBOX COUNT FILES: truncated filename is 'HD5_512.hda'
+[300362ms] DBG TOOLBOX COUNT FILES: truncated filename is 'bluescsi.ini'
+[300362ms] DBG TOOLBOX COUNT FILES: truncated filename is 'NE51.hda'
+[300362ms] DBG ---- DATA_IN
+[300362ms] DBG ---- Total IN: 1 OUT: 0 CHECKSUM: 8
+[300362ms] DBG ---- STATUS: 0 GOOD

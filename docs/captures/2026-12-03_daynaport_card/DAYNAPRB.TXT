@@ -1,0 +1,14 @@
+ASPI status 01, adapters 2, QPC 1193180 Hz
+device 1:5:1 type 03 "Dayna   " "SCSI/Link       " "2.0f", INQUIRY 28134 us
+MAC 00:80:19:8B:9E:8F
+interface enabled
+ARP probe for 192.168.68.1 sent, 12731 us
+no ARP reply within 3 s
+interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%
+    0 ms     22      0      22  181698     0  137890/139518/144720  99
+   14 ms     18      0      18  148662     0  138510/139431/144178  83
+   28 ms     14      0      14  115626     0  137095/140040/147013  63
+   55 ms     14      0      14  115626     0  137048/138487/142955  63
+  110 ms     11      0      11   90849     0  137254/138736/141760  50
+  220 ms      8      0       8   66072     0  138343/140172/144585  36
+interface disabled, done

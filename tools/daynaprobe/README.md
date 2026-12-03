@@ -1,6 +1,6 @@
 # DAYNAPRB.EXE - DaynaPORT over Windows 95's ASPI layer (#50)
 
-Built, untested on the 5160. Proves from ring 3 what a protected-mode NDIS driver for the
+Built with MSYS2 mingw32 (GCC 16.1); run on the 5160 12-03 (`docs/captures/2026-12-03_daynaport_card/`). Proves from ring 3 what a protected-mode NDIS driver for the
 BlueSCSI DaynaPORT will do from ring 0, and measures the cost of reading at fixed intervals.
 Design: `cloud/bluescsi/DESIGN.md` §3 (branch `claude/bluescsi-5160-firmware-o12wij`); test:
 `cloud/bluescsi/REPORT.md` test 4.

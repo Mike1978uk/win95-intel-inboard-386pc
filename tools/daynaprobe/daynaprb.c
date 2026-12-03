@@ -184,7 +184,9 @@ static void run( int argc, char **argv )
     HINSTANCE dll = LoadLibraryA( "WNASPI32.DLL" );
     ASPI_INFO info;
     SRB_EXEC  s;
-    BYTE      inq[36], mac[18], frame[60], arp_ip[4];
+    /* 128, not Ethernet's 60: on the 5160's T130B path a data-out whose length is not a multiple
+     * of 128 loses its tail (cloud/bluescsi/REMOTE_ACCESS.md). Receivers ignore the padding. */
+    BYTE      inq[36], mac[18], frame[128], arp_ip[4];
     BYTE      c_inq[6]  = { 0x12, 0, 0, 0, 36, 0 };
     BYTE      c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
     BYTE      c_on[6]   = { 0x0E, 0, 0, 0, 0, 0x80 };

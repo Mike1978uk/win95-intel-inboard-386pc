@@ -40,3 +40,13 @@ Static reading only; nothing here was traced on the 5160.
   have written one Win95 miniport (`drivers/xtide_mpd/`), and the T130B's chip is a documented
   53C80; that is a separate decision for the owner.
 - Measured-interval receive (§3 A) is unaffected and is the design.
+
+## Data-out not a multiple of 128 (static read, 12-03)
+
+Imports name the helpers: `0x12026` = ScsiPortWritePortBufferUshort, `0x1202c` = ScsiPortReadPortBufferUshort.
+The write routine `0x118bd` sends `len >> 7` blocks of 128 bytes through the 53C400 buffer (base+4, 64 words each)
+and the `len & 7Fh` remainder byte by byte (`0x10dd9`: per byte, wait REQ and the expected phase, write base+8,
+ACK via base+9 `|10h` then `&EFh`). The read routine `0x11a23` mirrors it (`0x10e3b`, byte in from base+8).
+No write to ICR (base+9) sets Assert Data Bus (bit 0) before the remainder, and nothing switches the 53C400 out
+of block mode after the blocks. Fits both 5160 symptoms (a 276-byte write's last 20 bytes repeat bytes from 128
+earlier; a 33-byte write never completes), but not proved: next is a bed repro on 86Box's T130B model.
