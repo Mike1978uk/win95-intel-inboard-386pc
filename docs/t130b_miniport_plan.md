@@ -1,0 +1,71 @@
+# T130B miniport (#61, for #50): our own SCSIPORT driver for the Trantor T130B
+
+Owner, 2026-12-03: build our own miniport instead of patching around Trantor's `T130.MPD` - "best control and fix
+the issue properly rather than a sticking plaster", and "it may also give us some improvements because we control it
+fully".
+
+## Why
+
+Measured on the 5160 on 12-03 through `T130.MPD` (`docs/captures/2026-12-03_daynaport_card/`, `cloud/bluescsi/T130MPD.md`):
+
+| Fault | Effect |
+|---|---|
+| A read shorter than its allocation length | The host gets stale bytes, not the target's: every DaynaPORT packet is lost |
+| A write whose length is not a multiple of 128 | Tail corrupt (276 B), or the adapter wedges until restart (33 B) |
+| Short reads | The driver keeps waiting for 128-byte blocks: ~127 ms lost per command, ~139 ms per empty network poll |
+| No disconnect or reselection | A network READ cannot wait at the target, so receive must poll the bus |
+| One request at a time | No overlap between devices |
+
+Disk reads and writes fill whole sectors, which is why storage has always worked.
+
+## Goals, in order
+
+1. **Every transfer length correct.** Block (pseudo-DMA) mode only for whole 128-byte blocks the target is known to
+   send; PIO for the rest and for any read of unknown length; reset the 53C400 logic after a short transfer. The rule
+   comes from the 53C400 datasheet as quoted in Linux's g_NCR5380 work (`cloud/bluescsi/T130MPD.md`).
+2. **Drop-in for T130.MPD.** Same disks, Zip, Jaz, CD-ROM and BlueSCSI working; boot from it is not needed (the boot
+   disk is the XT-CF).
+3. **Reselection.** IDENTIFY with disconnect privilege; arm Select Enable; IRQ 3 brings the target back. Then the
+   BlueSCSI firmware holds a DaynaPORT READ until a packet arrives: no polling.
+4. **Speed.** Word-wide block transfers (09-20: word 3.8 us/B vs byte 5.7 us/B); no stalls; disk disconnect while
+   seeking.
+
+## Sources (read before code: `docs/mach8_driver_method.md` applies here too)
+
+- `T130.MPD` disassembly: what Trantor does, register by register; the write and read routines are mapped in
+  `cloud/bluescsi/T130MPD.md` (block loop `0x118bd`/`0x11a23`, byte routines `0x10dd9`/`0x10e3b`).
+- NCR 53C80 and 53C400 datasheets - to fetch.
+- Linux `NCR5380.c` / `g_NCR5380.c`: a working 53C400 PDMA path with the short-transfer handling and reselection -
+  read for method (GPL: we do not copy code).
+- `drivers/xtide_mpd/`: our own SCSIPORT miniport (MASM 6.11c + DDK LINK, build ledger) - the skeleton.
+- 86Box `src/scsi/scsi_ncr5380.c` and `scsi_ncr53c400.c`: the bed's model of the card.
+
+## Method
+
+1. **Bed first.** The bed's T130B model and an emulated disk exercise PIO, block mode and short reads (INQUIRY with
+   allocation 255 returns 36 bytes, a short read). Check first that the model reproduces T130.MPD's short-read junk;
+   if it does not, the model is missing that behaviour and gets it before the driver is trusted on it.
+2. **Stage 1 on the card:** the driver alongside, selected by INF, `T130.MPD` kept for a one-step rollback.
+3. **Reselection** needs a target that disconnects. 86Box's SCSI devices may not; the BlueSCSI does. Model it in the
+   fork if the bed cannot show it.
+4. **Firmware:** DaynaPORT READ held with disconnect, in one flash with the USB host work.
+
+## Status
+
+- 12-03: plan written; sources being fetched.
+- 12-03, the bed's model (`86box_auto/src/scsi/scsi_ncr53c400.c`, `scsi_ncr5380.c`): the 53C400 buffer is filled from
+  the device's whole transfer buffer, `MIN(128, dev->buffer_length)` a block (`:187`, `:336`), so a short read is
+  served cleanly - the bed will **not** reproduce T130.MPD's junk, and a driver tested only there proves nothing about
+  short transfers. No reselection anywhere in the model (no Select Enable handling; 86Box targets never disconnect).
+  Both are bed/card gaps to close in the fork before the bed can judge this driver.
+- 12-03, card measured (`docs/captures/2026-12-03_c400_card/`, `tools/c400prb/`): a 53C400 block reaches the host only
+  when all 128 bytes are in; a block the target leaves part-way is lost, and the buffer port then hands out the last
+  whole block again. T130.MPD's error path reads that block into the caller's buffer: the DaynaPORT junk.
+- 12-03, model fixed in the fork (`scsi_ncr53c400.c`): blocks fill from the bus into a second buffer and become
+  visible only when full; a short block is dropped; not-ready reads give the last whole block; the 53C80 is reported
+  accessible only once the block transfer has stopped. The bed's C400PRB output matches the card's line for line.
+- 12-03, `drivers/t130b_mpd/` stage 1 builds: C, gcc `-mrtd` + the DDK's LINK and SCSIPORT.LIB (import names in
+  `src/port.h`). Polled; IDENTIFY sent; block mode only for READ/WRITE to block devices; PIO for the rest. On the bed
+  it loads, shuts down cleanly, and returns every short read correctly (READ CAPACITY 8 bytes, MODE SENSE 210).
+  Source the owner hoped for: Trantor's NT miniport T13B.SYS was built from the NT DDK's
+  `private/ntos/miniport/t13b/` (`n53c400.c`, `n5380.c`, `card.c`); a published DDK copy is being looked for.

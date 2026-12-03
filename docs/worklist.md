@@ -66,7 +66,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Storage and peripherals
 
-- [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (53C400 block mode for every length, disconnect/reselect so a DaynaPORT READ waits at the target and IRQ 3 ends it: no polling), firmware to match, then NDIS. Now: padded DAYNAPRB on the card (NE51 staged); bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in cloud/bluescsi/T130MPD.md). -> cloud/bluescsi/REMOTE_ACCESS.md
+- [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect so a DaynaPORT READ waits at the target and IRQ 3 ends it: no polling), firmware to match, then NDIS. Now: padded DAYNAPRB on the card (NE51 staged); bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in cloud/bluescsi/T130MPD.md). -> cloud/bluescsi/REMOTE_ACCESS.md
 - [ ] **#41 Pace spinning drivers** - T130.MPD 500 Hz poll per command: `push 7D0h` (2,000 us) before `push 10857h` (HwTimer) at file offsets 0x8B4 and 0x970, dwords at 0x8B6/0x972 (12-02); test a longer interval on the bed with an AIN-on CD, latency vs bus time. HSFLOP, ELNK3.
 - [ ] **#52 xtide_mpd** - WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1.
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built.
