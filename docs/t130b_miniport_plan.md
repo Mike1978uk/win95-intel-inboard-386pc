@@ -92,3 +92,16 @@ Both sit on the same 8-bit XT bus: data costs ~3.8 us/B with word I/O (09-20), s
 
 Expected: bulk transfers close to the 3C509B; small-packet traffic slower. Measure before the 3C509B is pulled:
 DAYNAPRB times full-size frame reads once the padding firmware is in; the same transfer on both cards once NDIS works.
+
+## Network drivers, Windows and DOS (owner, 12-03: goal is to remove the 3C509B)
+
+- **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x
+  agent then reaches the card over it.
+- **DOS:** a packet driver, so mTCP and anything else run unchanged. Lenderman's (MIT) and Brutman's (GPL asm) drivers
+  go through a DOS ASPI manager (`cloud/bluescsi/LENDERMAN.md`); Trantor's DOS ASPI likely has the same short-read
+  fault as T130.MPD (untested). Best route: our own small DOS ASPI manager for the T130B built on T130X's rules
+  (block mode only for whole blocks), so both packet drivers work as published. Test with mTCP ping/ftp.
+- **Agents:** the DOS agent (COMrade) is on COM1 serial and does not need the network. The Windows agent (V9x) does:
+  keep the 3C509B until the NDIS driver carries the V9x agent for a full session.
+- **Final test:** pull the 3C509B, run both agents for a session, and measure the same transfer as on the 3C509B.
+  The freed slot and IRQ 2/9 go to the owner's next cards.

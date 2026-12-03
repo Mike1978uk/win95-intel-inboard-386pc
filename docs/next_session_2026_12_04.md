@@ -8,7 +8,8 @@ Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
 1. **Priority: finish the BlueSCSI / T130B driver (#61, #50)** - branch `t130b-miniport`, card already on T130X.MPD.
    In order: Toolbox rerun + SD image mount through T130X; stage 2 (IRQ 3 handler, then disconnect/reselection,
    fork model of a disconnecting target first); firmware: hold DaynaPORT READ, pad packets to 128, several per
-   READ; measure against the 3C509B (table in `docs/t130b_miniport_plan.md`); NDIS driver.
+   READ; measure against the 3C509B (table in `docs/t130b_miniport_plan.md`); NDIS driver and a DOS packet
+   route (own T130B ASPI manager); then pull the 3C509B (plan doc, "Network drivers").
 2. **USB storage via SCSI** - owner is getting a powered hub (and printing an enclosure): Pico native port in USB host
    mode, a stick as another LUN of ID 5 (`cloud/bluescsi/DESIGN.md` s4). Test once the hub arrives; Sonnet agent
    checks prior art before anything public calls it a first. Firmware updates: SD file or BOOTSEL.
