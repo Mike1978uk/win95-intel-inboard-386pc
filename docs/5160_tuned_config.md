@@ -13,7 +13,7 @@ this page in the commit that changes the card. The hardware itself is in
 | SCSI DMA | `SCSIPORT.PDR` `3f85fa2b`, buffer below 1 MB | boots; no SCSI DMA test yet | loaded, unproven | `C:\SCSIPORT.ORG` from DOS |
 | Floppy DMA | `HSFLOP.PDR` `8e695d00` | loads (`FIXES.md`) | loaded, unproven | `HSFLOP_stock.PDR` |
 | Paging | **REMOVED 2026-11-22** (`;`-commented in `SYSTEM.INI`, backup `SYSTEM.BSR`): Doom 95 + sound hung 6/6 with it, played without; retired. Was: `SWAPCOMP.VXD` = `SWAPZF7` `188AFAA0` (was `SWAPZFN` `99B7BD5B`), 32 MB fixed swap on C:; pages up to 7 sectors stored compressed, 4-bit SlotTab, locked object three pages (84 bytes spare) | boot 394 checksum build: ChecksumErrors 0; raw reads 25 % -> 4.8 % (`captures/2026-11-14_swap7_card/`) | kept 11-14; fresh-boot A/B 11-15 equal time, 72 % fewer raw reads; in `dist/` 11-15 | `C:\SWAPCOMP.B85` (`SWAPZFN`) over `C:\SWAPCOMP.VXD` via `WININIT.INI` |
-| Display | `m8x41.drv` (Mach8 at the X41 commit, MD5 `1ADFE015`) + `M8DD32.DLL` (`84262708`), 800x600x16, painted background: `SYSTEM.INI` `[display] bgpaint=1`, desktop colour RGB 255 0 255, no wallpaper file; `M8FINE.EXE` in the StartUp group refines still areas with the fine dither; `C:\M8D3D.INI` `[feed] on=1`, `[diag] trace=1` | card bench `card_x411` 1.039x vs `card_seg1,2`, pixels same in 36/36 (12-01) | kept 12-01 (owner: looks right, start-up sound clean) | `regedit /s C:\V9XREMOTE\REG\M8SEG.REG`, `SYSTEM.INI` from `C:\WINDOWS\SYSTEM.X41`, desktop colour back |
+| Display | `m8x52.drv` (Mach8 at `7da34bc5` + X52, MD5 `C48B30DA`) + `M8DD32.DLL` (`69DB1657`); fallback `m8regs.drv` (12-03 morning's M8EDGE + the ESI/EDI fix that ended the Explorer fault); 800x600x16, painted background: `SYSTEM.INI` `[display] bgpaint=1`, desktop colour RGB 255 0 255, no wallpaper file; `M8FINE.EXE` in the StartUp group refines still areas with the fine dither; `C:\M8D3D.INI` `[feed] on=1`, `[diag] trace=1` | card bench `card_x521` 0.975x vs `card_x45i_1,2`, pixels same in 36/36 (12-03) | Explorer works on the ESI/EDI fix (owner, 12-03) | `regedit /s C:\V9XREMOTE\REG\M8SEG.REG`, `SYSTEM.INI` from `C:\WINDOWS\SYSTEM.X41`, desktop colour back |
 | Memory | `SHADRAM.VXD`, 112 KB of spare shadow RAM | `FIXES.md` | confirmed | remove the `SYSTEM.INI` line |
 | Keyboard | one input locale, the one where the XT keyboard's `\` works; the other removed (Control Panel > Keyboard > Language), so `INTERNAT.EXE` and its hook no longer load (owner, 11-26) | the taskbar language box is gone | done 11-26 (owner) | add the locale back on the same tab |
 | Boot | `WAIT86.COM`, `IVT68FIX.COM` (last before Windows), boot menu FULL/LEAN/OFFLINE/SAFE | required, not tuning | confirmed | - |
@@ -21,3 +21,10 @@ this page in the commit that changes the card. The hardware itself is in
 Tried on this card and dropped: the 28800's zero-wait-state bits (no change, 10-10); clock above 2x (3x fails).
 
 Next measurements that could change this page: DOS boxes and serial at the 55 ms tick (worklist T2).
+
+## Iomega Jaz 2 GB (SCSI)
+
+- Seen 2026-10-21 as ASPI target 2:5, `iomega jaz 2GB`, firmware `E.17`, SCSI ID 5 (`captures/2026-10-21_scsicache/SCSICACH.TXT`). ASPI adapter 2 of 3 carried the six other SCSI devices; adapters 0 and 1 are the XT-IDE and the LS-120, so adapter 2 is the T130B by elimination (no doc says so outright).
+- Mode page 8: write cache on, read cache on, host-visible, nothing to switch on (#31, `captures/2026-10-21_scsicache/README.md`).
+- ID 5 is now the BlueSCSI (#50), so the Jaz is on another ID. Its current ID is not recorded in any doc.
+- Not recorded: Jaz transfer rate on the T130B, driver, drive letter.

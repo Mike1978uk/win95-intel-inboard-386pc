@@ -8618,3 +8618,16 @@ How to tell them apart: per 4x4 block of the capture, are 15 of 16 pixels still 
 dither (RAM is wrong) or is every pixel a palette mix of the intended colour (the card's dither, fine)?
 Better: FB16CHK or the RAM frame itself. Any magic value or colour key compared in a 16 bpp RAM frame must
 be exact in 5-6-5 (worklist X44).
+
+## Technique 156: a Win16 fault with a stray high word in ESI/EDI is a 16-bit callee that did not save it
+
+2026-12-03, Explorer faulting in `USER.EXE 0006:7234`: `67 8A 46 33` = `mov al,[esi+33h]`, ESI=EDI=`00012554`,
+EBX=`00010000`, ECX=`00020078`. USER keeps 32-bit values in ESI/EDI/EBX/EBP across calls into a 16-bit driver;
+our `.386` inline helpers (Watcom tracks only SI/DI) loaded 32-bit frame offsets and left `0001` in the high word.
+
+- **Read the fault's bytes and registers first:** a 32-bit address in 16-bit code plus a small high word
+  (`0001`, `0002`) is this, not bad data. `shl ecx,16` leftovers in ECX corroborate.
+- **Audit by disassembly, not grep:** `wdis` every 16-bit object and list ESI/EDI/EBX/EBP uses - the compiler
+  emitted none, all came from our inline helpers.
+- **Enforced:** `drivers/mach8_display/src/check_reg32.ps1`, run by `build.ps1`, fails on any write outside a
+  push/pop (or pushad) region. Proved both ways: 60 lines on the old build, none on the fix.

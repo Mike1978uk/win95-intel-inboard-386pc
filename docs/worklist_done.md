@@ -85,3 +85,5 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 - [x] **P5 Period API reads, then cleanest port** (12-03 triage) - merged into X16/X24 (reading `docs/p5_api_reading_2026_11_17.md`, SGL `e94fe3a`). -> docs/worklist_triage_2026_12_03.md
 - [x] **P6 Distribution** (12-03 triage) - merged into #58 Distribution. -> docs/worklist_triage_2026_12_03.md
 - [x] **X9 Frame rates, RAM, paging** (12-03 triage) - merged: order of work is `docs/mach8_frame_rate_plan.md` (X10 D1-D12); card hang under X19. -> docs/worklist_triage_2026_12_03.md
+- [x] B1 28800 knobs from static sources (12-03) - register table A0-BF with sources and card values; no source gives cycle counts; seven probes left under B2-B5. -> docs/b1_28800_knobs.md
+- [x] Iomega Jaz 2 GB on the T130B (12-03) - entry in docs/5160_tuned_config.md (was ID 5, now BlueSCSI's; current ID unknown).
