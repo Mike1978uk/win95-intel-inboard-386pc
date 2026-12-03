@@ -23,14 +23,17 @@
 #include <conio.h>
 #include "m8.h"
 
-/* n bytes from sel:off (a 32-bit offset: the frame buffer's selector spans
+/* Every 386 helper here saves the full ESI/EDI it uses: Watcom only tracks their low
+ * halves, and Win95's 16-bit USER and GDI keep 32-bit values in them across our calls.
+ *
+ * n bytes from sel:off (a 32-bit offset: the frame buffer's selector spans
  * the whole block, as the DIB Engine also requires) to dst. */
 static void m8_copy32( WORD sel, DWORD off, BYTE FAR *dst, WORD n );
-#pragma aux m8_copy32 =     ".386"     "push ds"     "mov ds, dx"     "shl ecx, 16"     "mov cx, bx"     "mov esi, ecx"     "movzx ecx, ax"     "movzx edi, di"     "cld"     "db 67h, 0F3h, 0A4h"     "pop ds"     parm [dx] [cx bx] [es di] [ax] modify [cx si di];
+#pragma aux m8_copy32 =     ".386"     "push ds"     "push esi"     "push edi"     "mov ds, dx"     "shl ecx, 16"     "mov cx, bx"     "mov esi, ecx"     "movzx ecx, ax"     "movzx edi, di"     "cld"     "db 67h, 0F3h, 0A4h"     "pop edi"     "pop esi"     "pop ds"     parm [dx] [cx bx] [es di] [ax] modify [cx si di];
 
 /* 1 if the n words (n > 0) at sel:off all equal v: repe scasw, 32-bit address. */
 static int m8_fb16_same( WORD sel, DWORD off, WORD n, WORD v );
-#pragma aux m8_fb16_same = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0AFh" "setz al" "mov ah, 0" "pop es" parm [dx] [cx bx] [si] [ax] value [ax] modify [cx di];
+#pragma aux m8_fb16_same = ".386" "push es" "push edi" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0AFh" "setz al" "mov ah, 0" "pop edi" "pop es" parm [dx] [cx bx] [si] [ax] value [ax] modify [cx di];
 
 #define M8_FB16_MAXW    800         /* the largest 16 bpp mode */
 #define M8_FB16_MAXH    600
@@ -923,7 +926,7 @@ void m8_fb16_send_rect( int l, int t, int r, int b, int solid )
 
 /* How many of the n words (n > 0) at sel:off equal v before the first that does not. */
 static WORD m8_fb16_run( WORD sel, DWORD off, WORD n, WORD v );
-#pragma aux m8_fb16_run = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0AFh" "setnz al" "mov ah, 0" "add ax, cx" "sub si, ax" "pop es" parm [dx] [cx bx] [si] [ax] value [si] modify [ax cx di];
+#pragma aux m8_fb16_run = ".386" "push es" "push edi" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0AFh" "setnz al" "mov ah, 0" "add ax, cx" "sub si, ax" "pop edi" "pop es" parm [dx] [cx bx] [si] [ax] value [si] modify [ax cx di];
 
 static int m8_fb16_flat( WORD c );
 
@@ -996,7 +999,7 @@ static int m8_fb16_flushing;
 
 /* n words of v from sel:off (32-bit offset). */
 static void m8_fb16_fillw( WORD sel, DWORD off, WORD n, WORD v );
-#pragma aux m8_fb16_fillw = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0ABh" "pop es" parm [dx] [cx bx] [si] [ax] modify [cx di];
+#pragma aux m8_fb16_fillw = ".386" "push es" "push edi" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx ecx, si" "cld" "db 67h, 0F3h, 0ABh" "pop edi" "pop es" parm [dx] [cx bx] [si] [ax] modify [cx di];
 
 M8_DDDESC FAR   *m8_fb16_desc0;
 
@@ -1515,7 +1518,7 @@ DWORD m8_fb16_pixel( LPPDEVICE lpDestDev, WORD X, WORD Y, DWORD dwPhysColor,
 
 /* `dwords` zero dwords from sel:0, a 32-bit address (addr32 rep stosd). */
 static void m8_fb16_zero( WORD sel, DWORD dwords );
-#pragma aux m8_fb16_zero = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "xor edi, edi" "xor eax, eax" "cld" "db 67h, 0F3h, 66h, 0ABh" "pop es" parm [dx] [cx bx] modify [ax cx di];
+#pragma aux m8_fb16_zero = ".386" "push es" "push edi" "mov es, dx" "shl ecx, 16" "mov cx, bx" "xor edi, edi" "xor eax, eax" "cld" "db 67h, 0F3h, 66h, 0ABh" "pop edi" "pop es" parm [dx] [cx bx] modify [ax cx di];
 
 /* A block at a fixed linear address that may still be paged: DirectDraw holds the address, but
  * only ring 3 touches the bytes, where a page fault is allowed. The cursor runs at interrupt time
@@ -1631,7 +1634,7 @@ static long m8_bg_mul( int a, long b );
 
 /* To sel:off, a 32-bit offset, n bytes from the near buffer src. */
 static void m8_bg_put( WORD sel, DWORD off, const void *src, WORD n );
-#pragma aux m8_bg_put = ".386" "push es" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx esi, si" "movzx ecx, ax" "cld" "db 67h, 0F3h, 0A4h" "pop es" parm [dx] [cx bx] [si] [ax] modify [cx si di];
+#pragma aux m8_bg_put = ".386" "push es" "push esi" "push edi" "mov es, dx" "shl ecx, 16" "mov cx, bx" "mov edi, ecx" "movzx esi, si" "movzx ecx, ax" "cld" "db 67h, 0F3h, 0A4h" "pop edi" "pop esi" "pop es" parm [dx] [cx bx] [si] [ax] modify [cx si di];
 
 #include "bgpaint.h"
 

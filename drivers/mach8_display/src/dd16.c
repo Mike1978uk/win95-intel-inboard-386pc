@@ -90,11 +90,13 @@ static DWORD m8dd_mul( WORD a, WORD b );
 static WORD m8dd_div( DWORD n, WORD d );
 #pragma aux m8dd_div = "div bx" parm [dx ax] [bx] value [ax] modify [dx];
 
-/* n bytes from sel:off (32-bit offset) to dst. */
+/* n bytes from sel:off (32-bit offset) to dst. Saves the full ESI/EDI, as fb16.c's helpers do. */
 static void m8dd_copy32( WORD sel, DWORD off, BYTE FAR *dst, WORD n );
 #pragma aux m8dd_copy32 = \
     ".386" \
     "push ds" \
+    "push esi" \
+    "push edi" \
     "mov ds, dx" \
     "shl ecx, 16" \
     "mov cx, bx" \
@@ -103,6 +105,8 @@ static void m8dd_copy32( WORD sel, DWORD off, BYTE FAR *dst, WORD n );
     "movzx edi, di" \
     "cld" \
     "db 67h, 0F3h, 0A4h" \
+    "pop edi" \
+    "pop esi" \
     "pop ds" \
     parm [dx] [cx bx] [es di] [ax] modify [cx si di];
 

@@ -123,6 +123,8 @@ foreach ($e in $cEntries) {
   if (-not ($dis[($i+1)..($i+6)] -match 'mov\s+ds,ax')) { throw "entry $e does not load DS (__loadds)" }
 }
 
+& (Join-Path $src 'check_reg32.ps1') -Out $Out
+
 # wlink links a fixup to a segment the file does not have without complaint;
 # Windows then refuses the driver (BOOTLOG: LoadFail, failure code 0).
 $bad = & wdump -a $drv 2>$null | Select-String 'invalid segment'

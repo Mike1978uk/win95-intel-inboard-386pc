@@ -83,7 +83,7 @@ typedef struct {
 } M8_DISPLAYINFO;
 
 static DWORD m8_vdd_get_config( WORD fn, WORD size, LPVOID info );
-#pragma aux m8_vdd_get_config =     ".386"     "movzx eax, ax"     "movzx ecx, cx"     "movzx ebx, m8_vm_handle"     "movzx edi, di"     "call dword ptr m8_vdd_entry"     "mov edx, eax"     "shr edx, 16"     parm [ax] [cx] [es di] modify [bx];
+#pragma aux m8_vdd_get_config =     ".386"     "push ebx"     "push esi"     "push edi"     "push ebp"     "movzx eax, ax"     "movzx ecx, cx"     "movzx ebx, m8_vm_handle"     "movzx edi, di"     "call dword ptr m8_vdd_entry"     "mov edx, eax"     "shr edx, 16"     "pop ebp"     "pop edi"     "pop esi"     "pop ebx"     parm [ax] [cx] [es di] modify [bx];
 
 static void __far *m8_int2f_get_ep( unsigned ax, unsigned bx );
 #pragma aux m8_int2f_get_ep = "int 2Fh" parm [ax] [bx] value [es di];
