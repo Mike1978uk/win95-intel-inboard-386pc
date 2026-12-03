@@ -1034,6 +1034,10 @@ static void m8d3d_owner_check( void )
         ((BYTE *)m8d3d_hot())[12] = 1;
         m8d3d_room_forget();
         m8d3d_engine_end();
+    } else if( m8d3d_feed_held ) {
+        /* The owner ended between its frame and the hand-over: the engine is still held. */
+        m8d3d_room_forget();
+        m8d3d_engine_end();
     }
     m8d3d_feed = NULL;
     m8d3d_feed_h = INVALID_HANDLE_VALUE;
@@ -1120,6 +1124,9 @@ void m8d3d_feed_finish( void )
     int     lost;
     int     cut;
 
+    /* Teardown can come from another process (DirectDraw cleaning up a dead one): the handle
+     * and the queue are the owner's and must not be used then. */
+    m8d3d_owner_check();
     if( m8d3d_feed_held ) {
         m8d3d_feed_go();
     }
@@ -2743,7 +2750,8 @@ static int m8d3d_cells_mark( const short *p )
     return( 0 );
 }
 
-static int m8d3d_join_ok( M8D3D_CONTEXT *c, const short *v, int n, int least )
+/* `known`: how many of the first triangles an earlier call already found on screen. */
+static int m8d3d_join_ok( M8D3D_CONTEXT *c, const short *v, int n, int least, int known )
 {
     long    area = 0;
     long    most;
@@ -2756,7 +2764,7 @@ static int m8d3d_join_ok( M8D3D_CONTEXT *c, const short *v, int n, int least )
         n = M8D3D_JOIN_EDGES / 3;
     }
     /* The viewport's right and bottom edges are 640 and 480: a corner there is on screen. */
-    for( i = 0; i < n * 6; i += 2 ) {
+    for( i = (known > 0 ? known : 0) * 6; i < n * 6; i += 2 ) {
         if( v[i] < 0 || v[i] > 640 || v[i + 1] < 0 || v[i + 1] > 480 ) {
             return( 0 );
         }
@@ -3357,6 +3365,7 @@ int m8d3d_replay( const RECT *erase, int erase_n, BYTE black, int dy, const shor
     int             ok = 1;
     int             build = 1;
     int             first;
+    int             seen;       /* triangles from the frame's start whose corners were tested */
 
     for( k = 0; k < M8D3D_CONTEXTS && c == NULL; ++k ) {
         if( m8d3d_ctx[k].target != NULL ) {
@@ -3427,13 +3436,16 @@ int m8d3d_replay( const RECT *erase, int erase_n, BYTE black, int dy, const shor
             }
         }
     }
-    first = ok && n != 0 ? m8d3d_join_ok( c, v, n, M8D3D_JOIN_MIN ) : 0;
+    first = ok && n != 0 ? m8d3d_join_ok( c, v, n, M8D3D_JOIN_MIN, 0 ) : 0;
+    seen = n < M8D3D_JOIN_EDGES / 3 ? n : M8D3D_JOIN_EDGES / 3;
     M8D3D_PH( 36 );
     if( first != 0 ) {
         ok = m8d3d_mono_off() && m8d3d_q_flush() && m8d3d_join( c, dy, v, index, first );
         /* Further runs where one stopped at an overlap: painted after it, as the program would. */
         while( ok && first < n ) {
-            int more = m8d3d_join_ok( c, v + 6 * first, n - first, 1 );
+            int more = m8d3d_join_ok( c, v + 6 * first, n - first, 1, seen - first );
+
+            seen = n - first < M8D3D_JOIN_EDGES / 3 ? n : first + M8D3D_JOIN_EDGES / 3;
 
             if( more == 0 ) {
                 break;

@@ -82,6 +82,11 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show_ )
     }
     fprintf( out, "M8X4 %s\n", cmd );
     dc = GetDC( NULL );
+    /* First, before anything here clears the fine marks: untouched desktop, refined by
+     * M8FINE while idle, copied at an odd offset. Flat wallpaper copies; a picture sends. */
+    mark();
+    BitBlt( dc, 563, 441, 200, 80, dc, 560, 440, SRCCOPY );
+    show( "desk  dx 3 dy 1" );
     for( i = 0; i < 5; ++i ) {
         panel( 20, 20 );
         mark();

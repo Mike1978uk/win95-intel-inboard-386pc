@@ -1,0 +1,35 @@
+== M8D3DF card_x52  640x480x16  5 s a test  priority norm
+spin desktop     lost   7.4 %     39 gaps  worst  23.08 ms
+ddraw          00000000
+counters found
+coop           00000000
+setmode        00000000
+d3d2           00000000
+flipchain      00000000
+attached       00000000
+spin fullscreen  lost  58.1 %     23 gaps  worst 570.47 ms
+1/19 hal_tiny      35.7 fps  28.02 ms/frame  scene  0.51 clear  2.50 d3d   3.95 flipcall  21.05  flip  16.12 (16-bit   0.12, engine  15.99)  page wait  4.13  blt  0.20 calls 179 described 179  masks 0 built 0  stamps 0 built 0  ours in d3d  1.40  exec 0 dp 180  bad 0  lit 240  over16.7ms 136/179  worst 705.2
+2/19 hal_small     23.7 fps  42.19 ms/frame  scene  0.52 clear 11.66 d3d   3.40 flipcall  26.61  flip  21.52 (16-bit   0.19, engine  21.33)  page wait  4.60  blt  0.19 calls 119 described 119  masks 0 built 0  stamps 0 built 0  ours in d3d  1.23  exec 0 dp 120  bad 0  lit 2448  over16.7ms 96/119  worst 743.3
+3/19 hal_large     31.1 fps  32.19 ms/frame  scene  0.61 clear  2.65 d3d   4.60 flipcall  24.33  flip  13.53 (16-bit   0.14, engine  13.39)  page wait  0.20  blt  0.21 calls 156 described 156  masks 0 built 0  stamps 0 built 0  ours in d3d  1.82  exec 0 dp 157  bad 0  lit 20578  over16.7ms 152/156  worst 1054.2
+4/19 hal_static    96.3 fps  10.38 ms/frame  scene  0.54 clear  2.56 d3d   3.76 flipcall   3.52  flip   1.69 (16-bit   0.05, engine   1.64)  page wait  0.00  blt  0.20 calls 482 described 482  masks 0 built 0  stamps 0 built 0  ours in d3d  1.44  exec 0 dp 483  bad 0  lit 240  over16.7ms 6/482  worst 713.5
+5/19 hal_colour    29.0 fps  34.49 ms/frame  scene  0.51 clear  2.23 d3d   3.68 flipcall  28.07  flip  23.35 (16-bit   0.15, engine  23.20)  page wait  7.01  blt  0.19 calls 145 described 145  masks 0 built 0  stamps 0 built 0  ours in d3d  1.24  exec 0 dp 146  bad 0  lit 240  over16.7ms 126/145  worst 1332.8
+6/19 hal_many      12.3 fps  81.48 ms/frame  scene  1.55 clear 16.52 d3d  10.11 flipcall  53.29  flip  26.03 (16-bit   0.36, engine  25.67)  page wait  0.00  blt  0.19 calls 62 described 62  masks 0 built 0  stamps 0 built 0  ours in d3d  4.17  exec 0 dp 63  bad 0  lit 960  over16.7ms 62/62  worst 743.4
+7/19 hal_turn32    30.4 fps  32.94 ms/frame  scene  0.61 clear  7.74 d3d   3.33 flipcall  21.25  flip  15.93 (16-bit   0.15, engine  15.78)  page wait  3.88  blt  0.21 calls 152 described 152  masks 0 built 0  stamps 0 built 0  ours in d3d  1.24  exec 0 dp 153  bad 0  lit 2105  over16.7ms 129/152  worst 752.5
+8/19 hal_turn100    19.3 fps  51.79 ms/frame  scene  0.72 clear 26.12 d3d   4.14 flipcall  20.81  flip   8.89 (16-bit   0.23, engine   8.67)  page wait  0.00  blt  0.24 calls 97 described 97  masks 81 built 24  stamps 0 built 0  ours in d3d  1.62  exec 0 dp 98  bad 0  lit 17860  over16.7ms 96/97  worst 1708.0
+9/19 hal_grad      35.7 fps  28.00 ms/frame  scene  0.63 clear  3.34 d3d   3.64 flipcall  20.38  flip   9.58 (16-bit   0.14, engine   9.44)  page wait  0.35  blt  0.22 calls 179 described 179  masks 0 built 0  stamps 0 built 0  ours in d3d  1.32  exec 0 dp 180  bad 0  lit 20529  over16.7ms 173/179  worst 280.7
+10/19 hal_many_a    10.4 fps  96.40 ms/frame  scene  1.53 clear 37.54 d3d   9.52 flipcall  47.82  flip  21.34 (16-bit   0.46, engine  20.88)  page wait  0.00  blt  0.19 calls 52 described 52  masks 0 built 0  stamps 0 built 0  ours in d3d  3.70  exec 0 dp 53  bad 0  lit 960  over16.7ms 52/52  worst 1815.0
+11/19 hal_many_c    15.1 fps  66.28 ms/frame  scene  2.09 clear  9.65 d3d  16.21 flipcall  38.32  flip  15.82 (16-bit   0.27, engine  15.55)  page wait  0.00  blt  0.27 calls 81 described 81  masks 0 built 0  stamps 0 built 0  ours in d3d  4.37  exec 0 dp 82  bad 0  lit 960  over16.7ms 81/81  worst 746.8
+12/19 hal_many_e    17.6 fps  56.94 ms/frame  scene  1.98 clear  4.82 d3d   6.00 flipcall  44.14  flip  19.58 (16-bit   0.30, engine  19.28)  page wait  0.00  blt  0.23 calls 88 described 88  masks 0 built 0  stamps 0 built 0  ours in d3d  5.07  exec 0 dp 89  bad 0  lit 960  over16.7ms 88/88  worst 236.0
+texture        00000000
+texture2       00000000
+handle         00000000
+13/19 hal_tex       34.7 fps  28.80 ms/frame  scene  0.83 clear  2.43 d3d   4.38 flipcall  21.16  flip   8.67 (16-bit   0.13, engine   8.55)  page wait  0.04  blt  0.19 calls 174 described 174  masks 0 built 0  stamps 0 built 0  ours in d3d  2.08  exec 0 dp 175  bad 0  lit 20539  over16.7ms 173/174  worst 354.0
+texture        00000000
+texture2       00000000
+handle         00000000
+14/19 hal_tex32     37.5 fps  26.65 ms/frame  scene  0.91 clear  2.51 d3d   4.55 flipcall  18.67  flip  11.99 (16-bit   0.12, engine  11.87)  page wait  0.98  blt  0.20 calls 188 described 188  masks 0 built 0  stamps 0 built 0  ours in d3d  2.36  exec 0 dp 189  bad 0  lit 2448  over16.7ms 177/188  worst 639.3
+15/19 hal_clip     129.6 fps   7.72 ms/frame  scene  0.24 clear  2.12 d3d   2.54 flipcall   2.82  flip   1.09 (16-bit   0.04, engine   1.05)  page wait  0.00  blt  0.21 calls 648 described 648  masks 0 built 0  stamps 0 built 0  ours in d3d  1.40  exec 0 dp 649  bad 0  lit 76802  over16.7ms 3/648  worst 579.3
+16/19 depth: pixel on top 0000, nearest is 07e0
+16/19 hal_depth     85.7 fps  11.67 ms/frame  scene  0.90 clear  2.25 d3d   4.13 flipcall   4.38  flip   2.69 (16-bit   0.06, engine   2.64)  page wait  0.00  blt  0.20 calls 429 described 429  masks 15 built 1  stamps 0 built 0  ours in d3d  1.65  exec 0 dp 430  bad 0  lit 2841  over16.7ms 6/429  worst 765.3
+spin after       lost   5.0 %     38 gaps  worst   5.66 ms
+

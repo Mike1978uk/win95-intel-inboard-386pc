@@ -591,6 +591,41 @@ static void m8_fb16_emit( int l, int y, int r, int n )
     m8_fb16_solid_core( box[0], box[1], box[2], box[3], c );
 }
 
+static void m8_fb16_send( int l, int t, int r, int b );
+
+/* A send that cuts fine pieces, in runs of rows: each run is widened to whole pieces only on
+ * the side whose cut piece is fine in those rows, so rows with no fine cut go at their width.
+ * Every run's own cuts are then clear, so m8_fb16_send takes it as it is. */
+static void m8_fb16_send_rows( int l, int t, int r, int b )
+{
+    BYTE FAR    *f;
+    int         sl = l / M8_FB16_SEG_W;
+    int         sr = (r - 1) / M8_FB16_SEG_W;
+    int         cutl = l % M8_FB16_SEG_W != 0;
+    int         cutr = r % M8_FB16_SEG_W != 0 && r < m8_scr_x;
+    int         wl = l - l % M8_FB16_SEG_W;
+    int         wr = (sr + 1) * M8_FB16_SEG_W;
+    int         y0;
+    int         y;
+    int         k;
+    int         k0;
+
+    if( wr > m8_scr_x ) wr = m8_scr_x;
+    for( y0 = t; y0 < b; y0 = y ) {
+        k0 = -1;
+        for( y = y0; y < b; ++y ) {
+            f = m8_fb16_fine + (long)y * m8_fb16_nseg;
+            k = (cutl && f[sl] ? 1 : 0) | (cutr && f[sr] ? 2 : 0);
+            if( k0 < 0 ) {
+                k0 = k;
+            } else if( k != k0 ) {
+                break;
+            }
+        }
+        m8_fb16_send( k0 & 1 ? wl : l, y0, k0 & 2 ? wr : r, y );
+    }
+}
+
 static void m8_fb16_send( int l, int t, int r, int b )
 {
     int w;
@@ -604,9 +639,8 @@ static void m8_fb16_send( int l, int t, int r, int b )
     if( r > m8_scr_x ) r = m8_scr_x;
     if( b > m8_scr_y ) b = m8_scr_y;
     if( m8_fb16_edge_fine( l, t, r, b ) ) {
-        l -= l % M8_FB16_SEG_W;
-        r += (M8_FB16_SEG_W - r % M8_FB16_SEG_W) % M8_FB16_SEG_W;
-        if( r > m8_scr_x ) r = m8_scr_x;
+        m8_fb16_send_rows( l, t, r, b );
+        return;
     }
     l &= ~1;
     r = (r + 1) & ~1;
@@ -958,7 +992,7 @@ static int m8_fb16_all_flat( int l, int t, int r, int b )
  * 4x4 dither depends on x & 3 and y & 3 only, so a copy that moves by a multiple
  * of 4 both ways, from no fine piece, is the card's own copy, exact; so is one at
  * any offset whose pixels each dither to one index (RAM's destination now holds
- * them). Any other is sent. The pointer
+ * them), fine piece or not, as both dithers give that index. Any other is sent. The pointer
  * is lifted from both areas, as the engine would copy it too. */
 void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b )
 {
@@ -972,8 +1006,9 @@ void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b )
     if( !m8_ov_hits( l, t, r, b ) && !m8_ov_hits( sx, sy, sx + w, sy + h ) &&
         l >= 0 && t >= 0 && sx >= 0 &&
         sy >= 0 && r <= m8_scr_x && b <= m8_scr_y && sx + w <= m8_scr_x &&
-        sy + h <= m8_scr_y && !m8_fb16_any_fine( sx, sy, sx + w, sy + h ) &&
-        ( ( ((sx - l) & 3) == 0 && ((sy - t) & 3) == 0 ) || m8_fb16_all_flat( l, t, r, b ) ) ) {
+        sy + h <= m8_scr_y &&
+        ( ( ((sx - l) & 3) == 0 && ((sy - t) & 3) == 0 &&
+            !m8_fb16_any_fine( sx, sy, sx + w, sy + h ) ) || m8_fb16_all_flat( l, t, r, b ) ) ) {
         int edge = m8_fb16_edge_fine( l, t, r, b );
 
         ++m8_fb16_stat[3];

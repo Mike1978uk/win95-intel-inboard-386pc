@@ -1877,7 +1877,6 @@ void m8_hw_polyline( const POINT FAR *pts, WORD count, BYTE color, WORD mix,
                      int clip_l, int clip_t, int clip_r, int clip_b )
 {
     WORD    i;
-    int     room;
     WORD    phase = 0;
     int     dx;
     int     dy;
@@ -1918,23 +1917,20 @@ void m8_hw_polyline( const POINT FAR *pts, WORD count, BYTE color, WORD mix,
         outpw( M8_PATT_INDEX, 0 );
         m8_room -= 7;
     }
-    /* Not cached: a CMD write sets LINEDRAW_OPT's line bits from its own. */
-    m8_room_for( 2 );
-    outpw( M8_LINEDRAW_OPT, M8_LINEDRAW_LAST_OFF );
-    outpw( M8_LINEDRAW_INDEX, 0 );
-    room = m8_room - 2;
+    /* Not cached: a CMD write sets LINEDRAW_OPT's line bits from its own. The points and phases
+     * are queued between bursts, as m8_line_solid; a failed send has reset the engine part way
+     * and the line is not redrawn. */
+    M8_Q( M8_LINEDRAW_OPT, M8_LINEDRAW_LAST_OFF );
+    M8_Q( M8_LINEDRAW_INDEX, 0 );
     for( i = 0; i < count; ++i ) {
-        if( room < 3 ) {
-            m8_wait_fifo_empty();
-            room = m8_room;
+        if( m8_qn > 2 * (M8_Q_MAX - 3) && !m8_q_send() ) {
+            return;
         }
         if( style != 0 && i > 0 ) {
-            outpw( M8_PATT_INDEX, phase );
-            --room;
+            M8_Q( M8_PATT_INDEX, phase );
         }
-        outpw( M8_LINEDRAW, pts[i].xcoord );
-        outpw( M8_LINEDRAW, pts[i].ycoord );
-        room -= 2;
+        M8_Q( M8_LINEDRAW, pts[i].xcoord );
+        M8_Q( M8_LINEDRAW, pts[i].ycoord );
         if( style != 0 && i > 0 ) {
             dx = pts[i].xcoord - pts[i - 1].xcoord;
             dy = pts[i].ycoord - pts[i - 1].ycoord;
@@ -1947,9 +1943,10 @@ void m8_hw_polyline( const POINT FAR *pts, WORD count, BYTE color, WORD mix,
             phase = (phase + (dx > dy ? dx : dy)) & 31;
         }
     }
+    if( !m8_q_send() ) {
+        return;
+    }
     /* The engine keeps this set-up for the next line of the same style. */
-    m8_room = room;
-    m8_room_ok = 1;
     m8_dp_sent( M8_DP_DASH( style, mix, opaque ), clip_l == M8_EXT_SCISSOR_MIN &&
                 clip_t == M8_EXT_SCISSOR_MIN && clip_r == M8_EXT_SCISSOR_MAX &&
                 clip_b == M8_EXT_SCISSOR_MAX );
