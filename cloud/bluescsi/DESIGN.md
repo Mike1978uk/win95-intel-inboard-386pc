@@ -165,9 +165,9 @@ CD installer's file list (`data1.hdr`):
 - Hub: Cypress CY7C65640, 04B4:6560 (enumerates). Ethernet: ADMtek ADM8515, 07A6:8515 (enumerates;
   CD also carries AX88172). Serial: Prolific PL2303 (`ser2pl.sys`). Parallel: USB printer class
   (`USBPRINT.INF`). Audio: C-Media (`CMUSB.INF`). One more set, `U2SPORT.VXD`/`U2SWDM.SYS`, unidentified.
-- Serial, parallel and audio sit behind hub port 1, which does not enumerate (one descriptor failure,
-  otherwise silent; front and second port, adapter on). Fault in the dock, not the host. Open it or use
-  a standalone PL2303 cable.
+- On Windows 11, hub port 1 (serial, parallel and audio behind it) does not enumerate: one descriptor
+  failure, otherwise silent. The dock works on an older Windows 7 machine (owner, 12-03), so the dock is
+  sound; Windows 11's handling of that port is the likelier cause.
 - The manual limits the parallel port to printers on a full-speed link; the Pico host is full speed only.
 - Route: each port a LUN with vendor commands, a Win95 COM/LPT port driver on the 5160; serial latency
   needs T130X reselection. TinyUSB host has PL2303 in recent releases; check the BlueSCSI build's version.
