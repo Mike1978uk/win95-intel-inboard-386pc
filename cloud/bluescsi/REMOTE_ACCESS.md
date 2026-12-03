@@ -112,3 +112,8 @@ with 33 of 33 bytes unfilled (filename `''`), CHECK_CONDITION, BUS_FREE - and no
 command (COUNT_FILES) failed on the host with SRB status 00 and never reached the target. So the fault is on the
 host side (T130.MPD or ASPI), and a short write can stop the adapter until restart, not only corrupt a tail.
 Every DaynaPORT write must be padded to a multiple of 128 (`DAYNAPRB` pads its ARP frame to 128 bytes).
+
+**Both faults were T130.MPD; T130X.MPD has neither (12-03, boot 590, #61).** Through `T130X.MPD`, TBGET lists the
+folder (280-byte reply), gets `log.txt` (12,703 bytes, clean text to the last line), and puts then reads back a
+1,300-byte and a 33-byte file byte-exact; the adapter answers after both short writes. Padding data-out to 128 is no
+longer needed for correctness. Test files `x1300.bin`, `x33.bin` left in the shared folder.
