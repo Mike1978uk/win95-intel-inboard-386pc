@@ -1413,5 +1413,7 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show )
     prim->lpVtbl->Release( prim );
     dd->lpVtbl->Release( dd );
     DestroyWindow( wnd );
+    /* It drew on the primary surface behind Windows' back: every window and the desktop repaint. */
+    InvalidateRect( NULL, NULL, TRUE );
     return 0;
 }

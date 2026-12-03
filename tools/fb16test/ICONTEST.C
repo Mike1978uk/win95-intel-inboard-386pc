@@ -28,5 +28,7 @@ int main( void )
     }
     DeleteObject( red );
     ReleaseDC( NULL, dc );
+    /* It drew on the screen DC behind Windows' back: every window and the desktop repaint. */
+    InvalidateRect( NULL, NULL, TRUE );
     return( 0 );
 }
