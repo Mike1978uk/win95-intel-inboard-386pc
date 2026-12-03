@@ -1,0 +1,41 @@
+== card_s8c1  driver m8s8c.drv  800x600x8  2026-12-03 08:37  1000 ms
+== card_s8n1  driver m8s8n.drv  800x600x8  2026-12-03 08:42  1000 ms
+test             card_s8c1 ops/s card_s8n1 ops/s     B/A  pixels
+text_sys                  995.0          811.5    0.82  same  <--
+text_same                1000.1         1000.4    1.00  same
+text_gui                  979.3          973.5    0.99  same
+text_varied               552.7          549.7    0.99  same
+fill_small                699.7          698.3    1.00  same
+fill_large                231.9          231.9    1.00  same
+fill_hatch                387.7          389.5    1.00  same
+fill_xor                 1938.6         1914.6    0.99  same
+dstinvert                1958.0         1932.0    0.99  same
+blit_small               2111.3         2106.9    1.00  same
+blit_large                358.5          358.5    1.00  same
+scroll                     74.1           74.1    1.00  same
+bmp_icon                  770.0          787.4    1.02  same
+bmp_card                  783.2          775.2    0.99  same
+bmp_changing              525.1          523.9    1.00  same
+bmp_large                 316.0          316.4    1.00  same
+dib_8bpp                   40.3           40.0    0.99  same
+stretch_dib                19.7           19.5    0.99  same
+stretchblt                 24.8           25.1    1.01  same
+mono_bmp                  518.8          505.1    0.97  same
+draw_icon                 295.5          301.0    1.02  same
+scr_to_mem                776.3          781.7    1.01  same
+mem_to_mem                520.3          519.2    1.00  same
+drag_frame                193.8          197.7    1.02  same
+lines                    1616.0         1568.2    0.97  DIFFER
+lines_hv                  961.4          930.5    0.97  same
+lines_dash                616.0          619.7    1.01  same
+rubber_band              1133.8         1076.6    0.95  same  <--
+setpixel                 2270.0         2239.6    0.99  same
+getpixel                 2717.9         2677.5    0.99  same
+polygon                    82.7           80.8    0.98  same
+rectangle                1005.2          969.6    0.96  same
+floodfill                   4.3            4.3    1.02  same
+cursor_move              1327.3         1335.8    1.01  same
+ellipse                    79.1           76.1    0.96  same
+focus_rect                559.5          573.8    1.03  same
+card_s8n1 faster in 0, slower in 2; pixels differ in 1 tests
+geometric mean B/A 0.989

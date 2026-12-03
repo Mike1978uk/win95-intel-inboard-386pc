@@ -612,6 +612,10 @@ int m8_hw_fill_fast( int x, int y, int w, int h, BYTE color, WORD mix )
  * 45-degree: one vector per 15 pixels, two a write, from CUR_X/CUR_Y. With LAST_PEL_OFF a
  * vector of length L draws the L pixels LINEDRAW draws and leaves the pen on the next point
  * (card, M8SSV5). The vectors go in v; returns how many, or 0 if a segment does not fit. */
+/* Off: on the card these strokes draw pixels LINEDRAW does not (M8BENCH lines) and are no
+ * faster; the model draws them the same, so the difference is unmeasured. */
+#define M8_GDI_STROKES  0
+
 static WORD m8_strokes_of( const POINT FAR *pts, WORD count, BYTE *v )
 {
     static const BYTE   dir[3][3] = { { 3, 2, 1 }, { 4, 0xFF, 0 }, { 5, 6, 7 } };  /* [sy+1][sx+1] */
@@ -658,7 +662,7 @@ int m8_hw_line_fast( const POINT FAR *pts, WORD count, BYTE color, WORD mix )
         !m8_sh_ok[M8_SH_FRGD_COLOR] || count > 6 ) {
         return( 0 );
     }
-    nv = m8_strokes_of( pts, count, v );
+    nv = M8_GDI_STROKES ? m8_strokes_of( pts, count, v ) : 0;
     if( nv != 0 && 4 + ( nv + 1 ) / 2 < n ) {
         n = 4 + ( nv + 1 ) / 2;
     } else {

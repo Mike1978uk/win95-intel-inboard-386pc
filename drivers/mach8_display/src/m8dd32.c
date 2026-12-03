@@ -2594,8 +2594,8 @@ static int m8dd_vb_in( void )
     return( m8dd_vb_set() );
 }
 
-/* One acknowledge can read clear inside a blank (card: BLOCKEND returned in 8 ms, faster than
- * the refresh), so the blank is taken as over only after two clear reads in a row. */
+/* The blank is taken as over only after two clear reads in a row, so one read that races the
+ * latch setting again cannot end it. */
 static int m8dd_vb_still( void )
 {
     return( m8dd_vb_in() || m8dd_vb_in() );
