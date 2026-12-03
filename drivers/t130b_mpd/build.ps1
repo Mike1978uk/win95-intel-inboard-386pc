@@ -1,0 +1,36 @@
+<#
+    build.ps1 - compile and link T130X.MPD, our T130B miniport (#61).
+    C compiled by MSYS2 mingw32 gcc, linked by the Win95 DDK's own LINK against SCSIPORT.LIB,
+    with the link line XTIDEMP.MPD uses. -mrtd makes stdcall the default, as Microsoft's /Gz
+    did for miniports; src/port.h gives each import its decorated name.
+    Prints the commit and whether the tree was clean: a binary that cannot be traced to a
+    commit is not evidence (technique 89).
+#>
+param([string] $DdkRoot = 'C:\Users\lycet\OneDrive\Desktop\XT_project\Windows95_ddk')
+$ErrorActionPreference = 'Stop'
+$here = $PSScriptRoot
+$src  = Join-Path $here 'src'
+$out  = Join-Path $here 'build'
+$inc  = Join-Path $DdkRoot 'BLOCK\INC'
+$lib  = Join-Path $DdkRoot 'BLOCK\LIB'
+$link = Join-Path $DdkRoot 'MSVC20\LINK.EXE'
+$gcc  = 'C:\msys64\mingw32\bin\gcc.exe'
+foreach ($p in @($inc, $lib, $link, $gcc)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
+New-Item -ItemType Directory -Force $out | Out-Null
+$env:PATH = "C:\msys64\mingw32\bin;$env:PATH"
+
+$obj = Join-Path $out 't130x.obj'
+& $gcc -c -Os -Wall -Werror -mrtd -march=i386 -mno-sse -ffreestanding -fno-builtin `
+    -fno-stack-protector -fno-asynchronous-unwind-tables "-I$inc" -o $obj (Join-Path $src 't130x.c')
+if ($LASTEXITCODE -ne 0) { throw "gcc failed (exit $LASTEXITCODE)" }
+
+$mpd = Join-Path $out 'T130X.MPD'
+& $link -machine:i386 -align:0x200 -subsystem:native -base:0x10000 '-entry:DriverEntry@8' `
+    "-out:$mpd" "-map:$(Join-Path $out 'T130X.MAP')" $obj (Join-Path $lib 'scsiport.lib')
+if ($LASTEXITCODE -ne 0) { throw "LINK failed (exit $LASTEXITCODE)" }
+
+$head  = git -C $here rev-parse --short HEAD
+$dirty = if (git -C $here status --porcelain -- .) { 'DIRTY' } else { 'clean' }
+$md5   = (Get-FileHash $mpd -Algorithm MD5).Hash
+Write-Host ("T130X.MPD {0} B md5 {1}  tree {2} {3}" -f (Get-Item $mpd).Length, $md5, $head, $dirty)
+Add-Content (Join-Path $here 'build_ledger.tsv') ("{0}`t{1}`t{2}`t{3}" -f (Get-Date -Format s), $head, $dirty, $md5)
