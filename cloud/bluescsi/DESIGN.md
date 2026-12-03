@@ -157,6 +157,22 @@ Both are full speed only. A USB stick as a LUN needs no 5160 driver; keyboard an
 need a vendor command plus a polling VxD, as the issue says. Recommendation: do the USB stick
 first, on the native port, as a separate stream after hosted LUNs are proven on the 5160.
 
+### Serial and parallel through a USB dock (owner, 12-03)
+
+Candidate: Targus PAEPR090 (owner's, CD copied locally). Chips, from a Win11 plug-in (USB IDs) and the
+CD installer's file list (`data1.hdr`):
+
+- Hub: Cypress CY7C65640, 04B4:6560 (enumerates). Ethernet: ADMtek ADM8515, 07A6:8515 (enumerates;
+  CD also carries AX88172). Serial: Prolific PL2303 (`ser2pl.sys`). Parallel: USB printer class
+  (`USBPRINT.INF`). Audio: C-Media (`CMUSB.INF`). One more set, `U2SPORT.VXD`/`U2SWDM.SYS`, unidentified.
+- Serial, parallel and audio sit behind hub port 1, which does not enumerate (one descriptor failure,
+  otherwise silent; front and second port, adapter on). Fault in the dock, not the host. Open it or use
+  a standalone PL2303 cable.
+- The manual limits the parallel port to printers on a full-speed link; the Pico host is full speed only.
+- Route: each port a LUN with vendor commands, a Win95 COM/LPT port driver on the 5160; serial latency
+  needs T130X reselection. TinyUSB host has PL2303 in recent releases; check the BlueSCSI build's version.
+- HP 2005pr (also owned): DisplayLink video, no serial or parallel; hub use only.
+
 ## Order on the 5160
 
 1. Hosted LUNs: does Win95 see ID 5 LUN 1? (Everything else depends on this.)
