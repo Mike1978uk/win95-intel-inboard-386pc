@@ -35,3 +35,58 @@ grad  dx 222 dy 2      sends    1  pixels   24000  copies 0
 grad  dx 224 dy 4      sends    0  pixels       0  copies 1
 flat  overlap 3,1      sends    2  pixels    7680  copies 1
 fill  odd edges        sends    2  pixels    7680  copies 2
+M8X4 repaint_check
+flat  dx 221 dy 0      sends    1  pixels   22336  copies 3
+flat  dx 223 dy 1      sends    1  pixels   16634  copies 3
+flat  dx 225 dy 7      sends    1  pixels   18988  copies 2
+flat  dx 222 dy 2      sends    1  pixels   14132  copies 1
+flat  dx 224 dy 4      sends    1  pixels   17000  copies 3
+grad  dx 221 dy 0      sends    1  pixels   26656  copies 0
+grad  dx 223 dy 1      sends    1  pixels   24080  copies 0
+grad  dx 225 dy 7      sends    1  pixels   26208  copies 0
+grad  dx 222 dy 2      sends    1  pixels   23680  copies 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+flat  overlap 3,1      sends    1  pixels    4576  copies 0
+fill  odd edges        sends    2  pixels       0  copies 1
+M8X4 before_x52
+flat  dx 221 dy 0      sends    2  pixels    7680  copies 1
+flat  dx 223 dy 1      sends    2  pixels    7680  copies 1
+flat  dx 225 dy 7      sends    2  pixels    6912  copies 1
+flat  dx 222 dy 2      sends    0  pixels       0  copies 1
+flat  dx 224 dy 4      sends    0  pixels       0  copies 1
+grad  dx 221 dy 0      sends    1  pixels   26880  copies 0
+grad  dx 223 dy 1      sends    1  pixels   26880  copies 0
+grad  dx 225 dy 7      sends    1  pixels   26880  copies 0
+grad  dx 222 dy 2      sends    1  pixels   24000  copies 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+flat  overlap 3,1      sends    2  pixels    7680  copies 1
+fill  odd edges        sends    2  pixels    7680  copies 2
+ellipse odd edges      sends    0  pixels       0  copies 0
+M8X4 before_x52_rgn
+flat  dx 221 dy 0      sends    2  pixels    7680  copies 1
+flat  dx 223 dy 1      sends    2  pixels    7680  copies 1
+flat  dx 225 dy 7      sends    2  pixels    6912  copies 1
+flat  dx 222 dy 2      sends    0  pixels       0  copies 1
+flat  dx 224 dy 4      sends    0  pixels       0  copies 1
+grad  dx 221 dy 0      sends    1  pixels   26880  copies 0
+grad  dx 223 dy 1      sends    1  pixels   26880  copies 0
+grad  dx 225 dy 7      sends    1  pixels   26880  copies 0
+grad  dx 222 dy 2      sends    1  pixels   24000  copies 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+flat  overlap 3,1      sends    2  pixels    7680  copies 1
+fill  odd edges        sends    2  pixels    7680  copies 2
+region odd edges       sends  162  pixels    7552  copies 80
+M8X4 card_x52
+flat  dx 221 dy 0      sends    2  pixels    7680  copies 1
+flat  dx 223 dy 1      sends    2  pixels    7680  copies 1
+flat  dx 225 dy 7      sends    2  pixels    6912  copies 1
+flat  dx 222 dy 2      sends    0  pixels       0  copies 1
+flat  dx 224 dy 4      sends    0  pixels       0  copies 1
+grad  dx 221 dy 0      sends    1  pixels   26880  copies 0
+grad  dx 223 dy 1      sends    1  pixels   26880  copies 0
+grad  dx 225 dy 7      sends    1  pixels   26880  copies 0
+grad  dx 222 dy 2      sends    1  pixels   24000  copies 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+flat  overlap 3,1      sends    2  pixels    7680  copies 1
+fill  odd edges        sends    2  pixels    7680  copies 2
+region odd edges       sends  160  pixels    7488  copies 80

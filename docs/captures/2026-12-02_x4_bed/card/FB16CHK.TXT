@@ -33,3 +33,4 @@ card_x4  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
 card_x4e  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
 card_x4e_after  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
 card_edge  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
+card_x52  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0

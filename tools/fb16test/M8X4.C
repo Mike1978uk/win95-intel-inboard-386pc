@@ -105,7 +105,20 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show_ )
     mark();
     fill( 501, 403, 701, 523, RGB( 192, 192, 192 ) );
     show( "fill  odd edges" );
+    /* Scanline spans (an elliptic region) whose ends cut the desktop's pieces. */
+    {
+        HBRUSH  br = CreateSolidBrush( RGB( 192, 192, 192 ) );
+        HRGN    rg = CreateEllipticRgn( 461, 251, 661, 371 );
+
+        mark();
+        FillRgn( dc, rg, br );
+        show( "region odd edges" );
+        DeleteObject( rg );
+        DeleteObject( br );
+    }
     ReleaseDC( NULL, dc );
+    /* It drew on the screen DC behind Windows' back: every window and the desktop repaint. */
+    InvalidateRect( NULL, NULL, TRUE );
     fclose( out );
     return( 0 );
 }

@@ -787,7 +787,7 @@ static void m8_fb16_send_edges( int l, int t, int r, int b )
     if( l % M8_FB16_SEG_W != 0 ) {
         m8_fb16_send( el, t, el + M8_FB16_SEG_W, b );
     }
-    if( r % M8_FB16_SEG_W != 0 && r < m8_scr_x && er != el ) {
+    if( r % M8_FB16_SEG_W != 0 && r < m8_scr_x && (er != el || l % M8_FB16_SEG_W == 0) ) {
         m8_fb16_send( er, t, er + M8_FB16_SEG_W, b );
     }
 }
@@ -1266,6 +1266,53 @@ static int m8_fb16_flat( WORD c )
     return( last_i );
 }
 
+/* The spans of a scanline list, filled by the engine, forgotten piece by piece; with `fine`, a
+ * fine piece a span cuts at either end first goes out whole from RAM, as m8_fb16_send_edges.
+ * Pieces in the list's box that no span touches keep their marks. */
+static void m8_fb16_spans_done( WORD wStyle, WORD wCount, const short FAR *w, int cl, int ct,
+                                int cr, int cb, int fine )
+{
+    const short FAR *p = w;
+    const short FAR *xs;
+    WORD            recs = wStyle == OS_POLYSCANLINE ? wCount : 1;
+    WORD            n;
+    WORD            i;
+    int             y0;
+    int             y1;
+    int             x0;
+    int             x1;
+
+    for( ; recs > 0; --recs ) {
+        if( wStyle == OS_POLYSCANLINE ) {
+            n = (WORD)p[0];
+            y0 = p[1];
+            y1 = p[2];
+            xs = p + 3;
+            p += n + 4;
+        } else {
+            n = (WORD)((wCount - 1) * 2);
+            y0 = p[1];
+            y1 = y0 + 1;
+            xs = p + 2;
+        }
+        if( y0 < ct ) y0 = ct;
+        if( y1 > cb ) y1 = cb;
+        for( i = 0; y0 < y1 && i + 1 < n; i += 2 ) {
+            x0 = xs[i] < cl ? cl : xs[i];
+            x1 = xs[i + 1] > cr ? cr : xs[i + 1];
+            if( x0 >= x1 ) {
+                continue;
+            }
+            if( fine && m8_fb16_edge_fine( x0, y0, x1, y1 ) ) {
+                m8_fb16_forget( x0, y0, x1, y1 );
+                m8_fb16_send_edges( x0, y0, x1, y1 );
+            } else {
+                m8_fb16_forget( x0, y0, x1, y1 );
+            }
+        }
+    }
+}
+
 /* A scanline list already drawn in RAM. In one colour the palette holds exactly it goes as engine
  * spans, which cost a few writes a row where its box as pixels costs a word per two pixels.
  * RAM is what decides: a pattern or a mix over mixed pixels is not one colour, so it is sent. */
@@ -1349,7 +1396,7 @@ static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPR
         return;
     }
     ix = one ? m8_fb16_flat( c ) : -1;
-    if( ix < 0 || m8_fb16_edge_fine( box.l, box.t, box.r, box.b ) ) {
+    if( ix < 0 ) {
         m8_fb16_flush( &box );
         return;
     }
@@ -1357,7 +1404,8 @@ static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPR
     m8_hw_fill_begin( (BYTE)ix, M8_MIX_SRC_FRGD | M8_MIX_REPLACE );
     m8_hw_scan_spans( wStyle == OS_POLYSCANLINE, wCount, w, cl, ct, cr, cb, NULL );
     m8_leave();
-    m8_fb16_forget( box.l, box.t, box.r, box.b );
+    m8_fb16_spans_done( wStyle, wCount, w, cl, ct, cr, cb,
+                        m8_fb16_any_fine( box.l, box.t, box.r, box.b ) );
 }
 
 WORD m8_fb16_output( LPPDEVICE lpDestDev, WORD wStyle, WORD wCount, LPPOINT lpPoints,

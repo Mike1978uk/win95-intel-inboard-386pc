@@ -28,3 +28,11 @@ Solid fills (12-03, `card_edge`, boot 569): `m8_fb16_solid` fills and resends on
 rectangle as pixels). New M8X4 case "fill odd edges" (200x120 at 501,403 over refined desktop): 7,680 pixels
 (was ~26,880). FB16CHK 0; bench vs `card_x45i_1,2` pixels same in 36; geomean 0.942 from mem_to_mem 104 and
 cursor_move 319 (both in their slow modes), the rest 0.96-1.07. Same build has GDI strokes off.
+
+## X52 scanline fills (card, 12-03, `M8X52.DRV`, bench `card_x521`)
+
+Scanline fills no longer flush their whole box when a span end cuts a fine piece: the engine fills and
+only the cut pieces go out. Card: pixels same in all M8BENCH tests, FB16CHK 0, geomean 0.993 (one bench;
+mem_to_mem 0.34 / cursor_move 3.48 are the known bimodal pair). M8X4 never reached the path: `Ellipse`
+sent nothing before the change, and `FillRgn` goes as 80 rectangles (162 -> 160 sends, 7,552 -> 7,488
+pixels). A probe that drives OS_POLYSCANLINE over fine pieces is still owed.
