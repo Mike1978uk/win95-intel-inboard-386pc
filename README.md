@@ -550,17 +550,13 @@ rather than a DMA-reach one — is on the issue.
 | [#41](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/41) | Pace the polling in every driver that spins. `XTIDEMP.MPD` done (2026-10-11); `HSFLOP.PDR` is not a target; `T130.MPD` now runs on IRQ 3; `ELNK3.VXD` not yet looked at |
 | [#43](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/43) | IOCHRDY: what a held bus actually costs. Our own three-window fit already isolates it - per bus cycle **1.978 us** (XT-CF ROM) against **3.805 us** (Mach8 video), same machine, same fixed sync term. And **86Box models no bus stall at all**, so any lever whose whole benefit is holding the bus for less time measures as zero in the bed |
 | [#47](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/47) | FastDoom: settings that give Sound Blaster sound and a usable frame rate |
-| [#48](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/48) | Optimisation timeline: what each change bought, from first boot to now |
 | [#49](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/49) | Mach8 display driver: the project's own Windows 95 driver for the Graphics Ultra, at 8 and 16 bpp, with DirectDraw and Direct3D, running on the 5160 |
 | [#50](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/50) | BlueSCSI v2 (Pico 2 W) as a multi-device SCSI bridge: storage, DaynaPort network, USB |
 | [#51](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/51) | Does a different filesystem cut bus bytes on Windows 95 OSR1? |
 | [#52](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/52) | What can `xtide_mpd` learn from WINDISK's PDR and IDE code? |
-| [#53](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/53) | Leads from a survey of linked GitHub repositories |
-| [#54](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/54) | Change detection by hash: rules learned on the Mach8 16 bpp driver |
 | [#57](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/57) | Apply the Mach8 driver's learnings to our other drivers and VxDs |
 | [#58](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/58) | DirectX on the 5160: DirectDraw, DirectSound, Direct3D. Doom 95 runs windowed with sound at 8 bpp; full-screen low resolutions and mode changes are open |
 | [#60](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/60) | Video playback (AVI) on the 5160: which path and frame size. Plan only: Cinepak/Video 1 decode cost and a player are not chosen; ISA memory writes measured 1.83 us/B, no flush; M8VGAW (VGA-half write cost) built, not run |
-| [#59](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/59) | Tests left for a local session by the cloud session of 2026-10-23 to 2026-11-04 |
 
 Issues are labelled **`emulator`** or **`real-hardware`** so you can pick by what you have, and
 **`upstream`** marks the ones destined for 86Box itself.
