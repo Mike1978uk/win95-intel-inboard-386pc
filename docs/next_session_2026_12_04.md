@@ -3,7 +3,18 @@
 **Standing:** prescribed tasks (commits/pushes, research, write-ups, bed chores) go to cheaper agents —
 Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
 
-Plan: `docs/worklist.md`, graphics first.
+## Start here (owner, 12-03): two streams
+
+1. **Priority: finish the BlueSCSI / T130B driver (#61, #50)** - branch `t130b-miniport`, card already on T130X.MPD.
+   In order: Toolbox rerun + SD image mount through T130X; stage 2 (IRQ 3 handler, then disconnect/reselection,
+   fork model of a disconnecting target first); firmware: hold DaynaPORT READ, pad packets to 128, several per
+   READ; measure against the 3C509B (table in `docs/t130b_miniport_plan.md`); NDIS driver.
+2. **USB storage via SCSI** - owner is getting a powered hub (and printing an enclosure): Pico native port in USB host
+   mode, a stick as another LUN of ID 5 (`cloud/bluescsi/DESIGN.md` s4). Test once the hub arrives; Sonnet agent
+   checks prior art before anything public calls it a first. Firmware updates: SD file or BOOTSEL.
+3. **In tandem: graphics on the bed** (`vm_5160_now`), worklist graphics section, while the card does the SCSI work.
+
+Plan: `docs/worklist.md` (graphics section + #50 lines).
 
 ## Done 12-03, later: T130B miniport (#61, branch `t130b-miniport`)
 
