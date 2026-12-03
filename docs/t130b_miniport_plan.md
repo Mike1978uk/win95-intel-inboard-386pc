@@ -77,6 +77,9 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
 - Next, stage 2 (owner: get rid of polling): IRQ 3 handler (53C80 interrupt, 53C400 gated IRQ), IDENTIFY with
   disconnect, Select Enable for reselection; fork model needs a target that disconnects before the bed can test it.
   Open: bed MODE SELECT returned target status FC (card 00) - unexplained.
+- 12-03, stage 2 step a: **the card's interrupt reaches IRQ 3**, gated by 53C400 control bit 4; IRQ 3 is free under
+  Win95 (`docs/captures/2026-12-03_irq3_card/`, `tools/c400prb/prbirq.c`). Next: a disconnecting target and
+  reselection in the fork's model, then the IRQ 3 handler on the bed.
 
 ## DaynaPORT against the 3C509B (estimate 12-03, not measured)
 

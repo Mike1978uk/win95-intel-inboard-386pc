@@ -1,0 +1,5 @@
+PRBIRQ base 340, IRQ 3 (INT 0Bh)
+trial 0 gate off: ctl 80 bus 00 | chip IRQ seen in 2000/2000 reads, BAS after 18 | IRQ 3 handler ran 0 time(s), BAS in handler 00
+trial 1 gate on : ctl 90 bus 00 | chip IRQ seen in 2000/2000 reads, BAS after 18 | IRQ 3 handler ran 1 time(s), BAS in handler 18
+trial 2 gate on : ctl 90 bus 00 | chip IRQ seen in 2000/2000 reads, BAS after 18 | IRQ 3 handler ran 1 time(s), BAS in handler 18
+PIC mask was AC (bit 3 masked)
