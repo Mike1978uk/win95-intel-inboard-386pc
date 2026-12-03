@@ -10,3 +10,16 @@ a zero byte padding an odd count, LAST_PEL_OFF + DIR_TYPE). Which pixels differ 
 
 Action: GDI strokes switched off (`M8_GDI_STROKES 0`, m8hw.c); no gain to keep them for. M8SHOW's HUD strokes
 (DOS, card-verified) are unaffected.
+
+## Probes, same day (card DOSNET boot, bed `vm_6695_w2` on fork `auto-irq9`)
+
+- **M8SSV6** (`tools/m8seq/M8SSV6.ASM`, cases from `M8SSV6_GEN.py`, compare `m8ssv6_cmp.py`): 44 polylines -
+  eight directions x lengths 1/3/15/16/20 and four corners - by LINEDRAW (OPT 04h) and by strokes exactly as
+  `m8_hw_line_fast` sends them (OPT 0Ch, CUR_X/CUR_Y, two vectors a word, 00h pad). Card = bed byte for byte, and
+  strokes = LINEDRAW in all 44 (`../2026-12-02_d3_ssv4/5160_M8SSV6.BIN`, `../2026-10-10_a6/ssv6_bed/`).
+- **M8SSV7**: LINEDRAW, ten-vector strokes, LINEDRAW, strokes, with and without idle waits between them: same
+  540 pixels either way (`5160_M8SSV7.BIN`). No race on the LINEDRAW_OPT write.
+- So the strokes are right in isolation; M8BENCH `lines` (hash 6fd0736c in every 8 bpp card run since 10-10, 93176798
+  with strokes) differs through state left by other Windows drawing. Next, if wanted: an 8 bpp SCRGRAB of `lines`
+  with and without strokes to find the differing lines (two card cycles). Gain at stake: 2 writes per short H/V/45
+  line, 8 bpp only.
