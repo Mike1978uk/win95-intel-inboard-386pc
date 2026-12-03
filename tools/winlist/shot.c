@@ -1,8 +1,10 @@
 /* SHOT: save the screen as a 24-bit BMP, for machines where the remote agent's own screenshot
- * fails (Win32 1460 at 16 bpp under the Mach8 driver). Uses only GDI: BitBlt from the screen DC
+ * fails: its helper is killed after 7.5 s, and a full 800x600x16 read-back through the Mach8
+ * driver takes longer (16 s on the 5160). Uses only GDI: BitBlt from the screen DC
  * into a DIB section, so the picture is what the display driver reads back.
  *
- *   SHOT [file]              default C:\SHOT.BMP
+ *   SHOT [fg] [file]         default C:\SHOT.BMP; fg = only the foreground window (a dialog),
+ *                            far quicker than the whole screen at 16 bpp
  *
  * No C runtime: retail Win95 has no MSVCRT.DLL. Imports KERNEL32, USER32 and GDI32 only.
  * Build (MSYS2 mingw32):
@@ -23,9 +25,12 @@ void entry( void )
 {
     const char          *c = GetCommandLineA();
     const char          *name = "C:\\SHOT.BMP";
+    int                 x = 0;
+    int                 y = 0;
     int                 w = GetSystemMetrics( SM_CXSCREEN );
     int                 h = GetSystemMetrics( SM_CYSCREEN );
-    DWORD               row = ((DWORD)w * 3 + 3) & ~3UL;
+    DWORD               row;
+    RECT                rc;
     BITMAPINFO          bi;
     BITMAPFILEHEADER    fh;
     HDC                 scr;
@@ -44,9 +49,19 @@ void entry( void )
         for( ; *c && *c != ' '; ++c );
     }
     for( ; *c == ' '; ++c );
+    if( c[0] == 'f' && c[1] == 'g' && (c[2] == ' ' || c[2] == '\0') ) {
+        for( c += 2; *c == ' '; ++c );
+        if( GetForegroundWindow() != NULL && GetWindowRect( GetForegroundWindow(), &rc ) ) {
+            x = rc.left < 0 ? 0 : rc.left;
+            y = rc.top < 0 ? 0 : rc.top;
+            w = (rc.right < w ? rc.right : w) - x;
+            h = (rc.bottom < h ? rc.bottom : h) - y;
+        }
+    }
     if( *c ) {
         name = c;
     }
+    row = ((DWORD)w * 3 + 3) & ~3UL;
     zero( &bi, sizeof( bi ) );
     bi.bmiHeader.biSize = sizeof( bi.bmiHeader );
     bi.bmiHeader.biWidth = w;
@@ -59,7 +74,7 @@ void entry( void )
     bmp = CreateDIBSection( scr, &bi, DIB_RGB_COLORS, &bits, NULL, 0 );
     if( mem != NULL && bmp != NULL ) {
         SelectObject( mem, bmp );
-        BitBlt( mem, 0, 0, w, h, scr, 0, 0, SRCCOPY );
+        BitBlt( mem, 0, 0, w, h, scr, x, y, SRCCOPY );
         GdiFlush();
         zero( &fh, sizeof( fh ) );
         fh.bfType = 0x4D42;
