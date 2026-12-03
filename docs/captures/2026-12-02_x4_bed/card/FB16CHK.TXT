@@ -30,3 +30,5 @@ fine-card-1  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
 fine-moves-1  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
 m8bg1  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
 card_x4  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
+card_x4e  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0
+card_x4e_after  0 pixels differ, in 800,600 - 0,0; sends entered during a send 0

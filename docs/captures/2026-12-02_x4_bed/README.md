@@ -17,3 +17,9 @@ copies (0 sent), but at odd x (1,0 / 3,1 / 5,7 and the 3,1 overlap) the card sti
 pixels), where the bed sent 0. Not explained yet; the card runs M8FINE (fine-dither pieces refuse a copy),
 the bed does not - check first. M8VBT: BLOCKBEGIN 68.8 Hz, BLOCKEND 72.0 Hz, calls 11.0-16.6 ms (two-read
 fix: shortest call 8.4 -> 11.0 ms, still ends early).
+
+Cause of the odd-x sends (12-03): M8FINE had refined the desktop, and the destination's edges cut refined
+32-px pieces (`m8_fb16_edge_fine`), so the copy was refused; 2,2 passed only because earlier copies had
+cleared those pieces. The bed runs no M8FINE. Fix: copy anyway, then send the two cut edge pieces whole.
+Card (`card_x4e`, boot 566): odd-offset flat copies 1 engine copy + 6,912-7,680 pixels (was 19,392-26,880);
+FB16CHK 0 differ; M8BENCH vs `card_x45i_1,2` pixels same in 36, 0.971x (cursor_move 316 = its slow mode).
