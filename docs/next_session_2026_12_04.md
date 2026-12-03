@@ -19,7 +19,7 @@ Plan: `docs/worklist.md`, graphics first.
 
 **Next for #61 (owner: "get rid of polling"):** stage 2 - IRQ 3 interrupt handler, IDENTIFY with disconnect,
 Select Enable + reselection; the fork model needs a disconnecting target first. Then BlueSCSI firmware holds a
-DaynaPORT READ until a packet arrives. Then a Win95 NDIS driver over it (#50). Open: bed MODE SELECT target
+DaynaPORT READ until a packet arrives. Then a Win95 NDIS driver over it (#50). Also owed: rerun the BlueSCSI Toolbox on the card through T130X (its replies are short reads, the junk case) and mount an SD image from it. Open: bed MODE SELECT target
 status FC. Bed `vm_5160_dbg` carries an extra test disk at ID 6 (`c400test.img`; config backup
 `86box.cfg.pre_c400`). Every iteration commits to `t130b-miniport` via Haiku, README/plan linked to #61.
 
