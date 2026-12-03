@@ -777,16 +777,32 @@ static void m8_fb16_solid_core( int l, int t, int r, int b, WORD c )
     }
 }
 
+/* Fine pieces cut by l .. r at its left or right edge, already forgotten, sent whole from RAM:
+ * left part fine and part redrawn under one mark, they would no longer match it. */
+static void m8_fb16_send_edges( int l, int t, int r, int b )
+{
+    int el = l - l % M8_FB16_SEG_W;
+    int er = (r - 1) - (r - 1) % M8_FB16_SEG_W;
+
+    if( l % M8_FB16_SEG_W != 0 ) {
+        m8_fb16_send( el, t, el + M8_FB16_SEG_W, b );
+    }
+    if( r % M8_FB16_SEG_W != 0 && r < m8_scr_x && er != el ) {
+        m8_fb16_send( er, t, er + M8_FB16_SEG_W, b );
+    }
+}
+
 static void m8_fb16_solid( int l, int t, int r, int b, WORD c )
 {
-    if( m8_fb16_edge_fine( l, t, r, b ) ) {
-        m8_fb16_send( l, t, r, b );
-        return;
-    }
+    int edge = m8_fb16_edge_fine( l, t, r, b );
+
     m8_cur_lift( l, t, r, b );
     m8_fb16_solid_core( l, t, r, b, c );
     m8_leave();
     m8_fb16_known( l, t, r, b, c );
+    if( edge ) {
+        m8_fb16_send_edges( l, t, r, b );
+    }
 }
 
 static long m8_fb16_area( const M8_FB16_RECT *a )
@@ -955,11 +971,7 @@ void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b )
         sy >= 0 && r <= m8_scr_x && b <= m8_scr_y && sx + w <= m8_scr_x &&
         sy + h <= m8_scr_y && !m8_fb16_any_fine( sx, sy, sx + w, sy + h ) &&
         ( ( ((sx - l) & 3) == 0 && ((sy - t) & 3) == 0 ) || m8_fb16_all_flat( l, t, r, b ) ) ) {
-        /* A fine piece the destination cuts at its edge would be left part fine, part copied,
-         * under one mark: after the copy the edge pieces go out whole from RAM. */
         int edge = m8_fb16_edge_fine( l, t, r, b );
-        int el = l - l % M8_FB16_SEG_W;
-        int er = (r - 1) - (r - 1) % M8_FB16_SEG_W;
 
         ++m8_fb16_stat[3];
         m8_fb16_forget( l, t, r, b );
@@ -968,12 +980,7 @@ void m8_fb16_copy_rect( int sx, int sy, int l, int t, int r, int b )
         m8_hw_copy( sx, sy, l, t, w, h );
         m8_leave();
         if( edge ) {
-            if( l % M8_FB16_SEG_W != 0 ) {
-                m8_fb16_send( el, t, el + M8_FB16_SEG_W, b );
-            }
-            if( r % M8_FB16_SEG_W != 0 && r < m8_scr_x && er != el ) {
-                m8_fb16_send( er, t, er + M8_FB16_SEG_W, b );
-            }
+            m8_fb16_send_edges( l, t, r, b );
         }
         return;
     }

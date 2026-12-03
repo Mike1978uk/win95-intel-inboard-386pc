@@ -101,6 +101,10 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show_ )
     mark();
     BitBlt( dc, 23, 381, 200, 120, dc, 20, 380, SRCCOPY );
     show( "flat  overlap 3,1" );
+    /* A fill whose edges cut the desktop's pieces, refined by M8FINE on the card. */
+    mark();
+    fill( 501, 403, 701, 523, RGB( 192, 192, 192 ) );
+    show( "fill  odd edges" );
     ReleaseDC( NULL, dc );
     fclose( out );
     return( 0 );

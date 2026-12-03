@@ -16,10 +16,15 @@ Card (`card/`, label `card_x41`): M8BENCH against `card_x45i_1,card_x45i_2` pixe
 copies (0 sent), but at odd x (1,0 / 3,1 / 5,7 and the 3,1 overlap) the card still sends (19,392-26,880
 pixels), where the bed sent 0. Not explained yet; the card runs M8FINE (fine-dither pieces refuse a copy),
 the bed does not - check first. M8VBT: BLOCKBEGIN 68.8 Hz, BLOCKEND 72.0 Hz, calls 11.0-16.6 ms (two-read
-fix: shortest call 8.4 -> 11.0 ms, still ends early).
+fix: shortest call 8.4 -> 11.0 ms; 72.0 Hz is one blank a call, short calls are timeslice jitter, `worklist_done.md:72`).
 
 Cause of the odd-x sends (12-03): M8FINE had refined the desktop, and the destination's edges cut refined
 32-px pieces (`m8_fb16_edge_fine`), so the copy was refused; 2,2 passed only because earlier copies had
 cleared those pieces. The bed runs no M8FINE. Fix: copy anyway, then send the two cut edge pieces whole.
 Card (`card_x4e`, boot 566): odd-offset flat copies 1 engine copy + 6,912-7,680 pixels (was 19,392-26,880);
 FB16CHK 0 differ; M8BENCH vs `card_x45i_1,2` pixels same in 36, 0.971x (cursor_move 316 = its slow mode).
+
+Solid fills (12-03, `card_edge`, boot 569): `m8_fb16_solid` fills and resends only cut edge pieces (was: whole
+rectangle as pixels). New M8X4 case "fill odd edges" (200x120 at 501,403 over refined desktop): 7,680 pixels
+(was ~26,880). FB16CHK 0; bench vs `card_x45i_1,2` pixels same in 36; geomean 0.942 from mem_to_mem 104 and
+cursor_move 319 (both in their slow modes), the rest 0.96-1.07. Same build has GDI strokes off.
