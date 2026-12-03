@@ -165,7 +165,7 @@ mode); words 3-9 = timing. The card (`eeprom_card_5160_2026_10_07.nvr`):
 
 | Record | Word 0 | Mode keys | Timing words 3-9 |
 |---|---|---|---|
-| 0Dh | 0000 | 1211, 0000 | 6509 559A E80B 0000 0000 3E40 0000 |
+| 0Dh | 0040 | 1211, 0000 | 6509 559A E80B 0000 0000 3E40 0000 |
 | 18h | 4040 | 5463, 6A00 | 7E4B 6896 3203 0000 0000 1F00 0000 |
 | 23h | 0040 | 6567, 5500 | 4C24 420B 0208 0000 0000 FD60 0000 |
 | 2Eh | 0140 | 6800, 0000 | C79F A00A 08F8 07FF 0861 0A33 162D (the set decoded earlier: H_TOTAL C7 ... CLOCK_SEL 2D, FIFO 16) |
@@ -173,7 +173,7 @@ mode); words 3-9 = timing. The card (`eeprom_card_5160_2026_10_07.nvr`):
 **Which chip each record serves (ROM branches 7341h / 73BEh, static reading 10-16):** word 0's high byte bit 0 = 1 ->
 **Mach8** record: 73BEh stores words 3-9 as H_TOTAL/H_DISP, H_SYNC_STRT/H_SYNC_WID, V_TOTAL, V_DISP, V_SYNC_STRT,
 V_SYNC_WID/DISP_CNTL, CLOCK_SEL/FIFO - only record 2Eh (0140h). Bit 0 = 0 -> **28800** record, keyed by VGA BIOS mode
-numbers; 7341h reads its timing only when word 0 bit 6 is set: 0Dh = modes 12h/11h, no custom timing; 18h = 54h/63h/6Ah,
+numbers; 7341h reads its timing only when word 0 bit 6 is set: 0Dh = modes 12h/11h (word 0 is 0040: bit 6 set, so its timing is read too; corrected 12-03); 18h = 54h/63h/6Ah,
 the 800x600 modes (matches the card's 800x600 FlexView setting); 23h = 65h/67h/55h, the 1024x768 modes.
 Previously "words 10h-15h and 23h-2Fh not yet decoded".
 
