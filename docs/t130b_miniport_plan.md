@@ -77,3 +77,18 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
 - Next, stage 2 (owner: get rid of polling): IRQ 3 handler (53C80 interrupt, 53C400 gated IRQ), IDENTIFY with
   disconnect, Select Enable for reselection; fork model needs a target that disconnects before the bed can test it.
   Open: bed MODE SELECT returned target status FC (card 00) - unexplained.
+
+## DaynaPORT against the 3C509B (estimate 12-03, not measured)
+
+Both sit on the same 8-bit XT bus: data costs ~3.8 us/B with word I/O (09-20), so either card tops out near
+250 KB/s, below 10 Mbit Ethernet. The difference is the cost per packet.
+
+| Cost | Now | Fix |
+|---|---|---|
+| Each packet is a whole SCSI command (select, CDB, status) | 12 ms empty poll (card, 12-03), incl. Windows and BlueSCSI response | Stage 2: one command per packet, no empty polls |
+| Packet length unknown, so the read goes by PIO | ~tens of ms for 1,500 B (estimate) | Firmware pads each packet to a multiple of 128 so block mode carries it: ~6 ms for 1,500 B |
+| One packet per READ | - | Firmware returns several queued packets per READ |
+| Pico W WiFi latency | not measured | Cannot remove; hurts latency more than bulk |
+
+Expected: bulk transfers close to the 3C509B; small-packet traffic slower. Measure before the 3C509B is pulled:
+DAYNAPRB times full-size frame reads once the padding firmware is in; the same transfer on both cards once NDIS works.
