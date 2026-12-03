@@ -7,10 +7,9 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Graphics (Mach8, VGA half, DirectDraw/3D, video model)
 
-- [ ] **A3 Model fixes from A1/A2** - M8A2 bed (fork `1de1577b4`) = card in all but SUBSYS_STAT bit 0 (latch timing): fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: card draws GDI short strokes differently from LINEDRAW where the model does not (M8BENCH lines, `docs/captures/2026-12-03_strokes_card8/`), which pixels unmeasured; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
+- [ ] **A3 Model fixes from A1/A2** - M8A2 bed (fork `1de1577b4`) = card in all but SUBSYS_STAT bit 0 (latch timing): fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: GDI short strokes change M8BENCH `lines` on the card only, though M8SSV6/7 show them exact and race-free in DOS (`docs/captures/2026-12-03_strokes_card8/`): next an 8 bpp SCRGRAB diff; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
 - [ ] **X2-X3 16 bpp, what is left** (#49) - X2 DirectDraw off-screen surfaces at 16 bpp (create16 takes primary + back only); X3 icons/text in spare rows (saved bits done). Both design items (S9b).
 - [ ] **X52 Fine pieces cut by draws, from the 12-03 retro** *local* - solid fills resend only cut edge pieces (card 12-03: 7,680 pixels for a 200x120 fill, was ~26,880; FB16CHK 0); open: scanline fills (`m8_fb16_scan_sent`, interior spans cut pieces too), copy from a refined but flat source (`m8_fb16_any_fine`), send widening to rows with a fine mark. -> docs/retro_2026_12_03_batch.md
-- [ ] **X53 Card frame budget: 72 Hz vs 28.4 fps vsync-on (12-03 retro)** *local* - 11-19 vsync-on 28.4 fps fits two frames at ~57 Hz, not 72; one vsync-on run + M8VBT in one boot before rewriting the 17.6 ms targets. -> docs/retro_2026_12_03_batch.md
 - [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
 - [ ] **X36 DirectXT showcase** (#58) - step 3 M8SHOW scene as Direct3D on Windows; step 4 DirectXT vs it.
 - [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** *card trip* (#58) - 28 of 55 Locks read back. X31 not reproduced 12-02: bed flip2d counter advances (frame 92 -> 100), bed flips 8 bpp (model `26fd9ec4c`). `M8EPOCH.EXE 30`, owner present.
@@ -21,7 +20,6 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **X51 Start-address scrolling, both halves (owner, 12-02)** *card trip* - scroll by CRT_OFFSET (8514) or 0Ch/0Dh (VGA) instead of redrawing; first use a scrolling DirectDraw program. Owner at the monitor. -> docs/directdraw_modex_vga_half_2026_11_21.md
 - [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
 - [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Glyph cache shipped `29419f9a`, slot counting in the fast paths `a517d007`; their WIP branches deleted 12-02.
-- [ ] **#49 Mach8 upstream** - A1/A3/A4/A8/A10 model work and #8289 siblings. Backlog A-items.
 - [ ] **#58 DirectDraw/3D engine** - L6 whole card for 3D (owner's primary focus 11-19), X10 D3D approximations, X17 describe-at-Unlock. -> docs/l6_card_for_3d_2026_11_19.md
 - [ ] **#58 DirectXT under DOS** - X29 HX title list, X38 desktop store port, X40 own game.
 - [ ] **#58 Distribution** - X25 Have Disk INF (owner checks), refresh after X19.
@@ -36,23 +34,14 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **A4 Appendices (desk), after the PR (owner, 10-11)** - EEPROM map, BIOS interface, CRT parameters, clocks, RAMDAC vs model.
 - [ ] **A7 follow-up (inside done A7)** - INMOS IMSG176 DAC model.
 - [ ] **B1 28800 knobs from static sources (desk)** - register/bits/trade table from the 10 registers where card and bed differ; VVESA, XFree86 `aticlock.c`, Ferraro ch. 19.
-- [ ] **C1 Settle the facts (both halves)** - open: is the DAC shared; can the CPU use VGA memory while the Mach8 drives output (owner, 10-16); M8FLIP v2 clock index. -> docs/captures/2026-10-11_m8probes/
 - [ ] **C4 Pick the winner for driver and demo**, TXTBENCH-style counts.
 - [ ] **L3 Desk** - left: EEPROM byte map vs `docs/rom_and_eeprom_dumps.md`; ROM mode tables (B0/B1/B4/B5/BA/BB/BD/BF); ROM API arguments (72DDh). -> docs/mach8_levers.md
 - [ ] **D1 TXTBENCH extensions** - bitmap, long fill, palette tests; count port writes.
-- [ ] **D4 More than 256 colours (owner, 10-11)** - dithered fills (PATT_DATA), palette split per band, error diffusion for stills; RAMDAC is 6-bit.
 - [ ] **D5 DirectDraw, Mach8 first (owner, 10-17)** - (a) Mach8 HAL ships (`m8dd32.c`/`dd16.c`); open (b) VGA-half back end (= X1/X12), registry choice, default Mach8 HAL. -> docs/mach8_directdraw_plan.md
 - [ ] **D6 VGA-half framebuffer driver on VFLATD (owner, 10-16)** - 640x480/800x600 x 256 fallback, base for D5.
-- [ ] **D9 New league (owner, 10-16)** - open: colour-compare transparency, bitmap cache LRU + room; styled pens, polyline off-grid, Pixel gets, ScanLR, StretchBlt, DibToDevice edges.
 - [ ] **D8c Parity with ATIM8 modes (owner, 10-16)** - open: 16 colours at 800x600, 1024x768 (4-bit mode); 256 colours built `9bd77c2`. D8 regression list per build: `docs/mach8_driver_design.md`.
 - [ ] **P1-S Spread every learning across the whole driver (S1-S8)** - a win is done when each place has it.
-- [ ] **P1 Finish the DirectDraw lessons** - asm masks, asm hash, feeder; X19 gates any showcase.
-- [ ] **P2 Three Windows titles playable, one Direct3D**
-- [ ] **P3 Engine core factored out, DOS back end, Windows-vs-DOS number**
-- [ ] **P5 Period API reads, then cleanest port**
-- [ ] **P6 Distribution** - dist refresh, Have Disk INF, DOS kit, showcase write-up.
 - [ ] **X7 3D stage 2: engine-drawn 3D at 8 bpp** - wireframe lines, raycaster columns not started; HAL `e05650a`. -> docs/mach8_3d_research.md
-- [ ] **X9 Frame rates, RAM, paging** - order of work in `docs/mach8_frame_rate_plan.md`; card hang (boot 226) open. -> docs/captures/2026-11-06_v10/README.md
 - [ ] **X11 Burst-shaped sends (11-12)** - left: FIFO-wait trim at stop points, burst shape of Flip. -> docs/next_session_2026_11_12.md
 - [ ] **X13 Monster Truck Madness on our D3D HAL (parked 11-13, owner)** - Locks the whole back buffer before triangles; open: lockscan black screen, stall before first Flip. -> docs/next_session_2026_11_13.md
 - [ ] **X16 Showcase on existing 3D software (owner, 11-14)** - own-8514/A-mode titles, then a DOS 3D API (Creative CGL first) on the Mach8. -> docs/showcase_3d_candidates_2026_11_14.md
@@ -72,7 +61,6 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ### Later
 
-- [ ] **S4 Mix on the 486 into one stream** (FastDoom's approach).
 - [ ] **S5 Demoscene end** - cycle-exact speaker/DAC tricks, later study.
 - [ ] **dxdiag Music tab fault, card only (owner, 11-24)** - USER.EXE `0004:4E8E` on slider drag; no repro in bed. -> docs/next_session_2026_11_25.md
 
