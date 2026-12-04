@@ -1,0 +1,81 @@
+COM1 03F8 idle 00 rest 00 00 00 00 00 00 00 00 00 00 00 00
+slot  3 CTS on
+slot  3 CTS off
+slot  7 CTS on
+slot  7 CTS off
+slot  7 DSR on
+slot  7 DSR off
+slot  8 CTS on
+slot  8 CTS off
+slot  3 DSR on
+slot  3 DSR off
+slot  6 CTS on
+slot  6 CTS off
+slot  6 DSR on
+slot  6 DSR off
+slot  4 DSR on
+slot  4 DSR off
+slot  5 CTS on
+slot  5 CTS off
+slot  2 CTS on
+slot  2 CTS off
+slot  4 CTS on
+slot  4 CTS off
+slot  5 DSR on
+slot  5 DSR off
+slot  2 DSR on
+slot  2 DSR off
+slot  1 DSR on
+slot  1 DSR off
+slot  0 DSR on
+slot  0 DSR off
+slot  1 CTS on
+slot  1 CTS off
+slot  0 CTS on
+slot  0 CTS off
+park test: 259 scans in 37 ticks
+parked lines 00
+parked lines 20
+parked lines 30
+parked lines 10
+parked lines 00
+parked lines 10
+parked lines 00
+parked lines 10
+parked lines 00
+parked lines 20
+parked lines 00
+parked lines 10
+parked lines 00
+parked lines 10
+parked lines 00
+parked lines 20
+parked lines 30
+parked lines 20
+parked lines 00
+parked lines 10
+parked lines 30
+parked lines 10
+parked lines 00
+parked lines 20
+parked lines 00
+parked lines 10
+parked lines 30
+parked lines 10
+parked lines 00
+parked lines 10
+parked lines 00
+parked lines 20
+parked lines 00
+parked lines 20
+parked lines 00
+parked lines 20
+parked lines 00
+parked lines 20
+parked lines 30
+parked lines 20
+parked lines 00
+parked lines 10
+parked lines 30
+parked lines 10
+parked lines 00

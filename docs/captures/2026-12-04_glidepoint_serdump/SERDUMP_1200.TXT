@@ -1,0 +1,18 @@
+COM1 03F8 1200 8N1
+    73: C0 81
+    74: 80 CC 87 B7 CC
+    75: 8D B4 CC 98 AB
+    76: CC 9F A5 CC A1 A0
+    77: CC 9F A6 CC 9D
+    78: AA CC 94 B0
+    79: CC 8F B3 CC 87
+    80: BB CC 8D B9
+    81: CC 9E B0 CC
+    82: 9A AC CC 99 AA
+    83: CC 96 B1
+    84: CC 87 BA CC 82
+    85: BF CC 80 BF
+   106: E0 80 80
+   110: C0 80 80
+   121: D0 80 80
+   124: C0 80 80
