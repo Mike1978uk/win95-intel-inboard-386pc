@@ -2,7 +2,7 @@
  * Lists the SCSI devices IOS knows, reads the DaynaPORT's MAC, then times
  * empty READs in the block mode the NDIS driver will use. Writes C:\DNTEST.TXT.
  *
- *   DNTEST [target lun] [-n reads]
+ *   DNTEST [target lun] [-n reads] [-a async-reads]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
@@ -12,6 +12,7 @@
 
 #define IOCTL_LIST  1
 #define IOCTL_EXEC  2
+#define IOCTL_SELF  3
 #define HDR         32
 #define READ_SIZE   4096
 #define BLK_FLAG    0x20    /* READ CDB[5]: whole 128-byte blocks (cloud/bluescsi/firmware/0004) */
@@ -110,10 +111,12 @@ static void run( int argc, char **argv )
     BYTE  c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
     BYTE  c_read[6] = { 0x08, 0, 0, READ_SIZE >> 8, READ_SIZE & 0xFF, 0xC0 | BLK_FLAG };
     DWORD got = 0, dcb = 0, us, total = 0, worst = 0;
-    int   i, n, reads = 20, want_t = -1, want_l = -1;
+    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1;
+    LARGE_INTEGER t0;
 
     for( i = 1; i < argc; i++ ) {
         if( lstrcmpiA( argv[i], "-n" ) == 0 && i + 1 < argc ) reads = num( argv[++i] );
+        else if( lstrcmpiA( argv[i], "-a" ) == 0 && i + 1 < argc ) async = num( argv[++i] );
         else if( want_t < 0 ) want_t = num( argv[i] );
         else want_l = num( argv[i] );
     }
@@ -167,6 +170,28 @@ static void run( int argc, char **argv )
         if( us > worst ) worst = us;
     }
     if( reads ) say( "%d READs, mean %lu us, worst %lu us\r\n", reads, total / reads, worst );
+
+    /* The same READ through the ring-0 API, each submitted from the last one's
+       callback inside DAYNAIOS: no DeviceIoControl round trip or copy per READ. */
+    if( async ) {
+        memset( ibuf, 0, HDR );
+        *(DWORD *)&ibuf[0] = dcb;
+        ibuf[4] = 6;
+        ibuf[5] = 1;
+        *(WORD *)&ibuf[6] = (WORD)async;
+        *(DWORD *)&ibuf[8] = READ_SIZE;
+        *(DWORD *)&ibuf[12] = 5;
+        for( i = 0; i < 6; i++ ) ibuf[16 + i] = c_read[i];
+        QueryPerformanceCounter( &t0 );
+        if( !DeviceIoControl( dev, IOCTL_SELF, ibuf, HDR, obuf, 16, &got, NULL ) ) {
+            say( "async self-test failed, error %lu\r\n", GetLastError() );
+            return;
+        }
+        us = us_since( &t0 );
+        say( "async: %lu of %d READs, %lu errors, %lu bytes, last IOR %u SRB %02X SCSI %02X, %lu us each\r\n",
+             *(DWORD *)&obuf[0], async, *(DWORD *)&obuf[4], *(DWORD *)&obuf[8], *(WORD *)&obuf[12],
+             obuf[14], obuf[15], us / async );
+    }
 }
 
 void entry( void )
