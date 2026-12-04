@@ -17,5 +17,10 @@ recorded in `build_ledger.tsv`. Install: `T130X.INF`, or switch the existing T13
 `T130.MPD` for rollback).
 
 Tested (2026-12-03): bed and 5160 card, short reads exact (`tools/c400prb/C400PRB`), writes of 1/3/8 sectors read back
-exact (`WRTEST`), DaynaPORT ARP answered (`docs/captures/2026-12-03_t130x_card/`). Not yet: interrupts, disconnect /
-reselection (stage 2), Zip/Jaz/CD on the card, long soak.
+exact (`WRTEST`), DaynaPORT ARP answered (`docs/captures/2026-12-03_t130x_card/`).
+
+Stage 2 (2026-12-04): IRQ 3, disconnect and reselection. Bed: every disconnect reconnected, data exact
+(`docs/captures/2026-12-04_t130x_stage2_bed/`); card: identical to stage 1, as the BlueSCSI does not disconnect
+(`docs/captures/2026-12-04_t130x_stage2_card/`). Install drops `Polling`; on an existing node `REGDEL` removes it and
+`T130X_S1.REG` puts it back. Not yet: a target on the card that disconnects (BlueSCSI firmware, step d), Zip/Jaz/CD on
+the card, long soak.

@@ -1,23 +1,25 @@
 /* T130X.MPD - Windows 95 SCSI miniport for the Trantor T130B (NCR 53C400 around a 53C80), #61.
  *
- * Stage 1: polled, one request at a time, as T130.MPD is, but every transfer length correct.
- *
  * The 53C400 moves data in whole 128-byte blocks. A block the target leaves part-way is never
  * made ready and its bytes never reach the host; read while not ready, the buffer port hands out
  * the last whole block again (docs/captures/2026-12-03_c400_card/). So block mode is used only
  * where the target is known to send every byte asked for: READ and WRITE to block devices. All
  * else goes by PIO through the 53C80, which handles any length.
  *
+ * Targets may disconnect: a command whose target sends DISCONNECT is parked, StartIo returns,
+ * and the target's reselection raises IRQ 3 (53C80 interrupt, passed on by 53C400 control bit 4).
+ * One request per LUN, so a DaynaPORT READ held by the BlueSCSI does not block its disk.
+ *
  * I/O map (T130B, as T130.MPD and Linux's g_NCR5380 use it):
  *   base+0  53C400 control (w) / status (r)     base+1  block counter
  *   base+4  host buffer, read and written as words
  *   base+8..base+F  the 53C80 registers
  *
- * Interrupts are not used in this stage: HwInterrupt is NULL and BusInterruptLevel is 0, so
- * SCSIPORT connects nothing. A zero level with a handler would connect IRQ 0, the timer. */
+ * The interrupt level must never be 0 with a handler: SCSIPORT would connect IRQ 0, the timer. */
 #include "port.h"
 
 #define DEFAULT_BASE    0x340
+#define DEFAULT_IRQ     3
 #define OUR_ID          7
 
 /* 53C400 */
@@ -27,6 +29,7 @@
 #define CSR_RESET       0x80    /* w */
 #define CSR_53C80_REG   0x80    /* r: block transfer stopped, 53C80 registers usable */
 #define CSR_TRANS_DIR   0x40    /* 1 = from the SCSI bus to the host */
+#define CSR_53C80_INTR  0x10    /* pass the 53C80 interrupt to the IRQ line */
 #define CSR_HOST_BUF_NOT_RDY 0x04
 
 /* 53C80 */
@@ -58,6 +61,8 @@
 #define BUS_PHASE       0x1C    /* MSG, C/D, I/O */
 #define BUS_IO          0x04
 
+#define BAS_IRQ         0x10
+
 #define PH_DATA_OUT     0x00
 #define PH_DATA_IN      0x04
 #define PH_COMMAND      0x08
@@ -66,12 +71,26 @@
 #define PH_MSG_IN       0x1C
 
 #define TYPE_UNKNOWN    0xFF
+#define PARKED          0xFE    /* internal result, not an SRB status: the target disconnected */
+
+/* One command in progress, per target and LUN. */
+typedef struct {
+    PSCSI_REQUEST_BLOCK srb;
+    ULONG   done;                       /* data bytes moved */
+    ULONG   saved;                      /* the target's saved data pointer */
+    UCHAR   status;
+    BOOLEAN overrun;
+    BOOLEAN waiting;                    /* disconnected, waiting for reselection */
+} NEXUS;
 
 typedef struct {
     ULONG base;
     /* Peripheral device type per target and LUN, from INQUIRY data as it passes. Block mode
      * is allowed only for types whose READ and WRITE always move the full length. */
     UCHAR type[8][8];
+    NEXUS nexus[8][8];
+    ULONG parked;                       /* nexuses waiting */
+    BOOLEAN busy;                       /* StartIo or the handler owns the chip */
 } DEVEXT;
 
 /* -nostdlib: gcc may still emit calls to these for struct copies and clears. */
@@ -139,7 +158,7 @@ static void chip_reset( DEVEXT *d )
     wr( d, R_MODE, 0 );
     wr( d, R_ICR, 0 );
     wr( d, R_TCR, 0 );
-    wr( d, R_BUS, 0 );          /* select enable: no reselection in this stage */
+    wr( d, R_BUS, 0 );          /* select enable off: arm() sets it while anything is parked */
     rd( d, R_RPI );
 }
 
@@ -250,9 +269,33 @@ static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
     return( op == 0x0A || op == 0x2A || op == 0xAA || op == 0x2E );
 }
 
+static void reconnect( DEVEXT *d );
+
+/* A target reselecting us: SEL and I/O, not BSY. */
+static BOOLEAN reselection( DEVEXT *d )
+{
+    return( (rd( d, R_BUS ) & (BUS_SEL | BUS_IO | BUS_BSY)) == (BUS_SEL | BUS_IO) );
+}
+
+/* Wait for bus free. A parked target may be reselecting while it waits for us: answer it,
+ * or it holds SEL and the bus never frees. */
+static BOOLEAN bus_free( DEVEXT *d )
+{
+    ULONG i;
+    UCHAR b;
+
+    for( i = 0; i < 25000; ++i ) {
+        b = rd( d, R_BUS );
+        if( !(b & (BUS_BSY | BUS_SEL)) ) return( TRUE );
+        if( d->parked && (b & (BUS_SEL | BUS_IO | BUS_BSY)) == (BUS_SEL | BUS_IO) ) reconnect( d );
+        else ScsiPortStallExecution( 10 );
+    }
+    return( FALSE );
+}
+
 static BOOLEAN select( DEVEXT *d, UCHAR target )
 {
-    if( !wait( d, R_BUS, BUS_BSY | BUS_SEL, 0, 250000 ) ) return( FALSE );
+    if( !bus_free( d ) ) return( FALSE );
     wr( d, R_DATA, 1 << OUR_ID );
     wr( d, R_MODE, MODE_ARB );
     if( !wait( d, R_ICR, ICR_AIP, ICR_AIP, 1000 ) ) {
@@ -279,33 +322,77 @@ static BOOLEAN select( DEVEXT *d, UCHAR target )
     return( TRUE );
 }
 
-static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+static void complete( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, UCHAR status )
 {
+    srb->SrbStatus = status;
+    ScsiPortNotification( RequestComplete, d, srb );
+}
+
+/* A bus reset ends every disconnected command: the targets forget them. */
+static void hard_reset( DEVEXT *d )
+{
+    ULONG t, l;
+    NEXUS *x;
+
+    bus_reset( d );
+    for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) {
+        x = &d->nexus[t][l];
+        if( x->srb && x->waiting ) {
+            complete( d, x->srb, SRB_STATUS_BUS_RESET );
+            x->srb = NULL;
+            x->waiting = FALSE;
+        }
+    }
+    d->parked = 0;
+}
+
+static UCHAR result( DEVEXT *d, NEXUS *x )
+{
+    PSCSI_REQUEST_BLOCK srb = x->srb;
+    PUCHAR buf = (PUCHAR)srb->DataBuffer;
+
+    chip_reset( d );
+    srb->ScsiStatus = x->status;
+    if( srb->Cdb[0] == 0x12 && x->done > 0 ) {
+        d->type[srb->TargetId][srb->Lun] = (buf[0] & 0xE0) ? TYPE_UNKNOWN : (buf[0] & 0x1F);
+    }
+    if( x->status == 0xFF ) return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
+    if( x->status != 0x00 ) return( SRB_STATUS_ERROR );
+    if( x->done < srb->DataTransferLength || x->overrun ) {
+        srb->DataTransferLength = x->done;
+        return( SRB_STATUS_DATA_OVERRUN );
+    }
+    return( SRB_STATUS_SUCCESS );
+}
+
+/* The information-transfer phases of a connected command, until it completes or disconnects.
+ * `atn`: ICR_ATN while IDENTIFY is still to be sent (straight after our selection). */
+static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
+{
+    PSCSI_REQUEST_BLOCK srb = x->srb;
     ULONG  us = (srb->TimeOutValue ? srb->TimeOutValue : 10) * 1000000;
     ULONG  len = srb->DataTransferLength;
     PUCHAR buf = (PUCHAR)srb->DataBuffer;
-    ULONG  done = 0, n;
-    UCHAR  status = 0xFF, msg, phase, junk[128];
-    UCHAR  atn = ICR_ATN;               /* IDENTIFY still to send */
+    ULONG  n;
+    UCHAR  msg, phase, junk[128];
     UCHAR  reply = 0;                   /* message-out owed: 0 none, else the byte */
     BOOLEAN in = (srb->SrbFlags & SRB_FLAGS_DATA_IN) != 0;
-    BOOLEAN overrun = FALSE;
 
-    if( !select( d, srb->TargetId ) ) {
-        chip_reset( d );
-        return( SRB_STATUS_SELECTION_TIMEOUT );
-    }
     for( ;; ) {
         if( !wait( d, R_BUS, BUS_REQ | BUS_BSY, BUS_REQ | BUS_BSY, us ) ) {
             if( !(rd( d, R_BUS ) & BUS_BSY) ) break;           /* bus free */
-            bus_reset( d );
+            hard_reset( d );
             return( SRB_STATUS_TIMEOUT );
         }
         phase = rd( d, R_BUS ) & BUS_PHASE;
         switch( phase ) {
         case PH_MSG_OUT:
-            /* No disconnect privilege in this stage: reselection is not armed. */
-            msg = atn ? (UCHAR)(0x80 | srb->Lun) : (reply ? reply : 0x08);
+            if( atn ) {
+                msg = (UCHAR)(0x80 | srb->Lun);
+                if( !(srb->SrbFlags & SRB_FLAGS_DISABLE_DISCONNECT) ) msg |= 0x40;
+            } else {
+                msg = reply ? reply : 0x08;
+            }
             pio( d, phase, &msg, 1, us, ICR_ATN, TRUE );
             atn = 0;
             reply = 0;
@@ -315,93 +402,240 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
             break;
         case PH_DATA_IN:
         case PH_DATA_OUT:
-            if( (phase == PH_DATA_IN) != in || done >= len ) {
+            if( (phase == PH_DATA_IN) != in || x->done >= len ) {
                 /* More than asked for, or the wrong way: keep the bus moving and say so. */
                 memset( junk, 0, sizeof( junk ) );
                 pio( d, phase, junk, sizeof( junk ), us, atn, FALSE );
-                overrun = TRUE;
+                x->overrun = TRUE;
                 break;
             }
-            n = (len - done) / 128;
+            /* A target disconnects between blocks of a block transfer, at sector boundaries,
+             * so whole-block counts stay equal to its saved data pointer. */
+            n = (len - x->done) / 128;
             if( n > 128 ) n = 128;
             if( n && block_ok( d, srb, in ) ) {
-                done += in ? blocks_in( d, buf + done, n, us ) : blocks_out( d, buf + done, n, us );
+                x->done += in ? blocks_in( d, buf + x->done, n, us ) : blocks_out( d, buf + x->done, n, us );
             } else {
-                done += pio( d, phase, buf + done, len - done, us, atn, FALSE );
+                x->done += pio( d, phase, buf + x->done, len - x->done, us, atn, FALSE );
             }
             break;
         case PH_STATUS:
-            pio( d, phase, &status, 1, us, atn, FALSE );
+            pio( d, phase, &x->status, 1, us, atn, FALSE );
             break;
         case PH_MSG_IN:
             if( pio( d, phase, &msg, 1, us, 0, FALSE ) != 1 ) break;
-            if( msg == 0x00 ) {
-                /* COMMAND COMPLETE: the target frees the bus next. */
+            switch( msg ) {
+            case 0x00:                  /* COMMAND COMPLETE: the target frees the bus next */
                 wr( d, R_TCR, 0 );
                 wait( d, R_BUS, BUS_BSY, 0, 250000 );
-                goto out;
-            }
-            /* SAVE/RESTORE DATA POINTERS and LINKED COMPLETE need nothing; anything else is
-             * rejected, which means ATN raised before the ACK of the next message byte. */
-            if( msg != 0x02 && msg != 0x03 ) {
+                return( result( d, x ) );
+            case 0x02:                  /* SAVE DATA POINTER */
+                x->saved = x->done;
+                break;
+            case 0x03:                  /* RESTORE POINTERS */
+                x->done = x->saved;
+                break;
+            case 0x04:                  /* DISCONNECT */
+                wr( d, R_TCR, 0 );
+                if( !wait( d, R_BUS, BUS_BSY, 0, 250000 ) ) {
+                    hard_reset( d );
+                    return( SRB_STATUS_TIMEOUT );
+                }
+                chip_reset( d );
+                return( PARKED );
+            default:
+                /* Rejected: ATN raised before the ACK of the next message byte. */
                 reply = 0x07;
                 wr( d, R_ICR, ICR_ATN );
+                break;
             }
             break;
         default:
-            bus_reset( d );
+            hard_reset( d );
             return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
         }
     }
-out:
-    chip_reset( d );
-    srb->ScsiStatus = status;
-    if( srb->Cdb[0] == 0x12 && done > 0 && srb->Lun < 8 ) {
-        d->type[srb->TargetId][srb->Lun] = (buf[0] & 0xE0) ? TYPE_UNKNOWN : (buf[0] & 0x1F);
+    return( result( d, x ) );
+}
+
+/* After run(): park the nexus, or free it and return the SRB status. */
+static UCHAR settle( DEVEXT *d, NEXUS *x, UCHAR s )
+{
+    if( s == PARKED ) {
+        x->waiting = TRUE;
+        ++d->parked;
+    } else {
+        x->srb = NULL;
     }
-    if( status == 0xFF ) return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
-    if( status != 0x00 ) return( SRB_STATUS_ERROR );
-    if( done < len || overrun ) {
-        srb->DataTransferLength = done;
-        return( SRB_STATUS_DATA_OVERRUN );
+    return( s );
+}
+
+static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+{
+    NEXUS *x = &d->nexus[srb->TargetId][srb->Lun];
+
+    if( x->srb ) return( SRB_STATUS_BUSY );
+    if( !select( d, srb->TargetId ) ) {
+        chip_reset( d );
+        return( SRB_STATUS_SELECTION_TIMEOUT );
     }
-    return( SRB_STATUS_SUCCESS );
+    x->srb = srb;
+    x->done = x->saved = 0;
+    x->status = 0xFF;
+    x->overrun = FALSE;
+    x->waiting = FALSE;
+    return( settle( d, x, run( d, x, ICR_ATN ) ) );
+}
+
+/* ACK the IDENTIFY with ATN raised and send ABORT: a reselection for a nexus we do not hold. */
+static void abort_nexus( DEVEXT *d )
+{
+    UCHAR m;
+
+    pio( d, PH_MSG_IN, &m, 1, 250000, 0, TRUE );
+    m = 0x06;
+    if( wait( d, R_BUS, BUS_REQ | BUS_BSY, BUS_REQ | BUS_BSY, 250000 )
+        && (rd( d, R_BUS ) & BUS_PHASE) == PH_MSG_OUT ) {
+        pio( d, PH_MSG_OUT, &m, 1, 250000, ICR_ATN, TRUE );
+    }
+    wr( d, R_TCR, 0 );
+    if( wait( d, R_BUS, BUS_BSY, 0, 250000 ) ) chip_reset( d );
+    else hard_reset( d );
+}
+
+/* Answer a reselection on the bus and finish or re-park the command it belongs to. */
+static void reconnect( DEVEXT *d )
+{
+    UCHAR ids, t, msg, s;
+    NEXUS *x;
+    PSCSI_REQUEST_BLOCK srb;
+
+    ids = rd( d, R_DATA );
+    wr( d, R_BUS, 0 );
+    wr( d, C400_CTL, 0 );
+    if( !(ids & (1 << OUR_ID)) ) return;
+    ids &= (UCHAR)~(1 << OUR_ID);
+    for( t = 0; t < 8 && ids != (1 << t); ++t ) ;
+    if( t == 8 ) return;
+    wr( d, R_ICR, ICR_BSY );            /* answer: BSY until the target drops SEL */
+    if( !wait( d, R_BUS, BUS_SEL, 0, 250000 ) ) {
+        wr( d, R_ICR, 0 );
+        return;
+    }
+    wr( d, R_ICR, 0 );
+    rd( d, R_RPI );
+    if( !wait( d, R_BUS, BUS_REQ | BUS_BSY, BUS_REQ | BUS_BSY, 250000 )
+        || (rd( d, R_BUS ) & BUS_PHASE) != PH_MSG_IN ) {
+        hard_reset( d );
+        return;
+    }
+    msg = rd( d, R_DATA );              /* IDENTIFY, looked at before it is ACKed */
+    x = &d->nexus[t][msg & 7];
+    if( !(msg & 0x80) || !x->srb || !x->waiting ) {
+        abort_nexus( d );
+        return;
+    }
+    pio( d, PH_MSG_IN, &msg, 1, 250000, 0, FALSE );
+    x->waiting = FALSE;
+    --d->parked;
+    x->done = x->saved;                 /* reconnection restores the pointers */
+    srb = x->srb;
+    s = settle( d, x, run( d, x, 0 ) );
+    if( s != PARKED ) complete( d, srb, s );
+}
+
+/* Leave the chip listening for reselection while anything is parked. A target already on the
+ * bus is answered here; the interrupt is not relied on to catch it. */
+static void arm( DEVEXT *d )
+{
+    int i;
+
+    for( i = 0; i < 8; ++i ) {
+        if( !d->parked ) break;
+        rd( d, R_RPI );
+        wr( d, R_BUS, 1 << OUR_ID );
+        wr( d, C400_CTL, CSR_53C80_INTR );
+        if( !reselection( d ) ) return;
+        reconnect( d );
+    }
+    if( d->parked ) {
+        rd( d, R_RPI );
+        wr( d, R_BUS, 1 << OUR_ID );
+        wr( d, C400_CTL, CSR_53C80_INTR );
+    } else {
+        wr( d, R_BUS, 0 );
+        wr( d, C400_CTL, 0 );
+    }
+}
+
+static void disarm( DEVEXT *d )
+{
+    wr( d, C400_CTL, 0 );
+    wr( d, R_BUS, 0 );
 }
 
 static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
 {
     DEVEXT *d = ext;
+    UCHAR s;
 
+    d->busy = TRUE;
+    disarm( d );
     switch( srb->Function ) {
     case SRB_FUNCTION_EXECUTE_SCSI:
         if( srb->PathId != 0 || srb->TargetId == OUR_ID || srb->TargetId > 7 || srb->Lun > 7 ) {
-            srb->SrbStatus = SRB_STATUS_SELECTION_TIMEOUT;
+            s = SRB_STATUS_SELECTION_TIMEOUT;
         } else {
-            srb->SrbStatus = execute( d, srb );
+            s = execute( d, srb );
         }
         break;
     case SRB_FUNCTION_RESET_BUS:
-        bus_reset( d );
-        srb->SrbStatus = SRB_STATUS_SUCCESS;
+        hard_reset( d );
+        s = SRB_STATUS_SUCCESS;
         break;
     case SRB_FUNCTION_ABORT_COMMAND:
-        /* Requests run to completion inside StartIo, so none is ever outstanding. */
-        srb->SrbStatus = SRB_STATUS_ABORT_FAILED;
+        /* A parked command can only be reached through its target's reselection; SCSIPORT's
+         * timeout then resets the bus. */
+        s = SRB_STATUS_ABORT_FAILED;
         break;
     default:
-        srb->SrbStatus = SRB_STATUS_INVALID_REQUEST;
+        s = SRB_STATUS_INVALID_REQUEST;
         break;
     }
-    ScsiPortNotification( RequestComplete, d, srb );
+    if( s != PARKED ) complete( d, srb, s );
+    arm( d );
+    d->busy = FALSE;
     ScsiPortNotification( NextRequest, d, NULL );
+    return( TRUE );
+}
+
+static BOOLEAN interrupt( PVOID ext )
+{
+    DEVEXT *d = ext;
+
+    /* No 53C80 interrupt pending: not ours. While StartIo runs the chip is its alone; a
+     * reselection then is answered when StartIo re-arms. */
+    if( d->busy || !(rd( d, R_BAS ) & BAS_IRQ) ) return( FALSE );
+    d->busy = TRUE;
+    disarm( d );
+    if( d->parked && reselection( d ) ) reconnect( d );
+    else rd( d, R_RPI );
+    arm( d );
+    d->busy = FALSE;
     return( TRUE );
 }
 
 static BOOLEAN reset_bus( PVOID ext, ULONG path )
 {
     DEVEXT *d = ext;
+    ULONG t, l;
 
     bus_reset( d );
+    for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) {
+        d->nexus[t][l].srb = NULL;
+        d->nexus[t][l].waiting = FALSE;
+    }
+    d->parked = 0;
     ScsiPortCompleteRequest( d, (UCHAR)path, SP_UNTAGGED, SP_UNTAGGED, SRB_STATUS_BUS_RESET );
     return( TRUE );
 }
@@ -410,7 +644,11 @@ static BOOLEAN initialize( PVOID ext )
 {
     /* No bus reset here: it would throw away state the targets hold, such as a network
      * interface the BlueSCSI has enabled. */
-    chip_reset( (DEVEXT *)ext );
+    DEVEXT *d = ext;
+
+    chip_reset( d );
+    d->parked = 0;
+    d->busy = FALSE;
     return( TRUE );
 }
 
@@ -473,8 +711,9 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
     ci->InitiatorBusId[0] = OUR_ID;
     ci->MaximumTransferLength = 0x10000;
     ci->NumberOfPhysicalBreaks = 16;
-    ci->BusInterruptLevel = 0;
-    ci->BusInterruptVector = 0;
+    if( ci->BusInterruptLevel == 0 ) ci->BusInterruptLevel = DEFAULT_IRQ;
+    ci->BusInterruptVector = ci->BusInterruptLevel;
+    ci->InterruptMode = Latched;
     ci->DmaChannel = 0xFFFFFFFF;
     ci->ScatterGather = FALSE;
     ci->Master = FALSE;
@@ -498,6 +737,7 @@ ULONG DriverEntry( PVOID driver, PVOID path )
     h.AdapterInterfaceType = Isa;
     h.HwInitialize = initialize;
     h.HwStartIo = start_io;
+    h.HwInterrupt = interrupt;
     h.HwFindAdapter = find_adapter;
     h.HwResetBus = reset_bus;
     h.DeviceExtensionSize = sizeof( DEVEXT );

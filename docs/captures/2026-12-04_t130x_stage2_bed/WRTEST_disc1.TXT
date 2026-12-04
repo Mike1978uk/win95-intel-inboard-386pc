@@ -1,0 +1,8 @@
+WRTEST 1:6:0 from LBA 100
+1 sector(s) at LBA 100: write 01 read 01, 0 bytes differ
+3 sector(s) at LBA 101: write 01 read 01, 0 bytes differ
+8 sector(s) at LBA 104: write 01 read 01, 0 bytes differ
+1 sector(s) at LBA 100: write 01 read 01, 0 bytes differ
+MODE SELECT 12 bytes: status 01 target FC
+1 sector(s) at LBA 102: write 01 read 01, 0 bytes differ
+PASS

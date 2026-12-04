@@ -1,9 +1,9 @@
 ; T130X.INF  Our own T130B miniport (issue #61), IBM 5160 + Inboard 386/PC
 ;
-; T130-XT.INF (drivers/trantor_t130b/) with T130X.MPD in place of Trantor's
-; T130.MPD; the node's resources and the polled setup are unchanged, because
-; this stage polls as T130.MPD does. T130X.MPD takes its base from the node's
-; I/O range, or from AdapterSettings "PORT=0x340" if one is set.
+; T130-XT-IRQ3.INF (drivers/trantor_t130b/) with T130X.MPD in place of
+; Trantor's T130.MPD. IRQ 3 carries the reselection of a target that
+; disconnected; no Polling=1. T130X.MPD takes its base from the node's I/O
+; range, or from AdapterSettings "PORT=0x340" if one is set.
 ;
 ; Prerequisite: inbrdpc.sys must be in [SafeList] in WINDOWS\IOS.INI, or IOS
 ; declines every miniport. See issue #17.
@@ -25,16 +25,12 @@ LayoutFile=LAYOUT.INF
 [T_ISA]
 LogConfig=*T130.LogConfig
 CopyFiles=@T130X.MPD
-AddReg=IOS, TLOG_REG, Poll
+AddReg=IOS, TLOG_REG
 UpdateInis=DoubleBuffer
 
 
 [TLOG_REG]
 HKR,,PortDriver,,T130X.MPD
-
-[Poll]
-HKR,,Polling,,1
-
 
 [*T130.Det]
 AddReg=ForceMPCopy
@@ -43,6 +39,7 @@ AddReg=ForceMPCopy
 [*T130.LogConfig]
 ConfigPriority=HARDRECONFIG
 IOConfig=340-34F(3FF::), 240-24F(3FF::), 350-35F(3FF::), 250-25F(3FF::)
+IRQConfig=3
 
 
 [DestinationDirs]
@@ -67,5 +64,5 @@ HKR,,NoSetupUI,,1
 
 [Strings]
 TRA="Trantor"
-T130="T130B SCSI (T130X, #61, polled)"
+T130="T130B SCSI (T130X, #61, IRQ 3)"
 SCSIClassName="SCSI controllers"

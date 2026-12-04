@@ -84,7 +84,15 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
   completes a disconnected READ on the bed with IRQ 3. The BlueSCSI does not disconnect (measured), so on the card this
   waits for firmware (step d). `docs/captures/2026-12-04_reselect/`. Next: T130X IRQ 3 handler, then disconnect.
 
-## Stage 2 step c: design (12-04, not yet coded)
+## Stage 2 step c: done 12-04
+
+Bed: disconnect and reselection through IRQ 3, data exact, `disconnect = 0` identical
+(`docs/captures/2026-12-04_t130x_stage2_bed/`). Card: same results as stage 1 (BlueSCSI does not disconnect)
+(`docs/captures/2026-12-04_t130x_stage2_card/`). The fork's 53C400 gate raised a phantom IRQ that hid the real one;
+fixed there. Next: step d (firmware), then tighten the driver (port accesses per byte, asm hot loop, footprint) once
+the firmware has settled the command pattern.
+
+### Design as built
 
 Today `start_io` runs a whole command in `execute()` and completes it; no interrupt is connected
 (`t130x.c` find_adapter: `BusInterruptLevel = 0`). The change, in `drivers/t130b_mpd/src/t130x.c`:
