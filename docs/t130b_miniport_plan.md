@@ -167,6 +167,21 @@ Windows NDIS design (12-04, from the Win95 DDK):
   cards), measured speed against the 3C509B, and credits with URLs: BlueSCSI, jcs (PCE model), Brutman and
   Lenderman (DOS route), the Win95 DDK samples used.
 - No checksum offload: NDIS 3 has no interface for it. The offload that pays is a firmware receive filter.
+- As built (12-04): `drivers/daynaport/DAYNANET.ASM` + `DAYNANET.INF` on `DAYNAIOS`'s ring-0 API. Installed
+  from the Network panel (Add > Adapter > Dayna); the adapter is root-enumerated, and the driver finds the
+  DaynaPORT itself (vendor `Dayna`, or the ScsiTarget/ScsiLun keys). The INF follows NETPPP.INF (Dial-Up
+  Adapter), not NET3COM.INF: `CardType=FORCEENUM` for an adapter with no resources, and DevLoader/DeviceVxDs
+  in the install section's AddReg (netdi writes DeviceVxDs from there; put elsewhere it came out empty).
+  NDIS loaded the VxD and took NdisRegisterMac but never called AddAdapter (devnode problem 2), with
+  either INF pattern. Cause, from NDIS.VXD's NdisRegisterMac (service 51, code at 0x400BA0 in our
+  loader's flat image): the DDK builds NDIS with `-Zdp`, i.e. /Zp byte packing, so
+  NDIS_MAC_CHARACTERISTICS has no pad after the two version bytes (handlers from +6, name pointer at
+  +32h, length >= 36h). Ours had the pad, so NDIS registered a garbage name that never matched
+  LogDriverName. The devloader looks the MAC up by LogDriverName, uppercased and padded to 8. Other NDIS
+  structures DAYNANET uses are dword-aligned and unaffected. After the fix: problem 0Ah, so AddAdapter now
+  runs and fails; the driver logs its stage to `HKLM\Software\DaynaPORT+` "Start" (stage, NDIS status)
+  because NDIS unloads it and DeviceIoControl can no longer reach it. A Provider string of 84 characters crashed the Add New Hardware wizard (RUNDLL32 in USER.EXE).
+  `DNTEST net` reads how far DAYNANET's start-up got (stage 2 = MAC registered, 17 = adapter registered).
 
 - **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x
   agent then reaches the card over it.

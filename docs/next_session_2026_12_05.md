@@ -1,41 +1,32 @@
 # Next session (written 2026-12-04)
 
 **Standing:** prescribed tasks (commits/pushes, research, write-ups, bed chores) go to cheaper agents —
-Haiku commits (push from PowerShell), Sonnet researches. See `CLAUDE.md` "Models and agents".
+Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
 
-Branch `t130b-miniport`. Streams unchanged from `next_session_2026_12_04.md`: (1) T130X/BlueSCSI first,
-(2) USB-via-SCSI LUN when the hub arrives, (3) graphics on the bed in tandem.
+Streams and order unchanged from `docs/next_session_2026_12_04.md` (BlueSCSI/T130B first, USB LUN when
+the hub arrives, graphics on the bed in tandem).
 
-## Done 12-04, all on the card
+## Where DAYNANET stands (#50, branch `t130b-miniport`)
 
-- **T130X stage 2** (IRQ 3, disconnect/reselection): bed and card, `docs/captures/2026-12-04_t130x_stage2_*`.
-- **BlueSCSI firmware**, our patches `cloud/bluescsi/firmware/0002-0004`: padded multi-packet reads, 64-deep
-  queue that drops when full, Toolbox reboot (DBh "BOOT"), whole-128-byte-block replies for a flagged READ.
-  `Debug=0` in `bluescsi.ini`. Flash from the 5160: `TBGET 1 5 -put file BlueSCSI_Pico_2_DaynaPORT4.bin`
-  (name 32 characters at most), read back, `TBGET 1 5 -reboot` (`cloud/bluescsi/REMOTE_ACCESS.md`).
-- **T130X tightening**: one bus read per byte fewer, data bus held per phase, no arm/reset when nothing parked,
-  inline IN/OUT, block mode for flagged DaynaPORT READs. Empty READ 5.44 -> 4.06 ms; 8,192 B.
-  C400PRB identical, WRTEST PASS on bed and card (`docs/captures/2026-12-04_t130x_tighten_bed/`, `..._blk2_card/`).
-- **GlidePoint keypad**: `drivers/gpkey/GPKEY.VXD` works on the card, all 17 keys (`docs/glidepoint_keypad.md`).
+- Done and pushed: DAYNAIOS async ring-0 API (`61e3fa43`); 3.02 ms per empty READ on the card.
+- Built, **uncommitted**: `drivers/daynaport/DAYNANET.ASM/.DEF/.INF/.VXD`, `build.ps1`, `dntest.c` +
+  `DNTEST.EXE` (`net` mode), plan doc update, `docs/captures/2026-12-04_bed_root_tidy/README.md`.
+- Bed `vm_5160_dbg`: installed from the Network panel (Add > Adapter > Have Disk > `C:\DAYNA`); class key
+  `Net\0002`, devnode `ROOT\NET\0002`. Live status: `REGEDIT /E` of `HKEY_DYN_DATA\Config Manager\Enum`.
+- Fixed: NDIS_MAC_CHARACTERISTICS is byte-packed (no pad after the versions). With the pad NDIS never
+  called AddAdapter. Now AddAdapter runs and fails (problem 0Ah). Details: `docs/t130b_miniport_plan.md`,
+  "As built".
+- **Next:** read `HKLM\Software\DaynaPORT+` "Start" (8 bytes: stage, NDIS status) to see which AddAdapter
+  step fails (10 API, 11 found DAYNAIOS, 12 DCB, 13 open, 14 MAC, 15 enable, 16 register, 17 up). Suspect the
+  synchronous waits (nd_sync) at boot time, or NdisRegisterAdapter's arguments. Then DHCP on the bed
+  (SLiRP), then the card.
+- Tools: `build.ps1` from PowerShell only (LINK fails from bash). NDIS.VXD disassembly: a small LE loader
+  `tools/le_image.py` (applies fixups, object k at 0x100000*k; `dis()`, `refs()`).
+- Never run a v9x exec in parallel with a reboot (BSOD 0D on 12-04).
 
-## Outstanding, in order
+## Session end chores still owed
 
-1. Done 12-04: **frame throughput** - a READ with two full frames takes ~13 ms in block mode against ~175 ms
-   by PIO (~190 vs ~16 KB/s). Traffic only reaches the BlueSCSI once it has an IP: DAYNAPRB `-arp <pc> -src <ip>`
-   (`docs/captures/2026-12-04_blk2_card/README.md`). The NDIS driver must use the flagged READ.
-2. Done 12-04: **SCSI command layer** `drivers/daynaport/DAYNAIOS.VXD` (IOSUBSYS, IOS pass-through, asm, 5.8 KB):
-   MAC read and empty block READ on the card (`docs/captures/2026-12-04_daynaios_card/`). Next: a DaynaPORT device in
-   the fork on 86Box's network backend so the NDIS layer is written on the bed; NDIS layer in asm, full NDIS 3.0 MAC.
-   **NDIS driver** for the DaynaPORT (uses the flagged READ), then the DOS route (own ASPI manager + DP.COM),
-   measure against the 3C509B, then pull the 3C509B (`docs/t130b_miniport_plan.md`).
-3. **Before publishing T130X**: card run with the whole chain plus a soak, `dist/` + install notes, owner verifies.
-4. Footprint: code is 4.7 KB; file size is mostly section alignment.
-5. Small: the stale `BlueSCSI_Pico_2_DaynaPORT_fw4.bi` on the SD (Toolbox cannot delete); the live SD
-   `bluescsi.ini` comment still says "flashed at the next power-up".
-6. Later firmware: held READ with the phase-mismatch IRQ (bed first, opt-in); receive filter (broadcast/multicast
-   not asked for never crosses the bus, owner 12-04). Owner 12-04: the firmware work is given back - patches
-   0001-0004 and what follows offered to BlueSCSI (and ZuluSCSI), each opt-in so stock hosts see no change;
-   owner sends.
-
-Card state: T130X `8202A7B1...` loaded, backup of the stage 2 driver at `C:\T130X_S2.MPD`; `GPKEY.VXD` in
-`SYSTEM.INI` (backup `SYSTEM.BSR`). Bed `vm_5160_dbg` closed at session end.
+- Bed: restore `vm_5160_dbg/86box.cfg` from `86box.cfg.pre_dayna` when DaynaPORT work on the bed ends;
+  clean shutdown and close it.
+- Card: DAYNAIOS 404C1BA9 in IOSUBSYS, DNTEST in `C:\V9XREMOTE`.
+- Haiku agent: commit the uncommitted list above to `t130b-miniport` and push.

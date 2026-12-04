@@ -121,6 +121,24 @@ static void run( int argc, char **argv )
         else want_l = num( argv[i] );
     }
 
+    if( argc > 1 && lstrcmpiA( argv[1], "net" ) == 0 ) {
+        HANDLE nd = CreateFileA( "\\\\.\\DAYNANET", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
+        if( nd == INVALID_HANDLE_VALUE ) {
+            say( "cannot open \\\\.\\DAYNANET, error %lu\r\n", GetLastError() );
+            return;
+        }
+        if( !DeviceIoControl( nd, 1, NULL, 0, obuf, 24, &got, NULL ) )
+            say( "DAYNANET status failed, error %lu\r\n", GetLastError() );
+        else
+            say( "DAYNANET stage %lu, NDIS status %08lX, SRB %02X, block %u, MAC %02X:%02X:%02X:%02X:%02X:%02X\r\n",
+                 *(DWORD *)&obuf[0], *(DWORD *)&obuf[4], obuf[8], obuf[9],
+                 obuf[10], obuf[11], obuf[12], obuf[13], obuf[14], obuf[15] );
+        if( got >= 24 )
+            say( "DAYNANET loaded at %lu ms, now %lu ms\r\n", *(DWORD *)&obuf[16], *(DWORD *)&obuf[20] );
+        CloseHandle( nd );
+        return;
+    }
+
     dev = CreateFileA( "\\\\.\\DAYNAIOS", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
     if( dev == INVALID_HANDLE_VALUE ) {
         say( "cannot open \\\\.\\DAYNAIOS, error %lu (is DAYNAIOS.VXD in IOSUBSYS?)\r\n",
