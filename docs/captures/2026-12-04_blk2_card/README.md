@@ -14,3 +14,7 @@ Flashed from the 5160: `TBGET 1 5 -put`, read back byte-exact, `TBGET 1 5 -reboo
 Not measured yet: the gain on reads that carry frames, where block mode replaces about five port accesses a
 byte with one word read per two bytes. Needs a flood of frames, not ARP.
 A Toolbox name over 32 characters is cut short: `BlueSCSI_Pico_2_DaynaPORT_fw4.bi` stays on the SD.
+
+Inline IN/OUT (T130X md5 `8202A7B1...`, 8,192 B; bed C400PRB identical, WRTEST PASS): `DAYNAPRB_blk_inline.txt`
+ARP PASS in 10 ms, empty READ 4.07 ms minimum; `DAYNAPRB_stock_inline.txt` ARP PASS, 4.06 ms. `C400PRB_inline.txt`
+byte-identical, `WRTEST_inline.txt` PASS. Empty READ over the day: 5.44 -> 4.94 (cut 1) -> 4.06 ms.

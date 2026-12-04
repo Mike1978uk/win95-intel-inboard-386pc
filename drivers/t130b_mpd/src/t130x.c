@@ -110,14 +110,20 @@ void *memcpy( void *d, const void *s, unsigned n )
     return( d );
 }
 
-static UCHAR rd( DEVEXT *d, ULONG r )
+/* IN and OUT inline rather than through SCSIPORT: this driver runs only on Windows 95, where
+ * those services are the same instructions behind a call, and the PIO loop makes several of
+ * them per byte. */
+static inline UCHAR rd( DEVEXT *d, ULONG r )
 {
-    return( ScsiPortReadPortUchar( (PUCHAR)(d->base + r) ) );
+    UCHAR v;
+
+    __asm__ volatile( "inb %w1, %0" : "=a"( v ) : "Nd"( (USHORT)(d->base + r) ) );
+    return( v );
 }
 
-static void wr( DEVEXT *d, ULONG r, UCHAR v )
+static inline void wr( DEVEXT *d, ULONG r, UCHAR v )
 {
-    ScsiPortWritePortUchar( (PUCHAR)(d->base + r), v );
+    __asm__ volatile( "outb %0, %w1" : : "a"( v ), "Nd"( (USHORT)(d->base + r) ) );
 }
 
 /* Wait until (register & mask) == want and return the value read, or -1 when time runs out, so
