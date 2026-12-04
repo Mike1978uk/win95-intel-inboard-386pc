@@ -1,0 +1,53 @@
+Platform: BlueSCSI (Pico2/W)
+FW Version: 2026.08.18-dev Dec  4 2026 11:06:09
+Flash chip size: 4096 kB
+I2C Supported
+=== Bootloader Log ===
+[11ms] Bootloader version: Oct 23 2026 18:02:42 BlueSCSI
+[11ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[37ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+Reclock Pico 2/2W based boards to standardized speed
+Initial Clock set to 150MHz
+Reclocking the MCU to 155MHz
+Setting the SDIO clock to 26MHz
+After reclocking, system reports clock set to 155MHz
+ 
+=== SD Card Info ===
+SD card detected, exFAT volume size: 7446 MB
+SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+-- Quirks = 0
+-- EnableLUNs = Yes
+
+=== Global Config ===
+Reading configuration from bluescsi.ini
+-- Quirks = 0
+-- EnableLUNs = Yes
+-- WiFiSSID = <SSID>
+-- WiFiPassword = [set]
+
+=== Finding images ===
+=== Finding images in / ===
+== Opening /HD5_512.hda for ID:5 LUN:0
+---- Configuring as disk drive
+=== Finding hosted LUN images in / ===
+== Opening /NE51.hda for ID:0 LUN:0
+---- Configuring as network based on image name
+---- Hosted as ID 5 LUN 1 in slot 0
+
+== Platform supports ROM drive up to 2848 kB
+ 
+=== Configured SCSI Devices ===
+Slot 0 is ID 5 LUN 1:
+ID: 0, Type: Network
+ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+ 
+=== Network Initialization ===
+Wi-Fi MAC: 00:80:19:8B:9E:8F
+Connecting to Wi-Fi SSID "<SSID>" with WPA/WPA2 PSK
+
+Clock set to: 155MHz
+Initialization complete!
+Disabling status LED
+INFO: Pico Voltage: 3.269V.
+Successfully connected to Wi-Fi SSID "<SSID>"

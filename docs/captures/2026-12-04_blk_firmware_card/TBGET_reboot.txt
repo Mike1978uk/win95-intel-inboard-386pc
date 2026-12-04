@@ -1,0 +1,1 @@
+reboot accepted: st 01 ha 00 tg 00

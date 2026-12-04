@@ -1,0 +1,13 @@
+12 entries
+  0 dir       32768 System Volume Information
+  1 file       1631 log.txt
+  2 file       4508 lastlog.txt
+  3 file       1300 tbtest.bin
+  4 file       1300 x1300.bin
+  5 file         33 x33.bin
+  6 file     699276 BlueSCSI_Pico_2_DaynaPORT_o.bin
+  7 dir       32768 spare
+  8 file 2147549184 HD5_512.hda
+  9 file        904 bluescsi.ini
+ 10 file          0 NE51.hda
+ 11 file       1918 bluescsi.bak
