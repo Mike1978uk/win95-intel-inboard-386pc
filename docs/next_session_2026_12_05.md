@@ -33,7 +33,9 @@ Branch `t130b-miniport`. Streams unchanged from `next_session_2026_12_04.md`: (1
 5. Small: the stale `BlueSCSI_Pico_2_DaynaPORT_fw4.bi` on the SD (Toolbox cannot delete); the live SD
    `bluescsi.ini` comment still says "flashed at the next power-up".
 6. Later firmware: held READ with the phase-mismatch IRQ (bed first, opt-in); receive filter (broadcast/multicast
-   not asked for never crosses the bus, owner 12-04); upstream the ring-full fix.
+   not asked for never crosses the bus, owner 12-04). Owner 12-04: the firmware work is given back - patches
+   0001-0004 and what follows offered to BlueSCSI (and ZuluSCSI), each opt-in so stock hosts see no change;
+   owner sends.
 
 Card state: T130X `8202A7B1...` loaded, backup of the stage 2 driver at `C:\T130X_S2.MPD`; `GPKEY.VXD` in
 `SYSTEM.INI` (backup `SYSTEM.BSR`). Bed `vm_5160_dbg` closed at session end.

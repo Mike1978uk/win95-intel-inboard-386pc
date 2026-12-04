@@ -154,6 +154,18 @@ Windows NDIS design (12-04, from the Win95 DDK):
   by INQUIRY (vendor `Dayna`, product `SCSI/Link`) before use. Covers a real DaynaPORT, BlueSCSI/ZuluSCSI on
   their own ID (LUN 0) and ours (ID 5 LUN 1).
 - Full NDIS 3.0 MAC on the DDK's NE2000 sample: the DDK's NDIS has no miniport interface.
+- DaynaPORT+ (owner, 12-04): our extensions keep the device's identity (INQUIRY stays `Dayna SCSI/Link`) and
+  are opt-in, so stock hosts see a stock DaynaPORT. Discovery: INQUIRY EVPD page C0h (version, queue depth,
+  feature bits: 01h block reads, 02h drop-new queue, 04h filter, 08h held READ); stock firmware rejects the
+  page. Fallback probe: an empty flagged READ returns 128 bytes on DaynaPORT+, 6 on stock. Bed model
+  `86box_auto/src/network/net_daynaport.c`; command reference `docs/daynaport_command_spec.md`.
+- Release write-up (owner, 12-04: a first for the PC, so complete): prerequisites (Win95 protected-mode SCSI
+  driver for the card; BlueSCSI v2 Pico W / Pico 2 W with the DaynaPORT image, or stock firmware without the +
+  features; WiFi set up in `bluescsi.ini`), firmware download and patch links, the SD card files, install
+  steps (IOSUBSYS VxD, NDIS VxD + INF, DHCP or fixed IP), every `bluescsi.ini` key used (WiFi, `EnableLUNs`,
+  `Debug`, one key per DaynaPORT+ feature so each can be switched off to test stock behaviour), what was tested on what and what was not (other SCSI
+  cards), measured speed against the 3C509B, and credits with URLs: BlueSCSI, jcs (PCE model), Brutman and
+  Lenderman (DOS route), the Win95 DDK samples used.
 - No checksum offload: NDIS 3 has no interface for it. The offload that pays is a firmware receive filter.
 
 - **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x
