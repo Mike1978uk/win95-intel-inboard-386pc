@@ -133,6 +133,16 @@ DAYNAPRB times full-size frame reads once the padding firmware is in; the same t
   go through a DOS ASPI manager (`cloud/bluescsi/LENDERMAN.md`); Trantor's DOS ASPI likely has the same short-read
   fault as T130.MPD (untested). Best route: our own small DOS ASPI manager for the T130B built on T130X's rules
   (block mode only for whole blocks), so both packet drivers work as published. Test with mTCP ping/ftp.
+  VCFed thread (read 12-04 by a Sonnet agent, second-hand summary):
+  https://forum.vcfed.org/index.php?threads/zuluscsi-and-bluescsi-a-dos-daynaport-packet-driver-is-available.1255245/
+  - Brutman's driver (from Retrotech Chris's) is ASPI only; asm rewrite github.com/mbbrutman/daynaport-dos-packet-driver-asm
+    (~29 KB down to 4-6.5 KB). Receive polls 18 times a second from the timer interrupt, or from INT 28h as an option.
+  - Speed: Adaptec 2940 + real DaynaPORT ~400 KB/s send, ~300 KB/s receive; ZuluSCSI ~1,100/970 KB/s. No XT figures.
+  - Lead for us: on parallel-port SCSI adapters (one a Trantor), the MAC read works but receive is garbled or the
+    machine locks; Brutman suspects re-entrancy. Garbled receive with clean fixed-size reads is the pattern we
+    found in T130.MPD's short-read handling; the thread names no 5380-family chip. Unconfirmed.
+  - Not in it: T130B/53C400/5380, XT results, READ length or padding, tested ASPI managers, licence, Windows use.
+    The repos' READMEs (limitations list, READ length) are the next read.
 - **Agents:** the DOS agent (COMrade) is on COM1 serial and does not need the network. The Windows agent (V9x) does:
   keep the 3C509B until the NDIS driver carries the V9x agent for a full session.
 - **Final test:** pull the 3C509B, run both agents for a session, and measure the same transfer as on the 3C509B.
