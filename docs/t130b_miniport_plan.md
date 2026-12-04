@@ -142,7 +142,21 @@ DAYNAPRB times full-size frame reads once the padding firmware is in; the same t
     machine locks; Brutman suspects re-entrancy. Garbled receive with clean fixed-size reads is the pattern we
     found in T130.MPD's short-read handling; the thread names no 5380-family chip. Unconfirmed.
   - Not in it: T130B/53C400/5380, XT results, READ length or padding, tested ASPI managers, licence, Windows use.
-    The repos' READMEs (limitations list, READ length) are the next read.
+  github.com/mbbrutman (read 12-04 by a Sonnet agent from the source): `daynaport-dos-packet-driver-asm` (DP.COM,
+  GPL-3.0, pushed 2026-09-07) supersedes the C one (MIT). What our DOS route must give it:
+  - **LUN 0 only** (`srb_lun` never set, dp.asm:835-846; ID 0-7 check dp.asm:1875): our DaynaPORT is LUN 1. Needs a
+    LUN option in DP (small change; offering it upstream is the owner's call) or the DaynaPORT on its own ID.
+  - First ASPI adapter only, via `SCSIMGR$` (dp.asm:1398): our T130B ASPI manager must be the only/first one.
+  - READ(6) always asks 1,524 bytes, CDB[5] = 80h, one packet per READ (batch removed: the device ignored the limit,
+    dp.asm:46-49); reply length from bytes 0-1, pre-zeroed so any error reads as "no packet"; SRB status never
+    checked (dp.asm:993-1004, 1131-1138). So every reply is a short read: PIO for unknown lengths, as T130X does.
+  - WRITE(6) 0Ah sends the frame unpadded (dp.asm:578-600): any length must be exact (T130X: proven 12-04).
+  - Waits 50 ms per command on the 8253, then gives up without aborting (dp.asm:869-892); an empty poll through
+    T130X takes ~12 ms on the card. Polls once per INT 08h tick (~18.2/s), `-i` also every 4th INT 28h; re-entrancy
+    gate byte and private stacks (dp.asm:129-133, 1213-1254). 4 KB resident.
+  - Needs BlueSCSI firmware v2026.04.27 or later: check our hosted-LUNs build's base.
+  - Tested: Adaptec 154x/2940, Future Domain TMC-850MEX, Mylex DCE376; parallel-port SCSI adapters "fail horribly"
+    on data (README). No 5380-family card, no XT numbers. mTCP's `SPDTEST` and `PKTTOOL` are the benchmark tools.
 - **Agents:** the DOS agent (COMrade) is on COM1 serial and does not need the network. The Windows agent (V9x) does:
   keep the 3C509B until the NDIS driver carries the V9x agent for a full session.
 - **Final test:** pull the 3C509B, run both agents for a session, and measure the same transfer as on the 3C509B.
