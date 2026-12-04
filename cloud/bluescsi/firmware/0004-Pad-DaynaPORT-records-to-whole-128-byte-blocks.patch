@@ -1,0 +1,60 @@
+From 38ae1a9044830e87556a5dacc9f6cc7c65285cc4 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 4 Dec 2026 13:04:39 +0000
+Subject: [PATCH] Pad DaynaPORT records to whole 128-byte blocks
+
+With READ CDB[5] bit 5 the header is padded with its packet, and an
+empty reply is one block, so every reply is whole 53C400 blocks.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ lib/SCSI2SD/src/firmware/network.c | 17 ++++++++++-------
+ 1 file changed, 10 insertions(+), 7 deletions(-)
+
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index e8453406..167fb073 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -235,13 +235,14 @@ int scsiNetworkCommand()
+ 		// hold time, allowing the VM pager to access the bus between transactions.
+ 		int multiPacket = (scsiDev.cdb[5] & 0x40) != 0;
+ 		// CDB[5] bit 5 (reserved in the SCSI control byte, so never set by a stock
+-		// driver) asks for block-friendly reads: each packet is padded to a multiple
+-		// of DAYNAPORT_BLOCK so the host can take it in 53C400 block mode, packets
+-		// are sent back to back up to the allocation length, and the Mac timing
+-		// delays are skipped.
++		// driver) asks for block-friendly reads: each packet with its 6-byte header
++		// is padded to a multiple of DAYNAPORT_BLOCK, so every reply is whole blocks
++		// and the host can take it in 53C400 block mode (a block the target leaves
++		// part-way never reaches the host). Packets go back to back up to the
++		// allocation length, and the Mac timing delays are skipped.
+ 		int blocked = (scsiDev.cdb[5] & 0x20) != 0;
+ 		uint32_t slot = blocked
+-			? 6 + ((DAYNAPORT_SCSI_PACKET_MAX + DAYNAPORT_BLOCK - 1) & ~(DAYNAPORT_BLOCK - 1))
++			? (DAYNAPORT_SCSI_PACKET_MAX + 6 + DAYNAPORT_BLOCK - 1) & ~(DAYNAPORT_BLOCK - 1)
+ 			: DAYNAPORT_SCSI_PACKET_MAX + 6;
+ 		if (blocked)
+ 			multiPacket = 1;
+@@ -263,7 +264,9 @@ int scsiNetworkCommand()
+ 			scsiDev.data[4] = 0;
+ 			scsiDev.data[5] = 0;
+ 			scsiEnterPhase(DATA_IN);
+-			scsiWrite(scsiDev.data, 6);
++			if (blocked)
++				memset(scsiDev.data + 6, 0, DAYNAPORT_BLOCK - 6);
++			scsiWrite(scsiDev.data, blocked ? DAYNAPORT_BLOCK : 6);
+ 			while (!scsiIsWriteFinished(NULL))
+ 			{
+ 				platform_poll();
+@@ -280,7 +283,7 @@ int scsiNetworkCommand()
+ 		{
+ 			idx = scsiNetworkInboundQueue.readIndex;
+ 			len = scsiNetworkInboundQueue.sizes[idx];
+-			pad = blocked ? (uint32_t)(-len) & (DAYNAPORT_BLOCK - 1) : 0;
++			pad = blocked ? (uint32_t)(-(len + 6)) & (DAYNAPORT_BLOCK - 1) : 0;
+ 			total += len + pad + 6;  // packet data + padding + 6-byte header
+ 
+ 			if (scsiNetworkInboundQueue.readIndex == NETWORK_PACKET_QUEUE_SIZE - 1)
+-- 
+2.56.0.windows.4
+

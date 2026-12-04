@@ -265,12 +265,15 @@ static ULONG blocks_out( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
     return( put * 128 );
 }
 
-/* Block mode only where the length is certain: READ/WRITE to a disk, WORM, CD-ROM or optical. */
+/* Block mode only where every block is whole: READ/WRITE to a disk, WORM, CD-ROM or optical,
+ * and a DaynaPORT READ with CDB[5] bit 5, which our BlueSCSI firmware answers in whole
+ * 128-byte blocks (cloud/bluescsi/firmware/0004). */
 static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
 {
     UCHAR t = d->type[srb->TargetId][srb->Lun];
     UCHAR op = srb->Cdb[0];
 
+    if( t == 3 && in && op == 0x08 && (srb->Cdb[5] & 0x20) ) return( TRUE );
     if( t != 0 && t != 4 && t != 5 && t != 7 ) return( FALSE );
     if( in ) return( op == 0x08 || op == 0x28 || op == 0xA8 || op == 0xBE || op == 0xB9 );
     return( op == 0x0A || op == 0x2A || op == 0xAA || op == 0x2E );

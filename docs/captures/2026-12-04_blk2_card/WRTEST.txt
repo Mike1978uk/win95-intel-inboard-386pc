@@ -1,0 +1,11 @@
+WRTEST 1:5:0 from LBA 2097000
+1 sector(s) at LBA 2097000: write 01 read 01, 0 bytes differ
+3 sector(s) at LBA 2097001: write 01 read 01, 0 bytes differ
+8 sector(s) at LBA 2097004: write 01 read 01, 0 bytes differ
+1 sector(s) at LBA 2097000: write 01 read 01, 0 bytes differ
+MODE SELECT 12 bytes: status 01 target 00
+1 sector(s) at LBA 2097002: write 01 read 01, 0 bytes differ
+restore 12 sectors: status 01
+restored check (first 8 sectors): same
+PASS
+

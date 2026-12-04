@@ -39,7 +39,7 @@ typedef struct {
 
 #define READ_SIZE           4096    /* room for two full frames per READ */
 #define MORE_FLAG           0x10    /* header byte 5: another frame follows */
-#define BLK_FLAG            0x20    /* READ CDB[5]: our firmware pads frames to 128 B (cloud/bluescsi/firmware/0002) */
+#define BLK_FLAG            0x20    /* READ CDB[5]: our firmware pads header + frame to 128 B (cloud/bluescsi/firmware/0004) */
 
 typedef DWORD (__cdecl *ASPI_INFO)( void );
 typedef DWORD (__cdecl *ASPI_SEND)( void * );
@@ -176,7 +176,7 @@ static int count_frames( DWORD got, DWORD *bytes, int *more )
         if( len == 0 ) break;
         ++n;
         *bytes += len;
-        off += 6 + ((len + pad_to - 1) & ~(pad_to - 1));
+        off += (6 + len + pad_to - 1) & ~(pad_to - 1);
         if( !(fl & MORE_FLAG) ) break;
         *more = 1;
     }
@@ -310,7 +310,7 @@ static void run( int argc, char **argv )
                         got_reply = 1;
                         break;
                     }
-                    off += 6 + ((len + pad_to - 1) & ~(pad_to - 1));
+                    off += (6 + len + pad_to - 1) & ~(pad_to - 1);
                     if( !(fl & MORE_FLAG) ) break;
                 }
             }

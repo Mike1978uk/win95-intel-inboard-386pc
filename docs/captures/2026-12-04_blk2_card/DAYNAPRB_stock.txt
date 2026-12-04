@@ -1,0 +1,28 @@
+ASPI status 01, adapters 2, QPC 1193180 Hz
+device 1:5:1 type 03 "Dayna   " "SCSI/Link       " "2.0f", INQUIRY 154257 us
+MAC 00:80:19:8B:9E:8F
+interface enabled
+ARP probe for 192.168.68.1 sent, 143675 us
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+read 00 00 00 00 00 00 | A5 A5 A5 A5 A5 A5 A5 A5 A5 A5
+no ARP reply within 3 s
+interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%
+    0 ms     17     16       1      64     0  5202/179136/433347  99
+          0 of 17 reads left the buffer untouched
+   14 ms      8      8       0       0     0  7094/292441/537297  71
+          0 of 8 reads left the buffer untouched
+   28 ms      6      6       0       0     0  110051/427103/988020  82
+          0 of 6 reads left the buffer untouched
+   55 ms     13     13       0       0     0  42477/131061/293989  54
+          0 of 13 reads left the buffer untouched
+  110 ms     14     13       1      64     0  6284/75949/114276  34
+          0 of 14 reads left the buffer untouched
+  220 ms      8      8       0       0     0  22869/154734/616583  37
+          0 of 8 reads left the buffer untouched
+interface disabled, done
