@@ -1,0 +1,9 @@
+RESELTST base 340, IRQ 3
+READ(6) target 5 lun 0 lba 0, IDENTIFY 80 (no disconnect)
+  status 00 after 512 data bytes
+  message in 00 after 512 data bytes
+READ(6) target 5 lun 0 lba 0, IDENTIFY C0 (disconnect allowed)
+  status 00 after 512 data bytes
+  message in 00 after 512 data bytes
+control: status 0, 512 bytes; disconnect: status 0, 512 bytes; 0 of 512 bytes differ
+IRQ 3 handler ran 0 time(s) in all

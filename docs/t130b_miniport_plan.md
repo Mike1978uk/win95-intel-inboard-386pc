@@ -80,6 +80,9 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
 - 12-03, stage 2 step a: **the card's interrupt reaches IRQ 3**, gated by 53C400 control bit 4; IRQ 3 is free under
   Win95 (`docs/captures/2026-12-03_irq3_card/`, `tools/c400prb/prbirq.c`). Next: a disconnecting target and
   reselection in the fork's model, then the IRQ 3 handler on the bed.
+- 12-04, stage 2 step b: **the fork's model disconnects and reselects** (T130B option `disconnect = 1`); `RESELTST`
+  completes a disconnected READ on the bed with IRQ 3. The BlueSCSI does not disconnect (measured), so on the card this
+  waits for firmware (step d). `docs/captures/2026-12-04_reselect/`. Next: T130X IRQ 3 handler, then disconnect.
 
 ## DaynaPORT against the 3C509B (estimate 12-03, not measured)
 

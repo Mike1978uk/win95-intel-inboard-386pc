@@ -1,0 +1,12 @@
+RESELTST base 340, IRQ 3
+READ(6) target 6 lun 0 lba 0, IDENTIFY 80 (no disconnect)
+  status 00 after 512 data bytes
+  message in 00 after 512 data bytes
+READ(6) target 6 lun 0 lba 0, IDENTIFY C0 (disconnect allowed)
+  message in 04 after 0 data bytes
+  reselection after 0 reads: bus 06 data C0 (want C0); IRQ 3 fired (BAS 10 bus 06 data C0 in handler)
+  message in 80 after 0 data bytes
+  status 00 after 512 data bytes
+  message in 00 after 512 data bytes
+control: status 0, 512 bytes; disconnect: status 0, 512 bytes; 0 of 512 bytes differ
+IRQ 3 handler ran 2 time(s) in all
