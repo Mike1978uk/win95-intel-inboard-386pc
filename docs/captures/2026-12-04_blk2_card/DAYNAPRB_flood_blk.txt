@@ -1,0 +1,19 @@
+READ CDB[5] E0: frames padded to 128
+ASPI status 01, adapters 2, QPC 1193180 Hz
+device 1:5:1 type 03 "Dayna   " "SCSI/Link       " "2.0f", INQUIRY 16147 us
+MAC 00:80:19:8B:9E:8F
+interface enabled
+interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%
+    0 ms    410    410       0       0     0  4048/5933/36804  81
+          0 of 410 reads left the buffer untouched
+   14 ms     55     55       0       0     0  4092/6916/30537  12
+          0 of 55 reads left the buffer untouched
+   28 ms     54     54       0       0     0  4073/5743/36038  10
+          0 of 54 reads left the buffer untouched
+   55 ms     30     30       0       0     0  4076/5604/6459  5
+          0 of 30 reads left the buffer untouched
+  110 ms     19     19       0       0     0  4087/7317/36902  4
+          0 of 19 reads left the buffer untouched
+  220 ms     12     12       0       0     0  4094/6482/13667  2
+          0 of 12 reads left the buffer untouched
+interface disabled, done

@@ -1,0 +1,18 @@
+ASPI status 01, adapters 2, QPC 1193180 Hz
+device 1:5:1 type 03 "Dayna   " "SCSI/Link       " "2.0f", INQUIRY 16688 us
+MAC 00:80:19:8B:9E:8F
+interface enabled
+interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%
+    0 ms    409    409       0       0     0  4044/5938/39009  80
+          0 of 409 reads left the buffer untouched
+   14 ms     57     57       0       0     0  4099/6440/28405  12
+          0 of 57 reads left the buffer untouched
+   28 ms     54     54       0       0     0  4071/5668/36147  10
+          0 of 54 reads left the buffer untouched
+   55 ms     29     29       0       0     0  4060/5771/7897  5
+          0 of 29 reads left the buffer untouched
+  110 ms     20     20       0       0     0  4550/5958/10692  3
+          0 of 20 reads left the buffer untouched
+  220 ms     12     12       0       0     0  4112/8602/35996  3
+          0 of 12 reads left the buffer untouched
+interface disabled, done
