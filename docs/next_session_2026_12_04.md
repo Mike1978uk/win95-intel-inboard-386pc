@@ -27,6 +27,10 @@ Plan: `docs/worklist.md` (graphics section + #50 lines).
 - **Next: step c, coded from the design in `docs/t130b_miniport_plan.md` ("Stage 2 step c").** Bed `vm_5160_dbg` left
   running on the fork build with `disconnect = 1` (cfg backup `86box.cfg.pre_disc`); that exe carries temporary
   RESELDBG log lines - rebuild once the bed is closed (source already clean).
+- DOS network route: Brutman's DP.COM (4 KB, ASPI only) read from source - LUN 0 only, first ASPI adapter, 1,524-byte
+  reads, unpadded writes, BlueSCSI fw v2026.04.27+ (`docs/t130b_miniport_plan.md` "Network drivers";
+  sources `docs/resources_and_sources.md`). Our LUN option goes back to him as a PR once it works on the card.
+  Check our hosted-LUNs firmware's base version.
 - Owner: the Targus dock works on Windows 7; owner to install its CD drivers there and report hardware IDs.
 - Loose ends: committed `scsi_device.c` ends with one extra blank line (fix in the next fork commit touching it);
   `prbirq.exe`/`reseltst.exe` tracked lowercase, siblings uppercase.
