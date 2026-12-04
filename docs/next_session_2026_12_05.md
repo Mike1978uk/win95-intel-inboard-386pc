@@ -20,11 +20,9 @@ Branch `t130b-miniport`. Streams unchanged from `next_session_2026_12_04.md`: (1
 
 ## Outstanding, in order
 
-1. **Frame throughput in block mode** - tried 12-04 (owner approved): 1,400-byte UDP from the PC, broadcast
-   (64/s) and unicast to a static neighbour 192.168.68.250 = `00:80:19:8B:9E:8F` (200/s), 30 s each. None
-   reached DAYNAPRB (only ~20 small frames of other traffic); the Pico's Wi-Fi MAC is that same address, so the
-   cause is not the MAC. Look at the router (client without an IP or DHCP lease) and the firmware's receive
-   filter before trying again. Captures `docs/captures/2026-12-04_blk2_card/DAYNAPRB_flood_*.txt`, `..._uni_blk.txt`.
+1. Done 12-04: **frame throughput** - a READ with two full frames takes ~13 ms in block mode against ~175 ms
+   by PIO (~190 vs ~16 KB/s). Traffic only reaches the BlueSCSI once it has an IP: DAYNAPRB `-arp <pc> -src <ip>`
+   (`docs/captures/2026-12-04_blk2_card/README.md`). The NDIS driver must use the flagged READ.
 2. **NDIS driver** for the DaynaPORT (uses the flagged READ), then the DOS route (own ASPI manager + DP.COM),
    measure against the 3C509B, then pull the 3C509B (`docs/t130b_miniport_plan.md`).
 3. **Before publishing T130X**: card run with the whole chain plus a soak, `dist/` + install notes, owner verifies.

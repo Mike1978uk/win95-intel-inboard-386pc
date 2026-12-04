@@ -1,0 +1,24 @@
+READ CDB[5] E0: frames padded to 128
+ASPI status 01, adapters 2, QPC 1193180 Hz
+device 1:5:1 type 03 "Dayna   " "SCSI/Link       " "2.0f", INQUIRY 15442 us
+MAC 00:80:19:8B:9E:8F
+interface enabled
+ARP probe for 192.168.68.61 sent, 12167 us
+read 00 00 00 00 00 00 | 00 00 00 00 00 00 00 00 00 00
+read 00 40 00 00 00 10 | 00 80 19 8B 08 06 00 01 08 00
+  frame 64 B type 0806 op 02 from 34:5A:60:DF:16:C3 ip 192.168.68.61
+PASS: ARP reply from 34:5A:60:DF:16:C3 after 31276 us
+interval  reads  empty  frames  bytes  more  cmd_us(min/mean/max)  busy%
+    0 ms    194      0     389  561112   194  10691/14092/46137  90
+          0 of 194 reads left the buffer untouched
+   14 ms     55      0     110  159060    55  10711/12782/34496  23
+          0 of 55 reads left the buffer untouched
+   28 ms     54      0     110  156296    54  11110/12946/44031  23
+          0 of 54 reads left the buffer untouched
+   55 ms     28     19      17   15078     6  4508/7798/15726  7
+          0 of 28 reads left the buffer untouched
+  110 ms     19     15       5     490     1  4136/6095/10811  3
+          0 of 19 reads left the buffer untouched
+  220 ms     12      8       4     426     0  4519/6359/10650  2
+          0 of 12 reads left the buffer untouched
+interface disabled, done
