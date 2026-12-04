@@ -989,3 +989,23 @@ Earlier leads, already recorded above and in #53: https://github.com/FreddyVRetr
 - https://github.com/dfmcwhir/ISA_CH37X_XTIDE_DoC_combo_card - ISA PCB: CH375/CH376, XTIDE ROM socket, Disk on Chip. README gives switches and ROM/DoC address jumpers; the USB-disable switch is "not currently implemented". Not in it: any driver, or bus-timing data.
 - https://github.com/ages2001/WINDISK - IDE/AHCI/NVMe/SD driver for DOS, Win3.x and Win9x. Needs a Pentium and PCI, so it does not run here; its value is as an exemplar. #52 lists what `xtide_mpd` can take from it (retry with soft reset, media change by a generation counter, real sense data); the media-change handling is also the model for BlueSCSI hot-swap (#50).
 - https://github.com/ages2001/WINUSB - from-scratch USB stack for DOS and Windows 1.0 to ME (UHCI/OHCI/EHCI/xHCI, mass storage, HID, audio, cameras). Needs a PCI host controller, so it does not run here; very new, wide scope (Andrew: not to rely on). Worth reading for how it presents USB mass storage and HID to Windows 9x: the same question as what the BlueSCSI Pi should present on the SCSI side. Source not yet read.
+
+## DaynaPORT DOS packet drivers and mTCP (owner's leads, read 2026-12-04, #50)
+
+Read by Sonnet agents; details and line references in `docs/t130b_miniport_plan.md`, "Network drivers".
+
+- https://forum.vcfed.org/index.php?threads/zuluscsi-and-bluescsi-a-dos-daynaport-packet-driver-is-available.1255245/ -
+  Mike Brutman's announcement thread (Nov 2025 - Jul 2026). Gave: ASPI-only design, timer polling, Adaptec/ZuluSCSI
+  speeds, and parallel-port SCSI adapters (one a Trantor) garbling received data - a lead to our short-read fault.
+  Not in it: any 5380-family card, XT figures, READ length, licence. Read as a fetched summary, not verbatim.
+- https://github.com/mbbrutman/daynaport-dos-packet-driver-asm - DP.COM, GPL-3.0, 4 KB resident; the current driver.
+  Gave, from the source: LUN 0 only, first ASPI adapter only, 1,524-byte READ with one packet each, unpadded WRITE,
+  50 ms command wait, BlueSCSI firmware v2026.04.27+. Not in it: LUN selection, T130B/5380 support, XT numbers.
+- https://github.com/mbbrutman/daynaport-dos-packet-driver - the older C version (MIT), a fork of
+  https://github.com/cml37/daynaport-dos-packet-driver (Chris Lenderman, "Retrotech Chris" in the thread); superseded.
+- https://github.com/mbbrutman/mTCP - mTCP, GPL-3.0. `SPDTEST` and `PKTTOOL` are the tools for the DaynaPORT vs 3C509B
+  measurement; `src/TCPLIB/PACKET.CPP` is the packet-driver interface. Not yet read.
+
+**Giving back (owner, 12-04):** once the T130B DOS route works, offer Mike Brutman what we have: a LUN option for
+DP.COM (DaynaPORT behind a hosted LUN), the first 5380-family / XT-class results, and the short-read finding for his
+parallel-port adapter failures. The owner makes the contact and writes the text; nothing is sent before it works.
