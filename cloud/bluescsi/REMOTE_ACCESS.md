@@ -117,3 +117,12 @@ Every DaynaPORT write must be padded to a multiple of 128 (`DAYNAPRB` pads its A
 folder (280-byte reply), gets `log.txt` (12,703 bytes, clean text to the last line), and puts then reads back a
 1,300-byte and a 33-byte file byte-exact; the adapter answers after both short writes. Padding data-out to 128 is no
 longer needed for correctness. Test files `x1300.bin`, `x33.bin` left in the shared folder.
+
+## Firmware update from the 5160 (12-04, #50)
+
+Put the image on the SD root under a name the bootloader takes (`BlueSCSI_Pico_2_DaynaPORT*.bin`, the Toolbox
+allows 32 characters), then restart the board: `TBGET 1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_o.bin`,
+read it back and compare (`TBGET 1 5 <index> C:\FWBACK.BIN`, `FC /B`), then `TBGET 1 5 -reboot` (firmware
+`0003` and later; earlier builds need a power cycle). The bootloader deletes the file after a good flash;
+`log.txt` shows "Firmware update successful!". A 699 KB image takes 109 s to put and 87 s to read back.
+BOOTSEL over USB stays the recovery path. Captures: `docs/captures/2026-12-04_blk_firmware_card/`.

@@ -1,0 +1,159 @@
+From ad9c347cc2ba3c2370fea0ed7d03abe6f52f9bfc Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 4 Dec 2026 10:35:35 +0000
+Subject: [PATCH] Add block-friendly DaynaPORT reads and a deeper queue
+
+CDB[5] bit 5 pads each packet to 128 bytes and sends packets back to
+back, for 53C400 block-mode hosts. Queue 20 -> 64 packets. A full ring
+now drops the new packet instead of emptying the ring.
+---
+ lib/SCSI2SD/src/firmware/network.c | 55 ++++++++++++++++++++++--------
+ lib/SCSI2SD/src/firmware/network.h |  5 ++-
+ 2 files changed, 45 insertions(+), 15 deletions(-)
+
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index e15501f2..e8453406 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -218,6 +218,7 @@ int scsiNetworkCommand()
+ {
+ 	int parityError, done, idx, total;
+ 	long len;
++	uint32_t pad;
+ 	uint32_t size = (scsiDev.cdb[3] << 8) + scsiDev.cdb[4];
+ 	uint8_t command = scsiDev.cdb[0];
+ 
+@@ -233,6 +234,17 @@ int scsiNetworkCommand()
+ 		// When bit 6 is clear, we send only one packet per READ(6) to minimize SCSI bus
+ 		// hold time, allowing the VM pager to access the bus between transactions.
+ 		int multiPacket = (scsiDev.cdb[5] & 0x40) != 0;
++		// CDB[5] bit 5 (reserved in the SCSI control byte, so never set by a stock
++		// driver) asks for block-friendly reads: each packet is padded to a multiple
++		// of DAYNAPORT_BLOCK so the host can take it in 53C400 block mode, packets
++		// are sent back to back up to the allocation length, and the Mac timing
++		// delays are skipped.
++		int blocked = (scsiDev.cdb[5] & 0x20) != 0;
++		uint32_t slot = blocked
++			? 6 + ((DAYNAPORT_SCSI_PACKET_MAX + DAYNAPORT_BLOCK - 1) & ~(DAYNAPORT_BLOCK - 1))
++			: DAYNAPORT_SCSI_PACKET_MAX + 6;
++		if (blocked)
++			multiPacket = 1;
+ 
+ 		if (unlikely(size == 1))
+ 		{
+@@ -268,7 +280,8 @@ int scsiNetworkCommand()
+ 		{
+ 			idx = scsiNetworkInboundQueue.readIndex;
+ 			len = scsiNetworkInboundQueue.sizes[idx];
+-			total += len + 6;  // packet data + 6-byte header
++			pad = blocked ? (uint32_t)(-len) & (DAYNAPORT_BLOCK - 1) : 0;
++			total += len + pad + 6;  // packet data + padding + 6-byte header
+ 
+ 			if (scsiNetworkInboundQueue.readIndex == NETWORK_PACKET_QUEUE_SIZE - 1)
+ 			{
+@@ -289,13 +302,13 @@ int scsiNetworkCommand()
+ 			}
+ 
+ 			// Don't exceed the transfer size requested by the host
+-			if (!done && total + DAYNAPORT_SCSI_PACKET_MAX + 6 > size)
++			if (!done && total + slot > size)
+ 			{
+ 				done = 1;
+ 			}
+ 
+ 			// Don't tie up the SCSI bus too long even in multi-packet mode
+-			if (!done && total >= (DAYNAPORT_SCSI_PACKET_MAX + 6) * 2)
++			if (!done && !blocked && total >= (DAYNAPORT_SCSI_PACKET_MAX + 6) * 2)
+ 			{
+ 				done = 1;
+ 			}
+@@ -316,7 +329,8 @@ int scsiNetworkCommand()
+ 
+ 			// DaynaPort Mac driver needs a short delay after reading size and flags.
+ 			// Timing matches real DaynaPORT SCSI/Link-3 behavior observed on a SCSI bus analyzer.
+-			sleep_us(75);
++			if (!blocked)
++				sleep_us(75);
+ 
+ 			scsiWrite(scsiNetworkInboundQueue.packets[idx], len);
+ 			while (!scsiIsWriteFinished(NULL))
+@@ -325,7 +339,18 @@ int scsiNetworkCommand()
+ 			}
+ 			scsiFinishWrite();
+ 
+-			if (!done)
++			if (pad)
++			{
++				static const uint8_t zeros[DAYNAPORT_BLOCK];
++				scsiWrite(zeros, pad);
++				while (!scsiIsWriteFinished(NULL))
++				{
++					platform_poll();
++				}
++				scsiFinishWrite();
++			}
++
++			if (!done && !blocked)
+ 			{
+ 				// DaynaPort Mac driver needs a delay between packets.
+ 				// Timing matches real DaynaPORT SCSI/Link-3 behavior observed on a SCSI bus analyzer.
+@@ -493,6 +518,16 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
+ 		return 0;
+ 	}
+ 
++	uint8_t next = (scsiNetworkInboundQueue.writeIndex == NETWORK_PACKET_QUEUE_SIZE - 1)
++		? 0 : scsiNetworkInboundQueue.writeIndex + 1;
++	if (next == scsiNetworkInboundQueue.readIndex)
++	{
++		// Ring full: drop this packet. Advancing onto readIndex would make the
++		// ring read as empty and lose every packet already queued.
++		DBGMSG_F("%s: dropping incoming network packet, ring full", __func__);
++		return 0;
++	}
++
+ 	memcpy(scsiNetworkInboundQueue.packets[scsiNetworkInboundQueue.writeIndex], buf, len);
+ 
+ 	if (len < 60) {
+@@ -509,15 +544,7 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
+ 
+ 	scsiNetworkInboundQueue.sizes[scsiNetworkInboundQueue.writeIndex] = len + 4;
+ 
+-	if (scsiNetworkInboundQueue.writeIndex == NETWORK_PACKET_QUEUE_SIZE - 1)
+-		scsiNetworkInboundQueue.writeIndex = 0;
+-	else
+-		scsiNetworkInboundQueue.writeIndex++;
+-
+-	if (scsiNetworkInboundQueue.writeIndex == scsiNetworkInboundQueue.readIndex)
+-	{
+-		DBGMSG_F("%s: dropping packets in ring, write index caught up to read index", __func__);
+-	}
++	scsiNetworkInboundQueue.writeIndex = next;
+ 
+ 	return 1;
+ }
+diff --git a/lib/SCSI2SD/src/firmware/network.h b/lib/SCSI2SD/src/firmware/network.h
+index 423428e5..fe0e8a1e 100644
+--- a/lib/SCSI2SD/src/firmware/network.h
++++ b/lib/SCSI2SD/src/firmware/network.h
+@@ -24,7 +24,7 @@ extern "C" {
+ #endif
+ 
+ #ifndef NETWORK_PACKET_QUEUE_SIZE
+-# define NETWORK_PACKET_QUEUE_SIZE   20		// must be <= 255
++# define NETWORK_PACKET_QUEUE_SIZE   64		// must be <= 255; holds a burst while a slow host drains it
+ #endif
+ 
+ #define NETWORK_PACKET_MAX_SIZE     1520
+@@ -33,6 +33,9 @@ extern "C" {
+ // plus 6-byte DaynaPort SCSI packet header
+ #define DAYNAPORT_SCSI_PACKET_MAX   1524
+ 
++// Padding unit for block-friendly reads: the 53C400 moves data in 128-byte blocks.
++#define DAYNAPORT_BLOCK             128
++
+ struct scsiNetworkPacketQueue {
+ 	uint8_t packets[NETWORK_PACKET_QUEUE_SIZE][NETWORK_PACKET_MAX_SIZE];
+ 	uint16_t sizes[NETWORK_PACKET_QUEUE_SIZE];
+-- 
+2.56.0.windows.4
+

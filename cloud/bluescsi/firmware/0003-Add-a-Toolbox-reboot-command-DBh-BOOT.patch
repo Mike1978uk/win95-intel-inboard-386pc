@@ -1,0 +1,59 @@
+From 1e4d8d2f7ec65898d9f4ce7298833f6d842fa173 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 4 Dec 2026 11:15:31 +0000
+Subject: [PATCH] Add a Toolbox reboot command (DBh "BOOT")
+
+Lets the host restart the board, so a firmware .bin put on the SD
+root over SCSI is flashed without a power cycle.
+---
+ src/BlueSCSI_Toolbox.cpp | 20 ++++++++++++++++++++
+ src/BlueSCSI_Toolbox.h   |  2 ++
+ 2 files changed, 22 insertions(+)
+
+diff --git a/src/BlueSCSI_Toolbox.cpp b/src/BlueSCSI_Toolbox.cpp
+index aa975510..2e38079c 100644
+--- a/src/BlueSCSI_Toolbox.cpp
++++ b/src/BlueSCSI_Toolbox.cpp
+@@ -668,6 +668,26 @@ extern "C" int scsiToolboxCommand()
+         snprintf(img_dir, sizeof(img_dir), CD_IMG_DIR, scsiEncodeID(img.getTargetId()));
+         doCountFiles(img_dir, true);
+     }
++    else if (unlikely(command == BLUESCSI_TOOLBOX_REBOOT))
++    {
++        if (memcmp(&scsiDev.cdb[1], "BOOT", 4) == 0)
++        {
++            // The reset fires 2 s later, after STATUS and MESSAGE IN have gone out, so
++            // the host sees GOOD. Through the bootloader, a firmware .bin put on the
++            // SD root is flashed, and Wi-Fi joins again from scratch.
++            logmsg("Toolbox reboot requested");
++            platform_reset_mcu();
++            scsiDev.status = GOOD;
++            scsiDev.phase = STATUS;
++        }
++        else
++        {
++            scsiDev.status = CHECK_CONDITION;
++            scsiDev.target->sense.code = ILLEGAL_REQUEST;
++            scsiDev.target->sense.asc = INVALID_FIELD_IN_CDB;
++            scsiDev.phase = STATUS;
++        }
++    }
+     else
+     {
+         commandHandled = 0;
+diff --git a/src/BlueSCSI_Toolbox.h b/src/BlueSCSI_Toolbox.h
+index 3ce34547..1760acf6 100644
+--- a/src/BlueSCSI_Toolbox.h
++++ b/src/BlueSCSI_Toolbox.h
+@@ -37,6 +37,8 @@
+ #define BLUESCSI_TOOLBOX_METADATA       0xD9
+ #define BLUESCSI_TOOLBOX_LIST_DEVICES   0xD9  // Legacy alias for METADATA
+ #define BLUESCSI_TOOLBOX_COUNT_CDS      0xDA
++// Restart the MCU. CDB[1..4] must read "BOOT" so no stray command resets the board.
++#define BLUESCSI_TOOLBOX_REBOOT         0xDB
+ #define OPEN_RETRO_SCSI_TOO_MANY_FILES 0x0001
+ 
+ // 0xD9 Metadata subcommands (CDB[1])
+-- 
+2.56.0.windows.4
+
