@@ -39,6 +39,7 @@ typedef struct {
 
 #define READ_SIZE           4096    /* room for two full frames per READ */
 #define MORE_FLAG           0x10    /* header byte 5: another frame follows */
+#define BLK_FLAG            0x20    /* READ CDB[5]: our firmware pads frames to 128 B (cloud/bluescsi/firmware/0002) */
 
 typedef DWORD (__cdecl *ASPI_INFO)( void );
 typedef DWORD (__cdecl *ASPI_SEND)( void * );
@@ -159,6 +160,9 @@ static int num( const char *p )
 }
 
 /* Walk the frames in one READ's data: 6-byte header (length, flags), frame. */
+/* Bytes from one frame header to the next: with -blk the firmware pads each frame to 128. */
+static DWORD pad_to = 1;
+
 static int count_frames( DWORD got, DWORD *bytes, int *more )
 {
     DWORD off = 0;
@@ -172,7 +176,7 @@ static int count_frames( DWORD got, DWORD *bytes, int *more )
         if( len == 0 ) break;
         ++n;
         *bytes += len;
-        off += 6 + len;
+        off += 6 + ((len + pad_to - 1) & ~(pad_to - 1));
         if( !(fl & MORE_FLAG) ) break;
         *more = 1;
     }
@@ -203,6 +207,9 @@ static void run( int argc, char **argv )
             if( !do_arp ) { say( "bad IP %s\r\n", argv[i] ); return; }
         } else if( lstrcmpiA( argv[i], "-src" ) == 0 && i + 1 < argc ) {
             if( !parse_ip( argv[++i], src_ip ) ) { say( "bad IP %s\r\n", argv[i] ); return; }
+        } else if( lstrcmpiA( argv[i], "-blk" ) == 0 ) {
+            c_read[5] |= BLK_FLAG;
+            pad_to = 128;
         } else if( lstrcmpiA( argv[i], "-s" ) == 0 && i + 1 < argc ) {
             secs = num( argv[++i] );
             if( secs < 1 ) secs = 1;
@@ -218,6 +225,7 @@ static void run( int argc, char **argv )
     if( info == NULL || send_srb == NULL ) { say( "ASPI entry points missing\r\n" ); return; }
     r = info();
     nha = (int)(r & 0xFF);
+    if( pad_to > 1 ) say( "READ CDB[5] %02X: frames padded to %lu\r\n", c_read[5], pad_to );
     say( "ASPI status %02X, adapters %d, QPC %lu Hz\r\n", (r >> 8) & 0xFF, nha, (DWORD)qpf.QuadPart );
 
     /* 1. Find the device. */
@@ -302,7 +310,7 @@ static void run( int argc, char **argv )
                         got_reply = 1;
                         break;
                     }
-                    off += 6 + len;
+                    off += 6 + ((len + pad_to - 1) & ~(pad_to - 1));
                     if( !(fl & MORE_FLAG) ) break;
                 }
             }
