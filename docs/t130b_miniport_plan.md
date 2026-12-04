@@ -149,6 +149,11 @@ Windows NDIS design (12-04, from the Win95 DDK):
 - The card's registry has the devnode: `Enum\SCSI\DAYNA___SCSI/LINK_______2`, ID 5 LUN 1, class Unknown, no
   driver. The INF matches `SCSI\DAYNA___SCSI/LINK_______2` as class Net, so NDIS loads the miniport normally.
 - Completions arrive in IOS callbacks; frames are indicated from an NDIS timer, not from the callback.
+- Any SCSI ID, LUN 0 or hosted LUN (owner, 12-04): the INF hardware ID carries neither, so the driver takes
+  `SCSITargetID`/`SCSILUN` from its devnode. Advanced tab: SCSI ID and LUN, default Auto; a set value is checked
+  by INQUIRY (vendor `Dayna`, product `SCSI/Link`) before use. Covers a real DaynaPORT, BlueSCSI/ZuluSCSI on
+  their own ID (LUN 0) and ours (ID 5 LUN 1).
+- Full NDIS 3.0 MAC on the DDK's NE2000 sample: the DDK's NDIS has no miniport interface.
 - No checksum offload: NDIS 3 has no interface for it. The offload that pays is a firmware receive filter.
 
 - **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x
@@ -170,6 +175,9 @@ Windows NDIS design (12-04, from the Win95 DDK):
   GPL-3.0, pushed 2026-09-07) supersedes the C one (MIT). What our DOS route must give it:
   - **LUN 0 only** (`srb_lun` never set, dp.asm:835-846; ID 0-7 check dp.asm:1875): our DaynaPORT is LUN 1. Needs a
     LUN option in DP (small change; offering it upstream is the owner's call) or the DaynaPORT on its own ID.
+  - Owner, 12-04: we change DP for the LUN option, offer the change to Brutman first, and credit Brutman (DP.COM,
+    github.com/mbbrutman/daynaport-dos-packet-driver-asm) and Lenderman (the original C driver) with links. GPL-3.0:
+    our copy ships with its source.
   - First ASPI adapter only, via `SCSIMGR$` (dp.asm:1398): our T130B ASPI manager must be the only/first one.
   - READ(6) always asks 1,524 bytes, CDB[5] = 80h, one packet per READ (batch removed: the device ignored the limit,
     dp.asm:46-49); reply length from bytes 0-1, pre-zeroed so any error reads as "no packet"; SRB status never
