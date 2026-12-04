@@ -90,6 +90,7 @@ typedef struct {
     UCHAR type[8][8];
     NEXUS nexus[8][8];
     ULONG parked;                       /* nexuses waiting */
+    BOOLEAN armed;                      /* select enable and the IRQ gate are on */
     BOOLEAN busy;                       /* StartIo or the handler owns the chip */
 } DEVEXT;
 
@@ -119,20 +120,27 @@ static void wr( DEVEXT *d, ULONG r, UCHAR v )
     ScsiPortWritePortUchar( (PUCHAR)(d->base + r), v );
 }
 
-/* Wait until (register & mask) == want. Bounded in time, not in reads: a read costs 5.5 us on
- * the 5160's bus but far less on a fast one. */
-static BOOLEAN wait( DEVEXT *d, ULONG r, UCHAR mask, UCHAR want, ULONG us )
+/* Wait until (register & mask) == want and return the value read, or -1 when time runs out, so
+ * the caller needs no second read for the other bits. Bounded in time, not in reads: a read costs
+ * 5.5 us on the 5160's bus but far less on a fast one. */
+static int waitv( DEVEXT *d, ULONG r, UCHAR mask, UCHAR want, ULONG us )
 {
     ULONG i;
+    UCHAR v;
 
     for( i = 0; i < 64; ++i ) {
-        if( (rd( d, r ) & mask) == want ) return( TRUE );
+        if( ((v = rd( d, r )) & mask) == want ) return( v );
     }
     for( i = 0; i < us / 10 + 1; ++i ) {
-        if( (rd( d, r ) & mask) == want ) return( TRUE );
+        if( ((v = rd( d, r )) & mask) == want ) return( v );
         ScsiPortStallExecution( 10 );
     }
-    return( FALSE );
+    return( -1 );
+}
+
+static BOOLEAN wait( DEVEXT *d, ULONG r, UCHAR mask, UCHAR want, ULONG us )
+{
+    return( waitv( d, r, mask, want, us ) >= 0 );
 }
 
 /* Wait for the host buffer: TRUE when a block is ready, FALSE when the block transfer has
@@ -160,6 +168,7 @@ static void chip_reset( DEVEXT *d )
     wr( d, R_TCR, 0 );
     wr( d, R_BUS, 0 );          /* select enable off: arm() sets it while anything is parked */
     rd( d, R_RPI );
+    d->armed = FALSE;
 }
 
 static void bus_reset( DEVEXT *d )
@@ -178,26 +187,24 @@ static void bus_reset( DEVEXT *d )
 static ULONG pio( DEVEXT *d, UCHAR phase, PUCHAR p, ULONG n, ULONG us, UCHAR atn, BOOLEAN atn_last )
 {
     ULONG done = 0;
-    UCHAR icr;
+    UCHAR icr = atn;
+    UCHAR out = (phase & BUS_IO) ? 0 : ICR_DATA;    /* data bus driven for the whole phase out */
+    int   b;
 
     wr( d, R_TCR, (UCHAR)(phase >> 2) );
+    if( out ) wr( d, R_ICR, (UCHAR)(atn | out) );
     while( done < n ) {
-        if( !wait( d, R_BUS, BUS_REQ, BUS_REQ, us ) ) break;
-        if( (rd( d, R_BUS ) & BUS_PHASE) != phase ) break;
-        icr = atn;
-        if( atn_last && done + 1 == n ) icr = (phase & BUS_IO) ? ICR_ATN : 0;
-        if( phase & BUS_IO ) {
-            p[done] = rd( d, R_DATA );
-            wr( d, R_ICR, (UCHAR)(icr | ICR_ACK) );
-        } else {
-            wr( d, R_DATA, p[done] );
-            wr( d, R_ICR, (UCHAR)(atn | ICR_DATA) );
-            wr( d, R_ICR, (UCHAR)(icr | ICR_DATA | ICR_ACK) );
-        }
+        b = waitv( d, R_BUS, BUS_REQ, BUS_REQ, us );
+        if( b < 0 || (b & BUS_PHASE) != phase ) break;
+        if( atn_last && done + 1 == n ) icr = out ? 0 : ICR_ATN;
+        if( out ) wr( d, R_DATA, p[done] );
+        else p[done] = rd( d, R_DATA );
+        wr( d, R_ICR, (UCHAR)(icr | out | ICR_ACK) );
         ++done;
         if( !wait( d, R_BUS, BUS_REQ, 0, us ) ) break;
-        wr( d, R_ICR, icr );
+        wr( d, R_ICR, (UCHAR)(icr | out) );
     }
+    if( out ) wr( d, R_ICR, icr );
     return( done );
 }
 
@@ -270,6 +277,7 @@ static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
 }
 
 static void reconnect( DEVEXT *d );
+static void disarm( DEVEXT *d );
 
 /* A target reselecting us: SEL and I/O, not BSY. */
 static BOOLEAN reselection( DEVEXT *d )
@@ -351,7 +359,6 @@ static UCHAR result( DEVEXT *d, NEXUS *x )
     PSCSI_REQUEST_BLOCK srb = x->srb;
     PUCHAR buf = (PUCHAR)srb->DataBuffer;
 
-    chip_reset( d );
     srb->ScsiStatus = x->status;
     if( srb->Cdb[0] == 0x12 && x->done > 0 ) {
         d->type[srb->TargetId][srb->Lun] = (buf[0] & 0xE0) ? TYPE_UNKNOWN : (buf[0] & 0x1F);
@@ -376,15 +383,17 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
     ULONG  n;
     UCHAR  msg, phase, junk[128];
     UCHAR  reply = 0;                   /* message-out owed: 0 none, else the byte */
+    int    b;
     BOOLEAN in = (srb->SrbFlags & SRB_FLAGS_DATA_IN) != 0;
 
     for( ;; ) {
-        if( !wait( d, R_BUS, BUS_REQ | BUS_BSY, BUS_REQ | BUS_BSY, us ) ) {
+        b = waitv( d, R_BUS, BUS_REQ | BUS_BSY, BUS_REQ | BUS_BSY, us );
+        if( b < 0 ) {
             if( !(rd( d, R_BUS ) & BUS_BSY) ) break;           /* bus free */
             hard_reset( d );
             return( SRB_STATUS_TIMEOUT );
         }
-        phase = rd( d, R_BUS ) & BUS_PHASE;
+        phase = (UCHAR)(b & BUS_PHASE);
         switch( phase ) {
         case PH_MSG_OUT:
             if( atn ) {
@@ -455,6 +464,7 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
             return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
         }
     }
+    chip_reset( d );
     return( result( d, x ) );
 }
 
@@ -513,6 +523,7 @@ static void reconnect( DEVEXT *d )
     ids = rd( d, R_DATA );
     wr( d, R_BUS, 0 );
     wr( d, C400_CTL, 0 );
+    d->armed = FALSE;
     if( !(ids & (1 << OUR_ID)) ) return;
     ids &= (UCHAR)~(1 << OUR_ID);
     for( t = 0; t < 8 && ids != (1 << t); ++t ) ;
@@ -550,11 +561,14 @@ static void arm( DEVEXT *d )
 {
     int i;
 
+    if( !d->parked && !d->armed ) return;
+
     for( i = 0; i < 8; ++i ) {
         if( !d->parked ) break;
         rd( d, R_RPI );
         wr( d, R_BUS, 1 << OUR_ID );
         wr( d, C400_CTL, CSR_53C80_INTR );
+        d->armed = TRUE;
         if( !reselection( d ) ) return;
         reconnect( d );
     }
@@ -562,16 +576,18 @@ static void arm( DEVEXT *d )
         rd( d, R_RPI );
         wr( d, R_BUS, 1 << OUR_ID );
         wr( d, C400_CTL, CSR_53C80_INTR );
+        d->armed = TRUE;
     } else {
-        wr( d, R_BUS, 0 );
-        wr( d, C400_CTL, 0 );
+        disarm( d );
     }
 }
 
 static void disarm( DEVEXT *d )
 {
+    if( !d->armed ) return;
     wr( d, C400_CTL, 0 );
     wr( d, R_BUS, 0 );
+    d->armed = FALSE;
 }
 
 static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
