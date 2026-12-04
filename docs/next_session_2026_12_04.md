@@ -17,6 +17,20 @@ Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
 
 Plan: `docs/worklist.md` (graphics section + #50 lines).
 
+## Done 12-04 (00:00-00:20): stage 2 steps a and b (#61)
+
+- Toolbox through T130X on the card: list, get, 1,300- and 33-byte put/read-back all exact (`54e30528`).
+- a: card interrupt reaches IRQ 3, gated by 53C400 control bit 4 (`docs/captures/2026-12-03_irq3_card/`).
+- b: fork model disconnects and reselects (`bb94084a6` on `auto-irq9`, T130B option `disconnect = 1`); RESELTST
+  completes a disconnected READ on the bed with IRQ 3. BlueSCSI never disconnects (measured) - firmware step d.
+  `docs/captures/2026-12-04_reselect/`.
+- **Next: step c, coded from the design in `docs/t130b_miniport_plan.md` ("Stage 2 step c").** Bed `vm_5160_dbg` left
+  running on the fork build with `disconnect = 1` (cfg backup `86box.cfg.pre_disc`); that exe carries temporary
+  RESELDBG log lines - rebuild once the bed is closed (source already clean).
+- Owner: the Targus dock works on Windows 7; owner to install its CD drivers there and report hardware IDs.
+- Loose ends: committed `scsi_device.c` ends with one extra blank line (fix in the next fork commit touching it);
+  `prbirq.exe`/`reseltst.exe` tracked lowercase, siblings uppercase.
+
 ## Done 12-03, later: T130B miniport (#61, branch `t130b-miniport`)
 
 - **DaynaPORT junk explained and fixed.** The 53C400 passes a 128-byte block to the host only when full; a short

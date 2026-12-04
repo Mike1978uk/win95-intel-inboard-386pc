@@ -84,6 +84,32 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
   completes a disconnected READ on the bed with IRQ 3. The BlueSCSI does not disconnect (measured), so on the card this
   waits for firmware (step d). `docs/captures/2026-12-04_reselect/`. Next: T130X IRQ 3 handler, then disconnect.
 
+## Stage 2 step c: design (12-04, not yet coded)
+
+Today `start_io` runs a whole command in `execute()` and completes it; no interrupt is connected
+(`t130x.c` find_adapter: `BusInterruptLevel = 0`). The change, in `drivers/t130b_mpd/src/t130x.c`:
+
+1. **Connect IRQ 3.** `BusInterruptLevel` from the INF/registry (default 3), `HwInterrupt = interrupt`. Not 0 with a
+   handler: SCSIPORT would connect IRQ 0, the timer (comment at the top of the file).
+2. **Grant disconnect.** IDENTIFY `0xC0 | lun` unless `SRB_FLAGS_DISABLE_DISCONNECT`.
+3. **Park on DISCONNECT.** In `execute()`'s MESSAGE IN case, `04h` (after an optional `02h` SAVE DATA POINTER): save
+   the SRB in `d->parked[target][lun]` with bytes done so far, wait for bus free, arm reselection (`R_BUS` select
+   enable = `1 << OUR_ID`, 53C400 control bit 4 on), return "parked" so `start_io` calls only
+   `ScsiPortNotification(NextRequest)`, not RequestComplete. Needs `MultipleRequestPerLu` FALSE still; other targets
+   may start while one is parked.
+4. **Interrupt.** `interrupt()`: read BAS; bit 4 clear = not ours (the bed raises one when the gate is set) - return
+   FALSE. Reset with `R_RPI`. If the bus shows SEL + I/O and not BSY: target = data bits minus ours; assert BSY until
+   SEL drops, release; take IDENTIFY in MESSAGE IN for the LUN; resume `execute()`'s phase loop for that parked SRB
+   (same code as now, entered after selection), then RequestComplete + NextRequest.
+5. **Own selection vs reselection.** Before arbitration: select enable 0, gate off; if the bus already shows a
+   reselection, handle it first. After the command ends or parks, re-arm if anything is still parked.
+6. **Reset and timeout.** `reset_bus` drops every parked SRB (complete with `SRB_STATUS_BUS_RESET`); SCSIPORT's
+   per-SRB timer covers a target that never comes back.
+
+Tests, bed `vm_5160_dbg` (T130B `disconnect = 1`, fork `bb94084a6`): RESELTST-style READ through ASPI, WRTEST on ID 6,
+CD-ROM and Zip reads, then `disconnect = 0` to prove nothing regressed. Card: same driver, BlueSCSI never disconnects,
+so it must behave as stage 1 there until the firmware (step d) does.
+
 ## DaynaPORT against the 3C509B (estimate 12-03, not measured)
 
 Both sit on the same 8-bit XT bus: data costs ~3.8 us/B with word I/O (09-20), so either card tops out near
