@@ -1006,6 +1006,7 @@ Read by Sonnet agents; details and line references in `docs/t130b_miniport_plan.
 - https://github.com/mbbrutman/mTCP - mTCP, GPL-3.0. `SPDTEST` and `PKTTOOL` are the tools for the DaynaPORT vs 3C509B
   measurement; `src/TCPLIB/PACKET.CPP` is the packet-driver interface. Not yet read.
 
-**Giving back (owner, 12-04):** once the T130B DOS route works, offer Mike Brutman what we have: a LUN option for
-DP.COM (DaynaPORT behind a hosted LUN), the first 5380-family / XT-class results, and the short-read finding for his
-parallel-port adapter failures. The owner makes the contact and writes the text; nothing is sent before it works.
+**Giving back (owner, 12-04):** anything of ours DP.COM or mTCP can use goes to Mike Brutman as a pull request on his
+repo, as with our upstream 86Box work: first a LUN option for DP.COM (DaynaPORT behind a hosted LUN), with the
+5380-family / XT-class results and the short-read finding in the PR text. Only once it works on the card; the owner
+approves the PR wording before it is opened, and it gets a README row the same session.
