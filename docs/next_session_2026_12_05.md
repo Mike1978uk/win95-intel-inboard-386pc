@@ -6,6 +6,19 @@ Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
 Streams and order unchanged from `docs/next_session_2026_12_04.md` (BlueSCSI/T130B first, USB LUN when
 the hub arrives, graphics on the bed in tandem).
 
+## Goal next session (owner, 12-04): finish the driver and take polling down, ideally away
+
+- Today: an empty READ costs 3 ms and blocks the CPU (T130X waits by polling the 53C400). Idle back-off
+  4 -> 32 ms, so idle polling takes about 10% of the 5160.
+- Removing it: async API (done) + T130X stage 2 (IRQ 3, disconnect/reselection; the bed model is done, the
+  driver is not) + held READ in the firmware (BlueSCSI holds the READ open and answers when a frame arrives).
+  Then DAYNANET submits one READ and waits for the interrupt; no timer.
+- Steps short of that: lengthen the idle back-off; stop polling when no protocol has the adapter open;
+  pause via 0x0E (receiver off).
+- Tray utility after the driver works: pause switch (0x0E) and WiFi scan/join (opcode 1C through DAYNAIOS);
+  it queries the driver only when opened, never polls. Keep it tiny.
+- Package: DAYNAIOS + DAYNANET installed by one INF; release write-up lists both with the firmware.
+
 ## Where DAYNANET stands (#50, branch `t130b-miniport`)
 
 - Done and pushed: DAYNAIOS async ring-0 API (`61e3fa43`); 3.02 ms per empty READ on the card.
