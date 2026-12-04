@@ -1,0 +1,186 @@
+/* DNTEST: drive DAYNAIOS.VXD from Win32 to prove its pass-through path (#50).
+ * Lists the SCSI devices IOS knows, reads the DaynaPORT's MAC, then times
+ * empty READs in the block mode the NDIS driver will use. Writes C:\DNTEST.TXT.
+ *
+ *   DNTEST [target lun] [-n reads]
+ *
+ * Without target/lun it takes the first device whose vendor is "Dayna".
+ * No C runtime: Windows 95 has no MSVCRT.DLL. */
+
+#include <windows.h>
+#include <stdarg.h>
+
+#define IOCTL_LIST  1
+#define IOCTL_EXEC  2
+#define HDR         32
+#define READ_SIZE   4096
+#define BLK_FLAG    0x20    /* READ CDB[5]: whole 128-byte blocks (cloud/bluescsi/firmware/0004) */
+
+static HANDLE        out_file, out_con, dev;
+static LARGE_INTEGER qpf;
+static BYTE          ibuf[HDR + READ_SIZE], obuf[HDR + READ_SIZE];
+
+void *memset( void *d, int c, unsigned n )
+{
+    BYTE *p = d;
+    while( n-- ) *p++ = (BYTE)c;
+    return( d );
+}
+
+static void say( const char *fmt, ... )
+{
+    char    line[512];
+    DWORD   n;
+    va_list ap;
+
+    va_start( ap, fmt );
+    n = (DWORD)wvsprintfA( line, fmt, ap );
+    va_end( ap );
+    WriteFile( out_con, line, n, &n, NULL );
+    WriteFile( out_file, line, n, &n, NULL );
+}
+
+static DWORD us_since( LARGE_INTEGER *t0 )
+{
+    LARGE_INTEGER t;
+
+    QueryPerformanceCounter( &t );
+    return( (DWORD)((t.QuadPart - t0->QuadPart) * 1000000 / qpf.QuadPart) );
+}
+
+static int num( const char *p )
+{
+    int v = 0;
+    while( *p >= '0' && *p <= '9' ) v = v * 10 + (*p++ - '0');
+    return( v );
+}
+
+static int split( char *p, char **argv, int max )
+{
+    int argc = 0;
+
+    while( *p && argc < max ) {
+        while( *p == ' ' || *p == '\t' ) ++p;
+        if( *p == 0 ) break;
+        if( *p == '"' ) {
+            argv[argc++] = ++p;
+            while( *p && *p != '"' ) ++p;
+        } else {
+            argv[argc++] = p;
+            while( *p && *p != ' ' && *p != '\t' ) ++p;
+        }
+        if( *p ) *p++ = 0;
+    }
+    return( argc );
+}
+
+/* One command through the VxD; returns bytes of data that came back. */
+static int exec( DWORD dcb, const BYTE *cdb, int cdblen, int dir, DWORD len, DWORD *us )
+{
+    LARGE_INTEGER t0;
+    DWORD         got = 0;
+    int           i;
+
+    memset( ibuf, 0, HDR );
+    *(DWORD *)&ibuf[0] = dcb;
+    ibuf[4] = (BYTE)cdblen;
+    ibuf[5] = (BYTE)dir;
+    *(DWORD *)&ibuf[8] = len;
+    *(DWORD *)&ibuf[12] = 5;
+    for( i = 0; i < cdblen; i++ ) ibuf[16 + i] = cdb[i];
+    QueryPerformanceCounter( &t0 );
+    if( !DeviceIoControl( dev, IOCTL_EXEC, ibuf, HDR, obuf, HDR + len, &got, NULL ) ) {
+        say( "  DeviceIoControl failed, error %lu\r\n", GetLastError() );
+        return( -1 );
+    }
+    if( us ) *us = us_since( &t0 );
+    return( (int)got - HDR );
+}
+
+static void status( const char *what, DWORD us )
+{
+    say( "%s: IOR %u SRB %02X SCSI %02X xfer %lu, %lu us, sense %02X/%02X/%02X\r\n", what,
+         *(WORD *)&obuf[0], obuf[2], obuf[3], *(DWORD *)&obuf[4], us,
+         obuf[8], obuf[8 + 2] & 0x0F, obuf[8 + 12] );
+}
+
+static void run( int argc, char **argv )
+{
+    static BYTE list[HDR * 32];
+    BYTE  c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
+    BYTE  c_read[6] = { 0x08, 0, 0, READ_SIZE >> 8, READ_SIZE & 0xFF, 0xC0 | BLK_FLAG };
+    DWORD got = 0, dcb = 0, us, total = 0, worst = 0;
+    int   i, n, reads = 20, want_t = -1, want_l = -1;
+
+    for( i = 1; i < argc; i++ ) {
+        if( lstrcmpiA( argv[i], "-n" ) == 0 && i + 1 < argc ) reads = num( argv[++i] );
+        else if( want_t < 0 ) want_t = num( argv[i] );
+        else want_l = num( argv[i] );
+    }
+
+    dev = CreateFileA( "\\\\.\\DAYNAIOS", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
+    if( dev == INVALID_HANDLE_VALUE ) {
+        say( "cannot open \\\\.\\DAYNAIOS, error %lu (is DAYNAIOS.VXD in IOSUBSYS?)\r\n",
+             GetLastError() );
+        return;
+    }
+    if( !DeviceIoControl( dev, IOCTL_LIST, NULL, 0, list, sizeof list, &got, NULL ) ) {
+        say( "list failed, error %lu\r\n", GetLastError() );
+        return;
+    }
+    say( "%lu devices from IOS:\r\n", got / HDR );
+    for( i = 0; i < (int)(got / HDR); i++ ) {
+        BYTE *e = &list[i * HDR];
+        char  name[25];
+        int   k;
+
+        for( k = 0; k < 24; k++ ) name[k] = (e[8 + k] >= ' ' && e[8 + k] < 127) ? e[8 + k] : '.';
+        name[24] = 0;
+        say( "  DCB %08lX bus %u ID %u LUN %u type %02X  %s\r\n",
+             *(DWORD *)e, e[4], e[5], e[6], e[7], name );
+        if( dcb ) continue;
+        if( want_t >= 0 ? (e[5] == want_t && e[6] == (want_l < 0 ? 0 : want_l))
+                        : (e[8] == 'D' && e[9] == 'a' && e[10] == 'y' && e[11] == 'n' && e[12] == 'a') )
+            dcb = *(DWORD *)e;
+    }
+    if( !dcb ) {
+        say( "no DaynaPORT found\r\n" );
+        return;
+    }
+    say( "using DCB %08lX\r\n", dcb );
+
+    n = exec( dcb, c_mac, 6, 1, 18, &us );
+    if( n < 0 ) return;
+    status( "MAC read", us );
+    say( "  MAC %02X:%02X:%02X:%02X:%02X:%02X\r\n",
+         obuf[HDR], obuf[HDR + 1], obuf[HDR + 2], obuf[HDR + 3], obuf[HDR + 4], obuf[HDR + 5] );
+
+    for( i = 0; i < reads; i++ ) {
+        n = exec( dcb, c_read, 6, 1, READ_SIZE, &us );
+        if( n < 0 ) return;
+        if( i == 0 ) {
+            status( "first READ", us );
+            say( "  header %02X %02X %02X %02X %02X %02X\r\n", obuf[HDR], obuf[HDR + 1],
+                 obuf[HDR + 2], obuf[HDR + 3], obuf[HDR + 4], obuf[HDR + 5] );
+        }
+        total += us;
+        if( us > worst ) worst = us;
+    }
+    if( reads ) say( "%d READs, mean %lu us, worst %lu us\r\n", reads, total / reads, worst );
+}
+
+void entry( void )
+{
+    char *argv[16];
+    int   argc;
+
+    out_con = GetStdHandle( STD_OUTPUT_HANDLE );
+    out_file = CreateFileA( "C:\\DNTEST.TXT", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+                            FILE_ATTRIBUTE_NORMAL, NULL );
+    QueryPerformanceFrequency( &qpf );
+    argc = split( GetCommandLineA(), argv, 16 );
+    run( argc, argv );
+    if( dev && dev != INVALID_HANDLE_VALUE ) CloseHandle( dev );
+    CloseHandle( out_file );
+    ExitProcess( 0 );
+}

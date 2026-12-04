@@ -23,7 +23,10 @@ Branch `t130b-miniport`. Streams unchanged from `next_session_2026_12_04.md`: (1
 1. Done 12-04: **frame throughput** - a READ with two full frames takes ~13 ms in block mode against ~175 ms
    by PIO (~190 vs ~16 KB/s). Traffic only reaches the BlueSCSI once it has an IP: DAYNAPRB `-arp <pc> -src <ip>`
    (`docs/captures/2026-12-04_blk2_card/README.md`). The NDIS driver must use the flagged READ.
-2. **NDIS driver** for the DaynaPORT (uses the flagged READ), then the DOS route (own ASPI manager + DP.COM),
+2. Done 12-04: **SCSI command layer** `drivers/daynaport/DAYNAIOS.VXD` (IOSUBSYS, IOS pass-through, asm, 5.8 KB):
+   MAC read and empty block READ on the card (`docs/captures/2026-12-04_daynaios_card/`). Next: a DaynaPORT device in
+   the fork on 86Box's network backend so the NDIS layer is written on the bed; NDIS layer in asm, full NDIS 3.0 MAC.
+   **NDIS driver** for the DaynaPORT (uses the flagged READ), then the DOS route (own ASPI manager + DP.COM),
    measure against the 3C509B, then pull the 3C509B (`docs/t130b_miniport_plan.md`).
 3. **Before publishing T130X**: card run with the whole chain plus a soak, `dist/` + install notes, owner verifies.
 4. Footprint: code is 4.7 KB; file size is mostly section alignment.
