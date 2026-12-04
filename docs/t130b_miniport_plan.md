@@ -139,6 +139,18 @@ Measured 12-04: DaynaPORT raw READ of two full frames ~13 ms in block mode, ~190
 
 ## Network drivers, Windows and DOS (owner, 12-03: goal is to remove the 3C509B)
 
+Windows NDIS design (12-04, from the Win95 DDK):
+- Two layers: a SCSI command layer, and the NDIS miniport on top. TLS stays a separate device and client that
+  reuses the command layer (owner, 12-04: network first, TLS coexists).
+- Commands go as `IOR_SCSI_PASS_THROUGH` IORs through `IOS_SendCommand` (`INC32/IOR.H:373`; DDK sample
+  `BLOCK/SAMPLES/VSD/HELPVSD/HELPREQ.ASM:509`), the same path WNASPI32 takes, so through T130X. The driver
+  registers with IOS for an ILB and finds the DCB with `ISP_GET_FIRST_NEXT_DCB`. The SRB's TimeoutValue sets the
+  IOP timer (`STORAGE.DOC`, AEP_IOP_TIMEOUT).
+- The card's registry has the devnode: `Enum\SCSI\DAYNA___SCSI/LINK_______2`, ID 5 LUN 1, class Unknown, no
+  driver. The INF matches `SCSI\DAYNA___SCSI/LINK_______2` as class Net, so NDIS loads the miniport normally.
+- Completions arrive in IOS callbacks; frames are indicated from an NDIS timer, not from the callback.
+- No checksum offload: NDIS 3 has no interface for it. The offload that pays is a firmware receive filter.
+
 - **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x
   agent then reaches the card over it.
 - **DOS:** a packet driver, so mTCP and anything else run unchanged. Lenderman's (MIT) and Brutman's (GPL asm) drivers
