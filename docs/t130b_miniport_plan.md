@@ -133,6 +133,10 @@ Both sit on the same 8-bit XT bus: data costs ~3.8 us/B with word I/O (09-20), s
 Expected: bulk transfers close to the 3C509B; small-packet traffic slower. Measure before the 3C509B is pulled:
 DAYNAPRB times full-size frame reads once the padding firmware is in; the same transfer on both cards once NDIS works.
 
+Measured 12-04: DaynaPORT raw READ of two full frames ~13 ms in block mode, ~190 KB/s, ~16 KB/s by PIO
+(`docs/captures/2026-12-04_blk2_card/`). 3C509B baseline, 1 MB through the V9x agent (Windows TCP, agent, disk):
+5160 to PC ~170 KB/s, PC to 5160 38-70 KB/s. Repeat the same 1 MB put/get over the DaynaPORT once NDIS works.
+
 ## Network drivers, Windows and DOS (owner, 12-03: goal is to remove the 3C509B)
 
 - **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x
