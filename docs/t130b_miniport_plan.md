@@ -180,7 +180,12 @@ Windows NDIS design (12-04, from the Win95 DDK):
   LogDriverName. The devloader looks the MAC up by LogDriverName, uppercased and padded to 8. Other NDIS
   structures DAYNANET uses are dword-aligned and unaffected. After the fix: problem 0Ah, so AddAdapter now
   runs and fails; the driver logs its stage to `HKLM\Software\DaynaPORT+` "Start" (stage, NDIS status)
-  because NDIS unloads it and DeviceIoControl can no longer reach it. A Provider string of 84 characters crashed the Add New Hardware wizard (RUNDLL32 in USER.EXE).
+  because NDIS unloads it and DeviceIoControl can no longer reach it.
+  It failed at stage 11 on a root devnode: at boot the root adapter starts before IOS has scanned the SCSI
+  bus. Moved to the SCSI devnode (`Enum\SCSI\DAYNA...`: Class Net, Driver Net\0002, Bindings copied; root
+  devnode disabled), it reaches stage 16. NdisRegisterAdapter refuses a zero adapter context
+  (C0000001). The INF should therefore install onto the SCSI devnode (Add New Hardware / Update Driver),
+  not through the Network panel. A Provider string of 84 characters crashed the Add New Hardware wizard (RUNDLL32 in USER.EXE).
   `DNTEST net` reads how far DAYNANET's start-up got (stage 2 = MAC registered, 17 = adapter registered).
 
 - **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x

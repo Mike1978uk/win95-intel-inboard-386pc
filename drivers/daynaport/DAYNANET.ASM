@@ -447,7 +447,7 @@ naa_register:
         push    offset32 nd_info
         push    dword ptr [ebp+16]
         push    dword ptr [ebp+12]
-        push    0
+        push    offset32 nd_dcb                 ; adapter context: NDIS refuses zero
         push    nd_machandle
         push    offset32 nd_adapter
         VxDCall NdisRegisterAdapter

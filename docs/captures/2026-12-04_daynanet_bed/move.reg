@@ -1,0 +1,13 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\Enum\Root\Net\0002]
+"ConfigFlags"=hex:01,00,00,00
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\DAYNA___SCSI/LINK_______2\ROOT&SCSIADAPTER&000150]
+"Class"="Net"
+"Driver"="Net\\0002"
+"DeviceDesc"="DaynaPORT+ SCSI/Link (BlueSCSI)"
+"Mfg"="Dayna"
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\DAYNA___SCSI/LINK_______2\ROOT&SCSIADAPTER&000150\Bindings]
+"MSTCP\\0003"=""

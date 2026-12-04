@@ -13,13 +13,12 @@ the hub arrives, graphics on the bed in tandem).
   `DNTEST.EXE` (`net` mode), plan doc update, `docs/captures/2026-12-04_bed_root_tidy/README.md`.
 - Bed `vm_5160_dbg`: installed from the Network panel (Add > Adapter > Have Disk > `C:\DAYNA`); class key
   `Net\0002`, devnode `ROOT\NET\0002`. Live status: `REGEDIT /E` of `HKEY_DYN_DATA\Config Manager\Enum`.
-- Fixed: NDIS_MAC_CHARACTERISTICS is byte-packed (no pad after the versions). With the pad NDIS never
-  called AddAdapter. Now AddAdapter runs and fails (problem 0Ah). Details: `docs/t130b_miniport_plan.md`,
-  "As built".
-- **Next:** read `HKLM\Software\DaynaPORT+` "Start" (8 bytes: stage, NDIS status) to see which AddAdapter
-  step fails (10 API, 11 found DAYNAIOS, 12 DCB, 13 open, 14 MAC, 15 enable, 16 register, 17 up). Suspect the
-  synchronous waits (nd_sync) at boot time, or NdisRegisterAdapter's arguments. Then DHCP on the bed
-  (SLiRP), then the card.
+- **Works on the bed (12-04):** stage 17, DHCP 10.0.3.15 over the DaynaPORT, ping 4/4 at 6 ms
+  (`docs/captures/2026-12-04_daynanet_bed/`). Three fixes: byte-packed MAC characteristics, driver on the
+  SCSI devnode (root starts before the bus scan), non-zero adapter context to NdisRegisterAdapter.
+- **Next:** (1) restart hangs at shutdown with DAYNANET loaded: check Unload/RemoveAdapter/Close and the
+  poll timer at shutdown; (2) INF to install on the SCSI devnode (Update Driver), drop the Network-panel
+  route; (3) transfer test vs the 3C509B; (4) the card.
 - Tools: `build.ps1` from PowerShell only (LINK fails from bash). NDIS.VXD disassembly: a small LE loader
   `tools/le_image.py` (applies fixups, object k at 0x100000*k; `dis()`, `refs()`).
 - Never run a v9x exec in parallel with a reboot (BSOD 0D on 12-04).
