@@ -25,15 +25,15 @@ VSIMPLED sample. `KEYTEST.EXE`, named in `NEWINFO.DOC`, is not on the disk.
   interrupt can wake the driver.
 - A scan with `KEYSCAN`'s delays takes 7.8 ms on the 5160 (259 in 2 s).
 
-Key map, measured (`KEYSCAN`, keys pressed left to right, top to bottom):
+Key map, measured (`KEYSCAN`, then the bottom row corrected by typing with `GPKEY.VXD`):
 
 | Key | Slot | Key | Slot | Key | Slot |
 |---|---|---|---|---|---|
 | NumLock | 3 CTS | 9 | 6 DSR | 2 | 2 DSR |
 | / | 7 CTS | + | 4 DSR | 3 | 1 DSR |
-| * | 7 DSR | 4 | 5 CTS | Enter | 0 DSR |
-| - | 8 CTS | 5 | 2 CTS | 0 | 1 CTS |
-| 7 | 3 DSR | 6 | 4 CTS | . | 0 CTS |
+| * | 7 DSR | 4 | 5 CTS | Enter | 0 CTS |
+| - | 8 CTS | 5 | 2 CTS | 0 | 0 DSR |
+| 7 | 3 DSR | 6 | 4 CTS | . | 1 CTS |
 | 8 | 6 CTS | 1 | 5 DSR | | |
 
 `GENO.386`'s own table (0x15E2, Genovation internal codes, replaceable by a redefinition file) did not
@@ -53,7 +53,7 @@ deleting the line):
   All keys up: park again.
 - Only DTR is toggled; RTS (touchpad power) and OUT2 (VMOUSE's interrupt gate) keep their values.
 
-Not handled yet: the keypad's own NumLock state (the code goes to Windows like a keyboard's NumLock).
+Works on the 5160 (owner, 12-04): all 17 keys, touchpad unchanged. Not handled: the keypad's own NumLock state (the code goes to Windows like a keyboard's NumLock).
 
 Tools: `tools/serdump/SERDUMP.C` (raw serial log), `tools/serdump/KEYSCAN.C` (scan, key map, park test).
 Captures: `docs/captures/2026-12-04_glidepoint_serdump/`.

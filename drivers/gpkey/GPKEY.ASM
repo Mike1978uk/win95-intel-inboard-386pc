@@ -51,8 +51,8 @@ gp_held         dd      0               ; scans it has been held since
 gp_buf          db      2 dup (0)
 
 ; Set 1 scan code per bit; 0E0xxh = extended. Bit = slot * 2, +1 for DSR.
-gp_codes        dw      0053h, 0E01Ch   ; slot 0: .  Enter
-                dw      0052h, 0051h    ; slot 1: 0  3
+gp_codes        dw      0E01Ch, 0052h   ; slot 0: Enter  0
+                dw      0053h, 0051h    ; slot 1: .  3
                 dw      004Ch, 0050h    ; slot 2: 5  2
                 dw      0045h, 0047h    ; slot 3: NumLock  7
                 dw      004Dh, 004Eh    ; slot 4: 6  +
