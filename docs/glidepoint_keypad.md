@@ -39,19 +39,21 @@ Key map, measured (`KEYSCAN`, keys pressed left to right, top to bottom):
 `GENO.386`'s own table (0x15E2, Genovation internal codes, replaceable by a redefinition file) did not
 decode to a standard scan-code set; the map above is from the hardware.
 
-## Design
+## Design: `drivers/gpkey/GPKEY.VXD`
 
-One VMOUSE mini-driver VxD replacing `MSMOUSE.VXD` on COM1 (`SYSTEM.INI`: `mouse=*vmouse, gpkey.vxd`;
-rollback is the old line). It owns the UART and IRQ 4:
+The touchpad stays with `MSMOUSE.VXD`. `GPKEY.VXD` is a static VxD that owns only the modem-control
+lines (`SYSTEM.INI [386Enh]`: `device=gpkey.vxd`, optional `GPKeyBase=2F8` for COM2; rollback is
+deleting the line):
 
-- Receive interrupt: Microsoft serial-mouse packets to `VMD_Post_Pointer_Message`, as `MSMOUSE.VXD`.
-- Modem-status interrupt (IER bit 3), register parked: a CTS/DSR change triggers one scan; changed
-  slots become make/break scan codes through `VKD_Force_Keys`; park again. Release triggers one more.
-- While any key is held: typematic repeat from a VMM timer, plus a slow scan (~100 ms) to catch a second
-  key on a line already active. No timer while no key is held.
+- Idle: the register is parked; a 50 ms VMM time-out reads the MSR once. No IRQ: `MSMOUSE.VXD` owns
+  IRQ 4 and the UART's interrupt enable.
+- A line active: one scan in a global event (not at timer-interrupt time); changed keys become set-1
+  make/break codes through `VKD_Force_Keys`, so DOS boxes and Windows both see a keypad.
+- While any key is held: a scan every 100 ms; the last key pressed repeats after 500 ms, 10 a second.
+  All keys up: park again.
+- Only DTR is toggled; RTS (touchpad power) and OUT2 (VMOUSE's interrupt gate) keep their values.
 
-Cost: nothing at idle beyond the mouse; two scans per keystroke. Interface: DDK `INC32\VMD.INC`
-(`Mouse_Instance`, `VMD_Set_Mouse_Data`); exemplar `MSMOUSE.VXD` from the 5160.
+Not handled yet: the keypad's own NumLock state (the code goes to Windows like a keyboard's NumLock).
 
 Tools: `tools/serdump/SERDUMP.C` (raw serial log), `tools/serdump/KEYSCAN.C` (scan, key map, park test).
 Captures: `docs/captures/2026-12-04_glidepoint_serdump/`.

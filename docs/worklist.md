@@ -76,7 +76,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **#52 xtide_mpd** - WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1.
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built.
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF.
-- [ ] **GlidePoint keypad driver (owner, 12-04, local)** - keypad is a DTR-clocked shift register read on CTS/DSR; protocol and key map measured on the 5160; next: VMOUSE mini-driver VxD for COM1 (mouse + keypad, modem-status IRQ, no polling). -> docs/glidepoint_keypad.md
+- [ ] **GlidePoint keypad driver (owner, 12-04, local)** - keypad is a DTR-clocked shift register read on CTS/DSR; protocol and key map measured on the 5160; GPKEY.VXD built and installed on the card (keypad only, touchpad stays with MSMOUSE); next: card test. -> docs/glidepoint_keypad.md
 
 ### Later
 
