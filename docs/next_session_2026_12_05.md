@@ -16,9 +16,13 @@ the hub arrives, graphics on the bed in tandem).
 - **Works on the bed (12-04):** stage 17, DHCP 10.0.3.15 over the DaynaPORT, ping 4/4 at 6 ms
   (`docs/captures/2026-12-04_daynanet_bed/`). Three fixes: byte-packed MAC characteristics, driver on the
   SCSI devnode (root starts before the bus scan), non-zero adapter context to NdisRegisterAdapter.
-- **Next:** (1) restart hangs at shutdown with DAYNANET loaded: check Unload/RemoveAdapter/Close and the
-  poll timer at shutdown; (2) INF to install on the SCSI devnode (Update Driver), drop the Network-panel
-  route; (3) transfer test vs the 3C509B; (4) the card.
+- Shutdown hang: cause found in our code (no System_Exit handler; a late READ completion re-armed the
+  poll timer after RemoveAdapter). Fixed with `ND_Stop`; one clean restart with ping after it. Repeat a few.
+- **Next:** (1) the card: copy DAYNANET.VXD to SYSTEM and DAYNANET.INF to INF, add the adapter in the
+  Network panel, then bind it to `Enum\SCSI\DAYNA...` as in `docs/captures/2026-12-04_daynanet_bed/move.reg`
+  (card instance key differs: export it first; ID 5 LUN 1), disable the root devnode, reboot, `DNTEST net`,
+  WINIPCFG, ping; keep the 3C509B until the agent runs over the DaynaPORT; (2) INF onto the SCSI devnode
+  directly; (3) transfer test against the 3C509B.
 - Tools: `build.ps1` from PowerShell only (LINK fails from bash). NDIS.VXD disassembly: a small LE loader
   `tools/le_image.py` (applies fixups, object k at 0x100000*k; `dis()`, `refs()`).
 - Never run a v9x exec in parallel with a reboot (BSOD 0D on 12-04).

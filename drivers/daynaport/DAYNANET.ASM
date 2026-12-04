@@ -235,6 +235,8 @@ Begin_Control_Dispatch DAYNANET
         Control_Dispatch Device_Init, ND_Init
         Control_Dispatch Sys_Dynamic_Device_Init, ND_Init
         Control_Dispatch W32_DEVICEIOCONTROL, ND_Ioctl
+        Control_Dispatch System_Exit, ND_Stop
+        Control_Dispatch Sys_Dynamic_Device_Exit, ND_Stop
 End_Control_Dispatch DAYNANET
 
 BeginProc ND_Init
@@ -563,6 +565,14 @@ nsw_out:
         popfd
         ret
 EndProc nd_sync_to
+
+; No READ may reach IOS once Windows starts to shut down.
+BeginProc ND_Stop
+        mov     nd_up, 0
+        call    nd_untimer
+        clc
+        ret
+EndProc ND_Stop
 
 ; RemoveAdapter(MacAdapterContext)
 BeginProc ND_RemoveAdapter
@@ -894,6 +904,8 @@ ncm_min_ok:
         mov     eax, POLL_MAX
 ncm_max_ok:
         mov     nd_delay, eax
+        cmp     nd_up, 0                        ; stopped: a late completion must not re-arm
+        je      ncm_out
         cmp     nd_th, 0
         jne     ncm_out
         xor     edx, edx
