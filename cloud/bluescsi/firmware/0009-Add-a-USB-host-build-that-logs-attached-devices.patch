@@ -1,0 +1,347 @@
+From 9034dca72ba744ce897b65d94afb63652642f126 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard@localhost>
+Date: Sat, 5 Dec 2026 20:59:12 +0000
+Subject: [PATCH] Add a USB host build that logs attached devices
+
+BLUESCSI_USB_HOST=ON runs the Pico's USB port as a host (hubs
+included) and logs each device's IDs, strings and interfaces to
+log.txt. The default build is unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |  14 +-
+ .../BlueSCSI_platform.cpp                     |  15 ++
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp | 160 ++++++++++++++++++
+ src/BlueSCSI_msc_initiator.cpp                |   3 +-
+ src/tusb_config.h                             |  13 ++
+ src/usb_descriptors.c                         |   4 +
+ 6 files changed, 205 insertions(+), 4 deletions(-)
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9d973b48..d86bfa36 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -68,6 +68,8 @@ pico_sdk_init()
+ # =============================================================================
+ 
+ set(BLUESCSI_TARGET "Pico" CACHE STRING "BlueSCSI target variant to build")
++# USB port as a host instead of a device: no USB serial console and no SD card over USB.
++option(BLUESCSI_USB_HOST "Run the Pico's USB port as a host" OFF)
+ set_property(CACHE BLUESCSI_TARGET PROPERTY STRINGS
+     Pico Pico_DaynaPORT Pico_Audio_SPDIF
+     Pico_2 Pico_2_DaynaPORT Pico_2_Audio_SPDIF
+@@ -209,7 +211,6 @@ set(COMMON_DEFINES
+     ENABLE_ARDUINO_FEATURES=0
+     ENABLE_ARDUINO_SERIAL=0
+     ENABLE_ARDUINO_STRING=0
+-    PLATFORM_MASS_STORAGE
+     FILE_COPY_CONSTRUCTOR_SELECT=FILE_COPY_CONSTRUCTOR_PUBLIC
+     DISABLE_FS_H_WARNING
+     RECLOCKING_SUPPORTED
+@@ -263,6 +264,12 @@ target_include_directories(BlueSCSI PRIVATE
+     ${cueparser_SOURCE_DIR}/src
+ )
+ target_compile_definitions(BlueSCSI PRIVATE ${COMMON_DEFINES})
++if(BLUESCSI_USB_HOST)
++    target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_HOST)
++    target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp)
++else()
++    target_compile_definitions(BlueSCSI PRIVATE PLATFORM_MASS_STORAGE)
++endif()
+ target_compile_options(BlueSCSI PRIVATE ${COMMON_FLAGS} $<$<COMPILE_LANGUAGE:CXX>:${CXX_ONLY_FLAGS}>)
+ 
+ # Suppress warnings for third-party code
+@@ -286,7 +293,7 @@ target_link_libraries(BlueSCSI PRIVATE
+     hardware_flash
+     hardware_adc
+     hardware_clocks
+-    tinyusb_device
++    $<IF:$<BOOL:${BLUESCSI_USB_HOST}>,tinyusb_host,tinyusb_device>
+     tinyusb_board
+ )
+ 
+@@ -539,9 +546,10 @@ target_include_directories(BlueSCSI_bootloader PRIVATE
+ # Get main target's compile definitions, filter out network-related ones for bootloader
+ get_target_property(MAIN_DEFINES BlueSCSI COMPILE_DEFINITIONS)
+ set(BOOTLOADER_DEFINES ${MAIN_DEFINES})
+-list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_DAYNAPORT|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
++list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_DAYNAPORT|BLUESCSI_USB_HOST|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
+ target_compile_definitions(BlueSCSI_bootloader PRIVATE
+     ${BOOTLOADER_DEFINES}
++    PLATFORM_MASS_STORAGE
+     BLUESCSI_BOOTLOADER_MAIN
+     PICO_CRT0_ALLOCATE_SPACERS=0
+ )
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index 3cf9f2e4..8757a7c4 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -68,7 +68,19 @@ extern "C" {
+ #endif
+ 
+ #include <tusb.h>
++#ifdef BLUESCSI_USB_HOST
++// The port is a host: the device-side console calls become no-ops and the USB task is the host's.
++#define tud_task() tuh_task()
++extern "C" void usb_host_log_poll();
++static inline bool tud_cdc_connected() { return false; }
++static inline uint32_t tud_cdc_available() { return 0; }
++static inline int32_t tud_cdc_read_char() { return -1; }
++static inline uint32_t tud_cdc_write_available() { return 0; }
++static inline uint32_t tud_cdc_write(const void *, uint32_t) { return 0; }
++static inline uint32_t tud_cdc_write_flush() { return 0; }
++#else
+ #include <class/cdc/cdc_device.h>
++#endif
+ 
+ #include <pico/mutex.h>
+ #include <pico/time.h>
+@@ -1807,6 +1819,9 @@ void platform_poll()
+     }
+     usb_input_poll();
+     usb_log_poll();
++#ifdef BLUESCSI_USB_HOST
++    usb_host_log_poll();
++#endif
+     adc_poll();
+ 
+ #if PICO_CYW43_SUPPORTED && !defined(BLUESCSI_BOOTLOADER_MAIN)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+new file mode 100644
+index 00000000..95df8fee
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -0,0 +1,160 @@
++// USB host bring-up (BLUESCSI_USB_HOST): logs every device that attaches to the Pico's USB
++// port, through hubs - VID:PID, strings, and each interface's class - so the drivers to
++// write can be chosen from what the hardware reports. Nothing is bound to a SCSI LUN yet.
++//
++// One device is described at a time: the descriptor reads are asynchronous and share one
++// buffer, and a hub announces its children one after another anyway.
++
++#ifdef BLUESCSI_USB_HOST
++
++#include <tusb.h>
++#include <host/hcd.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <pico/time.h>
++#include <string.h>
++#include "BlueSCSI_log.h"
++
++#define LANG_EN_US 0x0409
++
++static uint8_t s_buf[256] __attribute__((aligned(4)));
++static uint8_t s_daddr;                 // device being described, 0 = none
++static uint8_t s_waiting[CFG_TUH_DEVICE_MAX + CFG_TUH_HUB + 1];   // attached, not yet described
++
++static void describe_next();
++
++static void ulog(const char *fmt, ...)
++{
++    char line[96];
++    va_list ap;
++    va_start(ap, fmt);
++    vsnprintf(line, sizeof(line), fmt, ap);
++    va_end(ap);
++    logmsg(line);
++}
++
++// UTF-16LE string descriptor to ASCII, in place at s_buf + 2, NUL-terminated.
++static const char *ascii_string(const tuh_xfer_t *x)
++{
++    if (x->result != XFER_RESULT_SUCCESS || x->actual_len < 2) return "";
++    uint32_t n = (s_buf[0] < x->actual_len ? s_buf[0] : x->actual_len);
++    uint32_t chars = (n - 2) / 2;
++    if (chars > sizeof(s_buf) / 2 - 2) chars = sizeof(s_buf) / 2 - 2;
++    char *out = (char *)s_buf;
++    for (uint32_t i = 0; i < chars; i++)
++    {
++        uint8_t c = s_buf[2 + 2 * i];
++        out[i] = (c >= 0x20 && c < 0x7F && s_buf[3 + 2 * i] == 0) ? (char)c : '?';
++    }
++    out[chars] = 0;
++    return out;
++}
++
++static void config_done(tuh_xfer_t *x)
++{
++    if (x->result != XFER_RESULT_SUCCESS)
++    {
++        ulog("USB %d: configuration descriptor read failed", x->daddr);
++    }
++    else
++    {
++        // Walk the descriptors: one line per interface, endpoints summarised.
++        uint32_t total = s_buf[2] | (s_buf[3] << 8);
++        if (total > x->actual_len) total = x->actual_len;
++        ulog("USB %d: config %d, %d interface(s), %d mA%s", x->daddr, s_buf[5], s_buf[4],
++                 s_buf[8] * 2, total < (uint32_t)(s_buf[2] | (s_buf[3] << 8)) ? " (truncated)" : "");
++        uint32_t p = 0;
++        while (p + 2 <= total && s_buf[p] >= 2)
++        {
++            const uint8_t *d = &s_buf[p];
++            if (d[1] == TUSB_DESC_INTERFACE && d[0] >= 9)
++            {
++                ulog("USB %d:   if %d alt %d: class %02X/%02X/%02X, %d endpoint(s)", x->daddr,
++                         d[2], d[3], d[5], d[6], d[7], d[4]);
++            }
++            else if (d[1] == TUSB_DESC_ENDPOINT && d[0] >= 7)
++            {
++                static const char *const type[4] = { "control", "iso", "bulk", "interrupt" };
++                ulog("USB %d:     ep %02X %s, %d bytes", x->daddr, d[2], type[d[3] & 3],
++                         d[4] | (d[5] << 8));
++            }
++            p += d[0];
++        }
++    }
++    s_daddr = 0;
++    describe_next();
++}
++
++static void product_done(tuh_xfer_t *x)
++{
++    ulog("USB %d: product \"%s\"", x->daddr, ascii_string(x));
++    if (!tuh_descriptor_get_configuration(x->daddr, 0, s_buf, sizeof(s_buf), config_done, 0))
++    {
++        s_daddr = 0;
++        describe_next();
++    }
++}
++
++static void manufacturer_done(tuh_xfer_t *x)
++{
++    ulog("USB %d: manufacturer \"%s\"", x->daddr, ascii_string(x));
++    if (!tuh_descriptor_get_product_string(x->daddr, LANG_EN_US, s_buf, sizeof(s_buf), product_done, 0))
++    {
++        s_daddr = 0;
++        describe_next();
++    }
++}
++
++static void describe_next()
++{
++    if (s_daddr) return;
++    for (uint8_t a = 1; a < sizeof(s_waiting); a++)
++    {
++        if (!s_waiting[a]) continue;
++        s_waiting[a] = 0;
++        uint16_t vid = 0, pid = 0;
++        tuh_vid_pid_get(a, &vid, &pid);
++        ulog("USB %d: attached %04X:%04X", a, vid, pid);
++        s_daddr = a;
++        if (tuh_descriptor_get_manufacturer_string(a, LANG_EN_US, s_buf, sizeof(s_buf), manufacturer_done, 0))
++            return;
++        s_daddr = 0;
++    }
++}
++
++// Called from platform_poll(): a banner once, then the root port's connect state when it
++// changes, so "nothing attached" can be told apart from "attached but enumeration failed".
++extern "C" void usb_host_log_poll()
++{
++    static bool started, connected;
++    static uint32_t last;
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if (!started)
++    {
++        started = true;
++        ulog("USB host: %s", tuh_inited() ? "running" : "not initialised");
++    }
++    if (now - last < 500) return;
++    last = now;
++    bool c = hcd_port_connect_status(0);
++    if (c != connected)
++    {
++        connected = c;
++        if (c) ulog("USB port: device connected, %s speed", hcd_port_speed_get(0) == TUSB_SPEED_LOW ? "low" : "full");
++        else ulog("USB port: device disconnected");
++    }
++}
++
++extern "C" void tuh_mount_cb(uint8_t daddr)
++{
++    if (daddr < sizeof(s_waiting)) s_waiting[daddr] = 1;
++    describe_next();
++}
++
++extern "C" void tuh_umount_cb(uint8_t daddr)
++{
++    if (daddr < sizeof(s_waiting)) s_waiting[daddr] = 0;
++    ulog("USB %d: detached", daddr);
++}
++
++#endif
+diff --git a/src/BlueSCSI_msc_initiator.cpp b/src/BlueSCSI_msc_initiator.cpp
+index 1389017d..f6c7ba2c 100644
+--- a/src/BlueSCSI_msc_initiator.cpp
++++ b/src/BlueSCSI_msc_initiator.cpp
+@@ -38,7 +38,8 @@
+ 
+ bool g_msc_initiator;
+ 
+-#ifndef PLATFORM_HAS_INITIATOR_MODE
++// USB mass storage of the initiator's drives needs the port as a device.
++#if !defined(PLATFORM_HAS_INITIATOR_MODE) || !defined(PLATFORM_MASS_STORAGE)
+ 
+ bool setup_msc_initiator() { return false; }
+ void poll_msc_initiator() {}
+diff --git a/src/tusb_config.h b/src/tusb_config.h
+index 9dfc63ca..dd1010b2 100644
+--- a/src/tusb_config.h
++++ b/src/tusb_config.h
+@@ -33,11 +33,23 @@ extern "C" {
+ 
+ // Board/MCU specific — let the SDK define CFG_TUSB_MCU and CFG_TUSB_OS
+ 
++#ifdef BLUESCSI_USB_HOST
++// Host: devices behind a hub as well as on the port itself.
++#define CFG_TUSB_RHPORT0_MODE   (OPT_MODE_HOST | OPT_MODE_FULL_SPEED)
++#define CFG_TUH_ENABLED         1
++#define CFG_TUH_HUB             1
++#define CFG_TUH_DEVICE_MAX      8
++#define CFG_TUH_ENUMERATION_BUFSIZE 256
++#define CFG_TUD_ENABLED         0
++#define CFG_TUD_CDC_EP_BUFSIZE  64
++#endif
++
+ // RHPort mode — required by tusb_init() with no arguments
+ #ifndef CFG_TUSB_RHPORT0_MODE
+ #define CFG_TUSB_RHPORT0_MODE   (OPT_MODE_DEVICE | OPT_MODE_FULL_SPEED)
+ #endif
+ 
++#ifndef BLUESCSI_USB_HOST
+ // USB device configuration
+ #define CFG_TUD_ENABLED       1
+ #define CFG_TUD_ENDPOINT0_SIZE 64
+@@ -56,6 +68,7 @@ extern "C" {
+ 
+ // MSC buffer size
+ #define CFG_TUD_MSC_EP_BUFSIZE 512
++#endif
+ 
+ #ifdef __cplusplus
+ }
+diff --git a/src/usb_descriptors.c b/src/usb_descriptors.c
+index 0bdf8a54..091ff894 100644
+--- a/src/usb_descriptors.c
++++ b/src/usb_descriptors.c
+@@ -24,6 +24,8 @@
+  */
+ 
+ #include "tusb.h"
++// Device descriptors: not built when the port is a host.
++#ifndef BLUESCSI_USB_HOST
+ #include <string.h>
+ 
+ // USB VID/PID
+@@ -153,3 +155,5 @@ uint16_t const* tud_descriptor_string_cb(uint8_t index, uint16_t langid)
+ 
+     return _desc_str;
+ }
++
++#endif
+-- 
+2.56.0.windows.4
+
