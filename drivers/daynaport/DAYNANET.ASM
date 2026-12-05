@@ -141,7 +141,8 @@ nd_poll         db      0
 nd_synced       db      0
 nd_rwake        db      0       ; a send went while the READ was out
 nd_paused       db      0       ; DeviceIoControl 2: no READs, sends fail
-                db      0, 0, 0
+nd_renable      db      0       ; 1: ENABLE owed, 2: ENABLE out in place of a READ
+                db      0, 0
 
 nd_status       dd      0
 nd_stage        dd      0       ; how far start-up got (DeviceIoControl 1)
@@ -251,6 +252,7 @@ Begin_Control_Dispatch DAYNANET
         Control_Dispatch Device_Init, ND_Init
         Control_Dispatch Sys_Dynamic_Device_Init, ND_Init
         Control_Dispatch W32_DEVICEIOCONTROL, ND_Ioctl
+        Control_Dispatch Sys_VM_Terminate, ND_Stop
         Control_Dispatch System_Exit, ND_Stop
         Control_Dispatch Sys_Dynamic_Device_Exit, ND_Stop
 End_Control_Dispatch DAYNANET
@@ -584,9 +586,12 @@ nsw_out:
         ret
 EndProc nd_sync_to
 
-; No READ may reach IOS once Windows starts to shut down.
+; No READ may reach IOS once Windows starts to shut down, and nothing may reach
+; NDIS: a READ parked in T130X still completes up to 2 s later, after the
+; protocols are gone.
 BeginProc ND_Stop
         mov     nd_up, 0
+        mov     nd_paused, 1
         call    nd_untimer
         clc
         ret
@@ -783,6 +788,8 @@ EndProc nd_untimer
 BeginProc nd_event
         pushad
         mov     nd_ev, 0
+        cmp     nd_up, 0
+        je      nev_out
         cmp     nd_wdone, 0
         je      nev_r
         mov     nd_wdone, 0
@@ -794,6 +801,7 @@ nev_r:
         call    nd_rcomplete
 nev_go:
         call    nd_go
+nev_out:
         popad
         ret
 EndProc nd_event
@@ -918,6 +926,16 @@ ngo_read:
         mov     nd_poll, 0
         mov     nd_rbusy, 1
         mov     nd_rwake, 0
+        cmp     nd_renable, 0
+        je      ngo_rcdb
+        ; A restarted target comes back with its receiver off: turn it on again.
+        mov     nd_renable, 2
+        mov     dword ptr nd_req.dr_cdb, 0Eh            ; 0E 00 00 00 00 80
+        mov     word ptr nd_req.dr_cdb+4, 8000h
+        mov     nd_req.dr_len, 0
+        mov     nd_req.dr_dir, 0
+        jmp     ngo_rsub
+ngo_rcdb:
         mov     dword ptr nd_req.dr_cdb, 10000008h      ; 08 00 00 10: 4096 bytes
         mov     word ptr nd_req.dr_cdb+4, 0C000h        ; several frames per READ
         cmp     nd_block, 0
@@ -935,6 +953,7 @@ ngo_rgo:
         inc     nd_reads
         VMMCall Get_System_Time
         mov     nd_rstart, eax
+ngo_rsub:
         mov     esi, offset32 nd_req
         mov     eax, nd_rxbuf
         call    nd_submit
@@ -1003,8 +1022,19 @@ BeginProc nd_rcomplete
         mov     nd_rbusy, 0
         mov     esi, offset32 nd_req
         call    nd_failed
-        jnc     nrc_parse
+        setc    al
+        cmp     nd_renable, 2
+        jne     nrc_read
+        mov     nd_renable, al                  ; failed: owed again, after a pause
+        or      al, al
+        jnz     nrc_idle
+        jmp     nrc_again
+nrc_read:
+        or      al, al
+        jz      nrc_parse
+        ; A failed READ is most often the UNIT ATTENTION of a target that restarted.
         inc     nd_rcv_err
+        mov     nd_renable, 1
         jmp     nrc_idle
 nrc_parse:
         call    nd_receive                      ; edi = frames indicated
