@@ -157,6 +157,11 @@ earlier run sat at ~2 s per ping until the BlueSCSI was restarted (not reproduce
 033F:000004F8 during one shutdown (photo `photos/bsod_latest_1.jpg`, owner's desktop) - ring 3, not yet tied to
 these drivers.
 
+12-05, DaynaPORT the only card: sends now use block mode (whole 128-byte blocks, 53C400 reset, PIO tail);
+5160 -> PC 15 -> 65-69 KB/s, PC -> 5160 83 KB/s (3C509B: 166 and 36). DAYNANET stops at Sys_VM_Terminate
+(shutdown fault 0E gone in two reboots) and re-enables the receiver after a target restart.
+`docs/captures/2026-12-05_blockwrite_card/`.
+
 ## DaynaPORT against the 3C509B (estimate 12-03, not measured)
 
 Both sit on the same 8-bit XT bus: data costs ~3.8 us/B with word I/O (09-20), so either card tops out near
