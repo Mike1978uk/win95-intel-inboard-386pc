@@ -140,6 +140,8 @@ nd_ev           db      0
 nd_poll         db      0
 nd_synced       db      0
 nd_rwake        db      0       ; a send went while the READ was out
+nd_paused       db      0       ; DeviceIoControl 2: no READs, sends fail
+                db      0, 0, 0
 
 nd_status       dd      0
 nd_stage        dd      0       ; how far start-up got (DeviceIoControl 1)
@@ -874,6 +876,8 @@ BeginProc nd_go
         or      eax, eax
         jz      ngo_read
         mov     nd_wbusy, 1
+        cmp     nd_paused, 0
+        jne     ngo_wfail
         call    nd_gather
         jc      ngo_wfail
         mov     dword ptr nd_wreq.dr_cdb, 0Ah           ; 0A 00 00 LL LL 00
@@ -905,6 +909,8 @@ ngo_wfail:
         call    nd_schedule
 
 ngo_read:
+        cmp     nd_paused, 0
+        jne     ngo_out
         cmp     nd_rbusy, 0
         jne     ngo_out
         cmp     nd_poll, 0
@@ -916,8 +922,13 @@ ngo_read:
         mov     word ptr nd_req.dr_cdb+4, 0C000h        ; several frames per READ
         cmp     nd_block, 0
         je      ngo_rgo
+        or      nd_req.dr_cdb+5, 20h                    ; 128-byte blocks
+        ; The doorbell only behind T130X, which parks the READ and takes the
+        ; selection interrupt; another adapter would see a stray selection.
+        cmp     nd_fwd_dcb, 0
+        je      ngo_rgo
         mov     nd_req.dr_cdb+2, 08h OR HOST_ID         ; doorbell to our ID
-        or      nd_req.dr_cdb+5, 30h                    ; 128-byte blocks, doorbell
+        or      nd_req.dr_cdb+5, 10h
 ngo_rgo:
         mov     nd_req.dr_len, RX_SIZE
         mov     nd_req.dr_dir, 1
@@ -1408,6 +1419,10 @@ BeginProc ND_Ioctl
         je      nio_out
         cmp     ecx, DIOC_CLOSEHANDLE
         je      nio_out
+        cmp     ecx, 2                          ; pause
+        je      nio_pause
+        cmp     ecx, 3                          ; resume
+        je      nio_resume
         mov     eax, 50
         cmp     ecx, 1
         jne     nio_out
@@ -1467,6 +1482,11 @@ BeginProc ND_Ioctl
         pop     edi
         pop     esi
         mov     edx, 64
+        cmp     [esi].cbOutBuffer, 68
+        jb      nio_len
+        movzx   eax, nd_paused
+        mov     [edi+64], eax
+        mov     edx, 68
 nio_len:
         pop     edi
         mov     eax, [esi].lpcbBytesReturned
@@ -1476,6 +1496,18 @@ nio_len:
 nio_ok:
         xor     eax, eax
 nio_out:
+        ret
+; The pending READ, parked or not, finishes by itself and none follows it.
+nio_pause:
+        mov     nd_paused, 1
+        xor     eax, eax
+        ret
+nio_resume:
+        mov     nd_paused, 0
+        mov     nd_poll, 1
+        mov     nd_delay, 0
+        call    nd_schedule
+        xor     eax, eax
         ret
 EndProc ND_Ioctl
 

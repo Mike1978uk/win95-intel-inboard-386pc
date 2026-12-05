@@ -111,11 +111,13 @@ static void run( int argc, char **argv )
     BYTE  c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
     BYTE  c_read[6] = { 0x08, 0, 0, READ_SIZE >> 8, READ_SIZE & 0xFF, 0xC0 | BLK_FLAG };
     DWORD got = 0, dcb = 0, us, total = 0, worst = 0;
-    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0;
+    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0, bell = 0, rxon = 0;
     LARGE_INTEGER t0;
 
     for( i = 1; i < argc; i++ ) {
         if( lstrcmpiA( argv[i], "t130x" ) == 0 ) t130x = 1;
+        else if( lstrcmpiA( argv[i], "bell" ) == 0 ) bell = 1;
+        else if( lstrcmpiA( argv[i], "rxon" ) == 0 ) rxon = 1;
         else if( lstrcmpiA( argv[i], "-n" ) == 0 && i + 1 < argc ) reads = num( argv[++i] );
         else if( lstrcmpiA( argv[i], "-a" ) == 0 && i + 1 < argc ) async = num( argv[++i] );
         else if( want_t < 0 ) want_t = num( argv[i] );
@@ -202,6 +204,30 @@ static void run( int argc, char **argv )
             ev[32] = 0;
             say( "  events, oldest first: %s\r\n", ev );
         }
+        return;
+    }
+
+    if( rxon ) {
+        /* After the target restarts its receiver stays off until DAYNANET next opens it. */
+        BYTE c_rx[6] = { 0x0E, 0, 0, 0, 0, 0x80 };
+
+        exec( dcb, c_rx, 6, 0, 0, &us );
+        status( "receiver on", us );
+        return;
+    }
+    if( bell ) {
+        BYTE c_bell[6] = { 0x1C, 0x7F, 0, 0, 38, 0 };
+        DWORD *w = (DWORD *)&obuf[HDR];
+
+        n = exec( dcb, c_bell, 6, 1, 38, &us );
+        if( n < 0 ) return;
+        status( "doorbell counters", us );
+        if( n < 38 ) return;
+        say( "  armed %lu, rang %lu, refused %lu, skipped (SCSI busy) %lu\r\n", w[0], w[1], w[2], w[3] );
+        say( "  longest wait %lu ms, waits over 1 s %lu; armed now %u, queued %u\r\n", w[4], w[5],
+             obuf[HDR + 36], obuf[HDR + 37] );
+        say( "  frames sent %lu, refused by the radio %lu; inbound dropped (ring full) %lu\r\n",
+             w[6], w[7], w[8] );
         return;
     }
 
