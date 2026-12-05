@@ -1,0 +1,94 @@
+; DAYNANET.INF - DaynaPORT+ SCSI/Link network adapter for Windows 95
+; https://github.com/Mike1978uk/win95-intel-inboard-386pc
+;
+; Matches the DaynaPORT that the SCSI adapter's driver finds (BlueSCSI,
+; ZuluSCSI or the 86Box model). Installs DAYNANET.VXD (NDIS 3.0) and its
+; SCSI command layer DAYNAIOS.VXD (IOSUBSYS).
+
+[Version]
+Signature="$CHICAGO$"
+Class=Net
+Provider=%V_PROJECT%
+
+[Manufacturer]
+%V_DAYNA%=DAYNA
+
+[DAYNA]
+%DAYNA.DeviceDesc%=DAYNA.ndi, SCSI\DAYNA___SCSI/LINK_______2
+
+[DAYNA.ndi]
+AddReg=DAYNA.ndi.reg,DAYNA.params
+CopyFiles=DAYNA.ios.CopyFiles
+DeviceID=SCSI\DAYNA___SCSI/LINK_______2
+MaxInstance=1
+
+[DAYNA.ndi.reg]
+HKR,Ndi,DeviceID,,"SCSI\DAYNA___SCSI/LINK_______2"
+HKR,NDIS,LogDriverName,,"DAYNANET"
+HKR,NDIS,MajorNdisVersion,1,03
+HKR,NDIS,MinorNdisVersion,1,0A
+HKR,Ndi\Interfaces,DefUpper,,"ndis3"
+HKR,Ndi\Interfaces,DefLower,,"ethernet"
+HKR,Ndi\Interfaces,UpperRange,,"ndis3"
+HKR,Ndi\Interfaces,LowerRange,,"ethernet"
+HKR,Ndi\Install,,,"DAYNA.Install"
+
+[DAYNA.params]
+HKR,Ndi\params\ScsiTarget,ParamDesc,,"SCSI ID (not set: find the DaynaPORT)"
+HKR,Ndi\params\ScsiTarget,type,,enum
+HKR,Ndi\params\ScsiTarget,optional,,1
+HKR,Ndi\params\ScsiTarget\enum,0,,"0"
+HKR,Ndi\params\ScsiTarget\enum,1,,"1"
+HKR,Ndi\params\ScsiTarget\enum,2,,"2"
+HKR,Ndi\params\ScsiTarget\enum,3,,"3"
+HKR,Ndi\params\ScsiTarget\enum,4,,"4"
+HKR,Ndi\params\ScsiTarget\enum,5,,"5"
+HKR,Ndi\params\ScsiTarget\enum,6,,"6"
+HKR,Ndi\params\ScsiTarget\enum,7,,"7"
+HKR,Ndi\params\ScsiLun,ParamDesc,,"SCSI LUN (not set: any)"
+HKR,Ndi\params\ScsiLun,type,,enum
+HKR,Ndi\params\ScsiLun,optional,,1
+HKR,Ndi\params\ScsiLun\enum,0,,"0"
+HKR,Ndi\params\ScsiLun\enum,1,,"1"
+HKR,Ndi\params\ScsiLun\enum,2,,"2"
+HKR,Ndi\params\ScsiLun\enum,3,,"3"
+HKR,Ndi\params\ScsiLun\enum,4,,"4"
+HKR,Ndi\params\ScsiLun\enum,5,,"5"
+HKR,Ndi\params\ScsiLun\enum,6,,"6"
+HKR,Ndi\params\ScsiLun\enum,7,,"7"
+
+; Installs on the devnode the SCSI bus scan creates (Add New Hardware or
+; Device Manager), not from the Network panel: a root devnode starts before the
+; bus scan and cannot find the DaynaPORT. No hardware resources of its own.
+[DAYNA.Install]
+AddReg=DAYNA.AddReg
+CopyFiles=DAYNA.ndis3.CopyFiles
+
+[DAYNA.AddReg]
+HKR,,DevLoader,,*ndis
+HKR,,DeviceVxDs,,daynanet.vxd
+HKR,,EnumPropPages,,"netdi.dll,EnumPropPages"
+
+[DAYNA.ndis3.CopyFiles]
+daynanet.vxd
+
+[DAYNA.ios.CopyFiles]
+daynaios.vxd
+
+[DestinationDirs]
+DefaultDestDir=11
+DAYNA.ndis3.CopyFiles=11
+DAYNA.ios.CopyFiles=12
+
+[SourceDisksNames]
+1=%DISK%,,0
+
+[SourceDisksFiles]
+daynanet.vxd=1
+daynaios.vxd=1
+
+[Strings]
+V_PROJECT="Inboard 386/PC project"
+V_DAYNA="Dayna"
+DAYNA.DeviceDesc="DaynaPORT+ SCSI/Link (BlueSCSI)"
+DISK="DaynaPORT+ driver disk"
