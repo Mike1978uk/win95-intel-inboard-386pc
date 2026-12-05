@@ -9,6 +9,8 @@ build/
 # sets this machine's CPU registers (issue #9) and CPUSET.BAT is useless
 # without it; `*.exe` above had silently kept it out of the repo.
 !dist/post-install-fixes/ctchip34/CTCHIP34.EXE
+# Everything under dist/ is shipped, EXEs included.
+!dist/**/*.exe
 test-images/*.img
 test-images/*.bin
 !test-images/README.md
