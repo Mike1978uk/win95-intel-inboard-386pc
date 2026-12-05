@@ -8,10 +8,15 @@
 ;   Uses DaynaPORT+ block-mode READs when the firmware has them; stock
 ;   firmware gets the plain multi-packet READ.
 ;
-;   The DaynaPORT cannot interrupt: frames wait in its queue until a READ.
-;   One request is in flight at a time, sends before READs. After an empty
-;   READ the next one waits, doubling from POLL_MIN to POLL_MAX ms; traffic
-;   or a send polls again at once.
+;   The DaynaPORT cannot interrupt the host the normal way: frames wait in its
+;   queue until a READ. DaynaPORT+ READs ask for the doorbell (CDB[5] bit 4,
+;   our SCSI ID in CDB[2]): an empty queue answers at once marked armed, and
+;   the target raises a selection interrupt when a frame arrives. An adapter
+;   driver that parks the armed READ until then (T130X) returns it only with
+;   a frame, after its timeout, or to let a send through, and the next READ
+;   goes at once. Otherwise an empty READ waits, doubling from POLL_MIN to
+;   POLL_MAX ms; traffic or a send polls again at once. A READ and a send
+;   may be in flight together.
 ;
 ;   DAYNAIOS completions can arrive at interrupt time, so they only schedule
 ;   a VMM global event; all NDIS calls are made from that event or from NDIS.
@@ -45,8 +50,8 @@ ETH_HDR         equ     14
 ETH_MIN         equ     60
 ETH_MAX         equ     1514
 
-OP_READ         equ     1
-OP_WRITE        equ     2
+HOST_ID         equ     7       ; ours on the bus: the doorbell selects it
+BELL_PARKED_MS  equ     500     ; an armed empty READ slower than this was parked
 
 FILTERS_OK      equ     2Fh     ; directed, multicast, all multicast, broadcast, promiscuous
 
@@ -127,13 +132,14 @@ kw_lun_s        db      'ScsiLun', 0
 nd_inited       db      0
 nd_block        db      0       ; DaynaPORT+ block-mode READs
 nd_up           db      0
-nd_busy         db      0
-nd_op           db      0
-nd_done         db      0
+nd_rbusy        db      0
+nd_wbusy        db      0
+nd_rdone        db      0
+nd_wdone        db      0
 nd_ev           db      0
 nd_poll         db      0
 nd_synced       db      0
-                db      0, 0, 0
+nd_rwake        db      0       ; a send went while the READ was out
 
 nd_status       dd      0
 nd_stage        dd      0       ; how far start-up got (DeviceIoControl 1)
@@ -162,7 +168,15 @@ nd_txq_head     dd      0
 nd_txq_tail     dd      0
 nd_cur_frame    dd      0
 nd_cur_len      dd      0
-nd_req          DNREQ   <>
+nd_req          DNREQ   <>      ; READs, and the start-up commands
+nd_wreq         DNREQ   <>      ; sends
+nd_rstart       dd      0       ; system time the READ went
+nd_reads        dd      0       ; READs sent (DeviceIoControl 1, +24 on)
+nd_parked       dd      0       ; empty armed READs held by the adapter driver
+nd_quick        dd      0       ; empty armed READs answered at once
+nd_wakes        dd      0       ; READs handed back for a send
+nd_sdcb         dd      0       ; nd_sync's target
+nd_fwd_dcb      dd      0       ; another LU of the same target, for sends forwarded by T130X
 nd_opens        OPEN    MAX_OPENS dup (<0, 0, 0, 0>)
 nd_mc_count     dd      0
 nd_mc           db      MAX_MCAST * 6 dup (0)
@@ -371,6 +385,7 @@ naa_by_name:
         jne     naa_next
 naa_found:
         mov     nd_dcb, eax
+        mov     nd_sdcb, eax
         mov     nd_stage, 12
 
         VMMCall _HeapAllocate, <RX_SIZE + TX_SIZE, HEAPZEROINIT>
@@ -385,7 +400,7 @@ naa_found:
         mov     nd_sem, eax
 
         mov     esi, nd_dcb
-        mov     ecx, 1
+        mov     ecx, 2
         mov     eax, nd_api
         call    dword ptr [eax+API_OPEN]
         or      eax, eax
@@ -445,6 +460,7 @@ naa_mac:
         mov     nd_block, 1
 
 naa_register:
+        call    nd_find_fwd
         mov     nd_stage, 16
         push    offset32 nd_info
         push    dword ptr [ebp+16]
@@ -506,7 +522,7 @@ nd_sync_keep3   label   near                    ; caller set dr_cdb+3 itself
         mov     nd_req.dr_dir, bl
         mov     nd_req.dr_cdblen, 6
         mov     nd_req.dr_timeout, 5
-        mov     eax, nd_dcb
+        mov     eax, nd_sdcb
         mov     nd_req.dr_dcb, eax
         mov     eax, nd_rxbuf
         mov     nd_req.dr_buffer, eax
@@ -735,9 +751,14 @@ nsc_out:
         ret
 EndProc nd_schedule
 
-; DAYNAIOS completion, cdecl.  May run at interrupt time.
+; DAYNAIOS completion, cdecl, [esp+4] = DNREQ.  May run at interrupt time.
 BeginProc nd_cb
-        mov     nd_done, 1
+        cmp     dword ptr [esp+4], offset32 nd_wreq
+        je      ncb_w
+        mov     nd_rdone, 1
+        jmp     nd_schedule
+ncb_w:
+        mov     nd_wdone, 1
         jmp     nd_schedule
 EndProc nd_cb
 
@@ -760,161 +781,267 @@ EndProc nd_untimer
 BeginProc nd_event
         pushad
         mov     nd_ev, 0
-        cmp     nd_done, 0
+        cmp     nd_wdone, 0
+        je      nev_r
+        mov     nd_wdone, 0
+        call    nd_wcomplete
+nev_r:
+        cmp     nd_rdone, 0
         je      nev_go
-        mov     nd_done, 0
-        call    nd_complete
+        mov     nd_rdone, 0
+        call    nd_rcomplete
 nev_go:
         call    nd_go
         popad
         ret
 EndProc nd_event
 
-; Starts the next request if none is in flight.  Event context.
+; Sends go through another LU of the same target when T130X forwards them, so
+; they do not wait behind a READ parked for the doorbell: SCSIPORT gives an LU
+; one request at a time. T130X answers its private CDB C7 'T' with "T10X" at
+; +44. Start-up context.
+BeginProc nd_find_fwd
+        cmp     nd_block, 0
+        je      nff_out
+        xor     edx, edx
+nff_next:
+        mov     eax, nd_api
+        call    dword ptr [eax+API_NEXT_DCB]
+        or      eax, eax
+        jz      nff_out
+        mov     edx, eax
+        cmp     eax, nd_dcb
+        je      nff_next
+        mov     ecx, nd_dcb
+        mov     cl, [ecx].DCB_scsi_target_id
+        cmp     [eax].DCB_scsi_target_id, cl
+        jne     nff_next
+        push    edx
+        mov     esi, eax
+        mov     ecx, 1
+        mov     eax, nd_api
+        call    dword ptr [eax+API_OPEN]
+        pop     edx
+        or      eax, eax
+        jnz     nff_next
+        mov     nd_sdcb, edx
+        push    edx
+        mov     eax, 'T' SHL 8 OR 0C7h          ; C7 54 00 00
+        mov     edx, 52
+        mov     ecx, 52
+        mov     bl, 1
+        call    nd_sync
+        pop     edx
+        jc      nff_next
+        cmp     nd_req.dr_xfer, 52
+        jb      nff_next
+        mov     eax, nd_rxbuf
+        cmp     dword ptr [eax+44], 58303154h   ; "T10X"
+        jne     nff_next
+        mov     nd_fwd_dcb, edx
+nff_out:
+        mov     eax, nd_dcb
+        mov     nd_sdcb, eax
+        ret
+EndProc nd_find_fwd
+
+; Fills the DNREQ at esi for this adapter and submits it.  In: eax = buffer.
+; Out: eax = 0, or DAYNAIOS's refusal.
+BeginProc nd_submit
+        mov     [esi].dr_buffer, eax
+        mov     [esi].dr_cdblen, 6
+        mov     [esi].dr_timeout, 5
+        mov     eax, nd_dcb
+        cmp     esi, offset32 nd_wreq
+        jne     nsb_dcb
+        cmp     nd_fwd_dcb, 0
+        je      nsb_dcb
+        mov     eax, nd_fwd_dcb
+nsb_dcb:
+        mov     [esi].dr_dcb, eax
+        mov     [esi].dr_callback, offset32 nd_cb
+        mov     eax, nd_api
+        jmp     dword ptr [eax+API_SUBMIT]
+EndProc nd_submit
+
+; Starts a send and a READ, each if none of its kind is in flight.  Event context.
 BeginProc nd_go
         cmp     nd_up, 0
         je      ngo_out
-        cmp     nd_busy, 0
-        jne     ngo_out
+        cmp     nd_wbusy, 0
+        jne     ngo_read
         mov     eax, nd_txq_head
         or      eax, eax
-        jnz     ngo_write
+        jz      ngo_read
+        mov     nd_wbusy, 1
+        call    nd_gather
+        jc      ngo_wfail
+        mov     dword ptr nd_wreq.dr_cdb, 0Ah           ; 0A 00 00 LL LL 00
+        cmp     nd_fwd_dcb, 0
+        je      ngo_wcdb
+        mov     eax, nd_dcb                             ; C7 57 LUN LL LL 00
+        mov     al, [eax].DCB_scsi_lun
+        mov     ah, 0
+        shl     eax, 16
+        mov     ax, 'W' SHL 8 OR 0C7h
+        mov     dword ptr nd_wreq.dr_cdb, eax
+ngo_wcdb:
+        mov     nd_wreq.dr_cdb+3, ch
+        mov     nd_wreq.dr_cdb+4, cl
+        mov     nd_wreq.dr_cdb+5, 0
+        mov     nd_wreq.dr_len, ecx
+        mov     nd_wreq.dr_dir, 2
+        mov     al, nd_rbusy
+        or      nd_rwake, al
+        mov     esi, offset32 nd_wreq
+        mov     eax, nd_txbuf
+        call    nd_submit
+        or      eax, eax
+        jz      ngo_read
+ngo_wfail:
+        mov     nd_wreq.dr_srb_status, 0        ; complete it as a failure
+        mov     nd_wreq.dr_xfer, 0
+        mov     nd_wdone, 1
+        call    nd_schedule
+
+ngo_read:
+        cmp     nd_rbusy, 0
+        jne     ngo_out
         cmp     nd_poll, 0
         je      ngo_out
         mov     nd_poll, 0
-        mov     nd_op, OP_READ
+        mov     nd_rbusy, 1
+        mov     nd_rwake, 0
         mov     dword ptr nd_req.dr_cdb, 10000008h      ; 08 00 00 10: 4096 bytes
-        mov     al, 0C0h                                 ; several frames per READ
+        mov     word ptr nd_req.dr_cdb+4, 0C000h        ; several frames per READ
         cmp     nd_block, 0
-        je      ngo_rflag
-        or      al, 20h                                  ; DaynaPORT+ 128-byte blocks
-ngo_rflag:
-        mov     ah, al
-        mov     al, 0
-        mov     word ptr nd_req.dr_cdb+4, ax
+        je      ngo_rgo
+        mov     nd_req.dr_cdb+2, 08h OR HOST_ID         ; doorbell to our ID
+        or      nd_req.dr_cdb+5, 30h                    ; 128-byte blocks, doorbell
+ngo_rgo:
         mov     nd_req.dr_len, RX_SIZE
         mov     nd_req.dr_dir, 1
-        mov     eax, nd_rxbuf
-        jmp     ngo_submit
-ngo_write:
-        mov     nd_op, OP_WRITE
-        call    nd_gather
-        jc      ngo_toolong
-        mov     dword ptr nd_req.dr_cdb, 0Ah            ; 0A 00 00 LL LL 00
-        mov     nd_req.dr_cdb+3, ch
-        mov     nd_req.dr_cdb+4, cl
-        mov     nd_req.dr_cdb+5, 0
-        mov     nd_req.dr_len, ecx
-        mov     nd_req.dr_dir, 2
-        mov     eax, nd_txbuf
-ngo_submit:
-        mov     nd_req.dr_buffer, eax
-        mov     nd_req.dr_cdblen, 6
-        mov     nd_req.dr_timeout, 5
-        mov     eax, nd_dcb
-        mov     nd_req.dr_dcb, eax
-        mov     nd_req.dr_callback, offset32 nd_cb
-        mov     nd_busy, 1
+        inc     nd_reads
+        VMMCall Get_System_Time
+        mov     nd_rstart, eax
         mov     esi, offset32 nd_req
-        mov     eax, nd_api
-        call    dword ptr [eax+API_SUBMIT]
+        mov     eax, nd_rxbuf
+        call    nd_submit
         or      eax, eax
         jz      ngo_out
-        mov     nd_req.dr_srb_status, 0         ; refused: complete it as a failure
-        jmp     ngo_fake
-ngo_toolong:
         mov     nd_req.dr_srb_status, 0
-        mov     nd_busy, 1
-ngo_fake:
         mov     nd_req.dr_xfer, 0
-        mov     nd_done, 1
+        mov     nd_rdone, 1
         call    nd_schedule
 ngo_out:
         ret
 EndProc nd_go
 
-; A request finished.  Event context.
-BeginProc nd_complete
-        mov     nd_busy, 0
-        mov     al, nd_req.dr_srb_status
+; Out: carry set unless the DNREQ at esi succeeded.
+BeginProc nd_failed
+        mov     al, [esi].dr_srb_status
         cmp     al, 1
-        je      ncm_good
+        je      nfd_good
         cmp     al, 12h
-        je      ncm_good
+        je      nfd_good
         stc
-        jmp     ncm_which
-ncm_good:
+        ret
+nfd_good:
         clc
-ncm_which:
-        setc    bl                              ; bl = 1 on failure
-        cmp     nd_op, OP_WRITE
-        jne     ncm_read
+        ret
+EndProc nd_failed
 
+; A send finished.  Event context.
+BeginProc nd_wcomplete
+        mov     nd_wbusy, 0
+        mov     esi, offset32 nd_wreq
+        call    nd_failed
+        setc    bl
         pushfd
         cli
         mov     eax, nd_txq_head
         mov     ecx, [eax+NP_MAC_NEXT]
         mov     nd_txq_head, ecx
         or      ecx, ecx
-        jnz     ncm_unlinked
+        jnz     nwc_unlinked
         mov     nd_txq_tail, ecx
-ncm_unlinked:
+nwc_unlinked:
         popfd
         mov     ecx, NDIS_STATUS_SUCCESS
         inc     nd_xmit_ok
         or      bl, bl
-        jz      ncm_sent
+        jz      nwc_sent
         dec     nd_xmit_ok
         inc     nd_xmit_err
         mov     ecx, NDIS_STATUS_FAILURE
-ncm_sent:
+nwc_sent:
         mov     nd_poll, 1                      ; a reply is likely
         mov     edx, [eax+NP_MAC_OPEN]
         cmp     [edx].op_used, 0
-        je      ncm_out
+        je      nwc_out
         push    ecx
         push    eax
         push    [edx].op_binding
         VxDCall NdisCompleteSend
-        jmp     ncm_out
+nwc_out:
+        ret
+EndProc nd_wcomplete
 
-ncm_read:
-        or      bl, bl
-        jz      ncm_parse
+; A READ finished.  Event context.
+BeginProc nd_rcomplete
+        mov     nd_rbusy, 0
+        mov     esi, offset32 nd_req
+        call    nd_failed
+        jnc     nrc_parse
         inc     nd_rcv_err
-        xor     edi, edi
-        jmp     ncm_pace
-ncm_parse:
+        jmp     nrc_idle
+nrc_parse:
         call    nd_receive                      ; edi = frames indicated
-ncm_pace:
         or      edi, edi
-        jz      ncm_idle
+        jnz     nrc_again
+        cmp     nd_rwake, 0                     ; parked READ handed back for a send
+        jne     nrc_wake
+        mov     esi, nd_rxbuf
+        test    byte ptr [esi+2], 80h           ; armed: the doorbell will ring
+        jz      nrc_idle
+        VMMCall Get_System_Time
+        sub     eax, nd_rstart
+        cmp     eax, BELL_PARKED_MS
+        jae     nrc_parked
+        inc     nd_quick
+        jmp     nrc_idle
+nrc_wake:
+        inc     nd_wakes
+        jmp     nrc_again
+nrc_parked:
+        inc     nd_parked
+nrc_again:
         mov     nd_delay, 0
         mov     nd_poll, 1
-        jmp     ncm_out
-ncm_idle:
+        ret
+nrc_idle:
         mov     eax, nd_delay
         add     eax, eax
         cmp     eax, POLL_MIN
-        jae     ncm_min_ok
+        jae     nrc_min_ok
         mov     eax, POLL_MIN
-ncm_min_ok:
+nrc_min_ok:
         cmp     eax, POLL_MAX
-        jbe     ncm_max_ok
+        jbe     nrc_max_ok
         mov     eax, POLL_MAX
-ncm_max_ok:
+nrc_max_ok:
         mov     nd_delay, eax
         cmp     nd_up, 0                        ; stopped: a late completion must not re-arm
-        je      ncm_out
+        je      nrc_out
         cmp     nd_th, 0
-        jne     ncm_out
+        jne     nrc_out
         xor     edx, edx
         mov     esi, offset32 nd_tick
         VMMCall Set_Global_Time_Out
         mov     nd_th, esi
-ncm_out:
+nrc_out:
         ret
-EndProc nd_complete
+EndProc nd_rcomplete
 
 ;------------------------------------------------------------------------------
 ; Receive
@@ -1309,6 +1436,37 @@ BeginProc ND_Ioctl
         VMMCall Get_System_Time
         mov     [edi+20], eax
         mov     edx, 24
+        cmp     [esi].cbOutBuffer, 64
+        jb      nio_len
+        push    esi
+        push    edi
+        push    ecx
+        add     edi, 24
+        mov     esi, offset32 nd_reads
+        mov     ecx, 4
+        rep     movsd                           ; +24 reads, parked, quick, wakes
+        mov     eax, nd_xmit_ok
+        stosd                                   ; +40
+        mov     eax, nd_rcv_ok
+        stosd                                   ; +44
+        mov     eax, nd_xmit_err
+        stosd                                   ; +48
+        mov     eax, nd_rcv_err
+        stosd                                   ; +52
+        mov     al, nd_rbusy
+        stosb                                   ; +56
+        mov     al, nd_wbusy
+        stosb
+        mov     al, nd_poll
+        stosb
+        mov     al, nd_wreq.dr_srb_status
+        stosb
+        mov     eax, nd_delay
+        stosd                                   ; +60
+        pop     ecx
+        pop     edi
+        pop     esi
+        mov     edx, 64
 nio_len:
         pop     edi
         mov     eax, [esi].lpcbBytesReturned

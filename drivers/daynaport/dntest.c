@@ -111,11 +111,12 @@ static void run( int argc, char **argv )
     BYTE  c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
     BYTE  c_read[6] = { 0x08, 0, 0, READ_SIZE >> 8, READ_SIZE & 0xFF, 0xC0 | BLK_FLAG };
     DWORD got = 0, dcb = 0, us, total = 0, worst = 0;
-    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1;
+    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0;
     LARGE_INTEGER t0;
 
     for( i = 1; i < argc; i++ ) {
-        if( lstrcmpiA( argv[i], "-n" ) == 0 && i + 1 < argc ) reads = num( argv[++i] );
+        if( lstrcmpiA( argv[i], "t130x" ) == 0 ) t130x = 1;
+        else if( lstrcmpiA( argv[i], "-n" ) == 0 && i + 1 < argc ) reads = num( argv[++i] );
         else if( lstrcmpiA( argv[i], "-a" ) == 0 && i + 1 < argc ) async = num( argv[++i] );
         else if( want_t < 0 ) want_t = num( argv[i] );
         else want_l = num( argv[i] );
@@ -127,7 +128,7 @@ static void run( int argc, char **argv )
             say( "cannot open \\\\.\\DAYNANET, error %lu\r\n", GetLastError() );
             return;
         }
-        if( !DeviceIoControl( nd, 1, NULL, 0, obuf, 24, &got, NULL ) )
+        if( !DeviceIoControl( nd, 1, NULL, 0, obuf, 64, &got, NULL ) )
             say( "DAYNANET status failed, error %lu\r\n", GetLastError() );
         else
             say( "DAYNANET stage %lu, NDIS status %08lX, SRB %02X, block %u, MAC %02X:%02X:%02X:%02X:%02X:%02X\r\n",
@@ -135,6 +136,13 @@ static void run( int argc, char **argv )
                  obuf[10], obuf[11], obuf[12], obuf[13], obuf[14], obuf[15] );
         if( got >= 24 )
             say( "DAYNANET loaded at %lu ms, now %lu ms\r\n", *(DWORD *)&obuf[16], *(DWORD *)&obuf[20] );
+        if( got >= 64 ) {
+            DWORD *w = (DWORD *)&obuf[24];
+            say( "READs %lu: parked %lu, quick %lu, handed back for a send %lu\r\n", w[0], w[1], w[2], w[3] );
+            say( "sent %lu (errors %lu), received %lu (errors %lu)\r\n", w[4], w[6], w[5], w[7] );
+            say( "READ busy %u, send busy %u, poll %u, last send SRB %02X, delay %lu ms\r\n",
+                 obuf[56], obuf[57], obuf[58], obuf[59], *(DWORD *)&obuf[60] );
+        }
         CloseHandle( nd );
         return;
     }
@@ -169,6 +177,33 @@ static void run( int argc, char **argv )
         return;
     }
     say( "using DCB %08lX\r\n", dcb );
+
+    if( t130x ) {
+        BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 92, 0 };
+        DWORD *w = (DWORD *)&obuf[HDR];
+
+        n = exec( dcb, c_stats, 6, 1, 92, &us );
+        if( n < 0 ) return;
+        status( "T130X counters", us );
+        if( w[11] != 0x58303154 ) {
+            say( "  not T130X\r\n" );
+            return;
+        }
+        say( "  IRQ %lu: handler %lu, ours %lu, reselections %lu, doorbells %lu\r\n", w[0], w[1], w[2], w[8], w[3] );
+        say( "  READs parked %lu, timer %lu, timed out %lu, gave way to a send %lu, parked now %lu, sends forwarded %lu\r\n",
+             w[4], w[5], w[6], w[7], w[9], w[12] );
+        say( "  BAS %02X bus %02X 53C400 %02X armed %u\r\n", obuf[HDR + 40], obuf[HDR + 41],
+             obuf[HDR + 42], obuf[HDR + 43] );
+        say( "  rings found latched by the timer %lu; last stray call: BAS %02X bus %02X 53C400 %02X armed %u\r\n",
+             w[13], obuf[HDR + 56], obuf[HDR + 57], obuf[HDR + 58], obuf[HDR + 59] );
+        if( *(DWORD *)&obuf[4] >= 92 ) {
+            char ev[33];
+            for( i = 0; i < 32; i++ ) ev[i] = obuf[HDR + 60 + i] ? obuf[HDR + 60 + i] : '.';
+            ev[32] = 0;
+            say( "  events, oldest first: %s\r\n", ev );
+        }
+        return;
+    }
 
     n = exec( dcb, c_mac, 6, 1, 18, &us );
     if( n < 0 ) return;
