@@ -1,0 +1,245 @@
+From c1d7772d8cbe2c23da6ae117a5fbb57b4a54f6a8 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sat, 5 Dec 2026 15:20:43 +0000
+Subject: [PATCH] Add a DaynaPORT doorbell to wake the host
+
+An empty READ with CDB[5] bit 4 arms it; when a frame arrives the
+target selects the host's ID with BSY released, raising a 5380-class
+initiator's selection interrupt, so the host need not poll.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp | 59 ++++++++++++++++++++++++
+ lib/BlueSCSI_platform_RP2MCU/scsiPhy.h   |  3 ++
+ lib/SCSI2SD/src/firmware/network.c       | 58 ++++++++++++++++++++++-
+ lib/SCSI2SD/src/firmware/network.h       |  2 +
+ src/BlueSCSI.cpp                         |  5 ++
+ 5 files changed, 126 insertions(+), 1 deletion(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
+index 87c60295..384e7d9c 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
+@@ -32,6 +32,7 @@
+ #include "BlueSCSI_settings.h"
+ #include "scsi_accel_target.h"
+ #include "hardware/structs/iobank0.h"
++#include "hardware/sync.h"
+ 
+ #include <scsi2sd.h>
+ extern "C" {
+@@ -130,6 +131,64 @@ extern "C" bool scsiStatusSEL()
+     return SCSI_IN(SEL);
+ }
+ 
++/****************************/
++/* Doorbell to the initiator */
++/****************************/
++
++// Raises the initiator's selection interrupt without a connection: SEL with only the
++// initiator's ID bit and BSY released, for a few microseconds, then the bus is free again.
++// A 5380-class initiator latches this as a selection interrupt. It must not answer with BSY:
++// the doorbell has already let go of the bus.
++// This board cannot drive I/O with BSY released (cloud/bluescsi/RESELECT_PINS.md), so it
++// cannot reselect; a plain selection needs no I/O.
++// Our own ID is kept off the data bus so our selection detection does not see itself.
++// Returns false if the bus was not free or another device arbitrated.
++extern "C" bool scsiPhyDoorbell(uint8_t initiator_id)
++{
++#if defined(BLUESCSI_ULTRA) || defined(BLUESCSI_ULTRA_WIDE)
++    (void)initiator_id;
++    return false;
++#else
++    if (SCSI_IN(BSY) || SCSI_IN(SEL))
++        return false;
++    platform_delay_us(1);
++    if (SCSI_IN(BSY) || SCSI_IN(SEL))
++        return false;
++
++    uint32_t saved = save_and_disable_interrupts();
++    SCSI_OUT(BSY, 1);
++    for (int i = 0; i < 3; i++)
++    {
++        platform_delay_us(1);
++        if (SCSI_IN_DATA() != 0 || SCSI_IN(SEL))
++        {
++            SCSI_OUT(BSY, 0);
++            restore_interrupts(saved);
++            return false;
++        }
++    }
++
++    // SEL is an input in target mode: latch it released before enabling the output.
++    SCSI_OUT(SEL, 0);
++    sio_hw->gpio_oe_set = 1 << SCSI_OUT_SEL;
++    SCSI_OUT(SEL, 1);
++    platform_delay_us(2);
++    SCSI_OUT_DATA(1 << initiator_id);
++    platform_delay_us(2);
++    SCSI_OUT(BSY, 0);
++    platform_delay_us(20);
++    SCSI_RELEASE_DATA_REQ();
++    SCSI_OUT(SEL, 0);
++    platform_delay_us(1);
++    sio_hw->gpio_oe_clr = 1 << SCSI_OUT_SEL;
++
++    g_scsi_sts_selection = 0;
++    scsiDev.selFlag = 0;
++    restore_interrupts(saved);
++    return true;
++#endif
++}
++
+ /************************/
+ /* SCSI bus reset logic */
+ /************************/
+diff --git a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.h b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.h
+index 702364a3..97992f55 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.h
++++ b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.h
+@@ -38,6 +38,9 @@ bool scsiStatusATN();
+ bool scsiStatusBSY();
+ bool scsiStatusSEL();
+ 
++// Wake the initiator with a bus-free selection of its ID (DaynaPORT doorbell)
++bool scsiPhyDoorbell(uint8_t initiator_id);
++
+ // Parity not yet implemented
+ #define scsiParityError() 0
+ 
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 167fb073..2676dc05 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -22,8 +22,14 @@
+ #include "scsiPhy.h"
+ #include "config.h"
+ #include "network.h"
++#include "log.h"
+ 
+ extern int platform_network_send(uint8_t *buf, size_t len);
++extern bool scsiPhyDoorbell(uint8_t initiator_id);
++
++static volatile uint8_t scsiNetworkDoorbellArmed;
++static uint8_t scsiNetworkDoorbellHost;
++#define DOORBELL_REPEAT_MS 10
+ 
+ bool scsiNetworkEnabled = false;
+ struct scsiNetworkPacketQueue scsiNetworkInboundQueue;
+@@ -214,6 +220,42 @@ void scsiNetworkWifiJoin(uint32_t size)
+ 	scsiDev.phase = STATUS;
+ }
+ 
++// Main loop: ring the doorbell once a frame waits for an armed host and the bus is free.
++void scsiNetworkDoorbellPoll(void)
++{
++	static uint32_t last, waiting_since, busy, refused;
++	if (!scsiNetworkDoorbellArmed
++		|| scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex)
++	{
++		waiting_since = 0;
++		return;
++	}
++	uint32_t now = s2s_getTime_ms();
++	if (waiting_since == 0)
++	{
++		waiting_since = now ? now : 1;
++		busy = refused = 0;
++	}
++	if (scsiDev.phase != BUS_FREE || scsiDev.resetFlag)
++	{
++		busy++;
++		return;
++	}
++	// Ring again every DOORBELL_REPEAT_MS until a READ disarms it: the host cannot latch a
++	// ring while its driver has selection turned off, and a lost ring would leave the frame
++	// waiting for the host's timeout.
++	if (last != 0 && (uint32_t)(now - last) < DOORBELL_REPEAT_MS)
++		return;
++	if (scsiPhyDoorbell(scsiNetworkDoorbellHost))
++	{
++		DBGMSG_F("DaynaPORT doorbell: frame waited %d ms, bus busy %d, refused %d",
++			(int)(now - waiting_since), (int)busy, (int)refused);
++		last = now ? now : 1;
++	}
++	else
++		refused++;
++}
++
+ int scsiNetworkCommand()
+ {
+ 	int parityError, done, idx, total;
+@@ -254,12 +296,26 @@ int scsiNetworkCommand()
+ 			break;
+ 		}
+ 
++		// CDB[5] bit 4 (reserved, never set by a stock driver): if this READ finds the queue
++		// empty, ring the initiator's doorbell (scsiPhyDoorbell) when the next frame arrives, so
++		// the host waits for an interrupt instead of polling. The empty reply says so in
++		// header byte 2 (DAYNAPORT_ARMED). Any READ disarms it. The PHY does not capture the
++		// initiator's ID at selection, so the host gives it in CDB[2]: bit 3 set, ID in bits
++		// 0-2; otherwise 7. A wrong ID would select another device on the bus.
++		scsiNetworkDoorbellArmed = 0;
++		if ((scsiDev.cdb[5] & 0x10)
++			&& scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex)
++		{
++			scsiNetworkDoorbellArmed = 1;
++			scsiNetworkDoorbellHost = (scsiDev.cdb[2] & 0x08) ? (scsiDev.cdb[2] & 0x07) : 7;
++		}
++
+ 		// if we have nothing to send, just return early
+ 		if (scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex)
+ 		{
+ 			scsiDev.data[0] = 0;
+ 			scsiDev.data[1] = 0;
+-			scsiDev.data[2] = 0;
++			scsiDev.data[2] = scsiNetworkDoorbellArmed ? DAYNAPORT_ARMED : 0;
+ 			scsiDev.data[3] = 0;
+ 			scsiDev.data[4] = 0;
+ 			scsiDev.data[5] = 0;
+diff --git a/lib/SCSI2SD/src/firmware/network.h b/lib/SCSI2SD/src/firmware/network.h
+index fe0e8a1e..d6947ba0 100644
+--- a/lib/SCSI2SD/src/firmware/network.h
++++ b/lib/SCSI2SD/src/firmware/network.h
+@@ -35,6 +35,7 @@ extern "C" {
+ 
+ // Padding unit for block-friendly reads: the 53C400 moves data in 128-byte blocks.
+ #define DAYNAPORT_BLOCK             128
++#define DAYNAPORT_ARMED             0x80  // empty READ reply, header byte 2: doorbell armed
+ 
+ struct scsiNetworkPacketQueue {
+ 	uint8_t packets[NETWORK_PACKET_QUEUE_SIZE][NETWORK_PACKET_MAX_SIZE];
+@@ -71,6 +72,7 @@ struct __attribute__((packed)) wifi_join_request {
+ #define SCSI_NETWORK_WIFI_CMD_JOIN			0x05
+ 
+ int scsiNetworkCommand(void);
++void scsiNetworkDoorbellPoll(void);
+ int scsiNetworkEnqueue(const uint8_t *buf, size_t len);
+ 
+ // Shared WiFi subcommand handlers (used by both DaynaPort and AmigaWIFI)
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index 8ffd028d..1595aa22 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -1694,6 +1694,10 @@ extern "C" void bluescsi_setup(void)
+   #endif
+ }
+ 
++#ifdef BLUESCSI_NETWORK
++extern "C" void scsiNetworkDoorbellPoll(void);
++#endif
++
+ extern "C" void bluescsi_main_loop(void)
+ {
+   static uint32_t sd_card_check_time = 0;
+@@ -1711,6 +1715,7 @@ extern "C" void bluescsi_main_loop(void)
+ 
+ #ifdef BLUESCSI_NETWORK
+   platform_network_poll();
++  scsiNetworkDoorbellPoll();
+ #endif // BLUESCSI_NETWORK
+ 
+ #ifdef PLATFORM_HAS_INITIATOR_MODE
+-- 
+2.56.0.windows.4
+
