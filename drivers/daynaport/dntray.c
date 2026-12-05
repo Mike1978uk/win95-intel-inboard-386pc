@@ -1,0 +1,463 @@
+/* DNTRAY: tray icon for the DaynaPORT (#50). Shows the Wi-Fi network and signal, pauses and
+ * resumes the network, scans for networks and joins one.
+ *
+ * Wi-Fi commands are the BlueSCSI's own (opcode 1C, sub-command in CDB[1]), sent through
+ * DAYNAIOS. Pause stops DAYNANET's READs and sends (its DeviceIoControl 2 and 3) and turns the
+ * target's receiver off, so a paused network costs no SCSI bus time at all.
+ *
+ * Every SCSI command runs on one worker thread: a command for the DaynaPORT's LU can wait up to
+ * two seconds behind the READ parked for the doorbell, and the menu must not freeze meanwhile.
+ * No C runtime: Windows 95 has no MSVCRT.DLL. */
+
+#define _WIN32_IE 0x0300
+#include <windows.h>
+#include <shellapi.h>
+
+#define IOCTL_LIST      1
+#define IOCTL_EXEC      2
+#define HDR             32
+#define NET_STATUS      1
+#define NET_PAUSE       2
+#define NET_RESUME      3
+
+#define WIFI_CMD        0x1C
+#define WIFI_SCAN       0x01
+#define WIFI_COMPLETE   0x02
+#define WIFI_RESULTS    0x03
+#define WIFI_INFO       0x04
+#define WIFI_JOIN       0x05
+#define ENTRY           74      /* ssid 64, bssid 6, rssi, channel, flags, pad */
+#define MAX_NETS        10
+#define FLAG_AUTH       0x01
+
+#define WM_TRAY         (WM_APP + 1)
+#define WM_DONE         (WM_APP + 2)
+#define ID_PAUSE        100
+#define ID_SCAN         101
+#define ID_EXIT         102
+#define ID_NET          200
+#define REFRESH_MS      30000
+
+enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME };
+
+typedef struct {
+    char ssid[65];
+    signed char rssi;
+    BYTE channel, flags;
+} NET;
+
+static HANDLE   ios = INVALID_HANDLE_VALUE, net = INVALID_HANDLE_VALUE, job_event;
+static DWORD    dcb;
+static HWND     wnd;
+static NOTIFYICONDATAA nid;
+static HICON    icons[6];           /* 0-4: bars by signal, 5: paused */
+
+/* Shared with the worker: the UI writes job and the join request only while busy is 0. */
+static volatile LONG busy;
+static volatile int  job;
+static char     join_ssid[64], join_key[64];
+
+/* Written by the worker, read by the UI after WM_DONE. */
+static NET      cur;
+static int      linked, paused, found = 1, scanned;
+static NET      nets[MAX_NETS];
+static int      nnets;
+static char     last_error[96];
+
+static BYTE     ibuf[HDR + 1024], obuf[HDR + 1024];
+
+void *memset( void *d, int c, unsigned n )
+{
+    BYTE *p = d;
+    while( n-- ) *p++ = (BYTE)c;
+    return( d );
+}
+
+void *memcpy( void *d, const void *s, unsigned n )
+{
+    BYTE *p = d;
+    const BYTE *q = s;
+    while( n-- ) *p++ = *q++;
+    return( d );
+}
+
+/*------------------------------------------------------------------------------
+ * Worker side */
+
+/* One command to the DaynaPORT; returns data bytes back, or -1. */
+static int exec( const BYTE *cdb, int dir, DWORD len, const BYTE *out )
+{
+    DWORD got = 0;
+    int   i;
+
+    memset( ibuf, 0, HDR );
+    *(DWORD *)&ibuf[0] = dcb;
+    ibuf[4] = 6;
+    ibuf[5] = (BYTE)dir;
+    *(DWORD *)&ibuf[8] = len;
+    *(DWORD *)&ibuf[12] = 5;
+    for( i = 0; i < 6; i++ ) ibuf[16 + i] = cdb[i];
+    if( dir == 2 ) memcpy( &ibuf[HDR], out, len );
+    if( !DeviceIoControl( ios, IOCTL_EXEC, ibuf, HDR + (dir == 2 ? len : 0), obuf,
+                          HDR + (dir == 1 ? len : 0), &got, NULL ) ) return( -1 );
+    if( obuf[2] != 0x01 && obuf[2] != 0x12 ) return( -1 );     /* SRB status */
+    return( (int)got - HDR );
+}
+
+static int wifi( BYTE sub, int dir, DWORD len, const BYTE *out )
+{
+    BYTE cdb[6] = { WIFI_CMD, sub, 0, (BYTE)(len >> 8), (BYTE)len, 0 };
+    return( exec( cdb, dir, len, out ) );
+}
+
+static void get_entry( NET *n, const BYTE *e )
+{
+    memcpy( n->ssid, e, 64 );
+    n->ssid[64] = 0;
+    n->rssi = (signed char)e[70];
+    n->channel = e[71];
+    n->flags = e[72];
+}
+
+static void do_info( void )
+{
+    DWORD st[17], got = 0;
+
+    if( net != INVALID_HANDLE_VALUE
+        && DeviceIoControl( net, NET_STATUS, NULL, 0, st, sizeof( st ), &got, NULL ) && got >= 68 )
+        paused = st[16] != 0;
+    linked = wifi( WIFI_INFO, 1, 2 + ENTRY, NULL ) >= 2 + ENTRY;
+    if( linked ) get_entry( &cur, &obuf[HDR + 2] );
+    if( !linked || !cur.ssid[0] ) linked = 0;
+}
+
+static void do_scan( void )
+{
+    int i, n;
+
+    nnets = 0;
+    scanned = 1;
+    if( wifi( WIFI_SCAN, 1, 1, NULL ) < 1 || (signed char)obuf[HDR] < 0 ) {
+        lstrcpyA( last_error, "The scan did not start." );
+        return;
+    }
+    for( i = 0; i < 40; i++ ) {         /* up to 20 s */
+        Sleep( 500 );
+        if( wifi( WIFI_COMPLETE, 1, 1, NULL ) >= 1 && obuf[HDR] ) break;
+    }
+    n = wifi( WIFI_RESULTS, 1, 2 + ENTRY * MAX_NETS, NULL );
+    if( n < 2 ) {
+        lstrcpyA( last_error, "No scan results." );
+        return;
+    }
+    n = ((obuf[HDR] << 8) | obuf[HDR + 1]) / ENTRY;
+    for( i = 0; i < n && i < MAX_NETS; i++ ) {
+        get_entry( &nets[nnets], &obuf[HDR + 2 + i * ENTRY] );
+        if( nets[nnets].ssid[0] ) nnets++;
+    }
+}
+
+static void do_join( void )
+{
+    BYTE req[130];
+
+    memset( req, 0, sizeof( req ) );
+    memcpy( req, join_ssid, 64 );
+    memcpy( req + 64, join_key, 64 );
+    memset( join_key, 0, sizeof( join_key ) );
+    if( wifi( WIFI_JOIN, 2, sizeof( req ), req ) < 0 ) lstrcpyA( last_error, "The join request failed." );
+    memset( req, 0, sizeof( req ) );
+    Sleep( 5000 );                      /* association takes seconds */
+    do_info();
+}
+
+/* Receiver on or off (DaynaPORT command 0E, CDB[5] bit 7). */
+static void receiver( int on )
+{
+    BYTE cdb[6] = { 0x0E, 0, 0, 0, 0, (BYTE)(on ? 0x80 : 0) };
+    exec( cdb, 0, 0, NULL );
+}
+
+static void do_pause( int on )
+{
+    DWORD got;
+
+    if( net == INVALID_HANDLE_VALUE ) {
+        lstrcpyA( last_error, "DAYNANET is not loaded." );
+        return;
+    }
+    if( on ) {
+        DeviceIoControl( net, NET_PAUSE, NULL, 0, NULL, 0, &got, NULL );
+        receiver( 0 );
+    } else {
+        receiver( 1 );
+        DeviceIoControl( net, NET_RESUME, NULL, 0, NULL, 0, &got, NULL );
+    }
+    do_info();
+}
+
+static DWORD WINAPI worker( LPVOID unused )
+{
+    for( ;; ) {
+        WaitForSingleObject( job_event, INFINITE );
+        last_error[0] = 0;
+        switch( job ) {
+        case JOB_INFO:   do_info(); break;
+        case JOB_SCAN:   do_scan(); break;
+        case JOB_JOIN:   do_join(); break;
+        case JOB_PAUSE:  do_pause( 1 ); break;
+        case JOB_RESUME: do_pause( 0 ); break;
+        }
+        InterlockedExchange( (LONG *)&busy, 0 );
+        PostMessageA( wnd, WM_DONE, job, 0 );
+    }
+    return( 0 );
+}
+
+static int start( int j )
+{
+    if( InterlockedExchange( (LONG *)&busy, 1 ) ) return( 0 );
+    job = j;
+    SetEvent( job_event );
+    return( 1 );
+}
+
+/*------------------------------------------------------------------------------
+ * UI side */
+
+static int bars( signed char rssi )
+{
+    return( rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -75 ? 2 : 1 );
+}
+
+/* 16x16 monochrome: four signal bars, filled up to `level`; hollow when paused (level 5). */
+static HICON make_icon( int level )
+{
+    BYTE and_m[32], xor_m[32];
+    int  b, x, y, h, x0, fill;
+
+    memset( and_m, 0xFF, sizeof( and_m ) );
+    memset( xor_m, 0, sizeof( xor_m ) );
+    for( b = 0; b < 4; b++ ) {
+        x0 = 1 + b * 4;
+        h = 4 + b * 3;
+        fill = level < 5 && b < level;
+        for( y = 15 - h; y <= 15; y++ ) for( x = x0; x < x0 + 3; x++ ) {
+            int edge = y == 15 - h || y == 15 || x == x0 || x == x0 + 2;
+            if( !fill && !edge ) continue;
+            if( level == 0 && y != 15 ) continue;       /* no link: baseline only */
+            and_m[y * 2 + x / 8] &= (BYTE)~(0x80 >> (x % 8));
+        }
+    }
+    return( CreateIcon( GetModuleHandleA( NULL ), 16, 16, 1, 1, and_m, xor_m ) );
+}
+
+static void update_tray( void )
+{
+    int level = paused ? 5 : linked ? bars( cur.rssi ) : 0;
+
+    nid.hIcon = icons[level];
+    if( !found ) wsprintfA( nid.szTip, "DaynaPORT not found" );
+    else if( paused ) wsprintfA( nid.szTip, "DaynaPORT: paused" );
+    else if( linked ) wsprintfA( nid.szTip, "DaynaPORT: %.40s, %d dBm", cur.ssid, cur.rssi );
+    else wsprintfA( nid.szTip, "DaynaPORT: no Wi-Fi" );
+    Shell_NotifyIconA( NIM_MODIFY, &nid );
+}
+
+/* The key for a secured network: a small window, since a dialog would need a resource. */
+static char key_buf[64];
+static int  key_done;
+
+static LRESULT CALLBACK key_proc( HWND h, UINT m, WPARAM w, LPARAM l )
+{
+    switch( m ) {
+    case WM_COMMAND:
+        if( LOWORD( w ) == IDOK ) {
+            GetDlgItemTextA( h, 10, key_buf, sizeof( key_buf ) );
+            key_done = 1;
+            DestroyWindow( h );
+        } else if( LOWORD( w ) == IDCANCEL ) {
+            key_done = -1;
+            DestroyWindow( h );
+        }
+        return( 0 );
+    case WM_CLOSE:
+        key_done = -1;
+        DestroyWindow( h );
+        return( 0 );
+    }
+    return( DefWindowProcA( h, m, w, l ) );
+}
+
+static int ask_key( const char *ssid )
+{
+    HWND  h, e;
+    MSG   msg;
+    char  title[96];
+    HFONT f = (HFONT)GetStockObject( DEFAULT_GUI_FONT );
+
+    wsprintfA( title, "Key for %.60s", ssid );
+    h = CreateWindowExA( WS_EX_TOPMOST | WS_EX_DLGMODALFRAME, "DNTRAYKEY", title,
+                         WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
+                         CW_USEDEFAULT, CW_USEDEFAULT, 280, 110, NULL, NULL, GetModuleHandleA( NULL ), NULL );
+    e = CreateWindowExA( WS_EX_CLIENTEDGE, "EDIT", "", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_PASSWORD
+                         | ES_AUTOHSCROLL, 10, 10, 250, 22, h, (HMENU)10, NULL, NULL );
+    SendMessageA( e, EM_LIMITTEXT, 63, 0 );
+    SendMessageA( e, WM_SETFONT, (WPARAM)f, 0 );
+    SendMessageA( CreateWindowExA( 0, "BUTTON", "Join", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
+                                   100, 42, 75, 24, h, (HMENU)IDOK, NULL, NULL ), WM_SETFONT, (WPARAM)f, 0 );
+    SendMessageA( CreateWindowExA( 0, "BUTTON", "Cancel", WS_CHILD | WS_VISIBLE | WS_TABSTOP,
+                                   185, 42, 75, 24, h, (HMENU)IDCANCEL, NULL, NULL ), WM_SETFONT, (WPARAM)f, 0 );
+    SetForegroundWindow( h );
+    SetFocus( e );
+    key_done = 0;
+    while( !key_done && GetMessageA( &msg, NULL, 0, 0 ) ) {
+        if( !IsDialogMessageA( h, &msg ) ) {
+            TranslateMessage( &msg );
+            DispatchMessageA( &msg );
+        }
+    }
+    return( key_done > 0 );
+}
+
+static void show_menu( void )
+{
+    HMENU m = CreatePopupMenu();
+    POINT p;
+    char  line[96];
+    int   i, cmd;
+
+    if( !found ) {
+        AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "DaynaPORT not found" );
+    } else {
+        if( paused ) lstrcpyA( line, "Network paused" );
+        else if( linked ) wsprintfA( line, "Connected: %.40s (%d dBm, ch %u)", cur.ssid, cur.rssi, cur.channel );
+        else lstrcpyA( line, "Not connected to Wi-Fi" );
+        AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
+        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+        AppendMenuA( m, MF_STRING, ID_PAUSE, paused ? "&Resume network" : "&Pause network" );
+        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+        for( i = 0; i < nnets; i++ ) {
+            wsprintfA( line, "%.40s  %d dBm%s", nets[i].ssid, nets[i].rssi, nets[i].flags & FLAG_AUTH ? "  (secured)" : "" );
+            AppendMenuA( m, MF_STRING | (linked && !lstrcmpA( nets[i].ssid, cur.ssid ) ? MF_CHECKED : 0)
+                         | (paused ? MF_GRAYED : 0), ID_NET + i, line );
+        }
+        if( scanned && !nnets ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "No networks found" );
+        AppendMenuA( m, MF_STRING | (busy || paused ? MF_GRAYED : 0), ID_SCAN,
+                     busy ? "Working..." : "&Scan for networks" );
+    }
+    if( last_error[0] ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, last_error );
+    AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+    AppendMenuA( m, MF_STRING, ID_EXIT, "E&xit" );
+
+    GetCursorPos( &p );
+    SetForegroundWindow( wnd );
+    cmd = TrackPopupMenu( m, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, wnd, NULL );
+    PostMessageA( wnd, WM_NULL, 0, 0 );
+    DestroyMenu( m );
+
+    if( cmd == ID_EXIT ) {
+        DestroyWindow( wnd );
+    } else if( cmd == ID_PAUSE ) {
+        start( paused ? JOB_RESUME : JOB_PAUSE );
+    } else if( cmd == ID_SCAN ) {
+        start( JOB_SCAN );
+    } else if( cmd >= ID_NET && cmd < ID_NET + nnets && !busy ) {
+        NET *n = &nets[cmd - ID_NET];
+        key_buf[0] = 0;
+        if( (n->flags & FLAG_AUTH) && !ask_key( n->ssid ) ) return;
+        memset( join_ssid, 0, sizeof( join_ssid ) );
+        memset( join_key, 0, sizeof( join_key ) );
+        lstrcpynA( join_ssid, n->ssid, sizeof( join_ssid ) );
+        lstrcpynA( join_key, key_buf, sizeof( join_key ) );
+        memset( key_buf, 0, sizeof( key_buf ) );
+        start( JOB_JOIN );
+    }
+}
+
+static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
+{
+    switch( m ) {
+    case WM_TRAY:
+        if( l == WM_RBUTTONUP || l == WM_LBUTTONUP ) show_menu();
+        return( 0 );
+    case WM_DONE:
+        update_tray();
+        return( 0 );
+    case WM_TIMER:
+        if( !paused ) start( JOB_INFO );    /* no bus traffic of ours while paused */
+        return( 0 );
+    case WM_DESTROY:
+        Shell_NotifyIconA( NIM_DELETE, &nid );
+        PostQuitMessage( 0 );
+        return( 0 );
+    }
+    return( DefWindowProcA( h, m, w, l ) );
+}
+
+/* The first device whose INQUIRY vendor is "Dayna". */
+static DWORD find_dayna( void )
+{
+    static BYTE list[HDR * 32];
+    DWORD got = 0, i;
+
+    if( !DeviceIoControl( ios, IOCTL_LIST, NULL, 0, list, sizeof( list ), &got, NULL ) ) return( 0 );
+    for( i = 0; i + HDR <= got; i += HDR ) {
+        if( list[i + 8] == 'D' && list[i + 9] == 'a' && list[i + 10] == 'y' && list[i + 11] == 'n'
+            && list[i + 12] == 'a' ) return( *(DWORD *)&list[i] );
+    }
+    return( 0 );
+}
+
+void entry( void )
+{
+    WNDCLASSA c;
+    MSG       msg;
+    DWORD     tid;
+    int       i;
+
+    CreateMutexA( NULL, TRUE, "DNTRAY" );
+    if( GetLastError() == ERROR_ALREADY_EXISTS ) ExitProcess( 0 );
+
+    memset( &c, 0, sizeof( c ) );
+    c.lpfnWndProc = wnd_proc;
+    c.hInstance = GetModuleHandleA( NULL );
+    c.lpszClassName = "DNTRAY";
+    RegisterClassA( &c );
+    c.lpfnWndProc = key_proc;
+    c.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
+    c.lpszClassName = "DNTRAYKEY";
+    RegisterClassA( &c );
+    wnd = CreateWindowExA( 0, "DNTRAY", "DNTRAY", 0, 0, 0, 0, 0, NULL, NULL, c.hInstance, NULL );
+
+    for( i = 0; i < 6; i++ ) icons[i] = make_icon( i );
+    memset( &nid, 0, sizeof( nid ) );
+    nid.cbSize = sizeof( nid );
+    nid.hWnd = wnd;
+    nid.uID = 1;
+    nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
+    nid.uCallbackMessage = WM_TRAY;
+    nid.hIcon = icons[0];
+    lstrcpyA( nid.szTip, "DaynaPORT" );
+    Shell_NotifyIconA( NIM_ADD, &nid );
+
+    ios = CreateFileA( "\\\\.\\DAYNAIOS", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
+    net = CreateFileA( "\\\\.\\DAYNANET", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
+    dcb = ios == INVALID_HANDLE_VALUE ? 0 : find_dayna();
+    found = dcb != 0;
+
+    job_event = CreateEventA( NULL, FALSE, FALSE, NULL );
+    CreateThread( NULL, 0, worker, NULL, 0, &tid );
+    if( found ) {
+        start( JOB_INFO );
+        SetTimer( wnd, 1, REFRESH_MS, NULL );
+    } else {
+        update_tray();
+    }
+
+    while( GetMessageA( &msg, NULL, 0, 0 ) ) {
+        TranslateMessage( &msg );
+        DispatchMessageA( &msg );
+    }
+    ExitProcess( 0 );
+}

@@ -24,9 +24,15 @@ $env:PATH = "C:\msys64\mingw32\bin;$env:PATH"
     '-Wl,--entry=_entry,--subsystem,console:4.0,--major-os-version,4,--minor-os-version,0,--file-alignment,512,--disable-dynamicbase,--disable-nxcompat,--disable-reloc-section' `
     -lkernel32 -luser32 -lgcc
 if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
+& gcc.exe -Os -s -Wall -Werror -march=i386 -mno-sse -ffreestanding -fno-builtin `
+    -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-asynchronous-unwind-tables `
+    -nostdlib -o DNTRAY.EXE dntray.c `
+    '-Wl,--entry=_entry,--subsystem,windows:4.0,--major-os-version,4,--minor-os-version,0,--file-alignment,512,--disable-dynamicbase,--disable-nxcompat,--disable-reloc-section' `
+    -lkernel32 -luser32 -lshell32 -lgdi32 -lgcc
+if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
 
 $head  = git rev-parse --short HEAD
 $dirty = if (git status --porcelain -- .) { 'DIRTY' } else { 'clean' }
-foreach ($f in 'DAYNAIOS.VXD', 'DAYNANET.VXD', 'DNTEST.EXE') {
+foreach ($f in 'DAYNAIOS.VXD', 'DAYNANET.VXD', 'DNTEST.EXE', 'DNTRAY.EXE') {
     Write-Host ("{0} {1} B md5 {2}  tree {3} {4}" -f $f, (Get-Item $f).Length, (Get-FileHash $f -Algorithm MD5).Hash, $head, $dirty)
 }
