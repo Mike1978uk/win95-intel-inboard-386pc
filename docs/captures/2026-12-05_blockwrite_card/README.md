@@ -30,3 +30,16 @@ T130X passes CDB[5] through. T130X.MPD CRC B4093BA3, DAYNANET.VXD 9,365 B CRC FF
 `C:\DAYNA\T130X.S4`, `DAYNANET.S3`, restored by `C:\DAYNA\ROLLBACK.BAT`.
 2,561 frames in 1,403 WRITEs. 1 MB 5160 -> PC 80, 104, 117, 121 KB/s; PC -> 5160 27 (first after boot), 66, 85,
 90 KB/s; every file identical, 0 retransmits. Third clean shutdown.
+
+## Byte counter (boot 629, T130X CRC C003F107)
+
+T130X counts DaynaPORT data bytes by direction and mode (`DNTEST t130x 5 0`, last line). One 1 MB each way, after
+a warm-up put:
+
+| | WRITEs | sent block | sent PIO | PIO share of time (5 accesses x 5.7 us a byte) |
+|---|---|---|---|---|
+| PC -> 5160, 70 KB/s | 455 | 1,792 | 31,337 (ACKs, ~69 B) | ~6 % |
+| 5160 -> PC, 115 KB/s | 222 | 1,086,592 | 11,507 (~52 B tails) | ~4 % |
+
+Padding WRITEs to whole blocks (firmware drain + driver) would gain 4-6 %: parked. Received data was all block
+mode (1,144,704 B for the put). 5160 -> PC averaged 4.9 KB, ~3.3 frames, per WRITE.

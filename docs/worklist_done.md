@@ -2,6 +2,7 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **#50 DaynaPORT speed vs the 3C509B (12-05)** - block-mode and batched sends; 1 MB 5160 -> PC 117-121 KB/s (3C509B 166), PC -> 5160 85-90 (3C509B 36). -> docs/captures/2026-12-05_blockwrite_card/
 - [x] **A3 (6)-(9) M8A2 = card (12-02)** - pattern fill, reads outside scissors, blit wrap already fixed; SUBSYS_STAT VBLANK latch fixed (fork `mach8:` commit); A6 set unchanged. -> docs/captures/2026-10-10_a6/a3_m8a2_vblankack2/
 - [x] **Backlog triage (12-02)** - 92 -> 48: 23 merged and the full-text sections moved to `docs/worklist_detail.md`; X45, X48 done; B6 and X23 F4 dropped. -> docs/backlog_triage_2026_12_02.md
 - [x] **B6 Custom card ROM** - dropped 12-02 (owner): staying on the stock ROM keeps every gain open to anyone with a stock card.
