@@ -1,0 +1,50 @@
+# Next session — 2026-12-07 (branch `t130b-miniport`)
+
+Prescribed work goes to a cheaper agent without being asked: Opus diagnosis/driver code; Haiku every commit and
+push (exact paths, `git commit -F`, push from PowerShell); Sonnet research and write-ups, no commits.
+
+## Goal
+
+USB on the 5160 through the BlueSCSI (#50, `cloud/bluescsi/USB_PLAN.md`, DESIGN.md §4): the Targus dock
+(hub, ADM8515 Ethernet, PL2303 serial, printer port) and every USB device we can, as SCSI LUNs. Upstreaming
+comes after the BlueSCSI work (owner, 12-05).
+
+## Waiting on
+
+**A powered OTG adapter** (owner ordering). The BlueSCSI (Centronics board) feeds the Pico's VBUS from SCSI
+TERMPWR through D1, so the USB socket sits about a diode below termination power: two card readers stayed
+dark and the self-powered dock never attached. Power in through the socket is the board's design ("5VP is USB
+Power Source"); D1 keeps it off the bus. **Do not fit J2 `TRM_BCKF`**: it turns Q3 on and feeds USB power
+out to TERMPWR, the opposite direction. Not measured: the socket voltage (multimeter across the OTG
+adapter's USB-A pins 1 and 4).
+
+## Card state now
+
+- BlueSCSI runs firmware `_v` = DaynaPORT `_m` + patch 0009 (USB host, `BLUESCSI_USB_HOST=ON`). Network
+  unchanged and working. `log.txt` shows `USB host: running`; no `USB port: device connected` yet.
+- Roll back: `tools\bs_flash.ps1 -Image dist\daynaport\BlueSCSI_Pico_2_DaynaPORT.bin -Suffix m`.
+- DaynaPORT the only NIC (3C509B disabled); DNTRAY at startup. Agent `v9xctl.ps1 -Host 192.168.68.71`.
+
+## Done 12-05 (late)
+
+- `dist/daynaport/` package + install steps, write-up with the 3C509B comparison
+  (`docs/daynaport_network_writeup.md`); `dist/mach8/` refreshed to the card's m8x52 build.
+- `.gitignore` no longer hides EXEs under `dist/`; SCSICACH.EXE and ECPPROBE.COM added.
+- Firmware patch `cloud/bluescsi/firmware/0009-*`: host build, logs root-port connect/disconnect, then per
+  device VID:PID, strings, interfaces and endpoints. Default build still byte-identical to the shipped `.bin`.
+- `tools/bs_flash.ps1`: flash from the 5160; reboots only when the SD copy reads back identical, then
+  fetches `log.txt`. Put 685 KB in 60 s (block mode; was 109 s).
+
+## Next, in order
+
+1. Powered OTG adapter in; plug the dock (then a card reader); `tools\bs_flash.ps1` is not needed - read
+   `log.txt` (`TBGET 1 5` lists it; any SCSI command saves the log). Expect connect, then one block per device.
+2. If nothing connects with 5 V present: check the host build's port setup (RP2350 host init, the
+   tuh_task call from `platform_poll`) before anything else.
+3. From what the dock reports, pick phase 2: ADM8515 Ethernet as a DaynaPORT back end, or USB storage LUN.
+
+## Builds
+
+- Firmware: `bash /c/bs/build_p2h.sh` (host, `C:\bs\P2H`), `bash /c/bs/build_p2d.sh` (device, `C:\bs\P2D`).
+  Source `C:\bs\src`, local branch `daynaport-doorbell` (commit 9034dca), identity per command.
+- Log privacy: `log.txt` names the WiFi SSID; do not copy it into `docs/` unredacted.
