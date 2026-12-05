@@ -43,3 +43,18 @@ a warm-up put:
 
 Padding WRITEs to whole blocks (firmware drain + driver) would gain 4-6 %: parked. Received data was all block
 mode (1,144,704 B for the put). 5160 -> PC averaged 4.9 KB, ~3.3 frames, per WRITE.
+
+## WRITEs padded to whole blocks (boot 631)
+
+Firmware `_m` (patch 0008): a WRITE with CDB[5] bit 5 takes its padding after the zero header, and `1C 7F` reports
+feature bit 0 at +54 (`DNTEST bell`: "features 01"). DAYNANET pads each batched WRITE to 128 when the bit is set
+(DAYNANET.VXD 9,453 B CRC CDFE61E9; previous `C:\DAYNA\DAYNANET.S4`). First build checked the feature before
+the second block probe set `nd_block`, so it never padded; the counter showed it (81 KB still PIO).
+DaynaPORT bytes out: 2,340,224 block, 0 PIO. Ping 1472 B mean 21 ms (was 33).
+
+| 1 MB, after a warm-up | PC -> 5160 | 5160 -> PC |
+|---|---|---|
+| before padding (boot 629) | 70, 82 KB/s | 115-119 KB/s |
+| padded (boot 631) | 34 (first), 71, 89, 99, 100 | 102, 117, 124, 117, 127 |
+
+Every file identical, 0 retransmits. Six clean shutdowns since the DAYNANET stop fix (boots 626-631).

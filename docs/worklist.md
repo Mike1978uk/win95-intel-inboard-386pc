@@ -79,7 +79,6 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ### Later
 
-- [ ] **#50 Pad DaynaPORT WRITEs to whole blocks** - firmware drains the pad after the zero header; byte counter 12-05: 4-6 % of a 1 MB transfer. -> docs/captures/2026-12-05_blockwrite_card/
 - [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
 - [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
 
