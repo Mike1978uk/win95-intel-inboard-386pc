@@ -82,6 +82,7 @@ typedef struct {
     BOOLEAN overrun;
     BOOLEAN waiting;                    /* disconnected, waiting for reselection */
     BOOLEAN bell;                       /* parked doorbell READ: waiting for the target's doorbell */
+    ULONG   len;                        /* its full length: result() cut it to the empty reply */
 } NEXUS;
 
 typedef struct {
@@ -560,6 +561,7 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
     NEXUS *x = &d->nexus[srb->TargetId][srb->Lun];
     UCHAR  s;
+    ULONG  len = srb->DataTransferLength;
 
     if( x->srb ) return( SRB_STATUS_BUSY );
     if( !select( d, srb->TargetId ) ) {
@@ -575,6 +577,7 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     s = run( d, x, ICR_ATN );
     if( (s == SRB_STATUS_SUCCESS || s == SRB_STATUS_DATA_OVERRUN) && bell_read( srb ) && bell_armed( x ) ) {
         x->bell = TRUE;
+        x->len = len;
         ++d->n_parks;
         note( d, 'P' );
         x->status = s;                  /* what to complete it with if no frame comes */
@@ -608,6 +611,7 @@ static void bell_ring( DEVEXT *d )
         x = &d->nexus[t][l];
         if( !x->srb || !x->bell ) continue;
         srb = x->srb;
+        srb->DataTransferLength = x->len;
         x->srb = NULL;
         x->waiting = x->bell = FALSE;
         --d->parked;
@@ -773,6 +777,10 @@ static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     srb->SrbFlags = flags;
     for( i = 0; i < 6; ++i ) srb->Cdb[i] = cdb[i];
     *x = keep;
+    /* While sends stream the bus is rarely free, so the target's doorbell seldom gets a
+     * chance and replies (TCP's ACKs) wait. We hold the target's attention anyway: ask
+     * again now. An empty queue re-parks the READ. */
+    if( keep.srb && keep.bell ) bell_ring( d );
     return( s );
 }
 
