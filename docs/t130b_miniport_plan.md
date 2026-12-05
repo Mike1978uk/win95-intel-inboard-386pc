@@ -160,6 +160,7 @@ these drivers.
 12-05, DaynaPORT the only card: sends now use block mode (whole 128-byte blocks, 53C400 reset, PIO tail);
 5160 -> PC 15 -> 65-69 KB/s, PC -> 5160 83 KB/s (3C509B: 166 and 36). DAYNANET stops at Sys_VM_Terminate
 (shutdown fault 0E gone in two reboots) and re-enables the receiver after a target restart.
+Then several frames per WRITE: 5160 -> PC 117-121 KB/s, PC -> 5160 85-90 KB/s.
 `docs/captures/2026-12-05_blockwrite_card/`.
 
 ## DaynaPORT against the 3C509B (estimate 12-03, not measured)

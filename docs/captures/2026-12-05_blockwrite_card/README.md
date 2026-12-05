@@ -22,3 +22,11 @@ error (UNIT ATTENTION), sent ENABLE itself; the agent was reachable again 16 s l
 
 DNTRAY started detached: two threads, no fault in 20 s. The agent's screenshot helper failed (Win32 1460), so
 the icon was not seen by us.
+
+## Several frames per WRITE (boot 628)
+
+DAYNANET packs every queued frame into one WRITE (CDB[5] 80, 4-byte header per frame, zero header ends it);
+T130X passes CDB[5] through. T130X.MPD CRC B4093BA3, DAYNANET.VXD 9,365 B CRC FF67CB77; previous builds
+`C:\DAYNA\T130X.S4`, `DAYNANET.S3`, restored by `C:\DAYNA\ROLLBACK.BAT`.
+2,561 frames in 1,403 WRITEs. 1 MB 5160 -> PC 80, 104, 117, 121 KB/s; PC -> 5160 27 (first after boot), 66, 85,
+90 KB/s; every file identical, 0 retransmits. Third clean shutdown.
