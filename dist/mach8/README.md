@@ -10,18 +10,30 @@ and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does n
 
 | File | What it is | MD5 |
 |---|---|---|
-| `M8DISP.DRV` | the display driver (16-bit) | `1ADFE0155BA7F7D82B3B8AF9DA2EA7E7` |
-| `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `84262708A8A9C6AFC603EBC0CBA302C0` |
+| `M8DISP.DRV` | the display driver (16-bit); the card runs this file as `M8X52.DRV` | `C48B30DA107F09EB78194E53024314DA` |
+| `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `69DB1657BDA13D5879DC7F1DE86CC812` |
 | `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither, only while nothing else runs | `C641BCEA62CE05D3CC217C3EA19DABA6` |
 | `BGPAINT.REG` | sets the desktop colour to magenta (RGB 255 0 255) for the current user | |
 | `M8DISP.REG` | selects `m8disp.drv` and adds the 16-bit colour modes | |
 | `ATIM8.REG` | puts ATI's driver back | |
-| `M8D3D.INI` | optional settings for DirectX programs | |
+| `M8D3D.INI` | optional settings for DirectX programs; a template with the defaults, the card's own file is shorter (see below) | `712AC560AE93A9C00521E69955A3943A` |
 
-Built from commit `1bf7109` of `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8FINE.EXE` is built
-from `tools/fb16test/M8FINE.C` (commit `aa017cf`). The driver files have run on the 5160 since 2026-12-01, `M8FINE.EXE` since 2026-12-02. Source licence
+Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom): commit `7da34bc5` plus X52 work and queued styled
+lines that were not committed when the card ran them (`docs/captures/2026-12-03_x52_card/README.md`). `ff2c2371`
+(12-03, "Widen fine cuts per row run, queue dashes") is the commit that followed; no build of any commit reproduces
+these two files byte for byte (checked against `drivers/mach8_display/src/build*`), so the hashes are of the card's copies.
+`M8FINE.EXE` is built from `tools/fb16test/M8FINE.C` (commit `aa017cf`). The driver files have run on the 5160 since
+2026-12-03 (boot 586), `M8FINE.EXE` since 2026-12-02. Source licence
 GPL-3.0-or-later; the driver frame is from boxv9x / vmdisp9x (MIT, `drivers/mach8_display/src/LICENSE-MIT.txt`).
 
+Since the 2026-12-01 build (`1bf7109`):
+
+- X48: `[NAME.EXE] oneshadow=1` in `C:\M8D3D.INI` keeps one shadow copy per program (Doom 95: 0.79 to 1.24 fps on the card; `78aaa522`, `3a9992d5`; [worklist_done.md](../../docs/worklist_done.md)).
+- 640x400x8 is listed for full-screen programs, and GDI draws on A0000 in 320x200 (`8f5132fb`, `86108ec2`).
+- X4: flat colours copy with the engine at any offset, 0 pixels sent for 2,2 and 4,4, one engine copy plus 6,912-7,680 pixels at odd offsets (`27caf28f`, `f8bd084b`; [2026-12-02_x4_bed](../../docs/captures/2026-12-02_x4_bed/README.md)).
+- X52: after a fill, scanline fill or copy only the cut edge pieces of the fine-dithered desktop are resent (200x120 fill: 7,680 pixels, was about 26,880; `9cb34b80`, `6b2cbb43`, `ff2c2371`; [2026-12-03_x52_card](../../docs/captures/2026-12-03_x52_card/README.md)).
+- The 16-bit 386 helpers save the full ESI/EDI (`7da34bc5`); GDI short strokes were tried and switched off (`d2c0f9ca`, `f6e62584`).
+- `M8FINE.EXE` refines the desktop only when the CPU is idle (`aa017cf`; same file as before).
 ## Requirements
 
 - An ATI Graphics Ultra (Mach8). The 8514/ULTRA add-on uses the same chip but has **not** been tried.
@@ -38,7 +50,7 @@ GPL-3.0-or-later; the driver frame is from boxv9x / vmdisp9x (MIT, `drivers/mach
 3. Restart Windows.
 4. Optional: Display Properties, Settings: **High Color (16 bit)** at 640x480 or 800x600, then restart again.
    Windows 95 asks for a restart on every colour-depth change.
-5. Optional: copy `M8D3D.INI` to `C:\`.
+5. Optional: copy `M8D3D.INI` to `C:\`. The driver reads that exact path; the card's own file holds only the keys it changes from the defaults (`[ddraw] masks=1`, `[DOOM95.EXE] oneshadow=1`, `[M8TWIST.EXE]` and `[MONSTERX.EXE] lores=0`).
 6. Optional, for 16-bit colour: copy `M8FINE.EXE` into the StartUp group
    (`C:\WINDOWS\Start Menu\Programs\StartUp`). When the screen has been still for a moment, it asks the driver
    to resend still areas with a finer, non-repeating dither instead of the 4x4 cross-hatch. The painted
@@ -84,10 +96,11 @@ From Windows: double-click `ATIM8.REG`, restart. If Windows will not start: boot
 
 ## Measured
 
-M8BENCH, 36 drawing tests, on the 5160 against the build it ran before (`4e3b64f`): pixels identical in all
-36, 1.039 times the speed (geometric mean). The first test ran at 0.68x, probably because `M8FINE.EXE` was
-resending the patterned desktop after the restart.
-
+M8BENCH, 36 drawing tests, on the 5160: the shipped build (`m8x52.drv`, 2026-12-03) against `m8x45.drv`
+(2026-12-02), pixels identical in all 36, 0.975 times the speed (geometric mean) in one run: five tests faster,
+four slower, `mem_to_mem` 0.29 (its known slow mode), the rest 0.93 to 1.28
+([bench_vs_x45i.txt](../../docs/captures/2026-12-03_x52_card/bench_vs_x45i.txt)). FB16CHK: 0 pixels differ.
+Earlier build, `1bf7109` against `4e3b64f` (2026-12-01): pixels identical in all 36, 1.039 times the speed.
 ## Known problems
 
 - **Blue screen after a full-screen program changes colour depth** (`fatal exception 0E at 0137:BFF9A07C`),
