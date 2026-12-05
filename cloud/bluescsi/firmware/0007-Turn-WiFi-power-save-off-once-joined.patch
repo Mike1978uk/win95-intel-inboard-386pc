@@ -1,0 +1,31 @@
+From 57a2d8693df4cf6331bb8ec1afdac48102e3de53 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard@localhost>
+Date: Sat, 5 Dec 2026 17:58:16 +0000
+Subject: [PATCH 2/2] Turn WiFi power save off once joined
+
+A dozing radio left the access point holding frames, costing the
+host seconds after each quiet spell. PERFORMANCE_PM still dozes.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 9f907d61..c7c82ba7 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -232,6 +232,10 @@ void platform_network_poll()
+ 		return;
+ 	int status = cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA);
+ 	char * ssid = scsiDev.boardCfg.wifiSSID;
++	// A dozing radio leaves the access point holding frames for it, which costs the host
++	// seconds after every quiet spell; the host is on mains power. PERFORMANCE_PM still dozes.
++	if (status == CYW43_LINK_JOIN && last_network_status != CYW43_LINK_JOIN)
++		cyw43_wifi_pm(&cyw43_state, CYW43_NONE_PM);
+ 	if ((last_network_status != status) && (status == CYW43_LINK_BADAUTH || status == CYW43_LINK_NONET || status == CYW43_LINK_FAIL || status == CYW43_LINK_NOIP))
+ 	{
+ 		switch (status)
+-- 
+2.56.0.windows.4
+

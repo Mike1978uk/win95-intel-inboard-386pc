@@ -1,0 +1,140 @@
+From 2fac5bad03679e9ecbf20001ab375d1704deb37f Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard@localhost>
+Date: Sat, 5 Dec 2026 17:58:16 +0000
+Subject: [PATCH 1/2] Count DaynaPORT doorbell and send statistics
+
+WiFi sub-command 7F returns doorbell, send, inbound-drop and
+reply-time counters, so a host can tell where frames wait.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ lib/SCSI2SD/src/firmware/network.c | 53 +++++++++++++++++++++++++++++-
+ 1 file changed, 52 insertions(+), 1 deletion(-)
+
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 2676dc05..167cac7d 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -29,6 +29,14 @@ extern bool scsiPhyDoorbell(uint8_t initiator_id);
+ 
+ static volatile uint8_t scsiNetworkDoorbellArmed;
+ static uint8_t scsiNetworkDoorbellHost;
++// Doorbell counters, read with WiFi sub-command 7F: arms, rings, refused (bus not free when
++// tried), skipped (SCSI phase not free), longest wait in ms, waits over 1 s; then frames sent,
++// sends the radio refused, frames dropped because the inbound ring was full; then, for each
++// send that answers an inbound frame: count, total and longest ms from the frame's arrival,
++// and total ms from its arrival to the READ that took it.
++static uint32_t doorbellStats[13];
++static uint32_t inboundAt;      // arrival of the oldest frame not yet answered by a send
++static uint32_t inboundTaken;
+ #define DOORBELL_REPEAT_MS 10
+ 
+ bool scsiNetworkEnabled = false;
+@@ -239,6 +247,7 @@ void scsiNetworkDoorbellPoll(void)
+ 	if (scsiDev.phase != BUS_FREE || scsiDev.resetFlag)
+ 	{
+ 		busy++;
++		doorbellStats[3]++;
+ 		return;
+ 	}
+ 	// Ring again every DOORBELL_REPEAT_MS until a READ disarms it: the host cannot latch a
+@@ -248,12 +257,21 @@ void scsiNetworkDoorbellPoll(void)
+ 		return;
+ 	if (scsiPhyDoorbell(scsiNetworkDoorbellHost))
+ 	{
++		uint32_t waited = now - waiting_since;
++		doorbellStats[1]++;
++		if (waited > doorbellStats[4])
++			doorbellStats[4] = waited;
++		if (waited > 1000)
++			doorbellStats[5]++;
+ 		DBGMSG_F("DaynaPORT doorbell: frame waited %d ms, bus busy %d, refused %d",
+ 			(int)(now - waiting_since), (int)busy, (int)refused);
+ 		last = now ? now : 1;
+ 	}
+ 	else
++	{
+ 		refused++;
++		doorbellStats[2]++;
++	}
+ }
+ 
+ int scsiNetworkCommand()
+@@ -302,11 +320,15 @@ int scsiNetworkCommand()
+ 		// header byte 2 (DAYNAPORT_ARMED). Any READ disarms it. The PHY does not capture the
+ 		// initiator's ID at selection, so the host gives it in CDB[2]: bit 3 set, ID in bits
+ 		// 0-2; otherwise 7. A wrong ID would select another device on the bus.
++		if (inboundAt != 0 && inboundTaken == 0
++			&& scsiNetworkInboundQueue.readIndex != scsiNetworkInboundQueue.writeIndex)
++			inboundTaken = s2s_getTime_ms() - inboundAt;
+ 		scsiNetworkDoorbellArmed = 0;
+ 		if ((scsiDev.cdb[5] & 0x10)
+ 			&& scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex)
+ 		{
+ 			scsiNetworkDoorbellArmed = 1;
++			doorbellStats[0]++;
+ 			scsiNetworkDoorbellHost = (scsiDev.cdb[2] & 0x08) ? (scsiDev.cdb[2] & 0x07) : 7;
+ 		}
+ 
+@@ -475,7 +497,20 @@ int scsiNetworkCommand()
+ 				DBGMSG_F("%s: read from host of size %zu had parity error %d", __func__, size, parityError);
+ 			}
+ 
+-			platform_network_send(scsiDev.data, len);      
++			if (inboundAt != 0)
++			{
++				uint32_t t = s2s_getTime_ms() - inboundAt;
++				doorbellStats[9]++;
++				doorbellStats[10] += t;
++				if (t > doorbellStats[11])
++					doorbellStats[11] = t;
++				doorbellStats[12] += inboundTaken;
++				inboundAt = 0;
++			}
++			if (platform_network_send(scsiDev.data, len) == 0)
++				doorbellStats[6]++;
++			else
++				doorbellStats[7]++;
+ 
+ 			if (scsiDev.cdb[5] == 0x0)
+ 			{
+@@ -559,6 +594,14 @@ int scsiNetworkCommand()
+ 		case SCSI_NETWORK_WIFI_CMD_JOIN:
+ 			scsiNetworkWifiJoin(size);
+ 			break;
++		case 0x7F:
++			// Doorbell counters, little-endian words, then armed and queue depth.
++			memcpy(scsiDev.data, doorbellStats, sizeof(doorbellStats));
++			scsiDev.data[52] = scsiNetworkDoorbellArmed;
++			scsiDev.data[53] = (uint8_t)(scsiNetworkInboundQueue.writeIndex - scsiNetworkInboundQueue.readIndex);
++			scsiDev.dataLen = 54;
++			scsiDev.phase = DATA_IN;
++			break;
+ 		}
+ 		break;
+ 	}
+@@ -584,6 +627,7 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
+ 		// Ring full: drop this packet. Advancing onto readIndex would make the
+ 		// ring read as empty and lose every packet already queued.
+ 		DBGMSG_F("%s: dropping incoming network packet, ring full", __func__);
++		doorbellStats[8]++;
+ 		return 0;
+ 	}
+ 
+@@ -604,6 +648,13 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
+ 	scsiNetworkInboundQueue.sizes[scsiNetworkInboundQueue.writeIndex] = len + 4;
+ 
+ 	scsiNetworkInboundQueue.writeIndex = next;
++	if (inboundAt == 0)
++	{
++		inboundAt = s2s_getTime_ms();
++		if (inboundAt == 0)
++			inboundAt = 1;
++		inboundTaken = 0;
++	}
+ 
+ 	return 1;
+ }
+-- 
+2.56.0.windows.4
+
