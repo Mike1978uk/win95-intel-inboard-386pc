@@ -1,0 +1,71 @@
+From 3be5c1bf81d07c1ecea5fb940416a4970b487039 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard@localhost>
+Date: Sat, 5 Dec 2026 20:36:57 +0000
+Subject: [PATCH] Take the padding of a block-mode DaynaPORT WRITE
+
+With CDB[5] bit 5 the host pads a WRITE to whole 128-byte blocks for
+53C400 block mode; the firmware now reads the pad after the zero
+header. The 1C 7F counters report it as feature bit 0 at +54.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/SCSI2SD/src/firmware/network.c | 15 ++++++++++++++-
+ 1 file changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 167cac7d..226a4d35 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -458,6 +458,7 @@ int scsiNetworkCommand()
+ 	case 0x0a:
+ 		// write(6)
+ 		scsiEnterPhase(DATA_OUT);
++		total = 0;  // bytes taken from the host
+ 
+ 		for (;;)
+ 		{
+@@ -472,6 +473,7 @@ int scsiNetworkCommand()
+ 			{
+ 				// read size of this packet
+ 				scsiRead(scsiDev.data, 4, &parityError);
++				total += 4;
+ 				if (parityError)
+ 				{
+ 					DBGMSG_F("%s: read of size from host had parity error %d", __func__, parityError);
+@@ -492,6 +494,7 @@ int scsiNetworkCommand()
+ 			}
+ 
+ 			scsiRead(scsiDev.data, len, &parityError);
++			total += len;
+ 			if (parityError)
+ 			{
+ 				DBGMSG_F("%s: read from host of size %zu had parity error %d", __func__, size, parityError);
+@@ -519,6 +522,14 @@ int scsiNetworkCommand()
+ 			}
+ 		}
+ 
++		// CDB[5] bit 5 (reserved, never set by a stock driver): the host padded the WRITE to
++		// whole 128-byte blocks for 53C400 block mode, and CDB[3-4] counts the padding. Take it,
++		// or the host is left part-way through a block.
++		if ((scsiDev.cdb[5] & 0x20) && (uint32_t)total < size && size - total < DAYNAPORT_BLOCK)
++		{
++			scsiRead(scsiDev.data, size - total, &parityError);
++		}
++
+ 		scsiDev.status = GOOD;
+ 		scsiDev.phase = STATUS;
+ 		break;
+@@ -599,7 +610,9 @@ int scsiNetworkCommand()
+ 			memcpy(scsiDev.data, doorbellStats, sizeof(doorbellStats));
+ 			scsiDev.data[52] = scsiNetworkDoorbellArmed;
+ 			scsiDev.data[53] = (uint8_t)(scsiNetworkInboundQueue.writeIndex - scsiNetworkInboundQueue.readIndex);
+-			scsiDev.dataLen = 54;
++			scsiDev.data[54] = 0x01;  // features: bit 0, WRITE takes its padding (CDB[5] bit 5)
++			scsiDev.data[55] = 0;
++			scsiDev.dataLen = size < 56 ? size : 56;
+ 			scsiDev.phase = DATA_IN;
+ 			break;
+ 		}
+-- 
+2.56.0.windows.4
+

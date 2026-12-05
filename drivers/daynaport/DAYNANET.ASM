@@ -142,7 +142,8 @@ nd_synced       db      0
 nd_rwake        db      0       ; a send went while the READ was out
 nd_paused       db      0       ; DeviceIoControl 2: no READs, sends fail
 nd_renable      db      0       ; 1: ENABLE owed, 2: ENABLE out in place of a READ
-                db      0, 0
+nd_padw         db      0       ; firmware takes a WRITE padded to whole blocks
+                db      0
 
 nd_status       dd      0
 nd_stage        dd      0       ; how far start-up got (DeviceIoControl 1)
@@ -446,6 +447,7 @@ naa_mac:
         call    nd_sync
         jc      naa_nodcb
 
+
         ; Firmware without the page: a block-mode READ of an empty queue
         ; returns 128 zero bytes on DaynaPORT+, 6 on stock.
         cmp     nd_block, 0
@@ -465,6 +467,22 @@ naa_mac:
         mov     nd_block, 1
 
 naa_register:
+        ; Our firmware's counters (1C 7F) end with feature bits at +54; older
+        ; firmware answers 54 bytes, or rejects the command.
+        cmp     nd_block, 0
+        je      naa_feat_done
+        mov     eax, 7F1Ch
+        mov     edx, 56
+        mov     ecx, 56
+        mov     bl, 1
+        call    nd_sync
+        jc      naa_feat_done
+        cmp     nd_req.dr_xfer, 55
+        jb      naa_feat_done
+        mov     eax, nd_rxbuf
+        test    byte ptr [eax+54], 01h
+        setnz   nd_padw
+naa_feat_done:
         call    nd_find_fwd
         mov     nd_stage, 16
         push    offset32 nd_info
@@ -920,10 +938,22 @@ ngb_next:
 ngb_end:
         mov     dword ptr [edi], 0
         add     edi, 4
+        mov     dl, 80h                                 ; CDB[5] 80: headers follow
+        cmp     nd_padw, 0
+        je      ngb_len
+        ; Zeros to the next 128-byte boundary, so the whole WRITE goes in block
+        ; mode; CDB[5] bit 5 tells the firmware to take them.
+        mov     dl, 0A0h
+        mov     ecx, edi
+        sub     ecx, nd_txbuf
+        neg     ecx
+        and     ecx, 127
+        xor     eax, eax
+        rep     stosb
+ngb_len:
         mov     ecx, edi
         sub     ecx, nd_txbuf
         mov     nd_wcount, ebx
-        mov     dl, 80h                                 ; CDB[5] 80: headers follow
         jmp     ngo_wcdb0
 ngb_long:
         sub     edi, 4                                  ; send those before it; it fails next

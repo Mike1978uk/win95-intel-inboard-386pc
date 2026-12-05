@@ -221,10 +221,10 @@ static void run( int argc, char **argv )
         return;
     }
     if( bell ) {
-        BYTE c_bell[6] = { 0x1C, 0x7F, 0, 0, 54, 0 };
+        BYTE c_bell[6] = { 0x1C, 0x7F, 0, 0, 56, 0 };
         DWORD *w = (DWORD *)&obuf[HDR];
 
-        n = exec( dcb, c_bell, 6, 1, 54, &us );
+        n = exec( dcb, c_bell, 6, 1, 56, &us );
         if( n < 0 ) return;
         status( "doorbell counters", us );
         if( n < 54 ) return;
@@ -236,6 +236,8 @@ static void run( int argc, char **argv )
         if( w[9] )
             say( "  answers %lu: frame in to reply out %lu ms mean, %lu longest; in to READ %lu ms mean\r\n",
                  w[9], w[10] / w[9], w[11], w[12] / w[9] );
+        if( n >= 55 ) say( "  features %02X (01: WRITE takes its padding)\r\n", obuf[HDR + 54] );
+        else say( "  features: none reported (54-byte reply)\r\n" );
         return;
     }
 
