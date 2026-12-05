@@ -43,7 +43,7 @@ DN_GET_API      equ     70000000h + 'DN'        ; DAYNAIOS private Sys_Control
 POLL_MIN        equ     4
 POLL_MAX        equ     32
 RX_SIZE         equ     4096
-TX_SIZE         equ     1536
+TX_SIZE         equ     8192            ; five full frames with their headers
 MAX_OPENS       equ     4
 MAX_MCAST       equ     16
 ETH_HDR         equ     14
@@ -168,6 +168,7 @@ nd_txbuf        dd      0
 nd_want_t       dd      -1
 nd_want_l       dd      -1
 nd_txq_head     dd      0
+nd_wcount       dd      0       ; packets in the WRITE out
 nd_txq_tail     dd      0
 nd_cur_frame    dd      0
 nd_cur_len      dd      0
@@ -696,14 +697,13 @@ nss_linked:
         ret     8
 EndProc ND_Send
 
-; Copies a packet into the transmit buffer.  In: eax = packet.
+; Copies a packet.  In: eax = packet, edi = where.
 ; Out: ecx = frame length (padded to ETH_MIN), carry set if too long.
 BeginProc nd_gather
         push    esi
         push    edi
         push    ebx
         mov     ebx, [eax+NP_HEAD]
-        mov     edi, nd_txbuf
         xor     edx, edx                        ; bytes so far
 ndg_buf:
         or      ebx, ebx
@@ -884,10 +884,54 @@ BeginProc nd_go
         or      eax, eax
         jz      ngo_read
         mov     nd_wbusy, 1
+        mov     nd_wcount, 1
         cmp     nd_paused, 0
         jne     ngo_wfail
+        mov     edi, nd_txbuf
+        cmp     nd_block, 0
+        jne     ngo_batch
         call    nd_gather
         jc      ngo_wfail
+        xor     dl, dl                                  ; CDB[5] 0: one frame
+        jmp     ngo_wcdb0
+
+        ; DaynaPORT+: every queued frame in one WRITE, each after a 4-byte
+        ; header (length big-endian, 2 zero bytes); a zero header ends it.
+ngo_batch:
+        xor     ebx, ebx                                ; frames so far
+ngb_next:
+        mov     edx, nd_txbuf
+        add     edx, TX_SIZE - (4 + ETH_MAX + 4)
+        cmp     edi, edx
+        ja      ngb_end
+        push    eax
+        add     edi, 4
+        call    nd_gather
+        pop     eax
+        jc      ngb_long
+        mov     byte ptr [edi-4], ch
+        mov     byte ptr [edi-3], cl
+        mov     word ptr [edi-2], 0
+        add     edi, ecx
+        inc     ebx
+        mov     eax, [eax+NP_MAC_NEXT]
+        or      eax, eax
+        jnz     ngb_next
+ngb_end:
+        mov     dword ptr [edi], 0
+        add     edi, 4
+        mov     ecx, edi
+        sub     ecx, nd_txbuf
+        mov     nd_wcount, ebx
+        mov     dl, 80h                                 ; CDB[5] 80: headers follow
+        jmp     ngo_wcdb0
+ngb_long:
+        sub     edi, 4                                  ; send those before it; it fails next
+        or      ebx, ebx
+        jnz     ngb_end
+        jmp     ngo_wfail
+
+ngo_wcdb0:
         mov     dword ptr nd_wreq.dr_cdb, 0Ah           ; 0A 00 00 LL LL 00
         cmp     nd_fwd_dcb, 0
         je      ngo_wcdb
@@ -900,7 +944,7 @@ BeginProc nd_go
 ngo_wcdb:
         mov     nd_wreq.dr_cdb+3, ch
         mov     nd_wreq.dr_cdb+4, cl
-        mov     nd_wreq.dr_cdb+5, 0
+        mov     nd_wreq.dr_cdb+5, dl
         mov     nd_wreq.dr_len, ecx
         mov     nd_wreq.dr_dir, 2
         mov     al, nd_rbusy
@@ -987,9 +1031,13 @@ BeginProc nd_wcomplete
         mov     esi, offset32 nd_wreq
         call    nd_failed
         setc    bl
+        mov     edi, nd_wcount
+nwc_one:
         pushfd
         cli
         mov     eax, nd_txq_head
+        or      eax, eax
+        jz      nwc_empty
         mov     ecx, [eax+NP_MAC_NEXT]
         mov     nd_txq_head, ecx
         or      ecx, ecx
@@ -1005,15 +1053,21 @@ nwc_unlinked:
         inc     nd_xmit_err
         mov     ecx, NDIS_STATUS_FAILURE
 nwc_sent:
-        mov     nd_poll, 1                      ; a reply is likely
         mov     edx, [eax+NP_MAC_OPEN]
         cmp     [edx].op_used, 0
-        je      nwc_out
+        je      nwc_next
         push    ecx
         push    eax
         push    [edx].op_binding
         VxDCall NdisCompleteSend
+nwc_next:
+        dec     edi
+        jnz     nwc_one
+        jmp     nwc_out
+nwc_empty:
+        popfd
 nwc_out:
+        mov     nd_poll, 1                      ; a reply is likely
         ret
 EndProc nd_wcomplete
 

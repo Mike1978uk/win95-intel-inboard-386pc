@@ -767,8 +767,8 @@ static void bell_timer( PVOID ext )
     d->busy = FALSE;
 }
 
-/* Private CDB C7 57 ('W') LUN LL LL 00, sent through another LU's queue of the same target: WRITE(6)
- * of LL LL bytes to the DaynaPORT on LUN. SCSIPORT gives an LU one request at a time, so a send to
+/* Private CDB C7 57 ('W') LUN LL LL FF, sent through another LU's queue of the same target: WRITE(6)
+ * of LL LL bytes to the DaynaPORT on LUN, with FF its byte 5 (80: several frames, each with a header). SCSIPORT gives an LU one request at a time, so a send to
  * an LU whose doorbell READ is parked would wait for the READ; this way it runs now and the READ
  * stays parked. A target reached without T130X rejects opcode C7, so the send fails safe. */
 static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
@@ -783,7 +783,7 @@ static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     x->srb = NULL;
     for( i = 0; i < 6; ++i ) cdb[i] = srb->Cdb[i];
     srb->Cdb[0] = 0x0A;
-    srb->Cdb[1] = srb->Cdb[2] = srb->Cdb[5] = 0;
+    srb->Cdb[1] = srb->Cdb[2] = 0;
     srb->Lun = lun;
     srb->SrbFlags |= SRB_FLAGS_DISABLE_DISCONNECT;
     ++d->n_forwards;
