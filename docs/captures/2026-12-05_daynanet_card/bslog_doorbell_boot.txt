@@ -1,0 +1,79 @@
+Platform: BlueSCSI (Pico2/W)
+FW Version: 2026.08.18-dev Dec  5 2026 12:31:09
+Flash chip size: 4096 kB
+I2C Supported
+=== Bootloader Log ===
+ 
+[4934ms] DBG Writing flash at offset 0x00091000 data 0x37 0x02 0x80 0x47 
+[4977ms] DBG Writing flash at offset 0x00092000 data 0x00 0xB0 0x41 0x97 
+[5020ms] DBG Writing flash at offset 0x00093000 data 0x68 0x00 0xA7 0x00 
+[5064ms] DBG Writing flash at offset 0x00094000 data 0x00 0xBF 0x00 0x12 
+[5108ms] DBG Writing flash at offset 0x00095000 data 0x27 0x00 0x2A 0xC9 
+[5151ms] DBG Writing flash at offset 0x00096000 data 0x00 0x30 0x64 0x03 
+[5195ms] DBG Writing flash at offset 0x00097000 data 0x09 0x00 0x00 0x00 
+[5238ms] DBG Writing flash at offset 0x00098000 data 0x00 0x00 0x00 0x00 
+[5282ms] DBG Writing flash at offset 0x00099000 data 0x13 0x7C 0xF3 0x7B 
+[5326ms] DBG Writing flash at offset 0x0009A000 data 0x37 0x5F 0x4A 0x5F 
+[5369ms] DBG Writing flash at offset 0x0009B000 data 0xAD 0x4F 0x6D 0x7E 
+[5412ms] DBG Writing flash at offset 0x0009C000 data 0x06 0x9E 0x0B 0x00 
+[5455ms] DBG Writing flash at offset 0x0009D000 data 0x00 0x00 0x15 0xDA 
+[5500ms] DBG Writing flash at offset 0x0009E000 data 0x12 0x01 0x11 0x00 
+[5543ms] DBG Writing flash at offset 0x0009F000 data 0xF6 0xD1 0xBF 0xF3 
+[5586ms] DBG Writing flash at offset 0x000A0000 data 0x21 0x32 0x0A 0x3B 
+[5630ms] DBG Writing flash at offset 0x000A1000 data 0x08 0x2B 0xBB 0xD8 
+[5675ms] DBG Writing flash at offset 0x000A2000 data 0x01 0x60 0x04 0x23 
+[5718ms] DBG Writing flash at offset 0x000A3000 data 0x06 0x20 0xB5 0xF8 
+[5761ms] DBG Writing flash at offset 0x000A4000 data 0x28 0xB1 0x35 0x6A 
+[5805ms] DBG Writing flash at offset 0x000A5000 data 0x81 0xB1 0x00 0x20 
+[5849ms] DBG Writing flash at offset 0x000A6000 data 0x91 0x46 0x03 0xF2 
+[5894ms] DBG Writing flash at offset 0x000A7000 data 0x81 0x42 0x07 0xD0 
+[5938ms] DBG Writing flash at offset 0x000A8000 data 0xE4 0xD1 0x00 0x23 
+[5981ms] DBG Writing flash at offset 0x000A9000 data 0x5F 0xF8 0x00 0xF0 
+[6024ms] DBG Writing flash at offset 0x000AA000 data 0x38 0xB4 0x00 0x20 
+[6066ms] Firmware update successful!
+[6070ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+Reclock Pico 2/2W based boards to standardized speed
+Initial Clock set to 150MHz
+Reclocking the MCU to 155MHz
+Setting the SDIO clock to 26MHz
+After reclocking, system reports clock set to 155MHz
+ 
+=== SD Card Info ===
+SD card detected, exFAT volume size: 7446 MB
+SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+-- Quirks = 0
+-- EnableLUNs = Yes
+
+=== Global Config ===
+Reading configuration from bluescsi.ini
+-- Quirks = 0
+-- EnableLUNs = Yes
+-- WiFiSSID = <SSID>
+-- WiFiPassword = [set]
+
+=== Finding images ===
+=== Finding images in / ===
+== Opening /HD5_512.hda for ID:5 LUN:0
+---- Configuring as disk drive
+=== Finding hosted LUN images in / ===
+== Opening /NE51.hda for ID:0 LUN:0
+---- Configuring as network based on image name
+---- Hosted as ID 5 LUN 1 in slot 0
+
+== Platform supports ROM drive up to 2848 kB
+ 
+=== Configured SCSI Devices ===
+Slot 0 is ID 5 LUN 1:
+ID: 0, Type: Network
+ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+ 
+=== Network Initialization ===
+Wi-Fi MAC: 00:80:19:8B:9E:8F
+Connecting to Wi-Fi SSID "<SSID>" with WPA/WPA2 PSK
+
+Clock set to: 155MHz
+Initialization complete!
+Disabling status LED
+INFO: Pico Voltage: 3.265V.
+Successfully connected to Wi-Fi SSID "<SSID>"

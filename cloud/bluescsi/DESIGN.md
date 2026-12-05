@@ -176,9 +176,13 @@ CD installer's file list (`data1.hdr`):
   (Linux `drivers/usb/serial/pl2303.c`, `drivers/net/usb/pegasus.c`), written as TinyUSB host class drivers in
   the firmware. Printer class is bulk OUT plus GET_PORT_STATUS, also our own.
 
-### Dock plan (owner, 12-05: use existing hardware more fully; USB storage adds little beside the SD card)
+### Dock plan (owner, 12-05: use existing hardware more fully; support every USB device we can)
 
-Priority: wired Ethernet, then serial, then parallel; USB storage and audio not planned.
+Priority: wired Ethernet, then serial, then parallel, then USB storage (a removable-disk LUN on TinyUSB's MSC
+host; no 5160 driver), then HID. Audio last: isochronous, and the 5160 has its own sound card.
+Generic, not dock-specific (owner, 12-05): drivers match by USB class or chip, not by the dock, so any hub
+works, and so do other adapters with the same chips: FTDI, CP210x and CH34x serial already in TinyUSB 0.18,
+PL2303 ours; printer-class cables; ADM8515/Pegasus and AX88172 Ethernet ours, CDC-ECM/RNDIS from TinyUSB.
 
 1. **Enumeration test first.** A firmware build with the native port in host mode that logs the dock's device
    tree to `log.txt` (read from the 5160 by TBGET). Answers whether hub port 1 (serial, parallel) enumerates
@@ -191,7 +195,7 @@ Priority: wired Ethernet, then serial, then parallel; USB storage and audio not 
    it returns whatever is pending (frames, serial bytes, printer status), each record tagged by LUN.
    A small multiplexer VxD on DAYNAIOS hands records to DAYNANET and the port drivers. Same lesson as PicoMEM's
    single interrupt (`docs/pico_multifunction_survey_2026_12_05.md`).
-4. **Serial LUN.** PL2303 host driver; a VCOMM port driver (COM3) on the 5160: line settings and modem lines by
+4. **Serial LUN.** PL2303 host driver; a VCOMM port driver (COM2; the 5160 has COM1 only) on the 5160: line settings and modem lines by
    vendor command, transmit by WRITE, receive through the event channel. Windows programs only: DOS programs
    and COMrade's DOS side drive the UART ports directly and cannot use it.
 5. **Parallel LUN.** Printer class; a VCOMM LPT port driver (LPT2) for the spooler. Printers only (manual,

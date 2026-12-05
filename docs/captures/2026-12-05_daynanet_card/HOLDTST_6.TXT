@@ -1,0 +1,70 @@
+HOLDTST base 340, target 5 lun 1, IRQ 3
+disable receiver: CDB 0E 20 00 00 00 00
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+drain 1: CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 2688 bytes
+  phase 1C after 2688 bytes
+  status 00, 2688 data bytes, header 00 40 00 00 00 10
+drain 2: CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 2816 bytes
+  phase 1C after 2816 bytes
+  status 00, 2816 data bytes, header 00 40 00 00 00 10
+drain 3: CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 2688 bytes
+  phase 1C after 2688 bytes
+  status 00, 2688 data bytes, header 00 40 00 00 00 10
+drain 4 (expect 128 empty): CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 1536 bytes
+  phase 1C after 1536 bytes
+  status 00, 1536 data bytes, header 00 40 00 00 00 10
+held READ 1 s, DMA mode + start receive: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  CSR 90; REQ first seen at tick 18, BAS then 00
+  before disarm: BAS 00 bus 65
+  NO IRQ 3 after 61 ticks: bus 65 BAS 00
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+held READ 1 s, DMA mode only: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  CSR 90; REQ first seen at tick 18, BAS then 00
+  before disarm: BAS 00 bus 65
+  NO IRQ 3 after 61 ticks: bus 65 BAS 00
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+held READ 1 s, 53C400 buffer interrupt: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  NO IRQ 3 after 61 ticks: CSR F2
+  block read: header 00 00 00 00 00 00
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+enable receiver: CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+IRQ 3 handler ran 0 time(s) in all

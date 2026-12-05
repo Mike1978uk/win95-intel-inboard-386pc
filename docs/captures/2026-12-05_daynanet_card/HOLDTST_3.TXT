@@ -1,0 +1,62 @@
+HOLDTST base 340, target 5 lun 1, IRQ 3
+enable receiver: CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+plain block READ, no wait (control): CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 40 00 00 00 00
+plain block READ, 53C400 buffer interrupt: CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  NO IRQ 3 after 61 ticks: CSR F2
+  block read: header 00 00 00 00 00 00
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+enable again (empties the queue): CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+held READ, 1 s limit, buffer interrupt: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  NO IRQ 3 after 61 ticks: CSR F2
+  block read: header 00 00 00 00 00 00
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+held READ, 2 s limit, buffer interrupt: CDB 08 20 14 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  NO IRQ 3 after 61 ticks: CSR F2
+  block read: header 00 40 00 00 00 00
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 40 00 00 00 00
+held READ, 3 s limit, ATN at 5 ticks: CDB 08 20 1E 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  NO IRQ 3 after 5 ticks: CSR F2
+  block read: header 00 40 00 00 00 10
+  ATN at tick 5: REQ after 0 ticks, bus 65
+  phase 04 after 128 bytes
+  phase 0C after 1920 bytes
+  phase 1C after 1920 bytes
+  status 00, 1920 data bytes, header 00 40 00 00 00 10
+plain block READ, no wait (after): CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+IRQ 3 handler ran 0 time(s) in all

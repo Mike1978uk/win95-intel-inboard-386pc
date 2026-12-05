@@ -1,0 +1,50 @@
+HOLDTST base 340, target 5 lun 1, IRQ 3
+enable receiver: CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+plain block READ, no wait (control): CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+plain block READ, DMA mode only: CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  before disarm: BAS 00 bus 65
+  NO IRQ 3 after 201 ticks: bus 65 BAS 00
+  phase 04 after 0 bytes
+  bus 00 BAS 00; ended without COMMAND COMPLETE: status FF, 128 bytes
+plain block READ, DMA mode + start receive: CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  before disarm: BAS 00 bus 65
+  NO IRQ 3 after 201 ticks: bus 65 BAS 00
+  phase 04 after 0 bytes
+  bus 00 BAS 00; ended without COMMAND COMPLETE: status FF, 2682 bytes
+enable again (empties the queue): CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+held READ, 1 s limit, start receive: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  before disarm: BAS 00 bus 65
+  NO IRQ 3 after 201 ticks: bus 65 BAS 00
+  phase 04 after 0 bytes
+  bus 00 BAS 00; ended without COMMAND COMPLETE: status FF, 122 bytes
+held READ, 3 s limit, ATN at 5 ticks, start receive: CDB 08 20 1E 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  before disarm: BAS 02 bus 65
+  NO IRQ 3 after 201 ticks: bus 65 BAS 02
+  ATN raised at tick 5; IRQ 196 ticks later
+  phase 04 after 0 bytes
+  bus 00 BAS 00; ended without COMMAND COMPLETE: status FF, 2682 bytes
+IRQ 3 handler ran 0 time(s) in all

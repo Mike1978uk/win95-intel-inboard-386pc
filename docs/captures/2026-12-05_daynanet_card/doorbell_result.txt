@@ -1,0 +1,26 @@
+DaynaPORT ping x20 (status/ms): Success/226 Success/78 Success/117 Success/186 Success/33 Success/139 Success/155 Success/77 Success/309 Success/119 Success/124 TimedOut/0 Success/141 Success/124 Success/110 Success/123 Success/109 Success/274 TimedOut/0 Success/135
+3C509B ping x10 (ms): 9 17 6 5 4 5 5 4 6 4
+
+7 devices from IOS:
+  DCB C10113D8 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C101090C bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10146F4 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C101482C bus 1 ID 4 LUN 0 type 01  HP      C1537A          
+  DCB C10149B0 bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014B3C bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014CC0 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C10149B0
+T130X counters: IOR 0 SRB 01 SCSI 00 xfer 92, 1261 us, sense 00/00/00
+  IRQ 3: handler 147, ours 103, reselections 2, doorbells 101
+  READs parked 145, timer 47, timed out 43, gave way to a send 0, parked now 1, sends forwarded 21
+  BAS 08 bus 00 53C400 80 armed 0
+  rings found latched by the timer 0; last stray call: BAS 08 bus 00 53C400 80 armed 0
+  events, oldest first: PTPRePRePTPRePRePRePTPRePTPRePTP
+
+
+DAYNANET stage 17, NDIS status 00000000, SRB 12, block 1, MAC 00:80:19:8B:9E:8F
+DAYNANET loaded at 16004 ms, now 117692 ms
+READs 162: parked 26, quick 22, handed back for a send 0
+sent 21 (errors 0), received 95 (errors 0)
+READ busy 1, send busy 0, poll 0, last send SRB 01, delay 0 ms
+

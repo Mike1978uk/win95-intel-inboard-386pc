@@ -118,6 +118,45 @@ Tests, bed `vm_5160_dbg` (T130B `disconnect = 1`, fork `bb94084a6`): RESELTST-st
 CD-ROM and Zip reads, then `disconnect = 0` to prove nothing regressed. Card: same driver, BlueSCSI never disconnects,
 so it must behave as stage 1 there until the firmware (step d) does.
 
+## Stage 2 step d: the doorbell (12-05)
+
+The BlueSCSI cannot reselect (`cloud/bluescsi/RESELECT_PINS.md`), so the target needs another way to wake the host.
+
+Ruled out on the card (`tools/c400prb/holdtst.c`, `docs/captures/2026-12-05_daynanet_card/HOLDTST_*.TXT`):
+- A READ held by the firmware until a frame arrives: the hold works, but no edge on the bus reaches IRQ 3. The 53C80's
+  DMA-mode phase-mismatch interrupt never latched (BAS bit 4 stayed 0 with a clean REQ edge after arming), and
+  neither did the 53C400 buffer interrupt (CSR 0x20).
+
+Works on the card (`DOORTST_3.TXT`):
+- **Doorbell.** A DaynaPORT+ READ with CDB[5] bit 4 and the host's ID in CDB[2] (bit 3 set, ID in bits 0-2) arms it.
+  An empty queue answers at once with header byte 2 = 0x80. When a frame arrives the firmware arbitrates, raises SEL
+  with only the host's ID bit, drops BSY for 20 us, then frees the bus. The host's 53C80 latches a selection
+  interrupt (`BAS 18 bus 02, data 80`), and the next READ carries the frame. The bus stays free while waiting.
+- The PHY does not capture the initiator's ID at selection, hence CDB[2]. Ringing ID 7's default at the wrong host
+  left the bus at `68` until a SCSI reset (`tools/c400prb/busrst.c`).
+- The firmware rings again every 10 ms until a READ disarms it: the host cannot latch a ring while its driver has
+  selection turned off.
+
+Driver side, working on the card (`doorbell_result.txt`):
+- T130X parks the armed empty READ, re-sends it on the selection interrupt, and hands it back empty after 2 s.
+- Windows 95's SCSIPORT gives an LU one request at a time even with `MultipleRequestPerLu` (a send never reached
+  StartIo while the READ was parked). So DAYNANET sends through another LU of the same target (the BlueSCSI disk,
+  LUN 0) as private CDB `C7 'W' LUN LL LL 00`; T130X turns it into the WRITE(6) for the DaynaPORT LUN and leaves the
+  READ parked. A target reached without T130X rejects opcode C7, so the send fails safe.
+- After parking, T130X must notify NextRequest as well as NextLuRequest, or a request for another LU waits until
+  something completes (each reply waited for the 2 s timeout).
+- `DNTEST t130x 5 0` reads T130X's counters and last 32 events through private CDB `C7 'T'`.
+
+Result, 5160, 20 pings from the PC: 18 answered, 33-309 ms, most 110-140; 2 lost. Polling (morning): 73-237 ms,
+mean 128. 3C509B: 4-17 ms. Idle bus traffic fell from one READ per 4-32 ms to one per 2 s; 101 of 145 parked READs
+ended on a doorbell. WiFi power save off (`cyw43_wifi_pm` PERFORMANCE) did not change latency and was not kept: the
+~100 ms floor is on the WiFi side, polling had it too.
+
+Open: the 2 s timeout still ends a third of the parks (idle with no frames - expected); 2 of 20 pings lost; one
+earlier run sat at ~2 s per ping until the BlueSCSI was restarted (not reproduced). A Win16 fault 0D at
+033F:000004F8 during one shutdown (photo `photos/bsod_latest_1.jpg`, owner's desktop) - ring 3, not yet tied to
+these drivers.
+
 ## DaynaPORT against the 3C509B (estimate 12-03, not measured)
 
 Both sit on the same 8-bit XT bus: data costs ~3.8 us/B with word I/O (09-20), so either card tops out near

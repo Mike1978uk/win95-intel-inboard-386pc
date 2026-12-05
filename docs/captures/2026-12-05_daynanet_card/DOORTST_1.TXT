@@ -1,0 +1,33 @@
+HOLDTST base 340, target 5 lun 1, IRQ 3
+enable receiver (empties the queue): CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+doorbell READ (arms when empty): CDB 08 20 00 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 80 00 00 00
+  no doorbell in 180 ticks: bus 68 BAS 00
+doorbell READ (arms when empty): CDB 08 20 00 10 00 F0
+  selection failed
+  no doorbell in 180 ticks: bus 68 BAS 00
+doorbell READ (arms when empty): CDB 08 20 00 10 00 F0
+  selection failed
+  no doorbell in 180 ticks: bus 68 BAS 00
+doorbell READ (arms when empty): CDB 08 20 00 10 00 F0
+  selection failed
+  no doorbell in 180 ticks: bus 68 BAS 00
+doorbell READ (arms when empty): CDB 08 20 00 10 00 F0
+  selection failed
+  no doorbell in 180 ticks: bus 68 BAS 00
+doorbell READ (arms when empty): CDB 08 20 00 10 00 F0
+  selection failed
+  no doorbell in 180 ticks: bus 68 BAS 00
+plain block READ (after): CDB 08 20 00 10 00 E0
+  selection failed
+IRQ 3 handler ran 0 time(s) in all

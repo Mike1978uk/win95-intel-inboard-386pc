@@ -1,0 +1,75 @@
+HOLDTST base 340, target 5 lun 1, IRQ 3
+disable receiver: CDB 0E 20 00 00 00 00
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+plain block READ, no wait (control): CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 2688 bytes
+  phase 1C after 2688 bytes
+  status 00, 2688 data bytes, header 00 DC 00 00 00 10
+held READ 1 s, DMA mode only: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  before disarm: BAS 00 bus 65
+  NO IRQ 3 after 61 ticks: bus 65 BAS 00
+  phase 04 after 0 bytes
+  phase 0C after 2688 bytes
+  phase 1C after 2688 bytes
+  status 00, 2688 data bytes, header 00 60 00 00 00 10
+held READ 1 s, DMA mode + start receive: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  before disarm: BAS 10 bus 65
+  NO IRQ 3 after 61 ticks: bus 65 BAS 00
+  phase 04 after 0 bytes
+  phase 0C after 2688 bytes
+  phase 1C after 2688 bytes
+  status 00, 2688 data bytes, header 00 40 00 00 00 10
+held READ 1 s, 53C400 buffer interrupt: CDB 08 20 0A 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  NO IRQ 3 after 61 ticks: CSR F2
+  block read: header 00 40 00 00 00 10
+  phase 04 after 128 bytes
+  phase 0C after 512 bytes
+  phase 1C after 512 bytes
+  status 00, 512 data bytes, header 00 40 00 00 00 10
+held READ 3 s, start receive, ATN at 5 ticks: CDB 08 20 1E 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  before disarm: BAS 02 bus 65
+  NO IRQ 3 after 61 ticks: bus 65 BAS 02
+  ATN raised at tick 5; IRQ 56 ticks later
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+held READ 3 s, buffer interrupt, ATN at 5 ticks: CDB 08 20 1E 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  NO IRQ 3 after 5 ticks: CSR 74
+  block transfer stopped by reset
+  ATN at tick 5: REQ after 0 ticks, bus 65
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+plain block READ, no wait (after): CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 00 00 00 00
+enable receiver: CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+IRQ 3 handler ran 0 time(s) in all

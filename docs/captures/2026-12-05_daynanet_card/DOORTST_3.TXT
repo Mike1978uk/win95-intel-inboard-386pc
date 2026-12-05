@@ -1,0 +1,57 @@
+HOLDTST base 340, target 5 lun 1, IRQ 3
+enable receiver (empties the queue): CDB 0E 20 00 00 00 80
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 0C after 0 bytes
+  phase 1C after 0 bytes
+  status 00, 0 data bytes, header 00 00 00 00 00 00
+doorbell READ (arms when empty), host ID in CDB[2]: CDB 08 20 0F 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 128 bytes
+  phase 1C after 128 bytes
+  status 00, 128 data bytes, header 00 00 80 00 00 00
+  DOORBELL latched by the 53C80 at tick 18 (990 ms): BAS 18 bus 02, data 80
+  after SEL dropped: bus 00
+  no doorbell in 18 ticks: bus 00 BAS 18
+doorbell READ (arms when empty), host ID in CDB[2]: CDB 08 20 0F 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 256 bytes
+  phase 1C after 256 bytes
+  status 00, 256 data bytes, header 00 EA 00 00 00 00
+  no doorbell in 180 ticks: bus 00 BAS 08
+doorbell READ (arms when empty), host ID in CDB[2]: CDB 08 20 0F 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 1152 bytes
+  phase 1C after 1152 bytes
+  status 00, 1152 data bytes, header 00 40 00 00 00 10
+  no doorbell in 180 ticks: bus 00 BAS 08
+doorbell READ (arms when empty), host ID in CDB[2]: CDB 08 20 0F 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 1664 bytes
+  phase 1C after 1664 bytes
+  status 00, 1664 data bytes, header 00 EA 00 00 00 10
+  no doorbell in 180 ticks: bus 00 BAS 08
+doorbell READ (arms when empty), host ID in CDB[2]: CDB 08 20 0F 10 00 F0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 2688 bytes
+  phase 1C after 2688 bytes
+  status 00, 2688 data bytes, header 00 EA 00 00 00 10
+  no doorbell in 180 ticks: bus 00 BAS 08
+plain block READ (after): CDB 08 20 00 10 00 E0
+  phase 18 after 0 bytes
+  phase 08 after 0 bytes
+  phase 04 after 0 bytes
+  phase 0C after 2304 bytes
+  phase 1C after 2304 bytes
+  status 00, 2304 data bytes, header 00 40 00 00 00 10
+IRQ 3 handler ran 0 time(s) in all
