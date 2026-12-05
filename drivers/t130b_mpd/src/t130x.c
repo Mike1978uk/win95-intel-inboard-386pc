@@ -99,6 +99,8 @@ typedef struct {
     ULONG n_isr, n_ours, n_rings, n_parks, n_timer, n_timeouts, n_gave_way, n_resel, n_forwards;
     ULONG n_latched;                    /* timer found a ring the interrupt never delivered */
     UCHAR stray[4];                     /* BAS, bus, 53C400 at the last call that was not ours */
+    UCHAR idle[4];                      /* data, ICR, mode, TCR at the last doorbell timeout */
+    ULONG n_held;                       /* timeouts that found a data line or BSY/SEL held */
     UCHAR log[32];                      /* last events, one letter each, oldest first from log_at */
     ULONG log_at;
 } DEVEXT;
@@ -740,6 +742,12 @@ static void bell_timer( PVOID ext )
         if( d->parked ) ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
         return;
     }
+    /* The target cannot ring while any data line or BSY/SEL is held. */
+    d->idle[0] = rd( d, R_DATA );
+    d->idle[1] = rd( d, R_ICR );
+    d->idle[2] = rd( d, R_MODE );
+    d->idle[3] = rd( d, R_TCR );
+    if( d->idle[0] || (rd( d, R_BUS ) & (BUS_BSY | BUS_SEL)) ) ++d->n_held;
     for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) {
         if( d->nexus[t][l].srb && d->nexus[t][l].bell ) {
             ++d->n_timeouts;
@@ -787,7 +795,7 @@ static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 /* Private CDB C7 54: the counters and the chip's state, to any target, never sent on the bus. */
 static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
-    ULONG w[23];
+    ULONG w[25];
     PUCHAR b = (PUCHAR)w;
     int i;
 
@@ -814,6 +822,8 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     b[58] = d->stray[2];
     b[59] = d->stray[3];
     for( i = 0; i < 32; ++i ) b[60 + i] = d->log[(d->log_at + i) & 31];
+    for( i = 0; i < 4; ++i ) b[92 + i] = d->idle[i];
+    w[24] = d->n_held;
     if( srb->DataTransferLength > sizeof( w ) ) srb->DataTransferLength = sizeof( w );
     memcpy( srb->DataBuffer, w, srb->DataTransferLength );
     srb->ScsiStatus = 0;

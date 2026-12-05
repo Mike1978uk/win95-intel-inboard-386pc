@@ -181,10 +181,10 @@ static void run( int argc, char **argv )
     say( "using DCB %08lX\r\n", dcb );
 
     if( t130x ) {
-        BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 92, 0 };
+        BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 100, 0 };
         DWORD *w = (DWORD *)&obuf[HDR];
 
-        n = exec( dcb, c_stats, 6, 1, 92, &us );
+        n = exec( dcb, c_stats, 6, 1, 100, &us );
         if( n < 0 ) return;
         status( "T130X counters", us );
         if( w[11] != 0x58303154 ) {
@@ -204,6 +204,9 @@ static void run( int argc, char **argv )
             ev[32] = 0;
             say( "  events, oldest first: %s\r\n", ev );
         }
+        if( *(DWORD *)&obuf[4] >= 100 )
+            say( "  at the last timeout: data %02X ICR %02X mode %02X TCR %02X; timeouts with the bus held %lu\r\n",
+                 obuf[HDR + 92], obuf[HDR + 93], obuf[HDR + 94], obuf[HDR + 95], w[24] );
         return;
     }
 
@@ -216,18 +219,21 @@ static void run( int argc, char **argv )
         return;
     }
     if( bell ) {
-        BYTE c_bell[6] = { 0x1C, 0x7F, 0, 0, 38, 0 };
+        BYTE c_bell[6] = { 0x1C, 0x7F, 0, 0, 54, 0 };
         DWORD *w = (DWORD *)&obuf[HDR];
 
-        n = exec( dcb, c_bell, 6, 1, 38, &us );
+        n = exec( dcb, c_bell, 6, 1, 54, &us );
         if( n < 0 ) return;
         status( "doorbell counters", us );
-        if( n < 38 ) return;
+        if( n < 54 ) return;
         say( "  armed %lu, rang %lu, refused %lu, skipped (SCSI busy) %lu\r\n", w[0], w[1], w[2], w[3] );
         say( "  longest wait %lu ms, waits over 1 s %lu; armed now %u, queued %u\r\n", w[4], w[5],
-             obuf[HDR + 36], obuf[HDR + 37] );
+             obuf[HDR + 52], obuf[HDR + 53] );
         say( "  frames sent %lu, refused by the radio %lu; inbound dropped (ring full) %lu\r\n",
              w[6], w[7], w[8] );
+        if( w[9] )
+            say( "  answers %lu: frame in to reply out %lu ms mean, %lu longest; in to READ %lu ms mean\r\n",
+                 w[9], w[10] / w[9], w[11], w[12] / w[9] );
         return;
     }
 
