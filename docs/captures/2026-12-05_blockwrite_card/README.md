@@ -20,8 +20,8 @@ Shutdown: DAYNANET stops at Sys_VM_Terminate and ignores completions after it. B
 Receiver after a BlueSCSI restart: bare `TBGET 1 5 -reboot`, no `DNTEST rxon`. DAYNANET counted one receive
 error (UNIT ATTENTION), sent ENABLE itself; the agent was reachable again 16 s later.
 
-DNTRAY started detached: two threads, no fault in 20 s. The agent's screenshot helper failed (Win32 1460), so
-the icon was not seen by us.
+DNTRAY started detached: two threads, no fault in 20 s. The agent's screenshot helper failed (Win32 1460); the
+owner confirmed the icon and its menu on the card. Starts with Windows: HKLM Run `DNTRAY`.
 
 ## Several frames per WRITE (boot 628)
 

@@ -17,8 +17,8 @@ adapters (doorbell only behind T130X; plain polling elsewhere). Then USB (DESIGN
 - DAYNANET.VXD: pause/resume (ioctl 2/3), doorbell only with T130X. DNTEST: `net`, `t130x 5 0`, `bell`, `rxon 5 1`.
 - DNTRAY.EXE in `C:\DAYNA` — built, **never run**.
 - Firmware `_l`: doorbell + counters (`1C 7F`, 54 bytes) + **WiFi power save off** (`CYW43_NONE_PM` on join).
-- Restarting the BlueSCSI turns its receiver off: with the 3C509B off, use `start C:\DAYNA\FWSWAP.BAT`
-  (TBGET reboot, 25 s wait, `DNTEST rxon`) — never a bare `TBGET 1 5 -reboot`.
+- Since 12-05 evening DAYNANET turns the receiver back on after a BlueSCSI restart; `FWSWAP.BAT` is no longer
+  needed (`docs/captures/2026-12-05_blockwrite_card/`).
 
 ## Results (12-05, DaynaPORT the only card)
 
