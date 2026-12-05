@@ -24,7 +24,6 @@ MaxInstance=1
 
 [DAYNA.ndi.reg]
 HKR,Ndi,DeviceID,,"SCSI\DAYNA___SCSI/LINK_______2"
-HKR,Ndi,CardType,,"FORCEENUM"
 HKR,NDIS,LogDriverName,,"DAYNANET"
 HKR,NDIS,MajorNdisVersion,1,03
 HKR,NDIS,MinorNdisVersion,1,0A
@@ -58,8 +57,9 @@ HKR,Ndi\params\ScsiLun\enum,5,,"5"
 HKR,Ndi\params\ScsiLun\enum,6,,"6"
 HKR,Ndi\params\ScsiLun\enum,7,,"7"
 
-; No hardware resources: the DaynaPORT is reached through the SCSI adapter's
-; driver, so the adapter is a FORCEENUM one, as for the Dial-Up Adapter.
+; Installs on the devnode the SCSI bus scan creates (Add New Hardware or
+; Device Manager), not from the Network panel: a root devnode starts before the
+; bus scan and cannot find the DaynaPORT. No hardware resources of its own.
 [DAYNA.Install]
 AddReg=DAYNA.AddReg
 CopyFiles=DAYNA.ndis3.CopyFiles

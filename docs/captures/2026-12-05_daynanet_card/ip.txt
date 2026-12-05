@@ -1,0 +1,14 @@
+
+Windows 95 IP Configuration
+
+Ethernet adapter :
+
+	IP Address. . . . . . . . . : 192.168.68.62
+	Subnet Mask . . . . . . . . : 255.255.252.0
+	Default Gateway . . . . . . : 192.168.68.1
+
+Ethernet adapter :
+
+	IP Address. . . . . . . . . : 192.168.68.71
+	Subnet Mask . . . . . . . . : 255.255.252.0
+	Default Gateway . . . . . . : 192.168.68.1

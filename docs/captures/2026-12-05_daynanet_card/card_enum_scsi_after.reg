@@ -1,0 +1,23 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\DAYNA___SCSI/LINK_______2]
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\DAYNA___SCSI/LINK_______2\ROOT&SCSIADAPTER&000151]
+"SCSITargetID"="5"
+"SCSILUN"="1"
+"RevisionLevel"="2.0f"
+"ProductId"="SCSI/Link       "
+"Manufacturer"="Dayna   "
+"DeviceType"=hex:03
+"CurrentDriveLetterAssignment"=""
+"HardwareID"="DAYNA___SCSI/LINK_______2,Unknown,SCSI\\DAYNA___SCSI/LINK_______2"
+"Class"="Net"
+"DeviceDesc"="Dayna SCSI/Link       "
+"ConfigFlags"=hex:00,00,00,00
+"Driver"="Net\\0000"
+"CompatibleIDs"="SCSI\\DAYNA___SCSI/LINK_______2"
+"Mfg"="Dayna"
+
+[HKEY_LOCAL_MACHINE\Enum\SCSI\DAYNA___SCSI/LINK_______2\ROOT&SCSIADAPTER&000151\Bindings]
+"MSTCP\\0000"=""
+
