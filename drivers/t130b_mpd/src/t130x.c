@@ -98,6 +98,7 @@ typedef struct {
     /* Counters, read with the private CDB C7 54 ('T'); see stats(). */
     ULONG n_isr, n_ours, n_rings, n_parks, n_timer, n_timeouts, n_gave_way, n_resel, n_forwards;
     ULONG n_latched;                    /* timer found a ring the interrupt never delivered */
+    ULONG dp_bytes[2][2];               /* DaynaPORT data bytes: [out, in][block, PIO] */
     UCHAR stray[4];                     /* BAS, bus, 53C400 at the last call that was not ours */
     UCHAR idle[4];                      /* data, ICR, mode, TCR at the last doorbell timeout */
     ULONG n_held;                       /* timeouts that found a data line or BSY/SEL held */
@@ -479,7 +480,9 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
             n = (len - x->done) / 128;
             if( n > 128 ) n = 128;
             if( n && block_ok( d, srb, in ) ) {
-                x->done += in ? blocks_in( d, buf + x->done, n, us ) : blocks_out( d, buf + x->done, n, us );
+                n = in ? blocks_in( d, buf + x->done, n, us ) : blocks_out( d, buf + x->done, n, us );
+                x->done += n;
+                if( d->type[srb->TargetId][srb->Lun] == 3 ) d->dp_bytes[in ? 1 : 0][0] += n;
                 /* Bytes left after the blocks go by PIO: the 53C400 must leave block mode first, or
                  * it keeps feeding the 53C80 from its buffer (T130.MPD's repeated tail bytes). */
                 if( !in && x->done < len ) {
@@ -487,7 +490,9 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
                     wr( d, C400_CTL, 0 );
                 }
             } else {
-                x->done += pio( d, phase, buf + x->done, len - x->done, us, atn, FALSE );
+                n = pio( d, phase, buf + x->done, len - x->done, us, atn, FALSE );
+                x->done += n;
+                if( d->type[srb->TargetId][srb->Lun] == 3 ) d->dp_bytes[in ? 1 : 0][1] += n;
             }
             break;
         case PH_STATUS:
@@ -803,7 +808,7 @@ static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 /* Private CDB C7 54: the counters and the chip's state, to any target, never sent on the bus. */
 static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
-    ULONG w[25];
+    ULONG w[29];
     PUCHAR b = (PUCHAR)w;
     int i;
 
@@ -832,6 +837,7 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     for( i = 0; i < 32; ++i ) b[60 + i] = d->log[(d->log_at + i) & 31];
     for( i = 0; i < 4; ++i ) b[92 + i] = d->idle[i];
     w[24] = d->n_held;
+    for( i = 0; i < 4; ++i ) w[25 + i] = d->dp_bytes[i >> 1][i & 1];
     if( srb->DataTransferLength > sizeof( w ) ) srb->DataTransferLength = sizeof( w );
     memcpy( srb->DataBuffer, w, srb->DataTransferLength );
     srb->ScsiStatus = 0;
