@@ -171,6 +171,31 @@ CD installer's file list (`data1.hdr`):
 - The manual limits the parallel port to printers on a full-speed link; the Pico host is full speed only.
 - Route: each port a LUN with vendor commands, a Win95 COM/LPT port driver on the 5160; serial latency
   needs T130X reselection. TinyUSB host has PL2303 in recent releases; check the BlueSCSI build's version.
+- Checked 12-05: the build's SDK carries TinyUSB 0.18. Host classes present: hub, CDC with FTDI, CP210x and
+  CH34x, MSC, HID, vendor. Absent: PL2303 and the ADM8515 (Pegasus II). Both are small vendor protocols
+  (Linux `drivers/usb/serial/pl2303.c`, `drivers/net/usb/pegasus.c`), written as TinyUSB host class drivers in
+  the firmware. Printer class is bulk OUT plus GET_PORT_STATUS, also our own.
+
+### Dock plan (owner, 12-05: use existing hardware more fully; USB storage adds little beside the SD card)
+
+Priority: wired Ethernet, then serial, then parallel; USB storage and audio not planned.
+
+1. **Enumeration test first.** A firmware build with the native port in host mode that logs the dock's device
+   tree to `log.txt` (read from the 5160 by TBGET). Answers whether hub port 1 (serial, parallel) enumerates
+   under TinyUSB, as it did not on Windows 11. Costs the Pico's USB console and SD-over-USB; the dock must be
+   powered.
+2. **Wired DaynaPORT.** The ADM8515 becomes a second back end for the DaynaPORT LUN (`bluescsi.ini` picks WiFi or
+   wired). Raw frames in and out, no lwIP; the 5160 drivers do not change. Expected gain: WiFi latency and
+   loss removed, the CYW43 idle.
+3. **One event channel per SCSI ID.** Only one command can hold the bus, so one held READ serves every function:
+   it returns whatever is pending (frames, serial bytes, printer status), each record tagged by LUN.
+   A small multiplexer VxD on DAYNAIOS hands records to DAYNANET and the port drivers. Same lesson as PicoMEM's
+   single interrupt (`docs/pico_multifunction_survey_2026_12_05.md`).
+4. **Serial LUN.** PL2303 host driver; a VCOMM port driver (COM3) on the 5160: line settings and modem lines by
+   vendor command, transmit by WRITE, receive through the event channel. Windows programs only: DOS programs
+   and COMrade's DOS side drive the UART ports directly and cannot use it.
+5. **Parallel LUN.** Printer class; a VCOMM LPT port driver (LPT2) for the spooler. Printers only (manual,
+   full-speed link); DOS programs writing to 378h cannot use it.
 - HP 2005pr (also owned): DisplayLink video, no serial or parallel; hub use only.
 
 ## Order on the 5160
