@@ -1,0 +1,8 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\Enum\Root\Net\0001]
+"ConfigFlags"=hex:05,00,00,00
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Class\NetTrans\0000]
+"DefaultGateway"="192.168.68.1"
+
