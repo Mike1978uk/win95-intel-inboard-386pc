@@ -8631,3 +8631,14 @@ our `.386` inline helpers (Watcom tracks only SI/DI) loaded 32-bit frame offsets
   emitted none, all came from our inline helpers.
 - **Enforced:** `drivers/mach8_display/src/check_reg32.ps1`, run by `build.ps1`, fails on any write outside a
   push/pop (or pushad) region. Proved both ways: 60 lines on the old build, none on the fix.
+
+## Technique 157: a reboot or a capture counts only after its own counter moved
+
+2026-12-05, DaynaPORT on the card: an agent "reboot" hung in shutdown (fault 0E), and the old driver went on
+answering pings, which read as a test of the new one. A pktmon capture filtered on 192.168.68.7, not .71, held zero
+packets and went into the handoff as evidence.
+
+- **Reboot:** a result counts only once the agent's `BootCounter` is higher than before the reboot.
+- **Capture:** before a capture is used or handed on, show that it holds packets (pktmon's packet count,
+  `etl2txt` non-zero counters) and that its filter address is the device's, not a typo.
+- Pair with Technique 74 (prove the patched file loaded): together, the binary is new *and* it is what ran.
