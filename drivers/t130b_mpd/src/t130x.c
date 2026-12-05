@@ -81,6 +81,7 @@ typedef struct {
     UCHAR   status;
     BOOLEAN overrun;
     BOOLEAN waiting;                    /* disconnected, waiting for reselection */
+    BOOLEAN bell;                       /* parked doorbell READ: waiting for the target's doorbell */
 } NEXUS;
 
 typedef struct {
@@ -92,6 +93,13 @@ typedef struct {
     ULONG parked;                       /* nexuses waiting */
     BOOLEAN armed;                      /* select enable and the IRQ gate are on */
     BOOLEAN busy;                       /* StartIo or the handler owns the chip */
+    ULONG irq;                          /* the level SCSIPORT was given */
+    /* Counters, read with the private CDB C7 54 ('T'); see stats(). */
+    ULONG n_isr, n_ours, n_rings, n_parks, n_timer, n_timeouts, n_gave_way, n_resel, n_forwards;
+    ULONG n_latched;                    /* timer found a ring the interrupt never delivered */
+    UCHAR stray[4];                     /* BAS, bus, 53C400 at the last call that was not ours */
+    UCHAR log[32];                      /* last events, one letter each, oldest first from log_at */
+    ULONG log_at;
 } DEVEXT;
 
 /* -nostdlib: gcc may still emit calls to these for struct copies and clears. */
@@ -339,9 +347,41 @@ static BOOLEAN select( DEVEXT *d, UCHAR target )
     return( TRUE );
 }
 
+static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb );
+
+/* REQUEST SENSE after CHECK CONDITION. Done here, not by SCSIPORT, because more than one
+ * request per LU (for the parked doorbell READ) requires auto request sense. */
+static UCHAR sense( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, UCHAR status )
+{
+    SCSI_REQUEST_BLOCK r;
+    UCHAR s;
+
+    if( status != SRB_STATUS_ERROR || srb->ScsiStatus != 0x02 || srb->Function != SRB_FUNCTION_EXECUTE_SCSI
+        || !srb->SenseInfoBuffer || !srb->SenseInfoBufferLength
+        || (srb->SrbFlags & SRB_FLAGS_DISABLE_AUTOSENSE) ) return( status );
+    memset( &r, 0, sizeof( r ) );
+    r.Length = sizeof( r );
+    r.Function = SRB_FUNCTION_EXECUTE_SCSI;
+    r.PathId = srb->PathId;
+    r.TargetId = srb->TargetId;
+    r.Lun = srb->Lun;
+    r.CdbLength = 6;
+    r.Cdb[0] = 0x03;
+    r.Cdb[1] = (UCHAR)(srb->Lun << 5);
+    r.Cdb[4] = srb->SenseInfoBufferLength;
+    r.DataBuffer = srb->SenseInfoBuffer;
+    r.DataTransferLength = srb->SenseInfoBufferLength;
+    r.SrbFlags = SRB_FLAGS_DATA_IN | SRB_FLAGS_DISABLE_DISCONNECT;
+    r.TimeOutValue = 2;
+    s = execute( d, &r );
+    if( s != SRB_STATUS_SUCCESS && s != SRB_STATUS_DATA_OVERRUN ) return( status );
+    srb->SenseInfoBufferLength = (UCHAR)r.DataTransferLength;
+    return( status | SRB_STATUS_AUTOSENSE_VALID );
+}
+
 static void complete( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, UCHAR status )
 {
-    srb->SrbStatus = status;
+    srb->SrbStatus = sense( d, srb, status );
     ScsiPortNotification( RequestComplete, d, srb );
 }
 
@@ -357,7 +397,7 @@ static void hard_reset( DEVEXT *d )
         if( x->srb && x->waiting ) {
             complete( d, x->srb, SRB_STATUS_BUS_RESET );
             x->srb = NULL;
-            x->waiting = FALSE;
+            x->waiting = x->bell = FALSE;
         }
     }
     d->parked = 0;
@@ -386,7 +426,9 @@ static UCHAR result( DEVEXT *d, NEXUS *x )
 static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
 {
     PSCSI_REQUEST_BLOCK srb = x->srb;
-    ULONG  us = (srb->TimeOutValue ? srb->TimeOutValue : 10) * 1000000;
+    /* A doorbell READ waits in SCSIPORT's queue for an hour, but a phase on the bus never
+     * takes more than seconds. */
+    ULONG  us = (srb->TimeOutValue && srb->TimeOutValue < 10 ? srb->TimeOutValue : 10) * 1000000;
     ULONG  len = srb->DataTransferLength;
     PUCHAR buf = (PUCHAR)srb->DataBuffer;
     ULONG  n;
@@ -489,9 +531,35 @@ static UCHAR settle( DEVEXT *d, NEXUS *x, UCHAR s )
     return( s );
 }
 
+/* DaynaPORT+ doorbell READ (CDB[5] bit 4, cloud/bluescsi/firmware): when the target has no
+ * frame it replies at once with an empty record marked armed (header byte 2 bit 7), then
+ * raises our selection interrupt when a frame arrives. The READ is parked here meanwhile, so
+ * no one polls and the bus stays free for other targets. */
+#define BELL_TIMEOUT_US 2000000         /* complete a parked doorbell READ empty after this */
+
+static BOOLEAN bell_read( PSCSI_REQUEST_BLOCK srb )
+{
+    return( srb->Cdb[0] == 0x08 && (srb->Cdb[5] & 0x10) && (srb->SrbFlags & SRB_FLAGS_DATA_IN) );
+}
+
+static BOOLEAN bell_armed( NEXUS *x )
+{
+    PUCHAR b = (PUCHAR)x->srb->DataBuffer;
+
+    return( x->status == 0x00 && x->done >= 6 && b[0] == 0 && b[1] == 0 && (b[2] & 0x80) );
+}
+
+static void bell_timer( PVOID ext );
+
+static void note( DEVEXT *d, UCHAR c )
+{
+    d->log[d->log_at++ & 31] = c;
+}
+
 static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
     NEXUS *x = &d->nexus[srb->TargetId][srb->Lun];
+    UCHAR  s;
 
     if( x->srb ) return( SRB_STATUS_BUSY );
     if( !select( d, srb->TargetId ) ) {
@@ -503,7 +571,52 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     x->status = 0xFF;
     x->overrun = FALSE;
     x->waiting = FALSE;
-    return( settle( d, x, run( d, x, ICR_ATN ) ) );
+    x->bell = FALSE;
+    s = run( d, x, ICR_ATN );
+    if( (s == SRB_STATUS_SUCCESS || s == SRB_STATUS_DATA_OVERRUN) && bell_read( srb ) && bell_armed( x ) ) {
+        x->bell = TRUE;
+        ++d->n_parks;
+        note( d, 'P' );
+        x->status = s;                  /* what to complete it with if no frame comes */
+        s = PARKED;
+        ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+    }
+    return( settle( d, x, s ) );
+}
+
+/* Complete a parked doorbell READ with the empty reply it already holds. */
+static void bell_release( DEVEXT *d, NEXUS *x )
+{
+    PSCSI_REQUEST_BLOCK srb = x->srb;
+
+    x->srb = NULL;
+    x->waiting = x->bell = FALSE;
+    --d->parked;
+    complete( d, srb, x->status );
+}
+
+/* The doorbell rang (or the timer ran out): send each parked doorbell READ again. A frame is
+ * waiting, so the target answers with it; if it raced and is empty again, it parks again. */
+static void bell_ring( DEVEXT *d )
+{
+    ULONG t, l;
+    NEXUS *x;
+    PSCSI_REQUEST_BLOCK srb;
+    UCHAR s;
+
+    for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) {
+        x = &d->nexus[t][l];
+        if( !x->srb || !x->bell ) continue;
+        srb = x->srb;
+        x->srb = NULL;
+        x->waiting = x->bell = FALSE;
+        --d->parked;
+        s = execute( d, srb );
+        if( s != PARKED ) {
+            note( d, srb->DataTransferLength > 128 ? 'D' : 'e' );
+            complete( d, srb, s );
+        }
+    }
 }
 
 /* ACK the IDENTIFY with ATN raised and send ABORT: a reselection for a nexus we do not hold. */
@@ -599,9 +712,110 @@ static void disarm( DEVEXT *d )
     d->armed = FALSE;
 }
 
+/* No doorbell in BELL_TIMEOUT_US: hand the empty reply back, so a lost interrupt costs one
+ * READ every two seconds rather than a hang. */
+static void bell_timer( PVOID ext )
+{
+    DEVEXT *d = ext;
+    ULONG t, l;
+
+    if( d->busy ) {
+        ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+        return;
+    }
+    d->busy = TRUE;
+    ++d->n_timer;
+    if( d->armed && (rd( d, R_BAS ) & BAS_IRQ) ) {
+        /* Latched, but the edge never reached the PIC: answer it as the interrupt would. */
+        ++d->n_latched;
+        disarm( d );
+        rd( d, R_RPI );
+        bell_ring( d );
+        arm( d );
+        d->busy = FALSE;
+        if( d->parked ) ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+        return;
+    }
+    for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) {
+        if( d->nexus[t][l].srb && d->nexus[t][l].bell ) {
+            ++d->n_timeouts;
+            note( d, 'T' );
+            bell_release( d, &d->nexus[t][l] );
+        }
+    }
+    arm( d );
+    d->busy = FALSE;
+}
+
+/* Private CDB C7 57 ('W') LUN LL LL 00, sent through another LU's queue of the same target: WRITE(6)
+ * of LL LL bytes to the DaynaPORT on LUN. SCSIPORT gives an LU one request at a time, so a send to
+ * an LU whose doorbell READ is parked would wait for the READ; this way it runs now and the READ
+ * stays parked. A target reached without T130X rejects opcode C7, so the send fails safe. */
+static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+{
+    UCHAR  lun = srb->Cdb[2] & 7, own = srb->Lun, cdb[6], s;
+    NEXUS *x = &d->nexus[srb->TargetId][lun], keep;
+    ULONG  flags = srb->SrbFlags;
+    int    i;
+
+    if( x->srb && !x->bell ) return( SRB_STATUS_BUSY );
+    keep = *x;                          /* a parked doorbell READ is not on the bus */
+    x->srb = NULL;
+    for( i = 0; i < 6; ++i ) cdb[i] = srb->Cdb[i];
+    srb->Cdb[0] = 0x0A;
+    srb->Cdb[1] = srb->Cdb[2] = srb->Cdb[5] = 0;
+    srb->Lun = lun;
+    srb->SrbFlags |= SRB_FLAGS_DISABLE_DISCONNECT;
+    ++d->n_forwards;
+    note( d, keep.srb ? 'f' : 'F' );     /* f: a doorbell READ stays parked */
+    s = execute( d, srb );
+    srb->Lun = own;
+    srb->SrbFlags = flags;
+    for( i = 0; i < 6; ++i ) srb->Cdb[i] = cdb[i];
+    *x = keep;
+    return( s );
+}
+
+/* Private CDB C7 54: the counters and the chip's state, to any target, never sent on the bus. */
+static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+{
+    ULONG w[23];
+    PUCHAR b = (PUCHAR)w;
+    int i;
+
+    if( !(srb->SrbFlags & SRB_FLAGS_DATA_IN) || srb->DataTransferLength < 48 ) return( SRB_STATUS_INVALID_REQUEST );
+    w[0] = d->irq;
+    w[1] = d->n_isr;
+    w[2] = d->n_ours;
+    w[3] = d->n_rings;
+    w[4] = d->n_parks;
+    w[5] = d->n_timer;
+    w[6] = d->n_timeouts;
+    w[7] = d->n_gave_way;
+    w[8] = d->n_resel;
+    w[9] = d->parked;
+    b[40] = rd( d, R_BAS );
+    b[41] = rd( d, R_BUS );
+    b[42] = rd( d, C400_CTL );
+    b[43] = (UCHAR)d->armed;
+    w[11] = 0x58303154;                 /* "T10X" */
+    w[12] = d->n_forwards;
+    w[13] = d->n_latched;
+    b[56] = d->stray[0];
+    b[57] = d->stray[1];
+    b[58] = d->stray[2];
+    b[59] = d->stray[3];
+    for( i = 0; i < 32; ++i ) b[60 + i] = d->log[(d->log_at + i) & 31];
+    if( srb->DataTransferLength > sizeof( w ) ) srb->DataTransferLength = sizeof( w );
+    memcpy( srb->DataBuffer, w, srb->DataTransferLength );
+    srb->ScsiStatus = 0;
+    return( SRB_STATUS_SUCCESS );
+}
+
 static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
 {
     DEVEXT *d = ext;
+    NEXUS *x = NULL;
     UCHAR s;
 
     d->busy = TRUE;
@@ -611,6 +825,22 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
         if( srb->PathId != 0 || srb->TargetId == OUR_ID || srb->TargetId > 7 || srb->Lun > 7 ) {
             s = SRB_STATUS_SELECTION_TIMEOUT;
         } else {
+            /* Another request for an LU whose doorbell READ is parked, such as a send: the
+             * READ goes back empty so the request can run now. */
+            x = &d->nexus[srb->TargetId][srb->Lun];
+            if( srb->Cdb[0] == 0xC7 && srb->Cdb[1] == 'T' ) {
+                s = stats( d, srb );
+                break;
+            }
+            if( srb->Cdb[0] == 0xC7 && srb->Cdb[1] == 'W' ) {
+                s = forward_write( d, srb );
+                break;
+            }
+            if( x->srb && x->bell ) {
+                note( d, 'G' );
+                ++d->n_gave_way;
+                bell_release( d, x );
+            }
             s = execute( d, srb );
         }
         break;
@@ -619,9 +849,17 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
         s = SRB_STATUS_SUCCESS;
         break;
     case SRB_FUNCTION_ABORT_COMMAND:
-        /* A parked command can only be reached through its target's reselection; SCSIPORT's
+        /* A parked doorbell READ is not on the bus: hand back its empty reply. A command parked
+         * by a disconnect can only be reached through its target's reselection; SCSIPORT's
          * timeout then resets the bus. */
         s = SRB_STATUS_ABORT_FAILED;
+        if( srb->TargetId < 8 && srb->Lun < 8 ) {
+            x = &d->nexus[srb->TargetId][srb->Lun];
+            if( x->srb && x->bell && x->srb == srb->NextSrb ) {
+                bell_release( d, x );
+                s = SRB_STATUS_SUCCESS;
+            }
+        }
         break;
     default:
         s = SRB_STATUS_INVALID_REQUEST;
@@ -630,7 +868,14 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
     if( s != PARKED ) complete( d, srb, s );
     arm( d );
     d->busy = FALSE;
+    /* The next request for this LU may come now unless a disconnected command holds it; a
+     * parked doorbell READ gives way to it. */
     ScsiPortNotification( NextRequest, d, NULL );
+    if( x && (!x->srb || x->bell) ) {
+        /* NextLuRequest alone leaves requests for other LUs waiting until something
+         * completes: a forwarded send would wait for the parked READ. */
+        ScsiPortNotification( NextLuRequest, d, srb->PathId, srb->TargetId, srb->Lun );
+    }
     return( TRUE );
 }
 
@@ -640,11 +885,30 @@ static BOOLEAN interrupt( PVOID ext )
 
     /* No 53C80 interrupt pending: not ours. While StartIo runs the chip is its alone; a
      * reselection then is answered when StartIo re-arms. */
-    if( d->busy || !(rd( d, R_BAS ) & BAS_IRQ) ) return( FALSE );
+    ++d->n_isr;
+    if( d->busy ) return( FALSE );
+    if( !(rd( d, R_BAS ) & BAS_IRQ) ) {
+        d->stray[0] = rd( d, R_BAS );
+        d->stray[1] = rd( d, R_BUS );
+        d->stray[2] = rd( d, C400_CTL );
+        d->stray[3] = (UCHAR)d->armed;
+        return( FALSE );
+    }
     d->busy = TRUE;
+    ++d->n_ours;
     disarm( d );
-    if( d->parked && reselection( d ) ) reconnect( d );
-    else rd( d, R_RPI );
+    if( d->parked && reselection( d ) ) {
+        ++d->n_resel;
+        reconnect( d );
+    } else {
+        ++d->n_rings;
+        note( d, 'R' );
+        /* A selection that is no longer on the bus: the target's doorbell, SEL with our ID
+         * held for microseconds. It cannot be told from a spurious interrupt, and a spurious
+         * ring costs one READ. */
+        rd( d, R_RPI );
+        bell_ring( d );
+    }
     arm( d );
     d->busy = FALSE;
     return( TRUE );
@@ -658,7 +922,7 @@ static BOOLEAN reset_bus( PVOID ext, ULONG path )
     bus_reset( d );
     for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) {
         d->nexus[t][l].srb = NULL;
-        d->nexus[t][l].waiting = FALSE;
+        d->nexus[t][l].waiting = d->nexus[t][l].bell = FALSE;
     }
     d->parked = 0;
     ScsiPortCompleteRequest( d, (UCHAR)path, SP_UNTAGGED, SP_UNTAGGED, SRB_STATUS_BUS_RESET );
@@ -738,6 +1002,7 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
     ci->NumberOfPhysicalBreaks = 16;
     if( ci->BusInterruptLevel == 0 ) ci->BusInterruptLevel = DEFAULT_IRQ;
     ci->BusInterruptVector = ci->BusInterruptLevel;
+    d->irq = ci->BusInterruptLevel;
     ci->InterruptMode = Latched;
     ci->DmaChannel = 0xFFFFFFFF;
     ci->ScatterGather = FALSE;
@@ -745,8 +1010,8 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
     ci->MapBuffers = TRUE;
     ci->NeedPhysicalAddresses = FALSE;
     ci->TaggedQueuing = FALSE;
-    ci->AutoRequestSense = FALSE;
-    ci->MultipleRequestPerLu = FALSE;
+    ci->AutoRequestSense = TRUE;
+    ci->MultipleRequestPerLu = TRUE;
     ci->BufferAccessScsiPortControlled = FALSE;
     return( SP_RETURN_FOUND );
 }
@@ -770,7 +1035,7 @@ ULONG DriverEntry( PVOID driver, PVOID path )
     h.MapBuffers = TRUE;
     h.NeedPhysicalAddresses = FALSE;
     h.TaggedQueuing = FALSE;
-    h.AutoRequestSense = FALSE;
-    h.MultipleRequestPerLu = FALSE;
+    h.AutoRequestSense = TRUE;
+    h.MultipleRequestPerLu = TRUE;
     return( ScsiPortInitialize( driver, path, &h, NULL ) );
 }
