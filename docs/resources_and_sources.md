@@ -1039,3 +1039,11 @@ An AI-generated list, no URLs. Each item searched and fetched where possible (So
 - https://jcs.org/bluescsi - Joshua Stein's BlueSCSI Wi-Fi Desk Accessory for the classic Mac (source
   https://amendhub.com/jcs/wifi_da, ISC). The idea for the DaynaPORT+ tray icon (`DNTRAY`): signal, scan and
   join from the desktop.
+
+## Browser and page simplifiers (owner's links, 2026-12-06)
+
+Details and comparison table in `docs/browser_tls_options_2026_12_06.md`, "Simplifiers".
+
+- FrogFind-ng, https://github.com/RayTrunk/FrogFind-ng - Python/FastAPI rewrite of FrogFind (readability-lxml, Pillow, 300x200 JPEG q80). Gave: the extraction and image rules, rate limits. Not in it: a LICENSE file, gzip or MCU notes. (owner, 2026-12-06)
+- retroweb, http://retroweb.bjrno.com (source https://github.com/BjornB2/retroweb, MIT, PHP) - per-browser profiles (incl. 800x600 IE98), custom DOM extractor, GD to GIF images, HTTP-only forwarding proxy. Gave: the nearest portable heuristics. (owner, 2026-12-06)
+- oldbeige, http://oldbeige.net - archive.org download proxy in HTML 2.0, 128x128 GIF screenshots, plain HTTP only. Gave: a use case, not an algorithm; no source published. (owner, 2026-12-06)
