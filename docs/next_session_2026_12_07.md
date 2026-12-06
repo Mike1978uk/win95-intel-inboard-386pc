@@ -13,6 +13,7 @@ report replies, never answer without the owner's word.
 
 Owner's priority for next session (12-06): TLS, Andrei's items (receive checks, multicast test), then
 exploring Bluetooth on the BlueSCSI (worklist "#50 Bluetooth on the BlueSCSI": the Pico 2 W's own radio).
+USB (the Goal below) follows once the powered OTG cable arrives (expected 12-07).
 
 Open, in order:
 1. **TLS review** (Sonnet, started 12-06): `docs/bluescsi_tls_review_2026_12_06.md`. If it exists uncommitted,
