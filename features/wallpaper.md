@@ -53,7 +53,8 @@ Each of the last three is optional; left out, you get "DirectXT", the project su
 `truetype(FONT, 120)` call made smaller. The picture is 800x600 (`W, H` at the top of the script); the
 gradient colours are the `top, bottom` pair in `main()`.
 
-Use Windows' Display Properties, Background, Browse to select the BMP.
+To turn it on, copy the BMP to `C:\WINDOWS`, then in Display Properties, Background, choose it as the
+wallpaper. To turn it off, set Wallpaper to (None). Works with any display driver.
 
 ## Make it cost tens of KB
 
@@ -80,10 +81,43 @@ In Display Properties choose the tile BMP as the wallpaper and tile it. `m8pal_w
 At 16-bit colour and 800x600 the driver paints an aperiodic pattern (de Bruijn's pentagrid, blue to teal) with the lettering over every desktop pixel in magenta. The README gives about 2.3 MB of memory saved and a few KB of driver code and data used ([dist README](../dist/mach8/README.md)). The method ([design note](../docs/x41_painted_background_2026_12_01.md)):
 
 - The desktop colour is set to magenta (255 0 255) in [`BGPAINT.REG`](../dist/mach8/BGPAINT.REG). The driver treats a solid fill of that colour as "paint the background here". Magenta is always stored exactly at 16-bit colour; another colour would be dithered and only some pixels would match.
-- The pattern is computed from five integer projections of each pixel, not stored. The lettering is a 1-bit mask of about 14 KB.
+- The pattern is computed from five integer projections of each pixel, not stored. The lettering is stored as runs per row: 8,464 bytes for the default text.
 - A card-side copy of shown background pieces makes re-exposing the desktop an engine copy, not a recompute.
 
-To turn it on: 16-bit colour at 800x600, `bgpaint=1` under `[display]` in `SYSTEM.INI`, import `BGPAINT.REG`, wallpaper set to (None), restart. Full steps: [dist README](../dist/mach8/README.md). `M8FINE.EXE` makes it look better by resending still areas with a finer dither.
+### Turn it on
+
+Needs the Mach8 driver installed ([how](mach8-driver.md)).
+
+1. Display Properties, Settings: High Color (16 bit) at 800x600.
+2. Keep a copy of `C:\WINDOWS\SYSTEM.INI`, then add `bgpaint=1` under `[display]` (add the section if
+   it is missing).
+3. Double-click [`BGPAINT.REG`](../dist/mach8/BGPAINT.REG): it sets the desktop colour to magenta, the
+   colour the driver paints over. In Display Properties, Background, set Wallpaper to (None).
+4. Restart Windows.
+
+`M8FINE.EXE` makes it look better by resending still areas with a finer dither.
+
+### Turn it off
+
+Remove the `bgpaint=1` line, choose any other desktop colour in Display Properties, Appearance, and
+restart. With `bgpaint=1` left in but another desktop colour, nothing is painted either.
+
+### Change its text
+
+The lettering is built into the driver, so changing it means a driver rebuild. From the repository
+root, on Windows with Python 3 and Pillow:
+
+```
+python tools/wallpaper/pentagrid.py export drivers/mach8_display/src/bglogo.h "YOUR TEXT" "Your subtitle"
+powershell drivers/mach8_display/src/build.ps1
+```
+
+The first line rewrites the lettering table; a font file can follow the subtitle. The second builds
+`M8DISP.DRV` with [Open Watcom](https://github.com/open-watcom/open-watcom-v2) (give `-Watcom <folder>`
+if it is not in the script's default place). Copy the new `M8DISP.DRV` to `C:\WINDOWS\SYSTEM` and
+restart. Keep the text about as long as the default: the table lives in the driver's code segment.
+With no text given, the export reproduces the shipped table byte for byte (checked 2026-12-06); a
+driver built with other text has not yet been run.
 
 ## Why it matters on an 8-bit bus
 
