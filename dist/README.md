@@ -14,7 +14,7 @@ says what was and was not tested.
 | **XT-IDE 32-bit disk driver** - the 8-bit XT-IDE / XT-CF card as a fast protected-mode disk (`XTIDEMP.MPD`) | [`xtide_mpd/`](xtide_mpd/) | Shipped; runs the 5160's `C:` drive |
 | **Mach8 display driver** - ATI Graphics Ultra at 800x600, 256 and 65,536 colours, with DirectDraw and Direct3D (`M8DISP.DRV`) | [`mach8/`](mach8/) | Preview; runs on the 5160 |
 | **DirectSound for the Sound Blaster Pro** - plays DirectSound straight to the card instead of through Windows' emulation (`SBDS.VXD`) | [`directsound/`](directsound/) | Shipped; tested on the 5160 |
-| **Network over SCSI** - a BlueSCSI with Wi-Fi as a DaynaPORT network adapter on the T130B (`DAYNANET.VXD`, `T130X.MPD`) | [`daynaport/`](daynaport/) | Shipped; tested on the 5160 |
+| **Network over SCSI, with a Wi-Fi tray icon** - a BlueSCSI with Wi-Fi as a DaynaPORT network adapter on the T130B, and a taskbar icon showing the Wi-Fi network and signal, with scan and join (`DAYNANET.VXD`, `T130X.MPD`, `DNTRAY.EXE`) | [`daynaport/`](daynaport/) | Shipped; tested on the 5160 |
 | **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk) | [`havedisk-sbpro/`](havedisk-sbpro/) | Shipped |
 | **LS-120 SuperDisk on the parallel port** - the vendor's driver, set up to install cleanly | [`ls120_vendor/`](ls120_vendor/) | Shipped |
 | **GlidePoint keypad** - the numeric keypad of the ALPS GlidePoint Keypad (`GPKEY.VXD`) | [`gpkey/`](gpkey/) | Shipped; tested on the 5160 |

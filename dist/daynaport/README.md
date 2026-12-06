@@ -75,4 +75,5 @@ six clean shutdowns. Boots 626-631 in `docs/captures/2026-12-05_blockwrite_card/
   padded WRITE also needs 0008, which DAYNANET finds through the `1C 7F` feature bit. Not run on the card.
 - Boards other than the Pico 2 W; any PC other than the 5160; DNTRAY's scan and join beyond the owner's check of
   the icon and menu.
-- The `DNTEST.EXE` and `DNTRAY.EXE` here are the card's copies; the working tree's builds differ from them.
+- The `DNTEST.EXE` and `DNTRAY.EXE` here are the card's copies. Builds of the same source in `drivers/daynaport/`
+  differ from them only in the build time stamp and header checksum (3-4 bytes), not in code.
