@@ -1,0 +1,100 @@
+# Network, Wi-Fi and more over a SCSI card: BlueSCSI v2 on a vintage PC
+
+A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
+
+**Status:** Preview. The files in `dist/daynaport/` are the ones running on the real 5160; the 3Com network card is disabled and the BlueSCSI is its only network adapter ([README](../dist/daynaport/README.md)).
+
+## Who this is for
+
+The idea is not specific to this machine. Anyone with a vintage PC and a SCSI card Windows 95 can drive gets a Wi-Fi network adapter with no free slot or IRQ, and a way to update the board's firmware from the PC itself. What is machine-specific, and what was only tested here:
+
+| Part | Needs | Tested on |
+|---|---|---|
+| Firmware patches (hosted LUNs, remote reboot, Wi-Fi power save off) | A BlueSCSI v2 on a Pico 2 W; other boards were not built | The real 5160 |
+| Windows 95 network driver (`DAYNANET.VXD`) | SCSI card whose driver passes the commands through | The real 5160, on `T130X.MPD` only |
+| `T130X.MPD` | Trantor T130B (53C400 chip) | The real 5160 |
+| Wi-Fi tray icon (`DNTRAY.EXE`), diagnostics (`DNTEST.EXE`) | `DAYNANET.VXD` | The real 5160 |
+
+Any SCSI adapter other than the T130B, and stock BlueSCSI or ZuluSCSI firmware, were not tested ([README](../dist/daynaport/README.md)).
+
+## The problem
+
+The 5160's 8-bit bus has few expansion slots, and every interrupt line is taken. The 3Com network card held a slot and IRQ 9 (which is IRQ 2 on this bus). No Windows driver existed for the BlueSCSI's DaynaPORT network emulation: the DOS and Mac drivers were the only ones ([`bluescsi/REPORT.md`](../bluescsi/REPORT.md); [`bluescsi/LENDERMAN.md`](../bluescsi/LENDERMAN.md)). Stock firmware also cannot interrupt the PC: a BlueSCSI never disconnects or reselects, so a driver has to poll.
+
+## What we built
+
+| Piece (file) | What it does | Status |
+|---|---|---|
+| Network driver (`DAYNANET.VXD`, `DAYNANET.INF`, `DAYNAIOS.VXD`) | A Windows 95 network adapter (an NDIS 3.0 driver; NDIS is Windows' network driver interface) over SCSI | Preview |
+| T130B SCSI driver (`T130X.MPD`) | Block transfers and a "doorbell" wake-up instead of polling; see [storage-drivers.md](storage-drivers.md) | Preview |
+| Wi-Fi tray icon (`DNTRAY.EXE`) | Shows the Wi-Fi network and signal; pause and resume; scan and join networks | Preview; the owner checked the icon and menu, scan and join otherwise untested |
+| Diagnostics (`DNTEST.EXE`) | Reports network state, doorbell and byte counters by block and by byte transfer | Preview |
+| BlueSCSI firmware (`.uf2`, `.bin`, patches 0001-0009) | Our patches against BlueSCSI-v2 `5e64e3b`; list below | Preview |
+| Remote firmware update from the 5160 | Put a new firmware file on the SD card over SCSI, then reboot the board | Shipped in the README; proved twice on the real machine |
+
+### Firmware patches ([`bluescsi/firmware/`](../bluescsi/firmware/))
+
+| Patch | In plain English |
+|---|---|
+| 0001 | Several devices behind one SCSI ID (hosted LUNs), enabled by `EnableLUNs`; off by default |
+| 0002 | Network reads the way a block-transfer SCSI chip wants them; receive queue 20 to 64 packets, dropping the new packet when full |
+| 0003 | A reboot command, so a firmware file put on the SD card is flashed without a power cycle |
+| 0004 | Network records padded to whole 128-byte blocks |
+| 0005 | The doorbell: the board selects the host when a frame arrives, so the host need not poll |
+| 0006 | Counters for doorbell and sends, so the host can see where frames wait |
+| 0007 | Wi-Fi power save off once joined; a dozing radio left frames at the access point for seconds |
+| 0008 | Accept a network write padded to whole blocks |
+| 0009 | A USB host build that logs attached devices; default build unchanged |
+
+`SHA256SUMS` in that folder covers only the first `.uf2` and patch 0001; the shipped build's checksums are in [`dist/daynaport/SHA256.TXT`](../dist/daynaport/SHA256.TXT). The ready-to-flash image is `BlueSCSI_Pico_2_DaynaPORT.uf2` in [`dist/daynaport/`](../dist/daynaport/) (patches 0001-0008). Design: [`bluescsi/DESIGN.md`](../bluescsi/DESIGN.md); template config: [`bluescsi/sdcard/bluescsi.ini`](../bluescsi/sdcard/bluescsi.ini).
+
+### Update the firmware from the PC itself
+
+With the Toolbox enabled in `bluescsi.ini`, the PC puts the new image on the SD card over SCSI, reads it back and compares, then asks the board to reboot and flash. A 699 KB image takes 109 s to put and 87 s to read back by the first method ([`bluescsi/REMOTE_ACCESS.md`](../bluescsi/REMOTE_ACCESS.md)); a later script put 685 KB in 60 s ([`docs/next_session_2026_12_07.md`](../docs/next_session_2026_12_07.md)). Plugging the board into a PC over USB (BOOTSEL) stays the recovery path.
+
+## Results
+
+Same 5160, 486 at 83 MHz, T130B on the 8-bit bus, 3Com card disabled for DaynaPORT figures. 1 MB file copies, five runs after a warm-up, every file identical, 0 retransmits ([capture](../docs/captures/2026-12-05_blockwrite_card/README.md), boot 631):
+
+| | DaynaPORT | 3Com 3C509B |
+|---|---|---|
+| PC to 5160 | 71, 89, 99, 100 KB/s (34 on the first after boot) | 36 KB/s |
+| 5160 to PC | 102, 117, 124, 117, 127 KB/s | 166 KB/s |
+| Ping, 1472 bytes | mean 21 ms | not measured |
+
+Sources for the 3Com column: [`docs/daynaport_network_writeup.md`](../docs/daynaport_network_writeup.md). The 3Com card still sends faster to the PC. Padding writes to whole blocks was worth it: before, the 5160-to-PC direction was 15 KB/s in the first build, 115-119 in the build before padding, and 102-127 after (same writeup). Six clean shutdowns since the shutdown fix (boots 626-631).
+
+## Try it
+
+Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You need a BlueSCSI v2 on a Pico 2 W with `EnableLUNs = 1` and Wi-Fi credentials, an empty `NE51.hda` image on the SD card, and a T130B at 0x340 with IRQ 3. On an Intel Inboard 386/PC one extra setting is needed first, listed in the README. The network driver was installed on the real machine by a route that needs a registry edit; Add New Hardware and Update Driver were not tried.
+
+## How it was done
+
+- Measure what the real SCSI chip does with short reads and fix the emulator's model of it before trusting a driver there ([plan](../docs/t130b_miniport_plan.md)).
+- Count bytes by mode on the card, then remove what costs: batching all queued frames into one write, padding it to whole blocks ([capture](../docs/captures/2026-12-05_blockwrite_card/README.md)).
+- Find out what the board can and cannot do before building: BlueSCSI never reselects, and reselection is not feasible on the board as built, so the doorbell holds a read parked and selects the host ([`bluescsi/RESELECT_PINS.md`](../bluescsi/RESELECT_PINS.md), [writeup](../docs/daynaport_network_writeup.md)).
+- Prove the patched firmware loaded before reading any result: `log.txt` shows the version.
+
+## In progress / planned
+
+| Item | Status |
+|---|---|
+| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | In progress. Patch 0009 runs and logs "USB host: running"; no device has attached. Waiting on a powered OTG (USB on-the-go) adapter ([`docs/next_session_2026_12_07.md`](../docs/next_session_2026_12_07.md), [`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
+| Bluetooth gamepad, then a serial link, using the Pico 2 W's own radio | Planned, after USB storage ([`docs/worklist.md`](../docs/worklist.md)) |
+| TLS offload: the board does the encryption, the PC keeps TCP. Idea from @andrew-hoffman | Assessed only; nothing built. Needs a Windows client and a Winsock shim ([`docs/bluescsi_tls_idea_2026_11_30.md`](../docs/bluescsi_tls_idea_2026_11_30.md)) |
+| DOS packet drivers: Chris Lenderman (@cml37) and Mike Brutman's `DP.COM` | Researched; both are real-mode ASPI drivers, nothing run on the T130B. A DOS route needs our own T130B ASPI layer ([`bluescsi/LENDERMAN.md`](../bluescsi/LENDERMAN.md), [worklist](../docs/worklist.md)) |
+| Receive filter in the firmware (drop broadcast and multicast the PC has not asked for) | Planned ([worklist](../docs/worklist.md)) |
+
+## Not done yet / not tested
+
+- Any SCSI adapter other than the T130B under `T130X.MPD`; stock BlueSCSI or ZuluSCSI firmware; boards other than the Pico 2 W; any PC other than the 5160.
+- Wi-Fi scan and join beyond the icon and menu check.
+- A target that disconnects on the real machine (the BlueSCSI does not).
+- The 3Com figures were measured with both cards enabled, the DaynaPORT figures with the 3Com card disabled, because two cards on one subnet broke TCP connects ([writeup](../docs/daynaport_network_writeup.md)).
+
+## Links
+
+- Source: [`bluescsi/`](../bluescsi/), [`dist/daynaport/`](../dist/daynaport/), [`drivers/daynaport/`](../drivers/daynaport/), [`drivers/t130b_mpd/`](../drivers/t130b_mpd/README.md)
+- Issue: [#50](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/50) (open), [#61](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61)
+- Docs: [network writeup](../docs/daynaport_network_writeup.md), [command spec](../docs/daynaport_command_spec.md)
+- Related: [storage-drivers.md](storage-drivers.md)

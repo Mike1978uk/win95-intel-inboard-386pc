@@ -1,0 +1,97 @@
+# SCSI cards, SuperDisk and CD-ROM drives on an XT
+
+The other storage on the real 5160: a Trantor T130B SCSI card with six devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
+
+**Status:** mixed, per item below. The T130B and LS-120 drivers are shipped; our own T130B driver (`T130X.MPD`) is a preview.
+
+## The problem
+
+An XT has an 8-bit bus, one interrupt controller with every line taken, and DMA that reaches only the first megabyte. Windows 95's own storage drivers assume none of that. A storage driver that reads fine but moves bytes wrongly is worse than one that fails, so each piece below was checked by reading data back, not by it installing.
+
+## What we built
+
+| Piece | What it does | Status |
+|---|---|---|
+| Trantor T130B SCSI card (`drivers/trantor_t130b/`) | Adaptec's own Windows 95 driver (`T130.MPD`), unaltered, with an install file edited for this machine: polling (no interrupt line free), then a variant that uses IRQ 3 | Shipped; real machine |
+| Own T130B driver (`T130X.MPD`, `drivers/t130b_mpd/`) | Replaces Trantor's driver so the BlueSCSI network adapter works; interrupt-driven, no polling | Preview; real machine |
+| LS-120 SuperDisk on the parallel port (`dist/ls120_vendor/`) | The vendor's own driver, with its probe switches set in the install file | Shipped; real machine |
+| Parallel-port LS-120 in 86Box | Emulator model of the drive and its parallel-port bridge, merged upstream (86Box PR #8010) | Merged 2026-09-21 |
+| MicroSolutions BackPack CD-ROM (`drivers/microsolutions_backpack/`) | Parallel-port CD-ROM drive; reverse-engineered from its DOS driver and modelled in 86Box (PR #8012) | Emulator only; merged |
+| XT-IDE CD-ROM DOS driver (`drivers/xtide_cdrom/`) | An ATAPI CD-ROM driver for DOS over an XT-IDE card; kept as reference code | Reference, not ours |
+| SCSI cache reader (`SCSICACH.EXE`, `dist/scsicache/`) | Lists each SCSI device's read and write cache settings | Shipped |
+
+### Trantor T130B ([#19](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/19), [#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42))
+
+The T130B is an 8-bit ISA SCSI card with no DMA, so the machine's DMA limits cannot affect it ([README](../drivers/trantor_t130b/README.md)). On the real machine, 2026-09-06, Windows 95 drove the whole SCSI chain in protected mode, with the real-mode SCSI drivers removed from `CONFIG.SYS`. All six devices enumerated; media transfers were not tested in that run. The chain on the real machine then:
+
+| ID | Device |
+|---|---|
+| 0 | Fujitsu magneto-optical drive |
+| 2 | Nakamichi CD changer |
+| 3 | Zip 100 |
+| 4 | HP DAT tape |
+| not recorded | Yamaha CD-RW |
+| 5 | BlueSCSI (see [bluescsi.md](bluescsi.md)); an Iomega Jaz was seen here on 2026-10-21, before the BlueSCSI |
+| 6 | UMAX scanner |
+
+(IDs from [the T130B README](../drivers/trantor_t130b/README.md) and [`docs/5160_tuned_config.md`](../docs/5160_tuned_config.md); the README does not give the Yamaha's ID, and the Jaz's current ID is not recorded. The BlueSCSI was added after the 2026-09-06 run.)
+
+**An interrupt for the card.** Every interrupt line on the XT's single interrupt controller was in use. The 3Com network card ran at "IRQ 9", which on this bus is IRQ 2; a patch to Windows' interrupt handler delivers it, which freed IRQ 3 for the T130B. A 1 MB copy to the Zip took 14.3 s on IRQ 3 against 18.9 s polled ([#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42), 2026-09-27).
+
+### Our own T130B driver (`T130X.MPD`, [#61](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61))
+
+Trantor's driver reads a block the SCSI chip never finished, so short replies arrive as stale bytes; disks never showed it because sectors fill whole blocks. Every network packet from the BlueSCSI was lost. Plan and history: [`docs/t130b_miniport_plan.md`](../docs/t130b_miniport_plan.md).
+
+What `T130X.MPD` does: block transfers only where the length is certain, byte transfers otherwise; interrupts on IRQ 3 and reselection (a target reconnecting when it has data) instead of polling.
+
+- On the real machine, 2026-12-03: short reads exact, writes of 1, 3 and 8 sectors read back exact, first clean network frame answered in 28.8 ms; an empty network poll took about 12 ms where Trantor's driver took about 139 ms ([capture](../docs/captures/2026-12-03_t130x_card/README.md)).
+- Frame reads of about 2.9 KB: 10.7-14 ms in block mode against 170-208 ms by byte transfers; about 190 KB/s against about 16 KB/s ([capture](../docs/captures/2026-12-04_blk2_card/README.md)).
+- Interrupt and reselection path: tested in 86Box with a target that disconnects. On the real machine the BlueSCSI never disconnects, so that path behaved as before ([captures](../docs/captures/2026-12-04_t130x_stage2_card/)).
+
+Not tested: a real target that disconnects, Zip, Jaz or CD on the new driver, long soak.
+
+### LS-120 SuperDisk ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))
+
+The vendor's Windows 95 driver probes ports that alias onto the interrupt controller on an XT bus, and the keyboard dies. The fix is to move the driver's switches into the install file so they apply before anyone has to type them ([README](../dist/ls120_vendor/README.md)). One patched byte skips an empty second-device probe: driver start-up went from about 49 s to about 6 s (113 ticks against 891-897).
+
+On the real machine: the drive enumerates, 3.4 MB read back byte-identical by a different driver, 36,735,152 bytes verified at 75-99 KiB/s with the optional `/fe` switch. Not tested: boot with the drive unpowered, the negotiated transfer mode on the Windows path, other drives or bridges.
+
+The 86Box model that came out of it: the parallel-port bridge, the SuperDisk drive type, and later fixes so the vendor drivers run on it ([86Box #8010](https://github.com/86Box/86Box/pull/8010), merged 2026-09-21; follow-ups [#8078](https://github.com/86Box/86Box/pull/8078) and [#8099](https://github.com/86Box/86Box/pull/8099), listed in the [README](../docs/archive/README_2026_12_06.md)).
+
+### BackPack CD-ROM ([#37](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/37))
+
+Two people asked for a second parallel-port bridge: @andrew-hoffman and @JoshRodd. The drive's DOS driver (23,591 instructions) was disassembled and the bridge modelled in 86Box ([#8012](https://github.com/86Box/86Box/pull/8012), merged 2026-09-21; a regression it caused was fixed in #8078). Nothing here ships for the real machine ([notes](../drivers/microsolutions_backpack/README.md)).
+
+### XT-IDE CD-ROM driver and SCSI cache reader
+
+`drivers/xtide_cdrom/` is a DOS CD-ROM driver for ATAPI drives on an XT-IDE card, by @OBattler (86Box's developer) from lpproj's generic driver, contributed by @andrew-hoffman. It was the only working code for the card's data latch that we found, and the reference for the disk driver. Two builds exist and only `xtidecd(1).sys` is correct ([README](../drivers/xtide_cdrom/README.md)). Not tested by us on the real machine.
+
+`SCSICACH.EXE` reads each device's cache page through Windows 95's ASPI layer and never changes a setting ([README](../dist/scsicache/README.md)); example output from the real machine: [`docs/captures/2026-10-21_scsicache/`](../docs/captures/2026-10-21_scsicache/README.md).
+
+## Results
+
+Numbers are quoted above beside each piece, each with its source.
+
+## Try it
+
+- T130B: [`drivers/trantor_t130b/`](../drivers/trantor_t130b/README.md) (the unaltered Trantor files and the edited install files; there is no `dist/` folder for it).
+- `T130X.MPD`: [`dist/daynaport/`](../dist/daynaport/README.md).
+- LS-120: [`dist/ls120_vendor/`](../dist/ls120_vendor/README.md).
+- SCSI cache reader: [`dist/scsicache/`](../dist/scsicache/README.md).
+
+## How it was done
+
+- Run a known-good driver as a control before debugging your own: Adaptec's T130B driver was the control for the XT-IDE miniport ([costing](../docs/scsi_miniport_costing.md)).
+- Measure the real SCSI chip on the real machine with small probe programs, and fix the emulator's model until it matches line for line ([plan](../docs/t130b_miniport_plan.md)).
+- Read data back with a different driver or on the host, so a symmetric error cannot cancel itself.
+
+## Not done yet / not tested
+
+- Reads and writes to MO, Zip, CD and CD-RW media under the first T130B driver run (devices enumerated only).
+- Any SCSI card other than the T130B under `T130X.MPD`.
+- BackPack on the real machine under Windows; the XT-IDE CD-ROM driver on the real machine.
+
+## Links
+
+- Issues: [#19](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/19), [#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22), [#37](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/37), [#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42), [#61](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61)
+- Related pages: [xtide-driver.md](xtide-driver.md), [bluescsi.md](bluescsi.md), [retired.md](retired.md)
