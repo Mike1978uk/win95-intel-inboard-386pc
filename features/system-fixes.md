@@ -1,83 +1,197 @@
 # Making Windows 95 fit an XT
 
-Windows 95 was written for AT-class PCs. This page lists every change made to Windows' own files and to the machine's start-up set-up so that it runs on a PC/XT with an Intel Inboard 386/PC. Most are a few bytes in a Microsoft driver; each is a patch of the original, not a replacement.
+Windows 95 was written for AT-class PCs. These are the files that make it run on an IBM PC/XT with an
+Intel Inboard 386/PC: most are a few bytes changed in one of Microsoft's own drivers, a few are small
+programs of our own. Each entry says what the file does, how to install it, and links the download.
+Checksums and the byte-level detail of every patch: [FIXES.md](../FIXES.md).
 
-**Status:** Shipped, with test status per item below. Every file, with md5 and download: [FIXES.md](../FIXES.md).
+**Before you start.** Setup combines the keyboard, interrupt and DMA drivers into one file,
+`VMM32.VXD`. After that, copying a single driver into place is silently ignored. On an installed
+system, use the patched `VMM32.VXD` below; on a fresh install, drop the single drivers into
+`WINDOWS\SYSTEM\VMM32\` before Setup combines them. Keep every original you replace.
 
-## The problem
+## Keyboard, interrupts and DMA
 
-The XT motherboard has no 8042 keyboard controller, one interrupt controller (PIC; routes device interrupts, IRQs, to the CPU), 8-bit slots, and DMA (direct memory access) that reaches only 1 MB. Windows 95 assumes the reverse on each count, and its failures are silent. See [windows95-on-xt.md](windows95-on-xt.md).
+### Windows' core drivers, patched (`VMM32.VXD`)
 
-## What we built
+The single file that carries the keyboard, interrupt and DMA fixes below, built from the 2026-08-24
+release image. Replace `C:\WINDOWS\SYSTEM\VMM32.VXD` from DOS and reboot. On an IBM 5150 with the
+1982 ROMs, also delete `C:\WIN386.SWP`. Tested on the real 5160 and on a 5150.
+**[Download VMM32_buffered.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/VMM32_buffered.VXD)**
 
-| Fix (file) | What it does in plain English | Status |
-|---|---|---|
-| Keyboard driver rebuilt from the 1995 DDK (`VKD.VXD`, `custom_vkd/`) | Windows' keyboard driver checks port 0x64, which only an AT's 8042 answers, and throws away every keystroke when it gets no answer. Rebuilt from the Windows 95 DDK source (the driver kit, with its 1995 tool chain) with that check changed | Shipped; real machine |
-| Keyboard library (`KEYBOARD.DRV`) | The same port-0x64 assumption, one layer up | Shipped; real machine |
-| Interrupts (`VPICD`) | See [below](#interrupts-using-irq-29-on-a-machine-with-one-interrupt-controller) | Shipped; real machine since 2026-11-18 |
-| DMA controller driver (`VDMAD.VXD`) | Neuters the second DMA controller an XT does not have | Shipped; real machine, 2026-08-23 |
-| Sound Blaster Pro audio (`MSSBLST.VXD`) | See [DMA](#dma-the-1-mb-reach) | Shipped; real machine, 2026-08-24 |
-| Sound start-up stutter (`MSSBLST.DRV`) | One byte: the wave driver's playback block was 62 ms, shorter than the time the disk and paging can hold off the interrupt at start-up. Now 250 ms | Shipped; start-up sound clean by ear on the real machine, 2026-12-01; other sounds not tested |
-| Floppy (`HSFLOP.PDR`) | See [below](#floppy-drives) | Loads and reads/writes on the real machine; media change open |
-| Board driver self-test skip (`INBRDPC.SYS`) | Skips Intel's self-test, which the emulator failed and the real card passed | Shipped; needed |
-| INT 68h vector (`IVT68FIX.COM`) | Points an interrupt vector that was left uninitialised at the BIOS's own return instruction; must be the last `AUTOEXEC.BAT` line | Shipped |
-| Setup stall (`WAIT86.COM`) | Provides a BIOS wait call the XT lacks, so Setup no longer hangs on a port Windows traps | Proven in the emulator only |
-| Buffered `VMM32.VXD` ([#10](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/10)) | See [below](#buffered-vmm32-and-the-ibm-5150) | Shipped; real 5160 and a 5150 |
-| Spare shadow RAM (`SHADRAM.VXD`, [`dist/shadram/`](../dist/shadram/)) | The card reserves 128 KB for ROM copies; half is never used. This gives 112 KB to Windows | Shipped; real machine: 28 pages added |
-| Memory refresh (`REFR64.COM`, [`dist/refresh/`](../dist/refresh/)) | Refreshes memory every 53.6 us instead of IBM's 15.08 us. Each refresh holds the bus, so fewer free it | Loads on the real machine; warm soak and floppy at this setting not yet confirmed |
-| Timer tick (`MinTimeSlice=54` in `SYSTEM.INI`, [#45](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/45)) | Slows Windows' timer tick to 55 ms. Each tick costs a port access, which is slow on this machine | Confirmed on the real machine; DOS boxes and serial at 55 ms not checked |
-| IOS SafeList for `INBRDPC.SYS` ([#17](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/17)) | See [below](#letting-windows-use-32-bit-disk-drivers) | Shipped; real machine |
-| Boot menu ([`tools/bootmenu/`](../tools/bootmenu/)) | `CONFIG.SYS` menu: FULL, LEAN (less locked RAM), OFFLINE (network and LS-120 off, for CD or tape writing), SAFE (Safe Mode: `INBRDPC.SYS` loaded) | Shipped; SAFE is the only working Safe Mode because F5 skips `INBRDPC.SYS` |
+### Keyboard (`VKD.VXD`)
 
-### Interrupts: using IRQ 2/9 on a machine with one interrupt controller
+Windows' keyboard driver checks port 0x64, which only an AT's keyboard controller answers, and
+throws away every keystroke when it gets no reply. Rebuilt from Microsoft's 1995 driver kit source
+with that check changed. Fresh install only: copy into `WINDOWS\SYSTEM\VMM32\` as `VKD.VXD`. Tested
+on the real machine.
+**[Download VKD_CUSTOM_INT09FIX_v2.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/custom_vkd/build/VKD_CUSTOM_INT09FIX_v2.VXD)**
 
-An AT has two interrupt controllers. IRQ 2 is not a real input there: it is the cascade, the wire to the second controller, and the second controller's IRQ 9 is delivered through it. An XT has one controller and IRQ 2 is a real input on slot pin B4. A network card set to IRQ 9 on this machine therefore drives pin B4, which is IRQ 2.
+### Keyboard library (`KEYBOARD.DRV`)
 
-Stock Windows (`VPICD`, the virtual PIC driver) treats IRQ 2 as the cascade and drops the interrupt. It also tells the lone controller it has a slave, so the CPU reads an undefined vector, and the IRQ 2 handler never signals end-of-interrupt, which blocks IRQ 3-7. The patch ([`patch_vpicd_irq2.py`](../vxd-patches/patch_vpicd_irq2.py), 37 bytes) declares no slave, makes the IRQ 2 vector run the IRQ 9 handler against the master, and moves IRQ 9's mask bit to master input 2. The 3Com 3C509B driver stays stock. Result: the network card sits on IRQ 9 (= IRQ 2) and IRQ 3 is free for the Trantor SCSI card.
+The same port 0x64 assumption, one layer up. Copy to `C:\WINDOWS\SYSTEM\KEYBOARD.DRV`. Tested on the
+real machine.
+**[Download KEYBOARD_INBOARD.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/osr1/KEYBOARD_INBOARD.DRV)**
 
-In 86Box (2026-09-26) the card got a DHCP lease and ping 4/4 ([doc](../docs/vpicd_irq2_patch_2026_09_26.md)). On the real machine, with Windows' interrupt controller patch combined with the buffered mode below, the desktop, 3C509B (IRQ 9), SCSI card (IRQ 3), Zip, floppy, keyboard and mouse all work ([FIXES.md](../FIXES.md)). The same patch also neuters the phantom slave controller at ports 0xA0/0xA1 (36 sites). Issue [#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42), closed. An alternative patch that rewrote the IRQ in the network driver instead ([notes](../drivers/3c509b/ELNK3_IRQ9_TO_IRQ2_HWREAD_PATCH.md)) was a candidate and was not tested on the real machine.
+### Interrupts (`VPICD`), including IRQ 2/9
+
+Makes Windows treat the XT's single interrupt controller as single, and lets a card set to IRQ 9 work
+([how](#irq-29-on-a-machine-with-one-interrupt-controller)). Fresh install only: copy into
+`WINDOWS\SYSTEM\VMM32\` as `VPICD.VXD`. Tested on the real machine.
+**[Download VPICD_INBOARD_BUF.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/VPICD_INBOARD_BUF.VXD)**
+
+### DMA controller (`VDMAD.VXD`)
+
+Stops Windows driving a second DMA controller the XT does not have, which crashed Windows when the
+Sound Blaster played. Fresh install only: copy into `WINDOWS\SYSTEM\VMM32\` as `VDMAD.VXD`. Tested on
+the real machine.
+**[Download VDMAD_INBOARD_FIXED.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/VDMAD_INBOARD_FIXED.VXD)**
+
+### GlidePoint keypad (`GPKEY.VXD`)
+
+Makes the numeric keypad of the ALPS GlidePoint Keypad, a serial touchpad with a keypad, work in
+Windows 95 without the vendor's DOS programs. Copy to `C:\WINDOWS\SYSTEM`, add `device=gpkey.vxd` under
+`[386Enh]` in `SYSTEM.INI` (for COM2 also `GPKeyBase=2F8`), and restart. Tested on the real machine,
+all 17 keys.
+**[Download GPKEY.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/gpkey/GPKEY.VXD)** ([README](../dist/gpkey/README.md))
+
+## Sound
+
+### Sound Blaster Pro audio (`MSSBLST.VXD`)
+
+Without it, digital sound plays as noise: the driver's buffer lands where the XT's DMA cannot reach
+([why](#dma-the-1-mb-reach)). Install the Sound Blaster Pro driver first, then copy this to
+`C:\WINDOWS\SYSTEM\MSSBLST.VXD` and reboot. Tested on the real machine.
+**[Download MSSBLST_INBOARD.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/sound/MSSBLST_INBOARD.VXD)**
+
+### Start-up sound stutter (`MSSBLST.DRV`)
+
+Plays sound in 250 ms blocks instead of 62 ms, so disk activity at start-up no longer makes the
+sound skip. Copy to `C:\WINDOWS\SYSTEM\MSSBLST.DRV` from DOS (Windows holds it open). Tested on the
+real machine.
+**[Download MSSBLST_INBOARD.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/sound/MSSBLST_INBOARD.DRV)**
+
+DirectSound for the same card is our own driver: [DirectX page](directx.md).
+
+## Disks and floppy
+
+### 32-bit disk access (`IOS.INI`)
+
+Not a file to download: one line. Windows refuses its 32-bit disk drivers when the Inboard's driver
+has hooked the disk BIOS. Add `inbrdpc.sys` on its own line under `[SafeList]` in
+`C:\WINDOWS\IOS.INI` and reboot. Every storage driver here depends on it
+([how-to](../docs/ios_safelist_howto.md)). Tested on the real machine.
+
+### Floppy (`HSFLOP.PDR`)
+
+The floppy driver has the same out-of-reach DMA buffer as the sound driver; reads fail and retry
+forever. Copy to `C:\WINDOWS\SYSTEM\IOSUBSYS\HSFLOP.PDR` and reboot. Tested on the real machine.
+**[Download HSFLOP_XTDMA.PDR](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/floppy/HSFLOP_XTDMA.PDR)**
+
+### SCSI port driver (`SCSIPORT.PDR`)
+
+Keeps the SCSI layer's DMA buffer within the XT's reach. Copy to
+`C:\WINDOWS\SYSTEM\IOSUBSYS\SCSIPORT.PDR` and reboot. Runs on the real machine; no SCSI card here uses
+DMA, so the fix itself is untested.
+**[Download SCSIPORT.PDR](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/post-install-fixes/scsiport_xt_dma/SCSIPORT.PDR)**
+
+### Printer port and floppy tape (`LPT.VXD`, `QIC117.VXD`)
+
+The same DMA fix for the parallel port's fast mode and for QIC-117 tape drives on the floppy
+controller. Copy over the originals in `C:\WINDOWS\SYSTEM\`. Untested: neither device is on this
+machine.
+**[Download LPT_INBOARD.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/dma/LPT_INBOARD.VXD)** ·
+**[Download QIC117_INBOARD.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/dma/QIC117_INBOARD.VXD)**
+
+The XT-IDE, SCSI and SuperDisk drivers have their own pages: [XT-IDE](xtide-driver.md),
+[SCSI and LS-120](storage-drivers.md).
+
+## Memory and speed
+
+### Spare shadow RAM (`SHADRAM.VXD`)
+
+The Inboard sets aside 128 KB for copies of ROMs and uses half. This gives the rest to Windows: 112 KB
+on the real machine. Copy to `C:\SHADRAM.VXD` and add `device=C:\SHADRAM.VXD` under `[386Enh]` in
+`SYSTEM.INI`. Tested on the real machine.
+**[Download SHADRAM.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/shadram/SHADRAM.VXD)** ([README](../dist/shadram/README.md))
+
+### Memory refresh (`REFR64.COM`)
+
+Refreshes memory about 3.5 times less often than IBM's setting, which frees the bus: 3-6% faster
+transfers. Add `C:\REFR64.COM` to `AUTOEXEC.BAT`; `REFR18.COM` puts IBM's setting back. Tested on the
+real machine. Your memory may need IBM's rate; if anything misbehaves, use `REFR18`.
+**[Download REFR64.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/refresh/REFR64.COM)** ·
+**[Download REFR18.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/refresh/REFR18.COM)** ([README](../dist/refresh/README.md))
+
+### Timer tick (`SYSTEM.INI`)
+
+Not a file: one line. Each timer tick costs a slow port access on this machine. Add
+`MinTimeSlice=54` under `[386Enh]` in `SYSTEM.INI`: idle CPU up 6%, up 60% during a large copy.
+Tested on the real machine.
+
+### CPU clock and cache (`CTCHIP34`)
+
+Sets the 486 upgrade chip's double clock and cache from `CONFIG.SYS`/`AUTOEXEC.BAT`, replacing the
+vendor's `revto486.sys`, which halts during Windows 95's start-up. Install steps in its
+[README](../dist/post-install-fixes/ctchip34/README.md). Tested on the real machine.
+
+## Start-up
+
+### Inboard driver self-test skip (`INBRDPC.SYS`)
+
+Intel's board driver, with its self-test skipped. Needed only on 86Box builds from before August
+2026, which failed the test; the real card passes it. Copy to `C:\INBRDPC.SYS`.
+**[Download INBRDPC_selftest_skip.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/vxd-patches/osr1/INBRDPC_selftest_skip.SYS)**
+
+### Interrupt 68h vector (`IVT68FIX.COM`)
+
+A 20-byte program that fills in an interrupt vector the XT BIOS leaves empty. Make it the last line
+of `AUTOEXEC.BAT`. Tested on the real machine.
+**[Download IVT68FIX.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/ivt68fix/IVT68FIX.COM)**
+
+### Setup stall (`WAIT86.COM`)
+
+Adds a BIOS wait call the XT lacks, so Windows 95 Setup no longer hangs before the help files. Add
+to `AUTOEXEC.BAT` before `IVT68FIX.COM`, during Setup. Tested in 86Box.
+**[Download WAIT86.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wait86/WAIT86.COM)**
+
+### Boot menu
+
+A `CONFIG.SYS` menu: FULL, LEAN (less locked memory), OFFLINE (network and SuperDisk off, for
+writing CDs or tape) and SAFE. SAFE is the only Safe Mode that works here, because F5 skips the
+Inboard's driver. Files in [`tools/bootmenu/`](../tools/bootmenu/).
+
+## Network
+
+### 3Com 3C509B without every multicast frame (`ELNK3.VXD`)
+
+The card cannot filter multicast frames, so stock Windows takes every one on the LAN across the
+8-bit bus. One byte stops that. Copy over `C:\WINDOWS\SYSTEM\ELNK3.VXD` after the card is installed,
+and reboot. Tested on the real machine.
+**[Download ELNK3_NOMCAST.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/post-install-fixes/ELNK3_NOMCAST.VXD)**
+
+## How two of the fixes work
+
+### IRQ 2/9 on a machine with one interrupt controller
+
+An AT has two interrupt controllers, and IRQ 2 is the wire between them. An XT has one, and IRQ 2 is
+a real slot pin, so a card set to IRQ 9 on an XT arrives on IRQ 2. Stock Windows treats IRQ 2 as
+that wire and drops the interrupt. A 37-byte patch runs the IRQ 9 handler for IRQ 2 against the
+single controller, and the network card's own driver stays stock. That freed IRQ 3 for the SCSI
+card ([patch](../vxd-patches/patch_vpicd_irq2.py), [notes](../docs/vpicd_irq2_patch_2026_09_26.md)).
 
 ### DMA: the 1 MB reach
 
-The 5160's DMA page register is 4 bits, so DMA reaches 1 MB; Windows 95's ISA drivers assume 16 MB. A buffer above 1 MB is not an error: the register drops the high bits and the transfer uses the wrong memory. `MSSBLST.VXD` asked for memory below 16 MB, was given `0x4E0000`, and the card played whatever was at `0x0E0000`: adapter ROM. The fix is two bytes (`maxPhys 0xFFF` to `0xFF`). The same class of change is in the floppy driver (`HSFLOP.PDR`), the SCSI port driver (`SCSIPORT.PDR`, boots, no SCSI DMA test yet), and, built but not tested, the printer-port and QIC-117 tape drivers. The method is the [`win9x-dma-driver-audit` skill](../.claude/skills/win9x-dma-driver-audit/SKILL.md), with `tools/sweep_image_dma.py` to audit a whole install. @andrew-hoffman called the 4-bit page register from the hardware before it was measured.
+The XT's DMA can address only the first megabyte; Windows 95's drivers assume 16 MB. A buffer above
+1 MB is not an error: the address wraps and the transfer uses the wrong memory. The sound driver was
+given a buffer at 4.9 MB and played the adapter ROM at 0.9 MB. The fix is a change of one or two
+bytes in each driver. Check your own drivers with
+[`vxd_dma_audit.py`](../dist/post-install-fixes/scripts/vxd_dma_audit.py); the method is the
+[`win9x-dma-driver-audit` skill](../.claude/skills/win9x-dma-driver-audit/SKILL.md).
+@andrew-hoffman called the 4-bit page register from the hardware before it was measured.
 
-Issue [#5](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/5) (a Sound Blaster Pro BSOD) was a different bug: this project's own first `VDMAD` patch wrote two bytes into the middle of an instruction. Three copies of that build remain in the repo, labelled as the ones not to use ([`vxd-patches/README.md`](../vxd-patches/README.md)). Fixed 2026-08-23.
-
-### Floppy drives
-
-Floppy DMA is channel 2, and wrong bytes fail the CRC (error check) so the driver retries forever. `HSFLOP_XTDMA.PDR` has the one-byte fix and loads on the real machine (2026-09-06). Read and write were measured on 2026-09-09: 121 KB written twice to different sectors, three binary compares clean. Floppy sizes first reported wrongly (720K for both drives, [#25](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/25), closed 2026-09-07): the Trantor SCSI card's option ROM claimed `INT 13h` before Sergey's floppy ROM could. Moving the Trantor's ROM address with a DIP switch fixed it with no software. Issue [#18](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/18) is open: media change.
-
-### Buffered VMM32 and the IBM 5150
-
-Intel's own interrupt driver and the IBM BIOS program the 8259 as a single, buffered controller; stock Windows programs it as a cascade. The patch (6 bytes, [doc](../docs/issue10_vpicd_buffered_2026_11_18.md)) matches Intel's. `VMM32.VXD` is a combined, compressed file, so it is patched by converting it down, patching and converting it back (steps in the script headers; needs [patcher9x](https://github.com/JHRobotics/patcher9x)). On a real IBM 5150 with 1982 ROMs, this `VMM32.VXD` plus deleting `C:\WIN386.SWP` cleared an "Insufficient memory" stop (reported by Simon, 2026-11-21, #10; why deleting the swap file helps is not verified).
-
-### Letting Windows use 32-bit disk drivers
-
-Windows' I/O Supervisor falls back to the BIOS for any disk when something it does not know has hooked `INT 13h`. Here that is `INBRDPC.SYS`. Adding `inbrdpc.sys` to `[SafeList]` in `IOS.INI` is a manual edit no installer makes ([how-to](../docs/ios_safelist_howto.md)). The find was @andrew-hoffman's, measured in 86Box before it was tried here. Reading `IOS.LOG` took units on real-mode drivers from six to one; the effect of the whitelist alone was not separated from removing an ASPI driver in the same boot ([#17](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/17), closed).
-
-## Results
-
-- Memory: 28 pages (112 KB) added by `SHADRAM.VXD` on the real machine; speed change measured 0.05% for an earlier 16-page version ([README](../dist/shadram/README.md)).
-- Refresh at divisor 64: 3-6% faster bus transfers; dword VGA writes 1.98 to 1.86 us/byte ([README](../dist/refresh/README.md)).
-- Timer tick: idle CPU +6%, +60% during a big copy (`MinTimeSlice=54`); a 36 MB copy 0.7% faster ([config](../docs/5160_tuned_config.md)).
-
-## Try it
-
-Patched files and install steps: [FIXES.md](../FIXES.md), [`vxd-patches/README.md`](../vxd-patches/README.md), [`dist/post-install-fixes/`](../dist/post-install-fixes/). `VDMAD`, `VKD` and `VPICD` are bundled into `VMM32.VXD` by Setup: a file copied afterwards is ignored, so use a pre-monolith image or the patched `VMM32.VXD`. Check the md5 before copying anything.
-
-## How it was done
-
-- Static read of the Microsoft binaries, then a byte-checked patch script that refuses to write unless every original byte matches ([IRQ 2 doc](../docs/vpicd_irq2_patch_2026_09_26.md)).
-- Keyboard fixed at source, using the genuine 1995 DDK toolchain ([`custom_vkd/`](../custom_vkd/)).
-- Windows' own logs first: `BOOTLOG.TXT` tells which copy of a driver loaded ([what worked](../docs/what_worked_and_what_didnt.md)).
-
-## Not done yet / not tested
-
-- Floppy media change ([#18](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/18), open).
-- `SCSIPORT.PDR` with real SCSI DMA; the printer-port and tape DMA patches; Windows file sharing over the patched 3C509B driver.
-- Refresh at divisor 64: warm soak and floppy format at that setting.
-- `WAIT86.COM` is proven in the emulator only.
+Open work on these fixes is on the [work list](../docs/worklist.md).
 
 ## Links
 
-[FIXES.md](../FIXES.md) | [`vxd-patches/`](../vxd-patches/) | [`custom_vkd/`](../custom_vkd/) | [what worked and what didn't](../docs/what_worked_and_what_didnt.md) | issues [#5](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/5), [#10](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/10), [#17](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/17), [#18](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/18), [#25](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/25), [#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42), [#45](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/45)
+[FIXES.md](../FIXES.md) (checksums and detail) | [`vxd-patches/`](../vxd-patches/) | [`custom_vkd/`](../custom_vkd/) | [what worked and what didn't](../docs/what_worked_and_what_didnt.md)

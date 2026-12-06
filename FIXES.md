@@ -408,8 +408,8 @@ memory, not speed: the previous version measured no speed change. Details: [`dis
 **[⬇ REFR64.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/refresh/REFR64.COM)** · 13 bytes · md5 `760e4a8b` · **[⬇ REFR18.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/refresh/REFR18.COM)** (undo) · md5 `4e3e1ea3`
 
 Refresh every 53.6 us instead of IBM's 15.08 us; each refresh holds the bus, so fewer free it.
-3-6% faster transfers on the 5160, cold soak clean. Warm soak and floppy at divisor 64 still to
-confirm. Run from `AUTOEXEC.BAT`. [`dist/refresh/README.md`](dist/refresh/README.md), #33.
+3-6% faster transfers on the 5160; cold and warm soaks clean, floppy format and compare clean at
+divisor 64. Run from `AUTOEXEC.BAT`. [`dist/refresh/README.md`](dist/refresh/README.md), #33.
 
 ### `SCSIPORT.PDR` — DMA buffer within the XT's 20-bit reach
 

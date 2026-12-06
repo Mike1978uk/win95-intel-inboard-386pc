@@ -62,6 +62,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 ### Later
 
 - [ ] **S5 Demoscene end** - cycle-exact speaker/DAC tricks, later study.
+- [ ] **SB Pro fixes, untested parts** (*local*) - `MSSBLST.DRV` 250 ms block: sounds other than start-up; Have Disk package `dist/havedisk-sbpro/` never installed.
 - [ ] **dxdiag Music tab fault, card only (owner, 11-24)** - USER.EXE `0004:4E8E` on slider drag; no repro in bed. -> docs/next_session_2026_11_25.md
 
 ## Storage and peripherals
@@ -79,6 +80,8 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ### Later
 
+- [ ] **DMA patches without a test** (*local*) - `SCSIPORT.PDR` (no DMA SCSI card here), `LPT_INBOARD.VXD` (ECP), `QIC117_INBOARD.VXD` (no tape on the floppy controller); `ELNK3_NOMCAST.VXD` file sharing and long sessions. -> FIXES.md
+- [ ] **WAIT86.COM on a real Setup** (*local*) - proven in 86Box only.
 - [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
 - [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
 - [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06)** - the Pico 2 W's own radio (CYW43 + BTstack), no dongle: a Bluetooth gamepad as a joystick for games, then a serial link; shares the radio with the DaynaPORT WiFi. After USB storage.

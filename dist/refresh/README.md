@@ -8,6 +8,6 @@ Run it from `AUTOEXEC.BAT` before Windows (see `tools/bootmenu/AUTOEXEC.BAT`). W
 reprogram channel 1 (checked in the emulator, not yet on the 5160). Source: `tools/refresh/REFR64.ASM`, `REFR18.ASM` (13 bytes each).
 
 Measured on the real 5160: 3-6% faster bus transfers; dword VGA writes 1.98 -> 1.86 us/byte; a cold
-soak clean. Not yet confirmed: a warm soak from a clean boot without COMrade loaded, and floppy read
-and format at divisor 64. Your DRAM may need refresh more often than ours - if anything misbehaves,
+soak clean; a warm soak from a clean boot clean (2026-10-10), and floppy format and compare at divisor
+64 clean (2026-10-11). Your DRAM may need refresh more often than ours - if anything misbehaves,
 use REFR18. Details: `docs/mach8_card_coverage.md`, "DRAM refresh"; issue #33.
