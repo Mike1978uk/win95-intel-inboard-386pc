@@ -242,3 +242,6 @@ vm_*/86box.cfg.prefpu
 # Driver copies beside card captures: rebuildable from each run's source commit (owner, 12-01).
 docs/captures/**/M8DD32.DLL
 docs/captures/**/M8DISP.DRV
+
+# Mach8 card build folders: local only (owner, 2026-12-06).
+drivers/mach8_display/src/build_card*/
