@@ -2348,7 +2348,7 @@ still appeared. Second attempt: intercept *every write* to that specific 3-byte 
 reasoning that `INBRDPC.SYS`'s own `INT 15h AH=87h` ROM-copy was overwriting the one-shot patch after
 init. **Also didn't work.**
 
-Root-caused why with live disassembly of the actual `INBRDPC.SYS` code (`inbrdpc_live_dump.bin`,
+Root-caused why with live disassembly of the actual `INBRDPC.SYS` code (`hardware/inbrdpc_live_dump.bin`,
 already-existing live-capture mechanism from earlier this session) around the real `INT 15h AH=87h`
 call site (found by searching for literal references to offset `0x2C6`, at file offset `0xA5D3`:
 `lea bx,[0x2c6]` immediately followed by `mov ah,0x87 / int 0x15`): **`CS:0x2C6` is not a static

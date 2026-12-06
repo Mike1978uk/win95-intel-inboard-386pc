@@ -13,6 +13,11 @@ been re-derived and now lives in:
 
 If something here contradicts one of those three, those three win.
 
+The emulator planning documents from July and August 2026 (`IMPLEMENTATION_ROADMAP.md`,
+`DEVICE_INTEGRATION_SPEC.md`, `HARDWARE_CONFIGURATION.md`, `BUILD_SETUP.md`, `3C509B_PORT_SPEC.md`)
+were moved here from the repository root on 2026-12-06. The real machine's current set-up is
+[`../5160_tuned_config.md`](../5160_tuned_config.md).
+
 ## Retired work, kept deliberately
 
 Not session notes — these are complete, correct pieces of work that a better fix superseded.

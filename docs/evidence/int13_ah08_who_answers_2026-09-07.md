@@ -31,7 +31,7 @@ why handing it back looks plausible and is not, on its own, evidence of who did.
 
 ## 3. Sergey's Multi-Floppy BIOS 2.2 DOES implement AH=08h — and is configured correctly
 
-`roms/network/Sergey_FDD.bin`, md5 `df93d1d546c9c3dc7722754545b3997b` (identical to the copy
+`roms/floppy/sergey/Sergey_FDD.bin`, md5 `df93d1d546c9c3dc7722754545b3997b` (identical to the copy
 at `OneDrive/Desktop/XT_project/Sergey_fdd_rom/`).
 
 - INT 13h dispatch at `0x1119`: `cmp ah,8 / jne / jmp 0x98f`.

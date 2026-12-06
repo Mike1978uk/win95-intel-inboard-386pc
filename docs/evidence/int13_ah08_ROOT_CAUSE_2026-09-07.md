@@ -225,7 +225,7 @@ Neither touches `AH=08h`. Clean negative, recorded so the ROM swap is not spent 
 
 **The fitted chip is confirmed as our analysis target**: the owner's programmer dump
 `AT28C64B.bin` is md5 `df93d1d546c9c3dc7722754545b3997b` - **byte-identical to
-`roms/network/Sergey_FDD.bin`**. The static analysis above was of the real silicon.
+`roms/floppy/sergey/Sergey_FDD.bin`**. The static analysis above was of the real silicon.
 
 ⚠ **The Trantor ROM at `CA000` is still uncaptured.** It was read live over COMrade (6144 bytes,
 `55 AA 0C`, entry `CA00:0083`, *"IBM Compatible SCSI BIOS / TSROM: SCSI BIOS, Version 2.14 /
@@ -243,7 +243,7 @@ Owner's suggestion, and the right one.
 |---|---|---|---|---|
 | `TRANTOR.BIN` | `CA000` | 6144 | `f64b78ef` | Trantor TSROM SCSI BIOS 2.14 |
 | `XTIDEROM.BIN` | `D8000` | 8192 | `3ee14993` | **XTIDE r638 (XT+)** - matches `IDE_XTP_configured_2026_08_31.bin` |
-| `SERGEY.BIN` | `D0000` | 8192 | `5fa1d3c7` | Multi-Floppy BIOS 2.2 - matches `roms/network/Sergey_FDD.bin` |
+| `SERGEY.BIN` | `D0000` | 8192 | `5fa1d3c7` | Multi-Floppy BIOS 2.2 - matches `roms/floppy/sergey/Sergey_FDD.bin` |
 
 **CORRECTION.** An earlier version of this section, and two statements in the session that
 produced it, called the Trantor dump the first capture of that ROM and said no copy existed.
@@ -258,7 +258,7 @@ having but is a different claim, and the check that would have caught it was one
 |---|---|---|
 | `CA000` Trantor, 6144 B | `roms/scsi/trantor_t130b_bios_v2.14.bin` | identical over the declared 6144 B; the archive is the same ROM padded with `0xFF` to a full 8K EPROM |
 | `D8000` XT-IDE | `roms/xtcf_card/IDE_XTP_configured_2026_08_31.bin` | identical, CRC `3ee14993` |
-| `D0000` Sergey | `roms/network/Sergey_FDD.bin` | identical, CRC `5fa1d3c7` |
+| `D0000` Sergey | `roms/floppy/sergey/Sergey_FDD.bin` | identical, CRC `5fa1d3c7` |
 
 So every ROM this project reasons about is now confirmed against the silicon actually fitted,
 and the CRCs computed on the DOS box match those computed on the host after collection - the

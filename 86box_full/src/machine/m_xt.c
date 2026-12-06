@@ -814,7 +814,7 @@ machine_ibmxt_inboard386_init(const machine_t *model)
        identical trap) and not an RTC dependency (corrected theory, see
        memory - real hardware: ROM and RTC only share a socket). True cause
        still unresolved; deferred as a nice-to-have, not a project blocker,
-       per user 2026-08-01. Path would be "roms/network/Sergey_FDD.bin"
+       per user 2026-08-01. Path would be "roms/floppy/sergey/Sergey_FDD.bin"
        (needs the "roms/" prefix for rom_fopen() to find it via -R). */
 
     device_context_restore();

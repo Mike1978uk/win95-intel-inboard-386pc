@@ -1,27 +1,27 @@
-# 86Box ROM repository
+# ROMs
 
-This repository contains all ROMs needed by the [86Box](https://github.com/86Box/86Box) emulator. For development versions of 86Box, the recommended way to use this repository is to clone it instead of downloading the tagged releases.
+Two kinds of file live here, in 86Box's folder layout so the emulator finds them.
 
-Note that some ROMs in this repository may be for dev-branched machines and devices, meaning that they will not do anything on regular release builds. If you are confused why some device does not appear despite the ROM being present in the set, check that you are using an appropriate build of 86Box before reporting issues.
+## Ours: read from the real machine's cards
 
-## Contributing ROMs
-Before new ROMs can be accepted in this repository, the code that uses the ROMs needs to be in the upstream 86Box repository. Once you've made an 86Box pull request, open a pull request here. This applies to removals as well in inverse. 
+Option ROMs and configuration chips read from the cards in this project's IBM 5160, kept so others
+with the same hardware, and emulator authors, have a known-good copy. Full list with checksums,
+how each was read and what it was checked against: [`docs/rom_and_eeprom_dumps.md`](../docs/rom_and_eeprom_dumps.md).
 
-Note that your ROM(s) will not be merged to master until the code is in 86Box master. However, if the development is happening in an upstream 86Box branch, a corresponding branch can be created here until the feature is ready for master.
+| What it is | Where |
+|---|---|
+| **ATI Graphics Ultra (Mach8) video BIOS**, matching the real card's BIOS | [`video/ATI_MACH8.bin`](video/ATI_MACH8.bin) |
+| **Mach8 configuration chip (EEPROM)** for the emulator, set to the real card's monitor settings; and reads of the real card's own chip | [`video/mach8/eeprom_*.nvr`](video/mach8/) |
+| **Sergey Kiselev's Multi-Floppy BIOS** 2.2 and 2.7, the floppy ROM that lets a 1986 XT use 1.44 MB and 1.2 MB drives. On the 5160 it sits in the network card's boot-ROM socket at D0000h | [`floppy/sergey/`](floppy/sergey/) |
+| **Lo-tech XT-CF card ROM** (XTIDE Universal BIOS), as found and as flashed | [`xtcf_card/`](xtcf_card/) |
+| **XT-CF card ROM for the emulator** | [`hdd/xtide/ide_xtcf_lotech.bin`](hdd/xtide/ide_xtcf_lotech.bin) |
 
-## Committing guidelines
-- Do not use vague commit messages.
+`xtcf_card/` also holds three unmodified Microsoft Windows 95 disk drivers (`*_reference.PDR`),
+kept as the known-good originals the project's own drivers were compared against.
 
-  **Acceptable:**
-  - "Add ASUS P2B-VM ROM"
-  - "Remove ASUS P5B-VM ROM".
+## Third party: the 86Box ROM set
 
-  **Unacceptable:**
-  - "Add files via upload"
-  - "Romset update"
-  - "Delete ROM"
-
-- Separate additions and removals to different commits.
-- The subject line shouldn't be longer than 50 characters. If you're having trouble fitting what you did in the subject, consider splitting your changes to multiple commits. If you genuinely need to give a lot of background information and splitting is not appropriate, write it in the description.
-
-If you make no effort to follow these guidelines, your contribution will not be merged until you correct highlighted issues. Don't be ashamed to ask for help if you've made a mistake and don't know how to correct it.
+Everything else is the [86Box ROM set](https://github.com/86Box/roms), unchanged, so this
+project's emulator build runs from a single clone. These ROMs belong to their manufacturers; the
+86Box project collects them for emulation. For any other use, take them from
+[86Box/roms](https://github.com/86Box/roms) rather than from here.

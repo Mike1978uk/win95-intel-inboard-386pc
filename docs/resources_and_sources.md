@@ -349,7 +349,7 @@ the directory's own `README.md`.
 - **[86Box discussion #6447](https://github.com/86Box/86Box/discussions/6447)** — an existing
   request for 3C509B emulation, which is issue #20's blocker.
 - **[cyberkinetica QEMU patches](https://cyberkinetica.homeunix.net/qemu/)** — a 1,126-line
-  `hw/3c509b.c`. The source for [`3C509B_PORT_SPEC.md`](../3C509B_PORT_SPEC.md).
+  `hw/3c509b.c`. The source for [`3C509B_PORT_SPEC.md`](archive/3C509B_PORT_SPEC.md).
   Card reference: [TheRetroWeb](https://theretroweb.com/expansioncards/s/3com-etherlink-iii-3c509b-tpo),
   ROM dump thread: [VCFed](https://forum.vcfed.org/index.php?threads/dump-rom-for-network-card-3c509b-tpo.1244293/#post-1413897).
 - **[SuperFury / UniPCemu](https://superfury.itch.io/unipcemu)** — this project's entire Inboard
@@ -390,7 +390,7 @@ the directory's own `README.md`.
   third-party ROM images. Confirmed provenance of the Sergey Multi-Floppy BIOS **v2.7** image the
   owner holds (owner, 2026-09-07). Same site as the XT-IDE register map that produced technique 100.
 - **Sergey Kiselev, Multi-Floppy BIOS** - **v2.2** is the chip fitted (owner's programmer dump
-  `AT28C64B.bin` is byte-identical to `roms/network/Sergey_FDD.bin`). **v2.7** exists and is
+  `AT28C64B.bin` is byte-identical to `roms/floppy/sergey/Sergey_FDD.bin`). **v2.7** exists and is
   **not** an answer to #25 - identical `INT 13h`/`INT 40h` install rule, verified by
   disassembly.
 
@@ -408,7 +408,7 @@ the directory's own `README.md`.
 - **[Dynabook support: LS-120 and compatibility mode](https://support.dynabook.com/support/viewContentDetail?contentId=108303)**
   — found by @andrew-hoffman; the first partial escape from MS-DOS compatibility mode.
 - **[MSYS2](https://www.msys2.org/)** and **[vcpkg](https://github.com/Microsoft/vcpkg.git)** —
-  the 86Box build toolchain. See [`BUILD_SETUP.md`](../BUILD_SETUP.md).
+  the 86Box build toolchain. See [`BUILD_SETUP.md`](archive/BUILD_SETUP.md).
   ⚠️ `PATH=/c/msys64/mingw64/bin` must be set or the build fails silently, with no message.
 - **[The project video](https://youtu.be/KxuKTNQyBKE?is=OkK0_sxReKwSKeK6)**.
 
