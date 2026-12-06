@@ -11,11 +11,12 @@ comes after the BlueSCSI work (owner, 12-05).
 
 ## Waiting on
 
-**A powered OTG adapter** (owner ordering). The BlueSCSI (Centronics board) feeds the Pico's VBUS from SCSI
-TERMPWR through D1, so the USB socket sits about a diode below termination power: two card readers stayed
-dark and the self-powered dock never attached. Power in through the socket is the board's design ("5VP is USB
-Power Source"); D1 keeps it off the bus. **Do not fit J2 `TRM_BCKF`**: it turns Q3 on and feeds USB power
-out to TERMPWR, the opposite direction. Not measured: the socket voltage (multimeter across the OTG
+**A powered OTG adapter** (owner ordering). The BlueSCSI (internal Desktop 50-pin board) feeds the Pico's VBUS
+(`+5VP`) from the Berg (J3, through D2) or SCSI TERMPWR, then D1 and jumper J8 `EPWR`: the USB socket sits a
+diode or two below 5 V, so two card readers stayed dark and the self-powered dock never attached. Without J8
+the Pico runs from the USB socket alone. D1 keeps USB 5 V off the bus, so Berg and USB power together are
+safe. **Do not fit J7 `TERM_BCKF`**: it bypasses D1 through F3 and feeds USB power out to TERMPWR and the
+Berg rail. Not measured: the socket voltage (multimeter across the OTG
 adapter's USB-A pins 1 and 4).
 
 ## Card state now

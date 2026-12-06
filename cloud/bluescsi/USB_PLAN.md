@@ -44,7 +44,7 @@ IDs on the chain but no other change.
 | USB host in BlueSCSI | Absent; the port is a USB device (serial console, SD over USB) | `src/tusb_config.h:42-47` |
 | USB Ethernet host | Absent from TinyUSB (no CDC-ECM/NCM or ASIX host; partial RNDIS only). A new class driver | `lib/tinyusb/src/class/net/` |
 | DaynaPORT frame path | Present, fed by WiFi (`platform_network_send`, inbound queue) | `lib/SCSI2SD/src/firmware/network.c` |
-| 5 V at the USB socket | Centronics board: VBUS is TERMPWR through D1, a diode short of 5 V; readers stayed dark (12-05). Feed 5 V in through a powered OTG adapter; never J2 `TRM_BCKF` (that sends USB power out to TERMPWR) | `hardware/Centronics_50Pin/*.kicad_pcb` D1, Q3, J2 |
+| 5 V at the USB socket | Desktop 50-pin board: VBUS is Berg/TERMPWR through D1 and J8 `EPWR`, a diode or two short of 5 V; readers stayed dark (12-05). Feed 5 V in through a powered OTG adapter; never J7 `TERM_BCKF` (bypasses D1, sends USB power out to TERMPWR) | `hardware/Desktop_50_Pin/*.kicad_pcb` J3, D2, D1, J8, J7, F3 |
 | Win95 removable-disk support | Present (Zip and Jaz already work through `T130.MPD`) | `docs/captures/2026-10-21_scsicache/` |
 | Win95 keyboard/mouse injection | Model only: `references/cfu1_win9x` (MIT) feeds VMOUSE/VKD from a polled USB device | `references/cfu1_win9x/README.md` |
 
