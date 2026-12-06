@@ -1033,3 +1033,6 @@ An AI-generated list, no URLs. Each item searched and fetched where possible (So
 - Reselection (p. 8): write our SCSI ID to the select enable register, enable parity checking against false selections; to return control to the OS while disconnected, enable the hardware interrupt (bit 4) "so the 53C400 will generate an interrupt during the selection and an interrupt service routine can reestablish the logical thread".
 - Resume after a data-phase disconnect (p. 8, p. 13): if the same LUN reconnects and the data phase is re-established, a dummy write to the switch register (3982H) resumes the transfer from the point of disconnect.
 - Not in the datasheet: how the T130B glue wires IRQ (JP3 jumper only), whether switch-register/IRQ-sharing hardware is present on the T130B, or any Trantor ASPI behaviour.
+
+- https://github.com/Baron-von-Riedesel/Deb386 - a ring-0 debugger for the Windows 9x VMM. Offered to catch
+  the DirectDraw mode-change blue screen (#58) where it happens; not yet used. Moved from a #58 comment, 2026-12-06.

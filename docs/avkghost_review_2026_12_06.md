@@ -87,6 +87,6 @@ Options for the owner, who makes all contact himself. His only stated address is
    - The IOS route to a SCSI device instead of ASPI, which his README leaves open.
    - The doorbell and block-mode firmware patches, in `bluescsi/firmware/`, as an alternative to polling and 512-byte chunking.
 3. Ask whether a shared protocol note (CDB layout, RX record format) would help either side. Flitton's repository is the existing reference.
-4. Say nothing: the repositories are independent, both GPL-2.0 where stated, and nothing needs agreeing.
+4. Say nothing: the repositories are independent (his GPL-2.0, ours MIT), and nothing needs agreeing.
 
 If contact is made: thank him for his continued work and for publishing it, and credit Flitton by URL. If he answers, add a row to `docs/contributor_input_ledger.md`.
