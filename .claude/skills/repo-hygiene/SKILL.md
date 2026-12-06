@@ -563,8 +563,14 @@ whose status block is missing or older than their newest comment.
 | ROMs read from our own cards | listed in `roms/README.md` ("Ours"); everything else there is the unchanged 86Box set |
 | Superseded planning notes | `docs/archive/` |
 
-Nothing new at the repository root except the shop-window files (`README.md`, `FIXES.md`,
-`LICENSE`, `CLAUDE.md`, `AGENTS.md`).
+Nothing new at the repository root except the shop-window files (`README.md`, `CONTRIBUTING.md`,
+`FIXES.md`, `LICENSE`, `CLAUDE.md`, `AGENTS.md`).
+
+The README is a front page, not a log: the hero, the achievements grid (one row per `features/` page,
+one measured result each), Try it, the machine, where things are. Detail goes on the feature page.
+The pre-redesign README is kept at `docs/archive/README_2026_12_06.md` because pages link into it.
+Before a README or `features/` change is committed, every relative link must resolve to a tracked
+file (or one in the same commit).
 
 ### When something ships, in the same session
 
