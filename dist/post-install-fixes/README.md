@@ -1,4 +1,36 @@
-# Post-install driver fixes — Windows 95 on an Intel Inboard 386/PC (IBM 5160)
+# Sound Blaster Pro and DMA driver fixes for the XT (`MSSBLST_INBOARD.VXD`)
+
+Patched copies of Windows 95's Sound Blaster Pro driver files, so sound plays correctly on a machine whose
+DMA reaches only 1 MB, plus audit scripts that check other drivers for the same fault.
+
+**Made by:** Microsoft's files, patched by us. The audit scripts in `scripts/` are ours.
+**Status:** The Sound Blaster Pro fix is confirmed on real hardware (2026-08-24); the start-up stutter fix
+too (2026-12-01). `LPT_INBOARD.VXD` and `QIC117_INBOARD.VXD` are built and audited, not tested.
+
+## Install
+
+1. Install the Sound Blaster Pro driver in Windows 95 first. These files go on top of it, not onto the disk
+   image.
+2. Sound fix: with the CF card in a reader (say it mounts as `D:`), run `./tools/deploy_sound_fix.sh /d`
+   from the project repo. Or by hand, copy `MSSBLST_INBOARD.VXD` over `D:\WINDOWS\SYSTEM\MSSBLST.VXD`.
+3. Optional, start-up stutter fix: copy `MSSBLST_INBOARD.DRV` over `C:\WINDOWS\SYSTEM\MSSBLST.DRV` from DOS
+   (or with the CF card in a reader). Details under "The start-up stutter fix".
+4. Restart.
+
+Notes:
+
+- The script checks the file already on the card against its md5, refuses anything it was not derived from,
+  backs the original up to `D:\PREPATCH\` and verifies the copy.
+- `LPT_INBOARD.VXD` and `QIC117_INBOARD.VXD`: a plain file copy over `C:\WINDOWS\SYSTEM\LPT.VXD` or
+  `QIC117.VXD` (keep the originals), then restart. Untested: neither device is on the 5160.
+
+## Remove
+
+1. Sound fix: `./tools/deploy_sound_fix.sh /d --revert` puts the original back from `D:\PREPATCH\`. By hand,
+   copy `MSSBLST_stock.VXD` over `MSSBLST.VXD`.
+2. Stutter fix: put the stock `MSSBLST.DRV` back (keep it before you copy; a copy is in
+   `dist/havedisk-sbpro/`).
+3. Restart.
 
 **Apply these AFTER you have installed a driver, not to the disk image.**
 

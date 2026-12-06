@@ -1,10 +1,48 @@
-# DaynaPORT network over SCSI, Windows 95 on an IBM 5160
+# DaynaPORT+ for Windows: network over SCSI (`DAYNANET.VXD`)
+
+Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card, so no ISA slot or
+interrupt is used.
+
+**Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
+**Status:** Preview. These are the exact files running on the project's 5160 (SHA-256 in `SHA256.TXT`).
+
+## Install
+
+1. Put the firmware on the BlueSCSI: hold BOOTSEL, connect it over USB and copy
+   `BlueSCSI_Pico_2_DaynaPORT.uf2` to it.
+2. Control Panel, Add New Hardware, decline the search, SCSI controllers, Have Disk, point it at this folder
+   and pick `T130X.INF`. Restart.
+3. Put `DAYNANET.INF`, `DAYNANET.VXD` and `DAYNAIOS.VXD` in `C:\WINDOWS\INF`.
+4. Set the DaynaPORT SCSI device's `ConfigFlags` to `20` (reinstall it), then restart. Windows installs the
+   network driver silently and binds TCP/IP.
+5. Delete the two `.VXD` files from `C:\WINDOWS\INF`.
+6. Optional: put `DNTRAY.EXE` in `C:\DAYNA` and add the string value `DNTRAY` = `C:\DAYNA\DNTRAY.EXE` under
+   `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`.
+
+Notes:
+
+- Requirements below apply first (BlueSCSI settings, an empty `NE<id><lun>.hda` image, the T130B at 0x340 on
+  IRQ 3, `INBRDPC.SYS` in `[SafeList]`).
+- The `ConfigFlags` route in step 4 is the one tested on the card; the card's key is in
+  `docs/captures/2026-12-05_daynanet_card/reinstall.reg` and the device name differs per machine. Add New
+  Hardware or Update Driver were not tried. Details: `docs/captures/2026-12-05_daynanet_card/README.md`.
+- Firmware from the 5160 instead of USB, with the Toolbox enabled:
+  `TBGET 1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_o.bin`, read it back and compare (`FC /B`), then
+  `TBGET 1 5 -reboot`. About 109 s to put, 87 s to read back. `log.txt` shows "Firmware update successful!".
+  Details: `bluescsi/REMOTE_ACCESS.md`, "Firmware update from the 5160".
+
+## Remove
+
+1. Switch the T130B node's `PortDriver` back to `T130.MPD` (`drivers/trantor_t130b/`).
+2. Restore the registry export taken before the install (the card's was `C:\DAYNA\BEFORE.REG`), then delete the
+   `Net\0000` key.
+3. Re-enable the 3C509B.
+4. A BlueSCSI running stock firmware needs no rollback; BOOTSEL flashes anything back.
 
 A network card with no ISA slot and no IRQ: a BlueSCSI v2 (Pico 2 W) answering as a DaynaPORT SCSI/Link on
 the Future Domain/Trantor T130B card, with WiFi to the LAN. Written for an IBM 5160 with an Intel Inboard
 386/PC, where the 3C509B it replaces held an ISA slot and IRQ 9.
 
-**Status: preview.** These are the exact files running on the project's 5160 (SHA-256 in `SHA256.TXT`).
 Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md).
 
 ## Files
@@ -30,21 +68,6 @@ Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
 - A T130B at 0x340, IRQ 3. `INBRDPC.SYS` in `[SafeList]` in `WINDOWS\IOS.INI`, or Windows declines every miniport
   (issue #17).
 
-## Install
-
-1. **Firmware.** Either BOOTSEL over USB and copy the `.uf2`, or from the 5160, with the Toolbox enabled:
-   `TBGET 1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_o.bin`, read it back and compare (`FC /B`), then
-   `TBGET 1 5 -reboot`. About 109 s to put, 87 s to read back. `log.txt` shows "Firmware update successful!".
-   Details: `bluescsi/REMOTE_ACCESS.md`, "Firmware update from the 5160".
-2. **T130X.MPD.** Add New Hardware, SCSI controllers, Have Disk, `T130X.INF`; reboot.
-3. **DAYNANET.** The route tested on the card: put `DAYNANET.INF`, `DAYNANET.VXD` and `DAYNAIOS.VXD` in
-   `C:\WINDOWS\INF`, set the DaynaPORT SCSI device's `ConfigFlags` to `20` (reinstall; the card's key is in
-   `docs/captures/2026-12-05_daynanet_card/reinstall.reg`, the device name differs per machine), and reboot.
-   Windows installs it silently and binds TCP/IP; then remove the two VxDs from `C:\WINDOWS\INF`. Add New
-   Hardware or Update Driver were not tried. Details: `docs/captures/2026-12-05_daynanet_card/README.md`.
-4. **DNTRAY** (optional): put it in `C:\DAYNA` and add the string value `DNTRAY` = `C:\DAYNA\DNTRAY.EXE` under
-   `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`.
-
 ## Check it works
 
 - `DNTEST net`: stage 17, NDIS status 0, block mode 1, and the MAC.
@@ -52,12 +75,6 @@ Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
 - `DNTEST t130x 5 0`: the last line counts DaynaPORT bytes sent and received by block and by PIO. A healthy run
   shows block transfers and next to no PIO on sends.
 - `ping` the gateway, then copy a file each way.
-
-## Roll back
-
-Switch the T130B node's `PortDriver` back to `T130.MPD` (`drivers/trantor_t130b/`). For DAYNANET, restore the
-registry export taken before the install (the card's was `C:\DAYNA\BEFORE.REG`, then delete the `Net\0000` key) and
-re-enable the 3C509B. A BlueSCSI running stock firmware needs no rollback; BOOTSEL flashes anything back.
 
 ## Measured
 

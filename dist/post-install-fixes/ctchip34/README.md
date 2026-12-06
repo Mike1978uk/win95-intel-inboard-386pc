@@ -1,3 +1,25 @@
+# Blue Lightning CPU setup at boot (`CPUSET.BAT`)
+
+Sets the Inboard's Blue Lightning CPU to its 2x clock with the cache on, every time the machine boots.
+Without it Windows 95 runs at half clock speed with nothing cached.
+
+**Made by:** `CTCHIP34.EXE` and `IBM486.CFG`: third-party, unchanged. `CPUSET.BAT` and `CPUCHK.COM` are ours.
+**Status:** Confirmed on the real 5160 (closed issue #9, 2026-08-25). `CPUCHK.COM` tested 2026-11-19.
+
+## Install
+
+1. Copy `CTCHIP34.EXE`, `IBM486.CFG`, `CPUSET.BAT` and `CPUCHK.COM` into `C:\CTCHIP`.
+2. Add the line `CALL C:\CTCHIP\CPUSET.BAT` to `AUTOEXEC.BAT` (the project's is
+   `tools/bootmenu/AUTOEXEC.BAT`).
+3. Restart. The boot prints `CPU OK: 2x, L1 on, 1-16 MB cached`.
+
+Notes: run it from real-mode DOS, not a Windows DOS box.
+
+## Remove
+
+1. Delete the `CALL C:\CTCHIP\CPUSET.BAT` line from `AUTOEXEC.BAT` and restart. The CPU then runs as at
+   power-on, at half clock speed. (Not tested.)
+
 # CTCHIP34 — the CPU register set for the Inboard's Blue Lightning (issue #9)
 
 Held here because `CPUSET.BAT` is useless without the tool it calls, and the

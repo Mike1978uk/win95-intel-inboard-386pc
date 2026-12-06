@@ -1,4 +1,44 @@
-# V9x DOS agent, as run on the IBM 5160 + Intel Inboard 386/PC
+# V9x DOS agent: control the XT over the network (`V9XAGNT.EXE`)
+
+A program that sits on the DOS side of the XT and lets another PC copy files to it, run programs and read
+its memory over the network.
+
+**Made by:** Michael Dale's V9x Remote Agent; the DOS version is our contribution. `DOS4GW.EXE` is
+Tenberry's, unchanged.
+**Status:** Tested on the real 5160, 2026-11-30 (version 0.20.1); see "What it was tested on".
+
+## Install
+
+1. Copy the files to `C:\V9XREMOT\` and make `C:\V9XREMOT\TEMP`.
+2. In `AGENT.INI`, set `allowed_client=` to the address of the PC that will control it.
+3. In `WATTCP.CFG`, use `my_ip = dhcp`, or a fixed `my_ip`, `netmask` and `gateway`.
+4. Get the packet driver for your network card and load it first (see "Packet drivers" below; the 5160
+   uses `3C5X9PD.COM 0x60`).
+5. In `AUTOEXEC.BAT`, end with the lines under Notes.
+6. Restart into DOS. The agent prints `V9x DOS agent on <address>:9869`.
+
+Notes:
+
+- The protocol has no authentication, and the probes can write memory and ports, so keep it on your own
+  network.
+- The `AUTOEXEC.BAT` lines:
+
+```
+C:\V9XREMOT\3C5X9PD.COM 0x60
+SET WATTCP.CFG=C:\V9XREMOT
+PATH C:\V9XREMOT;%PATH%
+CALL C:\V9XREMOT\V9XLOOP.BAT
+IF ERRORLEVEL 4 COMMAND /K ECHO Agent stopped. V9XLOOP starts it again.
+```
+
+- On the 5160 this is a `DOSNET` entry in the `CONFIG.SYS` boot menu, so Windows 95 and the DOS agent share
+  one disk; a failed agent start falls through to Windows so the machine stays reachable.
+
+## Remove
+
+1. Delete the lines above from `AUTOEXEC.BAT` and restart. (Not tested.)
+2. To keep the agent off without removing it, create a file `C:\V9XREMOT\OFF`.
+3. Delete `C:\V9XREMOT`. (Not tested.)
 
 The DOS build of Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) with the
 additions this project made to drive a real XT-class machine over the network from a host PC: run a program with
@@ -66,25 +106,6 @@ IRQ 2. Two traps worth knowing:
   arrives as IRQ 2.
 - **In 86Box** the NE2000 with `NE2000 0x60 3 0x300` (or the card's configured IRQ and base) is the simplest test;
   with SLiRP networking, forward a host port to the guest's 9869.
-
-## Install
-
-1. Copy the files to `C:\V9XREMOT\` and make `C:\V9XREMOT\TEMP`.
-2. `AGENT.INI`: set `allowed_client=` to your host's address. The protocol has no authentication, and the probes can
-   write memory and ports, so keep it on your own network.
-3. `WATTCP.CFG`: `my_ip = dhcp`, or a fixed `my_ip`, `netmask` and `gateway`.
-4. Boot to DOS with the packet driver loaded, then end `AUTOEXEC.BAT` with:
-
-```
-C:\V9XREMOT\3C5X9PD.COM 0x60
-SET WATTCP.CFG=C:\V9XREMOT
-PATH C:\V9XREMOT;%PATH%
-CALL C:\V9XREMOT\V9XLOOP.BAT
-IF ERRORLEVEL 4 COMMAND /K ECHO Agent stopped. V9XLOOP starts it again.
-```
-
-On the 5160 this is a `DOSNET` entry in the `CONFIG.SYS` boot menu, so Windows 95 and the DOS agent share one disk;
-a failed agent start falls through to Windows so the machine stays reachable.
 
 ## Use
 

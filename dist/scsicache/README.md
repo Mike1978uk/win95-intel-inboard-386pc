@@ -1,4 +1,19 @@
-# SCSICACH.EXE - read each SCSI device's cache settings (Windows 95)
+# SCSI cache settings viewer for Windows 95 (`SCSICACH.EXE`)
+
+Shows whether the write cache and read cache are on for every SCSI device Windows 95 can see.
+
+**Made by:** Ours.
+**Status:** Ran on the real 5160; example output is in `docs/captures/2026-10-21_scsicache/`.
+
+## Install
+
+1. Copy `SCSICACH.EXE` to the Windows 95 machine.
+2. Run it.
+3. Open `C:\SCSICACH.TXT`: one line per device.
+
+## Remove
+
+1. Delete `SCSICACH.EXE` and `C:\SCSICACH.TXT`. (Not tested.)
 
 Lists every target Windows 95's ASPI layer (`WNASPI32.DLL`) can see, with its caching page
 (MODE SENSE page 8): write cache (WCE) and read cache (RCD). Read only - it never changes a

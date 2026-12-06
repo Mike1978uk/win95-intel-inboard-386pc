@@ -1,6 +1,25 @@
-# XT-IDE 32-bit disk driver for Windows 95 (XTIDEMP.MPD)
+# XT-IDE and XT-CF disk driver for Windows 95 (`XTIDEMP.MPD`)
 
+Lets Windows 95 drive an XT-IDE or Lo-tech XT-CF disk card itself, in 32-bit mode, instead of going
+through the slow old BIOS.
+
+**Made by:** Ours.
 **Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-11-15. md5 below.
+
+## Install
+
+1. On an Intel Inboard 386/PC only: first list `inbrdpc.sys` under `[SafeList]` in `C:\WINDOWS\IOS.INI`
+   (see Requirements below).
+2. Control Panel, Add New Hardware. Decline the automatic search.
+3. Choose SCSI controllers, then Have Disk, and point it at this folder (`XTIDEMP.MPD` and `XTIDEMP.INF`
+   together).
+4. Restart.
+5. Check: Device Manager should list no disk in "MS-DOS compatibility mode".
+
+## Remove
+
+1. Remove the controller in Device Manager.
+2. Restart. Windows goes back to the BIOS.
 
 The XT-IDE and Lo-tech XT-CF are 8-bit disk cards for IBM PC/XT-class machines. Windows 95 has no
 driver for them, so it falls back to the old BIOS for every disk access, in slow "MS-DOS
@@ -19,16 +38,6 @@ so the bus stays free for everything else while the card works.
 - On an Intel Inboard 386/PC only: `inbrdpc.sys` must be listed under `[SafeList]` in
   `C:\WINDOWS\IOS.INI` first, or Windows refuses every driver of this kind
   ([#17](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/17)).
-
-## Install
-
-1. Control Panel, Add New Hardware. Decline the automatic search.
-2. Choose SCSI controllers, then Have Disk, and point it at this folder.
-3. Restart. Device Manager should list no disk in "MS-DOS compatibility mode".
-
-## Remove
-
-Remove the controller in Device Manager and restart; Windows goes back to the BIOS.
 
 ## Files
 

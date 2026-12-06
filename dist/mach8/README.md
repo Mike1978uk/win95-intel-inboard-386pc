@@ -1,10 +1,42 @@
-# Mach8 display driver for Windows 95 (with DirectDraw and Direct3D)
+# ATI Mach8 display driver for Windows 95, with DirectDraw and Direct3D (`M8DISP.DRV`)
+
+Replaces the picture-drawing file of Windows' own ATI Graphics Ultra (Mach8) driver with one that
+draws on the card's engine, sends far less over the 8-bit bus, and adds DirectDraw and Direct3D.
+
+**Made by:** Ours, built on the vmdisp9x driver frame (MIT licence).
+**Status:** Preview. These are the exact files running on the project's 5160. Read "Known problems" first.
+
+## Install
+
+1. Copy `M8DISP.DRV` and `M8DD32.DLL` to `C:\WINDOWS\SYSTEM`. Windows' own "ATI Graphics Ultra (mach8)"
+   driver must already be installed (see Requirements below).
+2. Double-click `M8DISP.REG` and answer Yes.
+3. Restart Windows.
+4. Optional, 16-bit colour: Display Properties, Settings: High Color (16 bit) at 640x480 or 800x600, then
+   restart again.
+5. Optional, DirectX settings: copy `M8D3D.INI` to `C:\`.
+6. Optional, for 16-bit colour: copy `M8FINE.EXE` into the StartUp group
+   (`C:\WINDOWS\Start Menu\Programs\StartUp`).
+
+Notes:
+
+- Windows 95 asks for a restart on every colour-depth change.
+- The driver reads `M8D3D.INI` from that exact path. The card's own file holds only the keys it changes
+  from the defaults (`[ddraw] masks=1`, `[DOOM95.EXE] oneshadow=1`, `[M8TWIST.EXE]` and `[MONSTERX.EXE]`
+  `lores=0`).
+- `M8FINE.EXE`: when the screen has been still for a moment, it asks the driver to resend still areas with
+  a finer, non-repeating dither instead of the 4x4 cross-hatch. The painted background (below) looks much
+  better with it.
+
+## Remove
+
+1. From Windows: double-click `ATIM8.REG` (puts ATI's driver back) and restart.
+2. If Windows will not start: boot to the command prompt (F8, "Command prompt only"), copy `ATIM8.REG` to
+   `C:\` and run `REGEDIT C:\ATIM8.REG`, then restart.
 
 A Windows 95 display driver for the **ATI Graphics Ultra (Mach8, 38800)**, written for an IBM 5160 with an
 Intel Inboard 386/PC, where every byte crosses an 8-bit ISA bus. It draws with the Mach8's 8514/A engine
 and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does not have.
-
-**Status: preview.** These are the exact files running on the project's 5160. Read "Known problems" first.
 
 ## Files
 
@@ -43,19 +75,6 @@ Since the 2026-12-01 build (`1bf7109`):
 - For DirectDraw and Direct3D: DirectX installed. Tested with DirectX 7.0a only.
 - A monitor that takes 800x600.
 
-## Install
-
-1. Copy `M8DISP.DRV` and `M8DD32.DLL` to `C:\WINDOWS\SYSTEM`.
-2. Double-click `M8DISP.REG` and answer Yes.
-3. Restart Windows.
-4. Optional: Display Properties, Settings: **High Color (16 bit)** at 640x480 or 800x600, then restart again.
-   Windows 95 asks for a restart on every colour-depth change.
-5. Optional: copy `M8D3D.INI` to `C:\`. The driver reads that exact path; the card's own file holds only the keys it changes from the defaults (`[ddraw] masks=1`, `[DOOM95.EXE] oneshadow=1`, `[M8TWIST.EXE]` and `[MONSTERX.EXE] lores=0`).
-6. Optional, for 16-bit colour: copy `M8FINE.EXE` into the StartUp group
-   (`C:\WINDOWS\Start Menu\Programs\StartUp`). When the screen has been still for a moment, it asks the driver
-   to resend still areas with a finer, non-repeating dither instead of the 4x4 cross-hatch. The painted
-   background (below) looks much better with it.
-
 ## Painted desktop background (optional)
 
 At 16-bit colour, 800x600, the driver paints an aperiodic pattern (de Bruijn pentagrid, blue to teal) with the
@@ -78,11 +97,6 @@ another desktop colour, nothing is painted.
 
 Why magenta: Windows fills a desktop colour it cannot store exactly in 16-bit colour with a dither, so only some
 pixels would carry the colour the driver looks for. Magenta (255 0 255) is always stored exactly.
-
-## Back to ATI's driver
-
-From Windows: double-click `ATIM8.REG`, restart. If Windows will not start: boot to the command prompt
-(F8, "Command prompt only"), copy `ATIM8.REG` to `C:\` and run `REGEDIT C:\ATIM8.REG`, then restart.
 
 ## What it does
 

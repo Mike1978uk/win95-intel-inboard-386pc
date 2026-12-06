@@ -1,4 +1,24 @@
-# SHADRAM - the Inboard's spare shadow RAM, given to Windows 95
+# Spare shadow RAM for Windows 95 on the Inboard (`SHADRAM.VXD`)
+
+Hands the Inboard's unused 64 KB of shadow RAM, and the BIOS-copy pages Windows does not need, to
+Windows 95 as ordinary memory.
+
+**Made by:** Ours.
+**Status:** Version 4. Measured on the real 5160: 28 pages, 112 KB added to Windows.
+
+## Install
+
+1. Copy `SHADRAM.VXD` to `C:\`.
+2. Open `C:\WINDOWS\SYSTEM.INI` and, under `[386Enh]`, add the line `device=C:\SHADRAM.VXD`.
+3. Restart.
+
+Notes: needs `INBRDPC.SYS` v1.1 (02/17/89), Intel's own driver, loaded in `CONFIG.SYS` as usual. Without it,
+or if anything below does not hold, the driver adds nothing and changes nothing.
+
+## Remove
+
+1. Delete the line (or put `;` in front of it) in `SYSTEM.INI`.
+2. Restart. Nothing on disk is changed.
 
 The Intel Inboard 386/PC reserves 128 KB of its own RAM for shadowing ROMs: 64 KB holds the copy
 of the system BIOS, the other 64 KB (meant for the EGA BIOS) is never used. On a 5 MB machine that
@@ -11,17 +31,6 @@ it does not need, and keeps the BIOS running from the card's fast RAM.
 
 Version 4. Rebuilds byte-identical from commit `e1e7bfd`: source and build script in
 [`drivers/shadowram/`](../../drivers/shadowram/).
-
-## Install
-
-1. Copy `SHADRAM.VXD` to `C:\`.
-2. In `C:\WINDOWS\SYSTEM.INI`, under `[386Enh]`, add `device=C:\SHADRAM.VXD`.
-3. Restart.
-
-**Remove:** delete the line (or put `;` in front of it) and restart. Nothing on disk is changed.
-
-**Needs** `INBRDPC.SYS` v1.1 (02/17/89), Intel's own driver, loaded in `CONFIG.SYS` as usual. Without
-it, or if anything below does not hold, the driver adds nothing and changes nothing.
 
 ## What it does, at Windows start-up
 

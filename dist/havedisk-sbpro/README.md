@@ -1,4 +1,26 @@
-# Sound Blaster Pro — Have Disk package for the 5160 + Inboard 386/PC
+# Sound Blaster Pro install package for the XT (`MSSBLST.VXD`)
+
+Installs the Sound Blaster Pro in Windows 95 in one step, with the sound driver file already patched
+so it plays correct sound on this machine.
+
+**Made by:** Microsoft's files, patched by us.
+**Status:** Untested. Built, internally consistent, never installed on hardware or in emulation.
+
+## Install
+
+1. Control Panel, Add New Hardware.
+2. Answer **No** to the automatic search.
+3. Choose *Sound, video and game controllers*, then Have Disk.
+4. **Type** the path to this folder. Do not use Browse.
+5. Finish the wizard.
+
+Notes: Browse defaults to `A:\`, this machine has no floppy controller installed, and that read never
+returns (issue #3).
+
+## Remove
+
+1. Remove the Sound Blaster Pro in Device Manager.
+2. Restart. (Not tested.)
 
 Installs the SB Pro exactly as Windows 95 does, but sources `MSSBLST.VXD` from
 here — the patched build — instead of from the retail CABs.
@@ -6,8 +28,6 @@ here — the patched build — instead of from the retail CABs.
 Suggested by [@andrew-hoffman](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/5),
 who pointed out that rewriting the INF to reference extracted files is simpler and safer than
 repacking the CABs themselves.
-
-**Untested.** Built, internally consistent, never installed on hardware or in emulation.
 
 ## This is an alternative, not a replacement
 
@@ -63,14 +83,6 @@ Worth noting the resource defaults it carries are already right for this machine
 [PNPB002_Device.FactDef]
 IOConfig=220-22F   IOConfig=388-38B   IRQConfig=5   DMAConfig=1
 ```
-
-## Installing
-
-Control Panel → Add New Hardware → **No** to autodetect → *Sound, video and game controllers* →
-Have Disk → **type the path to this directory.**
-
-**Do not use Browse.** It defaults to `A:\`, this machine has no floppy controller installed, and
-that read never returns — that was the whole of issue #3.
 
 ## What this approach does not cover
 

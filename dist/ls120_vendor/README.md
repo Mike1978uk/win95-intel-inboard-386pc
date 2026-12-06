@@ -1,4 +1,24 @@
-# Imation SuperDisk LS-120, parallel port — Have Disk package
+# LS-120 SuperDisk parallel-port driver for Windows 95 (`SD120PPD.MPD`)
+
+Imation's own Windows 95 driver for the parallel-port LS-120 drive, set up so the XT's keyboard
+survives the install.
+
+**Made by:** Imation's file, patched by us (one byte in `SD120PPD.MPD`, one line in `120PPD95.INF`).
+**Status:** Verified on one real IBM 5160 with an Intel Inboard 386/PC, one drive; see the sections below.
+
+## Install
+
+1. Copy this folder somewhere the machine can read; the root of `C:` is fine.
+2. If your parallel port is not at `0x378`, change `PORT=0x378` in `120PPD95.INF` first.
+3. Control Panel, Add New Hardware. Answer **No**; do not let Windows search.
+4. Choose SCSI controllers, then **Have Disk**, and point it at this folder.
+5. Pick *Imation SuperDisk Drive - Parallel Port*.
+6. Restart.
+
+## Remove
+
+1. Remove the drive's controller in Device Manager.
+2. Restart. (Not tested.)
 
 The vendor's own Windows 95 driver for the parallel-port LS-120, with its
 probe suppressors applied **at install** instead of typed afterwards.
@@ -31,15 +51,6 @@ with `drivers/imation_ls120/patch_sd120ppd_masteronly.py`; the decoding is in
 Measured on one FULL boot with the drive powered; the drive then mounted, took a
 write, and `FC` matched a copied file. **Not yet tested:** booting with the drive
 unpowered or disconnected.
-
-## Install
-
-1. Copy this folder somewhere the machine can read — the root of `C:` is fine.
-2. Control Panel → Add New Hardware → **No**, do not let Windows search.
-3. SCSI controllers → **Have Disk** → point at this folder.
-4. Pick *Imation SuperDisk Drive - Parallel Port*, and reboot.
-
-Change `PORT=0x378` in the INF first if your port is elsewhere.
 
 ## Verified on a real IBM 5160 with an Intel Inboard 386/PC
 

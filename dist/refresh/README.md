@@ -1,4 +1,21 @@
-# REFR64.COM - DRAM refresh at divisor 64
+# Slower DRAM refresh, more free bus (`REFR64.COM`)
+
+Makes the memory refresh timer fire less often, so the bus is free for other work more of the time.
+
+**Made by:** Ours.
+**Status:** Measured on the real 5160 (see below).
+
+## Install
+
+1. Copy `REFR64.COM` to `C:\`.
+2. Add the line `C:\REFR64.COM` to `AUTOEXEC.BAT`, before Windows starts (the project's example is
+   `tools/bootmenu/AUTOEXEC.BAT`).
+3. Restart.
+
+## Remove
+
+1. Delete the `C:\REFR64.COM` line from `AUTOEXEC.BAT` and restart. (Not tested.)
+2. Or run `REFR18.COM`, which puts IBM's value back.
 
 Sets PIT channel 1 (DRAM refresh) to mode 2, divisor 64 (53.6 us between refreshes; IBM's is 18,
 15.08 us). The Inboard refreshes every bank on the XT's DMA refresh cycle, so each refresh holds the
