@@ -49,6 +49,7 @@ MAX_MCAST       equ     16
 ETH_HDR         equ     14
 ETH_MIN         equ     60
 ETH_MAX         equ     1514
+RX_REC_MAX      equ     ETH_MAX + 4     ; the firmware never sends a longer record
 
 HOST_ID         equ     7       ; ours on the bus: the doorbell selects it
 BELL_PARKED_MS  equ     500     ; an armed empty READ slower than this was parked
@@ -1187,11 +1188,17 @@ nrv_record:
         ja      nrv_done
         movzx   ecx, word ptr [esi]
         xchg    cl, ch                          ; big-endian length, FCS included
-        cmp     ecx, ETH_HDR + 4
-        jb      nrv_done
+        jecxz   nrv_done                        ; zero length: end of the reply
+        lea     eax, [ecx-(ETH_HDR+4)]          ; one unsigned compare checks both bounds
+        cmp     eax, RX_REC_MAX-(ETH_HDR+4)
+        ja      nrv_garbled
         lea     eax, [esi+6+ecx]
         cmp     eax, ebx
-        ja      nrv_done
+        jbe     nrv_good
+nrv_garbled:
+        inc     nd_rcv_err                      ; nothing after a bad length can be trusted
+        jmp     nrv_done
+nrv_good:
         push    eax
         push    dword ptr [esi+5]               ; flag byte in the low byte
         push    esi
