@@ -124,6 +124,8 @@ gh issue list --state open --limit 100 --json number,body,comments --jq '.[] |
 ```
 
 Status blocks are GitHub writes: draft them and get the owner's go-ahead on the wording.
+After any status-block change or issue close, rerun `python tools/progress_page.py` and commit
+`features/progress.md`: it is the public view of what is in progress and done.
 
 **After any upstream PR or a change on the machine, sweep every issue it touches in the same session.**
 2026-10-11: PR #8289 went up and #49, #45, #33 and #48 kept stale blocks until the owner asked.

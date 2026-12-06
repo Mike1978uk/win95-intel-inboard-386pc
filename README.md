@@ -26,6 +26,7 @@ Each item has its own page: what it is, why it was hard here, measured results, 
 | 🖼️ | **[Wallpaper and painted desktop](features/wallpaper.md)** | The driver paints the desktop background itself, about 2.3 MB of RAM back on a 5 MB machine; scripts to make your own | Preview | [DXTWALL.BMP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/DXTWALL.BMP) · [script](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_wallpaper.py) |
 | 📶 | **[DaynaPORT+ for Windows: Wi-Fi over SCSI](features/bluescsi.md)** | Our Windows 95 driver for the DaynaPORT network device a BlueSCSI emulates, with a Wi-Fi tray icon; as far as we could find, the first shown working on real hardware ([search](docs/daynaport_windows_prior_art_2026_12_06.md)). The "+" is our firmware additions for slow PCs: up to 100 KB/s into the 5160 against 36 KB/s for the ISA network card. Nine firmware patches; firmware updates from the PC itself. USB in progress | Preview | [firmware](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/BlueSCSI_Pico_2_DaynaPORT.uf2) · [DAYNANET.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNANET.VXD) · [DNTRAY.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DNTRAY.EXE) |
 | 🔁 | **[Upstream: what we gave back](features/upstream.md)** | 24 pull requests merged into the [86Box](https://github.com/86Box/86Box) emulator, including the Inboard 386/PC itself; the DOS version of the [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent); a fix in [Watt-32](https://github.com/gvanem/Watt-32); [BlueSCSI](https://github.com/BlueSCSI/BlueSCSI-v2) patches next | 27 contributions accepted | [Emulator](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) |
+| 📋 | **[Progress: being worked on, and done](features/progress.md)** | Every open piece of work with where it stands, and everything finished, taken from the GitHub issues | 12 open, 43 done | |
 | 🛠️ | **[Tools and skills](features/tools-and-skills.md)** | Remote control of the XT over the network, emulator test beds, and the written methods behind the work | In use | [V9XAGNT.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XAGNT.EXE) |
 | 🗃️ | **[Retired work](features/retired.md)** | What was built, worked, and was replaced, and why, so nobody repeats it | Kept for reference | [list](dist/retired/README.md) |
 
@@ -73,7 +74,7 @@ floppy BIOS for 1.44 MB and 1.2 MB drives. Current set-up: [`docs/5160_tuned_con
 | [`86box_full/`](86box_full/) | The 86Box fork with the Inboard model |
 | [`roms/`](roms/README.md) | ROMs read from our cards, and the 86Box ROM set |
 | [`tools/`](tools/), [`.claude/skills/`](.claude/skills/) | Test and deployment tools; written methods |
-| [`docs/`](docs/) | Writeups, measurements and plans; [`docs/worklist.md`](docs/worklist.md) is what is being worked on |
+| [`docs/`](docs/) | Writeups, measurements and plans; [`features/progress.md`](features/progress.md) is what is being worked on |
 | [`hardware/`](hardware/) | The Inboard's own driver and logic analysed |
 
 ## People
