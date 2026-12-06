@@ -11,6 +11,9 @@ comments hidden), progress page `features/progress.md` (rerun `python tools/prog
 status change). Contact: Andrei Kazialetski, [avkghost/...#1](https://github.com/avkghost/daynaport-scsilink-windows-driver/issues/1) —
 report replies, never answer without the owner's word.
 
+Owner's priority for next session (12-06): TLS, Andrei's items (receive checks, multicast test), then
+exploring Bluetooth on the BlueSCSI (worklist "#50 Bluetooth on the BlueSCSI": the Pico 2 W's own radio).
+
 Open, in order:
 1. **TLS review** (Sonnet, started 12-06): `docs/bluescsi_tls_review_2026_12_06.md`. If it exists uncommitted,
    check its fit-with-our-patches table, then commit it with `docs/worklist.md` (TLS item updated) via Haiku.
