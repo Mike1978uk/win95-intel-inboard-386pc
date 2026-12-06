@@ -7,7 +7,7 @@ Status on the BlueSCSI side. Everything below is built, untested on the 5160.
 
 **Why two images on one ID did not both appear:** stock BlueSCSI, and ZuluSCSI which it derives from, support LUN 0 only (`NUM_SCSILUN 1` in `src/BlueSCSI_config.h`). The second image is skipped at boot as "SCSI ID already in use". The T130B and T130.MPD were not the cause.
 
-**What was built:** an opt-in firmware change, `[SCSI] EnableLUNs = 1`, where an image named `HD51_...` answers as LUN 1 of ID 5. Each extra LUN reuses a spare device slot that never answers on the bus, so the existing disk, removable, CD and DaynaPort code runs unchanged per LUN. With the option off the firmware behaves as stock. Patch and a UF2 for the Pico 2 W are in `cloud/bluescsi/` on branch `claude/bluescsi-5160-firmware-o12wij`, with the test plan in `REPORT.md`.
+**What was built:** an opt-in firmware change, `[SCSI] EnableLUNs = 1`, where an image named `HD51_...` answers as LUN 1 of ID 5. Each extra LUN reuses a spare device slot that never answers on the bus, so the existing disk, removable, CD and DaynaPort code runs unchanged per LUN. With the option off the firmware behaves as stock. Patch and a UF2 for the Pico 2 W are in `bluescsi/` on branch `claude/bluescsi-5160-firmware-o12wij`, with the test plan in `REPORT.md`.
 
 **What the source settled:**
 - BlueSCSI never disconnects or reselects, so it can never interrupt the PC. Network receive and any input device have to be polled, as you pointed out about bus time.

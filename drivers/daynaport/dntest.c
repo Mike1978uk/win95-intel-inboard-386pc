@@ -15,7 +15,7 @@
 #define IOCTL_SELF  3
 #define HDR         32
 #define READ_SIZE   4096
-#define BLK_FLAG    0x20    /* READ CDB[5]: whole 128-byte blocks (cloud/bluescsi/firmware/0004) */
+#define BLK_FLAG    0x20    /* READ CDB[5]: whole 128-byte blocks (bluescsi/firmware/0004) */
 
 static HANDLE        out_file, out_con, dev;
 static LARGE_INTEGER qpf;

@@ -11,20 +11,20 @@ Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md
 
 | File | What it is |
 |---|---|
-| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0008` (`cloud/bluescsi/firmware/`). `.bin` CRC32 `81352706`, 700,604 B |
+| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0008` (`bluescsi/firmware/`). `.bin` CRC32 `81352706`, 700,604 B |
 | `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`) |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
 | `DNTRAY.EXE` | tray icon: WiFi network and signal, pause/resume, scan and join |
 | `DNTEST.EXE` | diagnostics |
 
-Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `cloud/bluescsi/firmware/`.
+Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
 
 ## Requirements
 
 - BlueSCSI v2 on a Pico 2 W. Other boards were not built.
 - `bluescsi.ini`, `[SCSI]`: `EnableLUNs = 1`, `WiFiSSID`, `WiFiPassword`. Template:
-  `cloud/bluescsi/sdcard/bluescsi.ini`. `EnableToolbox = 1` and `ToolBoxSharedDir = /` allow the update from the 5160.
+  `bluescsi/sdcard/bluescsi.ini`. `EnableToolbox = 1` and `ToolBoxSharedDir = /` allow the update from the 5160.
 - An empty image on the SD root, named `NE<id><lun>.hda`: the third character is the SCSI ID, the fourth the LUN
   (`NE51.hda` = ID 5 LUN 1, as on the card). The ID must be free on the chain.
 - A T130B at 0x340, IRQ 3. `INBRDPC.SYS` in `[SafeList]` in `WINDOWS\IOS.INI`, or Windows declines every miniport
@@ -35,7 +35,7 @@ Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `cloud/bluescsi/firmware/`.
 1. **Firmware.** Either BOOTSEL over USB and copy the `.uf2`, or from the 5160, with the Toolbox enabled:
    `TBGET 1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_o.bin`, read it back and compare (`FC /B`), then
    `TBGET 1 5 -reboot`. About 109 s to put, 87 s to read back. `log.txt` shows "Firmware update successful!".
-   Details: `cloud/bluescsi/REMOTE_ACCESS.md`, "Firmware update from the 5160".
+   Details: `bluescsi/REMOTE_ACCESS.md`, "Firmware update from the 5160".
 2. **T130X.MPD.** Add New Hardware, SCSI controllers, Have Disk, `T130X.INF`; reboot.
 3. **DAYNANET.** The route tested on the card: put `DAYNANET.INF`, `DAYNANET.VXD` and `DAYNAIOS.VXD` in
    `C:\WINDOWS\INF`, set the DaynaPORT SCSI device's `ConfigFlags` to `20` (reinstall; the card's key is in

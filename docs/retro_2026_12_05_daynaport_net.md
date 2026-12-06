@@ -45,7 +45,7 @@ One WRITE per frame -> all queued frames in one WRITE: 65-69 -> 117-121 KB/s. 2,
 |---|---|---|
 | `docs/t130b_miniport_plan.md:173-175` | table lists "one packet per READ" -> "several per READ" as a plan | Y: READ side still one frame per READ in `network.c` (`case 0x08`); WRITE batching proved the gain, READ twin is owed. Confidence M |
 | `docs/t130b_miniport_plan.md:259` | DOS packet drivers: "READ(6) always asks 1,524 bytes, one packet per READ (batch removed: the device ignored the limit)" | ?: DOS has no queue to batch from on send; receive batch needs the host to parse the header |
-| `cloud/bluescsi/DESIGN.md:194-199` | USB reuses the one event channel, one held READ | Y: the header format with a per-frame length (`network.c:474-486`) is the model; carry "zero header ends it" into the USB design |
+| `bluescsi/DESIGN.md:194-199` | USB reuses the one event channel, one held READ | Y: the header format with a per-frame length (`network.c:474-486`) is the model; carry "zero header ends it" into the USB design |
 | `drivers/imation_ls120_mpd`, `xtide_mpd` | SCSIPORT gives one request at a time (`t130b_miniport_plan.md:142`); sector counts come from Windows | N: batching is up to the caller, we cannot |
 | `m8hw.c` command FIFO | already writes-per-command work (strokes, X4); the lesson is the same | N: covered by `retro_2026_12_03_batch.md` |
 

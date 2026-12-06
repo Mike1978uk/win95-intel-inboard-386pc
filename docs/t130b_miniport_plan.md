@@ -6,7 +6,7 @@ fully".
 
 ## Why
 
-Measured on the 5160 on 12-03 through `T130.MPD` (`docs/captures/2026-12-03_daynaport_card/`, `cloud/bluescsi/T130MPD.md`):
+Measured on the 5160 on 12-03 through `T130.MPD` (`docs/captures/2026-12-03_daynaport_card/`, `bluescsi/T130MPD.md`):
 
 | Fault | Effect |
 |---|---|
@@ -22,7 +22,7 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
 
 1. **Every transfer length correct.** Block (pseudo-DMA) mode only for whole 128-byte blocks the target is known to
    send; PIO for the rest and for any read of unknown length; reset the 53C400 logic after a short transfer. The rule
-   comes from the 53C400 datasheet as quoted in Linux's g_NCR5380 work (`cloud/bluescsi/T130MPD.md`).
+   comes from the 53C400 datasheet as quoted in Linux's g_NCR5380 work (`bluescsi/T130MPD.md`).
 2. **Drop-in for T130.MPD.** Same disks, Zip, Jaz, CD-ROM and BlueSCSI working; boot from it is not needed (the boot
    disk is the XT-CF).
 3. **Reselection.** IDENTIFY with disconnect privilege; arm Select Enable; IRQ 3 brings the target back. Then the
@@ -33,7 +33,7 @@ Disk reads and writes fill whole sectors, which is why storage has always worked
 ## Sources (read before code: `docs/mach8_driver_method.md` applies here too)
 
 - `T130.MPD` disassembly: what Trantor does, register by register; the write and read routines are mapped in
-  `cloud/bluescsi/T130MPD.md` (block loop `0x118bd`/`0x11a23`, byte routines `0x10dd9`/`0x10e3b`).
+  `bluescsi/T130MPD.md` (block loop `0x118bd`/`0x11a23`, byte routines `0x10dd9`/`0x10e3b`).
 - NCR 53C80 and 53C400 datasheets - to fetch.
 - Linux `NCR5380.c` / `g_NCR5380.c`: a working 53C400 PDMA path with the short-transfer handling and reselection -
   read for method (GPL: we do not copy code).
@@ -120,7 +120,7 @@ so it must behave as stage 1 there until the firmware (step d) does.
 
 ## Stage 2 step d: the doorbell (12-05)
 
-The BlueSCSI cannot reselect (`cloud/bluescsi/RESELECT_PINS.md`), so the target needs another way to wake the host.
+The BlueSCSI cannot reselect (`bluescsi/RESELECT_PINS.md`), so the target needs another way to wake the host.
 
 Ruled out on the card (`tools/c400prb/holdtst.c`, `docs/captures/2026-12-05_daynanet_card/HOLDTST_*.TXT`):
 - A READ held by the firmware until a frame arrives: the hold works, but no edge on the bus reaches IRQ 3. The 53C80's
@@ -236,7 +236,7 @@ Windows NDIS design (12-04, from the Win95 DDK):
 - **Windows:** NDIS 3 miniport for the DaynaPORT over SCSIPORT/ASPI through T130X.MPD (none exists anywhere). The V9x
   agent then reaches the card over it.
 - **DOS:** a packet driver, so mTCP and anything else run unchanged. Lenderman's (MIT) and Brutman's (GPL asm) drivers
-  go through a DOS ASPI manager (`cloud/bluescsi/LENDERMAN.md`); Trantor's DOS ASPI likely has the same short-read
+  go through a DOS ASPI manager (`bluescsi/LENDERMAN.md`); Trantor's DOS ASPI likely has the same short-read
   fault as T130.MPD (untested). Best route: our own small DOS ASPI manager for the T130B built on T130X's rules
   (block mode only for whole blocks), so both packet drivers work as published. Test with mTCP ping/ftp.
   VCFed thread (read 12-04 by a Sonnet agent, second-hand summary):

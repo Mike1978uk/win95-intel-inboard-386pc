@@ -11,7 +11,7 @@ Haiku commits, Sonnet researches. See `CLAUDE.md` "Models and agents".
    READ; measure against the 3C509B (table in `docs/t130b_miniport_plan.md`); NDIS driver and a DOS packet
    route (own T130B ASPI manager); then pull the 3C509B (plan doc, "Network drivers").
 2. **USB storage via SCSI** - owner is getting a powered hub (and printing an enclosure): Pico native port in USB host
-   mode, a stick as another LUN of ID 5 (`cloud/bluescsi/DESIGN.md` s4). Test once the hub arrives; Sonnet agent
+   mode, a stick as another LUN of ID 5 (`bluescsi/DESIGN.md` s4). Test once the hub arrives; Sonnet agent
    checks prior art before anything public calls it a first. Firmware updates: SD file or BOOTSEL.
 3. **In tandem: graphics on the bed** (`vm_5160_now`), worklist graphics section, while the card does the SCSI work.
 

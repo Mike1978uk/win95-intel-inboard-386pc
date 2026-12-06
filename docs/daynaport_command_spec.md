@@ -7,7 +7,7 @@ Target: the emulated device in the 86Box fork. Sources, cited as tags:
 - **MAIN** = BlueSCSI-v2 `main` fetched 2026-12-04. `network.c` there is BASE without the
   CDB[5] bit-6 gate (upstream commit 259a4fa8 reverted it).
   https://github.com/BlueSCSI/BlueSCSI-v2/blob/main/lib/SCSI2SD/src/firmware/network.c
-- **P2 / P4** = `cloud/bluescsi/firmware/0002-*.patch`, `0004-*.patch`. "PATCHED" line numbers
+- **P2 / P4** = `bluescsi/firmware/0002-*.patch`, `0004-*.patch`. "PATCHED" line numbers
   are from BASE with P2+P4 applied (`git apply` checked clean).
 - **INQ** = `lib/SCSI2SD/src/firmware/inquiry.c`, **SCSI** = `.../scsi.c`, **CFG** =
   `src/BlueSCSI_config.h` (all `main`, same repo).

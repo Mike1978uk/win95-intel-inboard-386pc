@@ -14,7 +14,7 @@ that as the only network card, the 3C509B removed. Package: `dist/daynaport/`.
 | DAYNAIOS.VXD | `drivers/daynaport/` | SCSI command layer for ring 0 |
 | DAYNANET.VXD | `drivers/daynaport/` | NDIS 3.0 driver |
 | DNTRAY.EXE, DNTEST.EXE | `drivers/daynaport/` | tray icon, diagnostics |
-| firmware 0001-0008 | `cloud/bluescsi/firmware/` | BlueSCSI v2 patches |
+| firmware 0001-0008 | `bluescsi/firmware/` | BlueSCSI v2 patches |
 
 ## How it works
 

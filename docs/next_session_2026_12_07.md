@@ -5,7 +5,7 @@ push (exact paths, `git commit -F`, push from PowerShell); Sonnet research and w
 
 ## Goal
 
-USB on the 5160 through the BlueSCSI (#50, `cloud/bluescsi/USB_PLAN.md`, DESIGN.md §4): the Targus dock
+USB on the 5160 through the BlueSCSI (#50, `bluescsi/USB_PLAN.md`, DESIGN.md §4): the Targus dock
 (hub, ADM8515 Ethernet, PL2303 serial, printer port) and every USB device we can, as SCSI LUNs. Upstreaming
 comes after the BlueSCSI work (owner, 12-05).
 
@@ -31,7 +31,7 @@ adapter's USB-A pins 1 and 4).
 - `dist/daynaport/` package + install steps, write-up with the 3C509B comparison
   (`docs/daynaport_network_writeup.md`); `dist/mach8/` refreshed to the card's m8x52 build.
 - `.gitignore` no longer hides EXEs under `dist/`; SCSICACH.EXE and ECPPROBE.COM added.
-- Firmware patch `cloud/bluescsi/firmware/0009-*`: host build, logs root-port connect/disconnect, then per
+- Firmware patch `bluescsi/firmware/0009-*`: host build, logs root-port connect/disconnect, then per
   device VID:PID, strings, interfaces and endpoints. Default build still byte-identical to the shipped `.bin`.
 - `tools/bs_flash.ps1`: flash from the 5160; reboots only when the SD copy reads back identical, then
   fetches `log.txt`. Put 685 KB in 60 s (block mode; was 109 s).

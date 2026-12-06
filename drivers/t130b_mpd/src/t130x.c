@@ -285,7 +285,7 @@ static ULONG blocks_out( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
 
 /* Block mode only where every block is whole: READ/WRITE to a disk, WORM, CD-ROM or optical,
  * a DaynaPORT READ with CDB[5] bit 5, which our BlueSCSI firmware answers in whole
- * 128-byte blocks (cloud/bluescsi/firmware/0004), and a DaynaPORT WRITE(6), whose target
+ * 128-byte blocks (bluescsi/firmware/0004), and a DaynaPORT WRITE(6), whose target
  * takes every byte the CDB names: its whole blocks go in block mode, the tail by PIO. */
 static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
 {
@@ -547,7 +547,7 @@ static UCHAR settle( DEVEXT *d, NEXUS *x, UCHAR s )
     return( s );
 }
 
-/* DaynaPORT+ doorbell READ (CDB[5] bit 4, cloud/bluescsi/firmware): when the target has no
+/* DaynaPORT+ doorbell READ (CDB[5] bit 4, bluescsi/firmware): when the target has no
  * frame it replies at once with an empty record marked armed (header byte 2 bit 7), then
  * raises our selection interrupt when a frame arrives. The READ is parked here meanwhile, so
  * no one polls and the bus stays free for other targets. */

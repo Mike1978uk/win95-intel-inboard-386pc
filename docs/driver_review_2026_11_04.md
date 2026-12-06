@@ -51,7 +51,7 @@ frame), the V9x agent's serial traffic, VCACHE's lazy writes.
 
 ### 2. T130.MPD: the per-block status spin (vendor binary)
 
-From `t130_mpd_review_2026_09_26.md` (and `cloud/bluescsi/T130MPD.md` on branch
+From `t130_mpd_review_2026_09_26.md` (and `bluescsi/T130MPD.md` on branch
 `claude/bluescsi-5160-firmware-o12wij`):
 
 - It sends no IDENTIFY (ATN is never asserted), so the target cannot disconnect: **Device Manager's

@@ -39,7 +39,7 @@ typedef struct {
 
 #define READ_SIZE           4096    /* room for two full frames per READ */
 #define MORE_FLAG           0x10    /* header byte 5: another frame follows */
-#define BLK_FLAG            0x20    /* READ CDB[5]: our firmware pads header + frame to 128 B (cloud/bluescsi/firmware/0004) */
+#define BLK_FLAG            0x20    /* READ CDB[5]: our firmware pads header + frame to 128 B (bluescsi/firmware/0004) */
 
 typedef DWORD (__cdecl *ASPI_INFO)( void );
 typedef DWORD (__cdecl *ASPI_SEND)( void * );
@@ -189,7 +189,7 @@ static void run( int argc, char **argv )
     ASPI_INFO info;
     SRB_EXEC  s;
     /* 128, not Ethernet's 60: on the 5160's T130B path a data-out whose length is not a multiple
-     * of 128 loses its tail (cloud/bluescsi/REMOTE_ACCESS.md). Receivers ignore the padding. */
+     * of 128 loses its tail (bluescsi/REMOTE_ACCESS.md). Receivers ignore the padding. */
     BYTE      inq[36], mac[18], frame[128], arp_ip[4], src_ip[4] = { 0, 0, 0, 0 };
     BYTE      c_inq[6]  = { 0x12, 0, 0, 0, 36, 0 };
     BYTE      c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };

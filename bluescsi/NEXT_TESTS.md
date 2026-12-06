@@ -10,14 +10,14 @@ before it to pass. Background: `REPORT.md` (tests in full), `T130MPD.md` (why th
 1. **Back up** your working disk image and your current SD card.
 2. **Flash** before the board goes in the enclosure (it needs the Pico's USB socket): hold BOOTSEL,
    plug the Pico into a modern PC, copy
-   `cloud/bluescsi/firmware/BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` to the `RP2350` drive.
+   `bluescsi/firmware/BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` to the `RP2350` drive.
    To go back: the same with `BlueSCSI_V2_Universal_2026-08-17_4d0f96f.uf2` from
    https://bluescsi.com/downloads
 3. **Enclosure:** power the BlueSCSI from the enclosure's supply. Termination jumper `TRM_ON`
    only if the enclosure is the last device on the external chain; `TRM_OFF` otherwise.
 4. **ID 5 must be free.** On 2026-10-21 the Jaz drive was at ID 5: move or unplug it.
 5. **SD card** (FAT32, root):
-   - `bluescsi.ini` from `cloud/bluescsi/sdcard/` - fill in `WiFiSSID` and `WiFiPassword`.
+   - `bluescsi.ini` from `bluescsi/sdcard/` - fill in `WiFiSSID` and `WiFiPassword`.
    - `HD5_512.hda` - your working image, renamed.
    - The other files are added per test below.
 6. Copy `tools/daynaprobe/DAYNAPRB.EXE` to `C:\` on the 5160 (needed for test 4).
