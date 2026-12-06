@@ -1,0 +1,86 @@
+# Browser for the 5160: design (owner, 2026-12-06)
+
+Goal: browse HTTPS sites from Windows 95 on the 5160 at 800x600, type URLs, follow links, save files to disk,
+see images, all without the 8-bit bus carrying more than it must. Agreed with the owner 2026-12-06.
+
+Background: [browser_tls_options_2026_12_06.md](browser_tls_options_2026_12_06.md) (MicroWeb, Detritus,
+simplifiers), [bluescsi_tls_review_2026_12_06.md](bluescsi_tls_review_2026_12_06.md) (jcs's TLS device).
+Suggested by @andrew-hoffman ([#50](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/50)).
+
+## Shape
+
+The BlueSCSI's Pico does the heavy work; the 5160 gets small, plain HTML.
+
+| Step | Where | Why |
+|---|---|---|
+| Wi-Fi, TCP, TLS 1.3, gzip | Pico: lwIP and mbedTLS 3.6.2, both in the Pico SDK we build with | No ciphertext crosses the 8-bit bus: one crossing per byte, against three for a 5160-side TLS loop (review, option B) |
+| Strip scripts, styles, forms the browser cannot use | Pico, one pass, a tag whitelist as the original FrogFind does | Bytes over the bus are what the 5160 renders, nothing else |
+| Images | Pico: decode JPEG at reduced scale, send GIF, 256 colours at most; sizes after retroweb's `ie_win98` profile (800x600 screen, 640x480 images, page budget ~1 MB) | MicroWeb already draws GIF |
+| Cookies | Pico, per site, in RAM | Logins work without the 5160 knowing |
+| Downloads | Pico passes the file through unchanged when the 5160 asks for it raw | Save-to-disk gets the real file |
+| Render, URL bar, links, history, save-to-disk | 5160: MicroWeb's core (parser, layout, renderer) with our Win32 layer (GDI at 800x600 on the Mach8, Winsock) | Light: it only sees clean HTML and small GIFs |
+
+The Pico is an **HTTP proxy**. Any Windows 95 browser can use it (IE, Netscape, ours): set the proxy to the Pico.
+Pages come back as `http://`; the proxy fetches `https://` upstream. Links inside a page are rewritten to go back
+through it.
+
+## How the Pico joins the network
+
+Facts from the firmware (`C:\bs\src`, `lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp`,
+`CMakeLists.txt`):
+- No IP stack on the Pico today (`CYW43_LWIP=0`): it bridges raw Ethernet frames between SCSI and the Wi-Fi chip.
+- The Wi-Fi chip runs with the 5160's DaynaPORT MAC (`memcpy(cyw43_state.mac, mac, ...)`, line 150), so the
+  router sees the 5160 as 00:80:19:8B:9E:8F. A Wi-Fi client gets one MAC, so the Pico cannot be a second machine.
+
+So the Pico **shares the 5160's MAC and IP** and owns a range of TCP ports:
+- 5160 to proxy: frames the 5160 sends to the proxy address (a private address answered only inside the
+  BlueSCSI, never sent on Wi-Fi) go to the Pico's lwIP instead of the radio. Replies go into the 5160's receive
+  queue as if they had come from Wi-Fi.
+- Proxy to the internet: lwIP opens connections from the 5160's IP with source ports in a range Windows 95 never
+  uses (it picks 1024-5000); received frames to those ports go to lwIP, the rest to the 5160 as now.
+- ARP and DHCP stay the 5160's; the Pico learns the IP, gateway and DNS server from the 5160's own traffic, or
+  from a DaynaPORT setting.
+
+Not checked: whether the cyw43 driver can feed lwIP and the raw path at once; how the proxy address is reached
+when Windows 95 ARPs for it (answered inside the BlueSCSI).
+
+## RAM
+
+Pico 2 W, 520 KB. Measured from link maps 2026-12-06: our firmware with jcs's TLS device, 311 KB static, 211 KB
+heap. The proxy would replace the TLS device (BearSSL context 24 KB, core-1 stack 12 KB, roots ~58 KB heap) with:
+
+| Part | Estimate, not measured |
+|---|---|
+| lwIP, a few TCP connections | 20-40 KB |
+| mbedTLS, one TLS 1.3 session, record buffers | 40-60 KB; roots as now, from the SD card |
+| HTML streamer, cookie table | under 16 KB |
+| JPEG decode at reduced scale, GIF encode | 10-30 KB working space |
+
+Likely fits if the 64-frame queue (97 KB) shrinks while browsing. Read the link map at each phase.
+
+## Phases, cheapest test first
+
+Each phase is tested on the card before the next; commits after the test.
+
+0. Desk: how cyw43 hands frames in (one path or two), where to divert, the port range; RAM map. No card.
+1. The 5160 pings the proxy address and gets an answer from the Pico (lwIP, no Wi-Fi). One flash, `ping`.
+2. Plain HTTP proxy, no TLS: IE on the 5160 with the proxy set fetches an `http://` page. Proves the split.
+3. TLS 1.3 upstream with mbedTLS: `https://` pages through the same proxy. Check certificates against the
+   SD-card roots and the clock.
+4. Simplifier: whitelist streamer, page budget; measure bytes over the bus before and after for a few sites.
+5. Images: JPEG to small GIF.
+6. The 5160 browser: MicroWeb core with `src/Windows/` brought to Windows 95 (Winsock 1.1, period compiler),
+   800x600, save-to-disk, proxy built in.
+7. Cookies.
+
+## Fallback
+
+jcs's TLS device (#464, opcode 0x1D) as a hosted LUN under ID 5 (`TLS52.hda`, our firmware fix d89790b9) stays
+available: the 5160 does TCP, the Pico does TLS 1.2. It costs three bus crossings per byte and one session at a
+time; use it only if the proxy route fails at phase 1 or 2.
+
+## Rules that apply
+
+- No new SCSI ID: every BlueSCSI device is a LUN under ID 5 (owner, 2026-12-06).
+- Size matters on the 5160: measure binary size and bus bytes at each step.
+- Upstream: jcs and the BlueSCSI maintainers own #464; anything offered back is the owner's to write.
