@@ -4,14 +4,13 @@ A generated 800x600 desktop picture ("DirectXT" lettering over an aperiodic rhom
 
 **Status:** The scripts are shipped in the repo. The painted background is part of the Mach8 driver preview ([`dist/mach8/`](../dist/mach8/)); it ran on the real 5160 and in 86Box.
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| Wallpaper | [DXTWALL.BMP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/DXTWALL.BMP) · [BGPAINT.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/BGPAINT.REG) |
-| Make your own | [make_wallpaper.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_wallpaper.py) · [make_tile.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_tile.py) |
-
-How to use them: [Make your own wallpaper](#make-your-own-wallpaper) and [the painted background](#the-painted-background-no-file-at-all) below.
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [DXTWALL.BMP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/DXTWALL.BMP) | Ours | The wallpaper, 800x600 | Copy to `C:\WINDOWS`; Display Properties, Background, choose it. Any display driver |
+| [BGPAINT.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/BGPAINT.REG) | Ours | Turns on the painted background (no file at all) | Needs the Mach8 driver and one `SYSTEM.INI` line: [steps](#turn-it-on) |
+| [make_wallpaper.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_wallpaper.py) · [make_tile.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_tile.py) · [pentagrid.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/pentagrid.py) | Ours | Make your own: wallpaper, small tile, or painted text | Python 3 with Pillow: [make your own](#make-your-own-wallpaper), [change the painted text](#change-its-text) |
 
 ![The generated wallpaper at 800x600](images/DXTWALL.png)
 

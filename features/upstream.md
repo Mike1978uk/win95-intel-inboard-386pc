@@ -20,14 +20,12 @@ The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the
 
 **Status:** Shipped and merged. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| Emulator, ready to run | [86Box-Inboard-emulator-win64.zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) · or current [86Box](https://github.com/86Box/86Box/releases) |
-| V9x DOS agent | [V9XAGNT.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XAGNT.EXE) · [all files](../dist/dos-agent/README.md) |
-
-Install steps: [`dist/dos-agent/`](../dist/dos-agent/README.md).
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [86Box-Inboard-emulator-win64.zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) | 86Box, with our changes | This project's 86Box build | Unzip and run `86Box.exe`; or use current [86Box](https://github.com/86Box/86Box/releases) |
+| [V9XAGNT.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XAGNT.EXE) · [all files](../dist/dos-agent/README.md) | Michael Dale's V9x Remote Agent; its DOS version is our contribution | The V9x Remote Agent for DOS | See [Tools and skills](tools-and-skills.md#download-and-install) |
 
 ### Why it mattered
 

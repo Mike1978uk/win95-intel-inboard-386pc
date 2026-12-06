@@ -4,16 +4,16 @@ The other storage on the real 5160: a Trantor T130B SCSI card with six devices, 
 
 **Status:** mixed, per item below. The T130B and LS-120 drivers are shipped; our own T130B driver (`T130X.MPD`) is a preview.
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| Our T130B driver (preview) | [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) |
-| Trantor's T130B driver | [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF (no IRQ)](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) |
-| LS-120 SuperDisk | [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) |
-| SCSI cache reader | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) |
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | Ours | Our own interrupt-driven T130B SCSI driver (preview) | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Card on IRQ 3. Replaces Trantor's driver below; use one or the other |
+| [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) | Adaptec's driver, unchanged; install files edited by us | Adaptec's own T130B driver with install files for an XT | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Use `T130-XT-IRQ3.INF` with the card jumpered to IRQ 3, or `T130-XT.INF` if no IRQ is free (slower, polled). Put only one of the two INFs beside `T130.MPD` |
+| [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) | Imation's driver, unchanged; install file edited by us | Imation's LS-120 SuperDisk driver for the parallel port, set up for an XT | Change `PORT=0x378` in the INF if your port differs. Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart, choosing *Imation SuperDisk Drive - Parallel Port* |
+| [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
 
-Install steps are in [Try it](#try-it) below.
+Detail: [`dist/daynaport/README.md`](../dist/daynaport/README.md), [`drivers/trantor_t130b/README.md`](../drivers/trantor_t130b/README.md), [`dist/ls120_vendor/README.md`](../dist/ls120_vendor/README.md).
 
 ## The problem
 

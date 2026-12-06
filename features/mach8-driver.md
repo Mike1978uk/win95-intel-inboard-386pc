@@ -4,14 +4,16 @@ The project's own Windows 95 display driver (`M8DISP.DRV`) for the ATI Graphics 
 
 **Status:** Preview. The files in `dist/mach8/` are the exact ones running on the real 5160 (driver files since 2026-12-03). Read "Not done yet" first.
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| Driver | [M8DISP.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.DRV) · [M8DD32.DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [M8DISP.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.REG) · [M8D3D.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8D3D.INI) · [M8FINE.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8FINE.EXE) |
-| Back to ATI's driver | [ATIM8.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/ATIM8.REG) |
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [M8DISP.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.DRV) · [M8DD32.DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [M8DISP.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.REG) | Ours, on the vmdisp9x frame | The display driver, with DirectDraw and Direct3D | Copy the `.DRV` and `.DLL` to `C:\WINDOWS\SYSTEM`, double-click `M8DISP.REG`, restart. For 16-bit colour: Display Properties, Settings, High Color, restart again |
+| [M8D3D.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8D3D.INI) | Ours | Optional settings for DirectX programs | Copy to `C:\M8D3D.INI` |
+| [M8FINE.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8FINE.EXE) | Ours | Optional, 16-bit colour: redraws still areas with a finer dither while the machine is idle | Copy into `C:\WINDOWS\Start Menu\Programs\StartUp` |
+| [ATIM8.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/ATIM8.REG) | Ours | Puts ATI's driver back | Double-click it and restart. If Windows will not start: F8, Command prompt only, `REGEDIT ATIM8.REG` |
 
-Install steps are in [Try it](#try-it) below.
+Detail: [`dist/mach8/README.md`](../dist/mach8/README.md).
 
 ![The driver's painted desktop at 16-bit colour, 800x600, in 86Box](../docs/captures/2026-12-01_x41/bed_painted_fine_owner.png)
 

@@ -116,10 +116,6 @@ Pre-monolith: `VPICD_INBOARD.VXD` -> [patch_vpicd_irq2.py](vxd-patches/patch_vpi
 
 The release image itself still ships the unpatched VMM32.VXD.
 
-**Superseded:** [VPICD_INBOARD.VXD](vxd-patches/osr1/VPICD_INBOARD.VXD) (slave neutered only, not
-buffered) and `VPICD_INBOARD_IRQ2.VXD` (IRQ 2 without buffered mode). Both are the inputs to the
-standard build and are kept as history.
-
 #### IBM 5150 / 1982 ROMs
 
 Solved by Simon on a real IBM 5150 (2026-11-21,
@@ -275,8 +271,7 @@ real-mode BIOS. Source in [`drivers/xtide_mpd/`](drivers/xtide_mpd/).
 > and responsiveness under a heavy teardown flush — `XtStartIo` still completes every transfer
 > inline.
 
-This replaces the IOS port driver **retired to**
-[`docs/archive/xtide_pdr_retired/`](docs/archive/xtide_pdr_retired/), which reached the same disk and then
+This replaces an earlier port driver, now [retired](features/retired.md), which reached the same disk and then
 wedged Windows at shutdown for four sessions. The miniport deletes that layer rather than
 debugging it: SCSIPORT owns the polling contract, the DCB lifecycle and scatter/gather, and every
 bug in that investigation lived in one of the three. Reasoning and the control that justified it:
@@ -358,20 +353,8 @@ link to nibble. `/ded` and `/fed` are not switches at all — the parser ignores
 
 Install steps and full provenance: [`dist/ls120_vendor/`](dist/ls120_vendor/).
 
-### `SWAPCOMP.VXD` — compressed swap file, 4.5% faster paging (RETIRED)
-
-> **Retired 2026-11-22: do not install.** With it loaded, Doom 95 with sound hung the 5160 six
-> times out of six; without it, it played for 9 minutes. The 4.5% gain does not outweigh that.
-> Kept as a record: [`dist/retired/swapcomp/`](dist/retired/swapcomp/).
-
-**[⬇ SWAPCOMP.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/retired/swapcomp/SWAPCOMP.VXD)** · md5 `188afaa0eb7cb065beb02e558de80501` (2026-11-15 build)
-
-A new VxD, not a patch. LZ4-compresses pages on their way to the swap file, so fewer bytes cross
-the 8-bit bus. One line in `SYSTEM.INI` `[386Enh]`: `device=C:\SWAPCOMP.VXD`. Delete it to remove.
-
-**Confirmed on the real 5160**: off/on/off/on, whole workload 283 s against 296 s, every step
-faster, 2.64:1 on real swap traffic, 0 errors, +22 KB locked. Page integrity was checked with
-the checksum build in 86Box only. Details and the checksum build: [`dist/retired/swapcomp/`](dist/retired/swapcomp/).
+`SWAPCOMP.VXD`, a compressed swap file, is retired: with it, Doom 95 with sound hung the machine.
+Why, and the files: [retired work](features/retired.md).
 
 ### `ELNK3.VXD` — 3C509B network card, without every multicast frame on the LAN
 

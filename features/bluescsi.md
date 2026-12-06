@@ -4,16 +4,18 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 **Status:** Preview. The files in `dist/daynaport/` are the ones running on the real 5160; the 3Com network card is disabled and the BlueSCSI is its only network adapter ([README](../dist/daynaport/README.md)).
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| Firmware | [BlueSCSI_Pico_2_DaynaPORT.uf2](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/BlueSCSI_Pico_2_DaynaPORT.uf2) |
-| Windows 95 network driver and tray | [DAYNANET.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNANET.VXD) · [DAYNAIOS.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNAIOS.VXD) · [DAYNANET.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNANET.INF) · [DNTRAY.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DNTRAY.EXE) · [DNTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DNTEST.EXE) |
-| SCSI card driver it needs | [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) |
-| Checksums | [SHA256.TXT](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/SHA256.TXT) |
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [BlueSCSI_Pico_2_DaynaPORT.uf2](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/BlueSCSI_Pico_2_DaynaPORT.uf2) | BlueSCSI v2 firmware, with our patches | BlueSCSI v2 firmware with our patches | Hold BOOTSEL, plug the Pico into USB, copy the `.uf2` to the drive that appears. Later updates can go from the PC ([how](../dist/daynaport/README.md#install)) |
+| [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | Ours | The SCSI card driver it needs | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart |
+| [DAYNANET.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNANET.VXD) · [DAYNAIOS.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNAIOS.VXD) · [DAYNANET.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNANET.INF) | Ours | The Windows 95 network driver | Put all three in `C:\WINDOWS\INF`, set the DaynaPORT device to reinstall, restart; Windows installs it and binds TCP/IP ([steps](../dist/daynaport/README.md#install)) |
+| [DNTRAY.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DNTRAY.EXE) | Ours | Wi-Fi tray icon: network, signal, scan and join | Copy to `C:\DAYNA`; add `DNTRAY` = `C:\DAYNA\DNTRAY.EXE` under `HKLM\Software\Microsoft\Windows\CurrentVersion\Run` |
+| [DNTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DNTEST.EXE) | Ours | Checks the link: `DNTEST net`, `DNTEST bell` | Run from a DOS box |
+| [SHA256.TXT](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/SHA256.TXT) | Ours | Checksums of the files above | - |
 
-Install steps are in [Try it](#try-it) below.
+Detail: [`dist/daynaport/README.md`](../dist/daynaport/README.md).
 
 ## Who this is for
 

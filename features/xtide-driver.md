@@ -4,13 +4,13 @@ A Windows 95 disk driver for 8-bit XT-IDE and Lo-tech XT-CF cards, the cards tha
 
 **Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-11-15 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| Driver | [XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD) · [XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF) |
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD) · [XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF) | Ours | 32-bit disk driver for the XT-IDE / XT-CF card | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Device Manager should then list no disk in "MS-DOS compatibility mode". Needs the [`IOS.INI` line](system-fixes.md#32-bit-disk-access-iosini) |
 
-Install steps are in [Try it](#try-it) below.
+Detail: [`dist/xtide_mpd/README.md`](../dist/xtide_mpd/README.md).
 
 As far as we could find, this is the first Windows 9x protected-mode driver for these cards ([search](../docs/xtide_prior_art_2026_12_06.md)).
 
@@ -25,7 +25,7 @@ The card is also awkward to drive. Its registers sit at different addresses on d
 | Name (file) | What it does | Status |
 |---|---|---|
 | XT-IDE / XT-CF 32-bit disk driver (`XTIDEMP.MPD`, `XTIDEMP.INF`) | Presents the card to Windows as a SCSI disk adapter, so Windows drives it itself | Shipped |
-| Earlier port driver (`PORT.PDR`) | First attempt; reached the disk, then hung Windows at shutdown | Retired, kept as evidence: [`docs/archive/xtide_pdr_retired/`](../docs/archive/xtide_pdr_retired/README.md) |
+| Earlier port driver (`PORT.PDR`) | First attempt; reached the disk, then hung Windows at shutdown | Retired: [why](retired.md) |
 
 The driver is a SCSI miniport (a small Windows driver that plugs into Windows' SCSI layer) even though the card is not SCSI. @andrew-hoffman suggested that route on [issue #21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21); [`docs/scsi_miniport_costing.md`](../docs/scsi_miniport_costing.md) records the costing and the control run that justified it. Windows' SCSI layer then handles polling, volume publishing and scatter/gather, which were the places the earlier port driver went wrong.
 

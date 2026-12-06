@@ -4,15 +4,17 @@ DirectX (Microsoft's 1990s game layer: DirectDraw for 2D, Direct3D for 3D, Direc
 
 **Status:** Mixed, per item in the table below. The goal, in [issue #58](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/58), is a machine that passes dxdiag's tests and runs DirectX 5-7 era games; it is not there yet.
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| DirectSound | [SBDS.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/directsound/SBDS.VXD) |
-| DirectDraw and Direct3D (part of the Mach8 driver) | [M8DD32.DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [M8D3D.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8D3D.INI) · [whole driver](mach8-driver.md) |
-| Demo (DOS) | [M8CUBE32.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/dos3d/M8CUBE32.EXE) |
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [SBDS.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/directsound/SBDS.VXD) | Ours | DirectSound for the Sound Blaster Pro | Copy to `C:\WINDOWS\SYSTEM`, add `device=SBDS.VXD` under `[386Enh]` in `SYSTEM.INI`, restart |
+| [M8DD32.DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [M8D3D.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8D3D.INI) | Ours | DirectDraw and Direct3D, part of the Mach8 driver | Install the [Mach8 driver](mach8-driver.md#download-and-install) |
+| [M8SHOW.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/demos/M8SHOW.EXE) · [M8CUBE32.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/demos/M8CUBE32.EXE) · [M8DTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/demos/M8DTEST.EXE) | Ours | The DOS demos (DirectXT), see [Demos](#demos) | Copy anywhere; run from a plain DOS prompt, not a DOS box. Esc or any key stops `M8SHOW` and `M8CUBE32` |
+| [M8D3DF.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/demos/M8D3DF.EXE) · [M8DDB.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/demos/M8DDB.EXE) | Ours | Direct3D and DirectDraw tests under Windows | Copy anywhere; run `M8D3DF test1` or `M8DDB test1` from Start, Run. Each ends by itself |
+| [twist_full_patch.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/m8d3dtest/twist_full_patch.py) · [tunnel_full_patch.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/m8d3dtest/tunnel_full_patch.py) | Our scripts; Microsoft's samples not included | Make Microsoft's SDK samples `twist` and `tunnel` start full screen | Run against the SDK's `twist.exe` / `tunneldp.exe` ([steps](../dist/demos/README.md#microsofts-sdk-samples-made-to-run-full-screen)); Esc stops them |
 
-Install steps are in [Try it](#try-it) below.
+Detail, and what each demo shows on the card: [`dist/demos/README.md`](../dist/demos/README.md), [`dist/directsound/README.md`](../dist/directsound/README.md).
 
 ![Project test program M8DTEST drawing polygons through the Mach8 engine, photographed on the real 5160](../docs/captures/2026-11-18_m8dtest_card/m8test_photo.png)
 

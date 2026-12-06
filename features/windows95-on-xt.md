@@ -4,14 +4,15 @@ Windows 95 boots to a usable desktop - keyboard, mouse, 32-bit programs, sound, 
 
 **Status:** Shipped. First confirmed on the real machine on 2026-08-05 (keyboard, mouse, a 32-bit application); sound, video and network were confirmed on the real machine on 2026-08-24 ([writeup](../docs/windows95_on_inboard386pc_writeup.md)). Video: <https://youtu.be/KxuKTNQyBKE>
 
-## Download
+## Download and install
 
-| | Files |
-|---|---|
-| Emulator, ready to run | [86Box-Inboard-emulator-win64.zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) · [disk image (release page)](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/win95-sound-fixed-v2) |
-| Windows fixes | [every file, with install steps](system-fixes.md) |
+| File | Made by | What it is | How to install |
+|---|---|---|---|
+| [86Box-Inboard-emulator-win64.zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) | 86Box, with our changes | This project's 86Box build with the Inboard model, ROMs and a configuration | Unzip anywhere and run `86Box.exe`. Current [86Box](https://github.com/86Box/86Box/releases) also has the Inboard 386/PC machine |
+| [Disk image, `...-sound-network-working-20260824.7z`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/win95-sound-fixed-v2) | Microsoft's Windows 95, with our patches | Windows 95 installed, with sound and network working | Unpack with 7-Zip. Emulator: Settings, Storage, set the hard disk to the `.img`. Real machine: write it to a 2 GB CF card |
+| [Every fix to Windows' own files](system-fixes.md) | Mostly Microsoft files, patched by us | For patching your own install instead | One paragraph per file on that page |
 
-Setup steps are in [Try it](#try-it) below.
+The image is from 2026-08 and predates the drivers on the other pages; add those from their pages.
 
 ![The IBM 5160 running the Windows 95 desktop, with the SCSI chain, LS-120 SuperDisk and an ALPS GlidePoint keypad stacked on it](../screenshots/IMG_0735.jpeg)
 
