@@ -1036,3 +1036,6 @@ An AI-generated list, no URLs. Each item searched and fetched where possible (So
 
 - https://github.com/Baron-von-Riedesel/Deb386 - a ring-0 debugger for the Windows 9x VMM. Offered to catch
   the DirectDraw mode-change blue screen (#58) where it happens; not yet used. Moved from a #58 comment, 2026-12-06.
+- https://jcs.org/bluescsi - Joshua Stein's BlueSCSI Wi-Fi Desk Accessory for the classic Mac (source
+  https://amendhub.com/jcs/wifi_da, ISC). The idea for the DaynaPORT+ tray icon (`DNTRAY`): signal, scan and
+  join from the desktop.

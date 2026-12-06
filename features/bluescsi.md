@@ -84,6 +84,11 @@ The 5160's 8-bit bus has few expansion slots, and every interrupt line is taken.
 | Network driver (`DAYNANET.VXD`, `DAYNANET.INF`, `DAYNAIOS.VXD`) | A Windows 95 network adapter (an NDIS 3.0 driver; NDIS is Windows' network driver interface) over SCSI | Preview |
 | T130B SCSI driver (`T130X.MPD`) | Block transfers and a "doorbell" wake-up instead of polling; see [storage-drivers.md](storage-drivers.md) | Preview |
 | Wi-Fi tray icon (`DNTRAY.EXE`) | Shows the Wi-Fi network and signal; pause and resume; scan and join networks | Preview; the owner checked the icon and menu, scan and join otherwise untested |
+
+The tray icon follows Joshua Stein's [BlueSCSI Wi-Fi Desk Accessory](https://jcs.org/bluescsi) for the classic
+Mac ([source](https://amendhub.com/jcs/wifi_da)), which shows the signal, scans and joins a network from the
+Apple menu without editing the BlueSCSI's config file. `DNTRAY` brings the same to the Windows 95 taskbar;
+no code was taken from it.
 | Diagnostics (`DNTEST.EXE`) | Reports network state, doorbell and byte counters by block and by byte transfer | Preview |
 | BlueSCSI firmware (`.uf2`, `.bin`, patches 0001-0009) | Our patches against BlueSCSI-v2 `5e64e3b`; list below | Preview |
 | Remote firmware update from the 5160 | Put a new firmware file on the SD card over SCSI, then reboot the board | Shipped in the README; proved twice on the real machine |
