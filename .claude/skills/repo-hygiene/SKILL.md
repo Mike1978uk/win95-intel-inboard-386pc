@@ -572,6 +572,16 @@ The pre-redesign README is kept at `docs/archive/README_2026_12_06.md` because p
 Before a README or `features/` change is committed, every relative link must resolve to a tracked
 file (or one in the same commit).
 
+### Branches
+
+**Repo-wide work - README, `features/`, `dist/`, docs structure, skills - is committed on `master`.**
+Feature branches are for building one piece (`t130b-miniport` for the T130B driver); a feature
+branch that carries shared work makes it look as if everything belongs to that feature (owner,
+2026-12-06, after the redesign landed on `t130b-miniport`). Before the first commit of a session,
+check `git branch --show-current` against what the work is, and say which branch it goes on. When a
+feature ships, merge it to `master` the same session, so `master`, which is the front page, shows
+it.
+
 ### When something ships, in the same session
 
 1. Its `dist/` folder, byte-identical to what was tested, md5 in its README.
