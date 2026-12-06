@@ -9,8 +9,11 @@ comes from which two grid lines bound it. Here, as in the driver, each pixel's s
 Fixed point, 16.16, five (cos, sin) pairs and nothing else: what the driver can afford per pixel.
 
     python pentagrid.py [out.png] [scale]
+    python pentagrid.py export bglogo.h [text] [subtitle] [font.ttf]
 
-scale is pixels per grid unit (default 46, the wallpaper's rhomb size at 800x600).
+scale is pixels per grid unit (default 46, the wallpaper's rhomb size at 800x600). "export" writes
+the lettering the driver paints, drivers/mach8_display/src/bglogo.h; rebuild the driver after it.
+The lettering is stored in the driver's code segment, so keep the text about as short as the default.
 """
 import math
 import sys
@@ -29,6 +32,9 @@ TOP = (40, 52, 120)             # make_wallpaper.py's gradient ends and rhomb to
 BOTTOM = (20, 120, 130)
 TONES = [0, 40, 80, 120, 160]   # brightness offsets for the five parities, out of 256
 LINE = (150, 190, 230)
+LOGO_TEXT = "DirectXT"
+LOGO_SUB = "Windows 95 on an IBM 5160  -  Inboard 386/PC  -  ATI Mach8"
+LOGO_FONT = r"C:\Windows\Fonts\ariblk.ttf"
 
 
 def lerp(a, b, t256):
@@ -66,7 +72,7 @@ def main(out, scale):
     print(out)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[1:2] != ["export"]:
     main(sys.argv[1] if len(sys.argv) > 1 else "pentagrid.png", int(sys.argv[2]) if len(sys.argv) > 2 else 46)
 
 
@@ -79,12 +85,12 @@ OUTLINE_RGB, SUB_RGB = (8, 10, 30), (200, 225, 245)
 
 def logo_classes():
     from PIL import ImageDraw, ImageFilter, ImageFont
-    font = r"C:\Windows\Fonts\ariblk.ttf"
+    font = LOGO_FONT
     big = ImageFont.truetype(font, 120)
     small = ImageFont.truetype(font, 22)
     cls = Image.new("L", (W, H), NONE)
     probe = ImageDraw.Draw(cls)
-    text = "DirectXT"
+    text = LOGO_TEXT
     l, t, r, b = probe.textbbox((0, 0), text, font=big)
     tw, th = r - l, b - t
     ox, oy = (W - tw) // 2 - l, int(H * 0.36) - th // 2 - t
@@ -96,7 +102,7 @@ def logo_classes():
     cls.paste(SHADOW, (0, 0), shadow)
     cls.paste(OUTLINE, (0, 0), outline)
     cls.paste(FILL, (0, 0), mask)
-    sub = "Windows 95 on an IBM 5160  -  Inboard 386/PC  -  ATI Mach8"
+    sub = LOGO_SUB
     l2, t2, r2, b2 = probe.textbbox((0, 0), sub, font=small)
     sx, sy = (W - (r2 - l2)) // 2 - l2, oy + t + th + 34 - t2
     smask = Image.new("1", (W, H), 0)
@@ -196,3 +202,8 @@ def export_c(path, scale=80):
                % ", ".join(str(g) for g in GAMMA))
     open(path, "w", newline="\r\n").write("\n".join(out) + "\n")
     print(path, len(runs) + 2 * n, "bytes of lettering")
+
+
+if __name__ == "__main__" and sys.argv[1:2] == ["export"] and len(sys.argv) > 2:
+    LOGO_TEXT, LOGO_SUB, LOGO_FONT = (sys.argv[3:] + [LOGO_TEXT, LOGO_SUB, LOGO_FONT][len(sys.argv) - 3:])[:3]
+    export_c(sys.argv[2])
