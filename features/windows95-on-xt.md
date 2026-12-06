@@ -25,7 +25,7 @@ Windows 95 assumes the opposite on every point: a keyboard controller at ports 0
 | DirectX on the Mach8 and Sound Blaster Pro | DirectDraw, Direct3D, DirectSound | See page | [directx.md](directx.md) |
 | Desktop background drawn by the driver | Wallpaper handling in the display driver | See page | [wallpaper.md](wallpaper.md) |
 | Network over SCSI (BlueSCSI) | A Wi-Fi network adapter on the SCSI card | Shipped; real machine | [bluescsi.md](bluescsi.md) |
-| Inboard model in 86Box | Run all of this without the hardware | Merged upstream | [emulator-and-upstream.md](emulator-and-upstream.md) |
+| Inboard model in 86Box | Run all of this without the hardware | Merged upstream | [upstream.md](upstream.md) |
 | Remote agents, test beds, skills | How it was built from a modern PC | Reusable | [tools-and-skills.md](tools-and-skills.md) |
 | People and sources | | | [contributors.md](contributors.md) |
 | Work that was replaced | | Retired | [retired.md](retired.md) |

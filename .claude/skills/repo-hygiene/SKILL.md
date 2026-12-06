@@ -560,6 +560,7 @@ whose status block is missing or older than their newest comment.
 | Retired drivers, and fixes built but never needed | `dist/retired/` with a row in `dist/retired/README.md`: what it did, why retired, what replaces it. Kept, not deleted |
 | BlueSCSI firmware and notes | `bluescsi/` |
 | Showcase page per achievement | `features/` |
+| Every submission to another project (86Box, V9x Remote Agent, Watt-32, BlueSCSI, any new one) | a row in `features/upstream.md` under that project, with the upstream repository linked, the session it is made; state updated when it merges or closes. A new project gets a row in the summary table and its own section |
 | ROMs read from our own cards | listed in `roms/README.md` ("Ours"); everything else there is the unchanged 86Box set |
 | Superseded planning notes | `docs/archive/` |
 

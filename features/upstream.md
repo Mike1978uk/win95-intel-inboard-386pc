@@ -1,14 +1,30 @@
-# The Inboard 386/PC in 86Box, and what went upstream
+# Upstream: what this project gave back
 
-The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card. 24 pull requests (PRs) are merged upstream; state checked on GitHub on 2026-12-06.
+Work done for this machine that is useful to everyone goes back to the project it came from. So far
+that is four projects: the 86Box emulator, the V9x Remote Agent, the Watt-32 TCP/IP stack, and next,
+the BlueSCSI firmware. Each row links the upstream repository and the submission; state checked on
+GitHub on 2026-12-06.
+
+| Project | Repository | What we contributed | State |
+|---|---|---|---|
+| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 24 pull requests merged ([below](#86box)) |
+| **V9x Remote Agent**, remote control for Windows 9x and DOS | [michaeldale/V9x-Remote-Agent](https://github.com/michaeldale/V9x-Remote-Agent) | The DOS agent (run programs and copy files on a DOS PC over the network), and a tray option that stops needless redraws | 2 pull requests, shipped in 0.19.0 and 0.20.0 ([below](#v9x-remote-agent)) |
+| **Watt-32**, a TCP/IP stack for DOS | [gvanem/Watt-32](https://github.com/gvanem/Watt-32) | A bug report with the cause: a buffer 46 bytes short broke DOS's memory chain | Fixed upstream ([below](#watt-32)) |
+| **BlueSCSI v2**, SCSI device emulator firmware | [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) | Nine firmware patches: several devices behind one SCSI ID, faster network transfers, a doorbell so the PC need not poll, remote reboot, USB host | Not yet offered ([below](#bluescsi-v2)) |
+
+Every submission is recorded here the session it is made, with its link and state.
+
+## 86Box
+
+The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card.
 
 **Status:** Shipped and merged. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
-## The problem
+### Why it mattered
 
 Without a model of the card, none of the Windows 95 work could be tried safely, and the real machine is in a cellar. The emulator also had to be right: several bugs (a missing 4-bit DMA page latch, wrong shadow-RAM windows) hid the very failures being hunted.
 
-## What we built
+### The model and the pull requests
 
 The model is in this project's fork at [`86box_full/src/device/inboard386.c`](../86box_full/src/device/inboard386.c) (and [`inboard386.h`](../86box_full/src/include/86box/inboard386.h)). It is a port of SuperFury's [UniPCemu](https://superfury.itch.io/unipcemu) `hardware/inboard.c`. The submitted copy is in [`upstream-submission/`](../upstream-submission/README.md).
 
@@ -41,26 +57,52 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 
 All 24 show state MERGED on GitHub. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
-## Results
+### Results
 
 - Windows 95 runs to the desktop in 86Box on this model, with the 1982 XT and 5150 ROMs as well as the 1986 ones ([README](../docs/archive/README_2026_12_06.md#upstream), [doc](../docs/issue10_old_bios_2026_09_27.md)).
 - Mach8: ATI's own test program passes every test ([#8289](https://github.com/86Box/86Box/pull/8289)).
 
-## Try it
+### Try it
 
 [Emulator build](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip): Windows 64-bit, ROMs and config included; add a disk image from the [releases](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases). Or use current upstream 86Box and choose the Inboard 386/PC machine. One local difference: delivering IRQ 9 as IRQ 2 on a machine with no second interrupt controller is in the fork only (`pic.c`, [#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42)); without it the emulated 3C509B at IRQ 9 never interrupts on the XT.
 
 **ROMs.** [`roms/`](../roms/README.md) is in 86Box's folder layout: the 86Box ROM set unchanged, plus ROMs read from this project's real cards: the ATI Mach8 BIOS (`roms/video/ATI_MACH8.bin`), Mach8 EEPROM images, Sergey Kiselev's Multi-Floppy BIOS and the XT-CF card ROM ([dump list](../docs/rom_and_eeprom_dumps.md)). The README states the Mach8 BIOS dump as a real hardware dump not known to be available elsewhere online; that is the project's own statement, not independently checked.
 
-## How it was done
+### How it was done
 
 - Each upstream bug was measured against the real card, then fixed with the smallest diff ([`upstream-submission/`](../upstream-submission/README.md) is the first submission).
 - The fork carries tracing hooks that cost about 3.45x in guest speed, so it is for reproducing traces, not for measuring behaviour ([README](../docs/archive/README_2026_12_06.md#upstream)).
 
-## Not done yet / not tested
+### Not done yet / not tested
 
 - The LS-120 on LPT2 and the vendor DOS driver were not tested for [#8078](https://github.com/86Box/86Box/pull/8078).
 - Other 1980s XT BIOS revisions on the Inboard are untested.
+
+## V9x Remote Agent
+
+Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) controls a Windows 9x
+PC over the network. This project uses it to run benchmarks on the 5160 unattended, and built its DOS
+version. Both changes were applied in his main repository with co-author credit.
+
+| Submission | State | What it does |
+|---|---|---|
+| [PR #1](https://github.com/michaeldale/V9x-Remote-Agent/pull/1) | Shipped in [0.19.0](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.19.0), 2026-11-18 | `tray_flash=0` keeps the tray icon still while busy. On the 5160 each icon change was a taskbar repaint across the 8-bit bus: 53 redraws in 20 s busy, 2 with the option set |
+| [PR #2](https://github.com/michaeldale/V9x-Remote-Agent/pull/2) | Shipped in [0.20.0](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.20.0), 2026-11-29; [0.20.1](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.20.1) the same day | The DOS agent: runs a program with the agent unloaded so the program has the machine, then restarts; reads memory, ports, screen and keyboard; reboots. 0.20.1 tested on the 5160 ([results](../docs/captures/2026-11-30_v9x_dos_0201_card/README.md)); binaries in [`dist/dos-agent/`](../dist/dos-agent/README.md) |
+
+## Watt-32
+
+Gisle Vanem's [Watt-32](https://github.com/gvanem/Watt-32) is the TCP/IP stack the DOS agent runs on.
+
+| Submission | State | What it does |
+|---|---|---|
+| [Issue #133](https://github.com/gvanem/Watt-32/issues/133) | Fixed upstream 2026-11-19 ([9dab1c2](https://github.com/gvanem/Watt-32/commit/9dab1c237f5e3b2c3139aaf4248236cb6dec570c)); fix confirmed on the 5160 ([our reply](https://github.com/gvanem/Watt-32/issues/133#issuecomment-7015760902)) | The fast packet receiver sized its transmit buffer 46 bytes short of what it clears, which broke DOS's memory chain: the DOS agent could not start programs |
+
+## BlueSCSI v2
+
+The firmware patches in [`bluescsi/firmware/`](../bluescsi/firmware/) are against
+[BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) `5e64e3b` and are written to be offered
+upstream: each is opt-in and changes nothing when off. They will be offered once they have passed their
+tests on real hardware; nothing has been submitted yet. What each does: [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware).
 
 ## Links
 
