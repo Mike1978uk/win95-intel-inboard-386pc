@@ -2,9 +2,12 @@
 
 Writes DXTWALL.BMP (24-bit, what Windows 95 loads as wallpaper) and DXTWALL.png (preview).
 The background is the one desktop area that is repainted and never copied, so it is where
-the aperiodic dither belongs (worklist X34/X35a); the gradients are there to show it.
+the aperiodic dither belongs; the gradients are there to show it.
 
-    python make_wallpaper.py [outdir]
+    python make_wallpaper.py [outdir] [text] [subtitle] [font.ttf]
+
+text, subtitle and font default to TEXT, SUB and FONT below. Lettering is 120 px and centred,
+so a word much longer than "DirectXT" needs a smaller size at the truetype(FONT, 120) call.
 """
 import cmath
 import math
@@ -16,6 +19,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H = 800, 600
 PHI = (1 + 5 ** 0.5) / 2
 FONT = r"C:\Windows\Fonts\ariblk.ttf"
+TEXT = "DirectXT"
+SUB = "Windows 95 on an IBM 5160  -  Inboard 386/PC  -  ATI Mach8"
 
 
 def lerp(a, b, t):
@@ -77,7 +82,7 @@ def main(outdir):
     img = Image.alpha_composite(img.convert("RGBA"), tiles)
 
     # Letters: block capitals, gradient fill, outline and soft shadow.
-    text = "DirectXT"
+    text = TEXT
     font = ImageFont.truetype(FONT, 120)
     probe = ImageDraw.Draw(img)
     l, t, r, b = probe.textbbox((0, 0), text, font=font)
@@ -106,7 +111,7 @@ def main(outdir):
 
     # Subtitle.
     small = ImageFont.truetype(FONT, 22)
-    sub = "Windows 95 on an IBM 5160  -  Inboard 386/PC  -  ATI Mach8"
+    sub = SUB
     letters_bottom = oy + t + th
     l, t, r, b = probe.textbbox((0, 0), sub, font=small)
     sx, sy = (W - (r - l)) // 2 - l, letters_bottom + 34 - t
@@ -121,4 +126,11 @@ def main(outdir):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "out")
+    args = sys.argv[1:]
+    if len(args) > 1:
+        TEXT = args[1]
+    if len(args) > 2:
+        SUB = args[2]
+    if len(args) > 3:
+        FONT = args[3]
+    main(Path(args[0]) if args else Path(__file__).parent / "out")
