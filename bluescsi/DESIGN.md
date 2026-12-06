@@ -77,6 +77,7 @@ in `CONFIG.SYS` or a DOS box.
 |---|---|---|
 | `DP.COM`, https://github.com/mbbrutman/daynaport-dos-packet-driver-asm (GPL-3.0) | DOS, over ASPI | The command sequence works on a PC. Real mode, so not used; reference only. Polls at 18 Hz, or on DOS idle. |
 | https://github.com/jflitton/daynaport-scsilink-linux-driver | Linux | A kernel driver against BlueSCSI v2 and ZuluSCSI. |
+| https://github.com/avkghost/daynaport-scsilink-windows-driver (GPL-2.0) | Windows 95-11 | A port of the Linux driver: NDIS 4 miniport and a SCSI VxD for 9x. Not found until 2026-12-06; its 9x part was not ready for hardware tests then ([search](../docs/daynaport_windows_prior_art_2026_12_06.md)). |
 | `scsidayna.device`, https://aminet.net/package/driver/net/daynascsi | Amiga | Reaches the device through the OS's SCSI layer, as the Win95 VxD must. |
 | Apple's DaynaPORT driver | Mac | Polls. BlueSCSI's own comment, `network.c:228-234`: "polled mode (old SCSI Manager, VM present)". A Mac SE does this with less CPU than the 5160. |
 

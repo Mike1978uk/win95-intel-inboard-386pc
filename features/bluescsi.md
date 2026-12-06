@@ -1,4 +1,4 @@
-# Network, Wi-Fi and more over a SCSI card: BlueSCSI v2 on a vintage PC
+# DaynaPORT+ for Windows: Wi-Fi over SCSI with a BlueSCSI
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
@@ -30,9 +30,52 @@ The idea is not specific to this machine. Anyone with a vintage PC and a SCSI ca
 
 Any SCSI adapter other than the T130B, and stock BlueSCSI or ZuluSCSI firmware, were not tested ([README](../dist/daynaport/README.md)).
 
+## DaynaPORT+ for Windows
+
+The DaynaPORT SCSI/Link was a 1990s Ethernet adapter that plugged into a SCSI port. The BlueSCSI and
+ZuluSCSI boards can pretend to be one, using their Wi-Fi, and drivers for that existed for the Mac, Atari,
+Amiga and DOS. **DaynaPORT+ for Windows** is ours: a Windows 95 network driver, a Wi-Fi icon in the
+taskbar, and firmware additions that make the device fit a slow PC better. As far as we could find, it is
+the first DaynaPORT driver for Windows 95 shown working on real hardware, and the only one with a Wi-Fi
+tray icon. One other Windows driver project exists, Andrei Kazialetski's
+[daynaport-scsilink-windows-driver](https://github.com/avkghost/daynaport-scsilink-windows-driver), whose
+Windows 9x part was not yet ready for hardware tests when we read it ([search](../docs/daynaport_windows_prior_art_2026_12_06.md)).
+
+### Why "+"
+
+The plain DaynaPORT protocol was made for a 1990s Mac, and it costs a slow PC dearly: the computer has to
+keep asking "any packets yet?", and every packet crosses the bus a byte at a time. The "+" is what we added
+to the firmware to fix that, while the device still identifies itself as an ordinary DaynaPORT. Each
+addition is switched on only when the driver asks for it, so a Mac, Amiga or DOS machine sees an
+ordinary DaynaPORT, and our driver still works with plain firmware, just slower (not yet tested).
+
+| Added | What it gives | Firmware patch |
+|---|---|---|
+| Doorbell | The board signals the PC when a packet arrives, so the PC stops asking | 0005 |
+| Block transfers | Packets padded to whole 128-byte blocks, so the SCSI chip moves them in fast blocks instead of byte by byte | 0002, 0004, 0008 |
+| Deeper queue | 64 packets held instead of 20, the newest dropped when full, so a slow PC loses fewer | 0002 |
+| Counters | The PC can read where packets are waiting, for diagnosis | 0006 |
+| Wi-Fi stays awake | Power save off once joined; a dozing radio held packets for seconds | 0007 |
+| Several devices on one SCSI ID | Disk and network share one ID, freeing IDs on the chain | 0001 |
+| Firmware update from the PC | Put new firmware on the SD card over SCSI, then reboot the board, without opening the machine | 0003 |
+
+The driver tells DaynaPORT+ from plain firmware with one probe: an empty read returns 128 bytes on
+DaynaPORT+ and 6 on plain firmware. The command details: [`docs/daynaport_command_spec.md`](../docs/daynaport_command_spec.md).
+
+### Taking the "+" elsewhere
+
+- **Other drivers:** any DaynaPORT driver, for DOS, the Mac or the Amiga, could use the additions by
+  sending the same probe and setting the same bits in its read and write commands. Chris Lenderman's DOS
+  packet driver is the obvious first candidate ([notes](../bluescsi/LENDERMAN.md)).
+- **Other SCSI cards:** the Windows driver talks through Windows' own SCSI layer (`DAYNAIOS.VXD`), so it
+  should run behind any SCSI card Windows 95 drives. Only the Trantor T130B has been tested. The doorbell
+  needs the card's driver to watch for the board selecting the PC; our T130B driver does.
+- **Other firmware:** the patches are against BlueSCSI v2 and are written to be offered upstream, each
+  opt-in ([upstream](upstream.md#bluescsi-v2)). ZuluSCSI would need its own port; not tried.
+
 ## The problem
 
-The 5160's 8-bit bus has few expansion slots, and every interrupt line is taken. The 3Com network card held a slot and IRQ 9 (which is IRQ 2 on this bus). No Windows driver existed for the BlueSCSI's DaynaPORT network emulation: the DOS and Mac drivers were the only ones ([`bluescsi/REPORT.md`](../bluescsi/REPORT.md); [`bluescsi/LENDERMAN.md`](../bluescsi/LENDERMAN.md)). Stock firmware also cannot interrupt the PC: a BlueSCSI never disconnects or reselects, so a driver has to poll.
+The 5160's 8-bit bus has few expansion slots, and every interrupt line is taken. The 3Com network card held a slot and IRQ 9 (which is IRQ 2 on this bus). No working Windows driver existed for the BlueSCSI's DaynaPORT network emulation (see above) ([`bluescsi/REPORT.md`](../bluescsi/REPORT.md); [`bluescsi/LENDERMAN.md`](../bluescsi/LENDERMAN.md)). Stock firmware also cannot interrupt the PC: a BlueSCSI never disconnects or reselects, so a driver has to poll.
 
 ## What we built
 

@@ -13,7 +13,8 @@ the reasoning.
    unprompted, so any network or input driver has to poll.
 3. **Removable media change already exists** in stock firmware (`RE` images, eject,
    UNIT ATTENTION with `EnableUnitAttention=1`). No firmware change was needed for it.
-4. **DaynaPort already exists** for the Pico 2 W. No Windows driver exists; DESIGN.md §3.
+4. **DaynaPort already exists** for the Pico 2 W. No working Windows 95 driver was found; one Windows driver
+   project exists (avkghost, its 9x part untested). DESIGN.md §3, `docs/daynaport_windows_prior_art_2026_12_06.md`.
 5. **USB host is not in the firmware** at all. Design only; DESIGN.md §4.
 
 ## What was built
