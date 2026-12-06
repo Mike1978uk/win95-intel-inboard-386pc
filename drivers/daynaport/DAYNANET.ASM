@@ -1189,9 +1189,8 @@ nrv_record:
         movzx   ecx, word ptr [esi]
         xchg    cl, ch                          ; big-endian length, FCS included
         jecxz   nrv_done                        ; zero length: end of the reply
-        cmp     ecx, ETH_HDR + 4
-        jb      nrv_garbled
-        cmp     ecx, RX_REC_MAX
+        lea     eax, [ecx-(ETH_HDR+4)]          ; one unsigned compare checks both bounds
+        cmp     eax, RX_REC_MAX-(ETH_HDR+4)
         ja      nrv_garbled
         lea     eax, [esi+6+ecx]
         cmp     eax, ebx

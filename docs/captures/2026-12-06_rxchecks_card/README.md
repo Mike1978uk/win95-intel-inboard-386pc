@@ -22,3 +22,24 @@ The one error is either a failed READ or a garbled record: both feed the same co
 Also found: `C:\DNTEST.EXE` on the card was an old 5,632 B build without `net`; it read "net" as target ID 0
 and sent a MAC read and 20 READ(6) to the XT-IDE disk (read-only, no write). Replaced with the `dist` build
 (SHA-256 E9B1A2F9...D1D96E); old one kept as `C:\DNTEST.OLD`.
+
+## A/B in the same conditions (boots 637, 638)
+
+The bounds check was tightened to one unsigned range compare (`lea`/`cmp`/`ja`, 3 bytes and a branch less per
+frame). Tightened build SHA-256 700E213F...3C5A0E. Five 1 MB runs each way after a warm-up:
+
+| KB/s | Old driver, boot 637 | Tightened, boot 638 |
+|---|---|---|
+| PC -> 5160 | 87, 99, 103, 91 | 98, 99, 97, 48, 92 |
+| 5160 -> PC | 110, 107, 128 | 95, 121, 126, 117, 127 |
+| Receive errors | 0 of 5,303 | 1 of 6,363 |
+
+No speed difference; the boot 635 figures were conditions. With the new driver each run shows one receive
+error, likely with the 48 KB/s run (a dropped record, then a TCP retransmit). The old driver cannot count that
+class. Next: split failed READs from garbled records.
+
+## Firmware: upstream base + 0010 + TLS (#464), boot 638
+
+Flashed as `_w` with `tools/bs_flash.ps1` (read back identical). DaynaPORT hosted as ID 5 LUN 1 again. 1 MB:
+PC -> 5160 99, 98, 103, 102, 99; 5160 -> PC 126, 127, 129, 128, 129, all identical. Receive errors 1 -> 2,
+one across the board restart. DNTEST: block mode, 50 of 50 overlapped READs clean.
