@@ -3,6 +3,22 @@
 Prescribed work goes to a cheaper agent without being asked: Opus diagnosis/driver code; Haiku every commit and
 push (exact paths, `git commit -F`, push from PowerShell); Sonnet research and write-ups, no commits.
 
+## Repo tidy, 2026-12-06 (on `master`) — read first
+
+Repo-wide work is on `master`; feature branches only while building. Done and pushed: upstream page, download
+lists with install READMEs, DaynaPORT+ for Windows on the homepage, 12 issue bodies rewritten (31 of our
+comments hidden), progress page `features/progress.md` (rerun `python tools/progress_page.py` after any issue
+status change). Contact: Andrei Kazialetski, [avkghost/...#1](https://github.com/avkghost/daynaport-scsilink-windows-driver/issues/1) —
+report replies, never answer without the owner's word.
+
+Open, in order:
+1. **TLS review** (Sonnet, started 12-06): `docs/bluescsi_tls_review_2026_12_06.md`. If it exists uncommitted,
+   check its fit-with-our-patches table, then commit it with `docs/worklist.md` (TLS item updated) via Haiku.
+2. **DAYNANET receive checks** (worklist, from avkghost's code): reject records over 1518, count garbled ones.
+   Bed, then one card boot; same throughput expected. Add the multicast (0x0D) test to the worklist with it.
+3. Owner decisions still open: #41 pacing of T130.MPD/3C509B; LICENSE naming the Mach8 GPL-3.0; ATI Win3.x
+   binaries; patched Microsoft twist/tunnel binaries (scripts only now). The 3C509B stays fitted until the owner pulls it.
+
 ## Goal
 
 USB on the 5160 through the BlueSCSI (#50, `bluescsi/USB_PLAN.md`, DESIGN.md §4): the Targus dock
