@@ -21,6 +21,12 @@ says what was and was not tested.
 | **Spare shadow RAM for Windows** - the Inboard's unused ROM-shadow RAM given to Windows (`SHADRAM.VXD`) | [`shadram/`](shadram/) | Shipped; Inboard 386/PC only |
 | **Fixes to Windows' own files** - keyboard, interrupts, DMA, sound, floppy, tape, printer port | [`post-install-fixes/`](post-install-fixes/), listed in [`FIXES.md`](../FIXES.md) | Shipped; XT-class machines |
 
+## Demos
+
+| What it does | Folder |
+|---|---|
+| **3D and DirectX demos for the Mach8** - the DirectXT demo and cube and triangle tests from DOS; Direct3D and DirectDraw tests under Windows, with what each shows and how to start and stop it | [`demos/`](demos/) |
+
 ## DOS tools
 
 | What it does | Folder |
