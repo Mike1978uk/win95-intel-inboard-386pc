@@ -4,7 +4,7 @@
 >
 > **It reads. It cannot write.** Kept here as a record of the transport work, not as a
 > driver. If you want a working parallel-port LS-120 on Windows 95, use the vendor
-> driver: **[`dist/ls120_vendor/`](../ls120_vendor/)**, which does reads *and* writes
+> driver: **[`dist/ls120_vendor/`](../../ls120_vendor/)**, which does reads *and* writes
 > at 75-99 KiB/s and is what this project's own machine runs.
 >
 > The write failure is this driver's bug and is described below. It was never fixed

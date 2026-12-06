@@ -174,8 +174,14 @@ side effects, but that install is past Setup, so the fix itself is proven in emu
 
 ### `XTIDEMP.MPD` — 32-bit disk access for the XT-CF / XT-IDE
 
-**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 11,264 bytes · md5 `a67fefc44d5368c59a9736f93eeb13af`
+**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,216 bytes · md5 `9c64b4d1eb0cf4007c7958aebe11457a`
 · **[⬇ XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF)**
+
+> ### 2026-11-15 revision - the build the 5160 runs
+>
+> Supersedes md5 `a67fefc44d5368c59a9736f93eeb13af`. Same measured waits, status polled every
+> 26 us, and the drive's write cache flushed at shutdown. Published byte-identical to the copy on
+> the real 5160 (commit `801047fe`).
 
 > ### 2026-10-11 revision - wait on measured times, yield long commits
 >
@@ -352,16 +358,20 @@ link to nibble. `/ded` and `/fed` are not switches at all — the parser ignores
 
 Install steps and full provenance: [`dist/ls120_vendor/`](dist/ls120_vendor/).
 
-### `SWAPCOMP.VXD` — compressed swap file, 4.5% faster paging
+### `SWAPCOMP.VXD` — compressed swap file, 4.5% faster paging (RETIRED)
 
-**[⬇ SWAPCOMP.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/swapcomp/SWAPCOMP.VXD)** · md5 `9fde4934ed339d33492294ff80824d70`
+> **Retired 2026-11-22: do not install.** With it loaded, Doom 95 with sound hung the 5160 six
+> times out of six; without it, it played for 9 minutes. The 4.5% gain does not outweigh that.
+> Kept as a record: [`dist/retired/swapcomp/`](dist/retired/swapcomp/).
+
+**[⬇ SWAPCOMP.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/retired/swapcomp/SWAPCOMP.VXD)** · md5 `188afaa0eb7cb065beb02e558de80501` (2026-11-15 build)
 
 A new VxD, not a patch. LZ4-compresses pages on their way to the swap file, so fewer bytes cross
 the 8-bit bus. One line in `SYSTEM.INI` `[386Enh]`: `device=C:\SWAPCOMP.VXD`. Delete it to remove.
 
 **Confirmed on the real 5160**: off/on/off/on, whole workload 283 s against 296 s, every step
 faster, 2.64:1 on real swap traffic, 0 errors, +22 KB locked. Page integrity was checked with
-the checksum build in 86Box only. Details and the checksum build: [`dist/swapcomp/`](dist/swapcomp/).
+the checksum build in 86Box only. Details and the checksum build: [`dist/retired/swapcomp/`](dist/retired/swapcomp/).
 
 ### `ELNK3.VXD` — 3C509B network card, without every multicast frame on the LAN
 

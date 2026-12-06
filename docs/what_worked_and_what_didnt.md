@@ -125,7 +125,7 @@ Kept deliberately short. Each line is a dead end somebody else does not need to 
   it. **The transport work was not wasted**: `TRANSPORT_SPEC.md` and the disassemblies are what made
   the 86Box EPAT device possible, and that is now upstream as
   [86Box#8010](https://github.com/86Box/86Box/pull/8010). The driver is kept as a record and is
-  marked do-not-install; `drivers/imation_ls120_mpd/` and `dist/ls120_mpd/` both say so.
+  marked do-not-install; `drivers/imation_ls120_mpd/` and `dist/retired/ls120_mpd/` both say so.
   ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))
 
 - **MagnaRAM 97 (RAM compression).** In the bed it slowed boot and the workload about 2x, locked

@@ -9,7 +9,7 @@
 > its last buffer, Ctrl+Alt+Del dead, power cycle needed) and played for 9 minutes with it
 > removed, paging ~15,000 pages. Cause not investigated. It also costs CPU on every page, which
 > is pure loss when the CPU is the bottleneck, as in a game. Details:
-> [`docs/next_session_2026_11_22.md`](../../docs/next_session_2026_11_22.md).
+> [`docs/next_session_2026_11_22.md`](../../../docs/next_session_2026_11_22.md).
 
 A VxD that LZ4-compresses pages on their way to `WIN386.SWP` and decompresses them on the way
 back. On the Intel Inboard 386/PC in an IBM 5160 every byte of disk I/O crosses an 8-bit bus at
@@ -20,12 +20,12 @@ about 5.7 us, so a 4 KB page costs ~10 ms to move; compressing it first is cheap
 | `SWAPCOMP.VXD` | `188afaa0eb7cb065beb02e558de80501` | the driver - use this one |
 | `SWAPCMPC.VXD` | `be561a2120870c330897917a1aec198c` | the same driver plus a checksum on every page, for checking a new machine |
 
-Source and build: [`drivers/swapcomp/`](../../drivers/swapcomp/) (`build.ps1`: `SWAPZF7` and `SWAPZF7C`, commit `07e1d81`, rebuilt byte-identical 2026-11-15).
+Source and build: [`drivers/swapcomp/`](../../../drivers/swapcomp/) (`build.ps1`: `SWAPZF7` and `SWAPZF7C`, commit `07e1d81`, rebuilt byte-identical 2026-11-15).
 
 This build also skips all-zero pages, keeps a 4-bit slot table, and stores a page compressed
 whenever it fits in 7 of its 8 sectors. On the 5160 (2026-11-15, four fresh boots) PAGETIME took
 the same time as the previous build (126.5 s against 126.8 s) with 72 % fewer raw page reads, no
-errors: [`docs/captures/2026-11-15_swap_ab_card/`](../../docs/captures/2026-11-15_swap_ab_card/).
+errors: [`docs/captures/2026-11-15_swap_ab_card/`](../../../docs/captures/2026-11-15_swap_ab_card/).
 
 ## Install
 
@@ -55,7 +55,7 @@ between, then a 4 MB WinZip zip and unzip:
 | locked RAM | | +22 KB |
 | Errors / Fallback | | 0 / 0 |
 
-Numbers and raw logs: [`docs/swapcomp_bed_results_2026_10_02.md`](../../docs/swapcomp_bed_results_2026_10_02.md).
+Numbers and raw logs: [`docs/swapcomp_bed_results_2026_10_02.md`](../../../docs/swapcomp_bed_results_2026_10_02.md).
 
 ## What was not tested
 

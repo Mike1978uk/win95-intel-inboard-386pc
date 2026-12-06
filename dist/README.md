@@ -1,0 +1,65 @@
+# Install
+
+Everything here is a finished, tested file you can put on a machine. Each folder is
+byte-identical to what was tested, and its README says on what, and when.
+
+It was written for, and tested on, an IBM 5160 (PC/XT) with an Intel Inboard 386/PC running
+Windows 95. Several pieces should work on any Windows 95 machine with the same card; each README
+says what was and was not tested.
+
+## Windows 95 drivers
+
+| What it does | Folder | Status |
+|---|---|---|
+| **XT-IDE 32-bit disk driver** - the 8-bit XT-IDE / XT-CF card as a fast protected-mode disk (`XTIDEMP.MPD`) | [`xtide_mpd/`](xtide_mpd/) | Shipped; runs the 5160's `C:` drive |
+| **Mach8 display driver** - ATI Graphics Ultra at 800x600, 256 and 65,536 colours, with DirectDraw and Direct3D (`M8DISP.DRV`) | [`mach8/`](mach8/) | Preview; runs on the 5160 |
+| **DirectSound for the Sound Blaster Pro** - plays DirectSound straight to the card instead of through Windows' emulation (`SBDS.VXD`) | [`directsound/`](directsound/) | Shipped; tested on the 5160 |
+| **Network over SCSI** - a BlueSCSI with Wi-Fi as a DaynaPORT network adapter on the T130B (`DAYNANET.VXD`, `T130X.MPD`) | [`daynaport/`](daynaport/) | Shipped; tested on the 5160 |
+| **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk) | [`havedisk-sbpro/`](havedisk-sbpro/) | Shipped |
+| **LS-120 SuperDisk on the parallel port** - the vendor's driver, set up to install cleanly | [`ls120_vendor/`](ls120_vendor/) | Shipped |
+| **GlidePoint keypad** - the numeric keypad of the ALPS GlidePoint Keypad (`GPKEY.VXD`) | [`gpkey/`](gpkey/) | Shipped; tested on the 5160 |
+| **Spare shadow RAM for Windows** - the Inboard's unused ROM-shadow RAM given to Windows (`SHADRAM.VXD`) | [`shadram/`](shadram/) | Shipped; Inboard 386/PC only |
+| **Fixes to Windows' own files** - keyboard, interrupts, DMA, sound, floppy, tape, printer port | [`post-install-fixes/`](post-install-fixes/), listed in [`FIXES.md`](../FIXES.md) | Shipped; XT-class machines |
+
+## DOS tools
+
+| What it does | Folder |
+|---|---|
+| **Faster memory refresh** - refreshes memory about 3.5 times less often than IBM's setting, freeing the bus (`REFR64.COM`) | [`refresh/`](refresh/) |
+| **SCSI cache settings reader** - lists each SCSI device's read and write cache (`SCSICACH.EXE`, Windows 95) | [`scsicache/`](scsicache/) |
+| **Remote control agent for DOS** - run programs and copy files on the machine over the network (`V9XAGNT.EXE`) | [`dos-agent/`](dos-agent/) |
+
+## Firmware
+
+| What it does | Where |
+|---|---|
+| **BlueSCSI v2 firmware with our patches** - several devices behind one SCSI ID, faster network transfers, remote reboot | [`../bluescsi/`](../bluescsi/) |
+
+## Retired
+
+Drivers that worked and were replaced, and why: [`retired/`](retired/).
+
+---
+
+## Template for a folder here
+
+Every folder's README follows this order, so a reader always finds the same thing in the same place.
+Plain-English name first; file names in brackets after it.
+
+```
+# <Plain-English name> (<FILE.EXT>)
+
+**Status:** Shipped | Tested on <machine>, <date> | md5 of each file below
+
+<What it does for the user, two or three sentences. No internal names.>
+
+## Requirements
+## Install
+## Remove
+## Files
+| File | Size | md5 |
+## How it was tested
+<What was tested, on what. What was NOT tested.>
+## Source and history
+Source folder, issue link, write-up link.
+```

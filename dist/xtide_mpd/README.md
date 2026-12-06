@@ -1,0 +1,56 @@
+# XT-IDE 32-bit disk driver for Windows 95 (XTIDEMP.MPD)
+
+**Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-11-15. md5 below.
+
+The XT-IDE and Lo-tech XT-CF are 8-bit disk cards for IBM PC/XT-class machines. Windows 95 has no
+driver for them, so it falls back to the old BIOS for every disk access, in slow "MS-DOS
+compatibility mode". This driver lets Windows drive the card itself, in 32-bit protected mode,
+like a disk on any later PC.
+
+It waits for the card at the times measured on the real machine instead of polling it constantly,
+so the bus stays free for everything else while the card works.
+
+## Requirements
+
+- Windows 95 and a **Lo-tech XT-CF**, or an **XT-IDE in its compatibility map** (Rev 1, or Rev 2/3/4
+  set to device type `XTIDE rev1` in the XTIDE Universal BIOS).
+- **Not supported:** the XT-IDE Rev 2/3/4 default "Hi-Speed" map. The driver should decline it
+  rather than misdrive it, but that has never been seen on a real card.
+- On an Intel Inboard 386/PC only: `inbrdpc.sys` must be listed under `[SafeList]` in
+  `C:\WINDOWS\IOS.INI` first, or Windows refuses every driver of this kind
+  ([#17](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/17)).
+
+## Install
+
+1. Control Panel, Add New Hardware. Decline the automatic search.
+2. Choose SCSI controllers, then Have Disk, and point it at this folder.
+3. Restart. Device Manager should list no disk in "MS-DOS compatibility mode".
+
+## Remove
+
+Remove the controller in Device Manager and restart; Windows goes back to the BIOS.
+
+## Files
+
+| File | Size | md5 |
+|---|---|---|
+| `XTIDEMP.MPD` | 9,216 | `9c64b4d1eb0cf4007c7958aebe11457a` |
+| `XTIDEMP.INF` | | `527fd586915ca6db241d4dc15bf5e1ba` |
+
+Byte-identical to the copy on the 5160 (commit `801047fe`).
+
+## How it was tested
+
+On the real 5160 with a Lo-tech XT-CF at port 300h: boots to the desktop, copies byte-identical,
+shuts down cleanly. The compatibility map was tested in emulation only
+([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)).
+
+**Not tested:** any physical XT-IDE card other than this one XT-CF. If you have one on a Windows 95
+machine, please report the result, working or not, on
+[#21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21).
+
+## Source and history
+
+Source and the full history of each revision: [`drivers/xtide_mpd/`](../../drivers/xtide_mpd/) and
+[`FIXES.md`](../../FIXES.md). The earlier port-driver attempt is under [`../retired/`](../retired/).
+Register maps of the three card types: [`docs/xtide_register_maps.md`](../../docs/xtide_register_maps.md).
