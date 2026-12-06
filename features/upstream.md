@@ -20,6 +20,15 @@ The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the
 
 **Status:** Shipped and merged. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
+## Download
+
+| | Files |
+|---|---|
+| Emulator, ready to run | [86Box-Inboard-emulator-win64.zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) · or current [86Box](https://github.com/86Box/86Box/releases) |
+| V9x DOS agent | [V9XAGNT.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XAGNT.EXE) · [all files](../dist/dos-agent/README.md) |
+
+Install steps: [`dist/dos-agent/`](../dist/dos-agent/README.md).
+
 ### Why it mattered
 
 Without a model of the card, none of the Windows 95 work could be tried safely, and the real machine is in a cellar. The emulator also had to be right: several bugs (a missing 4-bit DMA page latch, wrong shadow-RAM windows) hid the very failures being hunted.

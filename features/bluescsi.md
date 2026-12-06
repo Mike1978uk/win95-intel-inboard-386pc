@@ -4,6 +4,17 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 **Status:** Preview. The files in `dist/daynaport/` are the ones running on the real 5160; the 3Com network card is disabled and the BlueSCSI is its only network adapter ([README](../dist/daynaport/README.md)).
 
+## Download
+
+| | Files |
+|---|---|
+| Firmware | [BlueSCSI_Pico_2_DaynaPORT.uf2](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/BlueSCSI_Pico_2_DaynaPORT.uf2) |
+| Windows 95 network driver and tray | [DAYNANET.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNANET.VXD) · [DAYNAIOS.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNAIOS.VXD) · [DAYNANET.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DAYNANET.INF) · [DNTRAY.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DNTRAY.EXE) · [DNTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/DNTEST.EXE) |
+| SCSI card driver it needs | [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) |
+| Checksums | [SHA256.TXT](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/SHA256.TXT) |
+
+Install steps are in [Try it](#try-it) below.
+
 ## Who this is for
 
 The idea is not specific to this machine. Anyone with a vintage PC and a SCSI card Windows 95 can drive gets a Wi-Fi network adapter with no free slot or IRQ, and a way to update the board's firmware from the PC itself. What is machine-specific, and what was only tested here:

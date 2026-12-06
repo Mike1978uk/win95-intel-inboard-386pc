@@ -4,6 +4,16 @@ DirectX (Microsoft's 1990s game layer: DirectDraw for 2D, Direct3D for 3D, Direc
 
 **Status:** Mixed, per item in the table below. The goal, in [issue #58](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/58), is a machine that passes dxdiag's tests and runs DirectX 5-7 era games; it is not there yet.
 
+## Download
+
+| | Files |
+|---|---|
+| DirectSound | [SBDS.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/directsound/SBDS.VXD) |
+| DirectDraw and Direct3D (part of the Mach8 driver) | [M8DD32.DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [M8D3D.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8D3D.INI) · [whole driver](mach8-driver.md) |
+| Demo (DOS) | [M8CUBE32.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/dos3d/M8CUBE32.EXE) |
+
+Install steps are in [Try it](#try-it) below.
+
 ![Project test program M8DTEST drawing polygons through the Mach8 engine, photographed on the real 5160](../docs/captures/2026-11-18_m8dtest_card/m8test_photo.png)
 
 *The project's own polygon test (`M8DTEST`) on the monitor of the real 5160, 2026-11-18. A frame still from a phone video.*

@@ -4,6 +4,15 @@ Some work ran, taught something, and was replaced. It is kept so nobody heads do
 
 **Status:** Retired. Full table: [`dist/retired/README.md`](../dist/retired/README.md).
 
+## Download
+
+| | Files |
+|---|---|
+| Our LS-120 driver (retired) | [LS120MP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/retired/ls120_mpd/LS120MP.MPD) · [LS120MP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/retired/ls120_mpd/LS120MP.INF) |
+| Compressed swap file (retired) | [SWAPCOMP.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/retired/swapcomp/SWAPCOMP.VXD) |
+
+Kept for reference only; use the drivers that replaced them.
+
 ## What we built, and why it was replaced
 
 | What it was | Why it was replaced |

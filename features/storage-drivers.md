@@ -4,6 +4,17 @@ The other storage on the real 5160: a Trantor T130B SCSI card with six devices, 
 
 **Status:** mixed, per item below. The T130B and LS-120 drivers are shipped; our own T130B driver (`T130X.MPD`) is a preview.
 
+## Download
+
+| | Files |
+|---|---|
+| Our T130B driver (preview) | [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) |
+| Trantor's T130B driver | [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF (no IRQ)](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) |
+| LS-120 SuperDisk | [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) |
+| SCSI cache reader | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) |
+
+Install steps are in [Try it](#try-it) below.
+
 ## The problem
 
 An XT has an 8-bit bus, one interrupt controller with every line taken, and DMA that reaches only the first megabyte. Windows 95's own storage drivers assume none of that. A storage driver that reads fine but moves bytes wrongly is worse than one that fails, so each piece below was checked by reading data back, not by it installing.

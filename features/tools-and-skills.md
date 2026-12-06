@@ -4,6 +4,15 @@ An IBM 5160 has no network, no USB and a 5 MB RAM ceiling, and it sits in a cell
 
 **Status:** In daily use for this project. The DOS agent binaries are published; the scripts are in the repo and assume this project's folder layout and machines.
 
+## Download
+
+| | Files |
+|---|---|
+| DOS remote-control agent | [V9XAGNT.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XAGNT.EXE) · [AGENT.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/AGENT.INI) · [WATTCP.CFG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/WATTCP.CFG) · [INSTALL.BAT](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/INSTALL.BAT) · [DOS4GW.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/DOS4GW.EXE) |
+| SCSI cache reader | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) |
+
+Install steps: [`dist/dos-agent/`](../dist/dos-agent/README.md).
+
 ## The problem
 
 Debugging a driver on a real XT means every try costs a floppy or CF-card swap, and a hang leaves no log. The emulator is fast to iterate in but does not always match the real machine, so changes need a way to be proven on both.

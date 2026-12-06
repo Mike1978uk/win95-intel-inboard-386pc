@@ -4,6 +4,15 @@ A generated 800x600 desktop picture ("DirectXT" lettering over an aperiodic rhom
 
 **Status:** The scripts are shipped in the repo. The painted background is part of the Mach8 driver preview ([`dist/mach8/`](../dist/mach8/)); it ran on the real 5160 and in 86Box.
 
+## Download
+
+| | Files |
+|---|---|
+| Wallpaper | [DXTWALL.BMP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/DXTWALL.BMP) · [BGPAINT.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/BGPAINT.REG) |
+| Make your own | [make_wallpaper.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_wallpaper.py) · [make_tile.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_tile.py) |
+
+How to use them: [Make your own wallpaper](#make-your-own-wallpaper) and [the painted background](#the-painted-background-no-file-at-all) below.
+
 ![The generated wallpaper at 800x600](images/DXTWALL.png)
 
 *Output of `make_wallpaper.py`, unchanged. The driver's painted version, captured in 86Box, is [here](../docs/captures/2026-12-01_x41/bed_painted_fine_owner.png).*

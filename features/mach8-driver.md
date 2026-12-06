@@ -4,6 +4,15 @@ The project's own Windows 95 display driver (`M8DISP.DRV`) for the ATI Graphics 
 
 **Status:** Preview. The files in `dist/mach8/` are the exact ones running on the real 5160 (driver files since 2026-12-03). Read "Not done yet" first.
 
+## Download
+
+| | Files |
+|---|---|
+| Driver | [M8DISP.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.DRV) · [M8DD32.DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [M8DISP.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.REG) · [M8D3D.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8D3D.INI) · [M8FINE.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8FINE.EXE) |
+| Back to ATI's driver | [ATIM8.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/ATIM8.REG) |
+
+Install steps are in [Try it](#try-it) below.
+
 ![The driver's painted desktop at 16-bit colour, 800x600, in 86Box](../docs/captures/2026-12-01_x41/bed_painted_fine_owner.png)
 
 *The desktop background the driver paints itself (see [wallpaper](wallpaper.md)). This capture is from 86Box, not the real machine.*

@@ -4,6 +4,15 @@ Windows 95 boots to a usable desktop - keyboard, mouse, 32-bit programs, sound, 
 
 **Status:** Shipped. First confirmed on the real machine on 2026-08-05 (keyboard, mouse, a 32-bit application); sound, video and network were confirmed on the real machine on 2026-08-24 ([writeup](../docs/windows95_on_inboard386pc_writeup.md)). Video: <https://youtu.be/KxuKTNQyBKE>
 
+## Download
+
+| | Files |
+|---|---|
+| Emulator, ready to run | [86Box-Inboard-emulator-win64.zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) · [disk image (release page)](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/win95-sound-fixed-v2) |
+| Windows fixes | [every file, with install steps](system-fixes.md) |
+
+Setup steps are in [Try it](#try-it) below.
+
 ![The IBM 5160 running the Windows 95 desktop, with the SCSI chain, LS-120 SuperDisk and an ALPS GlidePoint keypad stacked on it](../screenshots/IMG_0735.jpeg)
 
 ![Windows 95 System Properties on the real machine: 80486, 5.0 MB RAM](../screenshots/859107A7-D1BF-4D25-B79F-9600C608573F.JPG)

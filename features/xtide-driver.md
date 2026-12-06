@@ -4,6 +4,14 @@ A Windows 95 disk driver for 8-bit XT-IDE and Lo-tech XT-CF cards, the cards tha
 
 **Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-11-15 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
 
+## Download
+
+| | Files |
+|---|---|
+| Driver | [XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD) · [XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF) |
+
+Install steps are in [Try it](#try-it) below.
+
 As far as we could find, this is the first Windows 9x protected-mode driver for these cards ([search](../docs/xtide_prior_art_2026_12_06.md)).
 
 ## The problem
