@@ -525,3 +525,66 @@ Tick all of these (G1-G11), in the PR's worktree, before the owner is asked to o
 
 Record the G1-G11 result in the handoff next to the PR number. An item not run is written as
 not run, never as passed.
+
+---
+
+## 11. The showcase standard - the owner's rules for keeping the repo usable (2026-12-06)
+
+The owner looked at the GitHub page on 2026-12-06 and could not find work he knew existed. The
+causes: a release four months old, a DirectSound driver nobody could download, a retired driver
+still listed as a live fix, a checksum two builds out of date, and BlueSCSI firmware filed under
+`cloud/`. These rules keep it from drifting again. **Any new rule about how the repo is kept goes in
+this section**, so the update process carries it (owner, same day).
+
+**Run the check at the end of every session that touched `dist/`, `FIXES.md` or an issue:**
+
+```bash
+python tools/repo_check.py --issues     # must print "0 problem(s)"
+```
+
+It finds: a `dist/` folder with no README or missing from `dist/README.md`; an md5 in `FIXES.md` or a
+`dist/` README that matches no file in `dist/`; a retired file linked as a live fix; and open issues
+whose status block is missing or older than their newest comment.
+
+### Names
+
+- **Plain English first, internal name in brackets.** "Floppy drive-size fix (`FD08FIX.COM`)", never
+  "FD08". Applies to the README, `features/` pages, `dist/` READMEs, issue status blocks and reports to
+  the owner. Work-list codes (X52, A3, S4) never appear in public pages.
+
+### Where things live
+
+| What | Where |
+|---|---|
+| Anything a person can install | `dist/<name>/`, listed in `dist/README.md`, README in the template order there |
+| Retired drivers, and fixes built but never needed | `dist/retired/` with a row in `dist/retired/README.md`: what it did, why retired, what replaces it. Kept, not deleted |
+| BlueSCSI firmware and notes | `bluescsi/` |
+| Showcase page per achievement | `features/` |
+| ROMs read from our own cards | listed in `roms/README.md` ("Ours"); everything else there is the unchanged 86Box set |
+| Superseded planning notes | `docs/archive/` |
+
+Nothing new at the repository root except the shop-window files (`README.md`, `FIXES.md`,
+`LICENSE`, `CLAUDE.md`, `AGENTS.md`).
+
+### When something ships, in the same session
+
+1. Its `dist/` folder, byte-identical to what was tested, md5 in its README.
+2. Its row in `dist/README.md` and, if it patches a Windows file, its entry in `FIXES.md`.
+3. Its tile in the README achievements grid and its `features/` page (or a section of one).
+4. The status block of every issue it touches.
+
+When something is retired, the same session moves it to `dist/retired/`, adds its row, and marks its
+`FIXES.md` entry RETIRED at the top. A build that replaces a published one updates every md5 that
+named the old one (`repo_check.py` finds the ones missed).
+
+### Claims
+
+- "First" or "only" goes in public only with a recorded prior-art search, cited, in `docs/`. Without
+  one, describe what it does and leave the reader to judge. (Owner believes `XTIDEMP.MPD` is a first;
+  no search is recorded yet.)
+- Sell with measured numbers and pictures, not adjectives. Each number links to its capture.
+
+### Issues
+
+- **Latest state at the top**: the `> ### Status - <date>` block (section 3). One summary comment per
+  issue per session, not a stream of small updates; detail goes in the linked doc.
