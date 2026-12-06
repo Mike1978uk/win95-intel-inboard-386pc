@@ -79,6 +79,8 @@ Not looked at: contents of `iomega_tools` source beyond the README; the Win10/11
 
 ## Possible contact
 
+Contact made 2026-12-06: [issue #1 on his repository](https://github.com/avkghost/daynaport-scsilink-windows-driver/issues/1) (owner's choice; the repository has no Discussions). The options below are kept as written.
+
 Options for the owner, who makes all contact himself. His only stated address is support@iamavk.info (from the post); he has no issues or discussion thread with us.
 
 1. Tell him a Windows 95 DaynaPORT driver exists and ran on a real PC/XT, with the link to DaynaPORT+ for Windows. His README states the 9x tree is the least validated; a working driver saves him the work or can be linked from his README.
