@@ -81,6 +81,7 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 - [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
 - [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
+- [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06)** - the Pico 2 W's own radio (CYW43 + BTstack), no dongle: a Bluetooth gamepad as a joystick for games, then a serial link; shares the radio with the DaynaPORT WiFi. After USB storage.
 
 ## System (memory, timing, beds, benches)
 
