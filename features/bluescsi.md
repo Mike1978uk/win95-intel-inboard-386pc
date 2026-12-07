@@ -152,7 +152,8 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 
 | Item | Status |
 |---|---|
-| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | In progress. Patch 0009 runs and logs "USB host: running"; no device has attached. Waiting on a powered OTG (USB on-the-go) adapter ([`docs/next_session_2026_12_07.md`](../docs/next_session_2026_12_07.md), [`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
+| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | In progress. A Targus dock enumerates through a powered OTG (USB on-the-go) adapter after a one-line TinyUSB hub fix (12-07): hub and ADM8515 Ethernet seen. Ethernet driver started, not finished ([`docs/next_session_2026_12_08.md`](../docs/next_session_2026_12_08.md), [`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
+| Printing to a network printer: Win95 prints with an in-box HP DeskJet 500C driver, the board converts to the printer's own raster and sends it over IPP | Win95 driver output captured on the 5160 12-07, colour included ([captures](../docs/captures/2026-12-07_print_capture/), [plan](../docs/printing_via_pico_2026_12_07.md)) |
 | Bluetooth gamepad, then a serial link, using the Pico 2 W's own radio | Planned, after USB storage ([`docs/worklist.md`](../docs/worklist.md)) |
 | TLS offload: the board does the encryption, the PC keeps TCP. Idea from @andrew-hoffman | Assessed only; nothing built. Needs a Windows client and a Winsock shim ([`docs/bluescsi_tls_idea_2026_11_30.md`](../docs/bluescsi_tls_idea_2026_11_30.md)) |
 | DOS packet drivers: Chris Lenderman (@cml37) and Mike Brutman's `DP.COM` | Researched; both are real-mode ASPI drivers, nothing run on the T130B. A DOS route needs our own T130B ASPI layer ([`bluescsi/LENDERMAN.md`](../bluescsi/LENDERMAN.md), [worklist](../docs/worklist.md)) |
