@@ -1,0 +1,15 @@
+# BlueSCSI firmware patches
+
+Our changes to [BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) for the 5160's DaynaPORT, Wi-Fi and
+hosted LUNs. Target `Pico_2_DaynaPORT` (Pico 2 W).
+
+Apply in order to upstream `main` at `14cf3498`:
+
+1. `git am 0001-*.patch ... 0009-*.patch`
+2. `git merge 22c061d2` - jcs's TLS device, [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464).
+   `CMakeLists.txt` and `network.c` conflict; `git apply merge-464-resolution.patch`, then `git add` and commit.
+3. `git am 0010-*.patch ... 0015-*.patch`
+
+The result is identical to the tree `BlueSCSI_Pico_2_DaynaPORT_wifi_tls.bin` was built from (checked
+2026-12-07). That binary is the one on the 5160, flashed with `tools/bs_flash.ps1`.
+`BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.

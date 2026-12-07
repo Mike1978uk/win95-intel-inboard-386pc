@@ -1,0 +1,77 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -565,11 +565,7 @@
+ # Get main target's compile definitions, filter out network-related ones for bootloader
+ get_target_property(MAIN_DEFINES BlueSCSI COMPILE_DEFINITIONS)
+ set(BOOTLOADER_DEFINES ${MAIN_DEFINES})
+-<<<<<<< HEAD
+-list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_DAYNAPORT|BLUESCSI_USB_HOST|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
+-=======
+-list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_TLS|BLUESCSI_DAYNAPORT|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
+->>>>>>> 22c061d2
++list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_TLS|BLUESCSI_DAYNAPORT|BLUESCSI_USB_HOST|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
+ target_compile_definitions(BlueSCSI_bootloader PRIVATE
+     ${BOOTLOADER_DEFINES}
+     PLATFORM_MASS_STORAGE
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -286,8 +286,8 @@
+ 
+ 	switch (command) {
+ 	case 0x08:
++	{
+ 		// read(6)
+-<<<<<<< HEAD
+ 		// CDB[5] bit 5 (reserved in the SCSI control byte, so never set by a stock
+ 		// driver) asks for block-friendly reads: each packet with its 6-byte header
+ 		// is padded to a multiple of DAYNAPORT_BLOCK, so every reply is whole blocks
+@@ -297,8 +297,6 @@
+ 		int blocked = (scsiDev.cdb[5] & 0x20) != 0;
+ 		uint32_t slot = (DAYNAPORT_SCSI_PACKET_MAX + 6 + DAYNAPORT_BLOCK - 1) & ~(DAYNAPORT_BLOCK - 1);
+ 
+-=======
+->>>>>>> 22c061d2
+ 		if (unlikely(size == 1))
+ 		{
+ 			scsiDev.status = CHECK_CONDITION;
+@@ -353,12 +351,8 @@
+ 		{
+ 			idx = scsiNetworkInboundQueue.readIndex;
+ 			len = scsiNetworkInboundQueue.sizes[idx];
+-<<<<<<< HEAD
+ 			pad = blocked ? (uint32_t)(-(len + 6)) & (DAYNAPORT_BLOCK - 1) : 0;
+ 			total += blocked ? len + pad + 6 : len;
+-=======
+-			total += len;
+->>>>>>> 22c061d2
+ 
+ 			if (scsiNetworkInboundQueue.readIndex == NETWORK_PACKET_QUEUE_SIZE - 1)
+ 			{
+@@ -371,7 +365,6 @@
+ 
+ 			done = (scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex);
+ 
+-<<<<<<< HEAD
+ 			// Block mode: fill the host's allocation length, never exceed it
+ 			if (!done && blocked && total + slot > size)
+ 			{
+@@ -381,11 +374,6 @@
+ 			// there's no hard limit since each packet is processed separately, but we shouldn't tie up
+ 			// the SCSI bus for a long time, so stop after ~2 max-sized packets
+ 			if (!done && !blocked && total >= (DAYNAPORT_SCSI_PACKET_MAX * 2))
+-=======
+-			// there's no hard limit since each packet is processed separately, but we shouldn't tie up
+-			// the SCSI bus for a long time, so stop after ~2 max-sized packets
+-			if (!done && total >= (DAYNAPORT_SCSI_PACKET_MAX * 2))
+->>>>>>> 22c061d2
+ 			{
+ 				done = 1;
+ 			}
+@@ -438,6 +426,7 @@
+ 		scsiDev.status = GOOD;
+ 		scsiDev.phase = STATUS;
+ 		break;
++	}
+ 
+ 	case 0x09:
+ 		// read mac address and stats

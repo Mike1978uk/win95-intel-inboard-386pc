@@ -1,0 +1,88 @@
+From 8f5c1ec8806f13c02caae6e1f850a53d4d05c9c8 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 6 Dec 2026 23:03:45 +0000
+Subject: [PATCH 12/15] Add a Toolbox delete command (DCh "DEL")
+
+The Toolbox can put files on the SD card but not remove them. A file in
+use as an image is refused unless CDB[4] bit 0 asks to close it first.
+---
+ src/BlueSCSI_Toolbox.cpp | 41 ++++++++++++++++++++++++++++++++++++++++
+ src/BlueSCSI_Toolbox.h   |  3 +++
+ 2 files changed, 44 insertions(+)
+
+diff --git a/src/BlueSCSI_Toolbox.cpp b/src/BlueSCSI_Toolbox.cpp
+index 2e38079c..7e0ee83c 100644
+--- a/src/BlueSCSI_Toolbox.cpp
++++ b/src/BlueSCSI_Toolbox.cpp
+@@ -511,6 +511,41 @@ static void onSendFilePrep(char * dir_name)
+     }
+ }
+ 
++static void onDeleteFile(const char *dir_name)
++{
++    char file_name[32+1];
++
++    scsiEnterPhase(DATA_OUT);
++    scsiRead(static_cast<uint8_t *>(static_cast<void *>(file_name)), 32+1, NULL);
++    file_name[32] = '\0';
++
++    bool ok = memcmp(&scsiDev.cdb[1], "DEL", 3) == 0 && toolboxFilenameValid(file_name)
++        && strchr(file_name, '/') == NULL;
++    for (int i = 0; ok && i < S2S_MAX_TARGETS; i++)
++    {
++        image_config_t &img = scsiDiskGetImageConfig(i);
++        if (!img.file.isOpen() || strcasecmp(img.current_image, file_name) != 0)
++            continue;
++        if (scsiDev.cdb[4] & 1)
++            img.file.close();   // the device is dead until the reboot that must follow
++        else
++            ok = false;         // never pull a file out from under a mounted image
++    }
++    if (ok)
++    {
++        ok = SD.chdir(dir_name) && SD.remove(file_name);
++        SD.chdir("/");
++    }
++    logmsg("Toolbox delete '", file_name, ok ? "': done" : "': refused");
++    if (!ok)
++    {
++        scsiDev.status = CHECK_CONDITION;
++        scsiDev.target->sense.code = ILLEGAL_REQUEST;
++        scsiDev.target->sense.asc = INVALID_FIELD_IN_CDB;
++    }
++    scsiDev.phase = STATUS;
++}
++
+ static void onSendFileEnd(void)
+ {
+     gFile.sync();
+@@ -668,6 +703,12 @@ extern "C" int scsiToolboxCommand()
+         snprintf(img_dir, sizeof(img_dir), CD_IMG_DIR, scsiEncodeID(img.getTargetId()));
+         doCountFiles(img_dir, true);
+     }
++    else if (unlikely(command == BLUESCSI_TOOLBOX_DELETE_FILE))
++    {
++        char img_dir[MAX_FILE_PATH];
++        getEffectiveDir(img_dir);
++        onDeleteFile(img_dir);
++    }
+     else if (unlikely(command == BLUESCSI_TOOLBOX_REBOOT))
+     {
+         if (memcmp(&scsiDev.cdb[1], "BOOT", 4) == 0)
+diff --git a/src/BlueSCSI_Toolbox.h b/src/BlueSCSI_Toolbox.h
+index 1760acf6..b26d4914 100644
+--- a/src/BlueSCSI_Toolbox.h
++++ b/src/BlueSCSI_Toolbox.h
+@@ -39,6 +39,9 @@
+ #define BLUESCSI_TOOLBOX_COUNT_CDS      0xDA
+ // Restart the MCU. CDB[1..4] must read "BOOT" so no stray command resets the board.
+ #define BLUESCSI_TOOLBOX_REBOOT         0xDB
++// Delete a file in the shared dir: CDB[1..3] "DEL", CDB[4] bit 0 closes an image in use
++// first (reboot afterwards), DATA OUT is the 33-byte name as for SEND_FILE_PREP.
++#define BLUESCSI_TOOLBOX_DELETE_FILE    0xDC
+ #define OPEN_RETRO_SCSI_TOO_MANY_FILES 0x0001
+ 
+ // 0xD9 Metadata subcommands (CDB[1])
+-- 
+2.56.0.windows.4
+

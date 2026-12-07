@@ -1,0 +1,40 @@
+From d89790b9d3b99cca7bbdf6469481766af1367ba2 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 6 Dec 2026 23:03:45 +0000
+Subject: [PATCH 11/15] Let a TLS image be a hosted LUN
+
+TLS images have a three-letter prefix, so the ID and LUN digits sit one
+place later than hostedLunFromName read them. TLS52.hda is ID 5 LUN 2.
+---
+ src/BlueSCSI.cpp | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index 2f2492f0..cda5ae1c 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -449,12 +449,18 @@ static bool typeIsRemovable(S2S_CFG_TYPE type)
+ // LUN 1-7 named by the fourth character (HD51...), when EnableLUNs is set.
+ static int hostedLunFromName(const char *name)
+ {
+-  if (!g_scsi_settings.getSystem()->enableLUNs || strlen(name) <= HDIMG_LUN_POS)
++  size_t shift = 0;
++#ifdef BLUESCSI_TLS
++  // TLS images have a three-letter prefix, so ID and LUN sit one place later
++  if (strncasecmp(name, "tls", 3) == 0)
++    shift = 1;
++#endif
++  if (!g_scsi_settings.getSystem()->enableLUNs || strlen(name) <= HDIMG_LUN_POS + shift)
+     return 0;
+-  int id = scsiDecodeID(name[HDIMG_ID_POS]);
++  int id = scsiDecodeID(name[HDIMG_ID_POS + shift]);
+   if (id < 0 || id >= NUM_SCSIID)
+     return 0;
+-  int lun = name[HDIMG_LUN_POS] - '0';
++  int lun = name[HDIMG_LUN_POS + shift] - '0';
+   return (lun >= 1 && lun <= 7) ? lun : 0;
+ }
+ 
+-- 
+2.56.0.windows.4
+

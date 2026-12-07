@@ -1,7 +1,7 @@
-From 3be5c1bf81d07c1ecea5fb940416a4970b487039 Mon Sep 17 00:00:00 2001
+From d6d649ac948ade63464cdbe5da56752382898431 Mon Sep 17 00:00:00 2001
 From: Inboard Project <inboard@localhost>
 Date: Sat, 5 Dec 2026 20:36:57 +0000
-Subject: [PATCH] Take the padding of a block-mode DaynaPORT WRITE
+Subject: [PATCH 8/9] Take the padding of a block-mode DaynaPORT WRITE
 
 With CDB[5] bit 5 the host pads a WRITE to whole 128-byte blocks for
 53C400 block mode; the firmware now reads the pad after the zero
@@ -13,10 +13,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
-index 167cac7d..226a4d35 100644
+index 0fb9741b..e6f22436 100644
 --- a/lib/SCSI2SD/src/firmware/network.c
 +++ b/lib/SCSI2SD/src/firmware/network.c
-@@ -458,6 +458,7 @@ int scsiNetworkCommand()
+@@ -442,6 +442,7 @@ int scsiNetworkCommand()
  	case 0x0a:
  		// write(6)
  		scsiEnterPhase(DATA_OUT);
@@ -24,7 +24,7 @@ index 167cac7d..226a4d35 100644
  
  		for (;;)
  		{
-@@ -472,6 +473,7 @@ int scsiNetworkCommand()
+@@ -456,6 +457,7 @@ int scsiNetworkCommand()
  			{
  				// read size of this packet
  				scsiRead(scsiDev.data, 4, &parityError);
@@ -32,7 +32,7 @@ index 167cac7d..226a4d35 100644
  				if (parityError)
  				{
  					DBGMSG_F("%s: read of size from host had parity error %d", __func__, parityError);
-@@ -492,6 +494,7 @@ int scsiNetworkCommand()
+@@ -476,6 +478,7 @@ int scsiNetworkCommand()
  			}
  
  			scsiRead(scsiDev.data, len, &parityError);
@@ -40,7 +40,7 @@ index 167cac7d..226a4d35 100644
  			if (parityError)
  			{
  				DBGMSG_F("%s: read from host of size %zu had parity error %d", __func__, size, parityError);
-@@ -519,6 +522,14 @@ int scsiNetworkCommand()
+@@ -503,6 +506,14 @@ int scsiNetworkCommand()
  			}
  		}
  
@@ -55,7 +55,7 @@ index 167cac7d..226a4d35 100644
  		scsiDev.status = GOOD;
  		scsiDev.phase = STATUS;
  		break;
-@@ -599,7 +610,9 @@ int scsiNetworkCommand()
+@@ -583,7 +594,9 @@ int scsiNetworkCommand()
  			memcpy(scsiDev.data, doorbellStats, sizeof(doorbellStats));
  			scsiDev.data[52] = scsiNetworkDoorbellArmed;
  			scsiDev.data[53] = (uint8_t)(scsiNetworkInboundQueue.writeIndex - scsiNetworkInboundQueue.readIndex);

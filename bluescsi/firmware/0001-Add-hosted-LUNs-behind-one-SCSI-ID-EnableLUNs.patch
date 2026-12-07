@@ -1,7 +1,7 @@
-From 719f66459c93f7ed3d76c88e5db25d5d2b5362a5 Mon Sep 17 00:00:00 2001
+From bba883f1a958483d302b1b9fca628a845e4a0643 Mon Sep 17 00:00:00 2001
 From: Inboard Project <comrade@5160.local>
 Date: Fri, 23 Oct 2026 18:03:42 +0000
-Subject: [PATCH] Add hosted LUNs behind one SCSI ID (EnableLUNs)
+Subject: [PATCH 1/9] Add hosted LUNs behind one SCSI ID (EnableLUNs)
 
 With [SCSI] EnableLUNs=1, an image named HD51_... answers as LUN 1 of ID 5.
 Each hosted LUN takes a spare device slot that is never selected on the
@@ -18,7 +18,7 @@ bus, so all existing device handlers run unchanged. Off by default.
  8 files changed, 167 insertions(+), 10 deletions(-)
 
 diff --git a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
-index 594dc2d..87c6029 100644
+index 594dc2d1..87c60295 100644
 --- a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
 +++ b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
 @@ -73,7 +73,8 @@ void scsi_bsy_deassert_interrupt()
@@ -32,7 +32,7 @@ index 594dc2d..87c6029 100644
                  if (sel_bits & (1u << scsiDev.targets[i].targetId))
                  {
 diff --git a/lib/SCSI2SD/include/scsi2sd.h b/lib/SCSI2SD/include/scsi2sd.h
-index b247401..e2a5c03 100755
+index b247401d..e2a5c035 100755
 --- a/lib/SCSI2SD/include/scsi2sd.h
 +++ b/lib/SCSI2SD/include/scsi2sd.h
 @@ -147,7 +147,12 @@ typedef struct __attribute__((packed))
@@ -50,7 +50,7 @@ index b247401..e2a5c03 100755
  
  static inline uint8_t s2s_getTargetId(const S2S_TargetCfg *cfg) {
 diff --git a/lib/SCSI2SD/src/firmware/scsi.c b/lib/SCSI2SD/src/firmware/scsi.c
-index bc01ac8..33ac008 100755
+index bc01ac8e..33ac008d 100755
 --- a/lib/SCSI2SD/src/firmware/scsi.c
 +++ b/lib/SCSI2SD/src/firmware/scsi.c
 @@ -596,6 +596,27 @@ static void process_Command()
@@ -92,7 +92,7 @@ index bc01ac8..33ac008 100755
  			target = &scsiDev.targets[tgtIndex];
  			break;
 diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
-index 221fac2..8ffd028 100644
+index 221fac29..8ffd028d 100644
 --- a/src/BlueSCSI.cpp
 +++ b/src/BlueSCSI.cpp
 @@ -444,6 +444,39 @@ static bool typeIsRemovable(S2S_CFG_TYPE type)
@@ -262,7 +262,7 @@ index 221fac2..8ffd028 100644
            cfg->deviceType == S2S_CFG_PRINTER)
        {
 diff --git a/src/BlueSCSI_disk.cpp b/src/BlueSCSI_disk.cpp
-index c22f037..ddd3f30 100644
+index c22f0370..ddd3f30b 100644
 --- a/src/BlueSCSI_disk.cpp
 +++ b/src/BlueSCSI_disk.cpp
 @@ -1794,7 +1794,7 @@ const S2S_TargetCfg* s2s_getConfigById(int scsiId)
@@ -275,7 +275,7 @@ index c22f037..ddd3f30 100644
              return tgt;
          }
 diff --git a/src/BlueSCSI_log_trace.cpp b/src/BlueSCSI_log_trace.cpp
-index 96e56b3..856de6d 100644
+index 96e56b3f..856de6d0 100644
 --- a/src/BlueSCSI_log_trace.cpp
 +++ b/src/BlueSCSI_log_trace.cpp
 @@ -332,7 +332,9 @@ void scsiLogDataOut(const uint8_t *buf, uint32_t length)
@@ -290,7 +290,7 @@ index 96e56b3..856de6d 100644
      
      if (g_LogData)
 diff --git a/src/BlueSCSI_settings.cpp b/src/BlueSCSI_settings.cpp
-index 77c1042..72eae15 100644
+index 77c10429..72eae153 100644
 --- a/src/BlueSCSI_settings.cpp
 +++ b/src/BlueSCSI_settings.cpp
 @@ -120,10 +120,24 @@ const char **BlueSCSISettings::deviceInitST32430N(uint8_t scsiId)
@@ -357,7 +357,7 @@ index 77c1042..72eae15 100644
  #ifdef BLUESCSI_HARDWARE_CONFIG
      const char *hwDevicePresetName = g_scsi_settings.getDevicePresetName(scsiId);
 diff --git a/src/BlueSCSI_settings.h b/src/BlueSCSI_settings.h
-index 2a64ffe..541a7a4 100644
+index 2a64ffec..541a7a4d 100644
 --- a/src/BlueSCSI_settings.h
 +++ b/src/BlueSCSI_settings.h
 @@ -101,6 +101,7 @@ typedef struct __attribute__((__packed__)) scsi_system_settings_t
@@ -389,5 +389,5 @@ index 2a64ffe..541a7a4 100644
      const char **deviceInitST32430N(uint8_t scsiId);
  
 -- 
-2.43.0
+2.56.0.windows.4
 

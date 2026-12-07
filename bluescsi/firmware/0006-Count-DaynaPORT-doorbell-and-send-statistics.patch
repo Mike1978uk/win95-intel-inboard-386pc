@@ -1,7 +1,7 @@
-From 2fac5bad03679e9ecbf20001ab375d1704deb37f Mon Sep 17 00:00:00 2001
+From 9c69be7f8e8eca4768ed62842237730d2235042b Mon Sep 17 00:00:00 2001
 From: Inboard Project <inboard@localhost>
 Date: Sat, 5 Dec 2026 17:58:16 +0000
-Subject: [PATCH 1/2] Count DaynaPORT doorbell and send statistics
+Subject: [PATCH 6/9] Count DaynaPORT doorbell and send statistics
 
 WiFi sub-command 7F returns doorbell, send, inbound-drop and
 reply-time counters, so a host can tell where frames wait.
@@ -12,7 +12,7 @@ Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
  1 file changed, 52 insertions(+), 1 deletion(-)
 
 diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
-index 2676dc05..167cac7d 100644
+index dbda3176..0fb9741b 100644
 --- a/lib/SCSI2SD/src/firmware/network.c
 +++ b/lib/SCSI2SD/src/firmware/network.c
 @@ -29,6 +29,14 @@ extern bool scsiPhyDoorbell(uint8_t initiator_id);
@@ -60,7 +60,7 @@ index 2676dc05..167cac7d 100644
  }
  
  int scsiNetworkCommand()
-@@ -302,11 +320,15 @@ int scsiNetworkCommand()
+@@ -292,11 +310,15 @@ int scsiNetworkCommand()
  		// header byte 2 (DAYNAPORT_ARMED). Any READ disarms it. The PHY does not capture the
  		// initiator's ID at selection, so the host gives it in CDB[2]: bit 3 set, ID in bits
  		// 0-2; otherwise 7. A wrong ID would select another device on the bus.
@@ -76,7 +76,7 @@ index 2676dc05..167cac7d 100644
  			scsiNetworkDoorbellHost = (scsiDev.cdb[2] & 0x08) ? (scsiDev.cdb[2] & 0x07) : 7;
  		}
  
-@@ -475,7 +497,20 @@ int scsiNetworkCommand()
+@@ -459,7 +481,20 @@ int scsiNetworkCommand()
  				DBGMSG_F("%s: read from host of size %zu had parity error %d", __func__, size, parityError);
  			}
  
@@ -98,7 +98,7 @@ index 2676dc05..167cac7d 100644
  
  			if (scsiDev.cdb[5] == 0x0)
  			{
-@@ -559,6 +594,14 @@ int scsiNetworkCommand()
+@@ -543,6 +578,14 @@ int scsiNetworkCommand()
  		case SCSI_NETWORK_WIFI_CMD_JOIN:
  			scsiNetworkWifiJoin(size);
  			break;
@@ -113,7 +113,7 @@ index 2676dc05..167cac7d 100644
  		}
  		break;
  	}
-@@ -584,6 +627,7 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
+@@ -568,6 +611,7 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
  		// Ring full: drop this packet. Advancing onto readIndex would make the
  		// ring read as empty and lose every packet already queued.
  		DBGMSG_F("%s: dropping incoming network packet, ring full", __func__);
@@ -121,7 +121,7 @@ index 2676dc05..167cac7d 100644
  		return 0;
  	}
  
-@@ -604,6 +648,13 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
+@@ -588,6 +632,13 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
  	scsiNetworkInboundQueue.sizes[scsiNetworkInboundQueue.writeIndex] = len + 4;
  
  	scsiNetworkInboundQueue.writeIndex = next;

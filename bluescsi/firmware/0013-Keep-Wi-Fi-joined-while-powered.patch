@@ -1,0 +1,116 @@
+From 1b8bf9d3af23446e768f2d8344313a2bbf37c900 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 6 Dec 2026 23:32:24 +0000
+Subject: [PATCH 13/15] Keep Wi-Fi joined while powered
+
+The chip does not always report a dropped association: rejoin after 60 s
+with no frame. Retry every 60 s instead of stopping after 5 tries. A
+host join becomes the network to rejoin once it connects.
+---
+ .../BlueSCSI_platform_network.cpp             | 36 ++++++++++++++++---
+ src/BlueSCSI_config.h                         |  8 +++--
+ 2 files changed, 37 insertions(+), 7 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index c7c82ba7..e161cbb4 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -60,6 +60,12 @@ static int wifi_reconnect_attempts = 0;
+ // Start of the most recent join attempt, or 0 once the link is up.
+ static uint32_t wifi_join_time = 0;
+ static bool wifi_join_stall_reported = false;
++static volatile uint32_t wifi_last_rx = 0;
++
++// A network the host asked to join; it becomes the one to rejoin only once it connects, so a
++// mistyped key never replaces working credentials.
++static char wifi_try_ssid[sizeof(scsiDev.boardCfg.wifiSSID)];
++static char wifi_try_key[sizeof(scsiDev.boardCfg.wifiPassword)];
+ 
+ static const char *wifi_security_name(uint8_t security)
+ {
+@@ -181,6 +187,9 @@ bool platform_network_wifi_join(char *ssid, char *password, bool reconnect)
+ 	// Explicit join (e.g. SCSI command with new credentials) resets reconnect state
+ 	if (!reconnect)
+ 	{
++		// (the same copy the ini loader makes)
++		strncpy(wifi_try_ssid, ssid, sizeof(wifi_try_ssid));
++		strncpy(wifi_try_key, password ? password : "", sizeof(wifi_try_key));
+ 		wifi_reconnect_attempts = 0;
+ 		wifi_reconnect_interval = WIFI_RECONNECT_INTERVAL;
+ 		wifi_reconnect_time = platform_millis();
+@@ -279,17 +288,26 @@ void platform_network_poll()
+ 		&& status != CYW43_LINK_BADAUTH
+ 		&& ssid[0] != '\0'
+ 		&& scsiDev.phase == BUS_FREE
+-		&& wifi_reconnect_attempts < WIFI_RECONNECT_MAX_ATTEMPTS
+ 		&& (uint32_t)(platform_millis() - wifi_reconnect_time) > wifi_reconnect_interval)
+ 	{
+ 		wifi_reconnect_time = platform_millis();
+ 		wifi_reconnect_attempts++;
+-		logmsg("Attempting Wi-Fi reconnection to \"", ssid, "\" (attempt ", wifi_reconnect_attempts, "/", WIFI_RECONNECT_MAX_ATTEMPTS, ")");
++		logmsg("Attempting Wi-Fi reconnection to \"", ssid, "\" (attempt ", wifi_reconnect_attempts, ")");
+ 		platform_network_wifi_join(ssid, scsiDev.boardCfg.wifiPassword, true);
+-		wifi_reconnect_interval *= 2;
++		if (wifi_reconnect_interval < WIFI_RECONNECT_MAX_INTERVAL)
++			wifi_reconnect_interval *= 2;
++	}
+ 
+-		if (wifi_reconnect_attempts >= WIFI_RECONNECT_MAX_ATTEMPTS)
+-			logmsg("Wi-Fi reconnection limit reached, no further attempts will be made");
++	if (status == CYW43_LINK_JOIN
++		&& wifi_join_time == 0
++		&& ssid[0] != '\0'
++		&& scsiDev.phase == BUS_FREE
++		&& (uint32_t)(platform_millis() - wifi_last_rx) > WIFI_SILENT_REJOIN)
++	{
++		logmsg("No Wi-Fi frames for ", WIFI_SILENT_REJOIN / 1000, " s, joining \"", ssid, "\" again");
++		wifi_last_rx = platform_millis();
++		cyw43_wifi_leave(&cyw43_state, CYW43_ITF_STA);
++		platform_network_wifi_join(ssid, scsiDev.boardCfg.wifiPassword, true);
+ 	}
+ 
+ 	last_network_status = status;
+@@ -493,6 +511,7 @@ int cyw43_tcpip_link_status(cyw43_t *self, int itf)
+ 
+ void cyw43_cb_process_ethernet(void *cb_data, int itf, size_t len, const uint8_t *buf)
+ {
++	wifi_last_rx = platform_millis();
+ 	scsiNetworkEnqueue(buf, len);
+ }
+ 
+@@ -508,6 +527,13 @@ void cyw43_cb_tcpip_set_link_up(cyw43_t *self, int itf)
+ 	// The link is genuinely up, so stop watching for a stalled association.
+ 	wifi_join_time = 0;
+ 	wifi_join_stall_reported = false;
++	wifi_last_rx = platform_millis();
++	if (wifi_try_ssid[0] != '\0')
++	{
++		memcpy(scsiDev.boardCfg.wifiSSID, wifi_try_ssid, sizeof(wifi_try_ssid));
++		memcpy(scsiDev.boardCfg.wifiPassword, wifi_try_key, sizeof(wifi_try_key));
++		wifi_try_ssid[0] = '\0';
++	}
+ 
+ 	if (ssid)
+ 	{
+diff --git a/src/BlueSCSI_config.h b/src/BlueSCSI_config.h
+index 3454471e..17997ab7 100644
+--- a/src/BlueSCSI_config.h
++++ b/src/BlueSCSI_config.h
+@@ -67,8 +67,12 @@
+ // How often to attempt WiFi reconnection after link loss (ms)
+ #define WIFI_RECONNECT_INTERVAL 10000
+ 
+-// Maximum number of WiFi reconnection attempts before giving up
+-#define WIFI_RECONNECT_MAX_ATTEMPTS 5
++// Reconnection backs off to this interval and keeps trying while powered (ms)
++#define WIFI_RECONNECT_MAX_INTERVAL 60000
++
++// The chip does not always report a dropped association; no frame from the access point
++// for this long means the link is dead, so leave and join again (ms)
++#define WIFI_SILENT_REJOIN 60000
+ 
+ // Watchdog timeout
+ // Watchdog will first issue a bus reset and if that does not help, crashdump.
+-- 
+2.56.0.windows.4
+

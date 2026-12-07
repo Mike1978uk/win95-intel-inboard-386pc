@@ -1,0 +1,59 @@
+From 8a4cfbd99a9e39064c0013fde9b00c64d2bd99ba Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 6 Dec 2026 23:34:00 +0000
+Subject: [PATCH 14/15] Report the Wi-Fi link state to the host
+
+The info reply's padding byte carries the link state, so the tray
+can tell a refused key from a missing network.
+---
+ lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp | 5 +++++
+ lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h   | 2 ++
+ lib/SCSI2SD/src/firmware/network.c                         | 3 +++
+ 3 files changed, 10 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index e161cbb4..612054c3 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -492,6 +492,11 @@ uint8_t platform_network_wifi_flags()
+ 	return WIFI_NETWORK_FLAG_AUTH;
+ }
+ 
++uint8_t platform_network_wifi_state()
++{
++	return (uint8_t)(cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) + 0x10);
++}
++
+ int platform_network_wifi_channel()
+ {
+ 	int32_t channel = 0;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
+index 0c0d573a..74f153f5 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
+@@ -38,6 +38,8 @@ char * platform_network_wifi_ssid();
+ char * platform_network_wifi_bssid();
+ // WIFI_NETWORK_FLAG_* bits describing the current association
+ uint8_t platform_network_wifi_flags();
++// Link state for the host: CYW43_LINK_* plus 0x10, so 0 still means "not reported"
++uint8_t platform_network_wifi_state();
+ int platform_network_wifi_channel();
+ int platform_network_send(uint8_t *buf, size_t len);
+ // Test if the communication between the network device and the BlueIDE works
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index d8675714..bc49b4e9 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -198,6 +198,9 @@ void scsiNetworkWifiInfo(void)
+ 
+ 	wifi_cur.flags = platform_network_wifi_flags();
+ 
++	// The padding byte reports the link state, so a host can tell a refused key from no network
++	wifi_cur._padding = platform_network_wifi_state();
++
+ 	scsiDev.data[0] = (entrysize >> 8) & 0xff;
+ 	scsiDev.data[1] = entrysize & 0xff;
+ 	memcpy(scsiDev.data + 2, (char *)&wifi_cur, entrysize);
+-- 
+2.56.0.windows.4
+

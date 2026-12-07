@@ -1,7 +1,7 @@
-From 1e4d8d2f7ec65898d9f4ce7298833f6d842fa173 Mon Sep 17 00:00:00 2001
+From 3648a047ba7c5eb8ba95e0c2e9ac46127071af11 Mon Sep 17 00:00:00 2001
 From: Inboard Project <comrade@5160.local>
 Date: Fri, 4 Dec 2026 11:15:31 +0000
-Subject: [PATCH] Add a Toolbox reboot command (DBh "BOOT")
+Subject: [PATCH 3/9] Add a Toolbox reboot command (DBh "BOOT")
 
 Lets the host restart the board, so a firmware .bin put on the SD
 root over SCSI is flashed without a power cycle.

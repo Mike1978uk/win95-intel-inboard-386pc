@@ -1,0 +1,67 @@
+From 2f560d854e85ae0fddc25631a9f48c9fa63acccc Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 6 Dec 2026 21:36:11 +0000
+Subject: [PATCH 10/15] Honour the DaynaPORT READ allocation length
+
+Upstream #463 lets a stock READ send about two packets whatever the
+host asked for. A DOS ASPI host (DP.COM asks 1,524 bytes) reads into a
+buffer of exactly that size, so stop before the next packet overflows it.
+---
+ lib/SCSI2SD/src/firmware/network.c | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index e6f22436..d8675714 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -278,7 +278,7 @@ int scsiNetworkCommand()
+ {
+ 	int parityError, done, idx, total;
+ 	long len;
+-	uint32_t pad;
++	uint32_t pad, sent;
+ 	uint32_t size = (scsiDev.cdb[3] << 8) + scsiDev.cdb[4];
+ 	uint8_t command = scsiDev.cdb[0];
+ 
+@@ -295,7 +295,9 @@ int scsiNetworkCommand()
+ 		// part-way never reaches the host). Packets go back to back up to the
+ 		// allocation length, and the Mac timing delays are skipped.
+ 		int blocked = (scsiDev.cdb[5] & 0x20) != 0;
+-		uint32_t slot = (DAYNAPORT_SCSI_PACKET_MAX + 6 + DAYNAPORT_BLOCK - 1) & ~(DAYNAPORT_BLOCK - 1);
++		uint32_t slot = blocked
++			? (DAYNAPORT_SCSI_PACKET_MAX + 6 + DAYNAPORT_BLOCK - 1) & ~(DAYNAPORT_BLOCK - 1)
++			: DAYNAPORT_SCSI_PACKET_MAX + 6;
+ 
+ 		if (unlikely(size == 1))
+ 		{
+@@ -347,12 +349,13 @@ int scsiNetworkCommand()
+ 
+ 		scsiEnterPhase(DATA_IN);
+ 
+-		for (done = 0, total = 0; !done; )
++		for (done = 0, total = 0, sent = 0; !done; )
+ 		{
+ 			idx = scsiNetworkInboundQueue.readIndex;
+ 			len = scsiNetworkInboundQueue.sizes[idx];
+ 			pad = blocked ? (uint32_t)(-(len + 6)) & (DAYNAPORT_BLOCK - 1) : 0;
+-			total += blocked ? len + pad + 6 : len;
++			total += len;
++			sent += len + pad + 6;
+ 
+ 			if (scsiNetworkInboundQueue.readIndex == NETWORK_PACKET_QUEUE_SIZE - 1)
+ 			{
+@@ -365,8 +368,9 @@ int scsiNetworkCommand()
+ 
+ 			done = (scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex);
+ 
+-			// Block mode: fill the host's allocation length, never exceed it
+-			if (!done && blocked && total + slot > size)
++			// Never send more than the allocation length: a DOS ASPI host reads
++			// into a buffer of exactly that size
++			if (!done && sent + slot > size)
+ 			{
+ 				done = 1;
+ 			}
+-- 
+2.56.0.windows.4
+

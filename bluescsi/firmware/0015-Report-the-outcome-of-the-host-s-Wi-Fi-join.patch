@@ -1,0 +1,105 @@
+From 6cd2777051323dda43e55fda68569032dbeba820 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 7 Dec 2026 00:15:46 +0000
+Subject: [PATCH 15/15] Report the outcome of the host's Wi-Fi join
+
+A failed join followed by a rejoin with the old key read as success,
+and the bad key was adopted. Keep the outcome until the next join, and
+retry a refused key: it is refused once after every power-up.
+---
+ .../BlueSCSI_platform_network.cpp             | 24 ++++++++++++++++---
+ .../BlueSCSI_platform_network.h               |  3 ++-
+ 2 files changed, 23 insertions(+), 4 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 612054c3..10731422 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -67,6 +67,18 @@ static volatile uint32_t wifi_last_rx = 0;
+ static char wifi_try_ssid[sizeof(scsiDev.boardCfg.wifiSSID)];
+ static char wifi_try_key[sizeof(scsiDev.boardCfg.wifiPassword)];
+ 
++// Outcome of the host's last join, for the info reply: a later rejoin with the old credentials
++// must not read as the host's key having worked.
++enum { HOST_JOIN_NONE, HOST_JOIN_PENDING, HOST_JOIN_OK, HOST_JOIN_BADAUTH, HOST_JOIN_NONET, HOST_JOIN_FAIL };
++static uint8_t wifi_host_join = HOST_JOIN_NONE;
++
++static void host_join_ended(uint8_t result)
++{
++	if (wifi_host_join == HOST_JOIN_PENDING)
++		wifi_host_join = result;
++	wifi_try_ssid[0] = '\0';
++}
++
+ static const char *wifi_security_name(uint8_t security)
+ {
+ 	switch (security)
+@@ -185,11 +197,14 @@ bool platform_network_wifi_join(char *ssid, char *password, bool reconnect)
+ 		return false;
+ 
+ 	// Explicit join (e.g. SCSI command with new credentials) resets reconnect state
+-	if (!reconnect)
++	if (reconnect)
++		host_join_ended(HOST_JOIN_FAIL);
++	else
+ 	{
+ 		// (the same copy the ini loader makes)
+ 		strncpy(wifi_try_ssid, ssid, sizeof(wifi_try_ssid));
+ 		strncpy(wifi_try_key, password ? password : "", sizeof(wifi_try_key));
++		wifi_host_join = HOST_JOIN_PENDING;
+ 		wifi_reconnect_attempts = 0;
+ 		wifi_reconnect_interval = WIFI_RECONNECT_INTERVAL;
+ 		wifi_reconnect_time = platform_millis();
+@@ -263,6 +278,8 @@ void platform_network_poll()
+ 				logmsg("Wi-Fi connection to ", ssid, " failed");
+ 				break;
+ 		}
++		host_join_ended(status == CYW43_LINK_BADAUTH ? HOST_JOIN_BADAUTH
++			: status == CYW43_LINK_NONET ? HOST_JOIN_NONET : HOST_JOIN_FAIL);
+ 		wifi_reconnect_time = platform_millis();
+ 	}
+ 
+@@ -284,8 +301,8 @@ void platform_network_poll()
+ 		wifi_reconnect_interval = WIFI_RECONNECT_INTERVAL;
+ 	}
+ 
++	// A refused key is retried too: the first join after power-up is refused and the next works
+ 	if (status <= CYW43_LINK_DOWN
+-		&& status != CYW43_LINK_BADAUTH
+ 		&& ssid[0] != '\0'
+ 		&& scsiDev.phase == BUS_FREE
+ 		&& (uint32_t)(platform_millis() - wifi_reconnect_time) > wifi_reconnect_interval)
+@@ -494,7 +511,7 @@ uint8_t platform_network_wifi_flags()
+ 
+ uint8_t platform_network_wifi_state()
+ {
+-	return (uint8_t)(cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) + 0x10);
++	return (uint8_t)((wifi_host_join << 4) | ((cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) + 8) & 0x0F));
+ }
+ 
+ int platform_network_wifi_channel()
+@@ -538,6 +555,7 @@ void cyw43_cb_tcpip_set_link_up(cyw43_t *self, int itf)
+ 		memcpy(scsiDev.boardCfg.wifiSSID, wifi_try_ssid, sizeof(wifi_try_ssid));
+ 		memcpy(scsiDev.boardCfg.wifiPassword, wifi_try_key, sizeof(wifi_try_key));
+ 		wifi_try_ssid[0] = '\0';
++		wifi_host_join = HOST_JOIN_OK;
+ 	}
+ 
+ 	if (ssid)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
+index 74f153f5..1b91d43b 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
+@@ -38,7 +38,8 @@ char * platform_network_wifi_ssid();
+ char * platform_network_wifi_bssid();
+ // WIFI_NETWORK_FLAG_* bits describing the current association
+ uint8_t platform_network_wifi_flags();
+-// Link state for the host: CYW43_LINK_* plus 0x10, so 0 still means "not reported"
++// For the host: high nibble, outcome of its last join (1 pending, 2 joined, 3 key refused,
++// 4 no network, 5 failed); low nibble, CYW43_LINK_* + 8, so 0 means "not reported"
+ uint8_t platform_network_wifi_state();
+ int platform_network_wifi_channel();
+ int platform_network_send(uint8_t *buf, size_t len);
+-- 
+2.56.0.windows.4
+

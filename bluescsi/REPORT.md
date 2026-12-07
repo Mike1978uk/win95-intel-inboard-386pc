@@ -21,9 +21,9 @@ the reasoning.
 
 | File | What |
 |---|---|
-| `firmware/0001-Add-hosted-LUNs-behind-one-SCSI-ID-EnableLUNs.patch` | The change, against BlueSCSI-v2 `5e64e3b`. 8 files, +167/-10. |
+| `firmware/0001-Add-hosted-LUNs-behind-one-SCSI-ID-EnableLUNs.patch` | The change, rebased onto BlueSCSI-v2 `14cf3498` (first written against `5e64e3b`); apply order in `firmware/README.md` |
 | `firmware/BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` | Built for Pico 2 W (`Pico_2_DaynaPORT` target), reports version `2026.08.18-dev` |
-| `firmware/SHA256SUMS` | Checksums of both |
+| `firmware/SHA256SUMS` | Checksums of the firmware files |
 | `tools/daynaprobe/DAYNAPRB.EXE` | Win32 probe: DaynaPORT through WNASPI32, ARP round trip, interval cost table (test 4). Not run anywhere yet. |
 
 Toolchain: Ubuntu `gcc-arm-none-eabi` 13.2.1 (BlueSCSI's own builds use 14.x), CMake 3.28,

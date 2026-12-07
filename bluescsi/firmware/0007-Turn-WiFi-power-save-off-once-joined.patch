@@ -1,7 +1,7 @@
-From 57a2d8693df4cf6331bb8ec1afdac48102e3de53 Mon Sep 17 00:00:00 2001
+From 14d184e7460337cc3fc7707de0e1772f1ca04813 Mon Sep 17 00:00:00 2001
 From: Inboard Project <inboard@localhost>
 Date: Sat, 5 Dec 2026 17:58:16 +0000
-Subject: [PATCH 2/2] Turn WiFi power save off once joined
+Subject: [PATCH 7/9] Turn WiFi power save off once joined
 
 A dozing radio left the access point holding frames, costing the
 host seconds after each quiet spell. PERFORMANCE_PM still dozes.

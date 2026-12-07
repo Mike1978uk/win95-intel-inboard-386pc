@@ -1,7 +1,7 @@
-From c1d7772d8cbe2c23da6ae117a5fbb57b4a54f6a8 Mon Sep 17 00:00:00 2001
+From 1e43a5b07d4cc0ae8c26e26aa4e0d0c72448e1d6 Mon Sep 17 00:00:00 2001
 From: Inboard Project <comrade@5160.local>
 Date: Sat, 5 Dec 2026 15:20:43 +0000
-Subject: [PATCH] Add a DaynaPORT doorbell to wake the host
+Subject: [PATCH 5/9] Add a DaynaPORT doorbell to wake the host
 
 An empty READ with CDB[5] bit 4 arms it; when a frame arrives the
 target selects the host's ID with BSY released, raising a 5380-class
@@ -108,7 +108,7 @@ index 702364a3..97992f55 100644
  #define scsiParityError() 0
  
 diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
-index 167fb073..2676dc05 100644
+index a3a58526..dbda3176 100644
 --- a/lib/SCSI2SD/src/firmware/network.c
 +++ b/lib/SCSI2SD/src/firmware/network.c
 @@ -22,8 +22,14 @@
@@ -169,7 +169,7 @@ index 167fb073..2676dc05 100644
  int scsiNetworkCommand()
  {
  	int parityError, done, idx, total;
-@@ -254,12 +296,26 @@ int scsiNetworkCommand()
+@@ -244,12 +286,26 @@ int scsiNetworkCommand()
  			break;
  		}
  

@@ -1,7 +1,7 @@
-From 9034dca72ba744ce897b65d94afb63652642f126 Mon Sep 17 00:00:00 2001
+From cdeee0d5785763ed8d3a2c8e84542041c691864e Mon Sep 17 00:00:00 2001
 From: Inboard Project <inboard@localhost>
 Date: Sat, 5 Dec 2026 20:59:12 +0000
-Subject: [PATCH] Add a USB host build that logs attached devices
+Subject: [PATCH 9/9] Add a USB host build that logs attached devices
 
 BLUESCSI_USB_HOST=ON runs the Pico's USB port as a host (hubs
 included) and logs each device's IDs, strings and interfaces to
