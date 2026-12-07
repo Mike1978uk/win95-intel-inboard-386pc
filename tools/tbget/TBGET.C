@@ -8,8 +8,13 @@
  *                                 512 bytes a block, block index absolute as SCSITB sends it)
  *   TBGET ha t -reboot            restart the BlueSCSI (DBh "BOOT", our firmware 0003): the
  *                                 bootloader flashes a BlueSCSI_*.bin put on the SD root
+ *   TBGET ha t -del name          delete `name` from the shared folder (DCh "DEL", our
+ *                                 firmware); refused while it is a mounted image
+ *   TBGET ha t -delf name         the same, closing a mounted image first: reboot after
  *
- * The listing goes to the console and C:\TBGET.TXT. */
+ * The listing goes to the console and C:\TBGET.TXT.
+ * Build with Open Watcom (static C library, no MSVCRT.DLL on Windows 95):
+ *   wcl386 -bt=nt -l=nt -os -s -fe=TBGET.EXE TBGET.C */
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -166,6 +171,19 @@ int main( int argc, char **argv )
         dir_flag = 0x18;    /* no data phase */
         i = cmd10( ha, t, cdb, buf, 0, &s );
         say( "reboot %s: st %02X ha %02X tg %02X\n", i ?"accepted" : "refused", s.Status, s.HaStat, s.TargStat );
+        fclose( out );
+        return( !i );
+    }
+    if( argc >= 5 && (strcmp( argv[3], "-del" ) == 0 || strcmp( argv[3], "-delf" ) == 0) ) {
+        memset( cdb, 0, 10 );
+        cdb[0] = 0xDC;
+        memcpy( cdb + 1, "DEL", 3 );
+        cdb[4] = argv[3][4] == 'f';
+        memset( buf, 0, 33 );
+        strncpy( (char *)buf, argv[4], 32 );
+        dir_flag = 0x10;
+        i = cmd10( ha, t, cdb, buf, 33, &s );
+        say( "delete %s %s: st %02X ha %02X tg %02X\n", argv[4], i ? "done" : "refused", s.Status, s.HaStat, s.TargStat );
         fclose( out );
         return( !i );
     }
