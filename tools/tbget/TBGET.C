@@ -13,7 +13,8 @@
  *   TBGET ha t -delf name         the same, closing a mounted image first: reboot after
  *   TBGET ha t -time              the BlueSCSI's internet time (DDh "TIME", our firmware)
  *   TBGET ha t -settime           the same, then set the Windows clock from it, for a PC
- *                                 with no battery clock
+ *                                 with no battery clock. Both wait up to two minutes for
+ *                                 the BlueSCSI to fetch the time
  *
  * The listing goes to the console and C:\TBGET.TXT.
  * Build with Open Watcom (static C library, no MSVCRT.DLL on Windows 95):
@@ -195,11 +196,17 @@ int main( int argc, char **argv )
         DWORD       age;
         FILETIME    f;
         SYSTEMTIME  st;
-        memset( cdb, 0, 10 );
-        cdb[0] = 0xDD;
-        memcpy( cdb + 1, "TIME", 4 );
-        memset( buf, 0, 16 );
-        i = cmd10( ha, t, cdb, buf, 16, &s );
+        /* Run at startup, the BlueSCSI may not have the time yet: keep asking for two minutes */
+        for( cnt = 0; ; cnt++ ) {
+            memset( cdb, 0, 10 );
+            cdb[0] = 0xDD;
+            memcpy( cdb + 1, "TIME", 4 );
+            memset( buf, 0, 16 );
+            i = cmd10( ha, t, cdb, buf, 16, &s );
+            if( !i || (buf[8] & 1) || cnt >= 24 )
+                break;
+            Sleep( 5000 );
+        }
         if( !i || !(buf[8] & 1) ) {
             say( "time %s: st %02X ha %02X tg %02X\n", i ? "not known yet" : "refused", s.Status, s.HaStat, s.TargStat );
             fclose( out );
