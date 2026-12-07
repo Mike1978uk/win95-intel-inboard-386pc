@@ -34,7 +34,6 @@
 #define WM_DONE         (WM_APP + 2)
 #define ID_PAUSE        100
 #define ID_SCAN         101
-#define ID_EXIT         102
 #define ID_NET          200
 #define REFRESH_MS      30000
 
@@ -43,8 +42,11 @@ enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME };
 typedef struct {
     char ssid[65];
     signed char rssi;
-    BYTE channel, flags;
+    BYTE channel, flags, state;
 } NET;
+
+/* Outcome of our last join, high nibble of the info reply's last byte (our firmware; 0 = older) */
+enum { JOIN_NONE, JOIN_PENDING, JOIN_OK, JOIN_BADAUTH, JOIN_NONET, JOIN_FAIL };
 
 static HANDLE   ios = INVALID_HANDLE_VALUE, net = INVALID_HANDLE_VALUE, job_event;
 static DWORD    dcb;
@@ -117,6 +119,7 @@ static void get_entry( NET *n, const BYTE *e )
     n->rssi = (signed char)e[70];
     n->channel = e[71];
     n->flags = e[72];
+    n->state = e[73];
 }
 
 static void do_info( void )
@@ -127,6 +130,7 @@ static void do_info( void )
         && DeviceIoControl( net, NET_STATUS, NULL, 0, st, sizeof( st ), &got, NULL ) && got >= 68 )
         paused = st[16] != 0;
     linked = wifi( WIFI_INFO, 1, 2 + ENTRY, NULL ) >= 2 + ENTRY;
+    cur.state = 0;
     if( linked ) get_entry( &cur, &obuf[HDR + 2] );
     if( !linked || !cur.ssid[0] ) linked = 0;
 }
@@ -261,8 +265,39 @@ static void update_tray( void )
     else if( paused ) wsprintfA( nid.szTip, "DaynaPORT: paused" );
     else if( linked ) wsprintfA( nid.szTip, "DaynaPORT: %.40s, %d dBm", cur.ssid, cur.rssi );
     else wsprintfA( nid.szTip, "DaynaPORT: no Wi-Fi" );
-    Shell_NotifyIconA( NIM_MODIFY, &nid );
+    /* started before the taskbar existed, or Explorer restarted: the icon is not there to modify */
+    if( !Shell_NotifyIconA( NIM_MODIFY, &nid ) ) Shell_NotifyIconA( NIM_ADD, &nid );
 }
+
+/* Keys of networks that connected, one value per SSID. Windows 95 has no protected store, so
+ * they are as readable as the WiFiPassword line in bluescsi.ini. */
+#define KEYS_PATH "Software\\DaynaPORT+\\Networks"
+
+static void load_key( const char *ssid, char *key, DWORD size )
+{
+    HKEY k;
+
+    key[0] = 0;
+    if( RegOpenKeyExA( HKEY_CURRENT_USER, KEYS_PATH, 0, KEY_READ, &k ) != ERROR_SUCCESS ) return;
+    if( RegQueryValueExA( k, ssid, NULL, NULL, (BYTE *)key, &size ) != ERROR_SUCCESS ) key[0] = 0;
+    RegCloseKey( k );
+}
+
+static void save_key( const char *ssid, const char *key )
+{
+    HKEY  k;
+    DWORD disp;
+
+    if( RegCreateKeyExA( HKEY_CURRENT_USER, KEYS_PATH, 0, NULL, 0, KEY_WRITE, NULL, &k, &disp )
+        != ERROR_SUCCESS ) return;
+    RegSetValueExA( k, ssid, 0, REG_SZ, (const BYTE *)key, lstrlenA( key ) + 1 );
+    RegCloseKey( k );
+}
+
+/* A join waiting to be confirmed: its key is saved only once that network is the one linked,
+ * so a mistyped key is never remembered. */
+static char pend_ssid[64], pend_key[64];
+static DWORD pend_tick;
 
 /* The key for a secured network: a small window, since a dialog would need a resource. */
 static char key_buf[64];
@@ -272,7 +307,11 @@ static LRESULT CALLBACK key_proc( HWND h, UINT m, WPARAM w, LPARAM l )
 {
     switch( m ) {
     case WM_COMMAND:
-        if( LOWORD( w ) == IDOK ) {
+        if( LOWORD( w ) == 11 ) {
+            int show = SendDlgItemMessageA( h, 11, BM_GETCHECK, 0, 0 ) == BST_CHECKED;
+            SendDlgItemMessageA( h, 10, EM_SETPASSWORDCHAR, show ? 0 : '*', 0 );
+            InvalidateRect( GetDlgItem( h, 10 ), NULL, TRUE );
+        } else if( LOWORD( w ) == IDOK ) {
             GetDlgItemTextA( h, 10, key_buf, sizeof( key_buf ) );
             key_done = 1;
             DestroyWindow( h );
@@ -300,10 +339,13 @@ static int ask_key( const char *ssid )
     h = CreateWindowExA( WS_EX_TOPMOST | WS_EX_DLGMODALFRAME, "DNTRAYKEY", title,
                          WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
                          CW_USEDEFAULT, CW_USEDEFAULT, 280, 110, NULL, NULL, GetModuleHandleA( NULL ), NULL );
-    e = CreateWindowExA( WS_EX_CLIENTEDGE, "EDIT", "", WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_PASSWORD
+    e = CreateWindowExA( WS_EX_CLIENTEDGE, "EDIT", key_buf, WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_PASSWORD
                          | ES_AUTOHSCROLL, 10, 10, 250, 22, h, (HMENU)10, NULL, NULL );
     SendMessageA( e, EM_LIMITTEXT, 63, 0 );
     SendMessageA( e, WM_SETFONT, (WPARAM)f, 0 );
+    SendMessageA( e, EM_SETSEL, 0, -1 );
+    SendMessageA( CreateWindowExA( 0, "BUTTON", "Show", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_AUTOCHECKBOX,
+                                   10, 44, 80, 20, h, (HMENU)11, NULL, NULL ), WM_SETFONT, (WPARAM)f, 0 );
     SendMessageA( CreateWindowExA( 0, "BUTTON", "Join", WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_DEFPUSHBUTTON,
                                    100, 42, 75, 24, h, (HMENU)IDOK, NULL, NULL ), WM_SETFONT, (WPARAM)f, 0 );
     SendMessageA( CreateWindowExA( 0, "BUTTON", "Cancel", WS_CHILD | WS_VISIBLE | WS_TABSTOP,
@@ -347,8 +389,6 @@ static void show_menu( void )
                      busy ? "Working..." : "&Scan for networks" );
     }
     if( last_error[0] ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, last_error );
-    AppendMenuA( m, MF_SEPARATOR, 0, NULL );
-    AppendMenuA( m, MF_STRING, ID_EXIT, "E&xit" );
 
     GetCursorPos( &p );
     SetForegroundWindow( wnd );
@@ -356,20 +396,35 @@ static void show_menu( void )
     PostMessageA( wnd, WM_NULL, 0, 0 );
     DestroyMenu( m );
 
-    if( cmd == ID_EXIT ) {
-        DestroyWindow( wnd );
-    } else if( cmd == ID_PAUSE ) {
+    if( cmd == ID_PAUSE ) {
         start( paused ? JOB_RESUME : JOB_PAUSE );
     } else if( cmd == ID_SCAN ) {
         start( JOB_SCAN );
     } else if( cmd >= ID_NET && cmd < ID_NET + nnets && !busy ) {
         NET *n = &nets[cmd - ID_NET];
+        char note[96];
+
+        if( linked && !lstrcmpA( n->ssid, cur.ssid ) ) {
+            /* rejoining would drop a working link to ask for a key we may not hold */
+            wsprintfA( note, "Already connected to %.40s", n->ssid );
+            MessageBoxA( NULL, note, "DaynaPORT", MB_OK | MB_TOPMOST | MB_ICONINFORMATION );
+            return;
+        }
         key_buf[0] = 0;
-        if( (n->flags & FLAG_AUTH) && !ask_key( n->ssid ) ) return;
+        if( n->flags & FLAG_AUTH ) {
+            load_key( n->ssid, key_buf, sizeof( key_buf ) );
+            if( !ask_key( n->ssid ) ) {
+                memset( key_buf, 0, sizeof( key_buf ) );
+                return;
+            }
+        }
         memset( join_ssid, 0, sizeof( join_ssid ) );
         memset( join_key, 0, sizeof( join_key ) );
         lstrcpynA( join_ssid, n->ssid, sizeof( join_ssid ) );
         lstrcpynA( join_key, key_buf, sizeof( join_key ) );
+        lstrcpynA( pend_ssid, n->ssid, sizeof( pend_ssid ) );
+        lstrcpynA( pend_key, key_buf, sizeof( pend_key ) );
+        pend_tick = GetTickCount();
         memset( key_buf, 0, sizeof( key_buf ) );
         start( JOB_JOIN );
     }
@@ -382,12 +437,47 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
         if( l == WM_RBUTTONUP || l == WM_LBUTTONUP ) show_menu();
         return( 0 );
     case WM_DONE:
+    {
+        static const char *const said[] = { "Connected to %.40s", "Key refused by %.40s",
+                                            "%.40s not found", "Could not join %.40s" };
+        char note[96];
+        int  r = cur.state >> 4, bad = 1;
+
+        note[0] = 0;
+        if( pend_ssid[0] && r >= JOIN_OK && r <= JOIN_FAIL ) {
+            if( r == JOIN_OK ) {
+                bad = 0;
+                if( pend_key[0] ) save_key( pend_ssid, pend_key );
+            }
+            wsprintfA( note, said[r - JOIN_OK], pend_ssid );
+            memset( pend_ssid, 0, sizeof( pend_ssid ) );
+            memset( pend_key, 0, sizeof( pend_key ) );
+        } else if( w == JOB_PAUSE || w == JOB_RESUME ) {
+            bad = (w == JOB_PAUSE) != paused;
+            if( w == JOB_PAUSE ) lstrcpyA( note, paused ? "Network paused" : "The network did not pause" );
+            else if( paused ) lstrcpyA( note, "The network did not resume" );
+            else if( linked ) wsprintfA( note, "Network resumed, connected to %.40s", cur.ssid );
+            else lstrcpyA( note, "Network resumed, no Wi-Fi yet" );
+        }
+        /* While a join is unsettled, look every 5 s so its outcome is reported promptly */
+        if( pend_ssid[0] && GetTickCount() - pend_tick > 90000 ) {
+            wsprintfA( note, "No answer about %.40s", pend_ssid );
+            memset( pend_ssid, 0, sizeof( pend_ssid ) );
+            memset( pend_key, 0, sizeof( pend_key ) );
+        }
+        if( pend_ssid[0] ) SetTimer( wnd, 2, 5000, NULL );
         update_tray();
+        if( note[0] ) MessageBoxA( NULL, note, "DaynaPORT", MB_OK | MB_TOPMOST
+                                   | (bad ? MB_ICONWARNING : MB_ICONINFORMATION) );
         return( 0 );
+    }
     case WM_TIMER:
+        if( w == 2 ) KillTimer( wnd, 2 );
         if( !paused ) start( JOB_INFO );    /* no bus traffic of ours while paused */
         return( 0 );
     case WM_DESTROY:
+        /* only the tray can resume a paused network, so never leave it paused behind */
+        if( paused && !busy ) do_pause( 0 );
         Shell_NotifyIconA( NIM_DELETE, &nid );
         PostQuitMessage( 0 );
         return( 0 );
@@ -416,8 +506,13 @@ void entry( void )
     DWORD     tid;
     int       i;
 
+    /* No Exit item, so starting it again (Start menu, Run) opens the running copy's menu */
     CreateMutexA( NULL, TRUE, "DNTRAY" );
-    if( GetLastError() == ERROR_ALREADY_EXISTS ) ExitProcess( 0 );
+    if( GetLastError() == ERROR_ALREADY_EXISTS ) {
+        HWND other = FindWindowA( "DNTRAY", NULL );
+        if( other ) PostMessageA( other, WM_TRAY, 0, WM_LBUTTONUP );
+        ExitProcess( 0 );
+    }
 
     memset( &c, 0, sizeof( c ) );
     c.lpfnWndProc = wnd_proc;

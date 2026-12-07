@@ -28,7 +28,7 @@ if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
     -fno-tree-loop-distribute-patterns -fno-stack-protector -fno-asynchronous-unwind-tables `
     -nostdlib -o DNTRAY.EXE dntray.c `
     '-Wl,--entry=_entry,--subsystem,windows:4.0,--major-os-version,4,--minor-os-version,0,--file-alignment,512,--disable-dynamicbase,--disable-nxcompat,--disable-reloc-section' `
-    -lkernel32 -luser32 -lshell32 -lgdi32 -lgcc
+    -lkernel32 -luser32 -lshell32 -lgdi32 -ladvapi32 -lgcc
 if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
 
 $head  = git rev-parse --short HEAD
