@@ -25,3 +25,5 @@ d43e60f7835d34247e497eedeecf24225014b2bb429f96cb4d2c10387724fd54 *0014-Report-th
 ed78bbaf48ce92fb58cb7be4046f86558762e628d678c3482eca88e107d9493d *0021-Log-TinyUSB-s-enumeration-messages-on-request.patch
 1a1354590e5bd8d9051d200c8c97a19ba6a79181ecc3d94d68b000abb13bc6d2 *merge-464-resolution.patch
 69daaf6035a88e8cf25c2d39cd6a8a275718887522591f047e8ebb965b25ab02 *tinyusb-hub-descriptor-wvalue.patch
+6d8cba369599258dbcd4961531da413735d777974668ac04e942f22a0ffc9f7e *0022-Cap-log.txt-at-1-MB-keeping-one-older-part.patch
+34eaa41067a9896f5b974a53d65c3441f686ae99065a8c743c11d2915e072461 *0023-Enumerate-devices-with-long-descriptors-log-UVC-fram.patch

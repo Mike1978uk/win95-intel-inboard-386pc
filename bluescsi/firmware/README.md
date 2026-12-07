@@ -8,16 +8,19 @@ Apply in order to upstream `main` at `14cf3498`:
 1. `git am 0001-*.patch ... 0009-*.patch`
 2. `git merge 22c061d2` - jcs's TLS device, [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464).
    `CMakeLists.txt` and `network.c` conflict; `git apply merge-464-resolution.patch`, then `git add` and commit.
-3. `git am 0010-*.patch ... 0020-*.patch`
+3. `git am 0010-*.patch ... 0023-*.patch`
 
 Through 0015 the result is identical to the tree `BlueSCSI_Pico_2_DaynaPORT_wifi_tls.bin` was built from
 (checked 2026-12-07). 0016 adds the browser proxy's lwIP address and 0018 a plain HTTP proxy on it (`docs/browser_design_2026_12_06.md`,
 phases 1 and 2); 0017 retries the first refused Wi-Fi key. 0019 gives the BlueSCSI internet time and offers it to the host as
 Toolbox DDh "TIME", an RTC for PCs without one (`TBGET ha t -time`, `-settime`). 0020 lets the proxy fetch `https://` pages
 (`http://172.31.86.1:8080/https://host/path`), checked against `cacerts.pem` on the SD root (`cacerts.pem` here). `BlueSCSI_Pico_2_DaynaPORT_proxy.bin` is built
-from 0001-0020 and is the one on the 5160, flashed with `tools/bs_flash.ps1`.
+from 0001-0020. The 5160 now runs a USB host build of 0001-0023 (`P2H_cam1`, logging fix of 0023 not yet flashed).
 USB host builds (`-DBLUESCSI_USB_HOST=ON`, 0009) also need `tinyusb-hub-descriptor-wvalue.patch` applied to the
 Pico SDK's `lib/tinyusb` (`patch -p1`): TinyUSB 0.17 asks a hub for its descriptor with wValue 0, and the
 Targus dock's Cypress hub (04B4:6560) refuses it; 0x2900 is the value USB 2.0 11.24.2.5 specifies, so hubs that
 accepted 0 accept it too. 0021 adds `-DBLUESCSI_USB_DEBUG=ON`, TinyUSB's own enumeration messages in `log.txt`.
+0022 caps `log.txt` at 1 MB (the older part goes to `log1.txt`), so a chatty build cannot fill the card and stall SCSI.
+0023 raises TinyUSB's enumeration buffer to 1024 bytes, so devices with long descriptors (webcams) enumerate, and logs
+UVC frame sizes.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.

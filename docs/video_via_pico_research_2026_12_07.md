@@ -88,3 +88,7 @@ Same read-only method, 12-07. Enumerates at high speed. Formats: YUY2 and MJPEG,
 and three high-bandwidth ones. The 128/256/800-byte settings fit the full-speed 1023-byte limit; whether the
 camera offers them at full speed is still unread (qualifier and other-speed requests refused, as above).
 Native 160x120 YUY2 needs no scaling on the Pico. Settle on the desk Pico with the enumeration-logging build.
+
+**Settled on the 5160, 12-07 (firmware 0023):** the Sonix camera enumerates on the BlueSCSI at full speed. Full-speed
+formats: 320x240 uncompressed and 320x240 MJPEG; isochronous settings 128, 256, 512, 600, 800, 956 bytes per ms
+(up to ~956 KB/s). Enumeration first failed silently: TinyUSB refused its config descriptor over 256 bytes.

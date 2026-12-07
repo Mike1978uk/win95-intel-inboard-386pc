@@ -1,0 +1,60 @@
+From b8e9b5ade4ad3bf6bc136331fdbdf8bd4fbd6714 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 7 Dec 2026 22:45:08 +0000
+Subject: [PATCH 1/2] Cap log.txt at 1 MB, keeping one older part
+
+A chatty build filled the SD card and stalled SCSI behind log writes.
+Past 1 MB the log moves to log1.txt and starts again.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/BlueSCSI.cpp      | 17 +++++++++++++++++
+ src/BlueSCSI_config.h |  4 ++++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index cda5ae1c..1ec175c9 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -121,6 +121,23 @@ void save_logfile(bool always = false)
+       g_logfile.write(log_get_buffer(&prev_log_pos));
+       g_logfile.flush();
+ 
++      // A chatty build can fill the card and stall SCSI behind SD writes: past LOG_MAX_BYTES,
++      // keep one older part as LOG_OLDFILE and start again. lastlog.txt stays the previous boot's.
++      if (g_logfile.size() > LOG_MAX_BYTES)
++      {
++        g_logfile.close();
++        SD.remove(LOG_OLDFILE);
++        SD.rename(LOGFILE, LOG_OLDFILE);
++        g_logfile = SD.open(LOGFILE, O_WRONLY | O_CREAT | O_TRUNC);
++        if (g_logfile.isOpen())
++        {
++          g_logfile.print("--- log over ");
++          g_logfile.print((uint32_t)LOG_MAX_BYTES);
++          g_logfile.print(" bytes, earlier part in " LOG_OLDFILE " ---\r\n");
++          g_logfile.flush();
++        }
++      }
++
+       prev_log_len = loglen;
+       prev_log_save = platform_millis();
+     }
+diff --git a/src/BlueSCSI_config.h b/src/BlueSCSI_config.h
+index 17997ab7..4e5a51cb 100644
+--- a/src/BlueSCSI_config.h
++++ b/src/BlueSCSI_config.h
+@@ -47,6 +47,10 @@
+ // Configuration and log file paths
+ #define CONFIGFILE  "bluescsi.ini"
+ #define LOGFILE     "log.txt"
++#define LOG_OLDFILE "log1.txt"
++#ifndef LOG_MAX_BYTES
++#define LOG_MAX_BYTES (1024UL * 1024UL)
++#endif
+ #define CRASHFILE   "err.txt"
+ 
+ // Prefix for command file to create new image (case-insensitive)
+-- 
+2.56.0.windows.4
+

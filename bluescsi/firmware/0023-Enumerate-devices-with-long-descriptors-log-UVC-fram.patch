@@ -1,0 +1,73 @@
+From b5ab41692c4420f19340a9a3de83b74ab13f49a2 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 7 Dec 2026 22:45:09 +0000
+Subject: [PATCH 2/2] Enumerate devices with long descriptors, log UVC frames
+
+TinyUSB refused configuration descriptors over 256 bytes, so a webcam
+never mounted. The buffer is now 1024; the log lists video frame sizes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp | 11 ++++++++++-
+ src/tusb_config.h                             |  2 +-
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 79293036..a1a622fd 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -17,7 +17,7 @@
+ 
+ #define LANG_EN_US 0x0409
+ 
+-static uint8_t s_buf[256] __attribute__((aligned(4)));
++static uint8_t s_buf[CFG_TUH_ENUMERATION_BUFSIZE] __attribute__((aligned(4)));
+ static uint8_t s_daddr;                 // device being described, 0 = none
+ static uint8_t s_waiting[CFG_TUH_DEVICE_MAX + CFG_TUH_HUB + 1];   // attached, not yet described
+ 
+@@ -90,6 +90,7 @@ static void config_done(tuh_xfer_t *x)
+         ulog("USB %d: config %d, %d interface(s), %d mA%s", x->daddr, s_buf[5], s_buf[4],
+                  s_buf[8] * 2, total < (uint32_t)(s_buf[2] | (s_buf[3] << 8)) ? " (truncated)" : "");
+         uint32_t p = 0;
++        uint8_t video_subclass = 0;
+         while (p + 2 <= total && s_buf[p] >= 2)
+         {
+             const uint8_t *d = &s_buf[p];
+@@ -97,6 +98,7 @@ static void config_done(tuh_xfer_t *x)
+             {
+                 ulog("USB %d:   if %d alt %d: class %02X/%02X/%02X, %d endpoint(s)", x->daddr,
+                          d[2], d[3], d[5], d[6], d[7], d[4]);
++                video_subclass = (d[5] == 0x0E) ? d[6] : 0;
+             }
+             else if (d[1] == TUSB_DESC_ENDPOINT && d[0] >= 7)
+             {
+@@ -104,6 +106,13 @@ static void config_done(tuh_xfer_t *x)
+                 ulog("USB %d:     ep %02X %s, %d bytes", x->daddr, d[2], type[d[3] & 3],
+                          d[4] | (d[5] << 8));
+             }
++            else if (video_subclass == 0x02 && d[1] == 0x24 && d[0] >= 9 && (d[2] == 0x05 || d[2] == 0x07))
++            {
++                // UVC video-streaming frame: 05 uncompressed, 07 MJPEG; width and height follow.
++                // Video-control interfaces reuse those subtypes for units, hence the subclass check.
++                ulog("USB %d:     %s frame %dx%d", x->daddr, d[2] == 0x05 ? "uncompressed" : "MJPEG",
++                         d[5] | (d[6] << 8), d[7] | (d[8] << 8));
++            }
+             p += d[0];
+         }
+     }
+diff --git a/src/tusb_config.h b/src/tusb_config.h
+index 291b7383..e5ab414a 100644
+--- a/src/tusb_config.h
++++ b/src/tusb_config.h
+@@ -39,7 +39,7 @@ extern "C" {
+ #define CFG_TUH_ENABLED         1
+ #define CFG_TUH_HUB             1
+ #define CFG_TUH_DEVICE_MAX      8
+-#define CFG_TUH_ENUMERATION_BUFSIZE 256
++#define CFG_TUH_ENUMERATION_BUFSIZE 1024 // whole config descriptor; a webcam's is ~800 bytes and a larger one is refused
+ #ifdef BLUESCSI_USB_DEBUG
+ // TinyUSB's own enumeration messages, into the BlueSCSI log
+ #define CFG_TUSB_DEBUG          2
+-- 
+2.56.0.windows.4
+
