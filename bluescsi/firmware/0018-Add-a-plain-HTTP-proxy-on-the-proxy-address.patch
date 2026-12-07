@@ -1,0 +1,797 @@
+From d123f8b12c68fc2f266e8a9785223c7e64dc9ef1 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard-project@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 15:30:23 +0000
+Subject: [PATCH 18/18] Add a plain HTTP proxy on the proxy address
+
+The proxy fetches http:// pages for the 5160 from its own IP, on ports
+the 5160 does not use; replies to those ports go to lwIP, not the host.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |   2 +-
+ .../BlueSCSI_platform_network.cpp             |   4 +
+ src/proxy/lwipopts.h                          |  23 +-
+ src/proxy/proxy_hooks.h                       |   6 +
+ src/proxy/proxy_http.c                        | 414 ++++++++++++++++++
+ src/proxy/proxy_lwip.c                        | 182 +++++++-
+ src/proxy/proxy_lwip.h                        |   6 +
+ 7 files changed, 605 insertions(+), 32 deletions(-)
+ create mode 100644 src/proxy/proxy_hooks.h
+ create mode 100644 src/proxy/proxy_http.c
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0bf412bf..f57dac3d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -388,7 +388,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     # BlueSCSI Pico 2 with DaynaPORT (Pico 2 W)
+-    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c)
++    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c)
+     target_include_directories(BlueSCSI PRIVATE src/proxy)
+     target_compile_definitions(BlueSCSI PRIVATE
+         BLUESCSI_PROXY
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index fecf38b9..66901923 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -575,6 +575,10 @@ int cyw43_tcpip_link_status(cyw43_t *self, int itf)
+ void cyw43_cb_process_ethernet(void *cb_data, int itf, size_t len, const uint8_t *buf)
+ {
+ 	wifi_last_rx = platform_millis();
++#ifdef BLUESCSI_PROXY
++	if (proxy_frame_from_wifi(buf, len))
++		return;
++#endif
+ 	scsiNetworkEnqueue(buf, len);
+ }
+ 
+diff --git a/src/proxy/lwipopts.h b/src/proxy/lwipopts.h
+index 87a01da0..19db8202 100644
+--- a/src/proxy/lwipopts.h
++++ b/src/proxy/lwipopts.h
+@@ -17,21 +17,28 @@
+ #define LWIP_UDP                    1
+ #define LWIP_TCP                    1
+ #define LWIP_DHCP                   0
+-#define LWIP_DNS                    0
++#define LWIP_DNS                    1
++#define DNS_MAX_SERVERS             1
++// Random query IDs only: a random source port could land in the range Windows uses
++#define LWIP_DNS_SECURE             1
+ #define LWIP_IGMP                   0
+ #define LWIP_STATS                  0
+ 
+ #define MEM_ALIGNMENT               4
+-#define MEM_SIZE                    8192
+-#define MEMP_NUM_PBUF               8
+-#define PBUF_POOL_SIZE              8
+-#define MEMP_NUM_TCP_PCB            4
+-#define MEMP_NUM_TCP_SEG            16
++#define MEM_SIZE                    16384
++#define MEMP_NUM_PBUF               16
++#define PBUF_POOL_SIZE              16
++#define MEMP_NUM_TCP_PCB            10  // 4 proxy sessions, a client and an upstream each
++#define MEMP_NUM_TCP_SEG            32
+ #define TCP_MSS                     1460
+-#define TCP_WND                     (2 * TCP_MSS)
+-#define TCP_SND_BUF                 (2 * TCP_MSS)
++#define TCP_WND                     (4 * TCP_MSS)
++#define TCP_SND_BUF                 (4 * TCP_MSS)
+ 
+ // lwIP's own local ports (49152-65535) stay clear of the ones Windows picks (1024-5000); do not
+ // define TCP_LOCAL_PORT_RANGE_*, lwIP then drops the helper tcp.c needs.
+ 
++// Replies from the proxy address go back to the 5160, not out of the radio
++#define LWIP_HOOK_FILENAME          "proxy_hooks.h"
++#define LWIP_HOOK_IP4_ROUTE_SRC(src, dest) proxy_route_src(src, dest)
++
+ #endif
+diff --git a/src/proxy/proxy_hooks.h b/src/proxy/proxy_hooks.h
+new file mode 100644
+index 00000000..b6f5aa3b
+--- /dev/null
++++ b/src/proxy/proxy_hooks.h
+@@ -0,0 +1,6 @@
++#ifndef PROXY_HOOKS_H
++#define PROXY_HOOKS_H
++struct netif;
++struct ip4_addr;
++struct netif *proxy_route_src(const struct ip4_addr *src, const struct ip4_addr *dest);
++#endif
+diff --git a/src/proxy/proxy_http.c b/src/proxy/proxy_http.c
+new file mode 100644
+index 00000000..4b2bf01b
+--- /dev/null
++++ b/src/proxy/proxy_http.c
+@@ -0,0 +1,414 @@
++// Plain HTTP proxy on the proxy address. A browser on the 5160 sends "GET http://host/path";
++// the proxy fetches it as HTTP/1.0 with "Connection: close" and relays the reply unchanged.
++// One request per connection keeps the state small: the server's close ends the reply.
++#include <string.h>
++#include <strings.h>
++#include <stdio.h>
++#include "lwip/tcp.h"
++#include "lwip/dns.h"
++#include "proxy_lwip.h"
++
++#define SESSIONS   4
++#define HEAD_MAX   2048
++#define IDLE_POLLS 24       // 2 s each: a quiet session is dropped after 48 s
++
++enum { S_FREE, S_HEAD, S_DNS, S_CONNECT, S_RELAY };
++
++struct sess {
++    uint8_t state;
++    uint8_t idle;
++    struct tcp_pcb *c, *u;      // client (the 5160), upstream (the server)
++    struct pbuf *to_c, *to_u;   // one held pbuf each way, waiting for send space
++    bool c_eof, u_eof;
++    u16_t port;
++    u16_t hlen, olen;
++    char host[128];
++    char head[HEAD_MAX];        // the request as received
++    char out[HEAD_MAX];         // the request as sent upstream
++};
++
++static struct sess sessions[SESSIONS];
++static uint8_t copybuf[TCP_SND_BUF];
++
++static void sess_end(struct sess *s);
++
++static void pcb_detach(struct tcp_pcb *p)
++{
++    tcp_arg(p, NULL);
++    tcp_recv(p, NULL);
++    tcp_sent(p, NULL);
++    tcp_err(p, NULL);
++    tcp_poll(p, NULL, 0);
++}
++
++static err_t retry_close(void *arg, struct tcp_pcb *p)
++{
++    (void)arg;
++    tcp_close(p);
++    return ERR_OK;
++}
++
++// Never aborts: this runs inside the pcb's own callbacks, where an abort must be reported to lwIP
++static void pcb_close(struct tcp_pcb *p)
++{
++    pcb_detach(p);
++    if (tcp_close(p) != ERR_OK)
++        tcp_poll(p, retry_close, 2);
++}
++
++static void sess_end(struct sess *s)
++{
++    if (s->c) pcb_close(s->c);
++    if (s->u) pcb_close(s->u);
++    if (s->to_c) pbuf_free(s->to_c);
++    if (s->to_u) pbuf_free(s->to_u);
++    memset(s, 0, sizeof(*s));
++}
++
++static void reply_error(struct sess *s, const char *status, const char *why)
++{
++    char msg[256];
++    int n = snprintf(msg, sizeof(msg),
++        "HTTP/1.0 %s\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nBlueSCSI proxy: %s\r\n", status, why);
++    if (s->c && n > 0)
++    {
++        tcp_write(s->c, msg, (u16_t)n, TCP_WRITE_FLAG_COPY);
++        tcp_output(s->c);
++    }
++    sess_end(s);
++}
++
++// Move a held pbuf to dst if dst has room for all of it. True when nothing is left held.
++static bool push(struct tcp_pcb *dst, struct tcp_pcb *src, struct pbuf **held)
++{
++    struct pbuf *p = *held;
++    if (p == NULL)
++        return true;
++    if (dst == NULL || tcp_sndbuf(dst) < p->tot_len || tcp_sndqueuelen(dst) > TCP_SND_QUEUELEN - 4)
++        return false;
++    pbuf_copy_partial(p, copybuf, p->tot_len, 0);
++    if (tcp_write(dst, copybuf, p->tot_len, TCP_WRITE_FLAG_COPY) != ERR_OK)
++        return false;
++    tcp_output(dst);
++    if (src)
++        tcp_recved(src, p->tot_len);
++    pbuf_free(p);
++    *held = NULL;
++    return true;
++}
++
++// After a side's end of data has been passed on, finish the session once nothing is held
++static void maybe_finish(struct sess *s)
++{
++    if (s->u_eof && s->to_c == NULL)
++    {
++        // The reply is complete; close the client after its queued data
++        sess_end(s);
++    }
++    else if (s->c_eof && s->to_u == NULL && s->state != S_RELAY)
++    {
++        sess_end(s);
++    }
++}
++
++static err_t u_recv(void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err)
++{
++    struct sess *s = arg;
++    (void)err;
++    if (s == NULL) { if (p) pbuf_free(p); return ERR_OK; }
++    s->idle = 0;
++    if (p == NULL)
++    {
++        s->u_eof = true;
++        maybe_finish(s);
++        return ERR_OK;
++    }
++    if (s->to_c != NULL)
++        return ERR_MEM;     // lwIP keeps it and offers it again
++    s->to_c = p;
++    push(s->c, pcb, &s->to_c);
++    return ERR_OK;
++}
++
++static err_t c_sent(void *arg, struct tcp_pcb *pcb, u16_t len)
++{
++    struct sess *s = arg;
++    (void)pcb; (void)len;
++    if (s == NULL) return ERR_OK;
++    if (push(s->c, s->u, &s->to_c))
++        maybe_finish(s);
++    return ERR_OK;
++}
++
++static err_t u_sent(void *arg, struct tcp_pcb *pcb, u16_t len)
++{
++    struct sess *s = arg;
++    (void)pcb; (void)len;
++    if (s == NULL) return ERR_OK;
++    push(s->u, s->c, &s->to_u);
++    return ERR_OK;
++}
++
++static void u_err(void *arg, err_t err)
++{
++    struct sess *s = arg;
++    (void)err;
++    if (s == NULL) return;
++    s->u = NULL;            // lwIP has freed it
++    if (s->state == S_CONNECT)
++        reply_error(s, "502 Bad Gateway", "could not connect to the server");
++    else
++        sess_end(s);
++}
++
++static err_t u_connected(void *arg, struct tcp_pcb *pcb, err_t err)
++{
++    struct sess *s = arg;
++    if (s == NULL || err != ERR_OK) return ERR_OK;
++    s->state = S_RELAY;
++    tcp_write(pcb, s->out, s->olen, TCP_WRITE_FLAG_COPY);
++    tcp_output(pcb);
++    push(s->u, s->c, &s->to_u);     // any request body that came with the head
++    return ERR_OK;
++}
++
++static void connect_upstream(struct sess *s, const ip_addr_t *addr)
++{
++    s->u = tcp_new();
++    if (s->u == NULL)
++    {
++        reply_error(s, "503 Service Unavailable", "out of connections");
++        return;
++    }
++    s->state = S_CONNECT;
++    tcp_arg(s->u, s);
++    tcp_recv(s->u, u_recv);
++    tcp_sent(s->u, u_sent);
++    tcp_err(s->u, u_err);
++    if (tcp_connect(s->u, addr, s->port, u_connected) != ERR_OK)
++        reply_error(s, "502 Bad Gateway", "could not connect to the server");
++}
++
++static void dns_done(const char *name, const ip_addr_t *addr, void *arg)
++{
++    struct sess *s = arg;
++    if (s->state != S_DNS || strcmp(name, s->host) != 0)
++        return;             // session ended while the name was looked up
++    if (addr == NULL)
++        reply_error(s, "502 Bad Gateway", "the server's name was not found");
++    else
++        connect_upstream(s, addr);
++}
++
++static bool header_dropped(const char *line, size_t n)
++{
++    static const char *const drop[] = { "proxy-connection:", "connection:", "keep-alive:", "host:" };
++    for (unsigned i = 0; i < sizeof(drop) / sizeof(drop[0]); i++)
++    {
++        size_t k = strlen(drop[i]);
++        if (n >= k && strncasecmp(line, drop[i], k) == 0)
++            return true;
++    }
++    return false;
++}
++
++// The head is complete: rewrite "METHOD http://host[:port]/path VER" for the server
++static void parse_head(struct sess *s, u16_t head_end)
++{
++    char *line_end = memchr(s->head, '\r', head_end);
++    char *sp1, *sp2, *url, *path, *colon, *p;
++    size_t hostlen;
++    ip_addr_t addr;
++    int n;
++
++    if (line_end == NULL) { reply_error(s, "400 Bad Request", "no request line"); return; }
++    sp1 = memchr(s->head, ' ', line_end - s->head);
++    sp2 = sp1 ? memchr(sp1 + 1, ' ', line_end - sp1 - 1) : NULL;
++    if (sp1 == NULL || sp2 == NULL) { reply_error(s, "400 Bad Request", "bad request line"); return; }
++    if (sp1 - s->head == 7 && strncmp(s->head, "CONNECT", 7) == 0)
++    {
++        reply_error(s, "501 Not Implemented", "https is not supported yet");
++        return;
++    }
++    url = sp1 + 1;
++    // "GET /http://host/path" also works, for clients with no proxy setting
++    if (sp2 - url > 8 && url[0] == '/' && strncasecmp(url + 1, "http://", 7) == 0)
++        url++;
++    if (sp2 - url < 8 || strncasecmp(url, "http://", 7) != 0)
++    {
++        reply_error(s, "400 Bad Request", "only http:// URLs");
++        return;
++    }
++    url += 7;
++    path = memchr(url, '/', sp2 - url);
++    if (path == NULL) path = sp2;
++    colon = memchr(url, ':', path - url);
++    hostlen = (colon ? colon : path) - url;
++    if (hostlen == 0 || hostlen >= sizeof(s->host)) { reply_error(s, "400 Bad Request", "bad host"); return; }
++    memcpy(s->host, url, hostlen);
++    s->host[hostlen] = 0;
++    s->port = 80;
++    if (colon)
++    {
++        s->port = 0;
++        for (p = colon + 1; p < path; p++)
++            s->port = (u16_t)(s->port * 10 + (*p - '0'));
++    }
++
++    // New request line, then every header but the hop-by-hop ones
++    n = snprintf(s->out, sizeof(s->out), "%.*s %.*s HTTP/1.0\r\n", (int)(sp1 - s->head), s->head,
++        path == sp2 ? 1 : (int)(sp2 - path), path == sp2 ? "/" : path);
++    // The server's name, whatever the client put there (a client using the URL prefix names the proxy)
++    if (s->port == 80)
++        n += snprintf(s->out + n, sizeof(s->out) - n, "Host: %s\r\n", s->host);
++    else
++        n += snprintf(s->out + n, sizeof(s->out) - n, "Host: %s:%u\r\n", s->host, s->port);
++    p = line_end + 2;
++    while (p < s->head + head_end - 2)
++    {
++        char *e = memchr(p, '\r', s->head + head_end - p);
++        size_t len = e ? (size_t)(e - p) : 0;
++        if (e == NULL || len == 0) break;
++        if (!header_dropped(p, len) && n + len + 2 < sizeof(s->out) - 24)
++        {
++            memcpy(s->out + n, p, len);
++            memcpy(s->out + n + len, "\r\n", 2);
++            n += len + 2;
++        }
++        p = e + 2;
++    }
++    memcpy(s->out + n, "Connection: close\r\n\r\n", 21);
++    s->olen = (u16_t)(n + 21);
++
++    // Bytes after the head are the start of a request body
++    if (s->hlen > head_end)
++    {
++        s->to_u = pbuf_alloc(PBUF_RAW, (u16_t)(s->hlen - head_end), PBUF_RAM);
++        if (s->to_u)
++            pbuf_take(s->to_u, s->head + head_end, (u16_t)(s->hlen - head_end));
++    }
++
++    s->state = S_DNS;
++    switch (dns_gethostbyname(s->host, &addr, dns_done, s))
++    {
++        case ERR_OK: connect_upstream(s, &addr); break;
++        case ERR_INPROGRESS: break;
++        default: reply_error(s, "502 Bad Gateway", "the server's name could not be looked up"); break;
++    }
++}
++
++static err_t c_recv(void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err)
++{
++    struct sess *s = arg;
++    (void)err;
++    if (s == NULL) { if (p) { tcp_recved(pcb, p->tot_len); pbuf_free(p); } return ERR_OK; }
++    s->idle = 0;
++    if (p == NULL)
++    {
++        s->c_eof = true;
++        if (s->state == S_HEAD)
++            sess_end(s);
++        else if (s->u && s->to_u == NULL)
++            tcp_shutdown(s->u, 0, 1);
++        return ERR_OK;
++    }
++    if (s->state == S_HEAD)
++    {
++        u16_t take = p->tot_len;
++        u16_t i, from = s->hlen > 3 ? s->hlen - 3 : 0;
++        if (s->hlen + take > HEAD_MAX)
++        {
++            tcp_recved(pcb, p->tot_len);
++            pbuf_free(p);
++            reply_error(s, "431 Request Header Fields Too Large", "request head over 2 KB");
++            return ERR_OK;
++        }
++        pbuf_copy_partial(p, s->head + s->hlen, take, 0);
++        s->hlen += take;
++        tcp_recved(pcb, p->tot_len);
++        pbuf_free(p);
++        for (i = from; i + 4 <= s->hlen; i++)
++        {
++            if (memcmp(s->head + i, "\r\n\r\n", 4) == 0)
++            {
++                parse_head(s, (u16_t)(i + 4));
++                break;
++            }
++        }
++        return ERR_OK;
++    }
++    // A request body (POST) after the head
++    if (s->to_u != NULL)
++        return ERR_MEM;
++    s->to_u = p;
++    push(s->u, pcb, &s->to_u);
++    return ERR_OK;
++}
++
++static void c_err(void *arg, err_t err)
++{
++    struct sess *s = arg;
++    (void)err;
++    if (s == NULL) return;
++    s->c = NULL;            // lwIP has freed it
++    sess_end(s);
++}
++
++static err_t c_poll(void *arg, struct tcp_pcb *pcb)
++{
++    struct sess *s = arg;
++    (void)pcb;
++    if (s == NULL) return ERR_OK;
++    push(s->c, s->u, &s->to_c);
++    push(s->u, s->c, &s->to_u);
++    if (++s->idle > IDLE_POLLS)
++    {
++        pcb_detach(s->c);
++        tcp_abort(s->c);
++        s->c = NULL;
++        sess_end(s);
++        return ERR_ABRT;
++    }
++    maybe_finish(s);
++    return ERR_OK;
++}
++
++static err_t c_accept(void *arg, struct tcp_pcb *pcb, err_t err)
++{
++    (void)arg;
++    if (err != ERR_OK || pcb == NULL)
++        return ERR_VAL;
++    for (int i = 0; i < SESSIONS; i++)
++    {
++        struct sess *s = &sessions[i];
++        if (s->state != S_FREE)
++            continue;
++        memset(s, 0, sizeof(*s));
++        s->state = S_HEAD;
++        s->c = pcb;
++        tcp_arg(pcb, s);
++        tcp_recv(pcb, c_recv);
++        tcp_sent(pcb, c_sent);
++        tcp_err(pcb, c_err);
++        tcp_poll(pcb, c_poll, 4);
++        return ERR_OK;
++    }
++    tcp_abort(pcb);
++    return ERR_ABRT;
++}
++
++void proxy_http_start(void)
++{
++    ip4_addr_t ip;
++    struct tcp_pcb *l = tcp_new();
++    if (l == NULL)
++        return;
++    IP4_ADDR(&ip, PROXY_IP0, PROXY_IP1, PROXY_IP2, PROXY_IP3);
++    if (tcp_bind(l, &ip, PROXY_HTTP_PORT) != ERR_OK)
++    {
++        tcp_close(l);
++        return;
++    }
++    l = tcp_listen(l);
++    tcp_accept(l, c_accept);
++}
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+index bc53c285..1cc0fa7d 100644
+--- a/src/proxy/proxy_lwip.c
++++ b/src/proxy/proxy_lwip.c
+@@ -1,7 +1,10 @@
+-// The proxy's own address inside the BlueSCSI. Frames the 5160 sends to it go to lwIP instead of
+-// the radio; lwIP's replies go into the 5160's receive queue as if they came from Wi-Fi.
+-// The address is off the 5160's subnet, so Windows sends to the gateway's MAC and never ARPs for it;
+-// the first such frame tells us both MACs.
++// The proxy's network side. Two IP-only lwIP interfaces share the 5160's link:
++//  - "px", the proxy address: frames the 5160 sends to it come here instead of the radio, and
++//    replies go into the 5160's receive queue as if they came from Wi-Fi;
++//  - "up", the 5160's own address: the proxy's connections to the internet leave through the radio
++//    from ports the 5160 never uses, and received frames to those ports come here, not to the 5160.
++// The proxy address is off the 5160's subnet, so Windows sends to the gateway's MAC and never ARPs
++// for it; its first frame gives us both MACs and the 5160's IP.
+ #include <string.h>
+ #include "pico/time.h"
+ #include "lwip/init.h"
+@@ -9,45 +12,99 @@
+ #include "lwip/ip4.h"
+ #include "lwip/pbuf.h"
+ #include "lwip/timeouts.h"
++#include "lwip/dns.h"
+ #include "proxy_lwip.h"
++#include "proxy_hooks.h"
++#include "cyw43.h"
+ 
+ int scsiNetworkEnqueue(const uint8_t *buf, size_t len);
++void proxy_http_start(void);
+ 
+ static const uint8_t proxy_ip[4] = { PROXY_IP0, PROXY_IP1, PROXY_IP2, PROXY_IP3 };
+-static struct netif proxy_netif;
+-static uint8_t host_mac[6], gw_mac[6];
++static struct netif px_netif, up_netif;
++static uint8_t host_mac[6], gw_mac[6], host_ip[4], gw_ip[4];
++static bool started, up_started, gw_known;
+ static uint8_t frame[14 + 1500];
+-static bool started;
++
++// Frames for the proxy's own connections arrive inside the radio driver's callback, which can run
++// within any cyw43 ioctl; lwIP is not reentrant, so they wait here for the main-loop poll.
++#define RX_SLOTS 8
++static uint8_t rx_buf[RX_SLOTS][1514];
++static uint16_t rx_len[RX_SLOTS];
++static volatile uint8_t rx_head, rx_tail;
+ 
+ u32_t sys_now(void)
+ {
+     return to_ms_since_boot(get_absolute_time());
+ }
+ 
+-static err_t proxy_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
++static void wrap(const uint8_t *dst, const uint8_t *src, struct pbuf *p)
++{
++    memcpy(frame, dst, 6);
++    memcpy(frame + 6, src, 6);
++    frame[12] = 0x08;
++    frame[13] = 0x00;
++    pbuf_copy_partial(p, frame + 14, p->tot_len, 0);
++}
++
++static err_t px_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
+ {
+     (void)n; (void)dst;
+     if (p->tot_len > sizeof(frame) - 14)
+         return ERR_IF;
+     // Looks to Windows like a reply routed back by the gateway
+-    memcpy(frame, host_mac, 6);
+-    memcpy(frame + 6, gw_mac, 6);
+-    frame[12] = 0x08;
+-    frame[13] = 0x00;
+-    pbuf_copy_partial(p, frame + 14, p->tot_len, 0);
++    wrap(host_mac, gw_mac, p);
+     scsiNetworkEnqueue(frame, 14 + p->tot_len);
+     return ERR_OK;
+ }
+ 
+-static err_t proxy_netif_init(struct netif *n)
++static err_t up_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
++{
++    (void)n; (void)dst;
++    if (p->tot_len > sizeof(frame) - 14)
++        return ERR_IF;
++    // Everything goes to the gateway: the proxy only talks to the internet
++    wrap(gw_mac, host_mac, p);
++    return cyw43_send_ethernet(&cyw43_state, 0, 14 + p->tot_len, frame, false) == 0 ? ERR_OK : ERR_IF;
++}
++
++static err_t px_init(struct netif *n)
+ {
+     n->name[0] = 'p';
+     n->name[1] = 'x';
+     n->mtu = 1500;
+-    n->output = proxy_output;
++    n->output = px_output;
++    return ERR_OK;
++}
++
++static err_t up_init(struct netif *n)
++{
++    n->name[0] = 'u';
++    n->name[1] = 'p';
++    n->mtu = 1500;
++    n->output = up_output;
+     return ERR_OK;
+ }
+ 
++struct netif *proxy_route_src(const struct ip4_addr *src, const struct ip4_addr *dest)
++{
++    (void)dest;
++    if (started && src != NULL && ip4_addr_cmp(src, netif_ip4_addr(&px_netif)))
++        return &px_netif;
++    return NULL;
++}
++
++static void set_dns(void)
++{
++    ip_addr_t dns;
++    // Home routers relay DNS; until the gateway's address is seen, guess x.y.z.1
++    if (gw_known)
++        IP_ADDR4(&dns, gw_ip[0], gw_ip[1], gw_ip[2], gw_ip[3]);
++    else
++        IP_ADDR4(&dns, host_ip[0], host_ip[1], host_ip[2], 1);
++    dns_setserver(0, &dns);
++}
++
+ static void proxy_start(void)
+ {
+     ip4_addr_t ip, mask, gw;
+@@ -55,12 +112,26 @@ static void proxy_start(void)
+     IP4_ADDR(&ip, PROXY_IP0, PROXY_IP1, PROXY_IP2, PROXY_IP3);
+     IP4_ADDR(&mask, 255, 255, 255, 255);
+     ip4_addr_set_zero(&gw);
+-    netif_add(&proxy_netif, &ip, &mask, &gw, NULL, proxy_netif_init, ip4_input);
+-    // Every reply goes back to the 5160, whatever its address
+-    netif_set_default(&proxy_netif);
+-    netif_set_up(&proxy_netif);
+-    netif_set_link_up(&proxy_netif);
++    netif_add(&px_netif, &ip, &mask, &gw, NULL, px_init, ip4_input);
++    netif_set_up(&px_netif);
++    netif_set_link_up(&px_netif);
++    netif_set_default(&px_netif);
+     started = true;
++    proxy_http_start();
++}
++
++static void up_start(void)
++{
++    ip4_addr_t ip, mask, gw;
++    IP4_ADDR(&ip, host_ip[0], host_ip[1], host_ip[2], host_ip[3]);
++    IP4_ADDR(&mask, 255, 255, 255, 255);
++    ip4_addr_set_zero(&gw);
++    netif_add(&up_netif, &ip, &mask, &gw, NULL, up_init, ip4_input);
++    netif_set_up(&up_netif);
++    netif_set_link_up(&up_netif);
++    netif_set_default(&up_netif);
++    up_started = true;
++    set_dns();
+ }
+ 
+ bool proxy_frame_from_host(const uint8_t *buf, size_t len)
+@@ -73,18 +144,83 @@ bool proxy_frame_from_host(const uint8_t *buf, size_t len)
+         proxy_start();
+     memcpy(gw_mac, buf, 6);
+     memcpy(host_mac, buf + 6, 6);
++    if (!up_started)
++    {
++        memcpy(host_ip, buf + 26, 4);
++        up_start();
++    }
+ 
+     p = pbuf_alloc(PBUF_RAW, (u16_t)(len - 14), PBUF_POOL);
+     if (p == NULL)
+         return true;
+     pbuf_take(p, buf + 14, (u16_t)(len - 14));
+-    if (proxy_netif.input(p, &proxy_netif) != ERR_OK)
++    if (px_netif.input(p, &px_netif) != ERR_OK)
+         pbuf_free(p);
+     return true;
+ }
+ 
++bool proxy_frame_from_wifi(const uint8_t *buf, size_t len)
++{
++    uint8_t next;
++    unsigned ihl;
++    uint16_t port;
++
++    if (!up_started || len < 14)
++        return false;
++
++    // The gateway's own ARP traffic names its IP, which is the DNS relay
++    if (buf[12] == 0x08 && buf[13] == 0x06 && len >= 42 && memcmp(buf + 22, gw_mac, 6) == 0
++        && (!gw_known || memcmp(gw_ip, buf + 28, 4) != 0))
++    {
++        memcpy(gw_ip, buf + 28, 4);
++        gw_known = true;
++        return false;   // still the 5160's; set_dns runs in the poll
++    }
++
++    if (len < 38 || buf[12] != 0x08 || buf[13] != 0x00 || memcmp(buf + 30, host_ip, 4) != 0)
++        return false;
++    if (buf[23] != 6 && buf[23] != 17)
++        return false;
++    if ((buf[20] & 0x3F) != 0 || buf[21] != 0)
++        return false;   // fragments go to the 5160
++    ihl = (buf[14] & 0x0F) * 4;
++    if (len < 14 + ihl + 4)
++        return false;
++    port = (uint16_t)(buf[14 + ihl + 2] << 8 | buf[14 + ihl + 3]);
++    if (port < PROXY_LOCAL_PORT_MIN)
++        return false;
++
++    next = (uint8_t)((rx_head + 1) % RX_SLOTS);
++    if (next == rx_tail || len > sizeof(rx_buf[0]))
++        return true;    // full: drop, TCP resends
++    memcpy(rx_buf[rx_head], buf, len);
++    rx_len[rx_head] = (uint16_t)len;
++    rx_head = next;
++    return true;
++}
++
+ void proxy_poll(void)
+ {
+-    if (started)
+-        sys_check_timeouts();
++    static bool dns_from_gw;
++
++    if (!started)
++        return;
++    if (gw_known && !dns_from_gw)
++    {
++        dns_from_gw = true;
++        set_dns();
++    }
++    while (rx_tail != rx_head)
++    {
++        uint16_t len = rx_len[rx_tail];
++        struct pbuf *p = pbuf_alloc(PBUF_RAW, (u16_t)(len - 14), PBUF_POOL);
++        if (p != NULL)
++        {
++            pbuf_take(p, rx_buf[rx_tail] + 14, (u16_t)(len - 14));
++            if (up_netif.input(p, &up_netif) != ERR_OK)
++                pbuf_free(p);
++        }
++        rx_tail = (uint8_t)((rx_tail + 1) % RX_SLOTS);
++    }
++    sys_check_timeouts();
+ }
+diff --git a/src/proxy/proxy_lwip.h b/src/proxy/proxy_lwip.h
+index 839bd3bb..bea4e7a2 100644
+--- a/src/proxy/proxy_lwip.h
++++ b/src/proxy/proxy_lwip.h
+@@ -9,12 +9,18 @@
+ #define PROXY_IP1 31
+ #define PROXY_IP2 86
+ #define PROXY_IP3 1
++#define PROXY_HTTP_PORT 8080
++
++// lwIP's own local ports start here (its default), above the 1024-5000 Windows uses for its own
++#define PROXY_LOCAL_PORT_MIN 49152
+ 
+ #ifdef __cplusplus
+ extern "C" {
+ #endif
+ // True when the frame was for the proxy and has been taken
+ bool proxy_frame_from_host(const uint8_t *buf, size_t len);
++// True when a received Wi-Fi frame belongs to one of the proxy's own connections
++bool proxy_frame_from_wifi(const uint8_t *buf, size_t len);
+ void proxy_poll(void);
+ #ifdef __cplusplus
+ }
+-- 
+2.56.0.windows.4
+

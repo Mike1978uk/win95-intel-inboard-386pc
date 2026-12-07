@@ -1,0 +1,79 @@
+From e35ce2ef6715a0e3c313c6d067032d44dc55ada0 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard-project@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 15:30:18 +0000
+Subject: [PATCH 17/18] Retry a refused Wi-Fi key once before reporting it
+
+The radio refuses the first join after power-up with a bad-key status
+even when the key is right; wait 3 s and try again before telling the host.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform_network.cpp             | 31 +++++++++++++++++++
+ 1 file changed, 31 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 5ff88d46..fecf38b9 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -74,6 +74,12 @@ static char wifi_try_key[sizeof(scsiDev.boardCfg.wifiPassword)];
+ // must not read as the host's key having worked.
+ enum { HOST_JOIN_NONE, HOST_JOIN_PENDING, HOST_JOIN_OK, HOST_JOIN_BADAUTH, HOST_JOIN_NONET, HOST_JOIN_FAIL };
+ static uint8_t wifi_host_join = HOST_JOIN_NONE;
++// The radio refuses the first join after power-up with a bad-key status even when the key is right,
++// so the first refusal of a join is retried after a pause before anyone is told.
++static bool wifi_badauth_retried;
++static uint32_t wifi_badauth_retry_at;   // 0 = none pending
++#define WIFI_BADAUTH_RETRY_MS 3000
++static char *wifi_join_ssid, *wifi_join_key;
+ 
+ static void host_join_ended(uint8_t result)
+ {
+@@ -214,6 +220,10 @@ bool platform_network_wifi_join(char *ssid, char *password, bool reconnect)
+ 	}
+ 
+ 	wifi_join_secured = (password != NULL && password[0] != 0);
++	wifi_badauth_retried = false;
++	wifi_badauth_retry_at = 0;
++	wifi_join_ssid = ssid;
++	wifi_join_key = password;
+ 
+ 	if (password == NULL || password[0] == 0)
+ 	{
+@@ -263,6 +273,26 @@ void platform_network_poll()
+ 	// seconds after every quiet spell; the host is on mains power. PERFORMANCE_PM still dozes.
+ 	if (status == CYW43_LINK_JOIN && last_network_status != CYW43_LINK_JOIN)
+ 		cyw43_wifi_pm(&cyw43_state, CYW43_NONE_PM);
++	if (last_network_status != status && status == CYW43_LINK_BADAUTH && !wifi_badauth_retried && wifi_join_secured)
++	{
++		wifi_badauth_retried = true;
++		wifi_badauth_retry_at = platform_millis() + WIFI_BADAUTH_RETRY_MS;
++		logmsg("Wi-Fi key refused once by \"", wifi_join_ssid, "\", trying it again in 3 s");
++		last_network_status = status;
++		cyw43_arch_poll();
++		return;
++	}
++	if (wifi_badauth_retry_at != 0 && (int32_t)(platform_millis() - wifi_badauth_retry_at) >= 0)
++	{
++		wifi_badauth_retry_at = 0;
++		wifi_reconnect_time = platform_millis();
++		cyw43_arch_wifi_connect_async(wifi_join_ssid, wifi_join_key,
++			wifi_security_auth(scsiDev.boardCfg.wifiSecurity));
++		wifi_join_time = platform_millis();
++		last_network_status = CYW43_LINK_JOIN;
++		cyw43_arch_poll();
++		return;
++	}
+ 	if ((last_network_status != status) && (status == CYW43_LINK_BADAUTH || status == CYW43_LINK_NONET || status == CYW43_LINK_FAIL || status == CYW43_LINK_NOIP))
+ 	{
+ 		switch (status)
+@@ -306,6 +336,7 @@ void platform_network_poll()
+ 
+ 	// A refused key is retried too: the first join after power-up is refused and the next works
+ 	if (status <= CYW43_LINK_DOWN
++		&& wifi_badauth_retry_at == 0
+ 		&& ssid[0] != '\0'
+ 		&& scsiDev.phase == BUS_FREE
+ 		&& (uint32_t)(platform_millis() - wifi_reconnect_time) > wifi_reconnect_interval)
+-- 
+2.56.0.windows.4
+

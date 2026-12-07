@@ -1,6 +1,6 @@
 e870fb30d0739f99fc8600af0fd68a43195b3a217ba6c7fee84d54e0eda52ca4 *BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2
 7fcbcc80f6db50cdc02f3e8a12c009fc1f83eb2763f6a678b5a0624ac63eb571 *BlueSCSI_Pico_2_DaynaPORT_wifi_tls.bin
-5d61896d30837040e8025a03b52acd7f842ff33f4bd30b589d1dd3110da0f526 *BlueSCSI_Pico_2_DaynaPORT_proxy.bin
+d39f7e014123d900aec61c9d0eb236e04ecdc5ec8a19980ae0d02670bd45c6ff *BlueSCSI_Pico_2_DaynaPORT_proxy.bin
 370b4332c93a9f006485bc271a4eee08c1c1dc63a9e6e699acb8ae20a39ac6ae *0001-Add-hosted-LUNs-behind-one-SCSI-ID-EnableLUNs.patch
 c3d314f870e72133cb473351f94f1531e5b088de4f2ce7bfdc3d4f77d06002cb *0002-Add-block-friendly-DaynaPORT-reads-and-a-deeper-queu.patch
 69ae7930a4df52b4f08d88ae903da445216c141a2b9134035c0d9bed593b2df7 *0003-Add-a-Toolbox-reboot-command-DBh-BOOT.patch
@@ -17,4 +17,6 @@ f79c1efc778240df944b7d38fb69cb594070a3a1d5b7f5cbdaf5f39f09992713 *0012-Add-a-Too
 d43e60f7835d34247e497eedeecf24225014b2bb429f96cb4d2c10387724fd54 *0014-Report-the-Wi-Fi-link-state-to-the-host.patch
 397d027883a6db8e3f5166218726e122acee3d75454c391e9c0b21a97cde2606 *0015-Report-the-outcome-of-the-host-s-Wi-Fi-join.patch
 2bd264cb6b34406193448679fc298a81fb684b9a9bd2affae5a51f4dd2999937 *0016-Answer-the-5160-at-a-proxy-address-with-lwIP.patch
+9954253df6c3d6eb3534d1c3e6e26084a47e017855d8de776423434d79513c67 *0017-Retry-a-refused-Wi-Fi-key-once-before-reporting-it.patch
+6fc5d5084346a1012f79df89c7d12e04df94442e57bf8cddbcb470b7e5da916c *0018-Add-a-plain-HTTP-proxy-on-the-proxy-address.patch
 1a1354590e5bd8d9051d200c8c97a19ba6a79181ecc3d94d68b000abb13bc6d2 *merge-464-resolution.patch
