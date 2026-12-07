@@ -1,0 +1,93 @@
+From f0b4484bd1d528841acde2a548bdbe59f6be3160 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard-project@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 16:47:59 +0000
+Subject: [PATCH] Log TinyUSB's enumeration messages on request
+
+-DBLUESCSI_USB_DEBUG=ON routes TinyUSB's level-2 debug output into
+log.txt, to see where a USB device stops enumerating.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |  4 +++
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp | 26 +++++++++++++++++++
+ src/tusb_config.h                             |  5 ++++
+ 3 files changed, 35 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 803cf856..7fb34fb8 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -70,6 +70,7 @@ pico_sdk_init()
+ set(BLUESCSI_TARGET "Pico" CACHE STRING "BlueSCSI target variant to build")
+ # USB port as a host instead of a device: no USB serial console and no SD card over USB.
+ option(BLUESCSI_USB_HOST "Run the Pico's USB port as a host" OFF)
++option(BLUESCSI_USB_DEBUG "Log TinyUSB's own enumeration messages (host build)" OFF)
+ set_property(CACHE BLUESCSI_TARGET PROPERTY STRINGS
+     Pico Pico_DaynaPORT Pico_Audio_SPDIF
+     Pico_2 Pico_2_DaynaPORT Pico_2_Audio_SPDIF
+@@ -281,6 +282,9 @@ target_include_directories(BlueSCSI PRIVATE
+ target_compile_definitions(BlueSCSI PRIVATE ${COMMON_DEFINES})
+ if(BLUESCSI_USB_HOST)
+     target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_HOST)
++    if(BLUESCSI_USB_DEBUG)
++        target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_DEBUG)
++    endif()
+     target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp)
+ else()
+     target_compile_definitions(BlueSCSI PRIVATE PLATFORM_MASS_STORAGE)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 95df8fee..79293036 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -33,6 +33,32 @@ static void ulog(const char *fmt, ...)
+     logmsg(line);
+ }
+ 
++#ifdef BLUESCSI_USB_DEBUG
++// TinyUSB prints in fragments; a line goes to the log at its newline
++extern "C" int usb_debug_printf(const char *fmt, ...)
++{
++    static char line[120];
++    static size_t len;
++    char part[120];
++    va_list ap;
++    va_start(ap, fmt);
++    int n = vsnprintf(part, sizeof(part), fmt, ap);
++    va_end(ap);
++    for (const char *p = part; *p; p++)
++    {
++        if (*p == '\n' || len == sizeof(line) - 1)
++        {
++            line[len] = 0;
++            if (len) logmsg("TU ", line);
++            len = 0;
++        }
++        if (*p != '\n' && *p != '\r')
++            line[len++] = *p;
++    }
++    return n;
++}
++#endif
++
+ // UTF-16LE string descriptor to ASCII, in place at s_buf + 2, NUL-terminated.
+ static const char *ascii_string(const tuh_xfer_t *x)
+ {
+diff --git a/src/tusb_config.h b/src/tusb_config.h
+index dd1010b2..291b7383 100644
+--- a/src/tusb_config.h
++++ b/src/tusb_config.h
+@@ -40,6 +40,11 @@ extern "C" {
+ #define CFG_TUH_HUB             1
+ #define CFG_TUH_DEVICE_MAX      8
+ #define CFG_TUH_ENUMERATION_BUFSIZE 256
++#ifdef BLUESCSI_USB_DEBUG
++// TinyUSB's own enumeration messages, into the BlueSCSI log
++#define CFG_TUSB_DEBUG          2
++#define CFG_TUSB_DEBUG_PRINTF   usb_debug_printf
++#endif
+ #define CFG_TUD_ENABLED         0
+ #define CFG_TUD_CDC_EP_BUFSIZE  64
+ #endif
+-- 
+2.56.0.windows.4
+

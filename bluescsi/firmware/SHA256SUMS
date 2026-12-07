@@ -22,4 +22,6 @@ d43e60f7835d34247e497eedeecf24225014b2bb429f96cb4d2c10387724fd54 *0014-Report-th
 6fc5d5084346a1012f79df89c7d12e04df94442e57bf8cddbcb470b7e5da916c *0018-Add-a-plain-HTTP-proxy-on-the-proxy-address.patch
 1ccc355502dfeead4e40ffd467764e0af53bbc78f6effd07f971064ae9939158 *0019-Fetch-internet-time-and-offer-it-to-the-host.patch
 34a8120bbc82978a4d0dde8abf088b9e0ad7fcdc51be89b90e005c8e3e50847e *0020-Fetch-https-pages-through-the-proxy.patch
+ed78bbaf48ce92fb58cb7be4046f86558762e628d678c3482eca88e107d9493d *0021-Log-TinyUSB-s-enumeration-messages-on-request.patch
 1a1354590e5bd8d9051d200c8c97a19ba6a79181ecc3d94d68b000abb13bc6d2 *merge-464-resolution.patch
+69daaf6035a88e8cf25c2d39cd6a8a275718887522591f047e8ebb965b25ab02 *tinyusb-hub-descriptor-wvalue.patch

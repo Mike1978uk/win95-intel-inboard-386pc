@@ -16,4 +16,8 @@ phases 1 and 2); 0017 retries the first refused Wi-Fi key. 0019 gives the BlueSC
 Toolbox DDh "TIME", an RTC for PCs without one (`TBGET ha t -time`, `-settime`). 0020 lets the proxy fetch `https://` pages
 (`http://172.31.86.1:8080/https://host/path`), checked against `cacerts.pem` on the SD root (`cacerts.pem` here). `BlueSCSI_Pico_2_DaynaPORT_proxy.bin` is built
 from 0001-0020 and is the one on the 5160, flashed with `tools/bs_flash.ps1`.
+USB host builds (`-DBLUESCSI_USB_HOST=ON`, 0009) also need `tinyusb-hub-descriptor-wvalue.patch` applied to the
+Pico SDK's `lib/tinyusb` (`patch -p1`): TinyUSB 0.17 asks a hub for its descriptor with wValue 0, and the
+Targus dock's Cypress hub (04B4:6560) refuses it; 0x2900 is the value USB 2.0 11.24.2.5 specifies, so hubs that
+accepted 0 accept it too. 0021 adds `-DBLUESCSI_USB_DEBUG=ON`, TinyUSB's own enumeration messages in `log.txt`.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.

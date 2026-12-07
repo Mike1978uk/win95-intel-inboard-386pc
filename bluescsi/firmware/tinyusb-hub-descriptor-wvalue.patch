@@ -1,0 +1,11 @@
+--- a/src/host/hub.c
++++ b/src/host/hub.c
+@@ -261,7 +261,7 @@
+       .direction = TUSB_DIR_IN
+     },
+     .bRequest = HUB_REQUEST_GET_DESCRIPTOR,
+-    .wValue   = 0,
++    .wValue   = 0x2900, // descriptor type 29h (hub) in the high byte, as USB 2.0 11.24.2.5 asks
+     .wIndex   = 0,
+     .wLength  = sizeof(descriptor_hub_desc_t)
+   };
