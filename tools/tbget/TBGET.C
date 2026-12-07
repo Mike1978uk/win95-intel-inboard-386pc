@@ -11,6 +11,9 @@
  *   TBGET ha t -del name          delete `name` from the shared folder (DCh "DEL", our
  *                                 firmware); refused while it is a mounted image
  *   TBGET ha t -delf name         the same, closing a mounted image first: reboot after
+ *   TBGET ha t -time              the BlueSCSI's internet time (DDh "TIME", our firmware)
+ *   TBGET ha t -settime           the same, then set the Windows clock from it, for a PC
+ *                                 with no battery clock
  *
  * The listing goes to the console and C:\TBGET.TXT.
  * Build with Open Watcom (static C library, no MSVCRT.DLL on Windows 95):
@@ -184,6 +187,36 @@ int main( int argc, char **argv )
         dir_flag = 0x10;
         i = cmd10( ha, t, cdb, buf, 33, &s );
         say( "delete %s %s: st %02X ha %02X tg %02X\n", argv[4], i ? "done" : "refused", s.Status, s.HaStat, s.TargStat );
+        fclose( out );
+        return( !i );
+    }
+    if( argc >= 4 && (strcmp( argv[3], "-time" ) == 0 || strcmp( argv[3], "-settime" ) == 0) ) {
+        ULONGLONG   secs = 0, ft;
+        DWORD       age;
+        FILETIME    f;
+        SYSTEMTIME  st;
+        memset( cdb, 0, 10 );
+        cdb[0] = 0xDD;
+        memcpy( cdb + 1, "TIME", 4 );
+        memset( buf, 0, 16 );
+        i = cmd10( ha, t, cdb, buf, 16, &s );
+        if( !i || !(buf[8] & 1) ) {
+            say( "time %s: st %02X ha %02X tg %02X\n", i ? "not known yet" : "refused", s.Status, s.HaStat, s.TargStat );
+            fclose( out );
+            return( 1 );
+        }
+        for( n = 0; n < 8; n++ ) secs = secs << 8 | buf[n];
+        age = (DWORD)buf[12] << 24 | (DWORD)buf[13] << 16 | (DWORD)buf[14] << 8 | buf[15];
+        ft = secs * 10000000 + 116444736000000000ULL;    /* FILETIME counts 100 ns from 1601 */
+        f.dwLowDateTime = (DWORD)ft;
+        f.dwHighDateTime = (DWORD)(ft >> 32);
+        FileTimeToSystemTime( &f, &st );
+        say( "BlueSCSI time %04u-%02u-%02u %02u:%02u:%02u UTC, fetched %lu s ago\n", st.wYear, st.wMonth,
+             st.wDay, st.wHour, st.wMinute, st.wSecond, age );
+        if( argv[3][1] == 's' ) {
+            i = SetSystemTime( &st );
+            say( "Windows clock %s\n", i ? "set" : "not set" );
+        }
         fclose( out );
         return( !i );
     }
