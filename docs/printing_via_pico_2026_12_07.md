@@ -11,6 +11,30 @@ Desk only. No device was contacted. "Not verified" means no source read here say
 - Win95 has no LPR or 9100 port monitor. Cheapest start: print to a file, send the file to the Pico, no new Win95 code.
 - Nothing found breaks the plan. The unproven parts are the printer's formats and what the Win95 PCL driver emits.
 
+## Measured on the owner's printer (2026-12-07)
+
+mDNS `_ipp._tcp` and Get-Printer-Attributes over IPPS from the host PC, read-only. Printer 192.168.68.55,
+firmware 05.16.XJ05Q2. This settles stage 1 of the recommended path.
+
+| Attribute | Value |
+|---|---|
+| `document-format-supported` | octet-stream, `image/pwg-raster`, `image/urf`, `image/jpeg`, `application/vnd.epson.escpr` |
+| PWG raster | 360x360 dpi only; `sgray_8`, `srgb_8` (no 1-bit) |
+| URF | `RS360`, `W8`, `SRGB24` |
+| `compression-supported` | none, gzip |
+| Security | plain `ipp://` POST answers HTTP 426 Upgrade Required; `ipps://` works, TLS 1.2 (ECDHE-RSA-AES128-GCM) |
+| Other | A4 default, duplex, colour and mono; IPP 1.0-2.0 |
+
+Consequences:
+- Build for IPP Everywhere / AirPrint, not this model (owner, 12-07): query Get-Printer-Attributes, then choose
+  PWG raster or URF, resolution and colour space from the answer. Any AirPrint printer then works.
+- The Pico needs TLS 1.2 to print (mbedTLS, shared with the browser proxy), unless the owner enables non-secure
+  IPP in the printer's Web Config. Keep the printer secure.
+- 360 dpi only: a 300/600 dpi PCL driver forces resampling on the Pico. Win95's in-box Epson Stylus drivers
+  (ESC/P2 raster) are expected to print at 360 dpi in colour with run-length rows; not verified. Capture one on the
+  bed next to the LaserJet.
+- Row RAM at A4, 360 dpi, 2976 px: 8-bit grey 2.9 KB, sRGB 8.9 KB (computed).
+
 ## 1. What the printer accepts
 
 | Claim | Source |

@@ -64,6 +64,8 @@ Each phase is tested on the card before the next; commits after the test.
 
 0. Desk: how cyw43 hands frames in (one path or two), where to divert, the port range; RAM map. No card.
 1. The 5160 pings the proxy address and gets an answer from the Pico (lwIP, no Wi-Fi). One flash, `ping`.
+   Done 12-07: 172.31.86.1 answers in 6 ms, TTL 255; router pings unchanged. lwIP 2.2.1, IP-only netif, no ARP;
+   +24,184 B static RAM, +25,376 B flash (`src/proxy/` in the firmware, patch 0016).
 2. Plain HTTP proxy, no TLS: IE on the 5160 with the proxy set fetches an `http://` page. Proves the split.
 3. TLS 1.3 upstream with mbedTLS: `https://` pages through the same proxy. Check certificates against the
    SD-card roots and the clock.
