@@ -1,0 +1,578 @@
+From 97d5d09e4f7de02de3aae9fe1843a7d2b907e3f7 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 7 Dec 2026 23:15:22 +0000
+Subject: [PATCH 2/2] Print PRINT.PWG from the SD card over IPPS
+
+The file goes to Printer= in [Print] of bluescsi.ini as an IPP
+Print-Job. Printers' self-signed certificates are accepted for that
+connection only. Afterwards the file is renamed PRINTED or FAILED.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt         |   2 +-
+ src/BlueSCSI.cpp       |   8 ++
+ src/BlueSCSI_print.cpp |  93 +++++++++++++
+ src/proxy/ipp_print.c  | 288 +++++++++++++++++++++++++++++++++++++++++
+ src/proxy/ipp_print.h  |  18 +++
+ src/proxy/tls_up.c     |  44 ++++++-
+ src/proxy/tls_up.h     |   3 +
+ 7 files changed, 454 insertions(+), 2 deletions(-)
+ create mode 100644 src/BlueSCSI_print.cpp
+ create mode 100644 src/proxy/ipp_print.c
+ create mode 100644 src/proxy/ipp_print.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 7fb34fb8..e359e89d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -392,7 +392,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     # BlueSCSI Pico 2 with DaynaPORT (Pico 2 W)
+-    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/net_time.c src/proxy/tls_up.c)
++    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/net_time.c src/proxy/tls_up.c src/proxy/ipp_print.c src/BlueSCSI_print.cpp)
+     target_include_directories(BlueSCSI PRIVATE src/proxy)
+     target_compile_definitions(BlueSCSI PRIVATE
+         BLUESCSI_PROXY
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index 1ec175c9..a0b5f26a 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -92,6 +92,10 @@ bool g_sdcard_present;
+ /* Log saving */
+ /**************/
+ 
++#ifdef BLUESCSI_PROXY
++extern "C" void print_poll();
++#endif
++
+ void save_logfile(bool always = false)
+ {
+ #ifdef BLUESCSI_HARDWARE_CONFIG
+@@ -1781,6 +1785,10 @@ extern "C" void bluescsi_main_loop(void)
+     scsiPoll();
+     scsiDiskPoll();
+     scsiLogPhaseChange(scsiDev.phase);
++#ifdef BLUESCSI_PROXY
++    if (scsiDev.phase == BUS_FREE)
++      print_poll();
++#endif
+ 
+     // Save log periodically during status phase if there are new messages.
+     // In debug mode, also save every 2 seconds if no SCSI requests come in.
+diff --git a/src/BlueSCSI_print.cpp b/src/BlueSCSI_print.cpp
+new file mode 100644
+index 00000000..c992ddef
+--- /dev/null
++++ b/src/BlueSCSI_print.cpp
+@@ -0,0 +1,93 @@
++// Print a document left on the SD card: PRINT.PWG (PWG raster) goes to the printer named by
++// Printer= in [Print] of bluescsi.ini, over IPPS. Afterwards it is renamed PRINTED.PWG or
++// FAILED.PWG. bluescsi.ini is cached at boot, so a new Printer= takes effect after a restart.
++// A job starts only once the file has stopped growing: the host may still be writing it.
++// Runs from the main loop only while the SCSI bus is free, so SD reads never
++// overlap a SCSI transfer; the network side reads from a RAM buffer (proxy/ipp_print.c).
++#ifdef BLUESCSI_PROXY
++#include <SdFat.h>
++#include <minIni.h>
++#include "BlueSCSI_config.h"
++#include "BlueSCSI_log.h"
++#include "BlueSCSI_platform.h"
++extern "C" {
++#include "ipp_print.h"
++}
++
++extern SdFs SD;
++
++#define PRINT_FILE "PRINT.PWG"
++
++static FsFile s_doc;
++static bool s_active;
++static uint32_t s_last_check;
++static uint32_t s_seen_size;
++
++static void print_done(const char *name)
++{
++    if (s_doc.isOpen()) s_doc.close();
++    SD.remove(name);
++    SD.rename(PRINT_FILE, name);
++    s_active = false;
++}
++
++extern "C" void print_poll()
++{
++    if (!s_active)
++    {
++        if ((uint32_t)(platform_millis() - s_last_check) < 3000) return;
++        s_last_check = platform_millis();
++        if (!SD.exists(PRINT_FILE)) { s_seen_size = 0; return; }
++        FsFile probe = SD.open(PRINT_FILE, O_RDONLY);
++        if (!probe.isOpen()) return;
++        uint32_t size = (uint32_t)probe.size();
++        probe.close();
++        bool stable = (size > 0 && size == s_seen_size);
++        s_seen_size = size;
++        if (!stable) return;
++        s_seen_size = 0;
++
++        char ip[40];
++        ini_gets("Print", "Printer", "", ip, sizeof(ip), CONFIGFILE);
++        if (!ip[0])
++        {
++            logmsg("Print: " PRINT_FILE " found, but bluescsi.ini has no Printer= in [Print]");
++            print_done("FAILED.PWG");
++            return;
++        }
++        s_doc = SD.open(PRINT_FILE, O_RDONLY);
++        if (!s_doc.isOpen()) return;
++        const char *why = "";
++        if (!ipp_job_start(ip, "image/pwg-raster", (uint32_t)s_doc.size(), &why))
++        {
++            logmsg("Print: not sent: ", why);
++            print_done("FAILED.PWG");
++            return;
++        }
++        logmsg("Print: sending " PRINT_FILE ", ", (int)s_doc.size(), " bytes, to ", ip);
++        s_active = true;
++        return;
++    }
++
++    int st = ipp_job_state();
++    if (st == IPP_BUSY)
++    {
++        size_t room;
++        uint8_t *dst = ipp_job_room(&room);
++        if (dst && room > 0 && s_doc.isOpen())
++        {
++            int n = s_doc.read(dst, room);
++            if (n > 0) ipp_job_fed((size_t)n);
++            if (n <= 0 || s_doc.available() == 0)
++            {
++                s_doc.close();
++                ipp_job_fed_end();
++            }
++        }
++        return;
++    }
++    logmsg(ipp_job_result());
++    print_done(st == IPP_OK ? "PRINTED.PWG" : "FAILED.PWG");
++    ipp_job_reset();
++}
++#endif
+diff --git a/src/proxy/ipp_print.c b/src/proxy/ipp_print.c
+new file mode 100644
+index 00000000..c414b085
+--- /dev/null
++++ b/src/proxy/ipp_print.c
+@@ -0,0 +1,288 @@
++// IPP Print-Job client: a printer's IPPS port, one job, Content-Length known in advance.
++// Printers use self-signed certificates, so the link is encrypted but the certificate is not
++// checked (tls_up_new_any); this applies to the printer connection only, never to the web proxy.
++#include <string.h>
++#include <stdio.h>
++#include "lwip/tcp.h"
++#include "lwip/ip_addr.h"
++#include <bearssl.h>
++#include "tls_up.h"
++#include "ipp_print.h"
++#include "proxy_lwip.h"
++
++#define IPP_PORT 631
++#define IPP_BUFSIZE 4096
++#define IPP_IDLE_LIMIT 30           // poll ticks of 2 s with nothing moving: give up
++
++static struct {
++    int state;
++    struct tcp_pcb *u;
++    struct tls_up *tls;
++    struct pbuf *tin;
++    uint8_t head[640];
++    size_t hlen, hoff;
++    uint8_t buf[IPP_BUFSIZE];
++    size_t blen, boff;
++    bool fed_end, flushed;
++    char reply[768];
++    size_t rlen;
++    int idle;
++    char result[96];
++} J;
++
++static void put8(size_t *p, uint8_t v) { J.head[(*p)++] = v; }
++static void put16(size_t *p, uint16_t v) { put8(p, v >> 8); put8(p, v & 0xFF); }
++static void attr(size_t *p, uint8_t tag, const char *name, const char *value)
++{
++    size_t n = strlen(name), v = strlen(value);
++    put8(p, tag);
++    put16(p, (uint16_t)n); memcpy(&J.head[*p], name, n); *p += n;
++    put16(p, (uint16_t)v); memcpy(&J.head[*p], value, v); *p += v;
++}
++
++static void finish(int state, const char *fmt, int a, int b)
++{
++    snprintf(J.result, sizeof(J.result), fmt, a, b);
++    J.state = state;
++    if (J.u)
++    {
++        tcp_arg(J.u, NULL);
++        tcp_recv(J.u, NULL);
++        tcp_sent(J.u, NULL);
++        tcp_err(J.u, NULL);
++        tcp_poll(J.u, NULL, 0);
++        if (tcp_close(J.u) != ERR_OK)
++            tcp_abort(J.u);
++        J.u = NULL;
++    }
++    if (J.tin) { pbuf_free(J.tin); J.tin = NULL; }
++    tls_up_free(J.tls);
++    J.tls = NULL;
++}
++
++// The reply is complete once the IPP status code (body bytes 2-3) has arrived
++static void check_reply(void)
++{
++    J.reply[J.rlen < sizeof(J.reply) ? J.rlen : sizeof(J.reply) - 1] = 0;
++    int http = 0;
++    if (sscanf(J.reply, "HTTP/1.%*d %d", &http) != 1)
++        return;
++    char *body = strstr(J.reply, "\r\n\r\n");
++    if (http != 200)
++    {
++        if (body) finish(IPP_FAILED, "Print: printer answered HTTP %d%.0d", http, 0);
++        return;
++    }
++    if (body == NULL || (size_t)(body + 4 + 4 - J.reply) > J.rlen)
++        return;
++    int status = ((uint8_t)body[6] << 8) | (uint8_t)body[7];
++    finish(status < 0x0100 ? IPP_OK : IPP_FAILED, "Print: printer accepted the job, IPP status 0x%04X%.0d", status, 0);
++    if (status >= 0x0100)
++        snprintf(J.result, sizeof(J.result), "Print: printer refused the job, IPP status 0x%04X", status);
++}
++
++static void pump(void)
++{
++    for (int round = 0; round < 64 && J.tls && J.state == IPP_BUSY; round++)
++    {
++        unsigned st = tls_up_state(J.tls);
++        unsigned char *b;
++        size_t len, n;
++
++        if (st & BR_SSL_CLOSED)
++        {
++            finish(IPP_FAILED, "Print: secure connection closed, BearSSL error %d%.0d", tls_up_error(J.tls), 0);
++            return;
++        }
++        if ((st & BR_SSL_SENDREC) && J.u)
++        {
++            b = tls_up_buf(J.tls, TLS_SENDREC, &len);
++            n = LWIP_MIN(len, tcp_sndbuf(J.u));
++            if (n > 0 && tcp_write(J.u, b, (u16_t)n, TCP_WRITE_FLAG_COPY) == ERR_OK)
++            {
++                tcp_output(J.u);
++                tls_up_ack(J.tls, TLS_SENDREC, n);
++                continue;
++            }
++        }
++        if (st & BR_SSL_RECVAPP)
++        {
++            b = tls_up_buf(J.tls, TLS_RECVAPP, &len);
++            n = LWIP_MIN(len, sizeof(J.reply) - 1 - J.rlen);
++            memcpy(J.reply + J.rlen, b, n);
++            J.rlen += n;
++            tls_up_ack(J.tls, TLS_RECVAPP, len);    // anything past the buffer is not needed
++            check_reply();
++            continue;
++        }
++        if ((st & BR_SSL_SENDAPP) && !J.flushed)
++        {
++            const uint8_t *src = NULL;
++            size_t avail = 0;
++            if (J.hoff < J.hlen) { src = J.head + J.hoff; avail = J.hlen - J.hoff; }
++            else if (J.boff < J.blen) { src = J.buf + J.boff; avail = J.blen - J.boff; }
++            if (avail)
++            {
++                b = tls_up_buf(J.tls, TLS_SENDAPP, &len);
++                n = LWIP_MIN(len, avail);
++                memcpy(b, src, n);
++                tls_up_ack(J.tls, TLS_SENDAPP, n);
++                if (J.hoff < J.hlen) J.hoff += n; else J.boff += n;
++                J.idle = 0;
++                continue;
++            }
++            if (J.fed_end)
++            {
++                tls_up_ack(J.tls, TLS_FLUSH, 0);
++                J.flushed = true;
++                continue;
++            }
++        }
++        if ((st & BR_SSL_RECVREC) && J.tin)
++        {
++            b = tls_up_buf(J.tls, TLS_RECVREC, &len);
++            n = LWIP_MIN(len, J.tin->tot_len);
++            pbuf_copy_partial(J.tin, b, (u16_t)n, 0);
++            J.tin = pbuf_free_header(J.tin, (u16_t)n);
++            if (J.u) tcp_recved(J.u, (u16_t)n);
++            tls_up_ack(J.tls, TLS_RECVREC, n);
++            continue;
++        }
++        break;
++    }
++}
++
++static err_t on_recv(void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err)
++{
++    (void)arg; (void)pcb; (void)err;
++    if (p == NULL)
++    {
++        pump();
++        if (J.state == IPP_BUSY)
++            finish(IPP_FAILED, "Print: printer closed the connection before answering%.0d%.0d", 0, 0);
++        return ERR_OK;
++    }
++    if (J.tin == NULL) J.tin = p; else pbuf_cat(J.tin, p);
++    J.idle = 0;
++    pump();
++    return ERR_OK;
++}
++
++static err_t on_sent(void *arg, struct tcp_pcb *pcb, u16_t len)
++{
++    (void)arg; (void)pcb; (void)len;
++    J.idle = 0;
++    pump();
++    return ERR_OK;
++}
++
++static void on_err(void *arg, err_t err)
++{
++    (void)arg;
++    J.u = NULL;                 // lwIP has freed it
++    finish(IPP_FAILED, "Print: connection to the printer failed, lwIP error %d%.0d", err, 0);
++}
++
++static err_t on_poll(void *arg, struct tcp_pcb *pcb)
++{
++    (void)arg; (void)pcb;
++    pump();
++    if (J.state == IPP_BUSY && ++J.idle > IPP_IDLE_LIMIT)
++        finish(IPP_FAILED, "Print: printer stopped responding for %d s%.0d", IPP_IDLE_LIMIT * 2, 0);
++    return ERR_OK;
++}
++
++static err_t on_connected(void *arg, struct tcp_pcb *pcb, err_t err)
++{
++    (void)arg; (void)pcb;
++    if (err != ERR_OK)
++        return ERR_OK;
++    const char *why;
++    J.tls = tls_up_new_any(&why);
++    if (J.tls == NULL)
++    {
++        finish(IPP_FAILED, "Print: no secure connection%.0d%.0d", 0, 0);
++        snprintf(J.result, sizeof(J.result), "Print: no secure connection: %s", why);
++        return ERR_OK;
++    }
++    pump();
++    return ERR_OK;
++}
++
++bool ipp_job_start(const char *printer_ip, const char *format, uint32_t doc_len, const char **why)
++{
++    ip_addr_t addr;
++    if (J.state == IPP_BUSY) { *why = "a job is already printing"; return false; }
++    if (!ipaddr_aton(printer_ip, &addr)) { *why = "Printer= is not an IP address"; return false; }
++    memset(&J, 0, sizeof(J));
++
++    // IPP body head: version 1.1, Print-Job, request 1, operation attributes, end
++    size_t p = 0;
++    uint8_t ipp[400];
++    char uri[64];
++    snprintf(uri, sizeof(uri), "ipps://%s/ipp/print", printer_ip);
++    put16(&p, 0x0101); put16(&p, 0x0002); put16(&p, 0); put16(&p, 1);
++    put8(&p, 0x01);
++    attr(&p, 0x47, "attributes-charset", "utf-8");
++    attr(&p, 0x48, "attributes-natural-language", "en");
++    attr(&p, 0x45, "printer-uri", uri);
++    attr(&p, 0x42, "requesting-user-name", "5160");
++    attr(&p, 0x42, "job-name", "5160");
++    attr(&p, 0x49, "document-format", format);
++    put8(&p, 0x03);
++    memcpy(ipp, J.head, p);
++
++    int h = snprintf((char *)J.head, sizeof(J.head),
++        "POST /ipp/print HTTP/1.1\r\nHost: %s:%d\r\nContent-Type: application/ipp\r\n"
++        "Content-Length: %lu\r\nConnection: close\r\n\r\n",
++        printer_ip, IPP_PORT, (unsigned long)(p + doc_len));
++    memcpy(J.head + h, ipp, p);
++    J.hlen = h + p;
++
++    proxy_lan_peer((const uint8_t *)&ip_2_ip4(&addr)->addr);    // the first SYN may go via the gateway; resends go direct
++    J.u = tcp_new();
++    if (J.u == NULL) { *why = "out of connections"; return false; }
++    J.state = IPP_BUSY;
++    tcp_arg(J.u, NULL);
++    tcp_recv(J.u, on_recv);
++    tcp_sent(J.u, on_sent);
++    tcp_err(J.u, on_err);
++    tcp_poll(J.u, on_poll, 4);
++    if (tcp_connect(J.u, &addr, IPP_PORT, on_connected) != ERR_OK)
++    {
++        finish(IPP_FAILED, "Print: could not start the connection%.0d%.0d", 0, 0);
++        *why = "could not start the connection";
++        return false;
++    }
++    return true;
++}
++
++uint8_t *ipp_job_room(size_t *n)
++{
++    if (J.state != IPP_BUSY || J.fed_end) { *n = 0; return NULL; }
++    if (J.boff == J.blen) J.boff = J.blen = 0;
++    *n = sizeof(J.buf) - J.blen;
++    return J.buf + J.blen;
++}
++
++void ipp_job_fed(size_t n)
++{
++    J.blen += n;
++    pump();
++}
++
++void ipp_job_fed_end(void)
++{
++    J.fed_end = true;
++    pump();
++}
++
++int ipp_job_state(void) { return J.state; }
++const char *ipp_job_result(void) { return J.result; }
++
++void ipp_job_reset(void)
++{
++    if (J.state == IPP_BUSY)
++        finish(IPP_FAILED, "Print: cancelled%.0d%.0d", 0, 0);
++    J.state = IPP_IDLE;
++}
+diff --git a/src/proxy/ipp_print.h b/src/proxy/ipp_print.h
+new file mode 100644
+index 00000000..5a5367c2
+--- /dev/null
++++ b/src/proxy/ipp_print.h
+@@ -0,0 +1,18 @@
++#ifndef IPP_PRINT_H
++#define IPP_PRINT_H
++#include <stddef.h>
++#include <stdint.h>
++#include <stdbool.h>
++
++// One IPP Print-Job at a time, over IPPS to an IPP Everywhere printer. The document comes from the
++// main loop through a RAM buffer, so the SD card is never touched from a network callback.
++enum { IPP_IDLE, IPP_BUSY, IPP_OK, IPP_FAILED };
++
++bool ipp_job_start(const char *printer_ip, const char *format, uint32_t doc_len, const char **why);
++uint8_t *ipp_job_room(size_t *n);       // where the next document bytes go, and how many fit
++void ipp_job_fed(size_t n);             // n bytes were written at ipp_job_room()
++void ipp_job_fed_end(void);             // the whole document has been fed
++int ipp_job_state(void);
++const char *ipp_job_result(void);       // a line for the log once the job is over
++void ipp_job_reset(void);
++#endif
+diff --git a/src/proxy/tls_up.c b/src/proxy/tls_up.c
+index a0dc15f8..88cbb8a5 100644
+--- a/src/proxy/tls_up.c
++++ b/src/proxy/tls_up.c
+@@ -3,6 +3,8 @@
+ // Engine steps that may run handshake crypto go to core 1: core 0's stack is 3 KB, too small for
+ // BearSSL's RSA and elliptic-curve code.
+ #include <stdlib.h>
++#include <stddef.h>
++#include <stdbool.h>
+ #include <string.h>
+ #include <bearssl.h>
+ #include "pico/rand.h"
+@@ -16,6 +18,7 @@ void platform_run_on_core1(void (*func)(void));
+ struct tls_up {
+     br_ssl_client_context sc;
+     br_x509_minimal_context xc;
++    const br_x509_class *any_vt;    // tls_up_new_any: xc, with "not trusted" accepted
+     unsigned char iobuf[BR_SSL_BUFSIZE_MONO];   // one record buffer: HTTP sends, then receives
+ };
+ 
+@@ -51,13 +54,47 @@ static void run(struct tls_up *t, int op, size_t len, const char *host)
+     platform_run_on_core1(on_core1);
+ }
+ 
++// BearSSL's minimal validator still extracts the server key for an untrusted chain
++// (get_pkey answers for BR_ERR_X509_NOT_TRUSTED), so accepting that one error keeps the
++// encryption and drops only the trust check. Expired or malformed certificates still fail.
++#define XC(c) ((const br_x509_class **)&((struct tls_up *)((char *)(c) - offsetof(struct tls_up, any_vt)))->xc.vtable)
++static void any_start_chain(const br_x509_class **c, const char *name) { (*XC(c))->start_chain(XC(c), name); }
++static void any_start_cert(const br_x509_class **c, uint32_t len) { (*XC(c))->start_cert(XC(c), len); }
++static void any_append(const br_x509_class **c, const unsigned char *b, size_t len) { (*XC(c))->append(XC(c), b, len); }
++static void any_end_cert(const br_x509_class **c) { (*XC(c))->end_cert(XC(c)); }
++static unsigned any_end_chain(const br_x509_class **c)
++{
++    unsigned e = (*XC(c))->end_chain(XC(c));
++    return e == BR_ERR_X509_NOT_TRUSTED ? 0 : e;
++}
++static const br_x509_pkey *any_get_pkey(const br_x509_class *const *c, unsigned *usages)
++{
++    return (*XC(c))->get_pkey((const br_x509_class *const *)XC(c), usages);
++}
++static const br_x509_class any_vtable = {
++    sizeof(br_x509_minimal_context), any_start_chain, any_start_cert, any_append,
++    any_end_cert, any_end_chain, any_get_pkey
++};
++
++static struct tls_up *tls_up_create(const char *host, bool any, const char **why);
++
+ struct tls_up *tls_up_new(const char *host, const char **why)
++{
++    return tls_up_create(host, false, why);
++}
++
++struct tls_up *tls_up_new_any(const char **why)
++{
++    return tls_up_create(NULL, true, why);
++}
++
++static struct tls_up *tls_up_create(const char *host, bool any, const char **why)
+ {
+     struct tls_up *t;
+     uint64_t now;
+     uint32_t age, seed[8];
+ 
+-    if (tls_trust_anchors_count == 0) { *why = "no root certificates on the SD card (cacerts.pem)"; return NULL; }
++    if (!any && tls_trust_anchors_count == 0) { *why = "no root certificates on the SD card (cacerts.pem)"; return NULL; }
+     if (!net_time_now(&now, &age)) { *why = "the BlueSCSI clock is not set yet; try again in a minute"; return NULL; }
+     if (live >= TLS_UP_MAX) { *why = "too many secure connections at once"; return NULL; }
+     t = malloc(sizeof(*t));
+@@ -67,6 +104,11 @@ struct tls_up *tls_up_new(const char *host, const char **why)
+     br_ssl_client_init_full(&t->sc, &t->xc, tls_trust_anchors, tls_trust_anchors_count);
+     br_x509_minimal_set_time(&t->xc, (uint32_t)(now / 86400) + 719528, (uint32_t)(now % 86400));
+     br_ssl_engine_set_buffer(&t->sc.eng, t->iobuf, sizeof(t->iobuf), 0);
++    if (any)
++    {
++        t->any_vt = &any_vtable;
++        br_ssl_engine_set_x509(&t->sc.eng, &t->any_vt);
++    }
+     for (int i = 0; i < 8; i++)
+         seed[i] = get_rand_32();
+     br_ssl_engine_inject_entropy(&t->sc.eng, seed, sizeof(seed));
+diff --git a/src/proxy/tls_up.h b/src/proxy/tls_up.h
+index b2ec98d3..1b0040fc 100644
+--- a/src/proxy/tls_up.h
++++ b/src/proxy/tls_up.h
+@@ -11,6 +11,9 @@ enum { TLS_RECVREC = 1, TLS_RECVAPP, TLS_SENDREC, TLS_SENDAPP, TLS_FLUSH };
+ // The BearSSL engine state bits (BR_SSL_CLOSED, BR_SSL_SENDREC, ...)
+ struct tls_up;
+ struct tls_up *tls_up_new(const char *host, const char **why);
++// Encrypted but the certificate is not checked: only for LAN devices with self-signed
++// certificates (printers), never for the web proxy
++struct tls_up *tls_up_new_any(const char **why);
+ void tls_up_free(struct tls_up *t);
+ unsigned tls_up_state(struct tls_up *t);
+ int tls_up_error(struct tls_up *t);
+-- 
+2.56.0.windows.4
+

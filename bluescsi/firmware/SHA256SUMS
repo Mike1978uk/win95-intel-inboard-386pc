@@ -27,3 +27,5 @@ ed78bbaf48ce92fb58cb7be4046f86558762e628d678c3482eca88e107d9493d *0021-Log-TinyU
 69daaf6035a88e8cf25c2d39cd6a8a275718887522591f047e8ebb965b25ab02 *tinyusb-hub-descriptor-wvalue.patch
 6d8cba369599258dbcd4961531da413735d777974668ac04e942f22a0ffc9f7e *0022-Cap-log.txt-at-1-MB-keeping-one-older-part.patch
 34eaa41067a9896f5b974a53d65c3441f686ae99065a8c743c11d2915e072461 *0023-Enumerate-devices-with-long-descriptors-log-UVC-fram.patch
+78a65b391a2a934f09540316036ce3664f1ec5dc990567129421cc404a99c434 *0024-Reach-one-LAN-device-directly-not-via-the-gateway.patch
+34afde979b9dca9b21465ab3196ce8e28866f3cdc3fc55fab6ba905d26acce55 *0025-Print-PRINT.PWG-from-the-SD-card-over-IPPS.patch

@@ -23,4 +23,7 @@ accepted 0 accept it too. 0021 adds `-DBLUESCSI_USB_DEBUG=ON`, TinyUSB's own enu
 0022 caps `log.txt` at 1 MB (the older part goes to `log1.txt`), so a chatty build cannot fill the card and stall SCSI.
 0023 raises TinyUSB's enumeration buffer to 1024 bytes, so devices with long descriptors (webcams) enumerate, and logs
 UVC frame sizes.
+0024 sends frames for one LAN device straight to it (ARP), not via the gateway: the router would not hairpin.
+0025 prints: `PRINT.PWG` on the SD root goes to `Printer=` in `[Print]` of `bluescsi.ini` over IPPS (the
+printer's self-signed certificate is accepted, for that connection only), then becomes `PRINTED.PWG` or `FAILED.PWG`.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.

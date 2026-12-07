@@ -1,0 +1,117 @@
+From fb6a4fffff97a5b2c50f33c8da5e76bb317980e4 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 7 Dec 2026 23:15:17 +0000
+Subject: [PATCH 1/2] Reach one LAN device directly, not via the gateway
+
+Every frame went to the router, which does not send it back out of the
+port it came in on, so a printer on the same LAN was unreachable.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/proxy/proxy_lwip.c | 38 ++++++++++++++++++++++++++++++++------
+ src/proxy/proxy_lwip.h |  2 ++
+ 2 files changed, 34 insertions(+), 6 deletions(-)
+
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+index 132f5593..bc0f47a2 100644
+--- a/src/proxy/proxy_lwip.c
++++ b/src/proxy/proxy_lwip.c
+@@ -28,6 +28,11 @@ static struct netif px_netif, up_netif;
+ static uint8_t host_mac[6], gw_mac[6], host_ip[4], gw_ip[4], dns_ip[4];
+ static bool started, up_started, host_known, gw_ip_known, gw_mac_known, dns_known, gw_guessed;
+ static uint32_t arp_sent_ms;
++// One device on the 5160's own LAN (a printer), reached directly: home routers need not
++// forward a frame back out of the port it came in on
++static uint8_t peer_ip[4], peer_mac[6];
++static bool peer_ip_known, peer_mac_known;
++static uint32_t peer_arp_ms;
+ static uint8_t frame[14 + 1500];
+ 
+ // Frames for the BlueSCSI's own connections arrive inside the radio driver's callback, which can
+@@ -64,11 +69,12 @@ static err_t px_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
+ 
+ static err_t up_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
+ {
+-    (void)n; (void)dst;
++    (void)n;
+     if (p->tot_len > sizeof(frame) - 14)
+         return ERR_IF;
+-    // Everything goes to the gateway: the BlueSCSI only talks to the internet
+-    wrap(gw_mac, host_mac, p);
++    // Everything goes to the gateway, except the one LAN device set by proxy_lan_peer()
++    bool to_peer = peer_mac_known && dst != NULL && memcmp(&dst->addr, peer_ip, 4) == 0;
++    wrap(to_peer ? peer_mac : gw_mac, host_mac, p);
+     return cyw43_send_ethernet(&cyw43_state, 0, 14 + p->tot_len, frame, false) == 0 ? ERR_OK : ERR_IF;
+ }
+ 
+@@ -189,7 +195,7 @@ static void snoop_dhcp(const uint8_t *buf, size_t len, unsigned ihl)
+     }
+ }
+ 
+-static void send_arp_for_gateway(void)
++static void send_arp_for(const uint8_t *target)
+ {
+     uint8_t a[42];
+     memset(a, 0xFF, 6);
+@@ -199,10 +205,20 @@ static void send_arp_for_gateway(void)
+     memcpy(a + 22, host_mac, 6);
+     memcpy(a + 28, host_ip, 4);
+     memset(a + 32, 0, 6);
+-    memcpy(a + 38, gw_ip, 4);
++    memcpy(a + 38, target, 4);
+     cyw43_send_ethernet(&cyw43_state, 0, sizeof(a), a, false);
+ }
+ 
++void proxy_lan_peer(const uint8_t ip[4])
++{
++    if (peer_ip_known && memcmp(peer_ip, ip, 4) == 0)
++        return;
++    memcpy(peer_ip, ip, 4);
++    peer_ip_known = true;
++    peer_mac_known = false;
++    peer_arp_ms = 0;
++}
++
+ bool proxy_frame_from_host(const uint8_t *buf, size_t len)
+ {
+     struct pbuf *p;
+@@ -245,6 +261,11 @@ bool proxy_frame_from_wifi(const uint8_t *buf, size_t len)
+             memcpy(gw_mac, buf + 22, 6);
+             gw_mac_known = true;
+         }
++        if (peer_ip_known && memcmp(buf + 28, peer_ip, 4) == 0)
++        {
++            memcpy(peer_mac, buf + 22, 6);
++            peer_mac_known = true;
++        }
+         return false;   // still the 5160's
+     }
+ 
+@@ -291,7 +312,12 @@ void proxy_poll(void)
+     if (host_known && gw_ip_known && !gw_mac_known && now - arp_sent_ms > 5000)
+     {
+         arp_sent_ms = now;
+-        send_arp_for_gateway();
++        send_arp_for(gw_ip);
++    }
++    if (host_known && peer_ip_known && !peer_mac_known && now - peer_arp_ms > 1000)
++    {
++        peer_arp_ms = now;
++        send_arp_for(peer_ip);
+     }
+     if (!up_started && host_known && gw_mac_known)
+         up_start();
+diff --git a/src/proxy/proxy_lwip.h b/src/proxy/proxy_lwip.h
+index bea4e7a2..56090f3f 100644
+--- a/src/proxy/proxy_lwip.h
++++ b/src/proxy/proxy_lwip.h
+@@ -25,4 +25,6 @@ void proxy_poll(void);
+ #ifdef __cplusplus
+ }
+ #endif
++// Reach this LAN address directly (ARP), not through the gateway
++void proxy_lan_peer(const uint8_t ip[4]);
+ #endif
+-- 
+2.56.0.windows.4
+
