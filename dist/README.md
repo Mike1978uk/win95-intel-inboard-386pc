@@ -35,6 +35,7 @@ says what was and was not tested.
 | **SCSI cache settings reader** - lists each SCSI device's read and write cache (`SCSICACH.EXE`, Windows 95) | [`scsicache/`](scsicache/) |
 | **Remote control agent for DOS** - run programs and copy files on the machine over the network (`V9XAGNT.EXE`) | [`dos-agent/`](dos-agent/) |
 | **Internet clock sync** - sets the Windows clock from an SNTP server and stores it in a battery clock (`TIMESYNC.EXE`, Windows 95) | [`timesync/`](timesync/) |
+| **BlueSCSI Toolbox for Windows 95** - SD card files, restart, and the BlueSCSI's internet clock as an RTC for PCs without one (`TBGET.EXE`) | [`tbget/`](tbget/) |
 
 ## Firmware
 
