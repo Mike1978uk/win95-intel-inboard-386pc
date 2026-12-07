@@ -17,6 +17,12 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 Detail: [`dist/daynaport/README.md`](../dist/daynaport/README.md).
 
+## Internet clock and HTTPS proxy
+
+Two later firmware additions (patches 0019, 0020 and the proxy before them): the board fetches the time over the
+internet and hands it to the PC as a clock, and acts as a web proxy that fetches `https://` pages so the PC
+never does the encryption. Install and use: [`docs/bluescsi_extras_guide.md`](../docs/bluescsi_extras_guide.md).
+
 ## Who this is for
 
 The idea is not specific to this machine. Anyone with a vintage PC and a SCSI card Windows 95 can drive gets a Wi-Fi network adapter with no free slot or IRQ, and a way to update the board's firmware from the PC itself. What is machine-specific, and what was only tested here:
