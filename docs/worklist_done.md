@@ -2,6 +2,7 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **BlueSCSI internet clock and RTC for the host (owner, 12-07)** - firmware 0019: the Pico learns the network from the 5160's DHCP or traffic (gateway by its own ARP), fetches SNTP at boot and daily; Toolbox DDh "TIME" returns it, `TBGET -time`/`-settime`. Set 25 s after boot; matched the host to the second. -> bluescsi/firmware/README.md
 - [x] **Internet clock sync, TIMESYNC (owner, 12-07)** - SNTP at startup, then `SMWCLOCK C` stores it in the SmartWatch (works from a DOS box); first run moved the clock 28.0 s, later runs under 0.1 s. Battery-clock command is an option for other machines. -> dist/timesync/README.md
 - [x] **#50 Wi-Fi keep-alive and tray (12-07)** - firmware 0013-0015 (rejoin while powered, report the join outcome), TLS image as ID 5 LUN 2 (0011), SD delete (0012); tray messages after join/pause/resume, no Exit, one copy only, Start menu entry. Owner passed all four tray checks on boot 642. -> bluescsi/firmware/README.md
 - [x] **#50 Pad DaynaPORT WRITEs to whole blocks (12-05)** - firmware 0008 takes the pad, DAYNANET pads when `1C 7F` reports it; 0 PIO bytes out, PC -> 5160 89-100 KB/s. -> docs/captures/2026-12-05_blockwrite_card/
