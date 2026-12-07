@@ -27,6 +27,9 @@ push (exact paths, `git commit -F`, push from PowerShell, trailer Claude Opus 5.
 2. **Camera frames**: isochronous host on RP2350 (lead: adafruit/circuitpython PR #11450); frames to the 5160.
    `docs/video_via_pico_research_2026_12_07.md`.
 3. Ethernet driver boot hang, on the desk (second BlueSCSI available).
+   New docks bought (owner, 12-07): Targus ACP45EUZ, PAEPRO92E and PA075E, plus other USB devices. First read
+   each one's USB IDs and descriptors on the PC (scratchpad `u.cs` method); a different Ethernet chip may avoid
+   the ADM8515 hang.
 4. IE with proxy 172.31.86.1:8080; browser phase 4 (simplifier). YouTube links via an Invidious-style page plus a
    network converter (yt-dlp, ffmpeg): `docs/browser_design_2026_12_06.md`.
 5. Bluetooth plan doc before code: tethering (as Kevin's PicoPCMCIA does), gamepad, headphones and headset mic as a
