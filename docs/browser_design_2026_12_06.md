@@ -74,6 +74,12 @@ Each phase is tested on the card before the next; commits after the test.
    Windows 95's own port range (`netstat` showed none open).
 3. TLS 1.3 upstream with mbedTLS: `https://` pages through the same proxy. Check certificates against the
    SD-card roots and the clock.
+   Done 12-07 (patch 0020) with BearSSL instead, already linked for the TLS device: TLS 1.2, no added flash.
+   URL form `http://172.31.86.1:8080/https://host/path`. On the card: google.com, example.com, github.com,
+   vogons.org and bbc.co.uk (885 KB, 13 s) fetched; expired, wrong-host and self-signed certificates refused
+   (502). Roots: 33 in `cacerts.pem` on the SD root (Windows store and Mozilla's list via curl). Clock from
+   patch 0019. 24 KB heap per secure connection, two at once. Wikipedia untested: its 5 KB reply header is
+   over the V9x agent's download limit, not the proxy's. IE's own `https://` goes by CONNECT, still 501.
 4. Simplifier: whitelist streamer, page budget; measure bytes over the bus before and after for a few sites.
 5. Images: JPEG to small GIF.
 6. The 5160 browser: MicroWeb core with `src/Windows/` brought to Windows 95 (Winsock 1.1, period compiler),
