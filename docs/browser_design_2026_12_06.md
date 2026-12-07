@@ -67,6 +67,11 @@ Each phase is tested on the card before the next; commits after the test.
    Done 12-07: 172.31.86.1 answers in 6 ms, TTL 255; router pings unchanged. lwIP 2.2.1, IP-only netif, no ARP;
    +24,184 B static RAM, +25,376 B flash (`src/proxy/` in the firmware, patch 0016).
 2. Plain HTTP proxy, no TLS: IE on the 5160 with the proxy set fetches an `http://` page. Proves the split.
+   Done 12-07 (patch 0018): the 5160 fetched `http://example.com/` through 172.31.86.1:8080, HTTP 200, 577 B,
+   using the URL prefix form (`http://172.31.86.1:8080/http://host/path`, for clients with no proxy setting).
+   The Pico's connections leave from the 5160's IP on ports 49152 and up; the gateway is learned from its ARP
+   traffic and used as DNS. Static RAM now 393,780 B, heap 128 KB. Not yet tried: IE with the proxy set;
+   Windows 95's own port range (`netstat` showed none open).
 3. TLS 1.3 upstream with mbedTLS: `https://` pages through the same proxy. Check certificates against the
    SD-card roots and the clock.
 4. Simplifier: whitelist streamer, page budget; measure bytes over the bus before and after for a few sites.
