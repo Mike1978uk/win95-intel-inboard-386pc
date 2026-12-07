@@ -38,14 +38,14 @@ The T130B is an 8-bit ISA SCSI card with no DMA, so the machine's DMA limits can
 | ID | Device |
 |---|---|
 | 0 | Fujitsu magneto-optical drive |
+| 1 | Yamaha CD-RW |
 | 2 | Nakamichi CD changer |
 | 3 | Zip 100 |
 | 4 | HP DAT tape |
-| not recorded | Yamaha CD-RW |
 | 5 | BlueSCSI (see [bluescsi.md](bluescsi.md)); an Iomega Jaz was seen here on 2026-10-21, before the BlueSCSI |
 | 6 | UMAX scanner |
 
-(IDs from [the T130B README](../drivers/trantor_t130b/README.md) and [`docs/5160_tuned_config.md`](../docs/5160_tuned_config.md); the README does not give the Yamaha's ID, and the Jaz's current ID is not recorded. The BlueSCSI was added after the 2026-09-06 run.)
+(IDs from [the T130B README](../drivers/trantor_t130b/README.md) and [`docs/5160_tuned_config.md`](../docs/5160_tuned_config.md); the Yamaha's ID is from the owner, 2026-12-07; the Jaz's current ID is not recorded. The BlueSCSI was added after the 2026-09-06 run.)
 
 **An interrupt for the card.** Every interrupt line on the XT's single interrupt controller was in use. The 3Com network card ran at "IRQ 9", which on this bus is IRQ 2; a patch to Windows' interrupt handler delivers it, which freed IRQ 3 for the T130B. A 1 MB copy to the Zip took 14.3 s on IRQ 3 against 18.9 s polled ([#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42), 2026-09-27).
 
