@@ -1,0 +1,493 @@
+From 73d8ca34b7d5ee3fcb88c9d5de00886950ad9956 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard-project@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 16:11:23 +0000
+Subject: [PATCH] Fetch https:// pages through the proxy
+
+A URL given as /https://host/path is fetched over TLS with BearSSL,
+checked against root certificates in cacerts.pem on the SD card and the
+internet clock. .pem files are no longer taken for disk images, and a
+CRLF certificate file now loads.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt               |   2 +-
+ src/BlueSCSI_disk.cpp        |   1 +
+ src/BlueSCSI_tls_anchors.cpp |  24 +++++-
+ src/proxy/proxy_http.c       | 146 ++++++++++++++++++++++++++++++++---
+ src/proxy/tls_up.c           | 112 +++++++++++++++++++++++++++
+ src/proxy/tls_up.h           |  19 +++++
+ 6 files changed, 290 insertions(+), 14 deletions(-)
+ create mode 100644 src/proxy/tls_up.c
+ create mode 100644 src/proxy/tls_up.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e07a0aa4..803cf856 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -388,7 +388,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     # BlueSCSI Pico 2 with DaynaPORT (Pico 2 W)
+-    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/net_time.c)
++    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/net_time.c src/proxy/tls_up.c)
+     target_include_directories(BlueSCSI PRIVATE src/proxy)
+     target_compile_definitions(BlueSCSI PRIVATE
+         BLUESCSI_PROXY
+diff --git a/src/BlueSCSI_disk.cpp b/src/BlueSCSI_disk.cpp
+index fecd8564..60313336 100644
+--- a/src/BlueSCSI_disk.cpp
++++ b/src/BlueSCSI_disk.cpp
+@@ -935,6 +935,7 @@ bool scsiDiskFilenameValid(const char* name)
+             ".rom_loaded", ".cue", ".txt", ".rtf", ".md", ".nfo", ".pdf", ".doc", 
+ 	    ".ini", ".mid", ".midi", ".aiff", ".mp3", ".m4a",
+             ".ori", // Kiosk mode original images
++            ".pem", // TLS root certificates, whose file name may start with a device prefix
+             NULL
+         };
+         const char *archive_exts[] = {
+diff --git a/src/BlueSCSI_tls_anchors.cpp b/src/BlueSCSI_tls_anchors.cpp
+index 6e0fe8f9..5e90e597 100644
+--- a/src/BlueSCSI_tls_anchors.cpp
++++ b/src/BlueSCSI_tls_anchors.cpp
+@@ -38,6 +38,7 @@ extern SdFs SD;
+ 
+ #define TLS_ANCHOR_DN_MAX 512
+ #define TLS_ANCHOR_DIR "tls"
++#define TLS_ANCHOR_FILE "cacerts.pem"
+ 
+ static br_x509_trust_anchor *sd_anchors = NULL;
+ static size_t sd_anchors_count = 0;
+@@ -186,8 +187,10 @@ static int tls_load_pem(anchor_loader *ld, FsFile &file, const char *filename)
+ 
+             switch (br_pem_decoder_event(&ld->pd)) {
+             case BR_PEM_BEGIN_OBJ:
+-                ld->in_cert = (strcmp(br_pem_decoder_name(&ld->pd),
+-                    "CERTIFICATE") == 0);
++                // A CRLF file leaves the closing dashes on the name
++                ld->in_cert = (strncmp(br_pem_decoder_name(&ld->pd),
++                    "CERTIFICATE", 11) == 0 && strspn(br_pem_decoder_name(&ld->pd) + 11, "-") ==
++                    strlen(br_pem_decoder_name(&ld->pd) + 11));
+                 if (ld->in_cert) {
+                     tls_begin_cert(ld);
+                     br_pem_decoder_setdest(&ld->pd, tls_x509_push, &ld->xd);
+@@ -221,7 +224,22 @@ void tlsLoadTrustAnchors()
+ 
+     dir = SD.open(TLS_ANCHOR_DIR, O_RDONLY);
+     if (!dir.isOpen() || !dir.isDir()) {
+-        logmsg("TLS: root certificate directory \"" TLS_ANCHOR_DIR "\" not "
++        // The Toolbox can only put files in the card's top folder, so the roots may be there
++        file = SD.open(TLS_ANCHOR_FILE, O_RDONLY);
++        if (file.isOpen()) {
++            anchor_loader *ld = (anchor_loader *)malloc(sizeof(anchor_loader));
++            if (ld != NULL) {
++                tls_load_pem(ld, file, TLS_ANCHOR_FILE);
++                free(ld);
++            }
++            file.close();
++            tls_trust_anchors = sd_anchors;
++            tls_trust_anchors_count = sd_anchors_count;
++            logmsg("TLS: loaded ", (int)tls_trust_anchors_count, " root certificate",
++                (tls_trust_anchors_count == 1 ? "" : "s"), " from " TLS_ANCHOR_FILE);
++            return;
++        }
++        logmsg("TLS: neither the \"" TLS_ANCHOR_DIR "\" directory nor " TLS_ANCHOR_FILE " "
+             "found, certificate validation will fail");
+         return;
+     }
+diff --git a/src/proxy/proxy_http.c b/src/proxy/proxy_http.c
+index 4b2bf01b..7328d7b3 100644
+--- a/src/proxy/proxy_http.c
++++ b/src/proxy/proxy_http.c
+@@ -1,5 +1,6 @@
+-// Plain HTTP proxy on the proxy address. A browser on the 5160 sends "GET http://host/path";
+-// the proxy fetches it as HTTP/1.0 with "Connection: close" and relays the reply unchanged.
++// HTTP proxy on the proxy address. A browser on the 5160 sends "GET http://host/path"; the proxy
++// fetches it as HTTP/1.0 with "Connection: close" and relays the reply unchanged. A URL given as
++// "/https://host/path" is fetched over TLS (tls_up.c), so the 5160 never handles ciphertext.
+ // One request per connection keeps the state small: the server's close ends the reply.
+ #include <string.h>
+ #include <strings.h>
+@@ -7,6 +8,8 @@
+ #include "lwip/tcp.h"
+ #include "lwip/dns.h"
+ #include "proxy_lwip.h"
++#include "tls_up.h"
++#include <bearssl.h>
+ 
+ #define SESSIONS   4
+ #define HEAD_MAX   2048
+@@ -20,6 +23,10 @@ struct sess {
+     struct tcp_pcb *c, *u;      // client (the 5160), upstream (the server)
+     struct pbuf *to_c, *to_u;   // one held pbuf each way, waiting for send space
+     bool c_eof, u_eof;
++    bool secure, got_app;
++    struct tls_up *tls;
++    struct pbuf *tin;           // ciphertext from the server, not yet given to the engine
++    u16_t out_off;              // request bytes given to the engine so far
+     u16_t port;
+     u16_t hlen, olen;
+     char host[128];
+@@ -62,6 +69,8 @@ static void sess_end(struct sess *s)
+     if (s->u) pcb_close(s->u);
+     if (s->to_c) pbuf_free(s->to_c);
+     if (s->to_u) pbuf_free(s->to_u);
++    if (s->tin) pbuf_free(s->tin);
++    tls_up_free(s->tls);
+     memset(s, 0, sizeof(*s));
+ }
+ 
+@@ -111,12 +120,98 @@ static void maybe_finish(struct sess *s)
+     }
+ }
+ 
++// Move whatever the TLS engine and the two connections can take, until nothing moves
++static void tls_pump(struct sess *s)
++{
++    for (int round = 0; round < 64 && s->tls; round++)
++    {
++        unsigned st = tls_up_state(s->tls);
++        unsigned char *buf;
++        size_t len, n;
++
++        if (st & BR_SSL_CLOSED)
++        {
++            int e = tls_up_error(s->tls);
++            if (e != 0 && !s->got_app)
++            {
++                char why[80];
++                snprintf(why, sizeof(why), "the secure connection failed (BearSSL error %d)", e);
++                reply_error(s, "502 Bad Gateway", why);
++            }
++            else
++                sess_end(s);
++            return;
++        }
++        if ((st & BR_SSL_SENDREC) && s->u)
++        {
++            buf = tls_up_buf(s->tls, TLS_SENDREC, &len);
++            n = LWIP_MIN(len, tcp_sndbuf(s->u));
++            if (n > 0 && tcp_write(s->u, buf, (u16_t)n, TCP_WRITE_FLAG_COPY) == ERR_OK)
++            {
++                tcp_output(s->u);
++                tls_up_ack(s->tls, TLS_SENDREC, n);
++                continue;
++            }
++        }
++        if ((st & BR_SSL_RECVAPP) && s->c)
++        {
++            buf = tls_up_buf(s->tls, TLS_RECVAPP, &len);
++            n = LWIP_MIN(len, tcp_sndbuf(s->c));
++            if (n > 0 && tcp_sndqueuelen(s->c) <= TCP_SND_QUEUELEN - 4
++                && tcp_write(s->c, buf, (u16_t)n, TCP_WRITE_FLAG_COPY) == ERR_OK)
++            {
++                tcp_output(s->c);
++                tls_up_ack(s->tls, TLS_RECVAPP, n);
++                s->got_app = true;
++                continue;
++            }
++        }
++        if ((st & BR_SSL_SENDAPP) && s->out_off < s->olen)
++        {
++            buf = tls_up_buf(s->tls, TLS_SENDAPP, &len);
++            n = LWIP_MIN(len, (size_t)(s->olen - s->out_off));
++            memcpy(buf, s->out + s->out_off, n);
++            tls_up_ack(s->tls, TLS_SENDAPP, n);
++            s->out_off += (u16_t)n;
++            if (s->out_off == s->olen)
++                tls_up_ack(s->tls, TLS_FLUSH, 0);
++            continue;
++        }
++        if ((st & BR_SSL_RECVREC) && s->tin)
++        {
++            buf = tls_up_buf(s->tls, TLS_RECVREC, &len);
++            n = LWIP_MIN(len, s->tin->tot_len);
++            pbuf_copy_partial(s->tin, buf, (u16_t)n, 0);
++            s->tin = pbuf_free_header(s->tin, (u16_t)n);
++            if (s->u)
++                tcp_recved(s->u, (u16_t)n);
++            tls_up_ack(s->tls, TLS_RECVREC, n);
++            continue;
++        }
++        break;
++    }
++    // The server closed without a TLS close: done once everything it sent has been passed on
++    if (s->tls && s->u_eof && s->tin == NULL && !(tls_up_state(s->tls) & BR_SSL_RECVAPP))
++        sess_end(s);
++}
++
+ static err_t u_recv(void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err)
+ {
+     struct sess *s = arg;
+     (void)err;
+     if (s == NULL) { if (p) pbuf_free(p); return ERR_OK; }
+     s->idle = 0;
++    if (s->secure)
++    {
++        if (p == NULL)
++            s->u_eof = true;
++        else if (s->tin == NULL)
++            s->tin = p;
++        else
++            pbuf_cat(s->tin, p);
++        tls_pump(s);
++        return ERR_OK;
++    }
+     if (p == NULL)
+     {
+         s->u_eof = true;
+@@ -135,7 +230,9 @@ static err_t c_sent(void *arg, struct tcp_pcb *pcb, u16_t len)
+     struct sess *s = arg;
+     (void)pcb; (void)len;
+     if (s == NULL) return ERR_OK;
+-    if (push(s->c, s->u, &s->to_c))
++    if (s->secure)
++        tls_pump(s);
++    else if (push(s->c, s->u, &s->to_c))
+         maybe_finish(s);
+     return ERR_OK;
+ }
+@@ -145,7 +242,10 @@ static err_t u_sent(void *arg, struct tcp_pcb *pcb, u16_t len)
+     struct sess *s = arg;
+     (void)pcb; (void)len;
+     if (s == NULL) return ERR_OK;
+-    push(s->u, s->c, &s->to_u);
++    if (s->secure)
++        tls_pump(s);
++    else
++        push(s->u, s->c, &s->to_u);
+     return ERR_OK;
+ }
+ 
+@@ -166,6 +266,16 @@ static err_t u_connected(void *arg, struct tcp_pcb *pcb, err_t err)
+     struct sess *s = arg;
+     if (s == NULL || err != ERR_OK) return ERR_OK;
+     s->state = S_RELAY;
++    if (s->secure)
++    {
++        const char *why;
++        s->tls = tls_up_new(s->host, &why);
++        if (s->tls == NULL)
++            reply_error(s, "503 Service Unavailable", why);
++        else
++            tls_pump(s);
++        return ERR_OK;
++    }
+     tcp_write(pcb, s->out, s->olen, TCP_WRITE_FLAG_COPY);
+     tcp_output(pcb);
+     push(s->u, s->c, &s->to_u);     // any request body that came with the head
+@@ -231,7 +341,14 @@ static void parse_head(struct sess *s, u16_t head_end)
+         return;
+     }
+     url = sp1 + 1;
+-    // "GET /http://host/path" also works, for clients with no proxy setting
++    // "GET /http://host/path" also works, for clients with no proxy setting; "/https://" fetches
++    // the page over TLS
++    if (sp2 - url > 9 && url[0] == '/' && strncasecmp(url + 1, "https://", 8) == 0)
++    {
++        s->secure = true;
++        url += 9;
++        goto have_host;
++    }
+     if (sp2 - url > 8 && url[0] == '/' && strncasecmp(url + 1, "http://", 7) == 0)
+         url++;
+     if (sp2 - url < 8 || strncasecmp(url, "http://", 7) != 0)
+@@ -240,6 +357,7 @@ static void parse_head(struct sess *s, u16_t head_end)
+         return;
+     }
+     url += 7;
++have_host:
+     path = memchr(url, '/', sp2 - url);
+     if (path == NULL) path = sp2;
+     colon = memchr(url, ':', path - url);
+@@ -247,7 +365,7 @@ static void parse_head(struct sess *s, u16_t head_end)
+     if (hostlen == 0 || hostlen >= sizeof(s->host)) { reply_error(s, "400 Bad Request", "bad host"); return; }
+     memcpy(s->host, url, hostlen);
+     s->host[hostlen] = 0;
+-    s->port = 80;
++    s->port = s->secure ? 443 : 80;
+     if (colon)
+     {
+         s->port = 0;
+@@ -259,7 +377,7 @@ static void parse_head(struct sess *s, u16_t head_end)
+     n = snprintf(s->out, sizeof(s->out), "%.*s %.*s HTTP/1.0\r\n", (int)(sp1 - s->head), s->head,
+         path == sp2 ? 1 : (int)(sp2 - path), path == sp2 ? "/" : path);
+     // The server's name, whatever the client put there (a client using the URL prefix names the proxy)
+-    if (s->port == 80)
++    if (s->port == (s->secure ? 443 : 80))
+         n += snprintf(s->out + n, sizeof(s->out) - n, "Host: %s\r\n", s->host);
+     else
+         n += snprintf(s->out + n, sizeof(s->out) - n, "Host: %s:%u\r\n", s->host, s->port);
+@@ -341,7 +459,8 @@ static err_t c_recv(void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err)
+     if (s->to_u != NULL)
+         return ERR_MEM;
+     s->to_u = p;
+-    push(s->u, pcb, &s->to_u);
++    if (!s->secure)     // over TLS a body is not sent yet: it would go out unencrypted
++        push(s->u, pcb, &s->to_u);
+     return ERR_OK;
+ }
+ 
+@@ -359,8 +478,15 @@ static err_t c_poll(void *arg, struct tcp_pcb *pcb)
+     struct sess *s = arg;
+     (void)pcb;
+     if (s == NULL) return ERR_OK;
+-    push(s->c, s->u, &s->to_c);
+-    push(s->u, s->c, &s->to_u);
++    if (s->secure)
++        tls_pump(s);
++    else
++    {
++        push(s->c, s->u, &s->to_c);
++        push(s->u, s->c, &s->to_u);
++    }
++    if (s->state == S_FREE)
++        return ERR_OK;
+     if (++s->idle > IDLE_POLLS)
+     {
+         pcb_detach(s->c);
+diff --git a/src/proxy/tls_up.c b/src/proxy/tls_up.c
+new file mode 100644
+index 00000000..a0dc15f8
+--- /dev/null
++++ b/src/proxy/tls_up.c
+@@ -0,0 +1,112 @@
++// TLS for the proxy's connections to servers, with BearSSL, the library the TLS device already
++// links. Certificates are checked against the SD card's roots and the internet clock (net_time.c).
++// Engine steps that may run handshake crypto go to core 1: core 0's stack is 3 KB, too small for
++// BearSSL's RSA and elliptic-curve code.
++#include <stdlib.h>
++#include <string.h>
++#include <bearssl.h>
++#include "pico/rand.h"
++#include "net_time.h"
++#include "tls_up.h"
++
++extern const br_x509_trust_anchor *tls_trust_anchors;
++extern size_t tls_trust_anchors_count;
++void platform_run_on_core1(void (*func)(void));
++
++struct tls_up {
++    br_ssl_client_context sc;
++    br_x509_minimal_context xc;
++    unsigned char iobuf[BR_SSL_BUFSIZE_MONO];   // one record buffer: HTTP sends, then receives
++};
++
++static int live;
++
++static struct {
++    int op;
++    struct tls_up *t;
++    size_t len;
++    const char *host;
++} call;
++
++static void on_core1(void)
++{
++    br_ssl_engine_context *eng = &call.t->sc.eng;
++    switch (call.op)
++    {
++        case 0: br_ssl_client_reset(&call.t->sc, call.host, 0); break;
++        case TLS_RECVREC: br_ssl_engine_recvrec_ack(eng, call.len); break;
++        case TLS_RECVAPP: br_ssl_engine_recvapp_ack(eng, call.len); break;
++        case TLS_SENDREC: br_ssl_engine_sendrec_ack(eng, call.len); break;
++        case TLS_SENDAPP: br_ssl_engine_sendapp_ack(eng, call.len); break;
++        case TLS_FLUSH: br_ssl_engine_flush(eng, 0); break;
++    }
++}
++
++static void run(struct tls_up *t, int op, size_t len, const char *host)
++{
++    call.op = op;
++    call.t = t;
++    call.len = len;
++    call.host = host;
++    platform_run_on_core1(on_core1);
++}
++
++struct tls_up *tls_up_new(const char *host, const char **why)
++{
++    struct tls_up *t;
++    uint64_t now;
++    uint32_t age, seed[8];
++
++    if (tls_trust_anchors_count == 0) { *why = "no root certificates on the SD card (cacerts.pem)"; return NULL; }
++    if (!net_time_now(&now, &age)) { *why = "the BlueSCSI clock is not set yet; try again in a minute"; return NULL; }
++    if (live >= TLS_UP_MAX) { *why = "too many secure connections at once"; return NULL; }
++    t = malloc(sizeof(*t));
++    if (t == NULL) { *why = "out of memory for a secure connection"; return NULL; }
++    live++;
++
++    br_ssl_client_init_full(&t->sc, &t->xc, tls_trust_anchors, tls_trust_anchors_count);
++    br_x509_minimal_set_time(&t->xc, (uint32_t)(now / 86400) + 719528, (uint32_t)(now % 86400));
++    br_ssl_engine_set_buffer(&t->sc.eng, t->iobuf, sizeof(t->iobuf), 0);
++    for (int i = 0; i < 8; i++)
++        seed[i] = get_rand_32();
++    br_ssl_engine_inject_entropy(&t->sc.eng, seed, sizeof(seed));
++    run(t, 0, 0, host);
++    return t;
++}
++
++void tls_up_free(struct tls_up *t)
++{
++    if (t == NULL)
++        return;
++    free(t);
++    live--;
++}
++
++unsigned tls_up_state(struct tls_up *t)
++{
++    return br_ssl_engine_current_state(&t->sc.eng);
++}
++
++int tls_up_error(struct tls_up *t)
++{
++    return br_ssl_engine_last_error(&t->sc.eng);
++}
++
++unsigned char *tls_up_buf(struct tls_up *t, int which, size_t *len)
++{
++    br_ssl_engine_context *eng = &t->sc.eng;
++    switch (which)
++    {
++        case TLS_RECVREC: return br_ssl_engine_recvrec_buf(eng, len);
++        case TLS_RECVAPP: return br_ssl_engine_recvapp_buf(eng, len);
++        case TLS_SENDREC: return br_ssl_engine_sendrec_buf(eng, len);
++        case TLS_SENDAPP: return br_ssl_engine_sendapp_buf(eng, len);
++    }
++    *len = 0;
++    return NULL;
++}
++
++void tls_up_ack(struct tls_up *t, int which, size_t len)
++{
++    run(t, which, len, NULL);
++}
+diff --git a/src/proxy/tls_up.h b/src/proxy/tls_up.h
+new file mode 100644
+index 00000000..b2ec98d3
+--- /dev/null
++++ b/src/proxy/tls_up.h
+@@ -0,0 +1,19 @@
++#ifndef TLS_UP_H
++#define TLS_UP_H
++#include <stddef.h>
++
++// At most this many secure connections at once: about 24 KB of heap each
++#define TLS_UP_MAX 2
++
++// Engine buffers, and acks; TLS_FLUSH pushes buffered application data out as a record
++enum { TLS_RECVREC = 1, TLS_RECVAPP, TLS_SENDREC, TLS_SENDAPP, TLS_FLUSH };
++
++// The BearSSL engine state bits (BR_SSL_CLOSED, BR_SSL_SENDREC, ...)
++struct tls_up;
++struct tls_up *tls_up_new(const char *host, const char **why);
++void tls_up_free(struct tls_up *t);
++unsigned tls_up_state(struct tls_up *t);
++int tls_up_error(struct tls_up *t);
++unsigned char *tls_up_buf(struct tls_up *t, int which, size_t *len);
++void tls_up_ack(struct tls_up *t, int which, size_t len);
++#endif
+-- 
+2.56.0.windows.4
+
