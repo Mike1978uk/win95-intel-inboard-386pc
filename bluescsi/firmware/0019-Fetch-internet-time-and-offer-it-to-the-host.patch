@@ -1,0 +1,549 @@
+From 00c68e82dc510042f4d99b051d2546f454f3d25a Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard-project@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 15:46:59 +0000
+Subject: [PATCH] Fetch internet time and offer it to the host
+
+The Pico learns the network from the host's DHCP reply or traffic, sets
+its clock by SNTP at boot and daily, and answers Toolbox DDh "TIME", so a
+PC with no battery clock can take its time from the BlueSCSI.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |   2 +-
+ .../BlueSCSI_platform_network.cpp             |  15 ++
+ src/BlueSCSI_Toolbox.cpp                      |  30 +++
+ src/BlueSCSI_Toolbox.h                        |   4 +
+ src/proxy/net_time.c                          | 114 +++++++++++
+ src/proxy/net_time.h                          |  14 ++
+ src/proxy/proxy_lwip.c                        | 182 +++++++++++++-----
+ 7 files changed, 313 insertions(+), 48 deletions(-)
+ create mode 100644 src/proxy/net_time.c
+ create mode 100644 src/proxy/net_time.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index f57dac3d..e07a0aa4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -388,7 +388,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     # BlueSCSI Pico 2 with DaynaPORT (Pico 2 W)
+-    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c)
++    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/net_time.c)
+     target_include_directories(BlueSCSI PRIVATE src/proxy)
+     target_compile_definitions(BlueSCSI PRIVATE
+         BLUESCSI_PROXY
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 66901923..d3d8ad58 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -30,6 +30,21 @@ extern "C" {
+ #include <pico/unique_id.h>
+ #ifdef BLUESCSI_PROXY
+ #include "proxy_lwip.h"
++#include <time.h>
++
++// The log is C++; the IP side is C
++extern "C" void proxy_log_time(uint32_t unix_secs, uint32_t moved_ms, bool first)
++{
++	time_t t = unix_secs;
++	struct tm tm;
++	char when[24];
++	gmtime_r(&t, &tm);
++	strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", &tm);
++	if (first)
++		logmsg("Clock set from the internet: ", when, " UTC");
++	else
++		logmsg("Clock resynchronised: ", when, " UTC, moved ", (int)moved_ms, " ms");
++}
+ #endif
+ 
+ #ifndef CYW43_IOCTL_GET_RSSI
+diff --git a/src/BlueSCSI_Toolbox.cpp b/src/BlueSCSI_Toolbox.cpp
+index 7e0ee83c..a9f512a2 100644
+--- a/src/BlueSCSI_Toolbox.cpp
++++ b/src/BlueSCSI_Toolbox.cpp
+@@ -20,6 +20,9 @@
+ #include "BlueSCSI_disk.h"
+ #include "BlueSCSI_cdrom.h"
+ #include "BlueSCSI_log.h"
++#ifdef BLUESCSI_PROXY
++#include "net_time.h"
++#endif
+ #include <minIni.h>
+ #include <SdFat.h>
+ extern "C" {
+@@ -709,6 +712,33 @@ extern "C" int scsiToolboxCommand()
+         getEffectiveDir(img_dir);
+         onDeleteFile(img_dir);
+     }
++    else if (unlikely(command == BLUESCSI_TOOLBOX_TIME))
++    {
++        if (memcmp(&scsiDev.cdb[1], "TIME", 4) == 0)
++        {
++            uint64_t secs = 0;
++            uint32_t age = 0;
++            bool valid = false;
++#ifdef BLUESCSI_PROXY
++            valid = net_time_now(&secs, &age);
++#endif
++            memset(scsiDev.data, 0, 16);
++            for (int i = 0; i < 8; i++)
++                scsiDev.data[i] = (uint8_t)(secs >> (56 - 8 * i));
++            scsiDev.data[8] = valid ? 1 : 0;
++            for (int i = 0; i < 4; i++)
++                scsiDev.data[12 + i] = (uint8_t)(age >> (24 - 8 * i));
++            scsiDev.dataLen = 16;
++            scsiDev.phase = DATA_IN;
++        }
++        else
++        {
++            scsiDev.status = CHECK_CONDITION;
++            scsiDev.target->sense.code = ILLEGAL_REQUEST;
++            scsiDev.target->sense.asc = INVALID_FIELD_IN_CDB;
++            scsiDev.phase = STATUS;
++        }
++    }
+     else if (unlikely(command == BLUESCSI_TOOLBOX_REBOOT))
+     {
+         if (memcmp(&scsiDev.cdb[1], "BOOT", 4) == 0)
+diff --git a/src/BlueSCSI_Toolbox.h b/src/BlueSCSI_Toolbox.h
+index b26d4914..c07fed3d 100644
+--- a/src/BlueSCSI_Toolbox.h
++++ b/src/BlueSCSI_Toolbox.h
+@@ -42,6 +42,10 @@
+ // Delete a file in the shared dir: CDB[1..3] "DEL", CDB[4] bit 0 closes an image in use
+ // first (reboot afterwards), DATA OUT is the 33-byte name as for SEND_FILE_PREP.
+ #define BLUESCSI_TOOLBOX_DELETE_FILE    0xDC
++// Wall-clock time, for hosts with no battery clock: CDB[1..4] "TIME"; DATA IN 16 bytes,
++// 0-7 Unix seconds UTC (big-endian), 8 bit 0 set once the time is known, 12-15 seconds
++// since it was last fetched (big-endian). Firmware without network time leaves byte 8 clear.
++#define BLUESCSI_TOOLBOX_TIME           0xDD
+ #define OPEN_RETRO_SCSI_TOO_MANY_FILES 0x0001
+ 
+ // 0xD9 Metadata subcommands (CDB[1])
+diff --git a/src/proxy/net_time.c b/src/proxy/net_time.c
+new file mode 100644
+index 00000000..bb36a3f1
+--- /dev/null
++++ b/src/proxy/net_time.c
+@@ -0,0 +1,114 @@
++// Wall-clock time for the BlueSCSI, from an internet time server (SNTP). The Pico has no battery
++// clock, so the time is fetched at every power-up and again once a day; until then it is unknown,
++// and anything that needs it (certificate dates, a host asking for the time) is told so.
++#include <string.h>
++#include "pico/time.h"
++#include "lwip/udp.h"
++#include "lwip/dns.h"
++#include "net_time.h"
++
++#define NTP_SERVER        "pool.ntp.org"
++#define NTP_PORT          123
++#define UNIX_TO_NTP       2208988800UL
++#define RETRY_MS          30000
++#define RESYNC_MS         (24UL * 3600 * 1000)
++#define REPLY_MS          5000
++
++void proxy_log_time(uint32_t unix_secs, uint32_t moved_ms, bool first);
++
++static struct udp_pcb *pcb;
++static bool have_time, waiting;
++static uint64_t base_unix_us;   // Unix time, in microseconds, at base_mono_us
++static uint64_t base_mono_us;
++static uint64_t sent_mono_us;
++static uint32_t next_try_ms;
++
++bool net_time_now(uint64_t *unix_secs, uint32_t *since_sync)
++{
++    uint64_t mono = time_us_64();
++    if (!have_time)
++        return false;
++    *unix_secs = (base_unix_us + (mono - base_mono_us)) / 1000000;
++    *since_sync = (uint32_t)((mono - base_mono_us) / 1000000);
++    return true;
++}
++
++static void on_reply(void *arg, struct udp_pcb *p, struct pbuf *b, const ip_addr_t *addr, u16_t port)
++{
++    uint8_t pkt[48];
++    uint64_t now_mono = time_us_64(), t, was = 0;
++    uint32_t secs, frac;
++    bool first = !have_time;
++    (void)arg; (void)p; (void)addr; (void)port;
++
++    if (!waiting || b->tot_len < 48)
++    {
++        pbuf_free(b);
++        return;
++    }
++    pbuf_copy_partial(b, pkt, 48, 0);
++    pbuf_free(b);
++    if ((pkt[0] & 7) != 4 || pkt[1] == 0)
++        return;     // not a server reply, or the server is unsynchronised
++    waiting = false;
++
++    secs = (uint32_t)pkt[40] << 24 | (uint32_t)pkt[41] << 16 | (uint32_t)pkt[42] << 8 | pkt[43];
++    frac = (uint32_t)pkt[44] << 24 | (uint32_t)pkt[45] << 16 | (uint32_t)pkt[46] << 8 | pkt[47];
++    t = (uint64_t)(secs - UNIX_TO_NTP) * 1000000 + (((uint64_t)frac * 1000000) >> 32);
++    t += (now_mono - sent_mono_us) / 2;     // half the round trip
++    if (have_time)
++        was = base_unix_us + (now_mono - base_mono_us);
++    base_unix_us = t;
++    base_mono_us = now_mono;
++    have_time = true;
++    next_try_ms = to_ms_since_boot(get_absolute_time()) + RESYNC_MS;
++    proxy_log_time((uint32_t)(t / 1000000), first ? 0 : (uint32_t)((t > was ? t - was : was - t) / 1000), first);
++}
++
++static void send_request(const ip_addr_t *addr)
++{
++    struct pbuf *b = pbuf_alloc(PBUF_TRANSPORT, 48, PBUF_RAM);
++    if (b == NULL)
++        return;
++    memset(b->payload, 0, 48);
++    ((uint8_t *)b->payload)[0] = 0x1B;      // no leap warning, version 3, client
++    sent_mono_us = time_us_64();
++    waiting = true;
++    udp_sendto(pcb, b, addr, NTP_PORT);
++    pbuf_free(b);
++}
++
++static void on_dns(const char *name, const ip_addr_t *addr, void *arg)
++{
++    (void)name; (void)arg;
++    if (addr != NULL)
++        send_request(addr);
++}
++
++void net_time_start(void)
++{
++    if (pcb != NULL)
++        return;
++    pcb = udp_new();
++    if (pcb == NULL)
++        return;
++    udp_bind(pcb, IP_ADDR_ANY, 0);      // a local port of lwIP's own range, which the host never uses
++    udp_recv(pcb, on_reply, NULL);
++    next_try_ms = to_ms_since_boot(get_absolute_time());
++}
++
++void net_time_poll(void)
++{
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    ip_addr_t addr;
++
++    if (pcb == NULL || (int32_t)(now - next_try_ms) < 0)
++        return;
++    // Ask again in 30 s unless a reply moves this on by a day
++    next_try_ms = now + RETRY_MS;
++    if (waiting && time_us_64() - sent_mono_us < (uint64_t)REPLY_MS * 1000)
++        return;
++    waiting = false;
++    if (dns_gethostbyname(NTP_SERVER, &addr, on_dns, NULL) == ERR_OK)
++        send_request(&addr);
++}
+diff --git a/src/proxy/net_time.h b/src/proxy/net_time.h
+new file mode 100644
+index 00000000..49d4d6ab
+--- /dev/null
++++ b/src/proxy/net_time.h
+@@ -0,0 +1,14 @@
++#ifndef NET_TIME_H
++#define NET_TIME_H
++#include <stdbool.h>
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++// Unix time (UTC) and seconds since it was last fetched; false until the first fetch
++bool net_time_now(uint64_t *unix_secs, uint32_t *since_sync);
++#ifdef __cplusplus
++}
++#endif
++#endif
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+index 1cc0fa7d..132f5593 100644
+--- a/src/proxy/proxy_lwip.c
++++ b/src/proxy/proxy_lwip.c
+@@ -1,10 +1,11 @@
+-// The proxy's network side. Two IP-only lwIP interfaces share the 5160's link:
++// The BlueSCSI's own IP side. Two IP-only lwIP interfaces share the 5160's link:
+ //  - "px", the proxy address: frames the 5160 sends to it come here instead of the radio, and
+ //    replies go into the 5160's receive queue as if they came from Wi-Fi;
+-//  - "up", the 5160's own address: the proxy's connections to the internet leave through the radio
+-//    from ports the 5160 never uses, and received frames to those ports come here, not to the 5160.
+-// The proxy address is off the 5160's subnet, so Windows sends to the gateway's MAC and never ARPs
+-// for it; its first frame gives us both MACs and the 5160's IP.
++//  - "up", the 5160's own address: the BlueSCSI's connections to the internet leave through the
++//    radio from ports the 5160 never uses, and received frames to those ports come here.
++// The 5160 owns the address. The BlueSCSI learns it, the gateway and the DNS server from the
++// 5160's DHCP reply, or failing that from its traffic, and finds the gateway's MAC with its own ARP.
++// The proxy address is off the 5160's subnet, so Windows sends to the gateway and never ARPs for it.
+ #include <string.h>
+ #include "pico/time.h"
+ #include "lwip/init.h"
+@@ -19,15 +20,18 @@
+ 
+ int scsiNetworkEnqueue(const uint8_t *buf, size_t len);
+ void proxy_http_start(void);
++void net_time_start(void);
++void net_time_poll(void);
+ 
+ static const uint8_t proxy_ip[4] = { PROXY_IP0, PROXY_IP1, PROXY_IP2, PROXY_IP3 };
+ static struct netif px_netif, up_netif;
+-static uint8_t host_mac[6], gw_mac[6], host_ip[4], gw_ip[4];
+-static bool started, up_started, gw_known;
++static uint8_t host_mac[6], gw_mac[6], host_ip[4], gw_ip[4], dns_ip[4];
++static bool started, up_started, host_known, gw_ip_known, gw_mac_known, dns_known, gw_guessed;
++static uint32_t arp_sent_ms;
+ static uint8_t frame[14 + 1500];
+ 
+-// Frames for the proxy's own connections arrive inside the radio driver's callback, which can run
+-// within any cyw43 ioctl; lwIP is not reentrant, so they wait here for the main-loop poll.
++// Frames for the BlueSCSI's own connections arrive inside the radio driver's callback, which can
++// run within any cyw43 ioctl; lwIP is not reentrant, so they wait here for the main-loop poll.
+ #define RX_SLOTS 8
+ static uint8_t rx_buf[RX_SLOTS][1514];
+ static uint16_t rx_len[RX_SLOTS];
+@@ -50,7 +54,7 @@ static void wrap(const uint8_t *dst, const uint8_t *src, struct pbuf *p)
+ static err_t px_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
+ {
+     (void)n; (void)dst;
+-    if (p->tot_len > sizeof(frame) - 14)
++    if (p->tot_len > sizeof(frame) - 14 || !gw_mac_known)
+         return ERR_IF;
+     // Looks to Windows like a reply routed back by the gateway
+     wrap(host_mac, gw_mac, p);
+@@ -63,7 +67,7 @@ static err_t up_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
+     (void)n; (void)dst;
+     if (p->tot_len > sizeof(frame) - 14)
+         return ERR_IF;
+-    // Everything goes to the gateway: the proxy only talks to the internet
++    // Everything goes to the gateway: the BlueSCSI only talks to the internet
+     wrap(gw_mac, host_mac, p);
+     return cyw43_send_ethernet(&cyw43_state, 0, 14 + p->tot_len, frame, false) == 0 ? ERR_OK : ERR_IF;
+ }
+@@ -94,17 +98,6 @@ struct netif *proxy_route_src(const struct ip4_addr *src, const struct ip4_addr
+     return NULL;
+ }
+ 
+-static void set_dns(void)
+-{
+-    ip_addr_t dns;
+-    // Home routers relay DNS; until the gateway's address is seen, guess x.y.z.1
+-    if (gw_known)
+-        IP_ADDR4(&dns, gw_ip[0], gw_ip[1], gw_ip[2], gw_ip[3]);
+-    else
+-        IP_ADDR4(&dns, host_ip[0], host_ip[1], host_ip[2], 1);
+-    dns_setserver(0, &dns);
+-}
+-
+ static void proxy_start(void)
+ {
+     ip4_addr_t ip, mask, gw;
+@@ -120,6 +113,14 @@ static void proxy_start(void)
+     proxy_http_start();
+ }
+ 
++static void set_dns(void)
++{
++    ip_addr_t dns;
++    const uint8_t *a = dns_known ? dns_ip : gw_ip;   // home routers relay DNS
++    IP_ADDR4(&dns, a[0], a[1], a[2], a[3]);
++    dns_setserver(0, &dns);
++}
++
+ static void up_start(void)
+ {
+     ip4_addr_t ip, mask, gw;
+@@ -132,23 +133,91 @@ static void up_start(void)
+     netif_set_default(&up_netif);
+     up_started = true;
+     set_dns();
++    net_time_start();
++}
++
++static void learn_host(const uint8_t *mac, const uint8_t *ip)
++{
++    if (ip[0] == 0 || ip[0] >= 224)
++        return;
++    memcpy(host_mac, mac, 6);
++    if (host_known && memcmp(host_ip, ip, 4) == 0)
++        return;
++    memcpy(host_ip, ip, 4);
++    host_known = true;
++    if (up_started)
++    {
++        ip4_addr_t a;
++        IP4_ADDR(&a, ip[0], ip[1], ip[2], ip[3]);
++        netif_set_ipaddr(&up_netif, &a);
++    }
++}
++
++// The 5160's DHCP ACK names its address, the gateway and the DNS server
++static void snoop_dhcp(const uint8_t *buf, size_t len, unsigned ihl)
++{
++    const uint8_t *b = buf + 14 + ihl + 8, *o, *end = buf + len;
++    if (b + 240 > end || b[0] != 2 || memcmp(b + 28, cyw43_state.mac, 6) != 0
++        || b[236] != 99 || b[237] != 130 || b[238] != 83 || b[239] != 99)
++        return;
++    const uint8_t *router = NULL, *dns = NULL;
++    bool ack = false;
++    for (o = b + 240; o < end && *o != 255; )
++    {
++        if (*o == 0) { o++; continue; }
++        if (o + 2 > end || o + 2 + o[1] > end) break;
++        if (o[0] == 53 && o[1] >= 1) ack = (o[2] == 5);
++        if (o[0] == 3 && o[1] >= 4) router = o + 2;
++        if (o[0] == 6 && o[1] >= 4) dns = o + 2;
++        o += 2 + o[1];
++    }
++    if (!ack)
++        return;
++    learn_host(cyw43_state.mac, b + 16);
++    if (router && (!gw_ip_known || gw_guessed || memcmp(gw_ip, router, 4) != 0))
++    {
++        memcpy(gw_ip, router, 4);
++        gw_ip_known = true;
++        gw_guessed = false;
++        gw_mac_known = false;   // look it up again
++    }
++    if (dns)
++    {
++        memcpy(dns_ip, dns, 4);
++        dns_known = true;
++        if (up_started) set_dns();
++    }
++}
++
++static void send_arp_for_gateway(void)
++{
++    uint8_t a[42];
++    memset(a, 0xFF, 6);
++    memcpy(a + 6, host_mac, 6);
++    a[12] = 0x08; a[13] = 0x06;
++    a[14] = 0; a[15] = 1; a[16] = 0x08; a[17] = 0; a[18] = 6; a[19] = 4; a[20] = 0; a[21] = 1;
++    memcpy(a + 22, host_mac, 6);
++    memcpy(a + 28, host_ip, 4);
++    memset(a + 32, 0, 6);
++    memcpy(a + 38, gw_ip, 4);
++    cyw43_send_ethernet(&cyw43_state, 0, sizeof(a), a, false);
+ }
+ 
+ bool proxy_frame_from_host(const uint8_t *buf, size_t len)
+ {
+     struct pbuf *p;
+ 
+-    if (len < 34 || buf[12] != 0x08 || buf[13] != 0x00 || memcmp(buf + 30, proxy_ip, 4) != 0)
++    if (len < 34 || buf[12] != 0x08 || buf[13] != 0x00)
++        return false;
++    if (!host_known)
++        learn_host(buf + 6, buf + 26);
++    if (memcmp(buf + 30, proxy_ip, 4) != 0)
+         return false;
+     if (!started)
+-        proxy_start();
++        return true;
++    // A frame for the proxy goes to the gateway's MAC: the surest source for it
+     memcpy(gw_mac, buf, 6);
+-    memcpy(host_mac, buf + 6, 6);
+-    if (!up_started)
+-    {
+-        memcpy(host_ip, buf + 26, 4);
+-        up_start();
+-    }
++    gw_mac_known = true;
+ 
+     p = pbuf_alloc(PBUF_RAW, (u16_t)(len - 14), PBUF_POOL);
+     if (p == NULL)
+@@ -165,29 +234,34 @@ bool proxy_frame_from_wifi(const uint8_t *buf, size_t len)
+     unsigned ihl;
+     uint16_t port;
+ 
+-    if (!up_started || len < 14)
++    if (len < 14)
+         return false;
+ 
+-    // The gateway's own ARP traffic names its IP, which is the DNS relay
+-    if (buf[12] == 0x08 && buf[13] == 0x06 && len >= 42 && memcmp(buf + 22, gw_mac, 6) == 0
+-        && (!gw_known || memcmp(gw_ip, buf + 28, 4) != 0))
++    // ARP from the gateway gives its MAC
++    if (buf[12] == 0x08 && buf[13] == 0x06 && len >= 42)
+     {
+-        memcpy(gw_ip, buf + 28, 4);
+-        gw_known = true;
+-        return false;   // still the 5160's; set_dns runs in the poll
++        if (gw_ip_known && memcmp(buf + 28, gw_ip, 4) == 0)
++        {
++            memcpy(gw_mac, buf + 22, 6);
++            gw_mac_known = true;
++        }
++        return false;   // still the 5160's
+     }
+ 
+-    if (len < 38 || buf[12] != 0x08 || buf[13] != 0x00 || memcmp(buf + 30, host_ip, 4) != 0)
+-        return false;
+-    if (buf[23] != 6 && buf[23] != 17)
++    if (len < 42 || buf[12] != 0x08 || buf[13] != 0x00 || (buf[23] != 17 && buf[23] != 6))
+         return false;
+     if ((buf[20] & 0x3F) != 0 || buf[21] != 0)
+         return false;   // fragments go to the 5160
+     ihl = (buf[14] & 0x0F) * 4;
+-    if (len < 14 + ihl + 4)
++    if (len < 14 + ihl + 8)
+         return false;
+     port = (uint16_t)(buf[14 + ihl + 2] << 8 | buf[14 + ihl + 3]);
+-    if (port < PROXY_LOCAL_PORT_MIN)
++    if (buf[23] == 17 && port == 68)
++    {
++        snoop_dhcp(buf, len, ihl);
++        return false;
++    }
++    if (!up_started || memcmp(buf + 30, host_ip, 4) != 0 || port < PROXY_LOCAL_PORT_MIN)
+         return false;
+ 
+     next = (uint8_t)((rx_head + 1) % RX_SLOTS);
+@@ -201,15 +275,27 @@ bool proxy_frame_from_wifi(const uint8_t *buf, size_t len)
+ 
+ void proxy_poll(void)
+ {
+-    static bool dns_from_gw;
++    uint32_t now = sys_now();
+ 
+     if (!started)
+-        return;
+-    if (gw_known && !dns_from_gw)
++        proxy_start();
++
++    if (host_known && !gw_ip_known)
++    {
++        // No DHCP seen (the BlueSCSI started after the 5160 had its lease): assume x.y.z.1
++        memcpy(gw_ip, host_ip, 3);
++        gw_ip[3] = 1;
++        gw_ip_known = true;
++        gw_guessed = true;
++    }
++    if (host_known && gw_ip_known && !gw_mac_known && now - arp_sent_ms > 5000)
+     {
+-        dns_from_gw = true;
+-        set_dns();
++        arp_sent_ms = now;
++        send_arp_for_gateway();
+     }
++    if (!up_started && host_known && gw_mac_known)
++        up_start();
++
+     while (rx_tail != rx_head)
+     {
+         uint16_t len = rx_len[rx_tail];
+@@ -223,4 +309,6 @@ void proxy_poll(void)
+         rx_tail = (uint8_t)((rx_tail + 1) % RX_SLOTS);
+     }
+     sys_check_timeouts();
++    if (up_started)
++        net_time_poll();
+ }
+-- 
+2.56.0.windows.4
+
