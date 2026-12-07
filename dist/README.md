@@ -34,6 +34,7 @@ says what was and was not tested.
 | **Faster memory refresh** - refreshes memory about 3.5 times less often than IBM's setting, freeing the bus (`REFR64.COM`) | [`refresh/`](refresh/) |
 | **SCSI cache settings reader** - lists each SCSI device's read and write cache (`SCSICACH.EXE`, Windows 95) | [`scsicache/`](scsicache/) |
 | **Remote control agent for DOS** - run programs and copy files on the machine over the network (`V9XAGNT.EXE`) | [`dos-agent/`](dos-agent/) |
+| **Internet clock sync** - sets the Windows clock from an SNTP server and stores it in a battery clock (`TIMESYNC.EXE`, Windows 95) | [`timesync/`](timesync/) |
 
 ## Firmware
 
