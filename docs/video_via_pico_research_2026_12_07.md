@@ -92,3 +92,7 @@ Native 160x120 YUY2 needs no scaling on the Pico. Settle on the desk Pico with t
 **Settled on the 5160, 12-07 (firmware 0023):** the Sonix camera enumerates on the BlueSCSI at full speed. Full-speed
 formats: 320x240 uncompressed and 320x240 MJPEG; isochronous settings 128, 256, 512, 600, 800, 956 bytes per ms
 (up to ~956 KB/s). Enumeration first failed silently: TinyUSB refused its config descriptor over 256 bytes.
+
+**Owner's leads, 12-07:** Invidious-style front ends (plain HTML, direct stream URLs, still H.264) for browsing and
+search through the proxy; ProtoWeb's WarpStream (a community retro proxy with pre-transcoded 2006-era YouTube
+videos for 90s hardware, archived catalogue only) as the no-helper option. Neither checked yet.
