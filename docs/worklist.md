@@ -91,7 +91,10 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **WAIT86.COM on a real Setup** (*local*) - proven in 86Box only.
 - [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
 - [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
-- [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06)** - the Pico 2 W's own radio (CYW43 + BTstack), no dongle: a Bluetooth gamepad as a joystick for games, then a serial link; shares the radio with the DaynaPORT WiFi. After USB storage.
+- [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06/12-07)** - the Pico 2 W's own radio (CYW43 + BTstack), no dongle: gamepad as a joystick, tethering (as Kevin's PicoPCMCIA), then headphones and headset mic as a second Win95 sound device, default while paired and back when not. Plan doc before code; after USB storage.
+- [ ] **#50 BlueSCSI tray app (owner, 12-07)** - one tray icon for every BlueSCSI feature (Wi-Fi, print, Bluetooth, camera), growing from the Wi-Fi window.
+- [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates on the card (0023): 320x240 raw/MJPEG, iso up to 956 B/ms. Needs an isochronous USB host on RP2350 (lead: circuitpython PR #11450). -> docs/video_via_pico_research_2026_12_07.md
+- [ ] **#50 Online video through the proxy (owner, 12-07)** - Invidious-style pages to browse, a LAN converter (yt-dlp, ffmpeg) to Video 1/Cinepak; ProtoWeb's WarpStream as the no-helper option. EyeTV W ruled out as USB (lead is power only; Wi-Fi). -> docs/video_via_pico_research_2026_12_07.md
 
 ## System (memory, timing, beds, benches)
 
