@@ -29,7 +29,7 @@ through it.
 Facts from the firmware (`C:\bs\src`, `lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp`,
 `CMakeLists.txt`):
 - No IP stack on the Pico today (`CYW43_LWIP=0`): it bridges raw Ethernet frames between SCSI and the Wi-Fi chip.
-- The Wi-Fi chip runs with the 5160's DaynaPORT MAC (`memcpy(cyw43_state.mac, mac, ...)`, line 150), so the
+- The Wi-Fi chip runs with the 5160's DaynaPORT MAC (`memcpy(cyw43_state.mac, mac, ...)`, line 168), so the
   router sees the 5160 as 00:80:19:8B:9E:8F. A Wi-Fi client gets one MAC, so the Pico cannot be a second machine.
 
 So the Pico **shares the 5160's MAC and IP** and owns a range of TCP ports:
