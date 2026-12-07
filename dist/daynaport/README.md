@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Preview. These are the exact files running on the project's 5160 (SHA-256 in `SHA256.TXT`).
+**Status:** Preview. The drivers, `DNTRAY.EXE` and `DNTEST.EXE` are the exact files on the project's 5160 (SHA-256 in `SHA256.TXT`). The firmware is the build the tray was tested on; the 5160 has since moved to a later test build (patch 0016, not released).
 
 ## Install
 
@@ -49,12 +49,12 @@ Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md
 
 | File | What it is |
 |---|---|
-| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0008` (`bluescsi/firmware/`). `.bin` CRC32 `81352706`, 700,604 B |
+| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0015` (`bluescsi/firmware/`). `.bin` CRC32 `042FC075`, 772,356 B |
 | `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`) |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
-| `DNTRAY.EXE` | tray icon: WiFi network and signal, pause/resume, scan and join |
-| `DNTEST.EXE` | diagnostics |
+| `DNTRAY.EXE` | tray icon: WiFi network and signal, pause/resume, scan and join; says when a join, pause, resume or key fails; one copy runs |
+| `DNTEST.EXE` | diagnostics; refuses an unknown word |
 
 Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
 
@@ -90,7 +90,5 @@ six clean shutdowns. Boots 626-631 in `docs/captures/2026-12-05_blockwrite_card/
 - **Stock BlueSCSI or ZuluSCSI firmware.** DAYNANET then sees no block-mode READs: it sends one frame per WRITE
   by PIO and polls, with no doorbell. Block-mode READs, batched WRITEs and the doorbell need patches 0002-0006; the
   padded WRITE also needs 0008, which DAYNANET finds through the `1C 7F` feature bit. Not run on the card.
-- Boards other than the Pico 2 W; any PC other than the 5160; DNTRAY's scan and join beyond the owner's check of
-  the icon and menu.
-- The `DNTEST.EXE` and `DNTRAY.EXE` here are the card's copies. Builds of the same source in `drivers/daynaport/`
-  differ from them only in the build time stamp and header checksum (3-4 bytes), not in code.
+- Boards other than the Pico 2 W; any PC other than the 5160.
+- The `DNTEST.EXE` and `DNTRAY.EXE` here are the card's copies, identical to those in `drivers/daynaport/`.

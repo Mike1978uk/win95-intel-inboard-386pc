@@ -2,7 +2,7 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-**Status:** Preview. The files in `dist/daynaport/` are the ones running on the real 5160; the 3Com network card is disabled and the BlueSCSI is its only network adapter ([README](../dist/daynaport/README.md)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160 (the firmware there is the build the tray was tested on; the 5160 has since moved to a later test build); the 3Com network card is disabled and the BlueSCSI is its only network adapter ([README](../dist/daynaport/README.md)).
 
 ## Download and install
 
@@ -83,14 +83,14 @@ The 5160's 8-bit bus has few expansion slots, and every interrupt line is taken.
 |---|---|---|
 | Network driver (`DAYNANET.VXD`, `DAYNANET.INF`, `DAYNAIOS.VXD`) | A Windows 95 network adapter (an NDIS 3.0 driver; NDIS is Windows' network driver interface) over SCSI | Preview |
 | T130B SCSI driver (`T130X.MPD`) | Block transfers and a "doorbell" wake-up instead of polling; see [storage-drivers.md](storage-drivers.md) | Preview |
-| Wi-Fi tray icon (`DNTRAY.EXE`) | Shows the Wi-Fi network and signal; pause and resume; scan and join networks | Preview; the owner checked the icon and menu, scan and join otherwise untested |
+| Wi-Fi tray icon (`DNTRAY.EXE`) | Shows the Wi-Fi network and signal; pause and resume; scan and join networks; a message after every join, pause and resume; says when a key is refused; one copy runs | Preview; the owner passed four tray checks on the 5160 on 2026-12-07 |
 
 The tray icon follows Joshua Stein's [BlueSCSI Wi-Fi Desk Accessory](https://jcs.org/bluescsi) for the classic
 Mac ([source](https://amendhub.com/jcs/wifi_da)), which shows the signal, scans and joins a network from the
 Apple menu without editing the BlueSCSI's config file. `DNTRAY` brings the same to the Windows 95 taskbar;
 no code was taken from it.
 | Diagnostics (`DNTEST.EXE`) | Reports network state, doorbell and byte counters by block and by byte transfer | Preview |
-| BlueSCSI firmware (`.uf2`, `.bin`, patches 0001-0009) | Our patches against BlueSCSI-v2 `5e64e3b`; list below | Preview |
+| BlueSCSI firmware (`.uf2`, `.bin`, patches 0001-0015) | Our patches against BlueSCSI-v2 `5e64e3b`; list below | Preview |
 | Remote firmware update from the 5160 | Put a new firmware file on the SD card over SCSI, then reboot the board | Shipped in the README; proved twice on the real machine |
 
 ### Firmware patches ([`bluescsi/firmware/`](../bluescsi/firmware/))
@@ -106,8 +106,14 @@ no code was taken from it.
 | 0007 | Wi-Fi power save off once joined; a dozing radio left frames at the access point for seconds |
 | 0008 | Accept a network write padded to whole blocks |
 | 0009 | A USB host build that logs attached devices; default build unchanged |
+| 0010 | Honour the allocation length in the DaynaPORT READ |
+| 0011 | The TLS image as a hosted LUN |
+| 0012 | A Toolbox command to delete a file |
+| 0013 | Keep Wi-Fi joined while powered; rejoin after 60 s with no traffic |
+| 0014 | Report the Wi-Fi link state to the host |
+| 0015 | Report the outcome of the host's join |
 
-`SHA256SUMS` in that folder covers only the first `.uf2` and patch 0001; the shipped build's checksums are in [`dist/daynaport/SHA256.TXT`](../dist/daynaport/SHA256.TXT). The ready-to-flash image is `BlueSCSI_Pico_2_DaynaPORT.uf2` in [`dist/daynaport/`](../dist/daynaport/) (patches 0001-0008). Design: [`bluescsi/DESIGN.md`](../bluescsi/DESIGN.md); template config: [`bluescsi/sdcard/bluescsi.ini`](../bluescsi/sdcard/bluescsi.ini).
+`SHA256SUMS` in that folder covers only the first `.uf2` and patch 0001; the shipped build's checksums are in [`dist/daynaport/SHA256.TXT`](../dist/daynaport/SHA256.TXT). The ready-to-flash image is `BlueSCSI_Pico_2_DaynaPORT.uf2` in [`dist/daynaport/`](../dist/daynaport/) (patches 0001-0015). Design: [`bluescsi/DESIGN.md`](../bluescsi/DESIGN.md); template config: [`bluescsi/sdcard/bluescsi.ini`](../bluescsi/sdcard/bluescsi.ini).
 
 ### Update the firmware from the PC itself
 
@@ -149,7 +155,6 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 ## Not done yet / not tested
 
 - Any SCSI adapter other than the T130B under `T130X.MPD`; stock BlueSCSI or ZuluSCSI firmware; boards other than the Pico 2 W; any PC other than the 5160.
-- Wi-Fi scan and join beyond the icon and menu check.
 - A target that disconnects on the real machine (the BlueSCSI does not).
 - The 3Com figures were measured with both cards enabled, the DaynaPORT figures with the 3Com card disabled, because two cards on one subnet broke TCP connects ([writeup](../docs/daynaport_network_writeup.md)).
 
