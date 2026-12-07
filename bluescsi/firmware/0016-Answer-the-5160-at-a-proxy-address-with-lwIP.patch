@@ -1,0 +1,266 @@
+From ab5c7f542d76971b26e81c98998b623b74b7ae56 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 7 Dec 2026 15:08:09 +0000
+Subject: [PATCH] Answer the 5160 at a proxy address with lwIP
+
+Frames to 172.31.86.1 go to lwIP instead of the radio; replies enter the
+host's receive queue. Pico_2_DaynaPORT only; other targets keep the stub.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |  6 +-
+ .../BlueSCSI_platform_network.cpp             | 10 +++
+ src/lwip_stubs.c                              |  3 +
+ src/proxy/lwipopts.h                          | 37 ++++++++
+ src/proxy/proxy_lwip.c                        | 90 +++++++++++++++++++
+ src/proxy/proxy_lwip.h                        | 22 +++++
+ 6 files changed, 166 insertions(+), 2 deletions(-)
+ create mode 100644 src/proxy/lwipopts.h
+ create mode 100644 src/proxy/proxy_lwip.c
+ create mode 100644 src/proxy/proxy_lwip.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 530959a0..0bf412bf 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -388,8 +388,10 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     # BlueSCSI Pico 2 with DaynaPORT (Pico 2 W)
+-    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES})
++    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c)
++    target_include_directories(BlueSCSI PRIVATE src/proxy)
+     target_compile_definitions(BlueSCSI PRIVATE
++        BLUESCSI_PROXY
+         BLUESCSI_V2
+         BLUESCSI_MCU_RP23XX
+         BLUESCSI_PICO_2_DAYNAPORT
+@@ -399,7 +401,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+         PICO_CYW43_SUPPORTED=1
+         CYW43_PIO_CLOCK_DIV_DYNAMIC=1
+     )
+-    target_link_libraries(BlueSCSI PRIVATE pico_cyw43_arch_poll pico_async_context_poll bearssl pico_rand)
++    target_link_libraries(BlueSCSI PRIVATE pico_cyw43_arch_poll pico_async_context_poll bearssl pico_rand pico_lwip pico_lwip_arch)
+     set_target_properties(BlueSCSI PROPERTIES OUTPUT_NAME "BlueSCSI_Pico_2_DaynaPORT")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_Audio_SPDIF")
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 10731422..5ff88d46 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -28,6 +28,9 @@ extern "C" {
+ #include <cyw43.h>
+ #include <pico/cyw43_arch.h>
+ #include <pico/unique_id.h>
++#ifdef BLUESCSI_PROXY
++#include "proxy_lwip.h"
++#endif
+ 
+ #ifndef CYW43_IOCTL_GET_RSSI
+ #define CYW43_IOCTL_GET_RSSI (0xfe)
+@@ -329,10 +332,17 @@ void platform_network_poll()
+ 
+ 	last_network_status = status;
+ 	cyw43_arch_poll();
++#ifdef BLUESCSI_PROXY
++	proxy_poll();
++#endif
+ }
+ 
+ int platform_network_send(uint8_t *buf, size_t len)
+ {
++#ifdef BLUESCSI_PROXY
++	if (proxy_frame_from_host(buf, len))
++		return 0;
++#endif
+ 	int ret = cyw43_send_ethernet(&cyw43_state, 0, len, buf, 0);
+ 	if (ret != 0)
+ 		logmsg("cyw43_send_ethernet failed: ", ret);
+diff --git a/src/lwip_stubs.c b/src/lwip_stubs.c
+index 5f501bd1..37c86d37 100644
+--- a/src/lwip_stubs.c
++++ b/src/lwip_stubs.c
+@@ -24,6 +24,8 @@
+  * This stub satisfies the linker without pulling in the full lwIP stack.
+  */
+ 
++// With BLUESCSI_PROXY the real lwIP provides pbuf_copy_partial
++#ifndef BLUESCSI_PROXY
+ #include <stdint.h>
+ #include <stddef.h>
+ 
+@@ -60,3 +62,4 @@ uint16_t pbuf_copy_partial(const struct pbuf *buf, void *dataptr, uint16_t len,
+ 
+     return copied;
+ }
++#endif
+diff --git a/src/proxy/lwipopts.h b/src/proxy/lwipopts.h
+new file mode 100644
+index 00000000..87a01da0
+--- /dev/null
++++ b/src/proxy/lwipopts.h
+@@ -0,0 +1,37 @@
++// lwIP for the in-BlueSCSI proxy: one IP-only interface, polled from the main loop (no OS).
++#ifndef LWIPOPTS_H
++#define LWIPOPTS_H
++
++#define NO_SYS                      1
++#define SYS_LIGHTWEIGHT_PROT        0   // only the main loop on core 0 calls lwIP
++#define LWIP_SOCKET                 0
++#define LWIP_NETCONN                0
++
++// IP-only: the proxy address is off the 5160's subnet, so nobody ARPs for it.
++#define LWIP_ARP                    0
++#define LWIP_ETHERNET               0
++#define LWIP_IPV4                   1
++#define LWIP_IPV6                   0
++#define LWIP_ICMP                   1
++#define LWIP_RAW                    0
++#define LWIP_UDP                    1
++#define LWIP_TCP                    1
++#define LWIP_DHCP                   0
++#define LWIP_DNS                    0
++#define LWIP_IGMP                   0
++#define LWIP_STATS                  0
++
++#define MEM_ALIGNMENT               4
++#define MEM_SIZE                    8192
++#define MEMP_NUM_PBUF               8
++#define PBUF_POOL_SIZE              8
++#define MEMP_NUM_TCP_PCB            4
++#define MEMP_NUM_TCP_SEG            16
++#define TCP_MSS                     1460
++#define TCP_WND                     (2 * TCP_MSS)
++#define TCP_SND_BUF                 (2 * TCP_MSS)
++
++// lwIP's own local ports (49152-65535) stay clear of the ones Windows picks (1024-5000); do not
++// define TCP_LOCAL_PORT_RANGE_*, lwIP then drops the helper tcp.c needs.
++
++#endif
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+new file mode 100644
+index 00000000..bc53c285
+--- /dev/null
++++ b/src/proxy/proxy_lwip.c
+@@ -0,0 +1,90 @@
++// The proxy's own address inside the BlueSCSI. Frames the 5160 sends to it go to lwIP instead of
++// the radio; lwIP's replies go into the 5160's receive queue as if they came from Wi-Fi.
++// The address is off the 5160's subnet, so Windows sends to the gateway's MAC and never ARPs for it;
++// the first such frame tells us both MACs.
++#include <string.h>
++#include "pico/time.h"
++#include "lwip/init.h"
++#include "lwip/netif.h"
++#include "lwip/ip4.h"
++#include "lwip/pbuf.h"
++#include "lwip/timeouts.h"
++#include "proxy_lwip.h"
++
++int scsiNetworkEnqueue(const uint8_t *buf, size_t len);
++
++static const uint8_t proxy_ip[4] = { PROXY_IP0, PROXY_IP1, PROXY_IP2, PROXY_IP3 };
++static struct netif proxy_netif;
++static uint8_t host_mac[6], gw_mac[6];
++static uint8_t frame[14 + 1500];
++static bool started;
++
++u32_t sys_now(void)
++{
++    return to_ms_since_boot(get_absolute_time());
++}
++
++static err_t proxy_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
++{
++    (void)n; (void)dst;
++    if (p->tot_len > sizeof(frame) - 14)
++        return ERR_IF;
++    // Looks to Windows like a reply routed back by the gateway
++    memcpy(frame, host_mac, 6);
++    memcpy(frame + 6, gw_mac, 6);
++    frame[12] = 0x08;
++    frame[13] = 0x00;
++    pbuf_copy_partial(p, frame + 14, p->tot_len, 0);
++    scsiNetworkEnqueue(frame, 14 + p->tot_len);
++    return ERR_OK;
++}
++
++static err_t proxy_netif_init(struct netif *n)
++{
++    n->name[0] = 'p';
++    n->name[1] = 'x';
++    n->mtu = 1500;
++    n->output = proxy_output;
++    return ERR_OK;
++}
++
++static void proxy_start(void)
++{
++    ip4_addr_t ip, mask, gw;
++    lwip_init();
++    IP4_ADDR(&ip, PROXY_IP0, PROXY_IP1, PROXY_IP2, PROXY_IP3);
++    IP4_ADDR(&mask, 255, 255, 255, 255);
++    ip4_addr_set_zero(&gw);
++    netif_add(&proxy_netif, &ip, &mask, &gw, NULL, proxy_netif_init, ip4_input);
++    // Every reply goes back to the 5160, whatever its address
++    netif_set_default(&proxy_netif);
++    netif_set_up(&proxy_netif);
++    netif_set_link_up(&proxy_netif);
++    started = true;
++}
++
++bool proxy_frame_from_host(const uint8_t *buf, size_t len)
++{
++    struct pbuf *p;
++
++    if (len < 34 || buf[12] != 0x08 || buf[13] != 0x00 || memcmp(buf + 30, proxy_ip, 4) != 0)
++        return false;
++    if (!started)
++        proxy_start();
++    memcpy(gw_mac, buf, 6);
++    memcpy(host_mac, buf + 6, 6);
++
++    p = pbuf_alloc(PBUF_RAW, (u16_t)(len - 14), PBUF_POOL);
++    if (p == NULL)
++        return true;
++    pbuf_take(p, buf + 14, (u16_t)(len - 14));
++    if (proxy_netif.input(p, &proxy_netif) != ERR_OK)
++        pbuf_free(p);
++    return true;
++}
++
++void proxy_poll(void)
++{
++    if (started)
++        sys_check_timeouts();
++}
+diff --git a/src/proxy/proxy_lwip.h b/src/proxy/proxy_lwip.h
+new file mode 100644
+index 00000000..839bd3bb
+--- /dev/null
++++ b/src/proxy/proxy_lwip.h
+@@ -0,0 +1,22 @@
++#ifndef PROXY_LWIP_H
++#define PROXY_LWIP_H
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++// Private, unused on the owner's LAN and never sent on Wi-Fi
++#define PROXY_IP0 172
++#define PROXY_IP1 31
++#define PROXY_IP2 86
++#define PROXY_IP3 1
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++// True when the frame was for the proxy and has been taken
++bool proxy_frame_from_host(const uint8_t *buf, size_t len);
++void proxy_poll(void);
++#ifdef __cplusplus
++}
++#endif
++#endif
+-- 
+2.56.0.windows.4
+
