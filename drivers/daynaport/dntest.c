@@ -120,6 +120,11 @@ static void run( int argc, char **argv )
         else if( lstrcmpiA( argv[i], "rxon" ) == 0 ) rxon = 1;
         else if( lstrcmpiA( argv[i], "-n" ) == 0 && i + 1 < argc ) reads = num( argv[++i] );
         else if( lstrcmpiA( argv[i], "-a" ) == 0 && i + 1 < argc ) async = num( argv[++i] );
+        else if( (argv[i][0] < '0' || argv[i][0] > '9') && !(i == 1 && !lstrcmpiA( argv[i], "net" )) ) {
+            /* a word read as a number would be ID 0, the boot disk on this machine */
+            say( "unknown argument: %s\r\n", argv[i] );
+            return;
+        }
         else if( want_t < 0 ) want_t = num( argv[i] );
         else want_l = num( argv[i] );
     }
