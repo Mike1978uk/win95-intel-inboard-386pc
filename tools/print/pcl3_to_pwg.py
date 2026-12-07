@@ -141,8 +141,9 @@ def parse(data):
             break
         pc = data[p]
         if pc not in b"*&()":
-            # ESC ? <byte> appears once per few rows from the driver; skip it
-            p += 3 if pc == 0x3F else 1
+            # ESC ? <byte> (the 500C driver sends ESC ? DC1): p is at '?', so skip it and its
+            # byte, never the next ESC, or the following row is lost
+            p += 2 if pc == 0x3F else 1
             ignored += 1
             continue
         p += 1
