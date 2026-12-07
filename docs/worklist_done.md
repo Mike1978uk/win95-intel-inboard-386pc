@@ -2,6 +2,7 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **#50 Wi-Fi keep-alive and tray (12-07)** - firmware 0013-0015 (rejoin while powered, report the join outcome), TLS image as ID 5 LUN 2 (0011), SD delete (0012); tray messages after join/pause/resume, no Exit, one copy only, Start menu entry. Owner passed all four tray checks on boot 642. -> bluescsi/firmware/README.md
 - [x] **#50 Pad DaynaPORT WRITEs to whole blocks (12-05)** - firmware 0008 takes the pad, DAYNANET pads when `1C 7F` reports it; 0 PIO bytes out, PC -> 5160 89-100 KB/s. -> docs/captures/2026-12-05_blockwrite_card/
 - [x] **#50 DaynaPORT speed vs the 3C509B (12-05)** - block-mode and batched sends; 1 MB 5160 -> PC 117-121 KB/s (3C509B 166), PC -> 5160 85-90 (3C509B 36). -> docs/captures/2026-12-05_blockwrite_card/
 - [x] **A3 (6)-(9) M8A2 = card (12-02)** - pattern fill, reads outside scissors, blit wrap already fixed; SUBSYS_STAT VBLANK latch fixed (fork `mach8:` commit); A6 set unchanged. -> docs/captures/2026-10-10_a6/a3_m8a2_vblankack2/
