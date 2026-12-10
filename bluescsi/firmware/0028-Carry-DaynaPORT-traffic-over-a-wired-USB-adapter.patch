@@ -1,0 +1,355 @@
+From 554a9bb8a57f11611a59f2c966f5059111acec1c Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 14:30:37 +0000
+Subject: [PATCH] Carry DaynaPORT traffic over a wired USB adapter
+
+While the ADM8515 has link, the host's frames and the Pico's own go
+over it with the DaynaPORT's MAC, and Wi-Fi is left so one MAC is
+never on two ports; Wi-Fi rejoins when the link drops.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform_network.cpp             | 62 +++++++++++--
+ .../BlueSCSI_platform_network.h               |  6 ++
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  | 87 +++++++++++++++++--
+ src/proxy/proxy_lwip.c                        |  6 +-
+ 4 files changed, 144 insertions(+), 17 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index d3d8ad58..364f0902 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -282,8 +282,32 @@ void platform_network_poll()
+ 	static int last_network_status = CYW43_LINK_DOWN;
+ 	if (!network_in_use)
+ 		return;
+-	int status = cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA);
+ 	char * ssid = scsiDev.boardCfg.wifiSSID;
++	// One link at a time: the same MAC on Wi-Fi and the wire would have the LAN's switches
++	// moving it between ports. Wi-Fi is left while the wire has link and joined again after.
++	static bool wired;
++	if (usb_eth_active() != wired)
++	{
++		wired = !wired;
++		if (wired)
++		{
++			logmsg("Wired Ethernet has link: using it, leaving Wi-Fi");
++			cyw43_wifi_leave(&cyw43_state, CYW43_ITF_STA);
++		}
++		else
++		{
++			logmsg("Wired Ethernet lost link: back to Wi-Fi");
++			last_network_status = CYW43_LINK_DOWN;
++			if (ssid[0] != '\0')
++				platform_network_wifi_join(ssid, scsiDev.boardCfg.wifiPassword, true);
++		}
++	}
++	if (wired)
++	{
++		cyw43_arch_poll();
++		return;
++	}
++	int status = cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA);
+ 	// A dozing radio leaves the access point holding frames for it, which costs the host
+ 	// seconds after every quiet spell; the host is on mains power. PERFORMANCE_PM still dozes.
+ 	if (status == CYW43_LINK_JOIN && last_network_status != CYW43_LINK_JOIN)
+@@ -383,13 +407,41 @@ void platform_network_poll()
+ #endif
+ }
+ 
++// A wired USB adapter, when one is linked, carries every frame instead of Wi-Fi.
++// Builds without one get these.
++__attribute__((weak)) bool usb_eth_active() { return false; }
++__attribute__((weak)) int usb_eth_send(const uint8_t *buf, size_t len) { (void)buf; (void)len; return -1; }
++
++void platform_network_get_mac(uint8_t *mac)
++{
++	memcpy(mac, cyw43_state.mac, 6);
++}
++
++// Frames from the LAN, by either link
++void platform_network_frame_in(const uint8_t *buf, size_t len)
++{
++#ifdef BLUESCSI_PROXY
++	if (proxy_frame_from_wifi(buf, len))
++		return;
++#endif
++	scsiNetworkEnqueue(buf, len);
++}
++
++// Frames to the LAN, the host's and the Pico's own
++int platform_uplink_send(const uint8_t *buf, size_t len)
++{
++	if (usb_eth_active())
++		return usb_eth_send(buf, len);
++	return cyw43_send_ethernet(&cyw43_state, 0, len, buf, false);
++}
++
+ int platform_network_send(uint8_t *buf, size_t len)
+ {
+ #ifdef BLUESCSI_PROXY
+ 	if (proxy_frame_from_host(buf, len))
+ 		return 0;
+ #endif
+-	int ret = cyw43_send_ethernet(&cyw43_state, 0, len, buf, 0);
++	int ret = platform_uplink_send(buf, len);
+ 	if (ret != 0)
+ 		logmsg("cyw43_send_ethernet failed: ", ret);
+ 
+@@ -590,11 +642,9 @@ int cyw43_tcpip_link_status(cyw43_t *self, int itf)
+ void cyw43_cb_process_ethernet(void *cb_data, int itf, size_t len, const uint8_t *buf)
+ {
+ 	wifi_last_rx = platform_millis();
+-#ifdef BLUESCSI_PROXY
+-	if (proxy_frame_from_wifi(buf, len))
++	if (usb_eth_active())
+ 		return;
+-#endif
+-	scsiNetworkEnqueue(buf, len);
++	platform_network_frame_in(buf, len);
+ }
+ 
+ void cyw43_cb_tcpip_set_link_down(cyw43_t *self, int itf)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
+index 1b91d43b..d0e61dc5 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.h
+@@ -43,6 +43,12 @@ uint8_t platform_network_wifi_flags();
+ uint8_t platform_network_wifi_state();
+ int platform_network_wifi_channel();
+ int platform_network_send(uint8_t *buf, size_t len);
++// A wired USB Ethernet adapter, while it has link, carries every frame instead of Wi-Fi
++bool usb_eth_active();
++int usb_eth_send(const uint8_t *buf, size_t len);
++int platform_uplink_send(const uint8_t *buf, size_t len);
++void platform_network_get_mac(uint8_t *mac);
++void platform_network_frame_in(const uint8_t *buf, size_t len);
+ // Test if the communication between the network device and the BlueIDE works
+ bool platform_network_iface_check();
+ // Tears down the interface, mainly used to turn off the LED on the RM2 Pico 1W/2W
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index d7f79108..65feb680 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -45,9 +45,14 @@ static struct {
+     bool pending;           // a request waits in s_req/s_out for usb_pegasus_poll to send
+     uint32_t send_at;       // ms since boot
+     bool up, link;
++    bool relink;            // reading the link partner again after link up, MAC already running
+     uint32_t rx_frames, rx_errors, rx_bytes;
++    uint32_t tx_frames, tx_drops;
+ } peg;
+ 
++extern "C" void platform_network_get_mac(uint8_t *mac);
++extern "C" void platform_network_frame_in(const uint8_t *buf, size_t len);
++
+ static tusb_control_request_t s_req;
+ static uint8_t s_ctl[8] __attribute__((aligned(4)));
+ static uint8_t s_out[8];        // data of the last write, kept for a resend
+@@ -55,6 +60,14 @@ static uint16_t s_out_len;
+ static uint8_t s_rx[RX_MAX] __attribute__((aligned(4)));
+ static uint8_t s_int[8] __attribute__((aligned(4)));
+ 
++// Frames to send: a SCSI write must not wait for USB, so a few are queued. Each carries the
++// chip's 2-byte length in front; a multiple of 64 gets one more byte so the transfer ends.
++#define TXQ 4
++static uint8_t s_tx[TXQ][RX_MAX + 4] __attribute__((aligned(4)));
++static uint16_t s_tx_len[TXQ];
++static uint8_t tx_head, tx_tail, tx_count;
++static bool tx_busy;
++
+ static void plog(const char *fmt, ...)
+ {
+     char line[100];
+@@ -132,7 +145,7 @@ static void start_int()
+ // The set-up, one control transfer per step. A PHY register read is five of them: clear the
+ // control, give address and register, start the read, wait for done, fetch the data.
+ enum {
+-    S_RESET, S_RESET_WAIT, S_GPIO1, S_GPIO0A, S_GPIO0B, S_MAC,
++    S_RESET, S_RESET_WAIT, S_GPIO1, S_GPIO0A, S_GPIO0B, S_MAC, S_SETMAC,
+     S_1D, S_7B1, S_7B2, S_80, S_83, S_84, S_81,
+     S_PHY_CLR, S_PHY_ADDR, S_PHY_GO, S_PHY_WAIT, S_PHY_DATA,
+     S_ENABLE, S_DONE
+@@ -162,7 +175,7 @@ static void finish(bool ok, const char *why)
+ // RX and TX on, status appended, no CRC; EthCtrl1 carries duplex (20h) and 100 Mbit/s (10h)
+ static void enable_mac(uint8_t ctrl1)
+ {
+-    uint8_t d[3] = { 0xC8, ctrl1, 0x01 };
++    uint8_t d[3] = { 0xCA, ctrl1, 0x01 };   // all multicast: the host's list is not passed down yet
+     plog("ADM8515: %s, %s duplex", (ctrl1 & 0x10) ? "100 Mbit/s" : "10 Mbit/s",
+          (ctrl1 & 0x20) ? "full" : "half");
+     peg.step = S_ENABLE; set_regs(R_ETHCTRL0, d, 3);
+@@ -170,6 +183,12 @@ static void enable_mac(uint8_t ctrl1)
+ 
+ static void step_done(tuh_xfer_t *x)
+ {
++    if (x->result != XFER_RESULT_SUCCESS && peg.relink)
++    {
++        plog("ADM8515: link partner not readable, speed and duplex kept");
++        peg.relink = false; peg.step = S_DONE;
++        return;
++    }
+     if (x->result != XFER_RESULT_SUCCESS)
+     {
+         // While searching, an address with no PHY may stall the read: go on to the next
+@@ -211,9 +230,16 @@ static void step_done(tuh_xfer_t *x)
+     case S_GPIO0A: peg.step = S_GPIO0B; set_reg(R_GPIO0, 0x26); break;
+     case S_GPIO0B: peg.step = S_MAC; get_regs(R_ETHID, 6); break;
+     case S_MAC:
++    {
++        // The wire carries the DaynaPORT's own address, so the host has one identity on
++        // Ethernet and Wi-Fi
++        uint8_t own[6];
+         memcpy(peg.mac, s_ctl, 6);
+-        peg.step = S_1D; set_reg(R_REG1D, 0);
++        platform_network_get_mac(own);
++        peg.step = S_SETMAC; set_regs(R_ETHID, own, 6);
+         break;
++    }
++    case S_SETMAC: peg.step = S_1D; set_reg(R_REG1D, 0); break;
+     case S_1D:  peg.step = S_7B1; set_reg(R_REG7B, 1); break;
+     case S_7B1:
+         // The Pegasus II needs 100 ms here; waited from the poll, so SCSI is never held
+@@ -288,6 +314,11 @@ static void step_done(tuh_xfer_t *x)
+         }
+         break;
+     case S_ENABLE:
++        if (peg.relink)
++        {
++            peg.relink = false; peg.step = S_DONE;
++            break;
++        }
+         plog("ADM8515: MAC %02X:%02X:%02X:%02X:%02X:%02X, receiving",
+              peg.mac[0], peg.mac[1], peg.mac[2], peg.mac[3], peg.mac[4], peg.mac[5]);
+         peg.step = S_DONE;
+@@ -337,6 +368,29 @@ static bool peg_set_config(uint8_t daddr, uint8_t itf_num)
+     return true;
+ }
+ 
++static void tx_kick()
++{
++    if (tx_busy || !tx_count || !peg.up) return;
++    if (usbh_edpt_xfer(peg.daddr, peg.ep_out, s_tx[tx_tail], s_tx_len[tx_tail])) tx_busy = true;
++}
++
++extern "C" bool usb_eth_active() { return peg.up && peg.link; }
++
++extern "C" int usb_eth_send(const uint8_t *buf, size_t len)
++{
++    if (!usb_eth_active() || len > RX_MAX) return -1;
++    if (tx_count == TXQ) { peg.tx_drops++; return -1; }
++    uint8_t *t = s_tx[tx_head];
++    t[0] = (uint8_t)len; t[1] = (uint8_t)(len >> 8);
++    memcpy(t + 2, buf, len);
++    uint16_t n = (uint16_t)(len + 2);
++    if ((n & 63) == 0) t[n++] = 0;
++    s_tx_len[tx_head] = n;
++    tx_head = (tx_head + 1) % TXQ; tx_count++;
++    tx_kick();
++    return 0;
++}
++
+ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
+ {
+     if (daddr != peg.daddr || !peg.up) return false;
+@@ -349,11 +403,26 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+             {
+                 peg.link = link;
+                 plog("ADM8515: link %s", link ? "up" : "down");
++                if (!link) { tx_count = 0; tx_head = tx_tail = 0; }
++                // Auto-negotiation ends after set-up: set speed and duplex from the partner now
++                if (link && peg.step == S_DONE && peg.phy != 0xFF)
++                {
++                    peg.relink = true;
++                    phy_read(MII_LPA);
++                }
+             }
+         }
+         start_int();
+         return true;
+     }
++    if (ep_addr == peg.ep_out)
++    {
++        tx_busy = false;
++        if (result == XFER_RESULT_SUCCESS) peg.tx_frames++; else peg.tx_drops++;
++        tx_tail = (tx_tail + 1) % TXQ; tx_count--;
++        tx_kick();
++        return true;
++    }
+     if (ep_addr == peg.ep_in)
+     {
+         if (result == XFER_RESULT_SUCCESS && len >= 4)
+@@ -367,10 +436,7 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+                 flen -= 4;
+                 peg.rx_frames++;
+                 peg.rx_bytes += flen;
+-                if (peg.rx_frames <= 5)
+-                    plog("ADM8515: frame %lu, %u B, type %02X%02X, from %02X:%02X:%02X:%02X:%02X:%02X",
+-                         (unsigned long)peg.rx_frames, flen, s_rx[12], s_rx[13],
+-                         s_rx[6], s_rx[7], s_rx[8], s_rx[9], s_rx[10], s_rx[11]);
++                if (peg.link) platform_network_frame_in(s_rx, flen);
+             }
+         }
+         start_rx();
+@@ -385,6 +451,7 @@ static void peg_close(uint8_t daddr)
+     plog("ADM8515: detached after %lu frames, %lu errors", (unsigned long)peg.rx_frames,
+          (unsigned long)peg.rx_errors);
+     memset(&peg, 0, sizeof(peg));
++    tx_count = 0; tx_head = tx_tail = 0; tx_busy = false;
+ }
+ 
+ static usbh_class_driver_t const s_drivers[] = {
+@@ -402,6 +469,7 @@ extern "C" void usb_pegasus_poll()
+ {
+     static uint32_t last, last_frames;
+     uint32_t now = now_ms();
++    tx_kick();
+     if (peg.pending && peg.daddr && (int32_t)(now - peg.send_at) >= 0)
+     {
+         peg.pending = false;
+@@ -412,8 +480,9 @@ extern "C" void usb_pegasus_poll()
+     if (peg.rx_frames != last_frames)
+     {
+         last_frames = peg.rx_frames;
+-        plog("ADM8515: %lu frames, %lu B, %lu errors received", (unsigned long)peg.rx_frames,
+-             (unsigned long)peg.rx_bytes, (unsigned long)peg.rx_errors);
++        plog("ADM8515: received %lu frames, %lu B, %lu errors; sent %lu, %lu dropped",
++             (unsigned long)peg.rx_frames, (unsigned long)peg.rx_bytes, (unsigned long)peg.rx_errors,
++             (unsigned long)peg.tx_frames, (unsigned long)peg.tx_drops);
+     }
+ }
+ 
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+index bc0f47a2..f4292904 100644
+--- a/src/proxy/proxy_lwip.c
++++ b/src/proxy/proxy_lwip.c
+@@ -17,6 +17,8 @@
+ #include "proxy_lwip.h"
+ #include "proxy_hooks.h"
+ #include "cyw43.h"
++int platform_uplink_send(const uint8_t *buf, size_t len);   // Wi-Fi or a wired USB adapter
++
+ 
+ int scsiNetworkEnqueue(const uint8_t *buf, size_t len);
+ void proxy_http_start(void);
+@@ -75,7 +77,7 @@ static err_t up_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
+     // Everything goes to the gateway, except the one LAN device set by proxy_lan_peer()
+     bool to_peer = peer_mac_known && dst != NULL && memcmp(&dst->addr, peer_ip, 4) == 0;
+     wrap(to_peer ? peer_mac : gw_mac, host_mac, p);
+-    return cyw43_send_ethernet(&cyw43_state, 0, 14 + p->tot_len, frame, false) == 0 ? ERR_OK : ERR_IF;
++    return platform_uplink_send(frame, 14 + p->tot_len) == 0 ? ERR_OK : ERR_IF;
+ }
+ 
+ static err_t px_init(struct netif *n)
+@@ -206,7 +208,7 @@ static void send_arp_for(const uint8_t *target)
+     memcpy(a + 28, host_ip, 4);
+     memset(a + 32, 0, 6);
+     memcpy(a + 38, target, 4);
+-    cyw43_send_ethernet(&cyw43_state, 0, sizeof(a), a, false);
++    platform_uplink_send(a, sizeof(a));
+ }
+ 
+ void proxy_lan_peer(const uint8_t ip[4])
+-- 
+2.56.0.windows.4
+
