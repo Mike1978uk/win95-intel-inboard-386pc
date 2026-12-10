@@ -1,0 +1,5 @@
+system nt_dll initinstance terminstance
+name BSMON.DLL
+file BSMON.obj
+export InitializeMonitorEx='_InitializeMonitorEx@8'
+option quiet
