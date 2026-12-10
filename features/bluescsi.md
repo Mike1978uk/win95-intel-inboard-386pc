@@ -125,6 +125,29 @@ no code was taken from it.
 
 With the Toolbox enabled in `bluescsi.ini`, the PC puts the new image on the SD card over SCSI, reads it back and compares, then asks the board to reboot and flash. A 699 KB image takes 109 s to put and 87 s to read back by the first method ([`bluescsi/REMOTE_ACCESS.md`](../bluescsi/REMOTE_ACCESS.md)); a later script put 685 KB in 60 s ([`docs/next_session_2026_12_07.md`](../docs/next_session_2026_12_07.md)). Plugging the board into a PC over USB (BOOTSEL) stays the recovery path.
 
+## USB dock: the 5160's network over wired Ethernet (2026-12-10)
+
+The BlueSCSI's USB host (Pico 2 W, RP2350) enumerates the whole Targus dock: four chips behind three chained hubs. They are an ADMtek ADM8515 USB Ethernet (07A6:8515), a C-Media USB audio chip (0D8C:0001), Targus 0711:0230 and 047E:1001.
+
+The 5160's DaynaPORT network now runs over the dock's wired Ethernet. The MAC is the same as on Wi-Fi and only one link is used at a time; pulling the cable falls back to Wi-Fi in about 3 s. On the real 5160, copying an 826 KB file through the V9x agent, round trip byte-identical:
+
+| Direction | Wired | Wi-Fi |
+|---|---|---|
+| PC to 5160 | 95.8 KB/s | 88-99 KB/s |
+| 5160 to PC | 62.0 KB/s | not measured the same way |
+
+Earlier the same day, on TinyUSB 0.18, it was 32 KB/s and timed out PC to 5160. The USB link alone measures about 490 KB/s each way, so the limit is now the 5160's SCSI bus (the T130B), not USB. The slower 5160-to-PC figure is open. Moving to TinyUSB 0.21.0 with our patch, plus firmware patches 0029-0031, fixed three faults (two in TinyUSB 0.21's RP2350 host, one frame-length bug in our driver): [`docs/adm8515_boot_hang_2026_12_08.md`](../docs/adm8515_boot_hang_2026_12_08.md). A wired self-test sender is [`tools/bluescsi/wired_test.py`](../tools/bluescsi/wired_test.py).
+
+A second dock, the Targus ACP45EUZ, was identified: NEC hub, ASIX AX88772A Ethernet, Prolific PL2303 serial, Prolific PL2305 parallel (standard USB printer class), C-Media audio (standard USB audio class), and an MCT 0711:0260 keyboard and mouse ([IDs](../docs/captures/2026-12-10_peg_hang/acp45euz_usb_ids.txt)). Not driven yet.
+
+## Printing without a PC (2026-12-10)
+
+The board converts `PRINT.PCL` (HP DeskJet 500C PCL3, what Windows 95's driver writes) to PWG raster on the card, at 360 dpi, using 11 KB of RAM in 1 KB slices between SCSI commands, and sends it to the Epson ET-2850 over IPPS. A colour test page printed this way on 12-10; the PCL was the 12-07 capture, delivered through the 5160 with Toolbox. Firmware patches 0032-0034. Not yet: Windows 95 printing straight to the board with no manual step ([plan](../docs/printing_via_pico_2026_12_07.md)).
+
+A bug found on the way: print-job file names starting with "PR" made the BlueSCSI register LaserWriter printer devices at free SCSI IDs (ID 0 since the 12-07 test, IDs 1 and 2 briefly on 12-10). Patch 0034 stops it; the stray folders were removed.
+
+New tools: [`tools/bluescsi/card_flash.ps1`](../tools/bluescsi/card_flash.ps1) stages, verifies and restarts the card's BlueSCSI over Toolbox with no hands needed.
+
 ## Results
 
 Same 5160, 486 at 83 MHz, T130B on the 8-bit bus, 3Com card disabled for DaynaPORT figures. 1 MB file copies, five runs after a warm-up, every file identical, 0 retransmits ([capture](../docs/captures/2026-12-05_blockwrite_card/README.md), boot 631):
@@ -152,8 +175,8 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 
 | Item | Status |
 |---|---|
-| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | In progress. A Targus dock enumerates through a powered OTG (USB on-the-go) adapter after a one-line TinyUSB hub fix (12-07): hub and ADM8515 Ethernet seen. Ethernet driver started, not finished ([`docs/next_session_2026_12_08.md`](../docs/next_session_2026_12_08.md), [`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
-| Printing to a network printer: Win95 prints with an in-box HP DeskJet 500C driver, the board converts to the printer's own raster and sends it over IPP | Win95 driver output captured on the 5160 12-07, colour included ([captures](../docs/captures/2026-12-07_print_capture/), [plan](../docs/printing_via_pico_2026_12_07.md)) |
+| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | Dock Ethernet working (12-10); serial, printer, audio and sticks not driven yet. See "USB dock" below ([`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
+| Printing to a network printer: Win95 prints with an in-box HP DeskJet 500C driver, the board converts to the printer's own raster and sends it over IPP | The board converts and prints on its own (12-10, see "Printing without a PC" below). Not yet: Windows 95 printing straight to the board with no manual step ([plan](../docs/printing_via_pico_2026_12_07.md)) |
 | Bluetooth gamepad, then a serial link, using the Pico 2 W's own radio | Planned, after USB storage ([`docs/worklist.md`](../docs/worklist.md)) |
 | TLS offload: the board does the encryption, the PC keeps TCP. Idea from @andrew-hoffman | Assessed only; nothing built. Needs a Windows client and a Winsock shim ([`docs/bluescsi_tls_idea_2026_11_30.md`](../docs/bluescsi_tls_idea_2026_11_30.md)) |
 | DOS packet drivers: Chris Lenderman (@cml37) and Mike Brutman's `DP.COM` | Researched; both are real-mode ASPI drivers, nothing run on the T130B. A DOS route needs our own T130B ASPI layer ([`bluescsi/LENDERMAN.md`](../bluescsi/LENDERMAN.md), [worklist](../docs/worklist.md)) |
