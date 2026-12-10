@@ -632,7 +632,11 @@ int pcl3pwg_feed(pcl3pwg *c, const uint8_t *buf, size_t len)
             break;
         case S_NUM:
             i++;
-            if (b == '+' || b == '-' || b == '.' || (b >= '0' && b <= '9')) {
+            if (b == 0x1B) {
+                /* A combined command may end at the next ESC instead of an uppercase
+                 * letter (the 500C driver chains text rows as *b#w...#w) */
+                c->st = S_ESC;
+            } else if (b == '+' || b == '-' || b == '.' || (b >= '0' && b <= '9')) {
                 if (c->numlen < sizeof c->numbuf)
                     c->numbuf[c->numlen++] = (char)b;
             } else {

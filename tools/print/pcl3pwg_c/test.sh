@@ -11,7 +11,7 @@ $CC -std=c99 -Wall -Wextra -O2 -o "$tmp/pcl3pwg" "$here/main.c" "$here/pcl3pwg.c
 
 mkdir -p "$tmp/synth"
 python -I "$here/gen_synth.py" "$tmp/synth" || exit 2
-inputs="$repo/docs/captures/2026-12-07_print_capture/*.PRN $tmp/synth/*.PRN"
+inputs="$repo/docs/captures/2026-12-07_print_capture/*.PRN $repo/docs/captures/2026-12-10_bsmon_print/*.PRN $tmp/synth/*.PRN"
 fail=0
 for f in $inputs; do
   for dpi in 360 300; do

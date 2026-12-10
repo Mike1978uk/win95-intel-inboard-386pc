@@ -29,7 +29,7 @@ printer's self-signed certificate is accepted, for that connection only), then b
 0026 allows three USB hubs (the Targus dock chains three). 0027 adds an ADM8515 USB Ethernet driver, receive only.
 0028 carries DaynaPORT traffic over it, Wi-Fi left while the wire has link. 0029 builds on TinyUSB 0.21, 0030 fixes
 the received frame length, 0031 adds a wired self-test (`WiredTestIP=`): `../../docs/adm8515_boot_hang_2026_12_08.md`.
-0032 converts `PRINT.PCL` (DeskJet 500C PCL3) to PWG raster on the card, 360 dpi, in 1 KB slices between SCSI commands. 0033 runs the print poll while the bus phase is BUS_BUSY, where it rests between commands on the 5160. 0034 ignores `.pcl` and `.pwg` when scanning images (names starting "PR" had registered LaserWriter devices at free SCSI IDs).
+0032 converts `PRINT.PCL` (DeskJet 500C PCL3) to PWG raster on the card, 360 dpi, in 1 KB slices between SCSI commands. 0033 runs the print poll while the bus phase is BUS_BUSY, where it rests between commands on the 5160. 0034 ignores `.pcl` and `.pwg` when scanning images (names starting "PR" had registered LaserWriter devices at free SCSI IDs). 0035 ends a combined PCL command at the next ESC: the 500C driver chains text rows as `*b#w...#w`, and text pages were garbled.
 TinyUSB 0.21.0 (bulk on the RP2350's EPX, eight times the 0.18 rate): clone tag `0.21.0`, apply
 `tinyusb-0.21-hub-and-epx-nak.patch` (hub descriptor, stop-on-NAK for bulk IN, single-buffered host OUT) and
 configure with `-DPICO_TINYUSB_PATH=<clone>`; the two older TinyUSB patches are for 0.18 only.

@@ -1,0 +1,34 @@
+From ecacaba2f20a36ec19fddba93b23ebc63d6e1bc0 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 18:44:08 +0000
+Subject: [PATCH] End a combined PCL command at the next ESC
+
+The DeskJet 500C driver chains text rows as *b#w...#w with no
+uppercase terminator; taking the next ESC as one lost the following
+command and garbled every text page.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/proxy/pcl3pwg.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/proxy/pcl3pwg.c b/src/proxy/pcl3pwg.c
+index 47bb0b0b..cacd20fd 100644
+--- a/src/proxy/pcl3pwg.c
++++ b/src/proxy/pcl3pwg.c
+@@ -632,7 +632,11 @@ int pcl3pwg_feed(pcl3pwg *c, const uint8_t *buf, size_t len)
+             break;
+         case S_NUM:
+             i++;
+-            if (b == '+' || b == '-' || b == '.' || (b >= '0' && b <= '9')) {
++            if (b == 0x1B) {
++                /* A combined command may end at the next ESC instead of an uppercase
++                 * letter (the 500C driver chains text rows as *b#w...#w) */
++                c->st = S_ESC;
++            } else if (b == '+' || b == '-' || b == '.' || (b >= '0' && b <= '9')) {
+                 if (c->numlen < sizeof c->numbuf)
+                     c->numbuf[c->numlen++] = (char)b;
+             } else {
+-- 
+2.56.0.windows.4
+

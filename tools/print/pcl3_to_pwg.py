@@ -153,6 +153,11 @@ def parse(data):
             q = p
             while q < n and (data[q] in b"+-.0123456789"):
                 q += 1
+            # A combined command may end at the next ESC instead of an uppercase
+            # letter (the 500C driver chains text rows as *b#w...#w): leave the ESC
+            if q >= n or data[q] == 0x1B:
+                p = q
+                break
             val = float(data[p:q] or b"0")
             ch = chr(data[q])
             p = q + 1
