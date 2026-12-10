@@ -4,6 +4,7 @@
  *   WINLIST                  list to C:\WINLIST.TXT
  *   WINLIST all            hidden top-level windows too
  *   WINLIST click <hwnd>     BM_CLICK the control (hex handle as listed)
+ *   WINLIST close <hwnd>     post WM_CLOSE to a window, e.g. a tray program with no Exit item
  *
  * No C runtime: retail Win95 has no MSVCRT.DLL. Imports KERNEL32 and USER32 only.
  * Build (MSYS2 mingw32):
@@ -72,14 +73,20 @@ void entry( void )
 
     out = CreateFileA( "C:\\WINLIST.TXT", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
     for( k = c; *k; ++k ) {
-        if( k[0] == 'c' && k[1] == 'l' && k[2] == 'i' && k[3] == 'c' && k[4] == 'k' && k[5] == ' ' ) {
+        if( k[0] == 'c' && k[1] == 'l' && ((k[2] == 'i' && k[3] == 'c' && k[4] == 'k')
+                                          || (k[2] == 'o' && k[3] == 's' && k[4] == 'e')) && k[5] == ' ' ) {
             break;
         }
     }
     for( all = 0; c[0] && !all; ++c ) {
         all = c[0] == ' ' && c[1] == 'a' && c[2] == 'l' && c[3] == 'l';
     }
-    if( *k ) {
+    if( *k && k[2] == 'o' ) {
+        HWND w = (HWND)hex( k + 6 );
+
+        PostMessageA( w, WM_CLOSE, 0, 0 );
+        put( "closed %08lX\r\n", (DWORD)w );
+    } else if( *k ) {
         HWND w = (HWND)hex( k + 6 );
         HWND dlg = GetParent( w );
 
