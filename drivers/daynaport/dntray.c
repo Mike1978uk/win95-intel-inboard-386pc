@@ -29,6 +29,7 @@
 #define ENTRY           74      /* ssid 64, bssid 6, rssi, channel, flags, pad */
 #define MAX_NETS        10
 #define FLAG_AUTH       0x01
+#define FLAG_WIRED      0x80    /* info reply only: the BlueSCSI's wired adapter has the link (firmware 0037) */
 
 #define WM_TRAY         (WM_APP + 1)
 #define WM_DONE         (WM_APP + 2)
@@ -52,7 +53,7 @@ static HANDLE   ios = INVALID_HANDLE_VALUE, net = INVALID_HANDLE_VALUE, job_even
 static DWORD    dcb;
 static HWND     wnd;
 static NOTIFYICONDATAA nid;
-static HICON    icons[6];           /* 0-4: bars by signal, 5: paused */
+static HICON    icons[7];           /* 0-4: bars by signal, 5: paused, 6: wired */
 
 /* Shared with the worker: the UI writes job and the join request only while busy is 0. */
 static volatile LONG busy;
@@ -61,7 +62,7 @@ static char     join_ssid[64], join_key[64];
 
 /* Written by the worker, read by the UI after WM_DONE. */
 static NET      cur;
-static int      linked, paused, found = 1, scanned;
+static int      linked, wired, paused, found = 1, scanned;
 static NET      nets[MAX_NETS];
 static int      nnets;
 static char     last_error[96];
@@ -131,8 +132,10 @@ static void do_info( void )
         paused = st[16] != 0;
     linked = wifi( WIFI_INFO, 1, 2 + ENTRY, NULL ) >= 2 + ENTRY;
     cur.state = 0;
+    cur.flags = 0;
     if( linked ) get_entry( &cur, &obuf[HDR + 2] );
-    if( !linked || !cur.ssid[0] ) linked = 0;
+    wired = linked && (cur.flags & FLAG_WIRED);
+    if( !linked || wired || !cur.ssid[0] ) linked = 0;
 }
 
 static void do_scan( void )
@@ -234,7 +237,10 @@ static int bars( signed char rssi )
     return( rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -75 ? 2 : 1 );
 }
 
-/* 16x16 monochrome: four signal bars, filled up to `level`; hollow when paused (level 5). */
+#define PX( x, y ) (and_m[(y) * 2 + (x) / 8] &= (BYTE)~(0x80 >> ((x) % 8)))
+
+/* 16x16 monochrome: four signal bars, filled up to `level`; hollow when paused (level 5);
+ * an Ethernet socket for the wired link (level 6). */
 static HICON make_icon( int level )
 {
     BYTE and_m[32], xor_m[32];
@@ -242,6 +248,14 @@ static HICON make_icon( int level )
 
     memset( and_m, 0xFF, sizeof( and_m ) );
     memset( xor_m, 0, sizeof( xor_m ) );
+    if( level == 6 ) {
+        for( x = 2; x <= 13; x++ ) { PX( x, 13 ); if( x <= 5 || x >= 10 ) PX( x, 5 ); }
+        for( x = 5; x <= 10; x++ ) PX( x, 3 );
+        for( y = 3; y <= 5; y++ ) { PX( 5, y ); PX( 10, y ); }
+        for( y = 5; y <= 13; y++ ) { PX( 2, y ); PX( 13, y ); }
+        for( y = 7; y <= 9; y++ ) { PX( 4, y ); PX( 6, y ); PX( 9, y ); PX( 11, y ); }
+        return( CreateIcon( GetModuleHandleA( NULL ), 16, 16, 1, 1, and_m, xor_m ) );
+    }
     for( b = 0; b < 4; b++ ) {
         x0 = 1 + b * 4;
         h = 4 + b * 3;
@@ -258,13 +272,14 @@ static HICON make_icon( int level )
 
 static void update_tray( void )
 {
-    int level = paused ? 5 : linked ? bars( cur.rssi ) : 0;
+    int level = paused ? 5 : wired ? 6 : linked ? bars( cur.rssi ) : 0;
 
     nid.hIcon = icons[level];
     if( !found ) wsprintfA( nid.szTip, "DaynaPORT not found" );
     else if( paused ) wsprintfA( nid.szTip, "DaynaPORT: paused" );
+    else if( wired ) wsprintfA( nid.szTip, "DaynaPORT: wired Ethernet" );
     else if( linked ) wsprintfA( nid.szTip, "DaynaPORT: %.40s, %d dBm", cur.ssid, cur.rssi );
-    else wsprintfA( nid.szTip, "DaynaPORT: no Wi-Fi" );
+    else wsprintfA( nid.szTip, "DaynaPORT: no network" );
     /* started before the taskbar existed, or Explorer restarted: the icon is not there to modify */
     if( !Shell_NotifyIconA( NIM_MODIFY, &nid ) ) Shell_NotifyIconA( NIM_ADD, &nid );
 }
@@ -373,8 +388,9 @@ static void show_menu( void )
         AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "DaynaPORT not found" );
     } else {
         if( paused ) lstrcpyA( line, "Network paused" );
+        else if( wired ) lstrcpyA( line, "Connected: wired Ethernet" );
         else if( linked ) wsprintfA( line, "Connected: %.40s (%d dBm, ch %u)", cur.ssid, cur.rssi, cur.channel );
-        else lstrcpyA( line, "Not connected to Wi-Fi" );
+        else lstrcpyA( line, "Not connected" );
         AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
         AppendMenuA( m, MF_SEPARATOR, 0, NULL );
         AppendMenuA( m, MF_STRING, ID_PAUSE, paused ? "&Resume network" : "&Pause network" );
@@ -456,8 +472,9 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
             bad = (w == JOB_PAUSE) != paused;
             if( w == JOB_PAUSE ) lstrcpyA( note, paused ? "Network paused" : "The network did not pause" );
             else if( paused ) lstrcpyA( note, "The network did not resume" );
+            else if( wired ) lstrcpyA( note, "Network resumed, on wired Ethernet" );
             else if( linked ) wsprintfA( note, "Network resumed, connected to %.40s", cur.ssid );
-            else lstrcpyA( note, "Network resumed, no Wi-Fi yet" );
+            else lstrcpyA( note, "Network resumed, no network yet" );
         }
         /* While a join is unsettled, look every 5 s so its outcome is reported promptly */
         if( pend_ssid[0] && GetTickCount() - pend_tick > 90000 ) {
@@ -525,7 +542,7 @@ void entry( void )
     RegisterClassA( &c );
     wnd = CreateWindowExA( 0, "DNTRAY", "DNTRAY", 0, 0, 0, 0, 0, NULL, NULL, c.hInstance, NULL );
 
-    for( i = 0; i < 6; i++ ) icons[i] = make_icon( i );
+    for( i = 0; i < 7; i++ ) icons[i] = make_icon( i );
     memset( &nid, 0, sizeof( nid ) );
     nid.cbSize = sizeof( nid );
     nid.hWnd = wnd;

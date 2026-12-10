@@ -15,6 +15,7 @@ It is a regression input for `tools/print/pcl3pwg_c/test.sh`.
 - Cause of the hang: `platform_network_poll()` returned before `proxy_poll()` on the wired path (since 0028), so the
   Pico never sent ARP for the gateway nor fed its stack. Firmware 0036 (`P2H21_wire1`) calls it there too; printed
   over the dock 12-10, IPP status 0. The stuck send's idle check never fired for the same reason: lwIP's timers
-  (`sys_check_timeouts()`) run only from `proxy_poll()`. Not yet checked on the card with the printer off.
+  (`sys_check_timeouts()`) run only from `proxy_poll()`. Checked 12-10 with the printer off: the job failed in under 100 s, lwIP error -13 (the
+  connection attempt gave up first), and went to `FAILED.PWG`.
 - The partial print's boot had joined Wi-Fi and never logged a wired link, with the cable in: which link the card
   ends on varies between boots.

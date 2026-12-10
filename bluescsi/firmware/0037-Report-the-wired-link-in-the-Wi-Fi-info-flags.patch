@@ -1,0 +1,43 @@
+From 8b1c0671ce422a6872877132b7d968212655dd14 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 19:42:38 +0000
+Subject: [PATCH] Report the wired link in the Wi-Fi info flags
+
+Flag 0x80 in the current-network reply (1C 04) while the wired
+adapter carries the traffic, so the host's tray can show it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp | 3 +++
+ lib/SCSI2SD/src/firmware/network.h                         | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 7b0e13ce..8bf6c1f1 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -610,6 +610,9 @@ char * platform_network_wifi_bssid()
+ 
+ uint8_t platform_network_wifi_flags()
+ {
++	// The host's tray shows which link carries its traffic; Wi-Fi is left while this is set
++	if (usb_eth_active())
++		return WIFI_NETWORK_FLAG_WIRED;
+ 	if (!wifi_join_secured)
+ 		return 0;
+ 
+diff --git a/lib/SCSI2SD/src/firmware/network.h b/lib/SCSI2SD/src/firmware/network.h
+index d6947ba0..d0347646 100644
+--- a/lib/SCSI2SD/src/firmware/network.h
++++ b/lib/SCSI2SD/src/firmware/network.h
+@@ -51,6 +51,7 @@ struct __attribute__((packed)) wifi_network_entry {
+ 	uint8_t channel;
+ 	uint8_t flags;
+ #define WIFI_NETWORK_FLAG_AUTH 0x1
++#define WIFI_NETWORK_FLAG_WIRED 0x80	// current-network info only: a wired adapter has the link
+ 	uint8_t _padding;
+ };
+ 
+-- 
+2.56.0.windows.4
+
