@@ -20,7 +20,8 @@ Prescribed work goes to a cheaper agent without being asked (CLAUDE.md, Models a
    status - so serial and print share one channel without extra commands.
 3. **DaynaPORT+ throughput**: bytes are at the bus ceiling (block READ ~190 KB/s, 0WS jumper already on); per-frame
    command overhead is about a third. Batch more frames per READ/WRITE, then V.42bis-style compression (Pico
-   compresses, 5160 driver decompresses). 5160 -> PC 62 KB/s on wired is a separate fault in our send path.
+   compresses, 5160 driver decompresses); research and SWAPCOMP's measured costs in
+   `docs/daynaport_compression_research_2026_12_10.md`. 5160 -> PC 62 KB/s on wired is a separate fault in our send path.
 4. PL2303 serial, then the printer class; ACP45EUZ dock drivers (AX88772A).
 
 ## Owner to decide
