@@ -5,3 +5,11 @@ Targus ACP45EUZ on the PC (Windows 11), 2026-12-10, Get-PnpDevice
 067B:2305  Prolific PL2305 IEEE-1284 (parallel)           (OK)
 0D8C:0105  C-Media USB audio + HID (MI_00 audio, MI_03 HID)
 0711:0260  MCT composite, two HID interfaces
+
+USB classes (Windows CompatibleIds, 2026-12-10)
+067B:2305  class 07/01/01: USB Printer Class, unidirectional -> a generic printer-class driver covers it
+067B:2303  class FF (vendor): PL2303 protocol; Windows later loaded it as COM5
+0B95:772A  class FF/FF (vendor): AX88772A protocol
+0D8C:0105  if 0 class 01/01 (USB Audio Class), if 3 HID consumer control (volume keys)
+0711:0260  two HID interfaces: boot keyboard (03/01/01) and mouse (03/01/02), probably the dock's PS/2 ports
+0409:005A  NEC hub, listed three times (USB 2.0 hub with internal hubs)
