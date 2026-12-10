@@ -1,0 +1,7 @@
+Targus ACP45EUZ on the PC (Windows 11), 2026-12-10, Get-PnpDevice
+0409:005A  NEC hub (USB 2.0)
+0B95:772A  ASIX AX88772A USB 2.0 to Fast Ethernet         (Windows driver loaded, OK)
+067B:2303  Prolific PL2303 USB-serial                     (Windows: Error, old chip refused by current driver)
+067B:2305  Prolific PL2305 IEEE-1284 (parallel)           (OK)
+0D8C:0105  C-Media USB audio + HID (MI_00 audio, MI_03 HID)
+0711:0260  MCT composite, two HID interfaces

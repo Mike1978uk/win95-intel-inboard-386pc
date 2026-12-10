@@ -1,0 +1,527 @@
+From 406a278f64dd18e17f250968d2684d6e3f116a09 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 14:05:32 +0000
+Subject: [PATCH 27/27] Add an ADM8515 USB Ethernet driver, receive only
+
+Sets up the dock's Pegasus II, links and counts received frames; not
+yet a DaynaPORT back end. A PHY search that finds nothing is not
+fatal, as in pegasus.c. Busy or failed control requests are resent.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |   3 +-
+ .../BlueSCSI_platform.cpp                     |   2 +
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp |  30 ++
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  | 420 ++++++++++++++++++
+ 4 files changed, 454 insertions(+), 1 deletion(-)
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index e359e89d..f8bf7df1 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -285,7 +285,8 @@ if(BLUESCSI_USB_HOST)
+     if(BLUESCSI_USB_DEBUG)
+         target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_DEBUG)
+     endif()
+-    target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp)
++    target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++        lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp)
+ else()
+     target_compile_definitions(BlueSCSI PRIVATE PLATFORM_MASS_STORAGE)
+ endif()
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index 2674cc1b..535fc1cb 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -73,6 +73,7 @@ extern "C" {
+ // The port is a host: the device-side console calls become no-ops and the USB task is the host's.
+ #define tud_task() tuh_task()
+ extern "C" void usb_host_log_poll();
++extern "C" void usb_pegasus_poll();
+ static inline bool tud_cdc_connected() { return false; }
+ static inline uint32_t tud_cdc_available() { return 0; }
+ static inline int32_t tud_cdc_read_char() { return -1; }
+@@ -1867,6 +1868,7 @@ void platform_poll()
+     usb_log_poll();
+ #ifdef BLUESCSI_USB_HOST
+     usb_host_log_poll();
++    usb_pegasus_poll();
+ #endif
+     adc_poll();
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index a1a622fd..95a3f0c7 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -159,11 +159,41 @@ static void describe_next()
+ 
+ // Called from platform_poll(): a banner once, then the root port's connect state when it
+ // changes, so "nothing attached" can be told apart from "attached but enumeration failed".
++#ifdef BLUESCSI_USB_DEBUG
++// PROBE: ask the first hub for each port's status, to tell an empty port from one TinyUSB ignored
++#include <host/hub.h>
++static hub_port_status_response_t s_pstat __attribute__((aligned(4)));
++static void probe_port(uint8_t port);
++static void probe_done(tuh_xfer_t *x)
++{
++    uint8_t port = (uint8_t)x->user_data;
++    if (x->result == XFER_RESULT_SUCCESS)
++        ulog("PROBE hub %d port %d: status %04X change %04X", x->daddr, port, s_pstat.status.value, s_pstat.change.value);
++    else
++        ulog("PROBE hub %d port %d: request failed %d", x->daddr, port, x->result);
++    if (port < 4) probe_port(port + 1);
++}
++static void probe_port(uint8_t port)
++{
++    if (!hub_port_get_status(CFG_TUH_DEVICE_MAX + 1, port, &s_pstat, probe_done, port))
++        ulog("PROBE hub port %d: busy", port);
++}
++#endif
++
+ extern "C" void usb_host_log_poll()
+ {
+     static bool started, connected;
+     static uint32_t last;
+     uint32_t now = to_ms_since_boot(get_absolute_time());
++#ifdef BLUESCSI_USB_DEBUG
++    static uint32_t next_probe = 20000;
++    if (now >= next_probe && next_probe <= 60000)
++    {
++        next_probe += 20000;
++        if (tuh_mounted(CFG_TUH_DEVICE_MAX + 1)) probe_port(1);
++        else ulog("PROBE no hub mounted at %d", CFG_TUH_DEVICE_MAX + 1);
++    }
++#endif
+     if (!started)
+     {
+         started = true;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+new file mode 100644
+index 00000000..d7f79108
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -0,0 +1,420 @@
++// ADMtek ADM8515 ("Pegasus II") USB Ethernet, as a TinyUSB host class driver. Register map and
++// frame format from the chip's Linux driver (drivers/net/usb/pegasus.c); this is our own code.
++//
++// Registers are read with vendor request F0h and written with F1h: a single register takes its
++// value in wValue, several take it in the data stage. Received frames arrive on bulk IN with a
++// 4-byte trailer (length in the first two bytes, error bits in the third); frames to send go to
++// bulk OUT behind a 2-byte length.
++//
++// Every step of the set-up runs from the completion of the one before, inside TinyUSB's task, and
++// enumeration is held until it ends: TinyUSB has one control pipe for all devices.
++#ifdef BLUESCSI_USB_HOST
++
++#include <tusb.h>
++#include <host/usbh_pvt.h>
++#include <pico/time.h>
++#include <string.h>
++#include <stdio.h>
++#include <stdarg.h>
++#include "BlueSCSI_log.h"
++
++#define PEG_VID         0x07A6
++#define PEG_PID         0x8515
++#define REQ_GET_REGS    0xF0
++#define REQ_SET_REGS    0xF1
++#define RX_MAX          1536
++
++enum {
++    R_ETHCTRL0 = 0x00, R_ETHCTRL1 = 0x01, R_ETHID = 0x10, R_REG1D = 0x1D,
++    R_PHYADDR = 0x25, R_PHYDATA = 0x26, R_PHYCTRL = 0x28,
++    R_REG7B = 0x7B, R_GPIO0 = 0x7E, R_GPIO1 = 0x7F, R_REG81 = 0x81
++};
++#define PHY_DONE    0x80
++#define PHY_READ    0x40
++#define MII_BMSR    1
++#define MII_LPA     5
++
++static struct {
++    uint8_t daddr, itf;
++    uint8_t ep_in, ep_out, ep_int;
++    uint8_t mac[6];
++    uint8_t phy;            // PHY address found, 0xFF none
++    uint16_t phy_reg;       // last PHY register read
++    uint8_t step, tries;
++    uint8_t retries;        // resends of the current request
++    bool pending;           // a request waits in s_req/s_out for usb_pegasus_poll to send
++    uint32_t send_at;       // ms since boot
++    bool up, link;
++    uint32_t rx_frames, rx_errors, rx_bytes;
++} peg;
++
++static tusb_control_request_t s_req;
++static uint8_t s_ctl[8] __attribute__((aligned(4)));
++static uint8_t s_out[8];        // data of the last write, kept for a resend
++static uint16_t s_out_len;
++static uint8_t s_rx[RX_MAX] __attribute__((aligned(4)));
++static uint8_t s_int[8] __attribute__((aligned(4)));
++
++static void plog(const char *fmt, ...)
++{
++    char line[100];
++    va_list ap;
++    va_start(ap, fmt);
++    vsnprintf(line, sizeof(line), fmt, ap);
++    va_end(ap);
++    logmsg(line);
++}
++
++static void step_done(tuh_xfer_t *x);
++
++static uint32_t now_ms() { return to_ms_since_boot(get_absolute_time()); }
++
++// TinyUSB has one control pipe for every device, and the dock's hubs use it for their port
++// status: a request can find it busy or fail on it, so it is sent again from the poll.
++static void send_later(uint32_t delay_ms)
++{
++    peg.pending = true;
++    peg.send_at = now_ms() + delay_ms;
++}
++
++static bool send()
++{
++    if (s_req.bmRequestType == 0x40) memcpy(s_ctl, s_out, s_out_len);
++    tuh_xfer_t x = {};
++    x.daddr = peg.daddr;
++    x.ep_addr = 0;
++    x.setup = &s_req;
++    x.buffer = s_ctl;
++    x.complete_cb = step_done;
++    if (tuh_control_xfer(&x)) return true;
++    send_later(10);
++    return false;
++}
++
++static bool ctl(uint8_t type, uint8_t req, uint16_t value, uint16_t index, uint16_t len)
++{
++    s_req.bmRequestType = type;
++    s_req.bRequest = req;
++    s_req.wValue = value;
++    s_req.wIndex = index;
++    s_req.wLength = len;
++    peg.retries = 0;
++    return send();
++}
++
++static bool set_reg(uint8_t reg, uint8_t val)
++{
++    s_out[0] = val; s_out_len = 1;
++    return ctl(0x40, REQ_SET_REGS, val, reg, 1);
++}
++
++static bool set_regs(uint8_t reg, const uint8_t *data, uint16_t len)
++{
++    memcpy(s_out, data, len); s_out_len = len;
++    return ctl(0x40, REQ_SET_REGS, 0, reg, len);
++}
++
++static bool get_regs(uint8_t reg, uint16_t len)
++{
++    return ctl(0xC0, REQ_GET_REGS, 0, reg, len);
++}
++
++static void start_rx()
++{
++    usbh_edpt_xfer(peg.daddr, peg.ep_in, s_rx, RX_MAX);
++}
++
++static void start_int()
++{
++    usbh_edpt_xfer(peg.daddr, peg.ep_int, s_int, sizeof(s_int));
++}
++
++// The set-up, one control transfer per step. A PHY register read is five of them: clear the
++// control, give address and register, start the read, wait for done, fetch the data.
++enum {
++    S_RESET, S_RESET_WAIT, S_GPIO1, S_GPIO0A, S_GPIO0B, S_MAC,
++    S_1D, S_7B1, S_7B2, S_80, S_83, S_84, S_81,
++    S_PHY_CLR, S_PHY_ADDR, S_PHY_GO, S_PHY_WAIT, S_PHY_DATA,
++    S_ENABLE, S_DONE
++};
++static uint8_t s_phy_try, s_phy_reg_want;
++
++static void phy_read(uint8_t reg)
++{
++    s_phy_reg_want = reg;
++    peg.step = S_PHY_CLR;
++    set_reg(R_PHYCTRL, 0);
++}
++
++static void finish(bool ok, const char *why)
++{
++    usbh_driver_set_config_complete(peg.daddr, peg.itf);
++    if (!ok)
++    {
++        plog("ADM8515: set-up failed at step %d: %s", peg.step, why);
++        return;
++    }
++    peg.up = true;
++    start_int();
++    start_rx();
++}
++
++// RX and TX on, status appended, no CRC; EthCtrl1 carries duplex (20h) and 100 Mbit/s (10h)
++static void enable_mac(uint8_t ctrl1)
++{
++    uint8_t d[3] = { 0xC8, ctrl1, 0x01 };
++    plog("ADM8515: %s, %s duplex", (ctrl1 & 0x10) ? "100 Mbit/s" : "10 Mbit/s",
++         (ctrl1 & 0x20) ? "full" : "half");
++    peg.step = S_ENABLE; set_regs(R_ETHCTRL0, d, 3);
++}
++
++static void step_done(tuh_xfer_t *x)
++{
++    if (x->result != XFER_RESULT_SUCCESS)
++    {
++        // While searching, an address with no PHY may stall the read: go on to the next
++        // address, as pegasus.c's mii_phy_probe does
++        if (peg.phy == 0xFF && peg.step >= S_PHY_CLR && peg.step <= S_PHY_DATA)
++        {
++            if (++s_phy_try < 32) { phy_read(MII_BMSR); return; }
++            // As pegasus.c: no PHY found is not fatal. The link partner is unknown, so assume
++            // what a switch port of this era negotiates; the frame counts show if it is wrong.
++            plog("ADM8515: no PHY answered, assuming 100 Mbit/s full duplex");
++            peg.phy = 1;
++            enable_mac(0x30);
++            return;
++        }
++        // A stall is the device's answer; anything else may be the shared control pipe
++        if (x->result != XFER_RESULT_STALLED && ++peg.retries <= 5) { send_later(10); return; }
++        plog("ADM8515: step %d request %02X reg %02X failed, result %d", peg.step,
++             s_req.bRequest, s_req.wIndex, x->result);
++        finish(false, "control transfer failed");
++        return;
++    }
++    if (peg.retries) plog("ADM8515: step %d needed %d resend(s)", peg.step, peg.retries);
++    switch (peg.step)
++    {
++    case S_RESET:
++        peg.step = S_RESET_WAIT; peg.tries = 0;
++        get_regs(R_ETHCTRL1, 1);
++        break;
++    case S_RESET_WAIT:
++        if (s_ctl[0] & 0x08)
++        {
++            if (++peg.tries > 50) { finish(false, "MAC reset did not complete"); return; }
++            get_regs(R_ETHCTRL1, 1);
++            break;
++        }
++        peg.step = S_GPIO1; set_reg(R_GPIO1, 0x26);
++        break;
++    case S_GPIO1:  peg.step = S_GPIO0A; set_reg(R_GPIO0, 0x24); break;
++    case S_GPIO0A: peg.step = S_GPIO0B; set_reg(R_GPIO0, 0x26); break;
++    case S_GPIO0B: peg.step = S_MAC; get_regs(R_ETHID, 6); break;
++    case S_MAC:
++        memcpy(peg.mac, s_ctl, 6);
++        peg.step = S_1D; set_reg(R_REG1D, 0);
++        break;
++    case S_1D:  peg.step = S_7B1; set_reg(R_REG7B, 1); break;
++    case S_7B1:
++        // The Pegasus II needs 100 ms here; waited from the poll, so SCSI is never held
++        peg.step = S_7B2;
++        s_out[0] = 2; s_out_len = 1;
++        s_req.bmRequestType = 0x40; s_req.bRequest = REQ_SET_REGS;
++        s_req.wValue = 2; s_req.wIndex = R_REG7B; s_req.wLength = 1;
++        peg.retries = 0;
++        send_later(100);
++        break;
++    case S_7B2: peg.step = S_80; set_reg(0x80, 0xC0); break;
++    case S_80:  peg.step = S_83; set_reg(0x83, 0xFF); break;
++    case S_83:  peg.step = S_84; set_reg(0x84, 0x01); break;
++    case S_84:  peg.step = S_81; set_reg(R_REG81, 2); break;
++    case S_81:
++        // The PHY may not answer straight after the set-up: start the search 500 ms later
++        peg.phy = 0xFF; s_phy_try = 0; s_phy_reg_want = MII_BMSR;
++        peg.step = S_PHY_CLR;
++        s_out[0] = 0; s_out_len = 1;
++        s_req.bmRequestType = 0x40; s_req.bRequest = REQ_SET_REGS;
++        s_req.wValue = 0; s_req.wIndex = R_PHYCTRL; s_req.wLength = 1;
++        peg.retries = 0;
++        send_later(500);
++        break;
++    case S_PHY_CLR:
++    {
++        uint8_t addr = (peg.phy == 0xFF) ? s_phy_try : peg.phy;
++        uint8_t d[4] = { addr, 0, 0, s_phy_reg_want };
++        peg.step = S_PHY_ADDR; set_regs(R_PHYADDR, d, 4);
++        break;
++    }
++    case S_PHY_ADDR: peg.step = S_PHY_GO; set_reg(R_PHYCTRL, s_phy_reg_want | PHY_READ); break;
++    case S_PHY_GO:   peg.step = S_PHY_WAIT; peg.tries = 0; get_regs(R_PHYCTRL, 1); break;
++    case S_PHY_WAIT:
++        if (!(s_ctl[0] & PHY_DONE))
++        {
++            if (++peg.tries > 50) { finish(false, "PHY read did not complete"); return; }
++            get_regs(R_PHYCTRL, 1);
++            break;
++        }
++        peg.step = S_PHY_DATA; get_regs(R_PHYDATA, 2);
++        break;
++    case S_PHY_DATA:
++        peg.phy_reg = s_ctl[0] | (s_ctl[1] << 8);
++        if (peg.phy == 0xFF)
++        {
++            // Probing: a PHY answers BMSR with something other than 0 or FFFF, media bits set
++            if (peg.phy_reg != 0 && peg.phy_reg != 0xFFFF && (peg.phy_reg & 0xF800))
++            {
++                peg.phy = s_phy_try;
++                plog("ADM8515: PHY at %d, BMSR %04X", peg.phy, peg.phy_reg);
++                phy_read(MII_LPA);
++            }
++            else if (++s_phy_try < 32)
++                phy_read(MII_BMSR);
++            else
++            {
++                plog("ADM8515: no PHY answered, assuming 100 Mbit/s full duplex");
++                peg.phy = 1;
++                enable_mac(0x30);
++            }
++            break;
++        }
++        {
++            // Link partner ability: duplex and speed for the MAC
++            uint16_t lpa = peg.phy_reg;
++            uint8_t ctrl1 = 0;
++            if (lpa & 0x0140) ctrl1 |= 0x20;    // 100 or 10 full duplex
++            if (lpa & 0x0180) ctrl1 |= 0x10;    // 100 Mbit/s
++            plog("ADM8515: link partner %04X", lpa);
++            enable_mac(ctrl1);
++        }
++        break;
++    case S_ENABLE:
++        plog("ADM8515: MAC %02X:%02X:%02X:%02X:%02X:%02X, receiving",
++             peg.mac[0], peg.mac[1], peg.mac[2], peg.mac[3], peg.mac[4], peg.mac[5]);
++        peg.step = S_DONE;
++        finish(true, NULL);
++        break;
++    }
++}
++
++// --- TinyUSB class driver hooks ---
++
++static bool peg_init(void) { memset(&peg, 0, sizeof(peg)); return true; }
++static bool peg_deinit(void) { return true; }
++
++static bool peg_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    uint16_t vid, pid;
++    if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != PEG_VID || pid != PEG_PID)
++        return false;
++    if (peg.daddr) return false;    // one adapter at a time
++    uint8_t const *p = (uint8_t const *)itf;
++    uint8_t const *end = p + max_len;
++    p = tu_desc_next(p);
++    for (int n = 0; n < itf->bNumEndpoints && p < end; p = tu_desc_next(p))
++    {
++        if (tu_desc_type(p) != TUSB_DESC_ENDPOINT) continue;
++        tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
++        if (!tuh_edpt_open(daddr, ep)) return false;
++        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT) peg.ep_int = ep->bEndpointAddress;
++        else if (tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_IN) peg.ep_in = ep->bEndpointAddress;
++        else peg.ep_out = ep->bEndpointAddress;
++        n++;
++    }
++    if (!peg.ep_in || !peg.ep_out || !peg.ep_int) return false;
++    peg.daddr = daddr;
++    peg.itf = itf->bInterfaceNumber;
++    return true;
++}
++
++static bool peg_set_config(uint8_t daddr, uint8_t itf_num)
++{
++    (void)itf_num;
++    if (daddr != peg.daddr) return false;
++    peg.step = S_RESET;
++    if (!set_reg(R_ETHCTRL1, 0x08))
++        finish(false, "control pipe busy");
++    return true;
++}
++
++static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    if (daddr != peg.daddr || !peg.up) return false;
++    if (ep_addr == peg.ep_int)
++    {
++        if (result == XFER_RESULT_SUCCESS && len >= 6)
++        {
++            bool link = s_int[5] & 0x01;
++            if (link != peg.link)
++            {
++                peg.link = link;
++                plog("ADM8515: link %s", link ? "up" : "down");
++            }
++        }
++        start_int();
++        return true;
++    }
++    if (ep_addr == peg.ep_in)
++    {
++        if (result == XFER_RESULT_SUCCESS && len >= 4)
++        {
++            uint8_t status = s_rx[len - 2];
++            uint16_t flen = ((s_rx[len - 3] << 8) | s_rx[len - 4]) & 0x0FFF;
++            if ((status & 0x1C) || flen < 4 + 14 || flen - 4 > len)
++                peg.rx_errors++;
++            else
++            {
++                flen -= 4;
++                peg.rx_frames++;
++                peg.rx_bytes += flen;
++                if (peg.rx_frames <= 5)
++                    plog("ADM8515: frame %lu, %u B, type %02X%02X, from %02X:%02X:%02X:%02X:%02X:%02X",
++                         (unsigned long)peg.rx_frames, flen, s_rx[12], s_rx[13],
++                         s_rx[6], s_rx[7], s_rx[8], s_rx[9], s_rx[10], s_rx[11]);
++            }
++        }
++        start_rx();
++        return true;
++    }
++    return true;
++}
++
++static void peg_close(uint8_t daddr)
++{
++    if (daddr != peg.daddr) return;
++    plog("ADM8515: detached after %lu frames, %lu errors", (unsigned long)peg.rx_frames,
++         (unsigned long)peg.rx_errors);
++    memset(&peg, 0, sizeof(peg));
++}
++
++static usbh_class_driver_t const s_drivers[] = {
++    { "ADM8515", peg_init, peg_deinit, peg_open, peg_set_config, peg_xfer_cb, peg_close }
++};
++
++extern "C" usbh_class_driver_t const *usbh_app_driver_get_cb(uint8_t *count)
++{
++    *count = 1;
++    return s_drivers;
++}
++
++// Called from the platform poll: a running count, so a quiet log still shows traffic
++extern "C" void usb_pegasus_poll()
++{
++    static uint32_t last, last_frames;
++    uint32_t now = now_ms();
++    if (peg.pending && peg.daddr && (int32_t)(now - peg.send_at) >= 0)
++    {
++        peg.pending = false;
++        send();
++    }
++    if (!peg.up || now - last < 30000) return;
++    last = now;
++    if (peg.rx_frames != last_frames)
++    {
++        last_frames = peg.rx_frames;
++        plog("ADM8515: %lu frames, %lu B, %lu errors received", (unsigned long)peg.rx_frames,
++             (unsigned long)peg.rx_bytes, (unsigned long)peg.rx_errors);
++    }
++}
++
++#endif
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,97 @@
+Platform: BlueSCSI (Pico2/W)
+FW Version: 2026.08.18-dev Dec 10 2026 12:57:33
+Flash chip size: 4096 kB
+I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Dec 10 2026 12:57:29 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[215ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+Reclock Pico 2/2W based boards to standardized speed
+Initial Clock set to 150MHz
+Reclocking the MCU to 155MHz
+Setting the SDIO clock to 26MHz
+After reclocking, system reports clock set to 155MHz
+ 
+=== SD Card Info ===
+SD card detected, FAT32 volume size: 29806 MB
+SD Name: MCARD, MID: 0xFF, OID: "Vx" (0x56 0x78)
+-- Quirks = 0
+-- EnableLUNs = Yes
+[560ms] -- Debug = Yes
+[560ms] 
+[560ms] === Global Config ===
+[561ms] Reading configuration from bluescsi.ini
+[566ms] -- Quirks = 0
+[566ms] -- EnableLUNs = Yes
+[567ms] -- WiFiSSID = [ssid]
+[567ms] -- WiFiPassword = [set]
+[567ms] 
+[567ms] === Finding images ===
+[629ms] === Finding images in / ===
+[632ms] === Finding hosted LUN images in / ===
+[632ms] ---- Warning: ID 5 has no LUN 0 image, hosts may not scan its LUNs
+[636ms] == Opening /NE51.hda for ID:0 LUN:0
+[636ms] ---- Configuring as network based on image name
+[636ms] ---- Hosted as ID 5 LUN 1 in slot 0
+[638ms] 
+[638ms] == Platform supports ROM drive up to 2848 kB
+[638ms] DBG ---- ROM drive image not detected
+[638ms]  
+[638ms] === Configured SCSI Devices ===
+[638ms] Slot 0 is ID 5 LUN 1:
+[638ms] ID: 0, Type: Network
+[639ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[639ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[639ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[639ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[639ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[639ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[639ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[840ms]  
+[840ms] === Network Initialization ===
+[840ms] DBG Unique board id: 0x09 0xF9 0xB5 0xB4 0x90 0x53 0x51 0x6D
+[1570ms] Wi-Fi MAC: 00:80:19:B4:90:53
+[1570ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[1729ms] 
+[1738ms] Clock set to: 155MHz
+[1738ms] Initialization complete!
+[1738ms] Disabling status LED
+[2238ms] USB host: running
+[2238ms] USB port: device connected, full speed
+[2248ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[2248ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[2248ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[2248ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[2248ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[2248ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[2248ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[2251ms] INFO: Pico Voltage: 3.276V.
+[2251ms] DBG -- BUS_BUSY
+[3573ms] USB 1: attached 07A6:8515
+[3573ms] ADM8515: set-up failed at step 15: control transfer failed
+[3574ms] USB 1: manufacturer "ADMtek"
+[3577ms] USB 1: product "USB To LAN Converter"
+[3577ms] USB 1: config 1, 1 interface(s), 160 mA
+[3577ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[3578ms] USB 1:     ep 81 bulk, 64 bytes
+[3578ms] USB 1:     ep 02 bulk, 64 bytes
+[3578ms] USB 1:     ep 83 interrupt, 8 bytes
+[4885ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[5340ms] USB 2: attached 0D8C:0001
+[5341ms] USB 2: manufacturer "C-Media INC."
+[5341ms] USB 2: product "USB Audio"
+[5341ms] USB 2: config 1, 2 interface(s), 500 mA
+[5341ms] USB 2:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[5341ms] USB 2:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[5341ms] USB 2:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[5341ms] USB 2:     ep 06 iso, 192 bytes
+[5909ms] USB 3: attached 0711:0230
+[5911ms] USB 3: manufacturer "Targus Group Intl            "
+[5913ms] USB 3: product "Targus Group Intl"
+[5914ms] USB 3: config 1, 1 interface(s), 50 mA
+[5914ms] USB 3:   if 0 alt 0: class FF/FF/FF, 3 endpoint(s)
+[5914ms] USB 3:     ep 81 interrupt, 2 bytes
+[5914ms] USB 3:     ep 82 interrupt, 64 bytes
+[5914ms] USB 3:     ep 02 bulk, 16 bytes
+[6421ms] USB 4: attached 047E:1001

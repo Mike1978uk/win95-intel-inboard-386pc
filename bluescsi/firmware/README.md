@@ -26,4 +26,7 @@ UVC frame sizes.
 0024 sends frames for one LAN device straight to it (ARP), not via the gateway: the router would not hairpin.
 0025 prints: `PRINT.PWG` on the SD root goes to `Printer=` in `[Print]` of `bluescsi.ini` over IPPS (the
 printer's self-signed certificate is accepted, for that connection only), then becomes `PRINTED.PWG` or `FAILED.PWG`.
+0026 allows three USB hubs (the Targus dock chains three). 0027 adds an ADM8515 USB Ethernet driver, receive only.
+USB host builds also need `tinyusb-defer-attach-while-control-busy.patch` in `lib/tinyusb`: without it a device that
+attaches while a class driver holds the control pipe leaves TinyUSB's enumeration stuck, and later devices never enumerate.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.

@@ -1,0 +1,19 @@
+diff --git a/src/host/usbh.c b/src/host/usbh.c
+index a2994cde7..4d2293c65 100644
+--- a/src/host/usbh.c
++++ b/src/host/usbh.c
+@@ -495,10 +495,12 @@ void tuh_task_ext(uint32_t timeout_ms, bool in_isr) {
+       case HCD_EVENT_DEVICE_ATTACH:
+         // due to the shared control buffer, we must complete enumerating one device before enumerating another one.
+         // TODO better to have an separated queue for newly attached devices
+-        if (_dev0.enumerating) {
++        // A class driver may hold the shared control pipe: starting now would fail the hub
++        // status request and leave enumeration stuck, so defer as for an enumeration in progress.
++        if (_dev0.enumerating || _ctrl_xfer.stage != CONTROL_STAGE_IDLE) {
+           // Some device can cause multiple duplicated attach events
+           // drop current enumerating and start over for a proper port reset
+-          if (event.rhport == _dev0.rhport && event.connection.hub_addr == _dev0.hub_addr &&
++          if (_dev0.enumerating && event.rhport == _dev0.rhport && event.connection.hub_addr == _dev0.hub_addr &&
+               event.connection.hub_port == _dev0.hub_port) {
+             // abort/cancel current enumeration and start new one
+             TU_LOG1("[%u:] USBH Device Attach (duplicated)\r\n", event.rhport);

@@ -1,0 +1,802 @@
+TU USBH init on controller 0, speed = Full
+TU sizeof(usbh_device_t) = 86
+TU sizeof(hcd_event_t) = 12
+TU sizeof(_ctrl_xfer) = 16
+TU sizeof(tuh_xfer_t) = 24
+TU sizeof(tu_fifo_t) = 20
+TU sizeof(tu_edpt_stream_t) = 36
+TU ADM8515 init
+TU HUB init
+TU sizeof(hw_endpoint_t) = 32
+Platform: BlueSCSI (Pico2/W)
+FW Version: 2026.08.18-dev Dec 10 2026 13:17:15
+Flash chip size: 4096 kB
+I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Dec 10 2026 13:17:05 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[29ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+Reclock Pico 2/2W based boards to standardized speed
+Initial Clock set to 150MHz
+Reclocking the MCU to 155MHz
+Setting the SDIO clock to 26MHz
+After reclocking, system reports clock set to 155MHz
+ 
+=== SD Card Info ===
+SD card detected, FAT32 volume size: 29806 MB
+SD Name: MCARD, MID: 0xFF, OID: "Vx" (0x56 0x78)
+-- Quirks = 0
+-- EnableLUNs = Yes
+[605ms] -- Debug = Yes
+[605ms] 
+[605ms] === Global Config ===
+[605ms] Reading configuration from bluescsi.ini
+[611ms] -- Quirks = 0
+[611ms] -- EnableLUNs = Yes
+[612ms] -- WiFiSSID = [ssid]
+[612ms] -- WiFiPassword = [set]
+[612ms] 
+[612ms] === Finding images ===
+[673ms] === Finding images in / ===
+[676ms] === Finding hosted LUN images in / ===
+[677ms] ---- Warning: ID 5 has no LUN 0 image, hosts may not scan its LUNs
+[680ms] == Opening /NE51.hda for ID:0 LUN:0
+[680ms] ---- Configuring as network based on image name
+[680ms] ---- Hosted as ID 5 LUN 1 in slot 0
+[682ms] 
+[682ms] == Platform supports ROM drive up to 2848 kB
+[682ms] DBG ---- ROM drive image not detected
+[682ms]  
+[682ms] === Configured SCSI Devices ===
+[682ms] Slot 0 is ID 5 LUN 1:
+[682ms] ID: 0, Type: Network
+[683ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[683ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[683ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[683ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[683ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[683ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[683ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[884ms]  
+[884ms] === Network Initialization ===
+[884ms] DBG Unique board id: 0x09 0xF9 0xB5 0xB4 0x90 0x53 0x51 0x6D
+[1658ms] Wi-Fi MAC: 00:80:19:B4:90:53
+[1658ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[1816ms] 
+[1825ms] Clock set to: 155MHz
+[1825ms] Initialization complete!
+[1825ms] Disabling status LED
+[1825ms] TU [0:] USBH Device Attach
+[2325ms] TU Full Speed
+[2325ms] TU [0:0] Open EP0 with Size = 8
+[2325ms] TU Get 8 byte of Device Descriptor
+[2326ms] TU [0:0] Get Descriptor: 80 06 00 01 00 00 08 00 
+[2326ms] TU Transfer complete
+[2326ms] TU on EP 00 with 8 bytes: OK
+[2326ms] TU Buffer complete
+[2326ms] TU Transfer complete
+[2326ms] USB host: running
+[2326ms] USB port: device connected, full speed
+[2335ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[2335ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[2335ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[2335ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[2335ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[2335ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[2335ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4178ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4179ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4180ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4181ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4182ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4182ms] TU [0:1] Class Request: 40 F1 00 00 28 00 01 00 
+[4182ms] TU Transfer complete
+[4182ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4182ms] TU on EP 00 with 8 bytes: OK
+[4182ms] TU Buffer complete
+[4182ms] TU Transfer complete
+[4182ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4182ms] TU on EP 00 with 1 bytes: OK
+[4182ms] TU [0:1] Control data:
+[4182ms] TU   0000:  00                                               |.|
+[4182ms] TU Buffer complete
+[4182ms] TU Transfer complete
+[4182ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4182ms] TU on EP 80 with 0 bytes: OK
+[4182ms] TU [0:1] Class Request: 40 F1 00 00 25 00 04 00 
+[4182ms] TU Transfer complete
+[4182ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4182ms] TU on EP 00 with 8 bytes: OK
+[4182ms] TU Buffer complete
+[4182ms] TU Transfer complete
+[4182ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4182ms] TU on EP 00 with 4 bytes: OK
+[4183ms] TU [0:1] Control data:
+[4183ms] TU   0000:  00 00 00 01                                      |....|
+[4183ms] TU Buffer complete
+[4183ms] TU Transfer complete
+[4183ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4183ms] TU on EP 80 with 0 bytes: OK
+[4183ms] TU [0:1] Class Request: 40 F1 41 00 28 00 01 00 
+[4183ms] TU Transfer complete
+[4183ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4183ms] TU on EP 00 with 8 bytes: OK
+[4183ms] TU Buffer complete
+[4183ms] TU Transfer complete
+[4183ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4183ms] TU on EP 00 with 1 bytes: OK
+[4183ms] TU [0:1] Control data:
+[4183ms] TU   0000:  41                                               |A|
+[4183ms] TU Buffer complete
+[4183ms] TU Transfer complete
+[4183ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4183ms] TU on EP 80 with 0 bytes: OK
+[4183ms] TU [0:1] Class Request: C0 F0 00 00 28 00 01 00 
+[4183ms] TU Transfer complete
+[4184ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4184ms] TU on EP 00 with 8 bytes: OK
+[4184ms] TU Buffer complete
+[4184ms] TU Transfer complete
+[4184ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4184ms] TU on EP 80 with 1 bytes: OK
+[4184ms] TU [0:1] Control data:
+[4184ms] TU   0000:  81                                               |.|
+[4184ms] TU Buffer complete
+[4184ms] TU Transfer complete
+[4184ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4184ms] TU on EP 00 with 0 bytes: OK
+[4184ms] TU [0:1] Class Request: C0 F0 00 00 26 00 02 00 
+[4184ms] TU Transfer complete
+[4184ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4184ms] TU on EP 00 with 8 bytes: OK
+[4184ms] TU Buffer complete
+[4184ms] TU Transfer complete
+[4184ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4184ms] TU on EP 80 with 2 bytes: OK
+[4184ms] TU [0:1] Control data:
+[4184ms] TU   0000:  FF FF                                            |..|
+[4184ms] TU Buffer complete
+[4184ms] TU Transfer complete
+[4185ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4185ms] TU on EP 00 with 0 bytes: OK
+[4185ms] TU [0:1] Class Request: 40 F1 00 00 28 00 01 00 
+[4185ms] TU Transfer complete
+[4185ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4185ms] TU on EP 00 with 8 bytes: OK
+[4185ms] TU Buffer complete
+[4185ms] TU Transfer complete
+[4185ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4185ms] TU on EP 00 with 1 bytes: OK
+[4185ms] TU [0:1] Control data:
+[4185ms] TU   0000:  00                                               |.|
+[4185ms] TU Buffer complete
+[4185ms] TU Transfer complete
+[4185ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4185ms] TU on EP 80 with 0 bytes: OK
+[4185ms] TU [0:1] Class Request: 40 F1 00 00 25 00 04 00 
+[4185ms] TU Transfer complete
+[4185ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4185ms] TU on EP 00 with 8 bytes: OK
+[4185ms] TU Buffer complete
+[4185ms] TU Transfer complete
+[4185ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4185ms] TU on EP 00 with 4 bytes: OK
+[4185ms] TU [0:1] Control data:
+[4186ms] TU   0000:  01 00 00 01                                      |....|
+[4186ms] TU Buffer complete
+[4186ms] TU Transfer complete
+[4186ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4186ms] TU on EP 80 with 0 bytes: OK
+[4186ms] TU [0:1] Class Request: 40 F1 41 00 28 00 01 00 
+[4186ms] TU Transfer complete
+[4186ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4186ms] TU on EP 00 with 8 bytes: OK
+[4186ms] TU Buffer complete
+[4186ms] TU Transfer complete
+[4186ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4186ms] TU on EP 00 with 1 bytes: OK
+[4186ms] TU [0:1] Control data:
+[4186ms] TU   0000:  41                                               |A|
+[4186ms] TU Buffer complete
+[4186ms] TU Transfer complete
+[4186ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4186ms] TU on EP 80 with 0 bytes: OK
+[4186ms] TU [0:1] Class Request: C0 F0 00 00 28 00 01 00 
+[4186ms] TU Transfer complete
+[4186ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4186ms] TU on EP 00 with 8 bytes: OK
+[4186ms] TU Buffer complete
+[4186ms] TU Transfer complete
+[4187ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4187ms] TU on EP 80 with 1 bytes: OK
+[4187ms] TU [0:1] Control data:
+[4187ms] TU   0000:  81                                               |.|
+[4187ms] TU Buffer complete
+[4187ms] TU Transfer complete
+[4187ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4187ms] TU on EP 00 with 0 bytes: OK
+[4187ms] TU [0:1] Class Request: C0 F0 00 00 26 00 02 00 
+[4187ms] TU Transfer complete
+[4187ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4187ms] TU on EP 00 with 8 bytes: OK
+[4187ms] TU Buffer complete
+[4187ms] TU Transfer complete
+[4187ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4187ms] TU on EP 80 with 2 bytes: OK
+[4187ms] TU [0:1] Control data:
+[4187ms] TU   0000:  49 78                                            |Ix|
+[4187ms] TU Buffer complete
+[4187ms] TU Transfer complete
+[4187ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4187ms] TU on EP 00 with 0 bytes: OK
+[4187ms] ADM8515: PHY at 1, BMSR 7849
+[4188ms] TU [0:1] Class Request: 40 F1 00 00 28 00 01 00 
+[4188ms] TU Transfer complete
+[4188ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4188ms] TU on EP 00 with 8 bytes: OK
+[4188ms] TU Buffer complete
+[4188ms] TU Transfer complete
+[4188ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4188ms] TU on EP 00 with 1 bytes: OK
+[4188ms] TU [0:1] Control data:
+[4188ms] TU   0000:  00                                               |.|
+[4188ms] TU Buffer complete
+[4188ms] TU Transfer complete
+[4188ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4188ms] TU on EP 80 with 0 bytes: OK
+[4188ms] TU [0:1] Class Request: 40 F1 00 00 25 00 04 00 
+[4188ms] TU Transfer complete
+[4188ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4188ms] TU on EP 00 with 8 bytes: OK
+[4188ms] TU Buffer complete
+[4188ms] TU Transfer complete
+[4188ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4188ms] TU on EP 00 with 4 bytes: OK
+[4188ms] TU [0:1] Control data:
+[4189ms] TU   0000:  01 00 00 05                                      |....|
+[4189ms] TU Buffer complete
+[4189ms] TU Transfer complete
+[4189ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4189ms] TU on EP 80 with 0 bytes: OK
+[4189ms] TU [0:1] Class Request: 40 F1 45 00 28 00 01 00 
+[4189ms] TU Transfer complete
+[4189ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4189ms] TU on EP 00 with 8 bytes: OK
+[4189ms] TU Buffer complete
+[4189ms] TU Transfer complete
+[4189ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4189ms] TU on EP 00 with 1 bytes: OK
+[4189ms] TU [0:1] Control data:
+[4189ms] TU   0000:  45                                               |E|
+[4189ms] TU Buffer complete
+[4189ms] TU Transfer complete
+[4189ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4189ms] TU on EP 80 with 0 bytes: OK
+[4189ms] TU [0:1] Class Request: C0 F0 00 00 28 00 01 00 
+[4189ms] TU Transfer complete
+[4189ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4189ms] TU on EP 00 with 8 bytes: OK
+[4189ms] TU Buffer complete
+[4189ms] TU Transfer complete
+[4189ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4189ms] TU on EP 80 with 1 bytes: OK
+[4190ms] TU [0:1] Control data:
+[4190ms] TU   0000:  85                                               |.|
+[4190ms] TU Buffer complete
+[4190ms] TU Transfer complete
+[4190ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4190ms] TU on EP 00 with 0 bytes: OK
+[4190ms] TU [0:1] Class Request: C0 F0 00 00 26 00 02 00 
+[4190ms] TU Transfer complete
+[4190ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4190ms] TU on EP 00 with 8 bytes: OK
+[4190ms] TU Buffer complete
+[4190ms] TU Transfer complete
+[4190ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4190ms] TU on EP 80 with 2 bytes: OK
+[4190ms] TU [0:1] Control data:
+[4190ms] TU   0000:  00 00                                            |..|
+[4190ms] TU Buffer complete
+[4190ms] TU Transfer complete
+[4190ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4190ms] TU on EP 00 with 0 bytes: OK
+[4190ms] ADM8515: link partner 0000
+[4190ms] ADM8515: 10 Mbit/s, half duplex
+[4191ms] TU [0:1] Class Request: 40 F1 00 00 00 00 03 00 
+[4191ms] TU [0:] USBH Defer Attach until current enumeration completeTransfer complete
+[4191ms] TU [0:] USBH Defer Attach until current enumeration completeTransfer complete
+[4191ms] TU on EP 00 with 8 bytes: OK
+[4191ms] TU Buffer complete
+[4191ms] TU Transfer complete
+[4191ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4191ms] TU on EP 00 with 3 bytes: OK
+[4191ms] TU [0:1] Control data:
+[4191ms] TU   0000:  C8 00 01                                         |...|
+[4191ms] TU Buffer complete
+[4191ms] TU Transfer complete
+[4191ms] TU [0:] USBH Defer Attach until current enumeration complete
+[4191ms] TU on EP 80 with 0 bytes: OK
+[4191ms] ADM8515: MAC 00:05:1B:D9:6B:02, receiving
+[4191ms] TU   Queue EP 81 with 1 bytes ... 
+[4191ms] TU OK
+[4191ms] USB 1: attached 07A6:8515
+[4191ms] TU [0:1] Get Descriptor: 80 06 01 03 09 04 00 04 
+[4191ms] TU Transfer complete
+[4191ms] TU [0:] USBH Device Attach
+[4641ms] TU HUB Get Port Status: addr = 10 port = 4
+[4641ms] TU enum_new_device 1580: ASSERT FAILED
+[4641ms] TU on EP 00 with 8 bytes: OK
+[4642ms] TU Buffer complete
+[4642ms] TU Transfer complete
+[4663ms] TU on EP 80 with 14 bytes: OK
+[4663ms] TU [0:1] Control data:
+[4664ms] TU   0000:  0E 03 41 00 44 00 4D 00 74 00 65 00 6B 00        |..A.D.M.t.e.k.|
+[4664ms] TU Buffer complete
+[4664ms] TU Transfer complete
+[4664ms] TU on EP 00 with 0 bytes: OK
+[4664ms] USB 1: manufacturer "ADMtek"
+[4664ms] TU [0:1] Get Descriptor: 80 06 02 03 09 04 00 04 
+[4664ms] TU Transfer complete
+[4664ms] TU on EP 00 with 8 bytes: OK
+[4665ms] TU Buffer complete
+[4666ms] TU Buffer complete
+[4667ms] TU Buffer complete
+[4667ms] TU Transfer complete
+[4667ms] TU on EP 80 with 42 bytes: OK
+[4667ms] TU [0:1] Control data:
+[4667ms] TU   0000:  2A 03 55 00 53 00 42 00 20 00 54 00 6F 00 20 00  |*.U.S.B. .T.o. .|
+[4667ms] TU   0010:  4C 00 41 00 4E 00 20 00 43 00 6F 00 6E 00 76 00  |L.A.N. .C.o.n.v.|
+[4667ms] TU   0020:  65 00 72 00 74 00 65 00 72 00                    |e.r.t.e.r.|
+[4667ms] TU Buffer complete
+[4668ms] TU Transfer complete
+[4668ms] TU on EP 00 with 0 bytes: OK
+[4668ms] USB 1: product "USB To LAN Converter"
+[4668ms] TU [0:1] Get Descriptor: 80 06 00 02 00 00 00 04 
+[4668ms] TU Transfer complete
+[4668ms] TU on EP 00 with 8 bytes: OK
+[4668ms] TU Buffer complete
+[4668ms] TU Buffer complete
+[4668ms] TU Buffer complete
+[4668ms] TU Transfer complete
+[4668ms] TU on EP 80 with 39 bytes: OK
+[4668ms] TU [0:1] Control data:
+[4668ms] TU   0000:  09 02 27 00 01 01 00 80 50 09 04 00 00 03 FF FF  |..'.....P.......|
+[4669ms] TU   0010:  00 00 07 05 81 02 40 00 00 07 05 02 02 40 00 00  |......@......@..|
+[4669ms] TU   0020:  07 05 83 03 08 00 01                             |.......|
+[4669ms] TU Buffer complete
+[4669ms] TU Transfer complete
+[4669ms] TU on EP 00 with 0 bytes: OK
+[4669ms] USB 1: config 1, 1 interface(s), 160 mA
+[4669ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4669ms] USB 1:     ep 81 bulk, 64 bytes
+[4669ms] USB 1:     ep 02 bulk, 64 bytes
+[4669ms] USB 1:     ep 83 interrupt, 8 bytes
+[4878ms] Wi-Fi key refused once by "[ssid]", trying it again in 3 s
+[4929ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[9191ms] ADM8515: receiving starts
+[9191ms] TU   Queue EP 81 with 1536 bytes ... 
+[9191ms] TU OK
+[9192ms] TU Buffer complete
+[9193ms] TU Buffer complete
+[9194ms] TU Buffer complete
+[9194ms] TU on EP 81 with 169 bytes: OK
+[9194ms] TU ADM8515 xfer callback
+[9194ms] ADM8515: frame 1, 165 B, type 893A, from 6C:4C:BC:DD:68:EA
+[9194ms] TU   Queue EP 81 with 1536 bytes ... 
+[9194ms] TU OK
+[9195ms] TU Buffer complete
+[9196ms] TU Buffer complete
+[9197ms] TU Buffer complete
+[9197ms] TU on EP 81 with 169 bytes: OK
+[9197ms] TU ADM8515 xfer callback
+[9197ms] ADM8515: frame 2, 165 B, type 893A, from 6C:4C:BC:DD:68:EA
+[9197ms] TU   Queue EP 81 with 1536 bytes ... 
+[9197ms] TU OK
+[9198ms] TU Buffer complete
+[9199ms] TU Buffer complete
+[9200ms] TU Buffer complete
+[9201ms] TU Buffer complete
+[9201ms] TU on EP 81 with 225 bytes: OK
+[9201ms] TU ADM8515 xfer callback
+[9201ms] ADM8515: frame 3, 221 B, type 0800, from CC:50:E3:25:0E:B4
+[9201ms] TU   Queue EP 81 with 1536 bytes ... 
+[9201ms] TU OK
+[9254ms] TU Buffer complete
+[9255ms] TU Buffer complete
+[9256ms] TU Buffer complete
+[9256ms] TU on EP 81 with 169 bytes: OK
+[9256ms] TU ADM8515 xfer callback
+[9256ms] ADM8515: frame 4, 165 B, type 893A, from 6C:4C:BC:DD:68:EA
+[9256ms] TU   Queue EP 81 with 1536 bytes ... 
+[9256ms] TU OK
+[9270ms] TU Buffer complete
+[9271ms] TU Buffer complete
+[9272ms] TU Buffer complete
+[9272ms] TU on EP 81 with 169 bytes: OK
+[9272ms] TU ADM8515 xfer callback
+[9272ms] ADM8515: frame 5, 165 B, type 893A, from 6C:4C:BC:DD:68:EA
+[9272ms] TU   Queue EP 81 with 1536 bytes ... 
+[9272ms] TU OK
+[9757ms] TU Buffer complete
+[9758ms] TU Buffer complete
+[9759ms] TU Buffer complete
+[9760ms] TU Buffer complete
+[9760ms] TU on EP 81 with 238 bytes: OK
+[9760ms] TU ADM8515 xfer callback
+[9760ms] TU   Queue EP 81 with 1536 bytes ... 
+[9760ms] TU OK
+[10316ms] TU Buffer complete
+[10317ms] TU Buffer complete
+[10318ms] TU Buffer complete
+[10319ms] TU Buffer complete
+[10319ms] TU on EP 81 with 225 bytes: OK
+[10319ms] TU ADM8515 xfer callback
+[10319ms] TU   Queue EP 81 with 1536 bytes ... 
+[10319ms] TU OK
+[10725ms] TU Buffer complete
+[10726ms] TU Buffer complete
+[10726ms] TU on EP 81 with 68 bytes: OK
+[10726ms] TU ADM8515 xfer callback
+[10726ms] TU   Queue EP 81 with 1536 bytes ... 
+[10726ms] TU OK
+[10756ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[10815ms] TU Buffer complete
+[10816ms] TU Buffer complete
+[11208ms] TU on EP 81 with 98 bytes: OK
+[11208ms] TU ADM8515 xfer callback
+[11208ms] TU   Queue EP 81 with 1536 bytes ... 
+[11208ms] TU OK
+[11209ms] TU Buffer complete
+[11210ms] TU Buffer complete
+[11210ms] TU on EP 81 with 98 bytes: OK
+[11210ms] TU ADM8515 xfer callback
+[11210ms] TU   Queue EP 81 with 1536 bytes ... 
+[11210ms] TU OK
+[11211ms] TU Buffer complete
+[11212ms] TU Buffer complete
+[11212ms] TU on EP 81 with 68 bytes: OK
+[11212ms] TU ADM8515 xfer callback
+[11212ms] TU   Queue EP 81 with 1536 bytes ... 
+[11212ms] TU OK
+[11335ms] TU Buffer complete
+[11336ms] TU Buffer complete
+[11337ms] TU Buffer complete
+[11337ms] TU on EP 81 with 169 bytes: OK
+[11337ms] TU ADM8515 xfer callback
+[11337ms] TU   Queue EP 81 with 1536 bytes ... 
+[11337ms] TU OK
+[11351ms] TU Buffer complete
+[11352ms] TU Buffer complete
+[11353ms] TU Buffer complete
+[11353ms] TU on EP 81 with 169 bytes: OK
+[11353ms] TU ADM8515 xfer callback
+[11353ms] TU   Queue EP 81 with 1536 bytes ... 
+[11353ms] TU OK
+[11565ms] TU Buffer complete
+[11566ms] TU Buffer complete
+[11566ms] TU on EP 81 with 68 bytes: OK
+[11566ms] TU ADM8515 xfer callback
+[11566ms] TU   Queue EP 81 with 1536 bytes ... 
+[11566ms] TU OK
+[11684ms] TU Buffer complete
+[11685ms] TU Buffer complete
+[11685ms] TU on EP 81 with 68 bytes: OK
+[11685ms] TU ADM8515 xfer callback
+[11685ms] TU   Queue EP 81 with 1536 bytes ... 
+[11685ms] TU OK
+[11686ms] TU Buffer complete
+[11687ms] TU Buffer complete
+[11687ms] TU on EP 81 with 68 bytes: OK
+[11687ms] TU ADM8515 xfer callback
+[11687ms] TU   Queue EP 81 with 1536 bytes ... 
+[11687ms] TU OK
+[12558ms] TU Buffer complete
+[12559ms] TU Buffer complete
+[12559ms] TU on EP 81 with 68 bytes: OK
+[12559ms] TU ADM8515 xfer callback
+[12559ms] TU   Queue EP 81 with 1536 bytes ... 
+[12559ms] TU OK
+[13317ms] TU Buffer complete
+[13318ms] TU Buffer complete
+[13319ms] TU Buffer complete
+[13320ms] TU Buffer complete
+[13320ms] TU on EP 81 with 225 bytes: OK
+[13320ms] TU ADM8515 xfer callback
+[13320ms] TU   Queue EP 81 with 1536 bytes ... 
+[13320ms] TU OK
+[13414ms] TU Buffer complete
+[13415ms] TU Buffer complete
+[13416ms] TU Buffer complete
+[13416ms] TU on EP 81 with 169 bytes: OK
+[13416ms] TU ADM8515 xfer callback
+[13416ms] TU   Queue EP 81 with 1536 bytes ... 
+[13416ms] TU OK
+[13430ms] TU Buffer complete
+[13431ms] TU Buffer complete
+[13432ms] TU Buffer complete
+[13432ms] TU on EP 81 with 169 bytes: OK
+[13432ms] TU ADM8515 xfer callback
+[13432ms] TU   Queue EP 81 with 1536 bytes ... 
+[13432ms] TU OK
+[14037ms] TU Buffer complete
+[14038ms] TU Buffer complete
+[14038ms] TU on EP 81 with 68 bytes: OK
+[14038ms] TU ADM8515 xfer callback
+[14038ms] TU   Queue EP 81 with 1536 bytes ... 
+[14038ms] TU OK
+[14760ms] TU Buffer complete
+[14761ms] TU Buffer complete
+[14762ms] TU Buffer complete
+[14763ms] TU Buffer complete
+[14763ms] TU on EP 81 with 238 bytes: OK
+[14763ms] TU ADM8515 xfer callback
+[14763ms] TU   Queue EP 81 with 1536 bytes ... 
+[14763ms] TU OK
+[15495ms] TU Buffer complete
+[15496ms] TU Buffer complete
+[15497ms] TU Buffer complete
+[15497ms] TU on EP 81 with 169 bytes: OK
+[15497ms] TU ADM8515 xfer callback
+[15497ms] TU   Queue EP 81 with 1536 bytes ... 
+[15497ms] TU OK
+[15511ms] TU Buffer complete
+[15512ms] TU Buffer complete
+[15513ms] TU Buffer complete
+[15513ms] TU on EP 81 with 169 bytes: OK
+[15513ms] TU ADM8515 xfer callback
+[15513ms] TU   Queue EP 81 with 1536 bytes ... 
+[15513ms] TU OK
+[16335ms] TU Buffer complete
+[16336ms] TU Buffer complete
+[16337ms] TU Buffer complete
+[16338ms] TU Buffer complete
+[16338ms] TU on EP 81 with 225 bytes: OK
+[16338ms] TU ADM8515 xfer callback
+[16338ms] TU   Queue EP 81 with 1536 bytes ... 
+[16338ms] TU OK
+[17094ms] TU Buffer complete
+[17095ms] TU Buffer complete
+[17096ms] TU Buffer complete
+[17097ms] TU Buffer complete
+[17098ms] TU Buffer complete
+[17099ms] TU Buffer complete
+[17100ms] TU Buffer complete
+[17101ms] TU Buffer complete
+[17102ms] TU Buffer complete
+[17103ms] TU Buffer complete
+[17104ms] TU Buffer complete
+[17105ms] TU Buffer complete
+[17106ms] TU Buffer complete
+[17107ms] TU Buffer complete
+[17108ms] TU Buffer complete
+[17109ms] TU Buffer complete
+[17109ms] TU on EP 81 with 1023 bytes: OK
+[17109ms] TU ADM8515 xfer callback
+[17109ms] TU   Queue EP 81 with 1536 bytes ... 
+[17109ms] TU OK
+[17110ms] TU Buffer complete
+[17111ms] TU Buffer complete
+[17112ms] TU Buffer complete
+[17113ms] TU Buffer complete
+[17114ms] TU Buffer complete
+[17115ms] TU Buffer complete
+[17116ms] TU Buffer complete
+[17117ms] TU Buffer complete
+[17118ms] TU Buffer complete
+[17119ms] TU Buffer complete
+[17120ms] TU Buffer complete
+[17121ms] TU Buffer complete
+[17122ms] TU Buffer complete
+[17123ms] TU Buffer complete
+[17124ms] TU Buffer complete
+[17125ms] TU Buffer complete
+[17125ms] TU on EP 81 with 1019 bytes: OK
+[17125ms] TU ADM8515 xfer callback
+[17125ms] TU   Queue EP 81 with 1536 bytes ... 
+[17125ms] TU OK
+[17574ms] TU Buffer complete
+[17575ms] TU Buffer complete
+[17576ms] TU Buffer complete
+[17576ms] TU on EP 81 with 169 bytes: OK
+[17576ms] TU ADM8515 xfer callback
+[17576ms] TU   Queue EP 81 with 1536 bytes ... 
+[17576ms] TU OK
+[17590ms] TU Buffer complete
+[17591ms] TU Buffer complete
+[17592ms] TU Buffer complete
+[17592ms] TU on EP 81 with 169 bytes: OK
+[17592ms] TU ADM8515 xfer callback
+[17592ms] TU   Queue EP 81 with 1536 bytes ... 
+[17592ms] TU OK
+[19353ms] TU Buffer complete
+[19354ms] TU Buffer complete
+[19355ms] TU Buffer complete
+[19356ms] TU Buffer complete
+[19356ms] TU on EP 81 with 225 bytes: OK
+[19356ms] TU ADM8515 xfer callback
+[19356ms] TU   Queue EP 81 with 1536 bytes ... 
+[19356ms] TU OK
+[19654ms] TU Buffer complete
+[19655ms] TU Buffer complete
+[19656ms] TU Buffer complete
+[19656ms] TU on EP 81 with 169 bytes: OK
+[19656ms] TU ADM8515 xfer callback
+[19656ms] TU   Queue EP 81 with 1536 bytes ... 
+[19656ms] TU OK
+[19669ms] TU Buffer complete
+[19670ms] TU Buffer complete
+[19671ms] TU Buffer complete
+[19671ms] TU on EP 81 with 169 bytes: OK
+[19671ms] TU ADM8515 xfer callback
+[19671ms] TU   Queue EP 81 with 1536 bytes ... 
+[19671ms] TU OK
+[19756ms] TU Buffer complete
+[19757ms] TU Buffer complete
+[19758ms] TU Buffer complete
+[19759ms] TU Buffer complete
+[19759ms] TU on EP 81 with 238 bytes: OK
+[19759ms] TU ADM8515 xfer callback
+[19759ms] TU   Queue EP 81 with 1536 bytes ... 
+[19759ms] TU OK
+[20000ms] TU HUB Get Port Status: addr = 9 port = 1
+[20000ms] TU [0:9] Class Request: A3 00 00 00 01 00 04 00 
+[20000ms] TU Transfer complete
+[20000ms] TU on EP 00 with 8 bytes: OK
+[20000ms] TU Buffer complete
+[20000ms] TU Transfer complete
+[20000ms] TU on EP 80 with 4 bytes: OK
+[20000ms] TU [0:9] Control data:
+[20000ms] TU   0000:  03 01 00 00                                      |....|
+[20000ms] TU Buffer complete
+[20000ms] TU Transfer complete
+[20000ms] TU on EP 00 with 0 bytes: OK
+[20000ms] PROBE hub 9 port 1: status 0103 change 0000
+[20000ms] TU HUB Get Port Status: addr = 9 port = 2
+[20001ms] TU [0:9] Class Request: A3 00 00 00 02 00 04 00 
+[20001ms] TU Transfer complete
+[20001ms] TU on EP 00 with 8 bytes: OK
+[20001ms] TU Buffer complete
+[20001ms] TU Transfer complete
+[20001ms] TU on EP 80 with 4 bytes: OK
+[20001ms] TU [0:9] Control data:
+[20001ms] TU   0000:  03 01 00 00                                      |....|
+[20001ms] TU Buffer complete
+[20001ms] TU Transfer complete
+[20001ms] TU on EP 00 with 0 bytes: OK
+[20001ms] PROBE hub 9 port 2: status 0103 change 0000
+[20001ms] TU HUB Get Port Status: addr = 9 port = 3
+[20001ms] TU [0:9] Class Request: A3 00 00 00 03 00 04 00 
+[20001ms] TU Transfer complete
+[20001ms] TU on EP 00 with 8 bytes: OK
+[20002ms] TU Buffer complete
+[20002ms] TU Transfer complete
+[20002ms] TU on EP 80 with 4 bytes: OK
+[20002ms] TU [0:9] Control data:
+[20002ms] TU   0000:  00 01 00 00                                      |....|
+[20002ms] TU Buffer complete
+[20002ms] TU Transfer complete
+[20002ms] TU on EP 00 with 0 bytes: OK
+[20002ms] PROBE hub 9 port 3: status 0100 change 0000
+[20002ms] TU HUB Get Port Status: addr = 9 port = 4
+[20002ms] TU [0:9] Class Request: A3 00 00 00 04 00 04 00 
+[20002ms] TU Transfer complete
+[20002ms] TU on EP 00 with 8 bytes: OK
+[20002ms] TU Buffer complete
+[20002ms] TU Transfer complete
+[20002ms] TU on EP 80 with 4 bytes: OK
+[20002ms] TU [0:9] Control data:
+[20003ms] TU   0000:  00 01 00 00                                      |....|
+[20003ms] TU Buffer complete
+[20003ms] TU Transfer complete
+[20003ms] TU on EP 00 with 0 bytes: OK
+[20003ms] PROBE hub 9 port 4: status 0100 change 0000
+[20945ms] TU Buffer complete
+[20946ms] TU Buffer complete
+[20946ms] TU on EP 81 with 68 bytes: OK
+[20946ms] TU ADM8515 xfer callback
+[20946ms] TU   Queue EP 81 with 1536 bytes ... 
+[20946ms] TU OK
+[21735ms] TU Buffer complete
+[21736ms] TU Buffer complete
+[21737ms] TU Buffer complete
+[21737ms] TU on EP 81 with 169 bytes: OK
+[21737ms] TU ADM8515 xfer callback
+[21737ms] TU   Queue EP 81 with 1536 bytes ... 
+[21737ms] TU OK
+[21751ms] TU Buffer complete
+[21752ms] TU Buffer complete
+[21753ms] TU Buffer complete
+[21753ms] TU on EP 81 with 169 bytes: OK
+[21753ms] TU ADM8515 xfer callback
+[21753ms] TU   Queue EP 81 with 1536 bytes ... 
+[21753ms] TU OK
+[22056ms] TU Buffer complete
+[22057ms] TU Buffer complete
+[22057ms] TU on EP 81 with 68 bytes: OK
+[22057ms] TU ADM8515 xfer callback
+[22057ms] TU   Queue EP 81 with 1536 bytes ... 
+[22057ms] TU OK
+[22317ms] TU Buffer complete
+[22318ms] TU Buffer complete
+[22319ms] TU Buffer complete
+[22320ms] TU Buffer complete
+[22320ms] TU on EP 81 with 225 bytes: OK
+[22320ms] TU ADM8515 xfer callback
+[22320ms] TU   Queue EP 81 with 1536 bytes ... 
+[22320ms] TU OK
+[23063ms] TU Buffer complete
+[23064ms] TU Buffer complete
+[23064ms] TU on EP 81 with 68 bytes: OK
+[23064ms] TU ADM8515 xfer callback
+[23064ms] TU   Queue EP 81 with 1536 bytes ... 
+[23064ms] TU OK
+[23816ms] TU Buffer complete
+[23817ms] TU Buffer complete
+[23818ms] TU Buffer complete
+[23818ms] TU on EP 81 with 169 bytes: OK
+[23818ms] TU ADM8515 xfer callback

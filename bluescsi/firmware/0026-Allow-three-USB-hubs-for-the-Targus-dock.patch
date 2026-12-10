@@ -1,0 +1,29 @@
+From cd30052119972d21dd602d9a951a95beb7dfd1f4 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 14:05:23 +0000
+Subject: [PATCH 26/27] Allow three USB hubs for the Targus dock
+
+The PAEPR090 chains three hubs; with one hub address the second got
+none and enumeration stopped before the Ethernet chip.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ src/tusb_config.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/tusb_config.h b/src/tusb_config.h
+index e5ab414a..b2ce13e5 100644
+--- a/src/tusb_config.h
++++ b/src/tusb_config.h
+@@ -37,7 +37,7 @@ extern "C" {
+ // Host: devices behind a hub as well as on the port itself.
+ #define CFG_TUSB_RHPORT0_MODE   (OPT_MODE_HOST | OPT_MODE_FULL_SPEED)
+ #define CFG_TUH_ENABLED         1
+-#define CFG_TUH_HUB             1
++#define CFG_TUH_HUB             3   // the Targus dock chains three hubs (Cypress x2, TI); each needs its own address
+ #define CFG_TUH_DEVICE_MAX      8
+ #define CFG_TUH_ENUMERATION_BUFSIZE 1024 // whole config descriptor; a webcam's is ~800 bytes and a larger one is refused
+ #ifdef BLUESCSI_USB_DEBUG
+-- 
+2.56.0.windows.4
+

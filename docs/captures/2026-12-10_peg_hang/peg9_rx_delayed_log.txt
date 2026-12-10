@@ -1,0 +1,94 @@
+Platform: BlueSCSI (Pico2/W)
+FW Version: 2026.08.18-dev Dec 10 2026 12:57:33
+Flash chip size: 4096 kB
+I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Dec 10 2026 12:57:29 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[217ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+Reclock Pico 2/2W based boards to standardized speed
+Initial Clock set to 150MHz
+Reclocking the MCU to 155MHz
+Setting the SDIO clock to 26MHz
+After reclocking, system reports clock set to 155MHz
+ 
+=== SD Card Info ===
+SD card detected, FAT32 volume size: 29806 MB
+SD Name: MCARD, MID: 0xFF, OID: "Vx" (0x56 0x78)
+-- Quirks = 0
+-- EnableLUNs = Yes
+[560ms] -- Debug = Yes
+[560ms] 
+[560ms] === Global Config ===
+[560ms] Reading configuration from bluescsi.ini
+[566ms] -- Quirks = 0
+[566ms] -- EnableLUNs = Yes
+[567ms] -- WiFiSSID = [ssid]
+[567ms] -- WiFiPassword = [set]
+[567ms] 
+[567ms] === Finding images ===
+[629ms] === Finding images in / ===
+[632ms] === Finding hosted LUN images in / ===
+[632ms] ---- Warning: ID 5 has no LUN 0 image, hosts may not scan its LUNs
+[635ms] == Opening /NE51.hda for ID:0 LUN:0
+[636ms] ---- Configuring as network based on image name
+[636ms] ---- Hosted as ID 5 LUN 1 in slot 0
+[638ms] 
+[638ms] == Platform supports ROM drive up to 2848 kB
+[638ms] DBG ---- ROM drive image not detected
+[638ms]  
+[638ms] === Configured SCSI Devices ===
+[638ms] Slot 0 is ID 5 LUN 1:
+[638ms] ID: 0, Type: Network
+[639ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[639ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[639ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[639ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[639ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[639ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[639ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[840ms]  
+[840ms] === Network Initialization ===
+[840ms] DBG Unique board id: 0x09 0xF9 0xB5 0xB4 0x90 0x53 0x51 0x6D
+[1570ms] Wi-Fi MAC: 00:80:19:B4:90:53
+[1570ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[1728ms] 
+[1737ms] Clock set to: 155MHz
+[1737ms] Initialization complete!
+[1737ms] Disabling status LED
+[2237ms] USB host: running
+[2237ms] USB port: device connected, full speed
+[2246ms] DBG ---- SCSI accel PIO program 'parity' at offset 28
+[2246ms] DBG ---- SCSI accel PIO program 'async_write' at offset 23
+[2246ms] DBG ---- SCSI accel PIO program 'sync_write_pacer' at offset 20
+[2246ms] DBG ---- SCSI accel PIO program 'read' at offset 14
+[2246ms] DBG ---- SCSI accel PIO program 'sync_read_pacer' at offset 11
+[2246ms] DBG ---- SCSI accel PIO program 'read_parity' at offset 6
+[2246ms] DBG ---- SCSI accel PIO program 'sync_write' at offset 3
+[2249ms] INFO: Pico Voltage: 3.284V.
+[2249ms] DBG -- BUS_BUSY
+[4084ms] ADM8515: no PHY answered, assuming 100 Mbit/s full duplex
+[4084ms] ADM8515: 100 Mbit/s, full duplex
+[4084ms] ADM8515: MAC 00:05:1B:D9:6B:02, receiving
+[4084ms] USB 1: attached 07A6:8515
+[4537ms] USB 1: manufacturer "ADMtek"
+[4540ms] USB 1: product "USB To LAN Converter"
+[4540ms] USB 1: config 1, 1 interface(s), 160 mA
+[4540ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4541ms] USB 1:     ep 81 bulk, 64 bytes
+[4541ms] USB 1:     ep 02 bulk, 64 bytes
+[4541ms] USB 1:     ep 83 interrupt, 8 bytes
+[4795ms] Wi-Fi key refused once by "[ssid]", trying it again in 3 s
+[4867ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[5320ms] ADM8515: link up
+[9084ms] ADM8515: receiving starts
+[9087ms] ADM8515: frame 1, 221 B, type 0800, from CC:50:E3:25:0E:B4
+[9090ms] ADM8515: frame 2, 165 B, type 893A, from 6C:4C:BC:DD:68:EA
+[9093ms] ADM8515: frame 3, 165 B, type 893A, from 6C:4C:BC:DD:68:EA
+[9095ms] ADM8515: frame 4, 64 B, type 0806, from 10:91:A8:01:CD:F4
+[9099ms] ADM8515: frame 5, 234 B, type 0800, from 24:62:AB:01:BC:91
+[10690ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[30000ms] ADM8515: 65 frames, 8959 B, 0 errors received
+[60000ms] ADM8515: 140 frames, 19769 B, 0 errors received
+[90000ms] ADM8515: 210 frames, 29997 B, 0 errors received
