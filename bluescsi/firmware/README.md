@@ -27,6 +27,11 @@ UVC frame sizes.
 0025 prints: `PRINT.PWG` on the SD root goes to `Printer=` in `[Print]` of `bluescsi.ini` over IPPS (the
 printer's self-signed certificate is accepted, for that connection only), then becomes `PRINTED.PWG` or `FAILED.PWG`.
 0026 allows three USB hubs (the Targus dock chains three). 0027 adds an ADM8515 USB Ethernet driver, receive only.
+0028 carries DaynaPORT traffic over it, Wi-Fi left while the wire has link. 0029 builds on TinyUSB 0.21, 0030 fixes
+the received frame length, 0031 adds a wired self-test (`WiredTestIP=`): `../../docs/adm8515_boot_hang_2026_12_08.md`.
+TinyUSB 0.21.0 (bulk on the RP2350's EPX, eight times the 0.18 rate): clone tag `0.21.0`, apply
+`tinyusb-0.21-hub-and-epx-nak.patch` (hub descriptor, stop-on-NAK for bulk IN, single-buffered host OUT) and
+configure with `-DPICO_TINYUSB_PATH=<clone>`; the two older TinyUSB patches are for 0.18 only.
 USB host builds also need `tinyusb-defer-attach-while-control-busy.patch` in `lib/tinyusb`: without it a device that
 attaches while a class driver holds the control pipe leaves TinyUSB's enumeration stuck, and later devices never enumerate.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.

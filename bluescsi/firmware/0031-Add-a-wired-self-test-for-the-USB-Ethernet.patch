@@ -1,0 +1,203 @@
+From 8ea7d95deba4f1d980847955985a438334ba4e58 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 16:25:22 +0000
+Subject: [PATCH 31/31] Add a wired self-test for the USB Ethernet
+
+WiredTestIP= keeps the host on Wi-Fi while the adapter answers ARP and
+checks, counts and echoes numbered UDP datagrams, so the wire can be
+tested with the cable in and no hands on the machine.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp | 102 +++++++++++++++++--
+ src/BlueSCSI_disk.cpp                        |  16 +++
+ 2 files changed, 111 insertions(+), 7 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 209bc4b1..8f243759 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -50,6 +50,9 @@ static struct {
+     uint32_t tx_frames, tx_drops;
+ } peg;
+ 
++extern bool g_wired_test;
++extern uint8_t g_wired_test_ip[4];
++static uint8_t s_mac[6];        // the address the chip sends and receives as
+ extern "C" void platform_network_get_mac(uint8_t *mac);
+ extern "C" void platform_network_frame_in(const uint8_t *buf, size_t len);
+ 
+@@ -233,10 +236,12 @@ static void step_done(tuh_xfer_t *x)
+     {
+         // The wire carries the DaynaPORT's own address, so the host has one identity on
+         // Ethernet and Wi-Fi
+-        uint8_t own[6];
++        // In the wired self-test the host keeps the DaynaPORT address on Wi-Fi, so the wire takes
++        // it with the locally-administered bit set: one address is never on two ports.
+         memcpy(peg.mac, s_ctl, 6);
+-        platform_network_get_mac(own);
+-        peg.step = S_SETMAC; set_regs(R_ETHID, own, 6);
++        platform_network_get_mac(s_mac);
++        if (g_wired_test) s_mac[0] |= 0x02;
++        peg.step = S_SETMAC; set_regs(R_ETHID, s_mac, 6);
+         break;
+     }
+     case S_SETMAC: peg.step = S_1D; set_reg(R_REG1D, 0); break;
+@@ -381,11 +386,11 @@ static void tx_kick()
+     if (usbh_edpt_xfer(peg.daddr, peg.ep_out, s_tx[tx_tail], s_tx_len[tx_tail])) tx_busy = true;
+ }
+ 
+-extern "C" bool usb_eth_active() { return peg.up && peg.link; }
++extern "C" bool usb_eth_active() { return peg.up && peg.link && !g_wired_test; }
+ 
+-extern "C" int usb_eth_send(const uint8_t *buf, size_t len)
++static int eth_queue(const uint8_t *buf, size_t len)
+ {
+-    if (!usb_eth_active() || len > RX_MAX) return -1;
++    if (!peg.up || !peg.link || len > RX_MAX) return -1;
+     if (tx_count == TXQ) { peg.tx_drops++; return -1; }
+     uint8_t *t = s_tx[tx_head];
+     t[0] = (uint8_t)len; t[1] = (uint8_t)(len >> 8);
+@@ -398,6 +403,84 @@ extern "C" int usb_eth_send(const uint8_t *buf, size_t len)
+     return 0;
+ }
+ 
++extern "C" int usb_eth_send(const uint8_t *buf, size_t len)
++{
++    if (!usb_eth_active()) return -1;
++    return eth_queue(buf, len);
++}
++
++// Wired self-test. The PC sends UDP datagrams to WiredTestIP port 48515: "WT15", sequence number
++// (big-endian), flags (bit 0: echo it back), 3 spare bytes, then byte i = (seq + i) & 0xFF.
++// Every datagram is checked here and counted; the counts go to the log every 5 s.
++#define WT_PORT 48515
++static struct {
++    uint32_t frames, bytes, lost, bad, dup, next, arp;
++    uint32_t last_frames, last_bytes, last_ms;
++    bool started;
++} wt;
++static uint8_t s_wt[RX_MAX] __attribute__((aligned(4)));
++
++static void wired_test_rx(const uint8_t *f, uint16_t len)
++{
++    if (len >= 42 && f[12] == 0x08 && f[13] == 0x06)
++    {
++        // ARP request for the test address: answer with ours
++        if (f[20] != 0 || f[21] != 1 || memcmp(f + 38, g_wired_test_ip, 4)) return;
++        memset(s_wt, 0, 60);
++        memcpy(s_wt, f + 6, 6); memcpy(s_wt + 6, s_mac, 6);
++        static const uint8_t hdr[] = { 0x08, 0x06, 0, 1, 0x08, 0, 6, 4, 0, 2 };
++        memcpy(s_wt + 12, hdr, sizeof(hdr));
++        memcpy(s_wt + 22, s_mac, 6); memcpy(s_wt + 28, g_wired_test_ip, 4);
++        memcpy(s_wt + 32, f + 22, 10);
++        wt.arp++;
++        eth_queue(s_wt, 60);
++        return;
++    }
++    if (len < 14 + 20 + 8 + 12 || f[12] != 0x08 || f[13] != 0x00 || f[23] != 17) return;
++    uint16_t ihl = (f[14] & 0x0F) * 4;
++    const uint8_t *u = f + 14 + ihl;
++    if (((u[2] << 8) | u[3]) != WT_PORT) return;
++    const uint8_t *p = u + 8;
++    int plen = ((u[4] << 8) | u[5]) - 8;
++    if (plen < 12 || p + plen > f + len || memcmp(p, "WT15", 4)) return;
++    uint32_t seq = ((uint32_t)p[4] << 24) | ((uint32_t)p[5] << 16) | (p[6] << 8) | p[7];
++    if (seq == 0)
++    {
++        memset(&wt, 0, sizeof(wt));
++        wt.started = true;
++        wt.last_ms = to_ms_since_boot(get_absolute_time());
++        plog("Wired test: started");
++    }
++    if (!wt.started) return;
++    if (seq > wt.next) wt.lost += seq - wt.next;
++    else if (seq < wt.next) wt.dup++;
++    wt.next = seq + 1;
++    wt.frames++; wt.bytes += len;
++    for (int i = 12; i < plen; i++)
++        if (p[i] != (uint8_t)(seq + i)) { wt.bad++; break; }
++    if (p[8] & 1)
++    {
++        memcpy(s_wt, f, len);
++        memcpy(s_wt, f + 6, 6); memcpy(s_wt + 6, s_mac, 6);
++        memcpy(s_wt + 26, f + 30, 4); memcpy(s_wt + 30, f + 26, 4);
++        uint8_t *v = s_wt + 14 + ihl;
++        v[0] = u[2]; v[1] = u[3]; v[2] = u[0]; v[3] = u[1];
++        v[6] = v[7] = 0;    // UDP checksum is optional over IPv4
++        eth_queue(s_wt, len);
++    }
++}
++
++static void wired_test_report(uint32_t now)
++{
++    if (!wt.started || now - wt.last_ms < 5000 || wt.frames == wt.last_frames) return;
++    uint32_t ms = now - wt.last_ms;
++    plog("Wired test: %lu frames, %lu KB/s in; lost %lu, bad %lu, dup %lu; sent %lu, dropped %lu",
++         (unsigned long)wt.frames, (unsigned long)((wt.bytes - wt.last_bytes) / ms),
++         (unsigned long)wt.lost, (unsigned long)wt.bad, (unsigned long)wt.dup,
++         (unsigned long)peg.tx_frames, (unsigned long)peg.tx_drops);
++    wt.last_frames = wt.frames; wt.last_bytes = wt.bytes; wt.last_ms = now;
++}
++
+ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
+ {
+     if (daddr != peg.daddr || !peg.up) return false;
+@@ -444,7 +527,11 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+                 flen -= 8;
+                 peg.rx_frames++;
+                 peg.rx_bytes += flen;
+-                if (peg.link) platform_network_frame_in(s_rx, flen);
++                if (peg.link)
++                {
++                    if (g_wired_test) wired_test_rx(s_rx, flen);
++                    else platform_network_frame_in(s_rx, flen);
++                }
+             }
+         }
+         start_rx();
+@@ -483,6 +570,7 @@ extern "C" void usb_pegasus_poll()
+         peg.pending = false;
+         send();
+     }
++    if (g_wired_test) wired_test_report(now);
+     if (!peg.up || now - last < 30000) return;
+     last = now;
+     if (peg.rx_frames != last_frames)
+diff --git a/src/BlueSCSI_disk.cpp b/src/BlueSCSI_disk.cpp
+index 60313336..3c19aef9 100644
+--- a/src/BlueSCSI_disk.cpp
++++ b/src/BlueSCSI_disk.cpp
+@@ -28,6 +28,9 @@
+ // It is derived from disk.c in SCSI2SD V6.
+ 
+ #include "BlueSCSI_disk.h"
++#include <stdio.h>
++bool g_wired_test;
++uint8_t g_wired_test_ip[4];
+ #include "floppy.h"
+ #include "BlueSCSI_log.h"
+ #include "BlueSCSI_config.h"
+@@ -1745,6 +1748,19 @@ void s2s_configInit(S2S_BoardCfg* config)
+         logmsg("-- WiFiSSID = ", tmp);
+     }
+ 
++    // Wired self-test: the host stays on Wi-Fi, the USB adapter answers test traffic on its own
++    memset(tmp, 0, sizeof(tmp));
++    ini_gets("SCSI", "WiredTestIP", "", tmp, sizeof(tmp), CONFIGFILE);
++    {
++        unsigned a, b, c, d;
++        if (sscanf(tmp, "%u.%u.%u.%u", &a, &b, &c, &d) == 4)
++        {
++            g_wired_test_ip[0] = a; g_wired_test_ip[1] = b; g_wired_test_ip[2] = c; g_wired_test_ip[3] = d;
++            g_wired_test = true;
++            logmsg("-- WiredTestIP = ", tmp);
++        }
++    }
++
+     memset(tmp, 0, sizeof(tmp));
+     ini_gets("SCSI", "WiFiPassword", "", tmp, sizeof(tmp), CONFIGFILE);
+     if (tmp[0])
+-- 
+2.56.0.windows.4
+

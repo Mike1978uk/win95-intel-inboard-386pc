@@ -1,0 +1,143 @@
+diff --git a/src/host/hub.c b/src/host/hub.c
+index 7c6735e..42e2241 100644
+--- a/src/host/hub.c
++++ b/src/host/hub.c
+@@ -312,7 +312,7 @@ static void config_get_hub_descriptor(tuh_xfer_t* xfer) {
+       .direction = TUSB_DIR_IN
+     },
+     .bRequest = HUB_REQUEST_GET_DESCRIPTOR,
+-    .wValue   = 0,
++    .wValue   = 0x2900, // descriptor type 29h (hub) in the high byte, as USB 2.0 11.24.2.5 asks
+     .wIndex   = 0,
+     .wLength  = sizeof(hub_desc_cs_t)
+   };
+diff --git a/src/portable/raspberrypi/rp2040/hcd_rp2040.c b/src/portable/raspberrypi/rp2040/hcd_rp2040.c
+index 064834e..b574535 100644
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c
+@@ -58,8 +58,33 @@ static hw_endpoint_t *epx = &ep_pool[0]; // current active endpoint
+ 
+   #ifndef HAS_STOP_EPX_ON_NAK
+ static volatile bool epx_switch_request = false;
++  #else
++// EPX stopped on a NAK with nothing else queued: retried at the next SOF, so a transfer queued
++// meanwhile gets EPX. Retrying at once with STOP_EPX_ON_NAK off would hold EPX for as long as
++// the device NAKs, which for an idle network adapter's bulk IN is for ever.
++static volatile bool epx_nak_idle = false;
+   #endif
+ 
++static hw_endpoint_t *__tusb_irq_path_func(epx_next_pending)(hw_endpoint_t *cur_ep);
++
++// Only IN transfers stop on NAK. A bulk IN always does, so one the device NAKs (an idle network
++// adapter) cannot hold EPX from transfers queued after it; control IN only while something is
++// queued, as control fails when stopped with nothing to switch to. An OUT is never stopped: a
++// device NAKs an OUT only while its buffer drains, so it cannot hold EPX for long.
++static void __tusb_irq_path_func(epx_nak_mode)(hw_endpoint_t *ep) {
++  #ifdef HAS_STOP_EPX_ON_NAK
++  epx_nak_idle = false;
++  if (tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN &&
++      (ep->transfer_type == TUSB_XFER_BULK || epx_next_pending(ep) != NULL)) {
++    usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++  } else {
++    usb_hw_clear->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++  }
++  #else
++  (void)ep;
++  #endif
++}
++
+ enum {
+   SIE_CTRL_SPEED_DISCONNECT = 0,
+   SIE_CTRL_SPEED_LOW        = 1,
+@@ -198,6 +223,7 @@ static void __tusb_irq_path_func(epx_switch_ep)(hw_endpoint_t *ep) {
+   if (is_setup) {
+     // panic("new setup \n");
+     usb_hw->dev_addr_ctrl = ep->dev_addr;
++    epx_nak_mode(ep);
+     sie_start_xfer(true, false, ep->need_pre);
+   } else {
+     const bool is_rx   = (tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN);
+@@ -208,6 +234,7 @@ static void __tusb_irq_path_func(epx_switch_ep)(hw_endpoint_t *ep) {
+     rp2usb_buffer_start(ep, ep_reg, buf_reg, is_rx);
+ 
+     usb_hw->dev_addr_ctrl = (uint32_t)(ep->dev_addr | (tu_edpt_number(ep->ep_addr) << USB_ADDR_ENDP_ENDPOINT_LSB));
++    epx_nak_mode(ep);
+     sie_start_xfer(is_setup, is_rx, ep->need_pre);
+   }
+ }
+@@ -362,11 +389,26 @@ static void __tusb_irq_path_func(hcd_rp2040_irq)(void) {
+     if (next_ep != NULL) {
+       epx_save_context(epx);
+       epx_switch_ep(next_ep);
++    } else if (epx->transfer_type == TUSB_XFER_BULK) {
++      // Rewind what the double buffers held, as for a switch: resuming without it loses or
++      // repeats a packet, and a large OUT frame then reaches the device broken
++      epx_save_context(epx);
++      epx_nak_idle     = true;
++      usb_hw_set->inte = USB_INTE_HOST_SOF_BITS;
+     } else {
+       usb_hw_clear->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
+       sie_start_xfer(false, TUSB_DIR_IN == tu_edpt_dir(epx->ep_addr), epx->need_pre);
+     }
+   }
++  if (status & USB_INTS_HOST_SOF_BITS) {
++    (void)usb_hw->sof_rd; // clear SOF by reading SOF_RD
++    usb_hw_clear->inte = USB_INTE_HOST_SOF_BITS;
++    if (epx_nak_idle) {
++      epx_nak_idle = false;
++      hw_endpoint_t *next_ep = epx_next_pending(epx);
++      epx_switch_ep(next_ep != NULL ? next_ep : epx);
++    }
++  }
+   #else
+   // RP2040: on SOF, switch EPX if another endpoint is pending.
+   // First SOF sets epx_switch_request. If a transfer completes before next SOF, the flag is
+@@ -637,7 +679,7 @@ bool hcd_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_t *b
+       ep->state         = EPSTATE_PENDING;
+ 
+   #ifdef HAS_STOP_EPX_ON_NAK
+-      usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++      if (tu_edpt_dir(epx->ep_addr) == TUSB_DIR_IN) usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
+   #else
+       // Only enable SOF round-robin for non-control endpoints
+       usb_hw->nak_poll = (300 << USB_NAK_POLL_DELAY_FS_LSB) | (300 << USB_NAK_POLL_DELAY_LS_LSB);
+@@ -652,6 +694,7 @@ bool hcd_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_t *b
+       epx_ctrl_prepare(ep->transfer_type);
+       rp2usb_xfer_start(ep, ep_reg, buf_reg, buffer, NULL, buflen); // prepare bufctrl
+       usb_hw->dev_addr_ctrl = (uint32_t)(ep->dev_addr | (tu_edpt_number(ep->ep_addr) << USB_ADDR_ENDP_ENDPOINT_LSB));
++      epx_nak_mode(ep);
+       sie_start_xfer(false, tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN, ep->need_pre);
+     }
+     rp2usb_critical_exit();
+@@ -681,7 +724,7 @@ bool hcd_setup_send(uint8_t rhport, uint8_t dev_addr, const uint8_t setup_packet
+   if (epx->state == EPSTATE_ACTIVE) {
+     ep->state = EPSTATE_PENDING_SETUP;
+   #ifdef HAS_STOP_EPX_ON_NAK
+-    usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++    if (tu_edpt_dir(epx->ep_addr) == TUSB_DIR_IN) usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
+   #else
+     usb_hw->nak_poll = (300 << USB_NAK_POLL_DELAY_FS_LSB) | (300 << USB_NAK_POLL_DELAY_LS_LSB);
+     usb_hw_set->inte = USB_INTE_HOST_SOF_BITS;
+@@ -691,6 +734,7 @@ bool hcd_setup_send(uint8_t rhport, uint8_t dev_addr, const uint8_t setup_packet
+     ep->state = EPSTATE_ACTIVE;
+ 
+     usb_hw->dev_addr_ctrl = ep->dev_addr;
++    epx_nak_mode(ep);
+     sie_start_xfer(true, tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN, ep->need_pre);
+   }
+ 
+diff --git a/src/portable/raspberrypi/rp2040/rp2040_usb.c b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+index 83ac48e..ee0c234 100644
+--- a/src/portable/raspberrypi/rp2040/rp2040_usb.c
++++ b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+@@ -196,7 +196,9 @@ void __tusb_irq_path_func(rp2usb_buffer_start)(hw_endpoint_t *ep, io_rw_32 *ep_r
+   if (ep_reg != NULL) {
+     uint32_t ep_ctrl = *ep_reg;
+   #if CFG_TUH_ENABLED
+-    const bool force_single = (rp2usb_is_host_mode() && ep->interrupt_num > 0);
++    // Host OUT single-buffered: double-buffered, transfers of over about 1460 bytes reach the
++    // device damaged although every packet reports success
++    const bool force_single = (rp2usb_is_host_mode() && (ep->interrupt_num > 0 || !is_rx));
+   #else
+     const bool force_single = false;
+   #endif

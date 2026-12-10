@@ -1,0 +1,61 @@
+From 63b836308356c4230a7e8373683d3bbc7ba1ad30 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 16:25:22 +0000
+Subject: [PATCH 29/31] Build against TinyUSB 0.21
+
+0.21 moves bulk transfers onto the RP2350's EPX, about eight times
+the 0.18 rate. Its class-driver open hook returns the descriptor
+bytes taken, and the bootloader needs device descriptor stubs.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp | 11 +++++++++--
+ src/BlueSCSI_bootloader.cpp                  |  6 ++++++
+ 2 files changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 65feb680..4ddc4e23 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -332,7 +332,14 @@ static void step_done(tuh_xfer_t *x)
+ static bool peg_init(void) { memset(&peg, 0, sizeof(peg)); return true; }
+ static bool peg_deinit(void) { return true; }
+ 
+-static bool peg_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++// TinyUSB 0.21 wants the descriptor bytes the driver took, 0 for "not mine"; earlier ones a bool
++#if TUSB_VERSION_MINOR >= 21
++typedef uint16_t open_result_t;
++#else
++typedef bool open_result_t;
++#endif
++
++static open_result_t peg_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+ {
+     (void)rhport;
+     uint16_t vid, pid;
+@@ -355,7 +362,7 @@ static bool peg_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const
+     if (!peg.ep_in || !peg.ep_out || !peg.ep_int) return false;
+     peg.daddr = daddr;
+     peg.itf = itf->bInterfaceNumber;
+-    return true;
++    return (open_result_t)(p - (uint8_t const *)itf);
+ }
+ 
+ static bool peg_set_config(uint8_t daddr, uint8_t itf_num)
+diff --git a/src/BlueSCSI_bootloader.cpp b/src/BlueSCSI_bootloader.cpp
+index cfdd834c..e5de8659 100644
+--- a/src/BlueSCSI_bootloader.cpp
++++ b/src/BlueSCSI_bootloader.cpp
+@@ -229,3 +229,9 @@ int bootloader_main(void)
+ }
+ 
+ #endif
++
++// The bootloader links TinyUSB's device stack but never starts USB. TinyUSB 0.21 no longer
++// supplies default descriptor callbacks, so these satisfy the linker; they are never called.
++extern "C" __attribute__((weak)) const uint8_t *tud_descriptor_device_cb(void) { return NULL; }
++extern "C" __attribute__((weak)) const uint8_t *tud_descriptor_configuration_cb(uint8_t index) { (void)index; return NULL; }
++extern "C" __attribute__((weak)) const uint16_t *tud_descriptor_string_cb(uint8_t index, uint16_t langid) { (void)index; (void)langid; return NULL; }
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,35 @@
+From 02d5eb4970edd427fc486ca4ae888a8802a44d1d Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 16:25:22 +0000
+Subject: [PATCH 30/31] Fix the ADM8515 received frame length
+
+The trailer's length counts frame, CRC and trailer. Taking off 4
+left full-size frames at 1518 bytes, which the DaynaPORT driver drops.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 4ddc4e23..209bc4b1 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -436,11 +436,12 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+         {
+             uint8_t status = s_rx[len - 2];
+             uint16_t flen = ((s_rx[len - 3] << 8) | s_rx[len - 4]) & 0x0FFF;
+-            if ((status & 0x1C) || flen < 4 + 14 || flen - 4 > len)
++            // The length counts the frame, its CRC and this trailer: 8 bytes more than the frame
++            if ((status & 0x1C) || flen < 8 + 14 || flen > len)
+                 peg.rx_errors++;
+             else
+             {
+-                flen -= 4;
++                flen -= 8;
+                 peg.rx_frames++;
+                 peg.rx_bytes += flen;
+                 if (peg.link) platform_network_frame_in(s_rx, flen);
+-- 
+2.56.0.windows.4
+
