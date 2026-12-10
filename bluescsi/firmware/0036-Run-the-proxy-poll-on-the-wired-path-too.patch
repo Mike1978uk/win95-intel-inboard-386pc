@@ -1,0 +1,31 @@
+From 00f4c4a0238c74838e6d063f2cde91a7724f8ee1 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 18:58:56 +0000
+Subject: [PATCH] Run the proxy poll on the wired path too
+
+The wired branch returned before proxy_poll(), so while the dock had
+link the Pico sent no ARP and fed nothing to its own stack: printing
+hung. Printed over the dock afterwards.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 364f0902..7b0e13ce 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -305,6 +305,9 @@ void platform_network_poll()
+ 	if (wired)
+ 	{
+ 		cyw43_arch_poll();
++#ifdef BLUESCSI_PROXY
++		proxy_poll();	// the Pico's own traffic (ARP, IPP, proxy) rides the wire too
++#endif
+ 		return;
+ 	}
+ 	int status = cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA);
+-- 
+2.56.0.windows.4
+
