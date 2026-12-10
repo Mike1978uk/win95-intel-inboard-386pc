@@ -122,6 +122,8 @@ Win95 has no LPR and no standard 9100 port. Epson says Win95/98 do not support L
 6. **Delivery path A** then **B**: HTTP upload or FTP of the `.prn` into the Pico; later LPD with an LPR monitor. Test: print from a Win95 app via the queue.
 7. Colour, after mono works.
 
+**Status 2026-12-10:** stage 5 is done, with the PCL to PWG conversion running on the card (firmware 0032-0034, [`bluescsi/firmware/`](../bluescsi/firmware/README.md)); a colour page printed from the 12-07 capture. Next is the Windows 95 side (stage 6): print without a manual step.
+
 Stages 1-3 need no firmware. Stages 5-6 depend on the browser proxy's lwIP path (phase 1-2 of the browser plan).
 
 ## Open questions

@@ -1,0 +1,32 @@
+From 994857cece4a344d3469c5a4c9446d5cfbda38d6 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 16:49:12 +0000
+Subject: [PATCH 33/34] Poll printing while another device holds the bus
+
+On the 5160's bus the phase rests at BUS_BUSY between commands, so a
+poll gated on BUS_FREE never ran there. Neither phase is a transfer of
+ours, so the SD card is free in both.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/BlueSCSI.cpp | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index a0b5f26a..31989d29 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -1786,7 +1786,9 @@ extern "C" void bluescsi_main_loop(void)
+     scsiDiskPoll();
+     scsiLogPhaseChange(scsiDev.phase);
+ #ifdef BLUESCSI_PROXY
+-    if (scsiDev.phase == BUS_FREE)
++    // BUS_BUSY is another device on the bus, or BSY held between commands as on the 5160's bus:
++    // no transfer of ours either way, so the SD card is free
++    if (scsiDev.phase == BUS_FREE || scsiDev.phase == BUS_BUSY)
+       print_poll();
+ #endif
+ 
+-- 
+2.56.0.windows.4
+

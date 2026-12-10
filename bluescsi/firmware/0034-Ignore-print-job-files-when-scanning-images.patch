@@ -1,0 +1,29 @@
+From 9b6ebf8f22532ff43c10485c405b774ee5abaefb Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 10 Dec 2026 16:49:12 +0000
+Subject: [PATCH 34/34] Ignore print-job files when scanning images
+
+PRINT.PCL and PRINT.PWG start with PR, so the scan made them
+LaserWriter printers at free SCSI IDs, and made PRn spool folders that
+kept them there. .pcl and .pwg are now never images.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/BlueSCSI_disk.cpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/BlueSCSI_disk.cpp b/src/BlueSCSI_disk.cpp
+index 3c19aef9..dd50dbef 100644
+--- a/src/BlueSCSI_disk.cpp
++++ b/src/BlueSCSI_disk.cpp
+@@ -939,6 +939,7 @@ bool scsiDiskFilenameValid(const char* name)
+ 	    ".ini", ".mid", ".midi", ".aiff", ".mp3", ".m4a",
+             ".ori", // Kiosk mode original images
+             ".pem", // TLS root certificates, whose file name may start with a device prefix
++            ".pcl", ".pwg", // print jobs (PRINT.PCL): "PR" would make them printer devices
+             NULL
+         };
+         const char *archive_exts[] = {
+-- 
+2.56.0.windows.4
+
