@@ -9,6 +9,10 @@ Both agents listen on 9869 and both move files, so CONFIG.SYS's menudefault is e
 whichever one is up: read, back up to C:\CONFIG.BMD, change one line, write, read back and
 compare. Then reboot: the Windows agent's reboot verb, or the DOS agent's reboot probe
 (v9xdos.py). Waits for the other agent to answer before returning.
+
+Switching to dos also writes C:\CONFIG.WIN, the same file with the Windows entry as default.
+DOSNET never starts Windows itself: every way out copies CONFIG.WIN back and restarts, so
+Windows never runs over the DOS SCSI drivers DOSNET loads.
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)][ValidateSet('dos', 'windows', 'status')][string]$Mode,
@@ -47,6 +51,18 @@ if ($m.Count -ne 1) { throw "expected one menudefault line, found $($m.Count)" }
 if ($Mode -eq 'status') { return }
 
 $want = if ($Mode -eq 'dos') { 'DOSNET' } else { $WindowsEntry }
+if ($Mode -eq 'dos') {
+    $winText = $text.Substring(0, $m[0].Index) + "menudefault=$WindowsEntry$($m[0].Groups[2].Value)" +
+               $text.Substring($m[0].Index + $m[0].Length)
+    $winOut = Join-Path $work 'CONFIG.WIN'
+    [IO.File]::WriteAllBytes($winOut, $latin.GetBytes($winText))
+    $w = & $ctl put -EndpointHost $EndpointHost -Source $winOut -Destination 'C:\CONFIG.WIN' -Json | ConvertFrom-Json
+    if (-not $w.Success) { throw 'write of C:\CONFIG.WIN failed' }
+    $wBack = Join-Path $work 'CONFIG.WRB'
+    $r = & $ctl get -EndpointHost $EndpointHost -Source 'C:\CONFIG.WIN' -Destination $wBack -Json | ConvertFrom-Json
+    if (-not $r.Success -or (Get-FileHash $wBack).Hash -ne (Get-FileHash $winOut).Hash) { throw 'C:\CONFIG.WIN read back different' }
+    "C:\CONFIG.WIN written (menudefault=$WindowsEntry): DOSNET restarts into it"
+}
 if ($Mode -eq $agent) { "already in $Mode" }
 if ($m[0].Groups[1].Value -ne $want) {
     $new = $text.Substring(0, $m[0].Index) + "menudefault=$want$($m[0].Groups[2].Value)" +
