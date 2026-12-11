@@ -2,6 +2,7 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **#50 3Com as a management fallback (12-11)** - 3C509B at .62 with no gateway beside the DaynaPORT at .71 (keeps the gateway): both work under Windows, six identical 256 KB copies; firmware flashes go over the 3Com (`card_flash.ps1 -AgentHost`). -> dist/daynaport/README.md (Keeping another network card)
 - [x] **#50 Card's own traffic over the wire, print send timeout (12-10)** - `proxy_poll()` (and with it lwIP's timers) was skipped while the dock had link: no ARP, no IPP, no timeout. Firmware 0036; printed over the dock, and with the printer off the job failed in under 100 s (lwIP -13). -> docs/captures/2026-12-10_bsmon_print/README.md
 - [x] **BlueSCSI internet clock and RTC for the host (owner, 12-07)** - firmware 0019: the Pico learns the network from the 5160's DHCP or traffic (gateway by its own ARP), fetches SNTP at boot and daily; Toolbox DDh "TIME" returns it, `TBGET -time`/`-settime`. Set 25 s after boot; matched the host to the second. -> bluescsi/firmware/README.md
 - [x] **Internet clock sync, TIMESYNC (owner, 12-07)** - SNTP at startup, then `SMWCLOCK C` stores it in the SmartWatch (works from a DOS box); first run moved the clock 28.0 s, later runs under 0.1 s. Battery-clock command is an option for other machines. -> dist/timesync/README.md
