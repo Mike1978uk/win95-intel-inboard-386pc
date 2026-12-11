@@ -1,0 +1,112 @@
+From e31d6dda85afb729f671579dd2585147c5a4a53d Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 11 Dec 2026 18:06:20 +0000
+Subject: [PATCH] Retry USB enumeration and keep three boots' logs
+
+A dock powered up with the BlueSCSI can connect without enumerating;
+restart the host stack up to three times. Keep three earlier boots'
+logs so a hang survives the power cycle after it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp | 25 +++++++++++++++++++
+ src/BlueSCSI.cpp                              |  8 ++++--
+ 2 files changed, 31 insertions(+), 2 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 95a3f0c7..7d66b195 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -12,6 +12,7 @@
+ #include <stdarg.h>
+ #include <stdio.h>
+ #include <pico/time.h>
++#include <pico/mutex.h>
+ #include <string.h>
+ #include "BlueSCSI_log.h"
+ 
+@@ -20,6 +21,13 @@
+ static uint8_t s_buf[CFG_TUH_ENUMERATION_BUFSIZE] __attribute__((aligned(4)));
+ static uint8_t s_daddr;                 // device being described, 0 = none
+ static uint8_t s_waiting[CFG_TUH_DEVICE_MAX + CFG_TUH_HUB + 1];   // attached, not yet described
++static uint8_t s_devices;                                          // mounted, hubs not counted
++
++// A dock powered up together with the BlueSCSI can show a connection on the port that never
++// enumerates, and TinyUSB does not try again by itself: restart the host stack, a few times at most.
++#define USB_ENUM_WAIT_MS 8000
++#define USB_ENUM_RESTARTS 3
++extern mutex_t __usb_mutex;
+ 
+ static void describe_next();
+ 
+@@ -201,24 +209,41 @@ extern "C" void usb_host_log_poll()
+     }
+     if (now - last < 500) return;
+     last = now;
++    static uint32_t connected_at;
++    static uint8_t restarts;
+     bool c = hcd_port_connect_status(0);
+     if (c != connected)
+     {
+         connected = c;
++        connected_at = now;
+         if (c) ulog("USB port: device connected, %s speed", hcd_port_speed_get(0) == TUSB_SPEED_LOW ? "low" : "full");
+         else ulog("USB port: device disconnected");
+     }
++    if (c && s_devices == 0 && restarts < USB_ENUM_RESTARTS && now - connected_at >= USB_ENUM_WAIT_MS
++        && mutex_try_enter(&__usb_mutex, NULL))
++    {
++        restarts++;
++        ulog("USB port: nothing enumerated %d s after connecting, restarting USB host (%d of %d)",
++             USB_ENUM_WAIT_MS / 1000, restarts, USB_ENUM_RESTARTS);
++        tuh_deinit(0);
++        tuh_init(0);
++        mutex_exit(&__usb_mutex);
++        connected = false;
++        connected_at = now;
++    }
+ }
+ 
+ extern "C" void tuh_mount_cb(uint8_t daddr)
+ {
+     if (daddr < sizeof(s_waiting)) s_waiting[daddr] = 1;
++    if (daddr <= CFG_TUH_DEVICE_MAX) s_devices++;
+     describe_next();
+ }
+ 
+ extern "C" void tuh_umount_cb(uint8_t daddr)
+ {
+     if (daddr < sizeof(s_waiting)) s_waiting[daddr] = 0;
++    if (daddr <= CFG_TUH_DEVICE_MAX && s_devices) s_devices--;
+     ulog("USB %d: detached", daddr);
+ }
+ 
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index 31989d29..cbdce9b8 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -126,7 +126,7 @@ void save_logfile(bool always = false)
+       g_logfile.flush();
+ 
+       // A chatty build can fill the card and stall SCSI behind SD writes: past LOG_MAX_BYTES,
+-      // keep one older part as LOG_OLDFILE and start again. lastlog.txt stays the previous boot's.
++      // keep one older part as LOG_OLDFILE and start again. Earlier boots' logs are not touched.
+       if (g_logfile.size() > LOG_MAX_BYTES)
+       {
+         g_logfile.close();
+@@ -164,7 +164,11 @@ void init_logfile()
+   bool truncate = first_open_after_boot;
+   if (truncate)
+   {
+-    SD.remove("lastlog.txt");
++    // Three earlier boots survive, so a hang, the power cycle after it and one more restart
++    // all leave the hang's log in place. Each is capped like log.txt.
++    SD.remove("lastlog3.txt");
++    SD.rename("lastlog2.txt", "lastlog3.txt");
++    SD.rename("lastlog.txt", "lastlog2.txt");
+     SD.rename(LOGFILE, "lastlog.txt");
+   }
+   int flags = O_WRONLY | O_CREAT | (truncate ? O_TRUNC : O_APPEND);
+-- 
+2.56.0.windows.4
+
