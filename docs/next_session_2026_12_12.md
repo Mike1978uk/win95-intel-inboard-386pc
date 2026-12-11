@@ -5,7 +5,7 @@ Prescribed work goes to a cheaper agent without being asked (CLAUDE.md, Models a
 ## State
 
 - Card BlueSCSI: `C:\bs\P2H21_txwait1` (wired send waits for a USB slot instead of dropping; source
-  `C:\bs\src` branch `usb-pegasus`, `usb_pegasus.cpp`, not yet committed or exported to `bluescsi/firmware/`).
+  `C:\bs\src` branch `usb-pegasus`, `usb_pegasus.cpp`, patch 0038 in `bluescsi/firmware/`).
   Recovery: `C:\bs\P2H21_tray1.uf2`. Wired upload 5160 -> PC now 122.3, 125.7, 126.6 KB/s (was 61-68).
 - 5160 boots FULL by default; DOSNET restarts into Windows through `C:\CONFIG.WIN` and `REBOOT.COM`.
 - `T130ASPI.SYS` published (`dist/t130b_aspi/`, `0f7dd930`): PASS on the 5160 and on an 8088 XT bed
