@@ -28,6 +28,11 @@ being asked. Name the agent and model when starting one.
 - Restart hangs traced to the LS-120; LEAN restarts clean (`docs/restart_hangs_2026_12_11.md`).
 - Flash over the 3Com: `card_flash.ps1 -AgentHost 192.168.68.62`.
 
+- `DPL.COM`'s LUN option kept as a patch against Mike Brutman's repository: `drivers/daynaport/dpl/`.
+- Dock sound planned: `docs/dock_sound_plan.md`; first step a Pico-only test tone (TinyUSB's RP2 host has no isochronous OUT).
+- Wi-Fi first-join key refusal: 3 of 7 logs, with and without USB enumeration, so not USB load (work list).
+- Owed: the session retrospective (Sonnet, `feedback-retrospective-every-feature`), skipped for tokens.
+
 ## Next, in order (`docs/dock_ports_dos_and_com2_plan.md`)
 
 1. `DOCKDOS.COM` LPT2 and the `[DOSPROMPT]` menu entry; test `COPY file LPT2`.
