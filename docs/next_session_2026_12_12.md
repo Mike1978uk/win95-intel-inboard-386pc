@@ -32,7 +32,7 @@ Prescribed work goes to a cheaper agent without being asked (CLAUDE.md, Models a
 4. BlueSCSI upstream: split the LUN patch against current `main`; owner approves the offer text.
 5. Machine-wide retro (Sonnet), including finished and retired work: what the USB send fix, block-only transfers and
    per-batch status checks mean for XT-IDE and the rest; new items into the work list.
-6. Public-pages audit findings F1-F20 (`docs/public_pages_audit_2026_12_11.md`; F16 done).
+6. Public-pages audit findings F1-F20 (`docs/public_pages_audit_2026_12_11.md`; F16, F17, F18, F20 fixed 12-11).
 
 ## Owed
 
