@@ -1,0 +1,16 @@
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c	2026-12-11 16:44:47.783994400 +0000
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c	2026-12-11 16:44:47.804012500 +0000
+@@ -53,7 +53,12 @@
+ //--------------------------------------------------------------------+
+ 
+ // Host mode uses one shared endpoint register for non-interrupt endpoint
+-static hw_endpoint_t  ep_pool[USB_MAX_ENDPOINTS];
++// Every endpoint of every device takes an entry, control endpoints included, so the pool is not
++// bounded by the hardware's 16: only interrupt endpoints use the 15 hardware slots, counted apart.
++#ifndef CFG_TUH_RPI_EP_POOL
++  #define CFG_TUH_RPI_EP_POOL 32
++#endif
++static hw_endpoint_t  ep_pool[CFG_TUH_RPI_EP_POOL];
+ static hw_endpoint_t *epx = &ep_pool[0]; // current active endpoint
+ 
+   #ifndef HAS_STOP_EPX_ON_NAK

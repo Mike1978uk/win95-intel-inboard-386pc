@@ -1,0 +1,677 @@
+From 1b9f3fd98406d5ea8c010366ae5c6fd181acb37c Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 11 Dec 2026 16:45:29 +0000
+Subject: [PATCH] Drive the dock's serial and parallel ports
+
+MCT U232 serial and USS720 parallel as USB host class drivers,
+reached from the host through DaynaPORT vendor command 1Ch 40h-45h.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |   3 +-
+ .../BlueSCSI_platform.cpp                     |   2 +
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 523 ++++++++++++++++++
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  |   8 +-
+ lib/SCSI2SD/src/firmware/network.c            |  51 ++
+ 5 files changed, 584 insertions(+), 3 deletions(-)
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 28ae0c6a..daabd1e6 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -286,7 +286,8 @@ if(BLUESCSI_USB_HOST)
+         target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_DEBUG)
+     endif()
+     target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+-        lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp)
++        lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++        lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp)
+ else()
+     target_compile_definitions(BlueSCSI PRIVATE PLATFORM_MASS_STORAGE)
+ endif()
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index 535fc1cb..f8455a37 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -74,6 +74,7 @@ extern "C" {
+ #define tud_task() tuh_task()
+ extern "C" void usb_host_log_poll();
+ extern "C" void usb_pegasus_poll();
++extern "C" void usb_dock_poll();
+ static inline bool tud_cdc_connected() { return false; }
+ static inline uint32_t tud_cdc_available() { return 0; }
+ static inline int32_t tud_cdc_read_char() { return -1; }
+@@ -1869,6 +1870,7 @@ void platform_poll()
+ #ifdef BLUESCSI_USB_HOST
+     usb_host_log_poll();
+     usb_pegasus_poll();
++    usb_dock_poll();
+ #endif
+     adc_poll();
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+new file mode 100644
+index 00000000..4a09306c
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -0,0 +1,523 @@
++// The dock's serial and parallel ports as TinyUSB host class drivers: an MCT U232-P25 serial adapter
++// (0711:0230) and a Lucent USS720 parallel bridge (047E:1001). The 5160 reaches them through the
++// DaynaPORT LUN's vendor command 1Ch (network.c). Protocols from the chips' Linux drivers
++// (drivers/usb/serial/mct_u232.c, drivers/parport/uss720.c); this is our own code.
++//
++// TinyUSB has one control pipe for every device, shared with the hubs and the ADM8515, so control
++// requests go through one queue here and are sent again from the poll when the pipe is busy.
++// Each device's own set-up runs from the poll a few seconds after it is configured, so the rest of
++// the dock's enumeration never waits on it.
++#ifdef BLUESCSI_USB_HOST
++
++#include <tusb.h>
++#include <host/usbh_pvt.h>
++#include <pico/time.h>
++#include <pico/mutex.h>
++#include <string.h>
++#include <stdio.h>
++#include <stdarg.h>
++#include "BlueSCSI_log.h"
++
++#define MCT_VID         0x0711
++#define MCT_PID         0x0230
++#define USS_VID         0x047E
++#define USS_PID         0x1001
++
++// MCT vendor requests, type 40h (out) and C0h (in)
++#define MCT_GET_MSR     2
++#define MCT_SET_BAUD    5
++#define MCT_SET_LCR     7
++#define MCT_SET_MCR     10
++#define MCT_SET_UNK1    11      // always 0 after a baud change, as the vendor's driver does
++#define MCT_SET_CTS     12      // 1: send only while CTS is asserted
++#define MCT_MCR_ALWAYS  0x08    // the adapter wants bit 3 set in every MCR write
++#define MCT_TX_MAX      16      // the U232-P25 reports 32 but takes 16 per packet
++
++// USS720 vendor requests: 3 reads all seven registers, 4 writes one (register in wValue high byte)
++#define USS_GET_REGS    3
++#define USS_SET_REG     4
++
++#define DOCK_SETTLE_MS  3000    // after a device is configured, before its own set-up starts
++
++extern mutex_t __usb_mutex;
++
++static void dlog(const char *fmt, ...)
++{
++    char line[100];
++    va_list ap;
++    va_start(ap, fmt);
++    vsnprintf(line, sizeof(line), fmt, ap);
++    va_end(ap);
++    logmsg(line);
++}
++
++// --- control request queue ---
++
++typedef void (*ctl_done_t)(bool ok, const uint8_t *data, uint16_t len);
++struct ctl_rq {
++    uint8_t daddr;
++    tusb_control_request_t req;
++    uint8_t data[8];
++    ctl_done_t done;
++};
++#define CQ 16
++static ctl_rq s_cq[CQ];
++static uint8_t cq_head, cq_tail, cq_count;
++static bool cq_busy;
++static uint8_t s_cbuf[8] __attribute__((aligned(4)));
++static uint32_t cq_fails;
++static uint32_t cq_sent_at;     // ms since boot when the request in flight was sent
++static bool cq_stuck_logged;
++
++static void cq_kick();
++
++static void cq_complete(tuh_xfer_t *x)
++{
++    ctl_rq *r = &s_cq[cq_tail];
++    bool ok = x->result == XFER_RESULT_SUCCESS;
++    ctl_done_t done = r->done;
++    uint16_t len = ok ? (uint16_t)x->actual_len : 0;
++    uint8_t data[8];
++    memcpy(data, s_cbuf, sizeof(data));
++    cq_tail = (cq_tail + 1) % CQ;
++    cq_count--;
++    cq_busy = false;
++    if (!ok)
++    {
++        cq_fails++;
++        dlog("Dock: USB control request %02X to device %u failed", r->req.bRequest, r->daddr);
++    }
++    if (done) done(ok, data, len);
++    cq_kick();
++}
++
++static void cq_kick()
++{
++    if (cq_busy || !cq_count) return;
++    ctl_rq *r = &s_cq[cq_tail];
++    if (!(r->req.bmRequestType & 0x80) && r->req.wLength) memcpy(s_cbuf, r->data, r->req.wLength);
++    tuh_xfer_t x = {};
++    x.daddr = r->daddr;
++    x.ep_addr = 0;
++    x.setup = &r->req;
++    x.buffer = r->req.wLength ? s_cbuf : NULL;
++    x.complete_cb = cq_complete;
++    if (tuh_control_xfer(&x))
++    {
++        cq_busy = true;
++        cq_sent_at = to_ms_since_boot(get_absolute_time());
++        cq_stuck_logged = false;
++    }
++}
++
++static bool cq_add(uint8_t daddr, uint8_t type, uint8_t req, uint16_t value, uint16_t index,
++                   const uint8_t *out, uint16_t len, ctl_done_t done)
++{
++    if (cq_count == CQ || len > sizeof(s_cbuf)) return false;
++    ctl_rq *r = &s_cq[cq_head];
++    r->daddr = daddr;
++    r->req.bmRequestType = type;
++    r->req.bRequest = req;
++    r->req.wValue = value;
++    r->req.wIndex = index;
++    r->req.wLength = len;
++    if (out && len) memcpy(r->data, out, len);
++    r->done = done;
++    cq_head = (cq_head + 1) % CQ;
++    cq_count++;
++    cq_kick();
++    return true;
++}
++
++// Run the USB task until *flag is set. Only outside the USB task: a SCSI command may wait here,
++// a TinyUSB callback may not.
++static bool wait_for(volatile bool *flag, uint32_t us)
++{
++    if (*flag) return true;
++    if (!mutex_try_enter(&__usb_mutex, NULL)) return false;
++    uint32_t start = time_us_32();
++    while (!*flag && time_us_32() - start < us)
++    {
++        tuh_task();
++        cq_kick();
++    }
++    mutex_exit(&__usb_mutex);
++    return *flag;
++}
++
++// --- serial: MCT U232-P25 ---
++
++#define SRING 1024
++static struct {
++    uint8_t daddr, itf, ep_st, ep_rx, ep_tx;
++    bool up;
++    uint8_t msr, lsr, lcr, mcr, cts;
++    uint32_t baud;
++    uint32_t rx_total, tx_total, rx_over;
++    bool tx_busy;
++    uint8_t tx_len;
++    uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
++} ser;
++static uint8_t s_st[8] __attribute__((aligned(4)));
++static uint8_t s_srx[64] __attribute__((aligned(4)));
++static uint8_t s_stx[MCT_TX_MAX] __attribute__((aligned(4)));
++static uint8_t s_rring[SRING], s_tring[SRING];
++static uint16_t rr_head, rr_tail, tr_head, tr_tail;
++
++static uint16_t ring_used(uint16_t head, uint16_t tail) { return (uint16_t)((head - tail) & (SRING - 1)); }
++
++// The U232-P25 takes a code, not a divisor
++static uint8_t mct_baud_code(uint32_t baud, uint32_t *actual)
++{
++    static const struct { uint32_t baud; uint8_t code; } t[] = {
++        { 300, 0x01 }, { 600, 0x02 }, { 1200, 0x03 }, { 2400, 0x04 }, { 4800, 0x06 }, { 9600, 0x08 },
++        { 19200, 0x09 }, { 38400, 0x0A }, { 57600, 0x0B }, { 115200, 0x0C }
++    };
++    for (unsigned i = 0; i < sizeof(t) / sizeof(t[0]); i++)
++        if (t[i].baud == baud) { *actual = baud; return t[i].code; }
++    *actual = 9600;
++    return 0x08;
++}
++
++static void ser_start_st() { usbh_edpt_xfer(ser.daddr, ser.ep_st, s_st, 2); }
++static void ser_start_rx() { usbh_edpt_xfer(ser.daddr, ser.ep_rx, s_srx, sizeof(s_srx)); }
++
++static void ser_tx_kick()
++{
++    if (!ser.up || ser.tx_busy) return;
++    uint16_t n = ring_used(tr_head, tr_tail);
++    if (!n) return;
++    if (n > MCT_TX_MAX) n = MCT_TX_MAX;
++    for (uint16_t i = 0; i < n; i++) s_stx[i] = s_tring[(tr_tail + i) & (SRING - 1)];
++    if (usbh_edpt_xfer(ser.daddr, ser.ep_tx, s_stx, n))
++    {
++        ser.tx_busy = true;
++        ser.tx_len = (uint8_t)n;
++    }
++}
++
++static volatile bool s_ser_line_done;
++static void ser_line_done(bool ok, const uint8_t *d, uint16_t len) { (void)ok; (void)d; (void)len; s_ser_line_done = true; }
++
++// Queue baud, the two requests the vendor's driver sends after it, LCR and MCR
++static bool ser_queue_line(ctl_done_t last)
++{
++    uint32_t actual;
++    uint8_t b[4] = { mct_baud_code(ser.baud, &actual), 0, 0, 0 };
++    uint8_t z = 0, lcr = ser.lcr, mcr = (uint8_t)(ser.mcr | MCT_MCR_ALWAYS), cts = ser.cts;
++    ser.baud = actual;
++    return cq_add(ser.daddr, 0x40, MCT_SET_BAUD, 0, 0, b, 4, NULL)
++        && cq_add(ser.daddr, 0x40, MCT_SET_UNK1, 0, 0, &z, 1, NULL)
++        && cq_add(ser.daddr, 0x40, MCT_SET_CTS, 0, 0, &cts, 1, NULL)
++        && cq_add(ser.daddr, 0x40, MCT_SET_LCR, 0, 0, &lcr, 1, NULL)
++        && cq_add(ser.daddr, 0x40, MCT_SET_MCR, 0, 0, &mcr, 1, last);
++}
++
++static void ser_setup_msr(bool ok, const uint8_t *d, uint16_t len)
++{
++    if (ok && len >= 1) ser.msr = d[0];
++    ser.up = true;
++    ser_start_st();
++    ser_start_rx();
++    dlog("Serial: MCT U232 up, %lu baud, MSR %02X", (unsigned long)ser.baud, ser.msr);
++}
++
++static void ser_setup_line(bool ok, const uint8_t *d, uint16_t len)
++{
++    (void)d; (void)len;
++    if (!ok) dlog("Serial: line set-up failed");
++    if (!cq_add(ser.daddr, 0xC0, MCT_GET_MSR, 0, 0, NULL, 1, ser_setup_msr))
++        ser_setup_msr(false, NULL, 0);
++}
++
++static bool mct_init(void) { memset(&ser, 0, sizeof(ser)); return true; }
++static bool mct_deinit(void) { return true; }
++
++static uint16_t mct_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    uint16_t vid, pid;
++    if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != MCT_VID || pid != MCT_PID) return 0;
++    if (ser.daddr) return 0;
++    uint8_t const *p = (uint8_t const *)itf;
++    uint8_t const *end = p + max_len;
++    p = tu_desc_next(p);
++    for (int n = 0; n < itf->bNumEndpoints && p < end; p = tu_desc_next(p))
++    {
++        if (tu_desc_type(p) != TUSB_DESC_ENDPOINT) continue;
++        tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
++        if (!tuh_edpt_open(daddr, ep)) return 0;
++        // Two interrupt INs: the 2-byte one carries MSR and LSR, the other the received bytes
++        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT)
++        {
++            if (tu_edpt_packet_size(ep) <= 2) ser.ep_st = ep->bEndpointAddress;
++            else ser.ep_rx = ep->bEndpointAddress;
++        }
++        else if (tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_OUT) ser.ep_tx = ep->bEndpointAddress;
++        n++;
++    }
++    if (!ser.ep_st || !ser.ep_rx || !ser.ep_tx) return 0;
++    ser.daddr = daddr;
++    ser.itf = itf->bInterfaceNumber;
++    return (uint16_t)(p - (uint8_t const *)itf);
++}
++
++static bool mct_set_config(uint8_t daddr, uint8_t itf_num)
++{
++    (void)itf_num;
++    if (daddr != ser.daddr) return false;
++    ser.baud = 9600;
++    ser.lcr = 0x03;             // 8 data bits, no parity, 1 stop bit
++    ser.mcr = 0x03;             // DTR and RTS on, as a PC serial port at open
++    ser.cts = 0;
++    ser.setup_at = to_ms_since_boot(get_absolute_time()) + DOCK_SETTLE_MS;
++    usbh_driver_set_config_complete(daddr, ser.itf);
++    return true;
++}
++
++static bool mct_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    if (daddr != ser.daddr) return false;
++    if (ep_addr == ser.ep_st)
++    {
++        if (result == XFER_RESULT_SUCCESS && len >= 2) { ser.msr = s_st[0]; ser.lsr = s_st[1]; }
++        if (ser.up) ser_start_st();
++        return true;
++    }
++    if (ep_addr == ser.ep_rx)
++    {
++        if (result == XFER_RESULT_SUCCESS)
++            for (uint32_t i = 0; i < len; i++)
++            {
++                if (ring_used(rr_head, rr_tail) == SRING - 1) { ser.rx_over++; continue; }
++                s_rring[rr_head] = s_srx[i];
++                rr_head = (rr_head + 1) & (SRING - 1);
++                ser.rx_total++;
++            }
++        if (ser.up) ser_start_rx();
++        return true;
++    }
++    if (ep_addr == ser.ep_tx)
++    {
++        ser.tx_busy = false;
++        if (result == XFER_RESULT_SUCCESS)
++        {
++            tr_tail = (tr_tail + ser.tx_len) & (SRING - 1);
++            ser.tx_total += ser.tx_len;
++        }
++        ser_tx_kick();
++        return true;
++    }
++    return false;
++}
++
++static void mct_close(uint8_t daddr)
++{
++    if (daddr != ser.daddr) return;
++    dlog("Serial: MCT U232 detached");
++    memset(&ser, 0, sizeof(ser));
++    rr_head = rr_tail = tr_head = tr_tail = 0;
++}
++
++// --- parallel: USS720 ---
++
++static struct {
++    uint8_t daddr, itf;
++    bool up;
++    uint8_t reg[7];             // as the chip returns them: status, control, ECR, ..., data at [4]
++    uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
++} par;
++
++static void par_setup_regs(bool ok, const uint8_t *d, uint16_t len)
++{
++    if (ok && len >= 7) memcpy(par.reg, d, 7);
++    par.up = ok;
++    dlog("Parallel: USS720 %s, status %02X control %02X ECR %02X", ok ? "up" : "set-up failed",
++         par.reg[0], par.reg[1], par.reg[2]);
++}
++
++static bool uss_init(void) { memset(&par, 0, sizeof(par)); return true; }
++static bool uss_deinit(void) { return true; }
++
++// The chip has three alternate settings of one interface; take them all
++static uint16_t uss_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    uint16_t vid, pid;
++    if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != USS_VID || pid != USS_PID) return 0;
++    if (par.daddr) return 0;
++    uint8_t const *p = (uint8_t const *)itf;
++    uint8_t const *end = p + max_len;
++    for (p = tu_desc_next(p); p < end; p = tu_desc_next(p))
++        if (tu_desc_type(p) == TUSB_DESC_INTERFACE
++            && ((tusb_desc_interface_t const *)p)->bInterfaceNumber != itf->bInterfaceNumber)
++            break;
++    par.daddr = daddr;
++    par.itf = itf->bInterfaceNumber;
++    return (uint16_t)(p - (uint8_t const *)itf);
++}
++
++// Alternate setting 2, as Linux selects before any register request; manual mode, PS/2
++// (bidirectional) mode, the control lines at rest (nInit high, nSelectIn low); then the registers.
++static bool uss_set_config(uint8_t daddr, uint8_t itf_num)
++{
++    (void)itf_num;
++    if (daddr != par.daddr) return false;
++    par.setup_at = to_ms_since_boot(get_absolute_time()) + DOCK_SETTLE_MS;
++    usbh_driver_set_config_complete(daddr, par.itf);
++    return true;
++}
++
++static void uss_setup()
++{
++    uint8_t a = par.daddr;
++    bool ok = cq_add(a, 0x01, TUSB_REQ_SET_INTERFACE, 2, par.itf, NULL, 0, NULL)
++        && cq_add(a, 0x40, USS_SET_REG, (7 << 8) | 0x00, 0, NULL, 0, NULL)
++        && cq_add(a, 0x40, USS_SET_REG, (6 << 8) | 0x30, 0, NULL, 0, NULL)
++        && cq_add(a, 0x40, USS_SET_REG, (2 << 8) | 0x0C, 0, NULL, 0, NULL)
++        && cq_add(a, 0xC0, USS_GET_REGS, 0, 0, NULL, 7, par_setup_regs);
++    if (!ok) par_setup_regs(false, NULL, 0);
++}
++
++static bool uss_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    (void)ep_addr; (void)result; (void)len;
++    return daddr == par.daddr;
++}
++
++static void uss_close(uint8_t daddr)
++{
++    if (daddr != par.daddr) return;
++    dlog("Parallel: USS720 detached");
++    memset(&par, 0, sizeof(par));
++}
++
++extern "C" const usbh_class_driver_t g_dock_mct_driver = {
++    "MCT U232", mct_init, mct_deinit, mct_open, mct_set_config, mct_xfer_cb, mct_close
++};
++extern "C" const usbh_class_driver_t g_dock_uss_driver = {
++    "USS720", uss_init, uss_deinit, uss_open, uss_set_config, uss_xfer_cb, uss_close
++};
++
++// --- the 5160's side, called from the DaynaPORT vendor command (network.c) ---
++
++// 40 bytes: flags (bit 0 serial, bit 1 parallel), MSR, LSR, MCR, LCR, CTS flow, control requests
++// queued, the one in flight (FFh none), baud, bytes waiting to be read, bytes waiting to be sent,
++// the parallel registers as last read (7) and a spare, then bytes received, bytes sent, receive
++// overruns and failed control requests.
++extern "C" int dock_status(uint8_t *b, int max)
++{
++    uint8_t s[44] = { 0 };
++    s[0] = (ser.up ? 1 : 0) | (par.up ? 2 : 0);
++    s[1] = ser.msr; s[2] = ser.lsr; s[3] = ser.mcr; s[4] = ser.lcr; s[5] = ser.cts;
++    s[6] = cq_count; s[7] = cq_busy ? s_cq[cq_tail].req.bRequest : 0xFF;
++    memcpy(s + 8, &ser.baud, 4);
++    uint16_t rx = ring_used(rr_head, rr_tail), tx = ring_used(tr_head, tr_tail);
++    memcpy(s + 12, &rx, 2);
++    memcpy(s + 14, &tx, 2);
++    memcpy(s + 16, par.reg, 7);
++    memcpy(s + 24, &ser.rx_total, 4);
++    memcpy(s + 28, &ser.tx_total, 4);
++    memcpy(s + 32, &ser.rx_over, 4);
++    memcpy(s + 36, &cq_fails, 4);
++    int n = max < (int)sizeof(s) ? max : (int)sizeof(s);
++    memcpy(b, s, n);
++    return n;
++}
++
++// 8 bytes: baud (little-endian), LCR, MCR (bit 0 DTR, bit 1 RTS, bit 6 break), CTS flow, spare
++extern "C" int dock_serial_set(const uint8_t *b, int len)
++{
++    if (!ser.up || len < 7) return -1;
++    memcpy(&ser.baud, b, 4);
++    ser.lcr = b[4];
++    ser.mcr = b[5] & 0x43;
++    ser.cts = b[6] ? 1 : 0;
++    s_ser_line_done = false;
++    if (!ser_queue_line(ser_line_done)) return -1;
++    return wait_for(&s_ser_line_done, 200000) ? 0 : -1;
++}
++
++extern "C" int dock_serial_write(const uint8_t *b, int len)
++{
++    if (!ser.up) return -1;
++    int n = 0;
++    while (n < len && ring_used(tr_head, tr_tail) < SRING - 1)
++    {
++        s_tring[tr_head] = b[n++];
++        tr_head = (tr_head + 1) & (SRING - 1);
++    }
++    ser_tx_kick();
++    return n;
++}
++
++extern "C" int dock_serial_read(uint8_t *b, int max)
++{
++    int n = 0;
++    while (n < max && rr_tail != rr_head)
++    {
++        b[n++] = s_rring[rr_tail];
++        rr_tail = (rr_tail + 1) & (SRING - 1);
++    }
++    return n;
++}
++
++static volatile bool s_par_done;
++static bool s_par_ok;
++static void par_regs_done(bool ok, const uint8_t *d, uint16_t len)
++{
++    if (ok && len >= 7) memcpy(par.reg, d, 7);
++    s_par_ok = ok && len >= 7;
++    s_par_done = true;
++}
++static void par_set_done(bool ok, const uint8_t *d, uint16_t len)
++{
++    (void)d; (void)len;
++    s_par_ok = ok;
++    s_par_done = true;
++}
++
++// Register numbers as the chip has them: 0 data, 2 control, 6 ECR
++extern "C" int dock_par_set(uint8_t reg, uint8_t val)
++{
++    if (!par.up || reg > 8) return -1;
++    s_par_done = false;
++    if (!cq_add(par.daddr, 0x40, USS_SET_REG, (uint16_t)((reg << 8) | val), 0, NULL, 0, par_set_done)) return -1;
++    return wait_for(&s_par_done, 200000) && s_par_ok ? 0 : -1;
++}
++
++extern "C" int dock_par_get(uint8_t *regs)
++{
++    if (!par.up) return -1;
++    s_par_done = false;
++    if (!cq_add(par.daddr, 0xC0, USS_GET_REGS, 0, 0, NULL, 7, par_regs_done)) return -1;
++    if (!wait_for(&s_par_done, 200000) || !s_par_ok) return -1;
++    memcpy(regs, par.reg, 7);
++    return 7;
++}
++
++extern "C" void usb_dock_poll()
++{
++    if (cq_busy && !cq_stuck_logged
++        && to_ms_since_boot(get_absolute_time()) - cq_sent_at > 2000)
++    {
++        cq_stuck_logged = true;
++        dlog("Dock: USB control request %02X to device %u unanswered after 2 s",
++             s_cq[cq_tail].req.bRequest, s_cq[cq_tail].daddr);
++    }
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if (ser.setup_at && ser.daddr && (int32_t)(now - ser.setup_at) >= 0)
++    {
++        ser.setup_at = 0;
++        if (!ser_queue_line(ser_setup_line)) ser_setup_line(false, NULL, 0);
++    }
++    if (par.setup_at && par.daddr && (int32_t)(now - par.setup_at) >= 0)
++    {
++        par.setup_at = 0;
++        uss_setup();
++    }
++    cq_kick();
++    ser_tx_kick();
++}
++
++#endif
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index ac3d2b71..be59d247 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -572,13 +572,17 @@ static void peg_close(uint8_t daddr)
+     s_rx_held = 0;
+ }
+ 
++extern "C" const usbh_class_driver_t g_dock_mct_driver, g_dock_uss_driver;
++
+ static usbh_class_driver_t const s_drivers[] = {
+-    { "ADM8515", peg_init, peg_deinit, peg_open, peg_set_config, peg_xfer_cb, peg_close }
++    { "ADM8515", peg_init, peg_deinit, peg_open, peg_set_config, peg_xfer_cb, peg_close },
++    g_dock_mct_driver,
++    g_dock_uss_driver
+ };
+ 
+ extern "C" usbh_class_driver_t const *usbh_app_driver_get_cb(uint8_t *count)
+ {
+-    *count = 1;
++    *count = sizeof(s_drivers) / sizeof(s_drivers[0]);
+     return s_drivers;
+ }
+ 
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index bc49b4e9..8a11c052 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -277,6 +277,14 @@ void scsiNetworkDoorbellPoll(void)
+ 	}
+ }
+ 
++// The dock's serial and parallel ports (usb_dock.cpp); a build without the USB host has none
++__attribute__((weak)) int dock_status(uint8_t *b, int max) { if (max > 0) b[0] = 0; return max < 40 ? max : 40; }
++__attribute__((weak)) int dock_serial_set(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
++__attribute__((weak)) int dock_serial_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
++__attribute__((weak)) int dock_serial_read(uint8_t *b, int max) { (void)b; (void)max; return 0; }
++__attribute__((weak)) int dock_par_set(uint8_t reg, uint8_t val) { (void)reg; (void)val; return -1; }
++__attribute__((weak)) int dock_par_get(uint8_t *regs) { (void)regs; return -1; }
++
+ int scsiNetworkCommand()
+ {
+ 	int parityError, done, idx, total;
+@@ -596,6 +604,49 @@ int scsiNetworkCommand()
+ 		case SCSI_NETWORK_WIFI_CMD_JOIN:
+ 			scsiNetworkWifiJoin(size);
+ 			break;
++		case 0x40: // dock ports: status
++			scsiDev.dataLen = dock_status(scsiDev.data, size);
++			scsiDev.phase = DATA_IN;
++			break;
++		case 0x41: // dock serial: line settings, 8 bytes
++		case 0x42: // dock serial: bytes to send
++		case 0x44: // dock parallel: register and value, 2 bytes
++		{
++			int rc = -1;
++			if (size == 0 || size > 512)
++			{
++				scsiDev.status = CHECK_CONDITION;
++				scsiDev.phase = STATUS;
++				break;
++			}
++			scsiEnterPhase(DATA_OUT);
++			scsiRead(scsiDev.data, size, &parityError);
++			if (scsiDev.cdb[1] == 0x41) rc = dock_serial_set(scsiDev.data, size);
++			else if (scsiDev.cdb[1] == 0x42) rc = dock_serial_write(scsiDev.data, size) == (int)size ? 0 : -1;
++			else if (size >= 2) rc = dock_par_set(scsiDev.data[0], scsiDev.data[1]);
++			scsiDev.status = rc < 0 ? CHECK_CONDITION : GOOD;
++			scsiDev.phase = STATUS;
++			break;
++		}
++		case 0x43: // dock serial: received bytes, behind a 2-byte count
++		{
++			int n = dock_serial_read(scsiDev.data + 2, size > 2 ? (size > 512 ? 510 : size - 2) : 0);
++			scsiDev.data[0] = (uint8_t)n;
++			scsiDev.data[1] = (uint8_t)(n >> 8);
++			scsiDev.dataLen = size < 2 ? size : (uint32_t)n + 2;
++			scsiDev.phase = DATA_IN;
++			break;
++		}
++		case 0x45: // dock parallel: the seven registers
++			if (dock_par_get(scsiDev.data) < 0)
++			{
++				scsiDev.status = CHECK_CONDITION;
++				scsiDev.phase = STATUS;
++				break;
++			}
++			scsiDev.dataLen = size < 7 ? size : 7;
++			scsiDev.phase = DATA_IN;
++			break;
+ 		case 0x7F:
+ 			// Doorbell counters, little-endian words, then armed and queue depth.
+ 			memcpy(scsiDev.data, doorbellStats, sizeof(doorbellStats));
+-- 
+2.56.0.windows.4
+

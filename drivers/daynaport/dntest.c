@@ -3,6 +3,7 @@
  * empty READs in the block mode the NDIS driver will use. Writes C:\DNTEST.TXT.
  *
  *   DNTEST [target lun] [-n reads] [-a async-reads]
+ *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
@@ -90,12 +91,22 @@ static int exec( DWORD dcb, const BYTE *cdb, int cdblen, int dir, DWORD len, DWO
     *(DWORD *)&ibuf[12] = 5;
     for( i = 0; i < cdblen; i++ ) ibuf[16 + i] = cdb[i];
     QueryPerformanceCounter( &t0 );
-    if( !DeviceIoControl( dev, IOCTL_EXEC, ibuf, HDR, obuf, HDR + len, &got, NULL ) ) {
+    if( !DeviceIoControl( dev, IOCTL_EXEC, ibuf, dir == 2 ? HDR + len : HDR, obuf, HDR + len, &got, NULL ) ) {
         say( "  DeviceIoControl failed, error %lu\r\n", GetLastError() );
         return( -1 );
     }
     if( us ) *us = us_since( &t0 );
     return( (int)got - HDR );
+}
+
+static int hexnum( const char *p )
+{
+    int v = 0;
+    for( ;; p++ ) {
+        if( *p >= '0' && *p <= '9' ) v = v * 16 + (*p - '0');
+        else if( (*p | 0x20) >= 'a' && (*p | 0x20) <= 'f' ) v = v * 16 + ((*p | 0x20) - 'a' + 10);
+        else return( v );
+    }
 }
 
 static void status( const char *what, DWORD us )
@@ -105,16 +116,119 @@ static void status( const char *what, DWORD us )
          obuf[8], obuf[8 + 2] & 0x0F, obuf[8 + 12] );
 }
 
+/* The dock's serial and parallel ports, through the DaynaPORT's vendor command 1Ch 40h-45h
+ * (bluescsi firmware usb_dock.cpp). Each word is one action, in order. */
+static void dock_status( DWORD dcb )
+{
+    BYTE  c[6] = { 0x1C, 0x40, 0, 0, 40, 0 };
+    DWORD us;
+    BYTE *b = &obuf[HDR];
+    int   n = exec( dcb, c, 6, 1, 40, &us );
+
+    if( n < 40 ) { say( "  status: %d bytes\r\n", n ); return; }
+    say( "  serial %s: %lu baud, LCR %02X MCR %02X CTS flow %u, MSR %02X LSR %02X\r\n",
+         (b[0] & 1) ? "up" : "absent", *(DWORD *)&b[8], b[4], b[3], b[5], b[1], b[2] );
+    say( "    waiting: %u to read, %u to send; received %lu, sent %lu, overruns %lu\r\n",
+         *(WORD *)&b[12], *(WORD *)&b[14], *(DWORD *)&b[24], *(DWORD *)&b[28], *(DWORD *)&b[32] );
+    say( "  parallel %s: registers %02X %02X %02X %02X %02X %02X %02X\r\n",
+         (b[0] & 2) ? "up" : "absent", b[16], b[17], b[18], b[19], b[20], b[21], b[22] );
+    say( "  USB control: %u queued, in flight %02X (FF none), %lu failed\r\n", b[6], b[7], *(DWORD *)&b[36] );
+}
+
+static int dock_out( DWORD dcb, BYTE sub, const BYTE *data, int len )
+{
+    BYTE  c[6] = { 0x1C, 0, 0, 0, 0, 0 };
+    DWORD us;
+    int   i;
+
+    c[1] = sub; c[3] = (BYTE)(len >> 8); c[4] = (BYTE)len;
+    for( i = 0; i < len; i++ ) ibuf[HDR + i] = data[i];
+    if( exec( dcb, c, 6, 2, (DWORD)len, &us ) < 0 ) return( -1 );
+    if( obuf[3] != 0 ) { say( "  1C %02X: SCSI status %02X\r\n", sub, obuf[3] ); return( -1 ); }
+    return( 0 );
+}
+
+static int dock_regs( DWORD dcb, BYTE *r )
+{
+    BYTE  c[6] = { 0x1C, 0x45, 0, 0, 7, 0 };
+    DWORD us;
+    int   i;
+
+    if( exec( dcb, c, 6, 1, 7, &us ) < 7 || obuf[3] != 0 ) { say( "  parallel read failed\r\n" ); return( -1 ); }
+    for( i = 0; i < 7; i++ ) r[i] = obuf[HDR + i];
+    return( 0 );
+}
+
+static void dock_run( DWORD dcb, int argc, char **argv )
+{
+    BYTE  d[256], r[7];
+    DWORD us;
+    int   i, k, n;
+
+    for( i = 0; i < argc; i++ ) {
+        if( !lstrcmpiA( argv[i], "ser" ) && i + 1 < argc ) {
+            DWORD baud = (DWORD)num( argv[++i] );
+            d[0] = (BYTE)baud; d[1] = (BYTE)(baud >> 8); d[2] = (BYTE)(baud >> 16); d[3] = (BYTE)(baud >> 24);
+            d[4] = 0x03; d[5] = 0x03; d[6] = 0; d[7] = 0;      /* 8N1, DTR and RTS on, no flow control */
+            say( "serial set %lu 8N1: %s\r\n", baud, dock_out( dcb, 0x41, d, 8 ) ? "failed" : "ok" );
+        }
+        else if( !lstrcmpiA( argv[i], "sw" ) && i + 1 < argc ) {
+            for( n = 0; argv[i + 1][n] && n < 200; n++ ) d[n] = (BYTE)argv[i + 1][n];
+            d[n++] = '\r'; d[n++] = '\n';
+            i++;
+            say( "serial write %d bytes: %s\r\n", n, dock_out( dcb, 0x42, d, n ) ? "failed" : "ok" );
+        }
+        else if( !lstrcmpiA( argv[i], "sr" ) ) {
+            BYTE c[6] = { 0x1C, 0x43, 0, 2, 0, 0 };
+            n = exec( dcb, c, 6, 1, 512, &us );
+            k = n >= 2 ? *(WORD *)&obuf[HDR] : -1;
+            say( "serial read: %d bytes", k );
+            if( k > 0 ) {
+                say( ": " );
+                for( n = 0; n < k && n < 200; n++ ) {
+                    BYTE ch = obuf[HDR + 2 + n];
+                    if( ch >= ' ' && ch < 127 ) say( "%c", ch ); else say( "<%02X>", ch );
+                }
+            }
+            say( "\r\n" );
+        }
+        else if( !lstrcmpiA( argv[i], "pw" ) && i + 2 < argc ) {
+            d[0] = (BYTE)num( argv[i + 1] ); d[1] = (BYTE)hexnum( argv[i + 2] );
+            i += 2;
+            say( "parallel register %u = %02X: %s\r\n", d[0], d[1], dock_out( dcb, 0x44, d, 2 ) ? "failed" : "ok" );
+        }
+        else if( !lstrcmpiA( argv[i], "pr" ) ) {
+            if( !dock_regs( dcb, r ) )
+                say( "parallel registers %02X %02X %02X %02X %02X %02X %02X\r\n", r[0], r[1], r[2], r[3], r[4], r[5], r[6] );
+        }
+        else if( !lstrcmpiA( argv[i], "ptest" ) ) {
+            /* PS/2 mode, output enabled: the data latch reads back what was written, no device needed */
+            static const BYTE pat[4] = { 0x55, 0xAA, 0x00, 0xFF };
+            int bad = 0;
+            for( k = 0; k < 4; k++ ) {
+                d[0] = 0; d[1] = pat[k];
+                if( dock_out( dcb, 0x44, d, 2 ) || dock_regs( dcb, r ) ) { bad = -1; break; }
+                say( "  data %02X -> read %02X\r\n", pat[k], r[4] );
+                if( r[4] != pat[k] ) bad++;
+            }
+            say( "parallel latch test: %s\r\n", bad < 0 ? "failed to run" : bad ? "MISMATCH" : "pass" );
+        }
+        else say( "unknown dock action: %s\r\n", argv[i] );
+    }
+    dock_status( dcb );
+}
+
 static void run( int argc, char **argv )
 {
     static BYTE list[HDR * 32];
     BYTE  c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
     BYTE  c_read[6] = { 0x08, 0, 0, READ_SIZE >> 8, READ_SIZE & 0xFF, 0xC0 | BLK_FLAG };
     DWORD got = 0, dcb = 0, us, total = 0, worst = 0;
-    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0, bell = 0, rxon = 0;
+    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0, bell = 0, rxon = 0, dock = 0;
     LARGE_INTEGER t0;
 
     for( i = 1; i < argc; i++ ) {
+        if( i == 1 && lstrcmpiA( argv[i], "dock" ) == 0 ) { dock = 2; break; }
         if( lstrcmpiA( argv[i], "t130x" ) == 0 ) t130x = 1;
         else if( lstrcmpiA( argv[i], "bell" ) == 0 ) bell = 1;
         else if( lstrcmpiA( argv[i], "rxon" ) == 0 ) rxon = 1;
@@ -184,6 +298,11 @@ static void run( int argc, char **argv )
         return;
     }
     say( "using DCB %08lX\r\n", dcb );
+
+    if( dock ) {
+        dock_run( dcb, argc - dock, argv + dock );
+        return;
+    }
 
     if( t130x ) {
         BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 128, 0 };
