@@ -37,3 +37,14 @@ Commands count every T130B target, not only the DaynaPORT.
   disk write vs read not separated). So: several frames per READ ("more data" flag), download first.
 - Not tried: dword I/O to the 53C400 buffer (3.183 vs 3.819 us/byte, -17 % on the copy). 86Box decodes only
   ports +4/+5 to the buffer; real T130B decode of +6/+7 is unknown and needs one card probe.
+
+## Multi-packet reads and the TCP window
+
+- The driver already asks for 4 KB per READ (CDB[5] `F0`) and the firmware already packs queued packets into it.
+  About 790 packets came in about 676 READs: the queue is nearly always empty when the READ arrives, so the 5160
+  waits for packets rather than working through them. The limit is upstream: the TCP window over the link's
+  round trip (8 KB at about 85 ms is about 98 KB/s).
+- `DefaultRcvWindow="32120"` was tried and backed out: the desktop stopped taking clicks while it was being written,
+  and the next boot stopped at the wallpaper. Restored to `"8192"` (the Win95 default) from DOSNET with real-mode
+  REGEDIT; Windows then booted and transfers matched (10.5 s / 8.1 s). One boot each way: suspect, not proven.
+  Any retry needs a rollback that runs without the agent.
