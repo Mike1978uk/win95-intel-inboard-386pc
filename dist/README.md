@@ -31,6 +31,7 @@ says what was and was not tested.
 
 | What it does | Folder |
 |---|---|
+| **DOS SCSI driver for the Trantor T130B** - ASPI for DOS programs, 3 KB resident, runs on an 8088; reaches every LUN behind one SCSI ID (`T130ASPI.SYS`) | [`t130b_aspi/`](t130b_aspi/) |
 | **Faster memory refresh** - refreshes memory about 3.5 times less often than IBM's setting, freeing the bus (`REFR64.COM`) | [`refresh/`](refresh/) |
 | **SCSI cache settings reader** - lists each SCSI device's read and write cache (`SCSICACH.EXE`, Windows 95) | [`scsicache/`](scsicache/) |
 | **Remote control agent for DOS** - run programs and copy files on the machine over the network (`V9XAGNT.EXE`) | [`dos-agent/`](dos-agent/) |

@@ -11,6 +11,7 @@ The other storage on the real 5160: a Trantor T130B SCSI card with six devices, 
 | [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | Ours | Our own interrupt-driven T130B SCSI driver (preview) | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Card on IRQ 3. Replaces Trantor's driver below; use one or the other |
 | [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) | Adaptec's driver, unchanged; install files edited by us | Adaptec's own T130B driver with install files for an XT | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Use `T130-XT-IRQ3.INF` with the card jumpered to IRQ 3, or `T130-XT.INF` if no IRQ is free (slower, polled). Put only one of the two INFs beside `T130.MPD` |
 | [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) | Imation's driver, one byte patched by us so it probes only the master drive; install file edited by us | Imation's LS-120 SuperDisk driver for the parallel port, set up for an XT | Change `PORT=0x378` in the INF if your port differs. Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart, choosing *Imation SuperDisk Drive - Parallel Port* |
+| [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, 3 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
 
 Detail: [`dist/daynaport/README.md`](../dist/daynaport/README.md), [`drivers/trantor_t130b/README.md`](../drivers/trantor_t130b/README.md), [`dist/ls120_vendor/README.md`](../dist/ls120_vendor/README.md).
@@ -61,6 +62,15 @@ What `T130X.MPD` does: block transfers only where the length is certain, byte tr
 
 Not tested: a real target that disconnects, Zip, Jaz or CD on the new driver, long soak.
 
+### DOS SCSI driver for the T130B (`T130ASPI.SYS`)
+
+Trantor's DOS driver (`MA13B.SYS`) hangs the 5160 when the DaynaPORT packet driver sends traffic through it: a reply shorter than asked never ends. `T130ASPI.SYS` is a replacement in 8086 assembly, 3,008 bytes resident. It ends short replies cleanly, reaches every LUN behind one SCSI ID, and stands aside while Windows 95 runs, so a DOS program left resident cannot drive the card under Windows' own driver.
+
+- On the real machine, 2026-12-11: its test program passed on LUN 0 and LUN 1 of the BlueSCSI; the packet driver on LUN 1 got a DHCP lease at the first attempt and 4 of 4 pings to the router, about 54 ms.
+- On an 8088 PC/XT at 4.77 MHz in 86Box, same day: the test program passed on LUN 0 and LUN 1.
+
+Not tested: a real 8088 machine, DOS programs other than the packet driver and the test program. [README](../dist/t130b_aspi/README.md).
+
 ### LS-120 SuperDisk ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))
 
 The vendor's Windows 95 driver probes ports that alias onto the interrupt controller on an XT bus, and the keyboard dies. The fix is to move the driver's switches into the install file so they apply before anyone has to type them ([README](../dist/ls120_vendor/README.md)). One patched byte skips an empty second-device probe: driver start-up went from about 49 s to about 6 s (113 ticks against 891-897).
@@ -88,6 +98,7 @@ Numbers are quoted above beside each piece, each with its source.
 - T130B: [`drivers/trantor_t130b/`](../drivers/trantor_t130b/README.md) (the unaltered Trantor files and the edited install files; there is no `dist/` folder for it).
 - `T130X.MPD`: [`dist/daynaport/`](../dist/daynaport/README.md).
 - LS-120: [`dist/ls120_vendor/`](../dist/ls120_vendor/README.md).
+- DOS SCSI driver: [`dist/t130b_aspi/`](../dist/t130b_aspi/README.md).
 - SCSI cache reader: [`dist/scsicache/`](../dist/scsicache/README.md).
 
 ## How it was done

@@ -51,9 +51,11 @@ functions 1605h and 1606h). From start to exit, every ASPI request is refused wi
 | IBM 5160 + Inboard 386, BlueSCSI | `ASPITST` on LUN 0 and LUN 1 | PASS |
 | same | `DP.COM -l 1` + DHCP + ping to the router | lease in one attempt, 4/4, about 54 ms |
 | same | Windows started with `DP.COM` resident and the guard in place | desktop usable, mouse moves (the one boot without the guard froze); SCSI in compatibility mode, as above |
+| 86Box, IBM XT (1986), 8088 at 4.77 MHz, 640 KB | `ASPITST` on LUN 0 and LUN 1; `MEM /C` | PASS; 3,008 bytes resident |
 
-Not yet tested: a real 8088 (the 8088 bed does not boot yet), DOS programs other than `DP.COM`
-and `ASPITST`.
+Not yet tested: a real 8088 machine, DOS programs other than `DP.COM` and `ASPITST`.
+
+Download: [`dist/t130b_aspi/`](../../dist/t130b_aspi/README.md).
 
 ## Build
 
