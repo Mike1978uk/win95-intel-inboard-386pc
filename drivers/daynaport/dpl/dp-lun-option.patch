@@ -1,0 +1,90 @@
+diff --git a/src/dp.asm b/src/dp.asm
+index 2a33340..b92015b 100755
+--- a/src/dp.asm
++++ b/src/dp.asm
+@@ -181,6 +181,7 @@ dosIdleIntOrigInt   dd 0                     ; DOS Idle interrupt vector to chai
+ 
+ packet_int          db 0                     ; Software interrupt number
+ scsi_id             db 0xff                  ; SCSI device ID on the adapter
++scsi_lun            db 0                     ; LUN of the DaynaPORT on that ID
+ dosIdleHooked       db 0                     ; Is the DOS Idle interrupt hooked?
+ use_scsi_post       db 0                     ; Is SCSI posting enabled?
+ idle_hook_counter   db 0                     ; Frequency at which we do polling under the DOS Idle int.
+@@ -835,6 +836,15 @@ scsi_command proc near
+   mov   [bx].srb_cmd, SRB_CMD_EXECUTEIOCMD
+   mov   al, scsi_id
+   mov   [bx].srb_target, al
++
++  ; Set the LUN in the SRB and in CDB byte 1 bits 5-7 too: some ASPI managers
++  ; select without IDENTIFY, and then the target reads the LUN from the CDB.
++  mov   al, scsi_lun
++  mov   [bx].srb_lun, al
++  mov   cl, 5
++  shl   al, cl
++  and   [bx].srb_cdb_data+1, 0x1f
++  or    [bx].srb_cdb_data+1, al
+   mov   [bx].srb_sense_len, ASPI_SENSE_LEN
+   mov   [bx].srb_cdb_len, ASPI_CDB_LEN
+ 
+@@ -1404,6 +1414,7 @@ msg_greeting         db "DaynaPORT SCSI/Link packet driver, version 2026-09-07",
+ 
+ msg_loaded1          db "Packet driver loaded at software int 0x$"
+ msg_loaded2          db ", SCSI_ID $"
++msg_loaded_lun       db ", LUN $"
+ msg_blank_line       db CR, LF, '$'
+ 
+ msg_mac_addr         db "MAC address: $"
+@@ -1435,6 +1446,7 @@ msg_help             db CR, LF
+                      db "Options:", CR, LF
+                      db CR, LF
+                      db "  -i   Hook the DOS idle interrupt for faster performance with mTCP", CR, LF
++                     db "  -l n Use LUN n (0 to 7) on the SCSI ID; default 0", CR, LF
+                      db "  -p   Use SCSI command posting for receiving from the network", CR, LF
+                      db "  -u   Unload the packet driver", CR, LF, '$'
+ 
+@@ -1576,6 +1588,8 @@ init:
+   printHex_byte packet_int
+   printMsg msg_loaded2
+   printDec_byte scsi_id
++  printMsg msg_loaded_lun
++  printDec_byte scsi_lun
+   printMsg msg_blank_line
+ 
+   printMsg msg_dos_idle_on
+@@ -1873,6 +1887,7 @@ msg_parse_error    db "Error reading command line", 0x0d, 0x0a,'$'
+ msg_bad_packet_num db "Bad packet number", 0x0d, 0x0a, '$'
+ msg_bad_flag       db "Bad flag: -", '$'
+ msg_bad_scsi_id    db "Bad SCSI ID: SCSI ID must be between 0 and 7", '$'
++msg_bad_lun        db "Bad LUN: -l takes a number from 0 to 7", '$'
+ 
+ 
+ ; parse_args
+@@ -1936,6 +1951,16 @@ parse_args proc near
+   jmp   parse_args_flags_loop
+ 
+   parse_args_not_p_flag:
++  cmp   al, 'l'
++  jne   parse_args_not_l_flag
++  call  get_number
++  jc    parse_args_bad_lun
++  cmp   bx, 7
++  ja    parse_args_bad_lun
++  mov   scsi_lun, bl
++  jmp   parse_args_flags_loop
++
++  parse_args_not_l_flag:
+   cmp   al, 'u'
+   jne   parse_args_not_u_flag
+   inc   flag_u
+@@ -1961,6 +1986,11 @@ parse_args proc near
+   stc
+   ret
+ 
++  parse_args_bad_lun:
++  printMsg msg_bad_lun
++  stc
++  ret
++
+   parse_args_bad_scsi_id:
+   printMsg msg_bad_scsi_id
+   stc
