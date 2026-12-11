@@ -2,7 +2,7 @@
 Switch the 5160 between the Windows boot and the DOS agent boot, unattended.
 
   tools\dosagent\bootmode.ps1 dos            # Windows -> DOSNET (packet driver + V9x DOS agent)
-  tools\dosagent\bootmode.ps1 windows        # DOS agent -> Windows (menu entry LEAN unless -WindowsEntry)
+  tools\dosagent\bootmode.ps1 windows        # DOS agent -> Windows (menu entry FULL unless -WindowsEntry)
   tools\dosagent\bootmode.ps1 status         # which agent answers, and CONFIG.SYS menudefault
 
 Both agents listen on 9869 and both move files, so CONFIG.SYS's menudefault is edited through
@@ -13,7 +13,7 @@ compare. Then reboot: the Windows agent's reboot verb, or the DOS agent's reboot
 param(
     [Parameter(Mandatory = $true, Position = 0)][ValidateSet('dos', 'windows', 'status')][string]$Mode,
     [string]$EndpointHost = '192.168.68.62',
-    [string]$WindowsEntry = 'LEAN',
+    [string]$WindowsEntry = 'FULL',
     [int]$WaitSeconds = 600
 )
 $ErrorActionPreference = 'Stop'

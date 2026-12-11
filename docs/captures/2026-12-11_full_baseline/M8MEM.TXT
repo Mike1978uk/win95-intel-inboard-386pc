@@ -1,0 +1,18 @@
+== full_d11  10:22:34
+VMM\cpgCommit                12320768
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4440064
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2904
+VMM\cPageOuts                2719
+VMM\cPageIns                 6297
+VMM\cInstanceFaults          58
+VMM\cPageFaults              9429
+VMM\cpgOther                 4747264
+VMM\cpgSwap                  7573504
+VMM\cpgLocked                1789952
+VMM\cpgFree                  0
+

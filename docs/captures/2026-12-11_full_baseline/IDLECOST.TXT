@@ -1,0 +1,24 @@
+IDLECOST full_d11, 5 s per size, QPC 1193180 Hz
+  KB  passes/s(mean)  min/s  max/s  ns/line(mean)
+   1           30822  29744  31840            506
+   4           10304   9808  10672            379
+   8            5244   5056   5504            372
+  12            3596   3488   3744            362
+(checksum 0)
+
+IDLECOST full_d11, 5 s per size, QPC 1193180 Hz
+  KB  passes/s(mean)  min/s  max/s  ns/line(mean)
+   1           32624  31616  33264            478
+   4            9891   9376  10736            394
+   8            5238   5120   5440            372
+  12            3558   3360   3664            365
+(checksum 0)
+
+IDLECOST full_d11, 5 s per size, QPC 1193180 Hz
+  KB  passes/s(mean)  min/s  max/s  ns/line(mean)
+   1           31724  30096  32960            492
+   4           10176   9664  10528            383
+   8            5036   4704   5232            387
+  12            3593   3456   3664            362
+(checksum 0)
+
