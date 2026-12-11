@@ -31,9 +31,21 @@ Test client: `DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [p
   printed, status `D8` before and after. A first, longer line stopped after its carriage return with ERROR
   asserted (status `50`) and printed nothing; the owner power-cycled the printer. Cause not found.
 
+## Print queue (firmware `print2`)
+
+`1C 46` hands the BlueSCSI up to 512 bytes of print data, taken whole or refused; the status (`1C 40`, now 52
+bytes) reports data waiting, space free (4 KB queue), state and bytes printed. The firmware switches the USS720
+to its FIFO mode (ECR 010) and sends 16 bytes at a time down bulk OUT 01, only once the FIFO reads empty, then
+back to PS/2 mode: a printer that stops taking data holds only the queue, never the USB pipe the network
+shares. `DNTEST dock pf file` sends a file.
+
+- 1,380-byte text file printed whole on the Brother M-1009 in 46 s (the printer's own speed).
+- Before `print2` the printer was in error after every dock power-up and took one line, then held BUSY with
+  ERROR until restarted; the queue waited it out and resumed. `print2` pulses nInit (printer reset) when the
+  port is set up; the next run printed without error.
+
 ## Open
 
-- A firmware-side print loop (or the USS720's bulk FIFO) instead of three SCSI commands per byte.
 - Windows ports: COM2 and LPT2 drivers on these commands; receive and status changes through the
   DaynaPORT READ's doorbell, so nothing polls.
 - A 512-byte Toolbox put stalled once mid-block (`scsi_accel_rp2040_finishRead timeout`, 15 bytes short);

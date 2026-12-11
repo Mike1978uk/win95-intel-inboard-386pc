@@ -3,7 +3,7 @@
  * empty READs in the block mode the NDIS driver will use. Writes C:\DNTEST.TXT.
  *
  *   DNTEST [target lun] [-n reads] [-a async-reads]
- *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text]
+ *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
@@ -120,10 +120,10 @@ static void status( const char *what, DWORD us )
  * (bluescsi firmware usb_dock.cpp). Each word is one action, in order. */
 static void dock_status( DWORD dcb )
 {
-    BYTE  c[6] = { 0x1C, 0x40, 0, 0, 40, 0 };
+    BYTE  c[6] = { 0x1C, 0x40, 0, 0, 52, 0 };
     DWORD us;
     BYTE *b = &obuf[HDR];
-    int   n = exec( dcb, c, 6, 1, 40, &us );
+    int   n = exec( dcb, c, 6, 1, 52, &us );
 
     if( n < 40 ) { say( "  status: %d bytes\r\n", n ); return; }
     say( "  serial %s: %lu baud, LCR %02X MCR %02X CTS flow %u, MSR %02X LSR %02X\r\n",
@@ -133,6 +133,56 @@ static void dock_status( DWORD dcb )
     say( "  parallel %s: registers %02X %02X %02X %02X %02X %02X %02X\r\n",
          (b[0] & 2) ? "up" : "absent", b[16], b[17], b[18], b[19], b[20], b[21], b[22] );
     say( "  USB control: %u queued, in flight %02X (FF none), %lu failed\r\n", b[6], b[7], *(DWORD *)&b[36] );
+    if( n >= 52 )
+        say( "  print: %u waiting, %u free, state %02X, %lu printed\r\n",
+             *(WORD *)&b[40], *(WORD *)&b[42], b[44], *(DWORD *)&b[46] );
+}
+
+static int dock_out( DWORD dcb, BYTE sub, const BYTE *data, int len );
+
+/* Print data waiting on the BlueSCSI, space free, state; -1 if the status cannot be read */
+static int print_state( DWORD dcb, WORD *waiting, WORD *space, BYTE *state )
+{
+    BYTE  c[6] = { 0x1C, 0x40, 0, 0, 52, 0 };
+    DWORD us;
+
+    if( exec( dcb, c, 6, 1, 52, &us ) < 52 || obuf[3] != 0 ) return( -1 );
+    *waiting = *(WORD *)&obuf[HDR + 40];
+    *space = *(WORD *)&obuf[HDR + 42];
+    *state = obuf[HDR + 44];
+    return( 0 );
+}
+
+/* A file to the printer through the BlueSCSI's print queue (1C 46): each block only once the
+ * queue has room for it, then wait for the queue to empty. */
+static void print_file( DWORD dcb, const char *path )
+{
+    HANDLE f = CreateFileA( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL );
+    BYTE   blk[512];
+    DWORD  got = 0, sent = 0, t0 = GetTickCount(), idle;
+    WORD   waiting, space;
+    BYTE   state;
+
+    if( f == INVALID_HANDLE_VALUE ) { say( "print: cannot open %s\r\n", path ); return; }
+    while( ReadFile( f, blk, sizeof( blk ), &got, NULL ) && got ) {
+        for( idle = GetTickCount();; ) {
+            if( print_state( dcb, &waiting, &space, &state ) ) { say( "print: status failed\r\n" ); goto done; }
+            if( space >= got ) break;
+            if( GetTickCount() - idle > 30000 ) { say( "print: no room for 30 s, state %02X\r\n", state ); goto done; }
+            Sleep( 50 );
+        }
+        if( dock_out( dcb, 0x46, blk, (int)got ) ) { say( "print: block refused at %lu\r\n", sent ); goto done; }
+        sent += got;
+    }
+    for( idle = GetTickCount();; ) {
+        if( print_state( dcb, &waiting, &space, &state ) ) { say( "print: status failed\r\n" ); break; }
+        if( waiting == 0 && state == 0 ) break;
+        if( GetTickCount() - idle > 60000 ) { say( "print: %u still waiting after 60 s, state %02X\r\n", waiting, state ); break; }
+        Sleep( 100 );
+    }
+done:
+    CloseHandle( f );
+    say( "print: %lu bytes sent in %lu ms\r\n", sent, GetTickCount() - t0 );
 }
 
 static int dock_out( DWORD dcb, BYTE sub, const BYTE *data, int len )
@@ -212,6 +262,9 @@ static void dock_run( DWORD dcb, int argc, char **argv )
                 if( r[4] != pat[k] ) bad++;
             }
             say( "parallel latch test: %s\r\n", bad < 0 ? "failed to run" : bad ? "MISMATCH" : "pass" );
+        }
+        else if( !lstrcmpiA( argv[i], "pf" ) && i + 1 < argc ) {
+            print_file( dcb, argv[++i] );
         }
         else if( !lstrcmpiA( argv[i], "pp" ) && i + 1 < argc ) {
             /* Centronics by hand, one register write per step: data, strobe low, strobe high,

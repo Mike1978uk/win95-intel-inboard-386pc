@@ -1,0 +1,318 @@
+From 6c339e0ae7d774756baa391e43a9d203c6738b5a Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 11 Dec 2026 19:17:35 +0000
+Subject: [PATCH] Queue print data to the dock's parallel port
+
+1Ch 46h hands the BlueSCSI print data; it feeds the USS720's FIFO only
+when empty, so a stalled printer cannot hold the shared USB pipe. The
+printer is reset through nInit when the port is set up.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 170 ++++++++++++++++++++--
+ lib/SCSI2SD/src/firmware/network.c        |   3 +
+ 2 files changed, 162 insertions(+), 11 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 4a09306c..998887be 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -36,6 +36,11 @@
+ // USS720 vendor requests: 3 reads all seven registers, 4 writes one (register in wValue high byte)
+ #define USS_GET_REGS    3
+ #define USS_SET_REG     4
++#define USS_ECR_PS2     0x30    // ECR mode 001 (bidirectional), error interrupt off
++#define USS_ECR_FIFO    0x50    // ECR mode 010: the chip strobes bytes from its FIFO to the printer
++#define USS_FIFO        16      // bytes sent per bulk OUT, only into an empty FIFO
++#define USS_EP_OUT      0x01    // bulk OUT of alternate setting 2: the FIFO
++#define PRING           4096    // print data waiting on the BlueSCSI; power of two
+ 
+ #define DOCK_SETTLE_MS  3000    // after a device is configured, before its own set-up starts
+ 
+@@ -323,11 +328,24 @@ static void mct_close(uint8_t daddr)
+ 
+ static struct {
+     uint8_t daddr, itf;
+-    bool up;
++    bool up, ep_out;
+     uint8_t reg[7];             // as the chip returns them: status, control, ECR, ..., data at [4]
+     uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
+ } par;
+ 
++// Print queue. A printer that is busy, off line or out of paper leaves the FIFO full, and the chip
++// then refuses bulk data for as long as it stays so: a bulk OUT sent then would hold the USB pipe
++// the network shares. So data goes only into an empty FIFO, one FIFO's worth at a time, with a
++// register read in between; a stuck printer stops only this queue.
++enum { PR_IDLE, PR_TO_FIFO, PR_CHECK, PR_WAIT, PR_SEND, PR_TO_PS2 };
++static uint8_t s_pring[PRING];
++static uint16_t pr_head, pr_tail;
++static uint8_t pr_state;
++static uint8_t pr_chunk[USS_FIFO];
++static uint8_t pr_n;
++static uint32_t pr_wait_until, pr_full_since, pr_total;
++static bool pr_stuck;
++
+ static void par_setup_regs(bool ok, const uint8_t *d, uint16_t len)
+ {
+     if (ok && len >= 7) memcpy(par.reg, d, 7);
+@@ -348,17 +366,28 @@ static uint16_t uss_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t co
+     if (par.daddr) return 0;
+     uint8_t const *p = (uint8_t const *)itf;
+     uint8_t const *end = p + max_len;
++    uint8_t alt = itf->bAlternateSetting;
+     for (p = tu_desc_next(p); p < end; p = tu_desc_next(p))
+-        if (tu_desc_type(p) == TUSB_DESC_INTERFACE
+-            && ((tusb_desc_interface_t const *)p)->bInterfaceNumber != itf->bInterfaceNumber)
+-            break;
++    {
++        if (tu_desc_type(p) == TUSB_DESC_INTERFACE)
++        {
++            tusb_desc_interface_t const *i = (tusb_desc_interface_t const *)p;
++            if (i->bInterfaceNumber != itf->bInterfaceNumber) break;
++            alt = i->bAlternateSetting;
++        }
++        else if (tu_desc_type(p) == TUSB_DESC_ENDPOINT && alt == 2
++                 && ((tusb_desc_endpoint_t const *)p)->bEndpointAddress == USS_EP_OUT)
++            par.ep_out = tuh_edpt_open(daddr, (tusb_desc_endpoint_t const *)p);
++    }
+     par.daddr = daddr;
+     par.itf = itf->bInterfaceNumber;
+     return (uint16_t)(p - (uint8_t const *)itf);
+ }
+ 
+ // Alternate setting 2, as Linux selects before any register request; manual mode, PS/2
+-// (bidirectional) mode, the control lines at rest (nInit high, nSelectIn low); then the registers.
++// (bidirectional) mode; nInit pulsed low to reset the printer, since the dock powering up glitches
++// the lines and a printer can take that as a fault; the control lines at rest (nInit high,
++// nSelectIn low); then the registers.
+ static bool uss_set_config(uint8_t daddr, uint8_t itf_num)
+ {
+     (void)itf_num;
+@@ -373,16 +402,29 @@ static void uss_setup()
+     uint8_t a = par.daddr;
+     bool ok = cq_add(a, 0x01, TUSB_REQ_SET_INTERFACE, 2, par.itf, NULL, 0, NULL)
+         && cq_add(a, 0x40, USS_SET_REG, (7 << 8) | 0x00, 0, NULL, 0, NULL)
+-        && cq_add(a, 0x40, USS_SET_REG, (6 << 8) | 0x30, 0, NULL, 0, NULL)
++        && cq_add(a, 0x40, USS_SET_REG, (6 << 8) | USS_ECR_PS2, 0, NULL, 0, NULL)
++        && cq_add(a, 0x40, USS_SET_REG, (2 << 8) | 0x08, 0, NULL, 0, NULL)
+         && cq_add(a, 0x40, USS_SET_REG, (2 << 8) | 0x0C, 0, NULL, 0, NULL)
+         && cq_add(a, 0xC0, USS_GET_REGS, 0, 0, NULL, 7, par_setup_regs);
+     if (!ok) par_setup_regs(false, NULL, 0);
+ }
+ 
++static void pr_check();
++
+ static bool uss_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
+ {
+-    (void)ep_addr; (void)result; (void)len;
+-    return daddr == par.daddr;
++    if (daddr != par.daddr) return false;
++    if (ep_addr == USS_EP_OUT && pr_state == PR_SEND)
++    {
++        if (result == XFER_RESULT_SUCCESS)
++        {
++            uint16_t n = len < pr_n ? (uint16_t)len : pr_n;
++            pr_tail = (pr_tail + n) & (PRING - 1);
++            pr_total += n;
++        }
++        pr_check();
++    }
++    return true;
+ }
+ 
+ static void uss_close(uint8_t daddr)
+@@ -390,6 +432,8 @@ static void uss_close(uint8_t daddr)
+     if (daddr != par.daddr) return;
+     dlog("Parallel: USS720 detached");
+     memset(&par, 0, sizeof(par));
++    pr_head = pr_tail = 0;
++    pr_state = PR_IDLE;
+ }
+ 
+ extern "C" const usbh_class_driver_t g_dock_mct_driver = {
+@@ -399,15 +443,100 @@ extern "C" const usbh_class_driver_t g_dock_uss_driver = {
+     "USS720", uss_init, uss_deinit, uss_open, uss_set_config, uss_xfer_cb, uss_close
+ };
+ 
++static uint16_t pr_used() { return (uint16_t)((pr_head - pr_tail) & (PRING - 1)); }
++
++static void pr_regs(bool ok, const uint8_t *d, uint16_t len);
++
++static void pr_check()
++{
++    pr_state = PR_CHECK;
++    if (!cq_add(par.daddr, 0xC0, USS_GET_REGS, 0, 0, NULL, 7, pr_regs))
++    {
++        pr_state = PR_WAIT;
++        pr_wait_until = to_ms_since_boot(get_absolute_time()) + 5;
++    }
++}
++
++static void pr_mode_done(bool ok, const uint8_t *d, uint16_t len)
++{
++    (void)d; (void)len;
++    if (pr_state == PR_TO_FIFO)
++    {
++        if (ok) pr_check();
++        else pr_state = PR_IDLE;
++    }
++    else if (pr_state == PR_TO_PS2)
++    {
++        pr_state = PR_IDLE;
++    }
++}
++
++static void pr_regs(bool ok, const uint8_t *d, uint16_t len)
++{
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if (ok && len >= 7) memcpy(par.reg, d, 7);
++    bool empty = ok && (par.reg[2] & 0x01);
++    if (!empty)
++    {
++        if (!pr_full_since) pr_full_since = now;
++        if (!pr_stuck && now - pr_full_since > 10000)
++        {
++            pr_stuck = true;
++            dlog("Parallel: printer has taken nothing for 10 s, status %02X", par.reg[0]);
++        }
++        pr_state = PR_WAIT;
++        pr_wait_until = now + 10;
++        return;
++    }
++    pr_full_since = 0;
++    if (pr_stuck) { pr_stuck = false; dlog("Parallel: printer taking data again"); }
++    uint16_t n = pr_used();
++    if (n == 0)
++    {
++        pr_state = PR_TO_PS2;
++        if (!cq_add(par.daddr, 0x40, USS_SET_REG, (6 << 8) | USS_ECR_PS2, 0, NULL, 0, pr_mode_done))
++            pr_state = PR_IDLE;
++        return;
++    }
++    if (n > USS_FIFO) n = USS_FIFO;
++    for (uint16_t i = 0; i < n; i++) pr_chunk[i] = s_pring[(pr_tail + i) & (PRING - 1)];
++    pr_n = (uint8_t)n;
++    pr_state = PR_SEND;
++    tuh_xfer_t x = {};
++    x.daddr = par.daddr;
++    x.ep_addr = USS_EP_OUT;
++    x.buflen = n;
++    x.buffer = pr_chunk;
++    if (!tuh_edpt_xfer(&x))
++    {
++        pr_state = PR_WAIT;
++        pr_wait_until = now + 10;
++    }
++}
++
++static void pr_poll(uint32_t now)
++{
++    if (!par.up || !par.ep_out) return;
++    if (pr_state == PR_IDLE && pr_used())
++    {
++        pr_state = PR_TO_FIFO;
++        if (!cq_add(par.daddr, 0x40, USS_SET_REG, (6 << 8) | USS_ECR_FIFO, 0, NULL, 0, pr_mode_done))
++            pr_state = PR_IDLE;
++    }
++    else if (pr_state == PR_WAIT && (int32_t)(now - pr_wait_until) >= 0)
++        pr_check();
++}
++
+ // --- the 5160's side, called from the DaynaPORT vendor command (network.c) ---
+ 
+ // 40 bytes: flags (bit 0 serial, bit 1 parallel), MSR, LSR, MCR, LCR, CTS flow, control requests
+ // queued, the one in flight (FFh none), baud, bytes waiting to be read, bytes waiting to be sent,
+ // the parallel registers as last read (7) and a spare, then bytes received, bytes sent, receive
+-// overruns and failed control requests.
++// overruns and failed control requests; then print data waiting, print space free, print state
++// (0 idle, else printing; bit 7 the printer has taken nothing for 10 s), a spare, bytes printed.
+ extern "C" int dock_status(uint8_t *b, int max)
+ {
+-    uint8_t s[44] = { 0 };
++    uint8_t s[52] = { 0 };
+     s[0] = (ser.up ? 1 : 0) | (par.up ? 2 : 0);
+     s[1] = ser.msr; s[2] = ser.lsr; s[3] = ser.mcr; s[4] = ser.lcr; s[5] = ser.cts;
+     s[6] = cq_count; s[7] = cq_busy ? s_cq[cq_tail].req.bRequest : 0xFF;
+@@ -420,6 +549,11 @@ extern "C" int dock_status(uint8_t *b, int max)
+     memcpy(s + 28, &ser.tx_total, 4);
+     memcpy(s + 32, &ser.rx_over, 4);
+     memcpy(s + 36, &cq_fails, 4);
++    uint16_t pu = pr_used(), pf = (uint16_t)(PRING - 1 - pu);
++    memcpy(s + 40, &pu, 2);
++    memcpy(s + 42, &pf, 2);
++    s[44] = (uint8_t)(pr_state | (pr_stuck ? 0x80 : 0));
++    memcpy(s + 46, &pr_total, 4);
+     int n = max < (int)sizeof(s) ? max : (int)sizeof(s);
+     memcpy(b, s, n);
+     return n;
+@@ -477,10 +611,22 @@ static void par_set_done(bool ok, const uint8_t *d, uint16_t len)
+     s_par_done = true;
+ }
+ 
++// All or nothing: the 5160 reads the space free from the status first
++extern "C" int dock_print_write(const uint8_t *b, int len)
++{
++    if (!par.up || !par.ep_out || len > PRING - 1 - pr_used()) return -1;
++    for (int i = 0; i < len; i++)
++    {
++        s_pring[pr_head] = b[i];
++        pr_head = (pr_head + 1) & (PRING - 1);
++    }
++    return len;
++}
++
+ // Register numbers as the chip has them: 0 data, 2 control, 6 ECR
+ extern "C" int dock_par_set(uint8_t reg, uint8_t val)
+ {
+-    if (!par.up || reg > 8) return -1;
++    if (!par.up || reg > 8 || pr_state != PR_IDLE) return -1;
+     s_par_done = false;
+     if (!cq_add(par.daddr, 0x40, USS_SET_REG, (uint16_t)((reg << 8) | val), 0, NULL, 0, par_set_done)) return -1;
+     return wait_for(&s_par_done, 200000) && s_par_ok ? 0 : -1;
+@@ -489,6 +635,7 @@ extern "C" int dock_par_set(uint8_t reg, uint8_t val)
+ extern "C" int dock_par_get(uint8_t *regs)
+ {
+     if (!par.up) return -1;
++    if (pr_state != PR_IDLE) { memcpy(regs, par.reg, 7); return 7; }
+     s_par_done = false;
+     if (!cq_add(par.daddr, 0xC0, USS_GET_REGS, 0, 0, NULL, 7, par_regs_done)) return -1;
+     if (!wait_for(&s_par_done, 200000) || !s_par_ok) return -1;
+@@ -516,6 +663,7 @@ extern "C" void usb_dock_poll()
+         par.setup_at = 0;
+         uss_setup();
+     }
++    pr_poll(now);
+     cq_kick();
+     ser_tx_kick();
+ }
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 8a11c052..0e668d03 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -284,6 +284,7 @@ __attribute__((weak)) int dock_serial_write(const uint8_t *b, int len) { (void)b
+ __attribute__((weak)) int dock_serial_read(uint8_t *b, int max) { (void)b; (void)max; return 0; }
+ __attribute__((weak)) int dock_par_set(uint8_t reg, uint8_t val) { (void)reg; (void)val; return -1; }
+ __attribute__((weak)) int dock_par_get(uint8_t *regs) { (void)regs; return -1; }
++__attribute__((weak)) int dock_print_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ 
+ int scsiNetworkCommand()
+ {
+@@ -611,6 +612,7 @@ int scsiNetworkCommand()
+ 		case 0x41: // dock serial: line settings, 8 bytes
+ 		case 0x42: // dock serial: bytes to send
+ 		case 0x44: // dock parallel: register and value, 2 bytes
++		case 0x46: // dock parallel: print data, taken whole or refused
+ 		{
+ 			int rc = -1;
+ 			if (size == 0 || size > 512)
+@@ -623,6 +625,7 @@ int scsiNetworkCommand()
+ 			scsiRead(scsiDev.data, size, &parityError);
+ 			if (scsiDev.cdb[1] == 0x41) rc = dock_serial_set(scsiDev.data, size);
+ 			else if (scsiDev.cdb[1] == 0x42) rc = dock_serial_write(scsiDev.data, size) == (int)size ? 0 : -1;
++			else if (scsiDev.cdb[1] == 0x46) rc = dock_print_write(scsiDev.data, size);
+ 			else if (size >= 2) rc = dock_par_set(scsiDev.data[0], scsiDev.data[1]);
+ 			scsiDev.status = rc < 0 ? CHECK_CONDITION : GOOD;
+ 			scsiDev.phase = STATUS;
+-- 
+2.56.0.windows.4
+

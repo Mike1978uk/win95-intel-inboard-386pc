@@ -37,6 +37,12 @@ of 6 missing), during USS720 enumeration, and in a firmware upload (15 bytes sho
 before reporting it, so it is not USB work delaying the Pico; it looks like a lost REQ/ACK handshake with each
 side waiting for the other. Not chased; the firmware now keeps three earlier boots' logs so the next one is kept.
 
+It also hung once outright: a firmware flash's restart request arrived twice (the agent connection over the
+DaynaPORT dropped as the BlueSCSI restarted), and the second start, with the 5160 busy on SCSI, stopped writing its
+log at the wired link and never answered selection again; a power cycle cleared it. `lastlog2.txt` showed the
+first start running normally until `Toolbox reboot requested`. `card_flash.ps1 -AgentHost 192.168.68.62` now flashes
+over the 3Com, which the restart does not take away.
+
 ## Firmware changes from this
 
 - USB host restarts if the port shows a connection but nothing enumerates within 8 s (3 tries): the dock did not
