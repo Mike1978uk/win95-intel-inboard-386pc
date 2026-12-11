@@ -1,7 +1,10 @@
-/* BSMON: Windows 95 port monitor for a "BLUESCSI:" print port. Each job is collected in a
- * temporary file and sent to the BlueSCSI's SD card as PRINT.PCL with the Toolbox
- * SEND_FILE commands (D3h-D5h, as TBGET -put); the card's firmware (0032) converts it and
- * prints it over IPP.
+/* BSMON: Windows 95 port monitor for two print ports on the BlueSCSI.
+ *   BLUESCSI:  each job is collected in a temporary file and sent to the BlueSCSI's SD card as
+ *              PRINT.PCL with the Toolbox SEND_FILE commands (D3h-D5h, as TBGET -put); the card's
+ *              firmware (0032) converts it and prints it over IPP.
+ *   DOCK:      the job streams to the printer on the USB dock's parallel port: vendor command
+ *              1Ch 46h to the DaynaPORT LUN queues it on the BlueSCSI (firmware 0041), which
+ *              feeds the printer; 1Ch 40h reports the room left. Any printer driver.
  *
  * Win95 loads port monitors into SPOOL32.EXE and calls only InitializeMonitorEx by name;
  * every other entry point is reached through the MONITOR table (DDK WINSPLP.H). The
@@ -10,6 +13,7 @@
  * Settings, under the registry key the spooler passes to InitializeMonitorEx:
  *   Adapter (DWORD, default 1)  ASPI host adapter of the T130B
  *   Target  (DWORD, default 5)  SCSI ID of the BlueSCSI
+ *   DockLun (DWORD, default 1)  LUN of its DaynaPORT, which carries the dock commands
  * Log: C:\BSMON.TXT.
  *
  * Build (Open Watcom, static C library: Windows 95 has no MSVCRT.DLL):
@@ -22,6 +26,9 @@
 #include <string.h>
 
 #define PORT_NAME   "BLUESCSI:"
+#define DOCK_NAME   "DOCK:"
+#define DOCK_BLOCK  512         /* most print data in one 1Ch 46h */
+#define DOCK_WAIT   20000       /* ms with no room before the spooler is told the printer stopped */
 #define MON_NAME    "BlueSCSI Port"
 #define CARD_FILE   "PRINT.PCL"
 
@@ -60,6 +67,8 @@ typedef struct {
 typedef DWORD (__cdecl *ASPI_SEND)( void * );
 
 typedef struct {
+    BOOL    dock;       /* DOCK: rather than BLUESCSI: */
+    BOOL    active;     /* DOCK: between StartDocPort and EndDocPort */
     HANDLE  file;       /* the job being collected, INVALID_HANDLE_VALUE between jobs */
     char    path[MAX_PATH];
     DWORD   job;
@@ -70,6 +79,7 @@ static CRITICAL_SECTION lock;      /* one ASPI conversation and one log writer a
 static ASPI_SEND        send_srb;
 static int              adapter = 1;
 static int              target = 5;
+static int              dock_lun = 1;
 
 static void say( const char *fmt, ... )
 {
@@ -96,7 +106,7 @@ static void say( const char *fmt, ... )
 
 /* Callers hold `lock`. The SRB completes asynchronously; a target that never answers
  * becomes a failed command after 5 s instead of a hung spooler thread. */
-static int cmd10( BYTE *cdb, BYTE flags, BYTE *buf, DWORD len, SRB_EXEC *s )
+static int cmd( BYTE *cdb, BYTE cdblen, BYTE lun, BYTE flags, BYTE *buf, DWORD len, SRB_EXEC *s )
 {
     DWORD   t0;
 
@@ -105,15 +115,21 @@ static int cmd10( BYTE *cdb, BYTE flags, BYTE *buf, DWORD len, SRB_EXEC *s )
     s->HaId = (BYTE)adapter;
     s->Flags = flags;
     s->Target = (BYTE)target;
+    s->Lun = lun;
     s->BufLen = len;
     s->BufPointer = buf;
     s->SenseLen = 14;
-    s->CDBLen = 10;
-    memcpy( s->CDB, cdb, 10 );
+    s->CDBLen = cdblen;
+    memcpy( s->CDB, cdb, cdblen );
     send_srb( s );
     for( t0 = GetTickCount(); *(volatile BYTE *)&s->Status == 0 && GetTickCount() - t0 < 5000; )
         Sleep( 10 );
     return( s->Status == 1 );
+}
+
+static int cmd10( BYTE *cdb, BYTE flags, BYTE *buf, DWORD len, SRB_EXEC *s )
+{
+    return( cmd( cdb, 10, 0, flags, buf, len, s ) );
 }
 
 #define DIR_IN  0x08
@@ -222,17 +238,88 @@ out:
     return( ok );
 }
 
+/* Room left in the BlueSCSI's print queue, or -1 if the dock's printer port is not there */
+static int dock_room( void )
+{
+    BYTE        cdb[6] = { 0x1C, 0x40, 0, 0, 52, 0 };
+    SRB_EXEC    s;
+    int         room = -1;
+
+    EnterCriticalSection( &lock );
+    if( cmd( cdb, 6, (BYTE)dock_lun, DIR_IN, buf, 52, &s ) && (buf[0] & 2) )
+        room = buf[42] | (buf[43] << 8);
+    LeaveCriticalSection( &lock );
+    return( room );
+}
+
+static BOOL dock_put( LPBYTE data, DWORD n )
+{
+    BYTE        cdb[6] = { 0x1C, 0x46, 0, 0, 0, 0 };
+    SRB_EXEC    s;
+    BOOL        ok;
+
+    cdb[3] = (BYTE)(n >> 8);
+    cdb[4] = (BYTE)n;
+    EnterCriticalSection( &lock );
+    memcpy( buf, data, n );
+    ok = cmd( cdb, 6, (BYTE)dock_lun, DIR_OUT, buf, n, &s );
+    LeaveCriticalSection( &lock );
+    return( ok );
+}
+
+/* A block at a time, each once the queue has room for it. A printer that takes nothing for
+ * DOCK_WAIT fails the write: the spooler then reports the printer as stopped and retries. */
+static BOOL dock_write( PORT *p, LPBYTE data, DWORD cb, LPDWORD done )
+{
+    DWORD   n, t0;
+    int     room;
+
+    while( *done < cb ) {
+        n = cb - *done;
+        if( n > DOCK_BLOCK )
+            n = DOCK_BLOCK;
+        for( t0 = GetTickCount();; ) {
+            room = dock_room();
+            if( room < 0 ) {
+                say( "job %lu: dock printer port not there", p->job );
+                SetLastError( ERROR_NOT_READY );
+                return( FALSE );
+            }
+            if( (DWORD)room >= n )
+                break;
+            if( GetTickCount() - t0 > DOCK_WAIT ) {
+                say( "job %lu: printer took nothing for %u s after %lu bytes", p->job, DOCK_WAIT / 1000,
+                     p->bytes );
+                SetLastError( ERROR_NOT_READY );
+                return( FALSE );
+            }
+            Sleep( 100 );
+        }
+        if( !dock_put( data + *done, n ) ) {
+            say( "job %lu: print data refused after %lu bytes", p->job, p->bytes );
+            SetLastError( ERROR_IO_DEVICE );
+            return( FALSE );
+        }
+        *done += n;
+        p->bytes += n;
+    }
+    return( TRUE );
+}
+
 static BOOL WINAPI BsEnumPorts( LPSTR name, DWORD level, LPBYTE ports, DWORD cb, LPDWORD need,
                               LPDWORD count )
 {
     DWORD   size;
     char    *end;
 
+    static const char *names[2] = { PORT_NAME, DOCK_NAME };
+    int     i;
+
     *count = 0;
     if( level == 1 ) {
-        size = sizeof( PORT_INFO_1A ) + sizeof( PORT_NAME );
+        size = 2 * sizeof( PORT_INFO_1A ) + sizeof( PORT_NAME ) + sizeof( DOCK_NAME );
     } else if( level == 2 ) {
-        size = sizeof( PORT_INFO_2A ) + sizeof( PORT_NAME ) + 2 * sizeof( MON_NAME );
+        size = 2 * sizeof( PORT_INFO_2A ) + sizeof( PORT_NAME ) + sizeof( DOCK_NAME ) + 4 * sizeof( MON_NAME );
     } else {
         SetLastError( ERROR_INVALID_LEVEL );
         return( FALSE );
@@ -243,23 +330,26 @@ static BOOL WINAPI BsEnumPorts( LPSTR name, DWORD level, LPBYTE ports, DWORD cb,
         return( FALSE );
     }
     /* Strings packed from the end of the buffer, as the spooler expects */
-    end = (char *)ports + cb - sizeof( PORT_NAME );
-    strcpy( end, PORT_NAME );
-    if( level == 1 ) {
-        ((PORT_INFO_1A *)ports)->pName = end;
-    } else {
-        PORT_INFO_2A *pi = (PORT_INFO_2A *)ports;
-        pi->pPortName = end;
-        end -= sizeof( MON_NAME );
-        strcpy( end, MON_NAME );
-        pi->pMonitorName = end;
-        end -= sizeof( MON_NAME );
-        strcpy( end, MON_NAME );
-        pi->pDescription = end;
-        pi->fPortType = PORT_TYPE_WRITE;
-        pi->Reserved = 0;
+    end = (char *)ports + cb;
+    for( i = 0; i < 2; i++ ) {
+        end -= strlen( names[i] ) + 1;
+        strcpy( end, names[i] );
+        if( level == 1 ) {
+            ((PORT_INFO_1A *)ports)[i].pName = end;
+        } else {
+            PORT_INFO_2A *pi = &((PORT_INFO_2A *)ports)[i];
+            pi->pPortName = end;
+            end -= sizeof( MON_NAME );
+            strcpy( end, MON_NAME );
+            pi->pMonitorName = end;
+            end -= sizeof( MON_NAME );
+            strcpy( end, MON_NAME );
+            pi->pDescription = end;
+            pi->fPortType = PORT_TYPE_WRITE;
+            pi->Reserved = 0;
+        }
     }
-    *count = 1;
+    *count = 2;
     return( TRUE );
 }
 
@@ -267,13 +357,14 @@ static BOOL WINAPI BsOpenPort( LPSTR name, PHANDLE h )
 {
     PORT    *p;
 
-    if( lstrcmpi( name, PORT_NAME ) != 0 ) {
+    if( lstrcmpi( name, PORT_NAME ) != 0 && lstrcmpi( name, DOCK_NAME ) != 0 ) {
         SetLastError( ERROR_INVALID_NAME );
         return( FALSE );
     }
     p = (PORT *)LocalAlloc( LPTR, sizeof( PORT ) );
     if( p == NULL )
         return( FALSE );
+    p->dock = lstrcmpi( name, DOCK_NAME ) == 0;
     p->file = INVALID_HANDLE_VALUE;
     *h = (HANDLE)p;
     return( TRUE );
@@ -284,6 +375,13 @@ static BOOL WINAPI BsStartDocPort( HANDLE h, LPSTR printer, DWORD job, DWORD lev
     PORT    *p = (PORT *)h;
     char    dir[MAX_PATH];
 
+    if( p->dock ) {
+        p->active = TRUE;
+        p->job = job;
+        p->bytes = 0;
+        say( "job %lu for \"%s\" started on " DOCK_NAME, job, printer ? printer : "" );
+        return( TRUE );
+    }
     if( p->file != INVALID_HANDLE_VALUE ) {
         SetLastError( ERROR_BUSY );
         return( FALSE );
@@ -309,6 +407,13 @@ static BOOL WINAPI BsWritePort( HANDLE h, LPBYTE data, DWORD cb, LPDWORD done )
     PORT    *p = (PORT *)h;
 
     *done = 0;
+    if( p->dock ) {
+        if( !p->active ) {
+            SetLastError( ERROR_INVALID_HANDLE );
+            return( FALSE );
+        }
+        return( dock_write( p, data, cb, done ) );
+    }
     if( p->file == INVALID_HANDLE_VALUE ) {
         SetLastError( ERROR_INVALID_HANDLE );
         return( FALSE );
@@ -335,6 +440,12 @@ static BOOL WINAPI BsEndDocPort( HANDLE h )
     PORT    *p = (PORT *)h;
     BOOL    ok;
 
+    if( p->dock ) {
+        if( p->active )
+            say( "job %lu: %lu bytes queued for the dock's printer", p->job, p->bytes );
+        p->active = FALSE;
+        return( TRUE );
+    }
     if( p->file == INVALID_HANDLE_VALUE )
         return( TRUE );
     CloseHandle( p->file );
@@ -356,7 +467,7 @@ static BOOL WINAPI BsClosePort( HANDLE h )
     return( TRUE );
 }
 
-/* One fixed port: nothing to add, delete or set from the Details tab. */
+/* Two fixed ports: nothing to add, delete or set from the Details tab. */
 static BOOL WINAPI BsAddPort( LPSTR name, HWND wnd, LPSTR monitor )
 {
     SetLastError( ERROR_NOT_SUPPORTED );
@@ -366,7 +477,8 @@ static BOOL WINAPI BsAddPort( LPSTR name, HWND wnd, LPSTR monitor )
 static BOOL WINAPI BsConfigurePort( LPSTR name, HWND wnd, LPSTR port )
 {
     MessageBox( wnd, "The BlueSCSI is at the ASPI adapter and SCSI ID set by Adapter and Target "
-                "under the monitor's registry key. Log: C:\\BSMON.TXT.", MON_NAME, MB_OK );
+                "under the monitor's registry key; DOCK: uses its DaynaPORT LUN (DockLun). "
+                "Log: C:\\BSMON.TXT.", MON_NAME, MB_OK );
     return( TRUE );
 }
 
@@ -408,6 +520,7 @@ BOOL WINAPI InitializeMonitorEx( LPSTR root, LPMONITOR m )
     if( root != NULL && RegOpenKeyEx( HKEY_LOCAL_MACHINE, root, 0, KEY_READ, &key ) == ERROR_SUCCESS ) {
         adapter = reg_dword( key, "Adapter", adapter );
         target = reg_dword( key, "Target", target );
+        dock_lun = reg_dword( key, "DockLun", dock_lun );
         RegCloseKey( key );
     }
     dll = LoadLibrary( "WNASPI32.DLL" );
