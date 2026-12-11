@@ -68,6 +68,43 @@ Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
 - A T130B at 0x340, IRQ 3. `INBRDPC.SYS` in `[SafeList]` in `WINDOWS\IOS.INI`, or Windows declines every miniport
   (issue #17).
 
+## Keeping another network card
+
+Two cards on one subnet, each with a default gateway, dropped TCP connections intermittently (a 3C509B at
+192.168.68.62 and the DaynaPORT at .71, both /22, gateway 192.168.68.1). As understood, Windows 95 uses one
+default route and can answer out of the other card.
+
+What worked: the other card keeps its fixed address and mask but has **no default gateway**; the DaynaPORT keeps
+the gateway. Six 256 KB copies, both directions, three rounds alternating between the two addresses, were all
+byte-identical with no failures. One boot, one short test.
+
+- Each card needs its own I/O address and IRQ. Ours: 3C509B at 320h IRQ 9, T130B at 340h IRQ 3. No clash seen.
+- Control Panel, Network, TCP/IP -> (the other card), Properties, Gateway tab: remove the gateway.
+- Or by `.REG`. Each card's TCP/IP binding is `HKLM\System\CurrentControlSet\Services\Class\NetTrans\000n`. To
+  tell which is which, the card's key under `HKLM\Enum\...\Bindings` names an `MSTCP\000n`, and
+  `HKLM\Enum\Network\MSTCP\000n` has `"Driver"="NetTrans\\000x"`. Numbers differ per machine; ours were
+  `NetTrans\0003` (3Com) and `NetTrans\0000` (DaynaPORT).
+
+```
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Class\NetTrans\000x]
+"DefaultGateway"=""
+```
+
+- To disable a card instead, set `ConfigFlags` on its `Enum` key: `hex:05,00,00,00` disables, `hex:04,00,00,00`
+  enables (the values on our 3Com).
+
+Rollback that needs no network: write a second `.REG` that sets the old gateway back (Windows 95 `REGEDIT`
+cannot delete values, so set, do not delete). Save both with CRLF line endings. Copy `SYSTEM.DAT` from DOS first.
+Boot to a command prompt and import:
+
+```
+REGEDIT /L:C:\WINDOWS\SYSTEM.DAT /R:C:\WINDOWS\USER.DAT C:\UNDO.REG
+```
+
+Not tested: a separate subnet for the second card; DHCP on both; any card other than the 3C509B; long-running use.
+
 ## Check it works
 
 - `DNTEST net`: stage 17, NDIS status 0, block mode 1, and the MAC.
