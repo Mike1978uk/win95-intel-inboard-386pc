@@ -41,9 +41,14 @@ Commands count every T130B target, not only the DaynaPORT.
 ## Multi-packet reads and the TCP window
 
 - The driver already asks for 4 KB per READ (CDB[5] `F0`) and the firmware already packs queued packets into it.
-  About 790 packets came in about 676 READs: the queue is nearly always empty when the READ arrives, so the 5160
-  waits for packets rather than working through them. The limit is upstream: the TCP window over the link's
-  round trip (8 KB at about 85 ms is about 98 KB/s).
+  About 790 packets came in about 676 READs: the queue is nearly always empty when the READ arrives.
+- Firmware `bell` counters around one settled 1 MB download (10.7 s): 348 replies from the 5160, about 2 packets
+  each (delayed ACK); packet in to READ about 1 ms; packet in to reply out about 31 ms mean (integer means, about
+  +/- 9 ms). 348 x 31 ms is the whole transfer: download is one serial cycle per two packets, and the cycle is the
+  5160's own work (bus copy about 12 ms, TCP, agent, CF write), not the link. Not separated yet: 5160 processing
+  versus the agent's own per-chunk acknowledgement.
+- Against the 3C509B (`docs/daynaport_network_writeup.md`): download 98 vs 36 KB/s, already ahead; upload 125 vs
+  166 KB/s, about 2 s per MB behind. Upload is the remaining gap.
 - `DefaultRcvWindow="32120"` was tried and backed out: the desktop stopped taking clicks while it was being written,
   and the next boot stopped at the wallpaper. Restored to `"8192"` (the Win95 default) from DOSNET with real-mode
   REGEDIT; Windows then booted and transfers matched (10.5 s / 8.1 s). One boot each way: suspect, not proven.
