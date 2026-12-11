@@ -99,6 +99,7 @@ typedef struct {
     ULONG n_isr, n_ours, n_rings, n_parks, n_timer, n_timeouts, n_gave_way, n_resel, n_forwards;
     ULONG n_latched;                    /* timer found a ring the interrupt never delivered */
     ULONG dp_bytes[2][2];               /* DaynaPORT data bytes: [out, in][block, PIO] */
+    ULONG n_cmds, n_blocks, n_polls;    /* commands run, 128-byte blocks moved, status reads waiting for them */
     UCHAR stray[4];                     /* BAS, bus, 53C400 at the last call that was not ours */
     UCHAR idle[4];                      /* data, ICR, mode, TCR at the last doorbell timeout */
     ULONG n_held;                       /* timeouts that found a data line or BSY/SEL held */
@@ -170,7 +171,8 @@ static BOOLEAN block_ready( DEVEXT *d, ULONG us )
 
     for( i = 0; i < us / 10 + 64; ++i ) {
         s = rd( d, C400_CTL );
-        if( !(s & CSR_HOST_BUF_NOT_RDY) ) return( TRUE );
+        ++d->n_polls;
+        if( !(s & CSR_HOST_BUF_NOT_RDY) ) { ++d->n_blocks; return( TRUE ); }
         if( s & CSR_53C80_REG ) return( FALSE );
         if( i >= 64 ) ScsiPortStallExecution( 10 );
     }
@@ -579,6 +581,7 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     ULONG  len = srb->DataTransferLength;
 
     if( x->srb ) return( SRB_STATUS_BUSY );
+    ++d->n_cmds;
     if( !select( d, srb->TargetId ) ) {
         chip_reset( d );
         return( SRB_STATUS_SELECTION_TIMEOUT );
@@ -808,7 +811,7 @@ static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 /* Private CDB C7 54: the counters and the chip's state, to any target, never sent on the bus. */
 static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
-    ULONG w[29];
+    ULONG w[32];
     PUCHAR b = (PUCHAR)w;
     int i;
 
@@ -838,6 +841,9 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     for( i = 0; i < 4; ++i ) b[92 + i] = d->idle[i];
     w[24] = d->n_held;
     for( i = 0; i < 4; ++i ) w[25 + i] = d->dp_bytes[i >> 1][i & 1];
+    w[29] = d->n_cmds;
+    w[30] = d->n_blocks;
+    w[31] = d->n_polls;
     if( srb->DataTransferLength > sizeof( w ) ) srb->DataTransferLength = sizeof( w );
     memcpy( srb->DataBuffer, w, srb->DataTransferLength );
     srb->ScsiStatus = 0;

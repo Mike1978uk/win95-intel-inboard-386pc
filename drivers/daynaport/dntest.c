@@ -186,10 +186,10 @@ static void run( int argc, char **argv )
     say( "using DCB %08lX\r\n", dcb );
 
     if( t130x ) {
-        BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 116, 0 };
+        BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 128, 0 };
         DWORD *w = (DWORD *)&obuf[HDR];
 
-        n = exec( dcb, c_stats, 6, 1, 116, &us );
+        n = exec( dcb, c_stats, 6, 1, 128, &us );
         if( n < 0 ) return;
         status( "T130X counters", us );
         if( w[11] != 0x58303154 ) {
@@ -214,6 +214,8 @@ static void run( int argc, char **argv )
                  obuf[HDR + 92], obuf[HDR + 93], obuf[HDR + 94], obuf[HDR + 95], w[24] );
         if( *(DWORD *)&obuf[4] >= 116 )
             say( "  DaynaPORT bytes: out %lu block + %lu PIO, in %lu block + %lu PIO\r\n", w[25], w[26], w[27], w[28] );
+        if( *(DWORD *)&obuf[4] >= 128 )
+            say( "  commands %lu, blocks %lu, status reads waiting for a block %lu\r\n", w[29], w[30], w[31] );
         return;
     }
 
