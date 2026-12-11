@@ -3,7 +3,7 @@
  * empty READs in the block mode the NDIS driver will use. Writes C:\DNTEST.TXT.
  *
  *   DNTEST [target lun] [-n reads] [-a async-reads]
- *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest]
+ *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
@@ -212,6 +212,33 @@ static void dock_run( DWORD dcb, int argc, char **argv )
                 if( r[4] != pat[k] ) bad++;
             }
             say( "parallel latch test: %s\r\n", bad < 0 ? "failed to run" : bad ? "MISMATCH" : "pass" );
+        }
+        else if( !lstrcmpiA( argv[i], "pp" ) && i + 1 < argc ) {
+            /* Centronics by hand, one register write per step: data, strobe low, strobe high,
+             * then wait for BUSY to clear (status bit 7 reads 1 when the printer is not busy) */
+            const char *t = argv[++i];
+            int sent = 0, w;
+            BYTE line[204];
+            for( n = 0; t[n] && n < 200; n++ ) line[n] = (t[n] == '_') ? ' ' : (BYTE)t[n];
+            line[n++] = '\r'; line[n++] = '\n';
+            if( dock_regs( dcb, r ) ) break;
+            say( "printer status %02X before\r\n", r[0] );
+            for( k = 0; k < n; k++ ) {
+                for( w = 0; w < 400; w++ ) {      /* up to about 10 s: a dot-matrix line */
+                    if( dock_regs( dcb, r ) ) break;
+                    if( r[0] & 0x80 ) break;
+                    Sleep( 20 );
+                }
+                if( !(r[0] & 0x80) ) { say( "  printer busy at byte %d, status %02X\r\n", k, r[0] ); break; }
+                d[0] = 0; d[1] = line[k];
+                if( dock_out( dcb, 0x44, d, 2 ) ) break;
+                d[0] = 2; d[1] = 0x0D;
+                if( dock_out( dcb, 0x44, d, 2 ) ) break;
+                d[1] = 0x0C;
+                if( dock_out( dcb, 0x44, d, 2 ) ) break;
+                sent++;
+            }
+            say( "printed %d of %d bytes\r\n", sent, n );
         }
         else say( "unknown dock action: %s\r\n", argv[i] );
     }
