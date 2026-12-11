@@ -50,6 +50,7 @@ end to end.** Find what applies, read that, and add back what you learn.
 | The driver's base does not come from its own device node | **125** - enumerate who else owns that address. Device Manager cannot show this clash |
 | An error line in a log looks like the cause | **127** - grep a run that WORKED for the same line before explaining it. Base rate first |
 | A fix passed in the bed | **127b** - can the bed even produce the failure you fixed? If not, the run proves no regression and nothing else |
+| An XT bed restarts after the memory count, or a new bed will not boot | **158** - no floppy drive; build new beds by copying one that boots |
 | About to run the bed | **131** - launch only via `tools/bed_launch.ps1`, then the pre-flight checks, every time. **132** - the scripting traps when staging one |
 | Setting up an A/B | **130** - build the baseline from the LIVE artefact's ledger flags, not from source |
 | A device model works with OUR driver and fails with the VENDOR's | **133** - raw wire trace first; the model's own log only shows its interpretation |
@@ -8642,3 +8643,17 @@ packets and went into the handoff as evidence.
 - **Capture:** before a capture is used or handed on, show that it holds packets (pktmon's packet count,
   `etl2txt` non-zero counters) and that its filter address is the device's, not a typo.
 - Pair with Technique 74 (prove the patched file loaded): together, the binary is new *and* it is what ran.
+
+## Technique 158: an XT bed that restarts after the memory count has no floppy drive
+
+Symptom: the IBM PC/XT BIOS counts memory, beeps once and restarts, with no error on screen.
+Removing every card changes nothing.
+
+- **Cause:** `fdd_01_type = none`. The PC/XT POST needs a diskette drive. Every working bed has one.
+  An absent key is fine (86Box defaults drive 1 to `525_2dd`); only an explicit `none` breaks it.
+- **Checked by `tools/bed_launch.ps1`**, which refuses the config. It also refuses a T130B `irq` that
+  is not one of the card's options (`00` wires it to the timer).
+- **Method that found it:** sample `regs` over the automation port every 10 ms (16 bytes a sample).
+  The restart came straight after the BIOS error-beep routine. Bisecting cards found nothing,
+  because the fault was in the base machine. **A new bed starts as a copy of a bed that boots**,
+  changing one thing at a time; it is never written from scratch.

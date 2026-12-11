@@ -94,6 +94,20 @@ if ((Get-CfgValue 'machine') -eq 'ibmxt_inboard386' -and (Get-CfgValue 'cpu_fami
     -not $NoFpu -and (Get-CfgValue 'fpu_type') -ne '387') {
   Fail "fpu_type is '$(Get-CfgValue 'fpu_type')', the card has a 387: add 'fpu_type = 387' under [Machine] (or pass -NoFpu)"
 }
+# An IBM PC/XT BIOS with no diskette drive fails POST silently and restarts after the
+# memory count, with no error on screen. An absent key means the 5.25" 360K default.
+if ((Get-CfgValue 'machine') -match '^ibm(xt|pc)' -and (Get-CfgValue 'fdd_01_type') -eq 'none') {
+  Fail "fdd_01_type = none on an IBM PC/XT: the BIOS restarts after the memory count. Set fdd_01_type = 525_2dd (or 35_2hd on the Inboard)"
+}
+# The T130B's irq option takes 60 (IRQ 3), 80, A0, E0 or F0 (none); any other value
+# wires the card to a wrong line, 00 to the timer.
+$t130 = $false
+foreach ($line in $ini) {
+  if ($line -match '^\s*\[') { $t130 = $line -match '^\s*\[Trantor T130B' }
+  elseif ($t130 -and $line -match '^\s*irq\s*=\s*(\S+)' -and $Matches[1] -notin @('60','80','a0','A0','e0','E0','f0','F0')) {
+    Fail "[Trantor T130B] irq = $($Matches[1]) is not an option; the card uses IRQ 3: irq = 60"
+  }
+}
 $mouse = Get-CfgValue 'mouse_type'
 if (-not $AllowMouse -and $mouse -ne 'none') { Fail "mouse_type = '$mouse'; set it to none (or pass -AllowMouse)" }
 $roms = @(@((Join-Path $VmPath 'roms\machines'), (Join-Path $exeDir 'roms\machines')) | Where-Object { Test-Path $_ })
