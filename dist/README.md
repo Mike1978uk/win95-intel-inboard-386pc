@@ -7,6 +7,8 @@ It was written for, and tested on, an IBM 5160 (PC/XT) with an Intel Inboard 386
 Windows 95. Several pieces should work on any Windows 95 machine with the same card; each README
 says what was and was not tested.
 
+**Tried one of these? Tell us how it went**, working or not: [open an issue](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/new) naming the file, your machine and CPU, the card and its settings, your Windows or DOS version, and what happened. Every report on a machine other than ours is a test we could not run.
+
 ## Windows 95 drivers
 
 | What it does | Folder | Status |

@@ -54,7 +54,7 @@ Other figures:
 
 Files and install steps: [`dist/xtide_mpd/`](../dist/xtide_mpd/). You need Windows 95 and either a Lo-tech XT-CF or an XT-IDE set to its "Compatibility" register layout (Rev 1, or Rev 2/3/4 set to device type `XTIDE rev1` in the XTIDE Universal BIOS). On an Intel Inboard 386/PC, one extra setting is needed first, listed in the README.
 
-**If you have a different XT-IDE card, please test it.** Only one XT-CF has run this driver. Report the result, working or not, on [issue #21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21).
+**If you have a different XT-IDE card, please test it.** Only one XT-CF has run this driver. Report the result, working or not, in [a new issue](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/new); what to include is listed in [`dist/README.md`](../dist/README.md).
 
 ## How it was done
 

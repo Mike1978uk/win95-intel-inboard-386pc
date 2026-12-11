@@ -12,8 +12,8 @@ Results on a machine that is not this one, working or not. A fix that works here
 not finished, and several conclusions in this repository were overturned by someone measuring.
 
 - **An XT-IDE card on Windows 95.** The 32-bit disk driver was tested on one Lo-tech XT-CF. Any other
-  XT-IDE card, report on [#21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21)
-  ([driver](features/xtide-driver.md)).
+  XT-IDE card: [open an issue](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/new) with the result, working or not
+  ([driver](features/xtide-driver.md); what to include: [`dist/README.md`](dist/README.md)).
 - **A floppy media-change reproduction** for [#18](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/18).
   @andrew-hoffman hit a fatal exception and a corrupted disk after changing floppies a few times in
   86Box. Reads and writes with the patched floppy driver were measured clean here, but that test never
