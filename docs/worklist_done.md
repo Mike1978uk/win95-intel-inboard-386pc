@@ -95,3 +95,4 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 - [x] Iomega Jaz 2 GB on the T130B (12-03) - entry in docs/5160_tuned_config.md (was ID 5, now BlueSCSI's; current ID unknown).
 - [x] #50 BlueSCSI firmware update from the 5160 (12-04) - TBGET -put to the SD root, then TBGET -reboot (firmware 0003); proved twice on the card. -> bluescsi/REMOTE_ACCESS.md
 - [x] **GlidePoint keypad driver (owner, 12-04, local)** - keypad is a DTR-clocked shift register read on CTS/DSR; protocol and key map measured on the 5160; GPKEY.VXD (keypad only, touchpad stays with MSMOUSE) works on the card 12-04, all 17 keys. -> docs/glidepoint_keypad.md
+- [x] **#50 Compare PiSCSI's wired and Wi-Fi networking** (owner 12-10, done 12-11) - bridge or proxy ARP, separate IPs, no link-change handling; lessons in the work list. -> docs/piscsi_networking_comparison_2026_12_11.md
