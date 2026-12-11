@@ -25,7 +25,7 @@ Prescribed work goes to a cheaper agent without being asked (CLAUDE.md, Models a
 
 ## Next, in order
 
-1. Commit the firmware fix in `C:\bs\src` and export it to `bluescsi/firmware/` (Haiku). Counters committed `5abc1f34`.
+1. Done 12-11: firmware fix committed (`dc375e2e` in `C:\bs\src`), exported as patch 0038 (`7b630197`).
 2. Deploy the counter T130X on the card in FULL; one download and one upload of 1 MB; read `DNTEST t130x`
    before and after. Decides batching vs status polling vs per-command cost (`docs/worklist.md`, DaynaPORT throughput).
 3. Batching with the "more data" flag, then LZ4 batches packed ahead on the Pico.
