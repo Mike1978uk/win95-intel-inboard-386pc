@@ -170,6 +170,11 @@ CD installer's file list (`data1.hdr`):
   failure, otherwise silent. The dock works on an older Windows 7 machine (owner, 12-03), so the dock is
   sound; Windows 11's handling of that port is the likelier cause.
 - The manual limits the parallel port to printers on a full-speed link; the Pico host is full speed only.
+- **Enumerated on the 5160's BlueSCSI (log, 2026-12-11), correcting the CD's list:** serial is an MCT U232-P25
+  (0711:0230, vendor class, interrupt 81/82 and bulk 02; Linux `drivers/usb/serial/mct_u232.c`), not a PL2303;
+  parallel is a Lucent USS720 bridge (047E:1001; Linux `drivers/parport/uss720.c`), a full SPP/EPP/ECP port, not
+  printer class. Audio C-Media 0D8C:0001, output only (iso OUT 06, 192 bytes). A SCSI read timed out while the
+  USS720 was enumerating; it recovered.
 - Route: each port a LUN with vendor commands, a Win95 COM/LPT port driver on the 5160; serial latency
   needs T130X reselection. TinyUSB host has PL2303 in recent releases; check the BlueSCSI build's version.
 - Checked 12-05: the build's SDK carries TinyUSB 0.18. Host classes present: hub, CDC with FTDI, CP210x and
