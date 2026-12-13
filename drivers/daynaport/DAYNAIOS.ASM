@@ -13,11 +13,13 @@
 ;
 ;   Ring-0 API. A VxD finds DAYNAIOS with Get_DDB by name, then sends it
 ;   Directed_Sys_Control DN_GET_API; eax returns the table at dn_api:
-;     +0  version (1)
+;     +0  version (2)
 ;     +4  next_dcb   edx = previous DCB or 0          -> eax = next DCB or 0
 ;     +8  open       esi = DCB, ecx = slots (1-4)      -> eax = 0 or error
 ;     +12 submit     esi = DNREQ                       -> eax = 0 or error
-;     +16 close      esi = DCB                         -> eax = 0
+;     +16 close      esi = DCB, ecx = slots            -> eax = 0
+;   Slots are shared by everyone who opened the DCB: close frees as many idle
+;   slots as its caller opened, never another opener's. Version 1 freed them all.
 ;   Each keeps ebx, esi, edi and ebp. open allocates and may block: call it at
 ;   initialisation. submit allocates nothing; the request completes later by a
 ;   call to DNREQ callback (cdecl, DNREQ pointer on the stack), which may come at
@@ -117,7 +119,7 @@ VxD_LOCKED_DATA_SEG
 
 dn_ilb  ILB     <>
 
-dn_api  dd      1
+dn_api  dd      2
         dd      offset32 api_next_dcb
         dd      offset32 api_open
         dd      offset32 api_submit
@@ -525,12 +527,17 @@ as_out:
         ret
 EndProc api_submit
 
-; In: esi = DCB.  Frees its idle slots.  Out: eax = 0.
+; In: esi = DCB, ecx = slots to free.  Frees that many of its idle slots.
+; Out: eax = 0.
 BeginProc api_close
         push    edi
+        push    ebx
+        mov     ebx, ecx
         mov     edi, offset32 dn_slot
         mov     ecx, DN_SLOTS
 ac_loop:
+        or      ebx, ebx
+        jz      ac_done
         cmp     [edi].sl_dcb, esi
         jne     ac_next
         cmp     [edi].sl_base, 0
@@ -543,9 +550,12 @@ ac_loop:
         call    dn_free
         pop     ecx
         mov     [edi].sl_busy, 0
+        dec     ebx
 ac_next:
         add     edi, size SLOT
         loop    ac_loop
+ac_done:
+        pop     ebx
         pop     edi
         xor     eax, eax
         ret
@@ -835,6 +845,7 @@ dst_close:
         push    eax
         push    esi
         mov     esi, [ebp].dr_dcb
+        mov     ecx, 1
         call    api_close
         pop     esi
         pop     eax
