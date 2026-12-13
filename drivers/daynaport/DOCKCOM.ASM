@@ -63,6 +63,7 @@ dr_slot         dd      ?
 DNREQ   ends
 
 POLL_MS         equ     50
+POLL_MAX        equ     800             ; every poll crosses the bus: a quiet line backs off to this
 QDEF            equ     4096            ; default queues, used until PortSetup gives others
 BLK             equ     512             ; the most 1C 42 takes, and 1C 43 returns plus 2
 RING_FREE       equ     1023            ; the BlueSCSI's serial send ring
@@ -104,6 +105,7 @@ dc_tx_sent      db      0               ; CN_TRANSMIT given since the queue last
 dc_closing      db      0
                 db      0, 0
 dc_th           dd      0               ; poll time-out handle
+dc_poll_ms      dd      POLL_MS
 dc_sent_n       dd      0               ; bytes in the 1C 42 out
 dc_txchar       dd      -1              ; PortTransmitChar's byte, sent before the queue
 dc_rx_trig      dd      -1
@@ -440,6 +442,7 @@ po_hw:
         mov     dc_open, 1
         inc     dc_lg_opens
         call    dc_save_log
+        mov     dc_poll_ms, POLL_MS
         call    dc_timer
         mov     dc_kick, 1
         call    dc_schedule
@@ -1118,7 +1121,7 @@ EndProc dc_cb
 BeginProc dc_timer
         push    esi
         push    edx
-        mov     eax, POLL_MS
+        mov     eax, dc_poll_ms
         xor     edx, edx
         mov     esi, offset32 dc_tick
         VMMCall Set_Global_Time_Out
@@ -1306,6 +1309,21 @@ das_room:
         mov     dc_room, ecx
         movzx   eax, word ptr dc_buf+12
         mov     dc_waiting, eax
+        ; Anything moving, or waiting either way, polls at once again; a quiet line doubles the interval.
+        or      ax, word ptr dc_buf+14
+        or      eax, dc_port.QOutCount
+        jz      das_quiet
+        mov     dc_poll_ms, POLL_MS
+        jmp     das_err
+das_quiet:
+        mov     eax, dc_poll_ms
+        add     eax, eax
+        cmp     eax, POLL_MAX
+        jbe     das_slow
+        mov     eax, POLL_MAX
+das_slow:
+        mov     dc_poll_ms, eax
+das_err:
         mov     al, dc_buf+2                    ; LSR: overrun, parity, framing, break
         test    al, 1Eh
         jz      das_line

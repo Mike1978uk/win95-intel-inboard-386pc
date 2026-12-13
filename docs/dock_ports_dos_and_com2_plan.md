@@ -57,6 +57,10 @@ then a prompt with the keyboard free; no agent. `EXIT` restarts into Windows thr
   does. Writes buffered and sent as `1C 42` blocks.
 - Receive first by a timer poll while the port is open (`1C 43`, ~50 ms), then the DaynaPORT doorbell: a
   "serial data waiting" bit in the READ header so nothing polls.
+  Design (12-13): the firmware rings the existing doorbell (patch 0005) when serial bytes arrive and sets a
+  "dock event" bit in the READ reply header (byte 2, beside armed 80h); DAYNAIOS sees DAYNANET's READ complete
+  with the bit and wakes DOCKCOM through a callback (API v3); DOCKCOM drops its timer. Until then the poll
+  backs off 50 -> 800 ms on a quiet line. Needs a firmware flash: next firmware batch.
 - First user: COMrade 95 on COM2 (owner, 12-11): the 5160's COM1 has the mouse.
 
 ## Order

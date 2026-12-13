@@ -28,8 +28,16 @@ the PC end on the PC's COM2 (both COMrade bridges stopped). Driver `drivers/dayn
   1C 43 reply was trusted (stale count could copy past the 512-byte buffer), and an unload while a command was
   out. New `DOCKCOM.VXD` md5 0c6b59d2...
 - PC to 5160, 512 bytes, on the fix: no freeze, 512 bytes counted, but the content is wrong past byte ~330:
-  13 bytes repeated, as if a USB packet were delivered twice or the firmware's ring re-read. Next: the
-  firmware's U232 receive path, then 2 KB and 8 KB steps.
+  bytes 331-343 (`tuvwxyzabcdef`) arrived as `fghijklmnopqr`, the stream then resumed in step; the count
+  is right, so 13 bytes were replaced, not repeated. The firmware's ring (`usb_dock.cpp`
+  `mct_xfer_cb`/`dock_serial_read`) reads clean. Next, to split firmware from DOCKCOM: the same 512-byte
+  burst through `DOCKDOS.COM` in DOS (same firmware path, other 5160 driver); then 2 KB and 8 KB.
+
+## Poll back-off
+
+The STATUS poll doubles from 50 ms to 800 ms while nothing is waiting either way, and drops to 50 ms on any
+traffic or write (`DOCKCOM.VXD` md5 6e79d3d1...). Card: a line each way, the PC's reply after 4 s quiet read at
+once within the back-off; no comm errors; agent up after.
 
 ## Not tested
 
