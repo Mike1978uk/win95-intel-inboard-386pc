@@ -1,0 +1,68 @@
+# Print to the BlueSCSI (`BSMON.DLL`)
+
+**Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-10 and
+2026-12-11. md5 of each file below.
+
+A Windows 95 print monitor that adds two printer ports through a BlueSCSI on the SCSI card:
+
+- `BLUESCSI:` sends each job to a network printer. The BlueSCSI converts HP DeskJet 500C output and prints
+  it over IPP.
+- `DOCK:` sends each job to a printer on the parallel port of the USB dock attached to the BlueSCSI. Any
+  Windows printer driver works.
+
+Windows only. It needs no DOS driver and loads nothing in `CONFIG.SYS`.
+
+## Requirements
+
+- `WNASPI32.DLL` in `SYSTEM` and a SCSI card driver ASPI sees (the T130B with our driver).
+- A BlueSCSI with `EnableToolbox = 1` and firmware with the print patches (0032-0034 for `BLUESCSI:`, 0041 for
+  `DOCK:`). **The firmware published in [`../daynaport/`](../daynaport/) does not have them yet;** the 5160 runs
+  a later build.
+- For `BLUESCSI:`, the HP DeskJet 500C driver installed: the board converts DeskJet 500C PCL only.
+- For `DOCK:`, a USB dock with a USS720 parallel port.
+
+## Install
+
+Copy `BSMON.DLL` and `BSMINST.EXE` to one folder, then:
+
+```
+BSMINST                       copy BSMON.DLL to SYSTEM and register the monitor (no restart)
+BSMINST -printer "name"       add printer "name" on BLUESCSI: with the DeskJet 500C driver
+BSMINST -printer "name" DOCK: "driver"
+                              add printer "name" on DOCK: with an installed driver
+BSMINST -driver "model" X.DRV register a Win95 UNIDRV minidriver copied from the Win95 CD into this folder
+```
+
+The installer writes `C:\BSMINST.TXT`; the monitor logs each job to `C:\BSMON.TXT`. The BlueSCSI is
+adapter 1, ID 5 by default: change with DWORD values `Adapter` and `Target` under
+`HKLM\System\CurrentControlSet\Control\Print\Monitors\BlueSCSI Port`; `DOCK:` uses LUN `DockLun` (default 1).
+
+## Remove
+
+Delete the printers, then `BSMINST -remove`.
+
+## Files
+
+| File | Size | md5 |
+|---|---|---|
+| `BSMON.DLL` | 34,816 | `fafa0b526e7261bae22ba325c13dec62` |
+| `BSMINST.EXE` | 32,256 | `43b32e6461ec9808f0c6f5af98852519` |
+
+## How it was tested
+
+| Machine | Test | Result |
+|---|---|---|
+| IBM 5160, Inboard 386/PC, 2026-12-10 | WordPad text page on `BLUESCSI:` to an Epson ET-2850; colour test page | printed |
+| same | printer off | failed job in under 100 s |
+| same, 2026-12-11 | WordPad job on `DOCK:` through the Epson FX-80 driver to a Brother M-1009 | reached the printer; the printer's error lamp lit on the driver's opening codes (the printer, not the port) |
+
+Not tested: other printers; other SCSI cards; stock BlueSCSI firmware; long jobs.
+
+Limits: a `BLUESCSI:` job counts as printed once it is on the SD card, and a printer fault shows only in the
+card's `log.txt`. There is no bidirectional status.
+
+## Source and history
+
+Source and build notes: [`drivers/bsmon/`](../../drivers/bsmon/README.md). Dock route:
+[`docs/dock_serial_parallel_2026_12_11.md`](../../docs/dock_serial_parallel_2026_12_11.md). Write-up:
+[BlueSCSI](../../features/bluescsi.md).
