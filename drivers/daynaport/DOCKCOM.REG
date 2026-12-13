@@ -1,0 +1,19 @@
+REGEDIT4
+
+[HKEY_LOCAL_MACHINE\Enum\Root\Ports\0001]
+"Class"="Ports"
+"Driver"="Ports\\0001"
+"Mfg"="Inboard 386/PC project"
+"HardwareID"="DOCKCOM"
+"DeviceDesc"="BlueSCSI dock serial port (COM2)"
+"ConfigFlags"=hex:00,00,00,00
+"PORTNAME"="COM2"
+"FRIENDLYNAME"="BlueSCSI dock serial port (COM2)"
+
+[HKEY_LOCAL_MACHINE\System\CurrentControlSet\Services\Class\Ports\0001]
+"DevLoader"="*vcomm"
+"PortDriver"="dockcom.vxd"
+"PortSubClass"=hex:01
+"ConfigDialog"="serialui.dll"
+"EnumPropPages"="serialui.dll,EnumPropPages"
+"DriverDesc"="BlueSCSI dock serial port"
