@@ -1,0 +1,22 @@
+DOCKDOS: BlueSCSI dock at ID 5 LUN 1
+DOCKDOS: COM2 -> dock serial port, 115200 baud
+DOCKDOS: COM2 set at 2F8h in the BIOS data area.
+DOCKDOS: LPT2 -> dock printer port
+DOCKDOS: LPT2 set at 278h in the BIOS data area.
+  DOCKDOS      3,568    (3K)      3,568    (3K)          0    (0K)
+Dock printer port: present, queue 0 bytes waiting, 4095 free, state 40h, 0 bytes printed
+USB control requests: 0 queued, in flight FFh (FFh none), 0 failed
+Dock serial port: present, 115200 baud, LCR 03h MCR 03h MSR B8h LSR 00h
+  waiting to read 304, to send 0, received 393, sent 62, overruns 0
+DOCKDOS resident: yes, 0 bytes held for LPT2
+Dock printer port: present, queue 0 bytes waiting, 4095 free, state 40h, 0 bytes printed
+USB control requests: 0 queued, in flight FFh (FFh none), 0 failed
+Dock serial port: present, 115200 baud, LCR 03h MCR 03h MSR B8h LSR 00h
+  waiting to read 304, to send 0, received 393, sent 124, overruns 0
+DOCKDOS resident: yes, 0 bytes held for LPT2
+        1 file(s) copied
+Dock printer port: present, queue 0 bytes waiting, 4095 free, state 40h, 0 bytes printed
+USB control requests: 0 queued, in flight FFh (FFh none), 0 failed
+Dock serial port: present, 115200 baud, LCR 03h MCR 03h MSR B8h LSR 00h
+  waiting to read 0, to send 0, received 444, sent 124, overruns 0
+DOCKDOS resident: yes, 0 bytes held for LPT2

@@ -1,0 +1,120 @@
+ND TEST 
+mTCP DHCP Client by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+Timeout per request: 10 seconds, Retry attempts: 3
+Requesting a 28800 second lease
+Sending DHCP requests, Press [ESC] to abort.
+
+DHCP request sent, attempt 1: Offer received, Acknowledged
+
+Good news everyone!
+
+HOSTNAME ibm5160
+DOMAIN 
+IPADDR 192.168.68.71
+NETMASK 255.255.252.0
+GATEWAY 192.168.68.1
+NAMESERVER 213.120.234.38
+LEASE_TIME 7200 seconds
+
+Warning: Your DHCP server may not have honored your hostname request.
+Requested hostname: "ibm5160", Assigned hostname: ""
+
+Settings written to 'C:\DPTEST\ND\MTCP.CFG'
+DHCPVER DHCP Client version Oct 10 2026
+TIMESTAMP ( 1797197339 ) Sun Dec 13 16:28:59 2026
+packetint 0x61
+mtu 1500
+hostname ibm5160
+IPADDR 192.168.68.71
+NETMASK 255.255.252.0
+GATEWAY 192.168.68.1
+NAMESERVER 213.120.234.38
+LEASE_TIME 7200
+
+mTCP Ping by M Brutman (mbbrutman@gmail.com) (C)opyright 2009-2026
+Version: Oct 10 2026
+
+Unknown option: -c
+
+ping [options] <ipaddr>
+
+Options:
+  -help        Shows this help
+  -a           Audible ping
+  -count <n>   Number of packets to send, default is 4
+  -size <n>    Size of ICMP payload to send, default is 32, max is 1024
+  -timeout <n> Number of seconds to wait for a response packet
+mTCP NetDrive by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+netdrive [-v] <command> <parameters>
+
+Commands:
+  connect <ipaddr:port> <image_name> <N:> [-ro] [more connect options]
+  disconnect <N:>
+  status <N:>
+
+Checkpoint commands: (Available on journaled drive images)
+  list_cp <N:>
+  mark_cp <N:> <tag>
+  goto_cp <N:> -tag <tag> or -num <cp_num> [-del_marker]
+
+<N:> is NetDrive drive letter, such as C:, D: or E: .
+
+Connect, Disconnect, and Status can be abbreviated as "c", "d", or "s".
+Use the "morehelp" command for more connect options and advanced commands.
+
+try D: 
+mTCP NetDrive by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+Resolving 192.168.68.70, press [ESC] to abort.
+
+Session (65499) started for image "scratch16.dsk"
+Drive size: 16777216, Media descriptor byte from FAT: F8
+
+NetDrive uses the packet driver at 0x61, pass-through packet driver not enabled.
+
+Max read-ahead: 16KB, Max write size: 32KB, Send Delay: 0.5ms
+One of those values was auto selected or is a default.  Use the -mra, -mws
+and -sd options to set better values for this connected image.
+connected D: 
+
+ Volume in drive D has no label
+ Directory of D:\
+
+PCTO5160 TXT            97  13/12/26  16:00
+         1 file(s)             97 bytes
+         0 dir(s)      16,628,736 bytes free
+        1 file(s) copied
+NetDrive test file written on the PC, 2026-12-13.
+If the 5160 can read this, PC to 5160 works.
+        1 file(s) copied
+
+ Volume in drive D has no label
+ Directory of D:\
+
+PCTO5160 TXT            97  13/12/26  16:00
+TOPC     EXE        48,722  13/12/26  16:13
+         2 file(s)         48,819 bytes
+         0 dir(s)      16,579,584 bytes free
+mTCP NetDrive by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+NetDrive units: 1, First drive letter: D:
+
+Our IP addr: 192.168.68.71, UDP Port:31845, MAC: 00:80:19:8B:9E:8F
+Packet driver int: 0x61, Netdrive pass-through int: NA
+Received packets: All: 427, To our MAC addr: 144, To our IP/UDP: 142
+Arp replies sent: 2, Packet send errors: 0
+
+#: Server address, Session number, Remote Image, Blks In, Blks Out, Retries
+
+D: 192.168.68.70:2002, 65499, scratch16.dsk (RW), 132, 100, 3
+mTCP NetDrive by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+Drive letter disconnected.
+Server session (65499) ended

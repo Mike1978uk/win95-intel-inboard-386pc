@@ -15,8 +15,15 @@ md5 6705e712c3e61a119dbd090835c8b4f9. Tests `drivers/dockdos/test/D2S.BAT`, `D2R
   ready, transmitter empty), MSR B8h. The bytes are COMrade bridge frames from the PC (`AB 01 32 ...`),
   preceded by noise from before the line was set to 115200. Dock counters: received 89, read 89, overruns 0.
 
+## Second run, PC end listening (owner stopped both COMrade bridges)
+
+`D2T.BAT` with a PowerShell listener on the PC's COM2 that sent one line and Ctrl-Z after 40 s.
+
+- 5160 -> PC: the PC received the 62-byte line exactly (`PCRX.BIN`). The idle send fired this time: sent
+  before the next program ran.
+- PC -> 5160: `COPY COM2 file` ended at the Ctrl-Z and holds the PC's line (`D2RX_pc.BIN`), after 304 bytes of
+  COMrade frames the BlueSCSI had queued while the bridge was still running. Overruns 0.
+
 ## Not tested
 
-- The PC end did not read the 62 bytes: the COMrade bridge holds the PC's COM2. The 5160 -> PC direction
-  over this path was shown on 12-11 with `DNTEST`.
 - A terminal program on INT 14h; programs that drive the UART directly are not served by design.
