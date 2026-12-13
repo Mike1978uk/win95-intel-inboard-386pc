@@ -24,11 +24,27 @@ firmware's print queue:
 
 1. A control request to the USS720 that never completes wedges every later request (TinyUSB control transfers
    have no time-out). The firmware logs it after 2 s (`usb_dock.cpp`, `cq_stuck_logged`) but does nothing.
-2. The printer goes into error mid-job; the 12-11 notes record the same after a dock power-up, which `print2`'s
-   nInit pulse was meant to cure. Here the BlueSCSI had not restarted (printed count kept across the 5160's
-   restart). Suspect: the USS720 NAKs register writes while the printer holds BUSY/ERROR, which would make 1
-   follow from 2.
+2. The printer is fed one sheet at a time by hand (owner): after a page it is out of paper until the next
+   sheet goes in, and a page takes minutes. The mid-job "error" is first of all paper-out (or a part-used
+   sheet); the 46 bytes wait for a sheet after the first page's form feed. Suspect: the USS720 NAKs register
+   writes while the printer reports paper-out/BUSY, so a paper-out wedges the whole dock control queue
+   (serial too) instead of only waiting.
 
 Next: firmware - a time-out on the control queue (abort, count a failure, call the callback with failure so
 the print queue returns to idle); do not switch back to PS/2 mode after every job, only before register access;
-read the printer status at the end of a job and pulse nInit when ERROR is held. Recovery UF2 before the flash.
+report paper-out (USS720 status PE) in the status reply so `DOCKDOS` returns INT 17h bit 5 (DOS: "out of
+paper") and BSMON can tell the print dialog; no nInit pulse for paper-out. Recovery UF2 before the flash.
+
+## After the fix (`print3`: patch 0042 + `tinyusb-0.21-rp2-abort-xfer.patch`, `DOCKDOS` 3,347 bytes)
+
+- Flashed with the corrected `card_flash.ps1` (staged `FWB2BBF3.BIN` = the `print3` md5). The DaynaPORT agent
+  came back by itself after about 2 minutes, no Windows restart.
+- Short page (164 bytes, form feed) to LPT2 with the printer out of paper: `/S` state 63h (paper out, error), 148
+  waiting, 16 printed; USB control requests 0 queued, none in flight, 0 failed. No wedge.
+- Sheet loaded: paper out cleared, still error (printer offline). ON LINE pressed: two more lines printed (112
+  bytes taken), then error again, 52 waiting; ON LINE no longer clears it.
+- Brother M-1009 quirk, not the port: after an offline the printer prints a line or two and faults until power
+  cycled; the same symptom after dock power-up was cleared on 12-11 by an nInit pulse at port set-up. The M-1109
+  manual (same family; `references/brother_m1109/`, appendix B "SLCT, BUSY and FAULT") lists paper empty, "motor
+  abnormal operation" and the ON LINE key as what takes it offline. Possible fix, not built (owner: not worth
+  hours): pulse nInit when paper-out clears and hold data until then.

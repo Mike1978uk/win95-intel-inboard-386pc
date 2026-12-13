@@ -41,6 +41,7 @@ win_up      db 0
 in_svc      db 0
 idle        db 0
 res         db 0
+fl_code     db 0
 count       dw 0
 old17       dd 0
 old08       dd 0
@@ -59,6 +60,8 @@ m_win       db 13, 10, 'DOCKDOS: Windows is starting; LPT2 is off until it exits
 ST_READY    equ 90h             ; not busy, selected
 ST_BUSY     equ 10h             ; selected, busy
 ST_FAIL     equ 09h             ; I/O error, time-out
+ST_PAPER    equ 28h             ; out of paper, I/O error
+ST_ERROR    equ 08h             ; I/O error
 PBUF_LEN    equ 512
 
 ; Onto our own stack: callers of INT 17h and INT 28h may have little. Entered with
@@ -151,12 +154,17 @@ i17_store:
   cmp   al, 0Ch                 ; form feed ends a page: send it now
   jne   i17_ready
   call  flush
-  jc    i17_fail
+  jnc   i17_ready
+  cmp   count, 0                ; kept for a retry: take the form feed back, DOS sends it again
+  je    i17_fail
+  dec   count
+  jmp   short i17_fail
 i17_ready:
   mov   res, ST_READY
   jmp   short i17_out
 i17_fail:
-  mov   res, ST_FAIL
+  mov   al, fl_code
+  mov   res, al
 i17_out:
   svc_leave
   mov   ah, cs:res
@@ -315,14 +323,16 @@ nt_out:
   ret
 next_tick endp
 
-; Send the buffer once the print queue has room for all of it; give up after about
-; 30 s (546 polls). count is 0 afterwards either way. CF set on failure.
+; Send the buffer once the print queue has room for all of it. CF set on failure, with
+; fl_code the INT 17h status: out of paper or a printer error keeps the data for a retry; no room after about
+; 30 s (546 polls) or no answer drops it.
 flush proc near
   cmp   count, 0
   jne   fl_have
   clc
   ret
 fl_have:
+  mov   fl_code, ST_FAIL
   mov   si, 546
 fl_poll:
   call  get_status
@@ -330,6 +340,18 @@ fl_poll:
   mov   ax, word ptr stat+42
   cmp   ax, count
   jae   fl_send
+  ; Queue full and the printer out of paper or in error (some printers report an empty
+  ; sheet only as an error): say so and keep the data for a retry.
+  test  stat+44, 60h
+  jz    fl_more
+  mov   fl_code, ST_PAPER
+  test  stat+44, 40h
+  jnz   fl_keep
+  mov   fl_code, ST_ERROR
+fl_keep:
+  stc
+  ret
+fl_more:
   dec   si
   jz    fl_fail
   call  next_tick
