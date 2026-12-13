@@ -1,0 +1,51 @@
+# Next session, from 2026-12-13
+
+Owner's rule (2026-11-13, restated 11-21 and 12-01): prescribed work goes to a cheaper agent, without
+being asked. Name the agent and model when starting one.
+
+## Card state now
+
+- BlueSCSI firmware `P2H21_print3` (patches through 0042, plus `tinyusb-0.21-rp2-abort-xfer.patch`).
+  Recovery: `C:\bs\P2H21_print2.uf2`.
+- Windows, boot menu default LEAN. DaynaPORT agent .71, 3Com .62 (the owner re-added the 5160's address
+  reservation in the Deco app on 12-13; a silent .71 is checked there first).
+- `C:\DOCKDOS.COM` is the 3,347-byte build (md5 245d021b...); previous one `C:\WINDOWS\TEMP\DOCKDOS.OLD`.
+- C: root cleaned: 207 entries, 354 MB free. Old root files on the PC only, `card_archive/2026-12-13_root/`
+  (untracked). Scratch disk = BlueSCSI disk `MS-DOS_6`, E: while the Yamaha, MO and scanner are off:
+  `E:\SCRATCH\` (holds `TSCSI.SYS`). Test files never in C:\.
+- Printer: Brother M-1009, one sheet by hand. Quirk: after going offline it prints a line or two, then faults
+  until power-cycled (`docs/captures/2026-12-13_dockdos_card/README.md`). Owner: not worth hours.
+
+## Done 12-13
+
+- GitHub sweep; `repo_check.py` STALE check; retrospective for 12-11; #50 status block; BSMON in `dist/`.
+- DOS/Windows pairing rule and guards: `docs/dos_windows_driver_pairing.md`.
+- `DOCKDOS.COM` LPT2 on the card: every byte delivered; paper out and error reported to DOS; `/S` status.
+- Firmware 0042: a NAKed control request no longer freezes the dock (proven: paper-out, no wedge).
+- `card_flash.ps1`: md5-named staging in `C:\WINDOWS\TEMP`, read-back, waits up to 3 min for .71.
+- In-place flash acceptance list: `docs/bluescsi_inplace_flash_acceptance.md`; upstream has no host-side
+  flash (`docs/bluescsi_upstream_inplace_update_2026_12_13.md`).
+- X53 on the bed (Opus): the 16 bpp screen is already a RAM frame; 16 s is conversion, paging (bed 0 KB free)
+  and SHOT's file write. Faster converter pixel-identical, no bed gain; unmerged in worktree branch
+  `worktree-agent-a337d4e62289548e1`. `docs/captures/2026-12-13_x53_bed/` (in that worktree).
+- Owner's ideas recorded (`docs/bluescsi_remote_ideas_2026_12_13.md`, work list): files to and from old
+  machines first, SCSI media archiving, LRDP (structure-only remote desktop), USB devices as native ports.
+
+## Next, in order
+
+1. **NetDrive on the 5160 under DOS** (owner: small). Server from brutman.com/mTCP/mTCP_NetDrive.html on the
+   PC; DOS boot (`bootmode.ps1 dos`), `DP.COM` packet driver, mount an image, copy a file each way. Then ask
+   Mike Brutman (via the owner) whether the protocol is documented.
+2. **X53 card run** (Windows): `X53A.EXE` base vs new driver, then time SHOT against its BitBlt; keep the
+   worktree diff only if the card gains. Likely real fix: a 16 bpp SHOT or an unpageable frame.
+3. `[DOSPROMPT]` menu entry; COM2 in `DOCKDOS`; DOS access to the SCSI drives (`TSCSI.SYS` from E:\SCRATCH
+   on `T130ASPI.SYS`).
+4. Bed agent (Opus): X2, DirectDraw off-screen surfaces at 16 bpp - owner to confirm.
+5. Publish `DOCKDOS` to `dist/` with a dual-boot README section (proven on the card).
+
+## Open
+
+- Flash acceptance rows 3 (build ID in the firmware), 5 (bad-image recovery) and 6 (tray tool).
+- Why .71 takes ~2 min after a BlueSCSI restart.
+- `features/bluescsi.md`: a "where this is going" section (multitool; USB devices as native ports).
+- Brother quirk fix if ever wanted: nInit pulse when paper-out clears.
