@@ -16,8 +16,9 @@ Windows never runs over the DOS SCSI drivers DOSNET loads.
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)][ValidateSet('dos', 'windows', 'status')][string]$Mode,
-    [string]$EndpointHost = '192.168.68.62',
-    [string]$WindowsEntry = 'FULL',
+    [string]$WindowsHost = '192.168.68.71',     # Windows agent, on the DaynaPORT
+    [string]$DosHost = '192.168.68.62',         # DOS agent, on the 3Com
+    [string]$WindowsEntry = 'FULL',             # from Windows to dos: the current default unless given
     [int]$WaitSeconds = 600
 )
 $ErrorActionPreference = 'Stop'
@@ -26,11 +27,17 @@ $probe = Join-Path $PSScriptRoot 'v9xdos.py'
 $work = Join-Path $env:TEMP 'bootmode'
 New-Item -ItemType Directory -Force $work | Out-Null
 
+# The two boots answer on different addresses; $EndpointHost becomes the one that answered.
 function Get-Agent {
-    # The build ID does not name the platform in release builds; the OS version does.
-    $r = & $ctl info -EndpointHost $EndpointHost -Json 2>$null | ConvertFrom-Json
-    if (-not $r -or -not $r.Success) { return $null }
-    if ($r.WindowsVersion -like 'DOS*') { 'dos' } else { 'windows' }
+    foreach ($h in $DosHost, $WindowsHost) {
+        # The build ID does not name the platform in release builds; the OS version does.
+        $r = & $ctl info -EndpointHost $h -ConnectTimeoutSeconds 15 -Json 2>$null | ConvertFrom-Json
+        if ($r -and $r.Success) {
+            $script:EndpointHost = $h
+            if ($r.WindowsVersion -like 'DOS*') { return 'dos' } else { return 'windows' }
+        }
+    }
+    $null
 }
 
 function Get-Config {
@@ -41,7 +48,7 @@ function Get-Config {
 }
 
 $agent = Get-Agent
-if (-not $agent) { throw "no agent answers at ${EndpointHost}:9869" }
+if (-not $agent) { throw "no agent answers at ${DosHost} or ${WindowsHost}:9869" }
 $cfg = Get-Config
 $latin = [Text.Encoding]::GetEncoding(28591)   # byte-preserving
 $text = $latin.GetString([IO.File]::ReadAllBytes($cfg))
@@ -50,6 +57,9 @@ if ($m.Count -ne 1) { throw "expected one menudefault line, found $($m.Count)" }
 "agent: $agent   menudefault: $($m[0].Groups[1].Value)$($m[0].Groups[2].Value)"
 if ($Mode -eq 'status') { return }
 
+if ($Mode -eq 'dos' -and $agent -eq 'windows' -and -not $PSBoundParameters.ContainsKey('WindowsEntry')) {
+    $WindowsEntry = $m[0].Groups[1].Value
+}
 $want = if ($Mode -eq 'dos') { 'DOSNET' } else { $WindowsEntry }
 if ($Mode -eq 'dos') {
     $winText = $text.Substring(0, $m[0].Index) + "menudefault=$WindowsEntry$($m[0].Groups[2].Value)" +
