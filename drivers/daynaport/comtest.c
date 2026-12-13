@@ -1,10 +1,10 @@
 /*
  * COMTEST.EXE - Win32 test client for a COM port (#50, DOCKCOM.VXD on COM2).
  *
- *   COMTEST [port] [seconds] [send]   default COM2, 20 s; send = bytes of pattern to
+ *   COMTEST [port] [seconds] [send] [baud]   default COM2, 20 s, 115200; send = bytes of pattern to
  *                                     write after the line, and report totals only
  *
- * Opens the port at 115200 8N1, writes one line, then reads for the given time
+ * Opens the port 8N1, writes one line, then reads for the given time
  * with ReadFile under COMMTIMEOUTS, and reports each call's result. Output goes
  * to C:\WINDOWS\TEMP\COMTEST.TXT as well as the console: the agent runs it detached.
  */
@@ -35,8 +35,8 @@ static int to_int( const char *s )
 
 void entry( void )
 {
-    char            port[16] = "COM2", *cl, *a[4];
-    int             argc = 0, secs = 20, i, bulk = 0;
+    char            port[16] = "COM2", *cl, *a[5];
+    int             argc = 0, secs = 20, i, bulk = 0, baud = 115200;
     DWORD           first = 0, last = 0, sent = 0;
     HANDLE          h;
     DCB             dcb;
@@ -50,7 +50,7 @@ void entry( void )
     out_file = CreateFileA( "C:\\WINDOWS\\TEMP\\COMTEST.TXT", GENERIC_WRITE, FILE_SHARE_READ, NULL,
                             CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL );
     cl = GetCommandLineA();
-    while( *cl && argc < 4 ) {                  /* program name, then arguments */
+    while( *cl && argc < 5 ) {                  /* program name, then arguments */
         while( *cl == ' ' ) cl++;
         if( !*cl ) break;
         a[argc++] = cl;
@@ -60,6 +60,7 @@ void entry( void )
     if( argc > 1 ) lstrcpynA( port, a[1], sizeof( port ) );
     if( argc > 2 ) secs = to_int( a[2] );
     if( argc > 3 ) bulk = to_int( a[3] );
+    if( argc > 4 ) baud = to_int( a[4] );
 
     t0 = GetTickCount();
     h = CreateFileA( port, GENERIC_READ | GENERIC_WRITE, 0, NULL, OPEN_EXISTING, 0, NULL );
@@ -72,7 +73,7 @@ void entry( void )
     dcb.DCBlength = sizeof( dcb );
     if( !GetCommState( h, &dcb ) ) say( "GetCommState: error %lu\r\n", GetLastError() );
     say( "state was %lu baud, %u bits, parity %u, stop %u\r\n", dcb.BaudRate, dcb.ByteSize, dcb.Parity, dcb.StopBits );
-    dcb.BaudRate = 115200;
+    dcb.BaudRate = (DWORD)baud;
     dcb.ByteSize = 8;
     dcb.Parity = NOPARITY;
     dcb.StopBits = ONESTOPBIT;
@@ -80,7 +81,7 @@ void entry( void )
     dcb.fOutxDsrFlow = FALSE;
     dcb.fOutX = dcb.fInX = FALSE;
     if( !SetCommState( h, &dcb ) ) say( "SetCommState: error %lu\r\n", GetLastError() );
-    else say( "SetCommState 115200 8N1: ok\r\n" );
+    else say( "SetCommState %d 8N1: ok\r\n", baud );
     if( GetCommModemStatus( h, &n ) ) say( "modem status %08lX\r\n", n );
 
     to.ReadIntervalTimeout = 100;
