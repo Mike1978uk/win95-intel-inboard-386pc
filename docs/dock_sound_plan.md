@@ -4,6 +4,24 @@ Goal: sound from the 5160 through the Targus dock's USB audio device,
 played by the BlueSCSI Pico 2 W. The Pico does the device work; the
 5160 sends whole blocks only. See `docs/dock_ports_dos_and_com2_plan.md`.
 
+## One path, several outputs (owner, 12-13)
+
+The 5160 side below (1Ch 47h/48h, a second Win95 wave device) is the same
+whatever plays the sound; only the Pico's output changes. Outputs, cheapest
+first, from `docs/dock_sound_bt_research_2026_12_13.md`:
+
+1. USB audio on either dock: PAEPR090 (0D8C:0001, no recording seen) or
+   ACP45EUZ (0D8C:0105, a CM108: microphone unconfirmed). Needs isochronous
+   transfers on the Pico's USB host; PicoUacHost does both directions, so read
+   it before patching TinyUSB. The same work gives a dock microphone (iso IN).
+2. Bluetooth headphones (A2DP) from the Pico 2 W's own radio: no USB iso, but
+   RAM (heap ~73 KB, shared with TLS) and Wi-Fi coexistence are unmeasured.
+3. Bluetooth headset microphone (HFP): last; needs an unofficial SCO patch.
+
+Recording, when a microphone exists, is a wave-in device on the same path.
+The gamepad is separate: its USB receiver (0079:181C) plugs into the dock and
+reaches Win95 through a joystick minidriver for VJOYD.
+
 ## The device
 
 C-Media 0D8C:0001 "USB Audio", config 1. Interface 0 = audio control
