@@ -4,45 +4,62 @@ One list, grouped by component; graphics first and worked first. In each section
 `### Later` are being worked or are next. One or two lines each, tied to a GitHub issue or marked *local*
 once picked up. Done items move to `docs/worklist_done.md` in the commit that lands them. Detail lives in the linked doc, never here.
 Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for speed (`tools\m8_card_cycle.ps1`).
+Retro: after each batch of releases, one whole-machine retro (Sonnet) carries every new technique to the other parts - do more with less.
 
 ## Graphics (Mach8, VGA half, DirectDraw/3D, video model)
 
-- [ ] **A3 Model fixes from A1/A2** - M8A2 bed (fork `1de1577b4`) = card in all but SUBSYS_STAT bit 0 (latch timing): fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: GDI short strokes change M8BENCH `lines` on the card only, though M8SSV6/7 show them exact and race-free in DOS (`docs/captures/2026-12-03_strokes_card8/`): next an 8 bpp SCRGRAB diff; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
-- [ ] **X2-X3 16 bpp, what is left** (#49) - X2 DirectDraw off-screen surfaces at 16 bpp (create16 takes primary + back only); X3 icons/text in spare rows (saved bits done). Both design items (S9b).
+### Mach8 / 8514 half
+
+- [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Glyph cache shipped `29419f9a`, slot counting in the fast paths `a517d007`; their WIP branches deleted 12-02.
 - [ ] **X52 Fine pieces cut by draws, from the 12-03 retro** *local* - solid fills resend only cut edge pieces (card 12-03: 7,680 pixels for a 200x120 fill, was ~26,880; FB16CHK 0); scanline fills likewise (`6b2cbb43`); flat-source copies and per-run row widening on the card 12-03 (`card_x521`: pixels same in 36, FB16CHK 0); open: a probe that drives OS_POLYSCANLINE over fine pieces. -> docs/captures/2026-12-03_x52_card/, -> docs/retro_2026_12_03_batch.md
 - [ ] **X53 Full-screen read-back at 16 bpp** *local* - an 800x600 screen-to-DIB copy (`tools/winlist/SHOT.EXE`) takes 16 s on the card (bed 42-72 s); the agent's screenshot helper is killed at 7.5 s, so agent screenshots fail at 16 bpp. Serve it from the RAM frame with one 16->24 pass; target under the 7.5 s, then the bench's scr_to_mem.
-- [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
-- [ ] **X36 DirectXT showcase** (#58) - step 3 M8SHOW scene as Direct3D on Windows; step 4 DirectXT vs it.
-- [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** *card trip* (#58) - 28 of 55 Locks read back. X31 not reproduced 12-02: bed flip2d counter advances (frame 92 -> 100), bed flips 8 bpp (model `26fd9ec4c`). `M8EPOCH.EXE 30`, owner present.
-- [ ] **X19 DirectDraw blue screen** *card trip* (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails; boot 549's "hang" was M8BENCH faulting in DIBENG Output on a pen with style FFFF (GDI heap overwritten) after a pg640d. Card soak 12-02 (pg640d, pg640, M8BENCH x6) hung in round 1 inside M8BENCH setup (ellipses into memory bitmaps; no dialog, hourglass); setup now logs each step. Second soak: pg640d/pg640 failed 3 of 8 (exit -1), round 5 hung at DirectDraw start (only the header line). Bed same sequence clean: card-only. Owner: likely resource exhaustion. Not forced again (owner 12-02): capture when one occurs (photo, M8BENCH/M8DDB step lines; M8DDB availphys reads 0 on every card run, so use M8MEM). -> docs/directdraw_raise_bsod_2026_11_15.md
-- [ ] **X30 FS3 via `CUSTOM.GRA`** *card trip* (#58) - step 2 card run owed. -> docs/indy500_fs_renderer_2026_11_18.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** *card trip* (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor. Same trip: the X49 640x400 letterbox look (86Box ignores V_DISP 400).
+- [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
+
+### VGA half
+
 - [ ] **X50 VGA half: unchained (Mode X) page flips (owner, 12-02)** *card trip* - X1 is mode 13h, one 64 KB page, each flip a copy (delta flip on the card); unchained 256 KB gives 3-4 pages at 320x200 and a flip is a start-address write. 11-02 ddraw Mode X died in SetPalette: build it in our HAL as X1 was. Demoscene method. -> docs/directdraw_modex_vga_half_2026_11_21.md
 - [ ] **X51 Start-address scrolling, both halves (owner, 12-02)** *card trip* - scroll by CRT_OFFSET (8514) or 0Ch/0Dh (VGA) instead of redrawing; first use a scrolling DirectDraw program. Owner at the monitor. -> docs/directdraw_modex_vga_half_2026_11_21.md
-- [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
-- [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Glyph cache shipped `29419f9a`, slot counting in the fast paths `a517d007`; their WIP branches deleted 12-02.
+
+### DirectDraw and Direct3D
+
 - [ ] **#58 DirectDraw/3D engine** - L6 whole card for 3D (owner's primary focus 11-19), X10 D3D approximations, X17 describe-at-Unlock. -> docs/l6_card_for_3d_2026_11_19.md
+- [ ] **X2-X3 16 bpp, what is left** (#49) - X2 DirectDraw off-screen surfaces at 16 bpp (create16 takes primary + back only); X3 icons/text in spare rows (saved bits done). Both design items (S9b).
+- [ ] **X18 + X31 flip2d Lock read-back and GetDC rows** *card trip* (#58) - 28 of 55 Locks read back. X31 not reproduced 12-02: bed flip2d counter advances (frame 92 -> 100), bed flips 8 bpp (model `26fd9ec4c`). `M8EPOCH.EXE 30`, owner present.
+- [ ] **X19 DirectDraw blue screen** *card trip* (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails; boot 549's "hang" was M8BENCH faulting in DIBENG Output on a pen with style FFFF (GDI heap overwritten) after a pg640d. Card soak 12-02 (pg640d, pg640, M8BENCH x6) hung in round 1 inside M8BENCH setup (ellipses into memory bitmaps; no dialog, hourglass); setup now logs each step. Second soak: pg640d/pg640 failed 3 of 8 (exit -1), round 5 hung at DirectDraw start (only the header line). Bed same sequence clean: card-only. Owner: likely resource exhaustion. Not forced again (owner 12-02): capture when one occurs (photo, M8BENCH/M8DDB step lines; M8DDB availphys reads 0 on every card run, so use M8MEM). -> docs/directdraw_raise_bsod_2026_11_15.md
+- [ ] **X36 DirectXT showcase** (#58) - step 3 M8SHOW scene as Direct3D on Windows; step 4 DirectXT vs it.
+- [ ] **X30 FS3 via `CUSTOM.GRA`** *card trip* (#58) - step 2 card run owed. -> docs/indy500_fs_renderer_2026_11_18.md
 - [ ] **#58 DirectXT under DOS** - X29 HX title list, X38 desktop store port, X40 own game.
 - [ ] **#58 Distribution** - X25 Have Disk INF (owner checks), refresh after X19.
+
+### Video and titles (AVI, FastDoom, test titles)
+
+- [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
 - [ ] **#47 FastDoom** - X12 VGA-half whole-frame pushes; settings for SB sound.
 - [ ] **#60 AVI playback** - VGA-half write ~1.15 us/B (X1 card); DirectDraw players can use X1's 320x200, GDI players draw via StretchDIBits on the 8514 half. Next: which player, decode cost. -> docs/video_playback_plan_2026_11_12.md
+
+### Model (86Box) fixes
+
+- [ ] **A3 Model fixes from A1/A2** - M8A2 bed (fork `1de1577b4`) = card in all but SUBSYS_STAT bit 0 (latch timing): fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: GDI short strokes change M8BENCH `lines` on the card only, though M8SSV6/7 show them exact and race-free in DOS (`docs/captures/2026-12-03_strokes_card8/`): next an 8 bpp SCRGRAB diff; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
 
 ### Later
 
 - [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
 - [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - same doc.
+- [ ] **D6 VGA-half framebuffer driver on VFLATD (owner, 10-16)** - 640x480/800x600 x 256 fallback, base for D5.
 - [ ] **A1 Chapter 9 coverage (desk), after the PR (owner, 10-11)** - ATI extended registers into `docs/mach8_card_coverage.md`.
 - [ ] **A4 Appendices (desk), after the PR (owner, 10-11)** - EEPROM map, BIOS interface, CRT parameters, clocks, RAMDAC vs model.
 - [ ] **A7 follow-up (inside done A7)** - INMOS IMSG176 DAC model.
 - [ ] **C4 Pick the winner for driver and demo**, TXTBENCH-style counts.
 - [ ] **L3 Desk** - left: six EEPROM words with no ROM reader; ROM mode-table entry bytes; B0/B1/B4/B5/BF per mode (code-driven). Map, 72DDh contract, BA/BB/BD done. -> docs/l3_desk_leftovers.md
 - [ ] **D1 TXTBENCH extensions** - bitmap, long fill, palette tests; count port writes.
-- [ ] **D5 DirectDraw, Mach8 first (owner, 10-17)** - (a) Mach8 HAL ships (`m8dd32.c`/`dd16.c`); open (b) VGA-half back end (= X1/X12), registry choice, default Mach8 HAL. -> docs/mach8_directdraw_plan.md
-- [ ] **D6 VGA-half framebuffer driver on VFLATD (owner, 10-16)** - 640x480/800x600 x 256 fallback, base for D5.
 - [ ] **D8c Parity with ATIM8 modes (owner, 10-16)** - open: 16 colours at 800x600, 1024x768 (4-bit mode); 256 colours built `9bd77c2`. D8 regression list per build: `docs/mach8_driver_design.md`.
 - [ ] **P1-S Spread every learning across the whole driver (S1-S8)** - a win is done when each place has it.
-- [ ] **X7 3D stage 2: engine-drawn 3D at 8 bpp** - wireframe lines, raycaster columns not started; HAL `e05650a`. -> docs/mach8_3d_research.md
 - [ ] **X11 Burst-shaped sends (11-12)** - left: FIFO-wait trim at stop points, burst shape of Flip. -> docs/next_session_2026_11_12.md
+- [ ] **Mach8: queue writes per call** - fill `55d5624`, replay `1a18626`, joins `ffe9df0`, spans `3768ba1`, copies and solid lines `56ee0f4e`; styled lines queued 12-03 (card lines_dash 1.05x, pixels same).
+- [ ] **X20 Paging in the 8 bpp Lock path** - hash only locked rows; shrink shadow to two pages (= X48); VCACHE 128/256 moves cliff ~512 KB. -> docs/captures/2026-12-01_pg640_bed/, docs/mach8_frame_rate_plan.md
+- [ ] **D5 DirectDraw, Mach8 first (owner, 10-17)** - (a) Mach8 HAL ships (`m8dd32.c`/`dd16.c`); open (b) VGA-half back end (= X1/X12), registry choice, default Mach8 HAL. -> docs/mach8_directdraw_plan.md
+- [ ] **X7 3D stage 2: engine-drawn 3D at 8 bpp** - wireframe lines, raycaster columns not started; HAL `e05650a`. -> docs/mach8_3d_research.md
 - [ ] **X13 Monster Truck Madness on our D3D HAL (parked 11-13, owner)** - Locks the whole back buffer before triangles; open: lockscan black screen, stall before first Flip. -> docs/next_session_2026_11_13.md
 - [ ] **X16 Showcase on existing 3D software (owner, 11-14)** - own-8514/A-mode titles, then a DOS 3D API (Creative CGL first) on the Mach8. -> docs/showcase_3d_candidates_2026_11_14.md
 - [ ] **X21 Per-program display mode (owner, 11-17)** - launcher table or driver pop-up; depth change needs restart on Win95 retail; 8 bpp from 16 bpp already switches (`32bfaac`).
@@ -52,8 +69,6 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
 - [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
-- [ ] **Mach8: queue writes per call** - fill `55d5624`, replay `1a18626`, joins `ffe9df0`, spans `3768ba1`, copies and solid lines `56ee0f4e`; styled lines queued 12-03 (card lines_dash 1.05x, pixels same).
-- [ ] **X20 Paging in the 8 bpp Lock path** - hash only locked rows; shrink shadow to two pages (= X48); VCACHE 128/256 moves cliff ~512 KB. -> docs/captures/2026-12-01_pg640_bed/, docs/mach8_frame_rate_plan.md
 
 ## Sound
 
@@ -67,34 +82,57 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 
 ## Storage and peripherals
 
+### SCSI card and T130X driver
+
 - [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect so a DaynaPORT READ waits at the target and IRQ 3 ends it: no polling), firmware to match, then NDIS. Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card; next: held READ with phase-mismatch IRQ, bed first. Also: padded DAYNAPRB on the card (NE51 staged); bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
 - [ ] **#61 Tighten T130X** (owner, 12-04) - done on the card 12-04: fewer port accesses per byte, inline I/O, block mode for flagged DaynaPORT READs (firmware 0004); empty READ 5.44 -> 4.06 ms, 8.2 KB. Frames: two-frame READ ~13 ms block vs ~175 ms PIO (~190 vs ~16 KB/s). Next: footprint. -> docs/captures/2026-12-04_blk2_card/
+- [ ] **#41 Pace spinning drivers** - T130.MPD 500 Hz poll per command: `push 7D0h` (2,000 us) before `push 10857h` (HwTimer) at file offsets 0x8B4 and 0x970, dwords at 0x8B6/0x972 (12-02); test a longer interval on the bed with an AIN-on CD, latency vs bus time. HSFLOP, ELNK3.
+- [ ] **#50 DOS access to the SCSI drives (owner, 12-13)** - the DOS half of `T130X.MPD`: BlueSCSI disk, Zip, MO, CD changer in the DOS boot entries only (docs/dos_windows_driver_pairing.md). First: Trantor's `TSCSI.SYS` on `T130ASPI.SYS` (LUNs above 0?), then ASPIDISK/DUSE and an ASPI CD driver + MSCDEX; own driver only if all fail on the XT.
+
+### BlueSCSI firmware
+
+- [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
+
+### Network (DaynaPORT, Wi-Fi, NDIS, DOS networking, throughput)
+
 - [ ] **#50 Network drivers: Win95 NDIS + DOS packet driver (owner, 12-03)** - NDIS miniport over T130X, two layers (SCSI command layer, NDIS on top; TLS later reuses the first, owner 12-04); DOS: own T130B ASPI manager so Lenderman/Brutman packet drivers work, mTCP test. COMrade (serial) unaffected; V9x moves to the DaynaPORT, then pull the 3C509B. -> docs/t130b_miniport_plan.md
+- [ ] **#50 DOS networking (owner, 12-06)** - own ASPI manager `T130ASPI.SYS` done 12-11: 5160 DHCP + ping with `DP.COM -l 1`, PASS on an 8088 bed, published `dist/t130b_aspi/`. Next: mTCP tools and a DOS browser; the `-l` option goes to Brutman after the BlueSCSI LUN offer (below). -> drivers/t130b_aspi/README.md
 - [ ] **#50 DaynaPORT receive filter in the firmware (owner, 12-04)** - drop broadcast/multicast the 5160 has not asked for before it crosses the bus (NDIS sets the filter and multicast list). -> docs/t130b_miniport_plan.md
 - [ ] **#50 DAYNANET receive checks (local, 12-06)** - on the card boot 635: 0 errors at idle, 1 in 4,907 frames over 1 MB copies; 5160 -> PC 88-99 KB/s vs 102-127 published, unexplained. Next: A/B against `DAYNANET.OLD`, split failed READs from garbled records. -> docs/captures/2026-12-06_rxchecks_card/README.md
-- [ ] **#50 Wi-Fi window in the tray (owner, 12-07)** - one window: networks with signal and lock, Connect, Scan (list fills itself when the scan ends), Pause/Resume, status line; left click opens it, Start menu entry too. A Control Panel applet later if still wanted.
-- [ ] **#50 First Wi-Fi join after boot reports a bad key (local, 12-07)** - 7 of 8 BlueSCSI logs since 12-04: BADAUTH, then the retry with the same key joins. Risk: patch 0015 could tell the tray "Key refused" for a right key. Patch 0017 (12-07) waits 3 s and retries: the bad-key message is gone, but the retry ends "connection failed" and the normal reconnect then joins, so the tray could still see a failure. 12-11 logs: refused in 3 of 7 saved logs (two may be one start), with and without the USB dock enumerating alongside, so not USB load. Next: timestamps in the BlueSCSI log.
-- [ ] **#50 Multicast on the Wi-Fi chip (local, 12-06)** - test whether multicast (mDNS 224.0.0.251) reaches the card without ENABLE MULTICAST (0x0D); needs a DNTEST command. Park unless a symptom appears. -> docs/avkghost_code_comparison_2026_12_06.md
-- [ ] **#50 TLS on the BlueSCSI (@andrew-hoffman, 11-30)** - the Pico does the TLS crypto (jcs, upstream [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464), opcode 0x1D); Win95 TCP over DAYNANET. Rebased onto `main` with #464 (`C:\bs\src` tls464), 311 KB static + 211 KB heap measured; on the card as TLS52.hda (ID 5 LUN 2), no 5160 client. Kept as the browser's fallback; the proxy (next item) is the main route. -> docs/bluescsi_tls_review_2026_12_06.md
-- [ ] **#50 DOS networking (owner, 12-06)** - own ASPI manager `T130ASPI.SYS` done 12-11: 5160 DHCP + ping with `DP.COM -l 1`, PASS on an 8088 bed, published `dist/t130b_aspi/`. Next: mTCP tools and a DOS browser; the `-l` option goes to Brutman after the BlueSCSI LUN offer (below). -> drivers/t130b_aspi/README.md
-- [ ] **#50 A light Windows browser (owner, 12-06)** - the Pico as a simplifying HTTPS proxy (TLS 1.3 via mbedTLS, gzip, scripts stripped, JPEG to small GIF, cookies) sharing the 5160's IP; the 5160 browser is MicroWeb's core with our Win32 layer at 800x600, save-to-disk. Phase 0 done 12-07; phase 1 done 12-07 on the card: the 5160 pings the Pico at 172.31.86.1 (6 ms, lwIP), router unaffected; +24 KB RAM, +25 KB flash. Phases 2-3 done 12-07: http:// and https:// pages fetched through the Pico (BearSSL, bad certificates refused). Next: owner tries IE with proxy 172.31.86.1:8080; phase 4, the simplifier. -> docs/browser_phase0_2026_12_07.md
-- [ ] **#50 Print status back to the print dialog (owner, 12-06)** - printing works (done list, 12-10); next: "printed/failed" reported to the print dialog, over the typed-record channel. -> drivers/bsmon/README.md
 - [ ] **#50 DaynaPORT throughput (owner, 12-11)** - measure first, in a FULL boot: status reads per 128-byte block, per-command cost, byte moves, 5160 processing (counters in T130X, one card run, download and upload). Counters 12-11: status reads negligible, per-command cost is the lever (download 1,120 commands/MB vs upload 693; docs/daynaport_t130x_counters_2026_12_11.md). Then in that order: wired send fault (5160 -> PC 62 KB/s wired vs 102-127 Wi-Fi), several frames per READ/WRITE with the "more data" flag, LZ4 in 8 KB batches (ratio test 12-11: go, mixed browsing 2.73:1 mean, 1.72x per batch; small old-web pages 1.41x). Goal: upload to the 3C509B's 166 KB/s. Wired fault found 12-11: a full 4-frame USB send queue dropped frames (21 of 537); fixed (`P2H21_txwait1`, on the card 12-11): wired upload 61-68 -> 122-127 KB/s. Graphics lessons apply: one status check per batch; the Pico packs (and compresses) the next batch while this one moves. -> docs/daynaport_compression_ratio_2026_12_11.md
 - [ ] **#50 Address and link lessons from PiSCSI (owner, 12-11)** - firmware re-learns the 5160's IP and gateway on lease change and on a Wi-Fi/wired switch, not only at boot; drop stale frames on enable; "more data" only when a frame is queued. -> docs/piscsi_networking_comparison_2026_12_11.md
-- [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
+- [ ] **#50 First Wi-Fi join after boot reports a bad key (local, 12-07)** - 7 of 8 BlueSCSI logs since 12-04: BADAUTH, then the retry with the same key joins. Risk: patch 0015 could tell the tray "Key refused" for a right key. Patch 0017 (12-07) waits 3 s and retries: the bad-key message is gone, but the retry ends "connection failed" and the normal reconnect then joins, so the tray could still see a failure. 12-11 logs: refused in 3 of 7 saved logs (two may be one start), with and without the USB dock enumerating alongside, so not USB load. Next: timestamps in the BlueSCSI log.
+- [ ] **#50 Multicast on the Wi-Fi chip (local, 12-06)** - test whether multicast (mDNS 224.0.0.251) reaches the card without ENABLE MULTICAST (0x0D); needs a DNTEST command. Park unless a symptom appears. -> docs/avkghost_code_comparison_2026_12_06.md
+
+### Dock (USB dock ports, PA075, dock sound, parallel through the Pico)
+
+- [ ] **#50 Targus PA075 dock (owner, 12-11)** - arrived: serial, parallel, PS/2 keyboard and mouse, two USB, no network. First `lsusb`-style enumeration from the BlueSCSI log to name its chips; serial/parallel reuse the 5160-side drivers, chip drivers per chip; PS/2 mouse as a USB HID device could free COM1 (the ACP45EUZ has PS/2 ports too).
 - [ ] **#50 Targus dock on the BlueSCSI's USB host (owner, 12-03/12-05)** - wired Ethernet (ADM8515) as a second DaynaPORT back end, then PL2303 serial (COM2) and printer (LPT2) as LUNs over one event channel; first an enumeration-only firmware; then USB storage and HID - every USB device we can (owner 12-05). Enumerates 12-07 with the powered OTG adapter and a one-line TinyUSB hub fix: Cypress hub 04B4:6560, ADM8515 07A6:8515 on port 2 (vendor class, bulk 81/02, interrupt 83). 12-10: the 5160 runs its DaynaPORT over the dock's Ethernet on TinyUSB 0.21, 96/62 KB/s (Wi-Fi 88-99). 12-11: serial and printer work from the 5160 (DNTEST) and printing from Windows (BSMON DOCK:). 12-13: DOS LPT2 and COM2 through `DOCKDOS.COM` on the card (docs/captures/2026-12-13_dockdos_com2_card/); Windows COM2 (`DOCKCOM.VXD`, VCOMM port driver) both ways on the card 12-13 (docs/captures/2026-12-13_dockcom_card/); open: a 16 KB burst into the 5160 froze Windows, and a 512-byte one repeats bytes (firmware U232 receive first); then an INF and the doorbell instead of the 50 ms poll (docs/dock_ports_dos_and_com2_plan.md) -> docs/adm8515_boot_hang_2026_12_08.md, bluescsi/DESIGN.md s4
-- [ ] **#50 BlueSCSI management over its own network address (owner, 12-11)** - status, log and restart straight from the PC over the Pico's own IP (Wi-Fi or wired), so a BlueSCSI that stops answering SCSI can still be read and restarted without the 5160 or a power cycle. A hung firmware cannot answer: pair it with the watchdog. Grows into the Pico's web page (owner, 12-13): firmware upload and flash from the PC's browser (A/B slot), disk-image upload and swap for the virtual CD/floppy. -> docs/restart_hangs_2026_12_11.md, docs/bluescsi_remote_ideas_2026_12_13.md
-- [ ] **#50 DOS access to the SCSI drives (owner, 12-13)** - the DOS half of `T130X.MPD`: BlueSCSI disk, Zip, MO, CD changer in the DOS boot entries only (docs/dos_windows_driver_pairing.md). First: Trantor's `TSCSI.SYS` on `T130ASPI.SYS` (LUNs above 0?), then ASPIDISK/DUSE and an ASPI CD driver + MSCDEX; own driver only if all fail on the XT.
-- [ ] **#50 Files to and from the 5160 over the network (owner, 12-13)** - BlueSCSI disk reachable from the network, a network LUN from a PC image, mTCP NetDrive under DOS, raw images of SCSI media for archiving. NetDrive works on the card 12-13 over the DaynaPORT (DOSNET, `DPL.COM` 0x61): a file each way, md5 equal (docs/captures/2026-12-13_netdrive_card/); next: timing, then the network LUN. -> docs/bluescsi_remote_ideas_2026_12_13.md
+- [ ] **#50 Sound through the dock's C-Media (owner, 12-11)** - the Pico converts and streams 48 kHz to the dock; the 5160 sends sound blocks (`1C 47`); Win95 second wave device. Risk first: TinyUSB's RP2 host has no isochronous OUT, so step 1 is a Pico-only test tone. -> docs/dock_sound_plan.md
+- [ ] **#50 Parallel devices through the Pico (owner, 12-13)** - Zip, LS-120, webcam in EPP/ECP with the Pico doing the protocol. First check: the ACP45EUZ's PL2305 is printer class only (no register access); read the PA075's parallel chip descriptors, else a USB-parallel adapter with a register mode, or the USB versions of the drives as LUNs. -> same doc
+- [ ] **#50 Print status back to the print dialog (owner, 12-06)** - printing works (done list, 12-10); next: "printed/failed" reported to the print dialog, over the typed-record channel. -> drivers/bsmon/README.md
+
+### Remote access and files
+
 - [ ] **#50 Light 5160 agent over SCSI (owner, 12-13)** - the Pico carries TCP and the protocol; a small 5160 service/TSR takes typed records: command prompt, shutdown/restart from any screen, key/mouse injection, macros. Done when the agent's CPU cost is measured below the V9x agent's. After the doorbell bit. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 Phone as keyboard, mouse and gamepad (owner, 12-13)** - a page on the Pico, no app; feeds the light agent's injection. -> same doc
 - [ ] **#50 LRDP, lightweight remote desktop (owner, 12-13)** - window structure (~1 KB, on change) drawn in a browser, clicks as control presses; screenshot on request, RLE over SCSI, Pico makes the JPEG. -> docs/bluescsi_remote_ideas_2026_12_13.md
+- [ ] **#50 Files to and from the 5160 over the network (owner, 12-13)** - BlueSCSI disk reachable from the network, a network LUN from a PC image, mTCP NetDrive under DOS, raw images of SCSI media for archiving. NetDrive works on the card 12-13 over the DaynaPORT (DOSNET, `DPL.COM` 0x61): a file each way, md5 equal (docs/captures/2026-12-13_netdrive_card/); next: timing, then the network LUN. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 Disk images from the network (owner, 12-13)** - the Pico fetches a CD/floppy image from a LAN share or URL and swaps it in; streaming CD images later. -> same doc
-- [ ] **#50 Parallel devices through the Pico (owner, 12-13)** - Zip, LS-120, webcam in EPP/ECP with the Pico doing the protocol. First check: the ACP45EUZ's PL2305 is printer class only (no register access); read the PA075's parallel chip descriptors, else a USB-parallel adapter with a register mode, or the USB versions of the drives as LUNs. -> same doc
+- [ ] **#50 BlueSCSI management over its own network address (owner, 12-11)** - status, log and restart straight from the PC over the Pico's own IP (Wi-Fi or wired), so a BlueSCSI that stops answering SCSI can still be read and restarted without the 5160 or a power cycle. A hung firmware cannot answer: pair it with the watchdog. Grows into the Pico's web page (owner, 12-13): firmware upload and flash from the PC's browser (A/B slot), disk-image upload and swap for the virtual CD/floppy. -> docs/restart_hangs_2026_12_11.md, docs/bluescsi_remote_ideas_2026_12_13.md
+
+### Browser and video proxy
+
+- [ ] **#50 TLS on the BlueSCSI (@andrew-hoffman, 11-30)** - the Pico does the TLS crypto (jcs, upstream [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464), opcode 0x1D); Win95 TCP over DAYNANET. Rebased onto `main` with #464 (`C:\bs\src` tls464), 311 KB static + 211 KB heap measured; on the card as TLS52.hda (ID 5 LUN 2), no 5160 client. Kept as the browser's fallback; the proxy (next item) is the main route. -> docs/bluescsi_tls_review_2026_12_06.md
+- [ ] **#50 A light Windows browser (owner, 12-06)** - the Pico as a simplifying HTTPS proxy (TLS 1.3 via mbedTLS, gzip, scripts stripped, JPEG to small GIF, cookies) sharing the 5160's IP; the 5160 browser is MicroWeb's core with our Win32 layer at 800x600, save-to-disk. Phase 0 done 12-07; phase 1 done 12-07 on the card: the 5160 pings the Pico at 172.31.86.1 (6 ms, lwIP), router unaffected; +24 KB RAM, +25 KB flash. Phases 2-3 done 12-07: http:// and https:// pages fetched through the Pico (BearSSL, bad certificates refused). Next: owner tries IE with proxy 172.31.86.1:8080; phase 4, the simplifier. -> docs/browser_phase0_2026_12_07.md
+
+### Tray and Control Panel
+
+- [ ] **#50 Wi-Fi window in the tray (owner, 12-07)** - one window: networks with signal and lock, Connect, Scan (list fills itself when the scan ends), Pause/Resume, status line; left click opens it, Start menu entry too. A Control Panel applet later if still wanted.
 - [ ] **#50 BlueSCSI Control Panel and device modes (owner, 12-11)** - the Pico does each device's protocol work, the 5160 sees only finished SCSI devices: a USB stick or a fast parallel device (Zip, LS-120) as a removable LUN that reports "no medium" when absent or not selected, so plugging and mode changes need no reboot. Modes in `bluescsi.ini` (e.g. parallel = printer or a device), set from one `BLUESCSI.CPL` (Network, Ports, Devices, Card tabs); DNTRAY becomes its tray view. DOS sees the same: LUNs through ASPI, printer and serial through a TSR on INT 17h/14h (programs that write port registers directly cannot be served); loaded only from the DOS boot-menu sections, including a new plain-prompt entry (network up - 3Com now, DaynaPORT DOS driver when it works - and the dock, no agent, keyboard the owner's; `DOSNET` stays for the agent), never on the way into Windows (a real-mode T130B driver forces compatibility mode), and the TSR refuses to stay when Windows starts (INT 2Fh 1605h). After LPT2 and COM2. -> docs/dock_serial_parallel_2026_12_11.md
-- [ ] **#50 Sound through the dock's C-Media (owner, 12-11)** - the Pico converts and streams 48 kHz to the dock; the 5160 sends sound blocks (`1C 47`); Win95 second wave device. Risk first: TinyUSB's RP2 host has no isochronous OUT, so step 1 is a Pico-only test tone. -> docs/dock_sound_plan.md
-- [ ] **#50 Targus PA075 dock (owner, 12-11)** - arrived: serial, parallel, PS/2 keyboard and mouse, two USB, no network. First `lsusb`-style enumeration from the BlueSCSI log to name its chips; serial/parallel reuse the 5160-side drivers, chip drivers per chip; PS/2 mouse as a USB HID device could free COM1 (the ACP45EUZ has PS/2 ports too).
-- [ ] **#41 Pace spinning drivers** - T130.MPD 500 Hz poll per command: `push 7D0h` (2,000 us) before `push 10857h` (HwTimer) at file offsets 0x8B4 and 0x970, dwords at 0x8B6/0x972 (12-02); test a longer interval on the bed with an AIN-on CD, latency vs bus time. HSFLOP, ELNK3.
+
+### Disks and floppy
+
 - [ ] **#52 xtide_mpd** - WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1.
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built.
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF.
@@ -105,20 +143,20 @@ Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for spe
 - [ ] **WAIT86.COM on a real Setup** (*local*) - proven in 86Box only.
 - [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
 - [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
+- [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates on the card (0023): 320x240 raw/MJPEG, iso up to 956 B/ms. Needs an isochronous USB host on RP2350 (lead: circuitpython PR #11450). -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06/12-07)** - the Pico 2 W's own radio (CYW43 + BTstack), no dongle: gamepad as a joystick, tethering (as Kevin's PicoPCMCIA), then headphones and headset mic as a second Win95 sound device, default while paired and back when not. Plan doc before code; after USB storage.
 - [ ] **#50 BlueSCSI tray app (owner, 12-07)** - one tray icon for every BlueSCSI feature (Wi-Fi, print, Bluetooth, camera), growing from the Wi-Fi window. Link icon done 12-10: socket on the wire, bars on Wi-Fi, baseline for none (firmware 0037 flag 0x80 in the Wi-Fi info reply, `dntray.c`).
-- [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates on the card (0023): 320x240 raw/MJPEG, iso up to 956 B/ms. Needs an isochronous USB host on RP2350 (lead: circuitpython PR #11450). -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **#50 Online video through the proxy (owner, 12-07)** - Invidious-style pages to browse, a LAN converter (yt-dlp, ffmpeg) to Video 1/Cinepak; ProtoWeb's WarpStream as the no-helper option. EyeTV W ruled out as USB (lead is power only; Wi-Fi). -> docs/video_via_pico_research_2026_12_07.md
 
 ## System (memory, timing, beds, benches)
 
 - [ ] **Bench noise** (*local*) - one question left: mem_to_mem is still bimodal on the card (82, 109 vs 328 in card_noise1/2) with idle M8FINE, so a second cause; the two runs otherwise agree within 12%, geomean 1.011. Next: one bench with a per-test idle line.
-- [ ] **Locked RAM** (*local*) - bed 12-03: the four unneeded loads out saved 13 KB, inside the ~135 KB swing between readings (88 KB expected), so not shown; MTRR also needs its registry entry removed or boot stops. Next: find the swing (Deb386), then measure. -> docs/captures/2026-12-03_locked_ram_bed/README.md
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
+- [ ] **Locked RAM** (*local*) - bed 12-03: the four unneeded loads out saved 13 KB, inside the ~135 KB swing between readings (88 KB expected), so not shown; MTRR also needs its registry entry removed or boot stops. Next: find the swing (Deb386), then measure. -> docs/captures/2026-12-03_locked_ram_bed/README.md
+- [ ] **Timer** (*local*) - T2 DOS box and serial at MinTimeSlice; T3 cost per tick; lead: lordofmice TimerRes.
 - [ ] **#57 Mach8 levers to other drivers** - after DirectDraw. -> docs/cross_driver_levers_2026_11_01.md
 - [ ] **SIV tests for red-ray** (*local*) - read the later pages of [the VOGONS thread](https://www.vogons.org/viewtopic.php?t=112093), run his outstanding SIV requests on the card through the agent (skip MCA), owner reads each reply before it is posted. V5.88 release run 12-10 (logs `card_archive/siv_2026_12_10/`); File > Save Local owed at the machine. Next: owner replies to red-ray with that output; Beta-10 on hold until then.
 - [ ] **Winstone 96 for Simon** (*local*, owed) - run it on the card; on his 5150 it stopped after Lotus 1-2-3 (Windows alive) and timed out 30 min later. Tell him whether ours stops there too.
-- [ ] **Timer** (*local*) - T2 DOS box and serial at MinTimeSlice; T3 cost per tick; lead: lordofmice TimerRes.
 
 ### Later
 
