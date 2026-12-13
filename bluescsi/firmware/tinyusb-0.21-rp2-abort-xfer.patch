@@ -1,0 +1,37 @@
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c
+@@ -643,12 +643,30 @@
+   return false; // TODO not implemented yet
+ }
+ 
++// A transfer on EPX that a device NAKs with nothing else queued is retried by the controller for
++// as long as the device keeps NAKing, holding EPX from every other device. Stop it, and give EPX
++// to whatever is waiting. Interrupt endpoints have their own slots and are not aborted here.
+ bool hcd_edpt_abort_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr) {
+   (void)rhport;
+-  (void)dev_addr;
+-  (void)ep_addr;
+-  // TODO not implemented yet
+-  return false;
++  hw_endpoint_t *ep = edpt_find(dev_addr, ep_addr);
++  TU_VERIFY(ep != NULL && ep->interrupt_num == 0);
++  rp2usb_critical_enter();
++  if (ep == epx && ep->state == EPSTATE_ACTIVE) {
++    sie_stop_xfer();
++    usbh_dpram->epx_buf_ctrl = 0;
++  #ifdef HAS_STOP_EPX_ON_NAK
++    epx_nak_idle = false;
++  #endif
++    rp2usb_reset_transfer(ep);
++    hw_endpoint_t *next_ep = epx_next_pending(ep);
++    if (next_ep != NULL) {
++      epx_switch_ep(next_ep);
++    }
++  } else if (ep->state >= EPSTATE_PENDING) {
++    rp2usb_reset_transfer(ep);
++  }
++  rp2usb_critical_exit();
++  return true;
+ }
+ 
+ bool hcd_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_t *buffer, uint16_t buflen) {

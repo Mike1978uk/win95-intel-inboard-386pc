@@ -1,0 +1,176 @@
+From 82920cb7ae5162cbdc3152594a008fc7e92fcab4 Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard@localhost>
+Date: Sun, 13 Dec 2026 13:43:11 +0000
+Subject: [PATCH] Abort an unanswered dock request and report paper out
+
+A USB control request NAKed forever (an ECR write while the printer
+is out of paper) held the queue and froze printing. Abort it after
+3 s; keep the USS720 in FIFO mode between jobs; report paper out and
+printer error in the status reply.
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 63 ++++++++++++++++-------
+ 1 file changed, 43 insertions(+), 20 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 998887be..ddcd101c 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -72,7 +72,7 @@ static bool cq_busy;
+ static uint8_t s_cbuf[8] __attribute__((aligned(4)));
+ static uint32_t cq_fails;
+ static uint32_t cq_sent_at;     // ms since boot when the request in flight was sent
+-static bool cq_stuck_logged;
++#define CQ_ABORT_MS 3000
+ 
+ static void cq_kick();
+ 
+@@ -111,7 +111,6 @@ static void cq_kick()
+     {
+         cq_busy = true;
+         cq_sent_at = to_ms_since_boot(get_absolute_time());
+-        cq_stuck_logged = false;
+     }
+ }
+ 
+@@ -337,14 +336,15 @@ static struct {
+ // then refuses bulk data for as long as it stays so: a bulk OUT sent then would hold the USB pipe
+ // the network shares. So data goes only into an empty FIFO, one FIFO's worth at a time, with a
+ // register read in between; a stuck printer stops only this queue.
+-enum { PR_IDLE, PR_TO_FIFO, PR_CHECK, PR_WAIT, PR_SEND, PR_TO_PS2 };
++enum { PR_IDLE, PR_TO_FIFO, PR_CHECK, PR_WAIT, PR_SEND };
+ static uint8_t s_pring[PRING];
+ static uint16_t pr_head, pr_tail;
+ static uint8_t pr_state;
+ static uint8_t pr_chunk[USS_FIFO];
+ static uint8_t pr_n;
+-static uint32_t pr_wait_until, pr_full_since, pr_total;
++static uint32_t pr_wait_until, pr_full_since, pr_total, pr_retry_at;
+ static bool pr_stuck;
++static bool pr_fifo_mode;       // ECR left in FIFO mode after a job: register access switches back
+ 
+ static void par_setup_regs(bool ok, const uint8_t *d, uint16_t len)
+ {
+@@ -400,6 +400,7 @@ static bool uss_set_config(uint8_t daddr, uint8_t itf_num)
+ static void uss_setup()
+ {
+     uint8_t a = par.daddr;
++    pr_fifo_mode = false;
+     bool ok = cq_add(a, 0x01, TUSB_REQ_SET_INTERFACE, 2, par.itf, NULL, 0, NULL)
+         && cq_add(a, 0x40, USS_SET_REG, (7 << 8) | 0x00, 0, NULL, 0, NULL)
+         && cq_add(a, 0x40, USS_SET_REG, (6 << 8) | USS_ECR_PS2, 0, NULL, 0, NULL)
+@@ -434,6 +435,7 @@ static void uss_close(uint8_t daddr)
+     memset(&par, 0, sizeof(par));
+     pr_head = pr_tail = 0;
+     pr_state = PR_IDLE;
++    pr_fifo_mode = false;
+ }
+ 
+ extern "C" const usbh_class_driver_t g_dock_mct_driver = {
+@@ -462,12 +464,13 @@ static void pr_mode_done(bool ok, const uint8_t *d, uint16_t len)
+     (void)d; (void)len;
+     if (pr_state == PR_TO_FIFO)
+     {
++        pr_fifo_mode = ok;
+         if (ok) pr_check();
+-        else pr_state = PR_IDLE;
+-    }
+-    else if (pr_state == PR_TO_PS2)
+-    {
+-        pr_state = PR_IDLE;
++        else
++        {
++            pr_state = PR_IDLE;
++            pr_retry_at = to_ms_since_boot(get_absolute_time()) + 1000;
++        }
+     }
+ }
+ 
+@@ -493,9 +496,9 @@ static void pr_regs(bool ok, const uint8_t *d, uint16_t len)
+     uint16_t n = pr_used();
+     if (n == 0)
+     {
+-        pr_state = PR_TO_PS2;
+-        if (!cq_add(par.daddr, 0x40, USS_SET_REG, (6 << 8) | USS_ECR_PS2, 0, NULL, 0, pr_mode_done))
+-            pr_state = PR_IDLE;
++        // Left in FIFO mode: the chip does not answer a mode change while the printer is out of
++        // paper. Register access from the 5160 switches back first (dock_par_set).
++        pr_state = PR_IDLE;
+         return;
+     }
+     if (n > USS_FIFO) n = USS_FIFO;
+@@ -517,8 +520,9 @@ static void pr_regs(bool ok, const uint8_t *d, uint16_t len)
+ static void pr_poll(uint32_t now)
+ {
+     if (!par.up || !par.ep_out) return;
+-    if (pr_state == PR_IDLE && pr_used())
++    if (pr_state == PR_IDLE && pr_used() && (int32_t)(now - pr_retry_at) >= 0)
+     {
++        if (pr_fifo_mode) { pr_check(); return; }
+         pr_state = PR_TO_FIFO;
+         if (!cq_add(par.daddr, 0x40, USS_SET_REG, (6 << 8) | USS_ECR_FIFO, 0, NULL, 0, pr_mode_done))
+             pr_state = PR_IDLE;
+@@ -533,7 +537,9 @@ static void pr_poll(uint32_t now)
+ // queued, the one in flight (FFh none), baud, bytes waiting to be read, bytes waiting to be sent,
+ // the parallel registers as last read (7) and a spare, then bytes received, bytes sent, receive
+ // overruns and failed control requests; then print data waiting, print space free, print state
+-// (0 idle, else printing; bit 7 the printer has taken nothing for 10 s), a spare, bytes printed.
++// (bits 0-4: 0 idle, else printing; bit 5 the printer signals an error, bit 6 paper out, both from
++// the status register as last read; bit 7 the printer has taken nothing for 10 s), a spare, bytes
++// printed.
+ extern "C" int dock_status(uint8_t *b, int max)
+ {
+     uint8_t s[52] = { 0 };
+@@ -552,7 +558,9 @@ extern "C" int dock_status(uint8_t *b, int max)
+     uint16_t pu = pr_used(), pf = (uint16_t)(PRING - 1 - pu);
+     memcpy(s + 40, &pu, 2);
+     memcpy(s + 42, &pf, 2);
+-    s[44] = (uint8_t)(pr_state | (pr_stuck ? 0x80 : 0));
++    uint8_t pst = par.reg[0];
++    s[44] = (uint8_t)(pr_state | (par.up && !(pst & 0x08) ? 0x20 : 0) | (par.up && (pst & 0x20) ? 0x40 : 0)
++                      | (pr_stuck ? 0x80 : 0));
+     memcpy(s + 46, &pr_total, 4);
+     int n = max < (int)sizeof(s) ? max : (int)sizeof(s);
+     memcpy(b, s, n);
+@@ -628,6 +636,12 @@ extern "C" int dock_par_set(uint8_t reg, uint8_t val)
+ {
+     if (!par.up || reg > 8 || pr_state != PR_IDLE) return -1;
+     s_par_done = false;
++    if (pr_fifo_mode && reg != 6)
++    {
++        if (!cq_add(par.daddr, 0x40, USS_SET_REG, (6 << 8) | USS_ECR_PS2, 0, NULL, 0, NULL)) return -1;
++        pr_fifo_mode = false;
++    }
++    if (reg == 6) pr_fifo_mode = false;
+     if (!cq_add(par.daddr, 0x40, USS_SET_REG, (uint16_t)((reg << 8) | val), 0, NULL, 0, par_set_done)) return -1;
+     return wait_for(&s_par_done, 200000) && s_par_ok ? 0 : -1;
+ }
+@@ -645,12 +659,21 @@ extern "C" int dock_par_get(uint8_t *regs)
+ 
+ extern "C" void usb_dock_poll()
+ {
+-    if (cq_busy && !cq_stuck_logged
+-        && to_ms_since_boot(get_absolute_time()) - cq_sent_at > 2000)
++    // A request the device never answers would hold every later one (the dock's serial and
++    // parallel share this queue): give up after 3 s. The abort completes it as failed, which runs
++    // its callback; if TinyUSB no longer holds it, fail it here.
++    if (cq_busy && to_ms_since_boot(get_absolute_time()) - cq_sent_at > CQ_ABORT_MS)
+     {
+-        cq_stuck_logged = true;
+-        dlog("Dock: USB control request %02X to device %u unanswered after 2 s",
+-             s_cq[cq_tail].req.bRequest, s_cq[cq_tail].daddr);
++        ctl_rq *r = &s_cq[cq_tail];
++        dlog("Dock: USB control request %02X to device %u unanswered after %u ms, aborted",
++             r->req.bRequest, r->daddr, (unsigned)CQ_ABORT_MS);
++        if (!tuh_edpt_abort_xfer(r->daddr, 0))
++        {
++            tuh_xfer_t x = {};
++            x.daddr = r->daddr;
++            x.result = XFER_RESULT_FAILED;
++            cq_complete(&x);
++        }
+     }
+     uint32_t now = to_ms_since_boot(get_absolute_time());
+     if (ser.setup_at && ser.daddr && (int32_t)(now - ser.setup_at) >= 0)
+-- 
+2.56.0.windows.4
+

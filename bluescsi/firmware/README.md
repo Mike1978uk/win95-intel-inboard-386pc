@@ -8,7 +8,7 @@ Apply in order to upstream `main` at `14cf3498`:
 1. `git am 0001-*.patch ... 0009-*.patch`
 2. `git merge 22c061d2` - jcs's TLS device, [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464).
    `CMakeLists.txt` and `network.c` conflict; `git apply merge-464-resolution.patch`, then `git add` and commit.
-3. `git am 0010-*.patch ... 0023-*.patch`
+3. `git am 0010-*.patch ... 0042-*.patch`
 
 Through 0015 the result is identical to the tree `BlueSCSI_Pico_2_DaynaPORT_wifi_tls.bin` was built from
 (checked 2026-12-07). 0016 adds the browser proxy's lwIP address and 0018 a plain HTTP proxy on it (`docs/browser_design_2026_12_06.md`,
@@ -29,10 +29,11 @@ printer's self-signed certificate is accepted, for that connection only), then b
 0026 allows three USB hubs (the Targus dock chains three). 0027 adds an ADM8515 USB Ethernet driver, receive only.
 0028 carries DaynaPORT traffic over it, Wi-Fi left while the wire has link. 0029 builds on TinyUSB 0.21, 0030 fixes
 the received frame length, 0031 adds a wired self-test (`WiredTestIP=`): `../../docs/adm8515_boot_hang_2026_12_08.md`.
-0032 converts `PRINT.PCL` (DeskJet 500C PCL3) to PWG raster on the card, 360 dpi, in 1 KB slices between SCSI commands. 0033 runs the print poll while the bus phase is BUS_BUSY, where it rests between commands on the 5160. 0034 ignores `.pcl` and `.pwg` when scanning images (names starting "PR" had registered LaserWriter devices at free SCSI IDs). 0035 ends a combined PCL command at the next ESC: the 500C driver chains text rows as `*b#w...#w`, and text pages were garbled. 0036 runs the proxy poll on the wired path too: without it the Pico's own traffic (ARP, IPP, proxy) stopped while the dock had link. 0037 sets flag 0x80 in the Wi-Fi info reply (1C 04) while the wired adapter has the link, for the tray's link icon. 0038 makes a full wired send queue wait for USB (20 ms at most) instead of dropping frames: 1 MB 5160 to PC over the dock went from 61-68 to 122-127 KB/s on the card, 2026-12-11.
+0032 converts `PRINT.PCL` (DeskJet 500C PCL3) to PWG raster on the card, 360 dpi, in 1 KB slices between SCSI commands. 0033 runs the print poll while the bus phase is BUS_BUSY, where it rests between commands on the 5160. 0034 ignores `.pcl` and `.pwg` when scanning images (names starting "PR" had registered LaserWriter devices at free SCSI IDs). 0035 ends a combined PCL command at the next ESC: the 500C driver chains text rows as `*b#w...#w`, and text pages were garbled. 0036 runs the proxy poll on the wired path too: without it the Pico's own traffic (ARP, IPP, proxy) stopped while the dock had link. 0037 sets flag 0x80 in the Wi-Fi info reply (1C 04) while the wired adapter has the link, for the tray's link icon. 0038 makes a full wired send queue wait for USB (20 ms at most) instead of dropping frames: 1 MB 5160 to PC over the dock went from 61-68 to 122-127 KB/s on the card, 2026-12-11. 0039 drives the dock's serial and parallel ports, 0040 retries USB enumeration and keeps three boots' logs, 0041 queues print data to the parallel port, and 0042 aborts a dock control request left unanswered for 3 s (a paper-out had frozen printing) and reports paper out and printer error: `../../docs/captures/2026-12-13_dockdos_card/README.md`.
 TinyUSB 0.21.0 (bulk on the RP2350's EPX, eight times the 0.18 rate): clone tag `0.21.0`, apply
 `tinyusb-0.21-hub-and-epx-nak.patch` (hub descriptor, stop-on-NAK for bulk IN, single-buffered host OUT) and
 configure with `-DPICO_TINYUSB_PATH=<clone>`; the two older TinyUSB patches are for 0.18 only.
+`tinyusb-0.21-rp2-abort-xfer.patch` (after the two 0.21 patches) implements `hcd_edpt_abort_xfer` on the RP2350, which 0042 uses to drop a control request a device NAKs forever.
 USB host builds also need `tinyusb-defer-attach-while-control-busy.patch` in `lib/tinyusb`: without it a device that
 attaches while a class driver holds the control pipe leaves TinyUSB's enumeration stuck, and later devices never enumerate.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.
