@@ -73,3 +73,15 @@ Owner's standing points: polling costs the bus, so the Pico does the work; every
 - Retracted: "the dock's port fails at 57600". The firmware's U232 codes match Linux's for 0711:0230; the PC end is the UDS10 serial server, whose rate stays at its configured 115200 whatever the PC asks, so the garbled run was the rig. To test bursts at a slower rate, set the UDS10's serial rate (its web/telnet setup) to match, then rerun 16 KB at 57600 and 38400.
 - COMTEST published (`dist/comtest/`, baud argument added); `DOCKCOM.INF` checked on the card (same keys as `DOCKCOM.REG`).
 - Repo-hygiene 12-13: `features/bluescsi.md` stops at patch 0041 and does not mention DOCKDOS, COMTEST, DOCKCOM or 0043 (Sonnet job). #50 status block and a comment are owed; the draft is with the owner, not posted.
+
+## Late 12-13, CH340 cable (second session)
+
+- #50 status block rewritten (owner-approved), the two 12-13 comments deleted. First dock is the Targus PAEPR090 (owner); fixed in the 12-13 capture READMEs and `dist/dockdos/README.md`.
+- Owner's idea: a WCH CH340 USB serial cable (1A86:7523, product "USB2.0-Ser!") in a dock USB port, looped by a female-female null modem (arrives 12-14) to the dock's serial port. Also serves BlueSCSI owners with a cable and no dock.
+- Firmware, uncommitted in `C:\bs\src`: both serial chips through one `sport` each; CH340 driver from Linux `ch341.c` (`references/linux_ch341/`); 1Ch CDB byte 2 = serial unit (0: the dock's port, else the cable; 1: the cable); status byte 45 = chip; cable receive ring 4 KB (heap); descriptor log carries on past a missing manufacturer string.
+- `wch1` flashed (Windows, TBGET reboot): boot 1 enumerated everything with the CH340, then the BlueSCSI log stopped at 5.7 s and Windows crawled; boot 2 (power cycle) stopped enumerating after the first dock device. CH340 unplugged, boot 3: whole dock up, MCT and USS720 up. Logs: scratchpad only, copy to captures when the test runs.
+- `wch2` (`C:\bs\P2H21_wch2.bin`, FW Version Dec 13 2026 23:07:04, md5 1ab36e89...): no break-register read, which a clone refuses with a STALL (suspect). Not flashed.
+- Flashing under Windows makes the BlueSCSI's devices leave the bus under the running SCSI layer (owner): flash from the DOS boot from now on. `card_flash.ps1` still restarts under Windows: change it first.
+- `fw_build.ps1` gives every build a new FW Version (an incremental build had kept the old one). Card runs `wch1` now.
+
+Next, 12-14: DOS-route flash of `wch2`; boot without the CH340, plug it in after start-up, `CH340: up` in the log; null modem; a 5160 test program for unit 1; loop both ways at 115200/57600/38400, with and without flow control; then the CH340 present at power-up.
