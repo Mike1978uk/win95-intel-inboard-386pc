@@ -1,7 +1,25 @@
 # Next session, from 2026-12-13
 
-Owner's rule (2026-11-13, restated 11-21 and 12-01): prescribed work goes to a cheaper agent, without
-being asked. Name the agent and model when starting one.
+Prescribed work goes to a cheaper agent: Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches and writes up; no Fable unless the owner says.
+
+## Update, end of 12-13 (later session)
+
+Card: firmware door3 (Dec 13 18:44:33; recovery `P2H21_print3.uf2`), `DAYNAIOS.VXD` v3, `DOCKCOM.VXD` with the
+doorbell, Windows LEAN.
+
+Done: DOCKDOS published; DAYNAIOS slot bug fixed and republished; DOCKCOM; COM2 corruption traced to the USB
+receive and fixed (0043); doorbell; work list regrouped 98 to 91 items. Results:
+`docs/captures/2026-12-13_dockcom_card/`.
+
+Open, in order:
+
+1. Bursts over ~1 KB lose bytes between the U232 and the Pico: hardware flow control first.
+2. Windows restarted around one BlueSCSI restart (11.7 min uptime), unexplained: capture next time.
+3. `COMTEST` to `dist/`; DOCKCOM INF.
+4. Then the next work-list subsystem.
+
+Owner's standing points: polling costs the bus, so the Pico does the work; every build has a unique identity
+(the FW Version line); learnings are captured at publish; the owner is a QA professional.
 
 ## Card state now
 
