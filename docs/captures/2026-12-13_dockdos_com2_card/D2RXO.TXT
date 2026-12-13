@@ -1,0 +1,12 @@
+COM2 status AH AL: 61B8
+F0E0E0F0D0E0D8F0E0D0E0E1D0E1ECE0
+F0E0E2E9D0F8F9E9F9E1E1E0D0F1E1E0
+E0E0F8C0E0F0D0E9F1E1F0F1F1F1E1E8
+E0AB0132000000DC7AAB013300000068
+0CAB0134000000455DAB0135000000F1
+2BAB01360000002DB0bytes read: 0059h, last AH 80
+Dock printer port: present, queue 0 bytes waiting, 4095 free, state 40h, 0 bytes printed
+USB control requests: 0 queued, in flight FFh (FFh none), 0 failed
+Dock serial port: present, 115200 baud, LCR 03h MCR 03h MSR B8h LSR 00h
+  waiting to read 0, to send 0, received 89, sent 62, overruns 0
+DOCKDOS resident: yes, 0 bytes held for LPT2
