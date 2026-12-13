@@ -43,6 +43,7 @@ API_NEXT_DCB    equ     4
 API_OPEN        equ     8
 API_SUBMIT      equ     12
 API_CLOSE       equ     16
+API_DOCK_EVENT  equ     20              ; version 3
 
 DNREQ   struc
 dr_dcb          dd      ?
@@ -64,6 +65,7 @@ DNREQ   ends
 
 POLL_MS         equ     50
 POLL_MAX        equ     800             ; every poll crosses the bus: a quiet line backs off to this
+POLL_MAX_BELL   equ     5000            ; ... or to this once the dock event has been seen
 QDEF            equ     4096            ; default queues, used until PortSetup gives others
 BLK             equ     512             ; the most 1C 42 takes, and 1C 43 returns plus 2
 RING_FREE       equ     1023            ; the BlueSCSI's serial send ring
@@ -106,6 +108,8 @@ dc_closing      db      0
                 db      0, 0
 dc_th           dd      0               ; poll time-out handle
 dc_poll_ms      dd      POLL_MS
+dc_bell         db      0               ; DAYNAIOS calls dc_dock_cb for us
+dc_bell_seen    db      0
 dc_sent_n       dd      0               ; bytes in the 1C 42 out
 dc_txchar       dd      -1              ; PortTransmitChar's byte, sent before the queue
 dc_rx_trig      dd      -1
@@ -139,6 +143,8 @@ dc_lg_fails     dd      0
 dc_lg_rx        dd      0
 dc_lg_tx        dd      0
 dc_lg_over      dd      0
+dc_lg_bells     dd      0               ; dock events from DAYNAIOS
+dc_lg_polls     dd      0               ; timer polls
 dc_log_len      equ     $ - dc_log
 
 dc_req          DNREQ   <>
@@ -440,6 +446,7 @@ po_hw:
         mov     dc_txchar, eax
         mov     dc_line_dirty, 1
         mov     dc_open, 1
+        call    dc_bell_on
         inc     dc_lg_opens
         call    dc_save_log
         mov     dc_poll_ms, POLL_MS
@@ -473,6 +480,7 @@ pc_wait:
         VMMCall Time_Slice_Sleep
         jmp     pc_drain
 pc_stop:
+        call    dc_bell_off
         mov     dc_closing, 1
         call    dc_untimer
         mov     esi, 300                        ; a command in flight ends by its 5 s time-out at the latest
@@ -1112,6 +1120,42 @@ dsc_out:
         ret
 EndProc dc_schedule
 
+; The dock has serial bytes or room (DAYNAIOS, from an empty READ reply).
+; cdecl, may run at interrupt time.
+BeginProc dc_dock_cb
+        inc     dc_lg_bells
+        mov     dc_bell_seen, 1
+        mov     dc_kick, 1
+        jmp     dc_schedule
+EndProc dc_dock_cb
+
+; Ask DAYNAIOS (version 3 or later) for the dock event while the port is open.
+BeginProc dc_bell_on
+        mov     eax, dc_api
+        cmp     dword ptr [eax], 3
+        jb      dbn_out
+        push    eax
+        mov     eax, offset32 dc_dock_cb
+        pop     edx
+        call    dword ptr [edx+API_DOCK_EVENT]
+        or      eax, eax
+        jnz     dbn_out
+        mov     dc_bell, 1
+dbn_out:
+        ret
+EndProc dc_bell_on
+
+BeginProc dc_bell_off
+        cmp     dc_bell, 0
+        je      dbf_out
+        mov     dc_bell, 0
+        mov     edx, dc_api
+        xor     eax, eax
+        call    dword ptr [edx+API_DOCK_EVENT]
+dbf_out:
+        ret
+EndProc dc_bell_off
+
 ; DAYNAIOS completion, cdecl.  May run at interrupt time.
 BeginProc dc_cb
         mov     dc_done, 1
@@ -1167,6 +1211,7 @@ BeginProc dc_tick
 dtk_go:
         cmp     dc_state, ST_IDLE
         jne     dtk_pop
+        inc     dc_lg_polls
         call    dc_send_status
 dtk_pop:
         popad
@@ -1318,9 +1363,14 @@ das_room:
 das_quiet:
         mov     eax, dc_poll_ms
         add     eax, eax
-        cmp     eax, POLL_MAX
+        mov     edx, POLL_MAX
+        cmp     dc_bell_seen, 0
+        je      das_max
+        mov     edx, POLL_MAX_BELL
+das_max:
+        cmp     eax, edx
         jbe     das_slow
-        mov     eax, POLL_MAX
+        mov     eax, edx
 das_slow:
         mov     dc_poll_ms, eax
 das_err:

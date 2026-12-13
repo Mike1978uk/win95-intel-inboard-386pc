@@ -61,6 +61,7 @@ then a prompt with the keyboard free; no agent. `EXIT` restarts into Windows thr
   "dock event" bit in the READ reply header (byte 2, beside armed 80h); DAYNAIOS sees DAYNANET's READ complete
   with the bit and wakes DOCKCOM through a callback (API v3); DOCKCOM drops its timer. Until then the poll
   backs off 50 -> 800 ms on a quiet line. Needs a firmware flash: next firmware batch.
+  Done 12-13 (firmware door3, DAYNAIOS v3, DOCKCOM): 22 B after 10 s quiet read at once; 3 bells and 14 polls in 25 s (was 0 and 30). Bursts over ~1 KB still lose bytes between the U232 and the Pico (open): `docs/captures/2026-12-13_dockcom_card/`.
 - First user: COMrade 95 on COM2 (owner, 12-11): the 5160's COM1 has the mouse.
 
 ## Order

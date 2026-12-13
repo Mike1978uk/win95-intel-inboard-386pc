@@ -13,11 +13,16 @@
 ;
 ;   Ring-0 API. A VxD finds DAYNAIOS with Get_DDB by name, then sends it
 ;   Directed_Sys_Control DN_GET_API; eax returns the table at dn_api:
-;     +0  version (2)
+;     +0  version (3)
 ;     +4  next_dcb   edx = previous DCB or 0          -> eax = next DCB or 0
 ;     +8  open       esi = DCB, ecx = slots (1-4)      -> eax = 0 or error
 ;     +12 submit     esi = DNREQ                       -> eax = 0 or error
 ;     +16 close      esi = DCB, ecx = slots            -> eax = 0
+;     +20 dock_event eax = callback or 0               -> eax = 0, or busy
+;   The dock event: an empty DaynaPORT READ reply (anyone's, usually DAYNANET's)
+;   with header byte 2 bit 40h says the BlueSCSI's dock has serial bytes or
+;   room. The callback (cdecl, no arguments) may come at interrupt time, so it
+;   only schedules work. One callback at a time.
 ;   Slots are shared by everyone who opened the DCB: close frees as many idle
 ;   slots as its caller opened, never another opener's. Version 1 freed them all.
 ;   Each keeps ebx, esi, edi and ebp. open allocates and may block: call it at
@@ -119,11 +124,14 @@ VxD_LOCKED_DATA_SEG
 
 dn_ilb  ILB     <>
 
-dn_api  dd      2
+dn_api  dd      3
         dd      offset32 api_next_dcb
         dd      offset32 api_open
         dd      offset32 api_submit
         dd      offset32 api_close
+        dd      offset32 api_dock_event
+
+dn_dock_cb      dd      0
 
 dn_slot SLOT    DN_SLOTS dup (<0, 0, 0>)
 
@@ -416,6 +424,7 @@ BeginProc dn_done
         push    ebp
         mov     edi, [esp+20]
         call    dn_finish
+        call    dn_dock_check
         mov     eax, [ebp].dr_slot
         btr     [eax].sl_busy, 0                ; free the slot before the caller
         mov     eax, [ebp].dr_callback          ; may submit again from here
@@ -431,6 +440,30 @@ dnd_nocb:
         pop     ebx
         ret
 EndProc dn_done
+
+; In: ebp = finished DNREQ.  An empty DaynaPORT READ (08h) whose header has
+; the dock event bit calls the dock callback.  Keeps ebx, esi, edi, ebp.
+BeginProc dn_dock_check
+        cmp     dn_dock_cb, 0
+        je      ddc_out
+        cmp     [ebp].dr_cdb, 08h
+        jne     ddc_out
+        cmp     [ebp].dr_dir, 1
+        jne     ddc_out
+        cmp     [ebp].dr_xfer, 6
+        jb      ddc_out
+        mov     eax, [ebp].dr_buffer
+        cmp     word ptr [eax], 0               ; frame length: empty
+        jne     ddc_out
+        test    byte ptr [eax+2], 40h
+        jz      ddc_out
+        mov     eax, dn_dock_cb
+        or      eax, eax
+        jz      ddc_out
+        call    eax
+ddc_out:
+        ret
+EndProc dn_dock_check
 
 ;------------------------------------------------------------------------------
 ; Ring-0 API
@@ -529,6 +562,20 @@ EndProc api_submit
 
 ; In: esi = DCB, ecx = slots to free.  Frees that many of its idle slots.
 ; Out: eax = 0.
+; In: eax = callback or 0.  Out: eax = 0, or ERROR_BUSY if another is set.
+BeginProc api_dock_event
+        or      eax, eax
+        jz      ade_set
+        cmp     dn_dock_cb, 0
+        je      ade_set
+        mov     eax, ERROR_BUSY
+        ret
+ade_set:
+        mov     dn_dock_cb, eax
+        xor     eax, eax
+        ret
+EndProc api_dock_event
+
 BeginProc api_close
         push    edi
         push    ebx

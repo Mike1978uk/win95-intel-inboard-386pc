@@ -42,6 +42,47 @@ earlier ('d' for 'r', 'f' for 't'): part of one 64-byte USB packet from the U232
 alike, so the BlueSCSI's USB host receive path (TinyUSB RP2 host, `usb_dock.cpp` `mct_xfer_cb` into `s_srx`)
 is the place; short lines (one packet) were always right.
 
+Leads in TinyUSB 0.21 (`src/portable/raspberrypi/rp2040/`): the U232's data endpoint is an interrupt IN on a
+hardware interrupt-endpoint slot, completed in `handle_buf_status_isr` -> `rp2usb_xfer_continue(..., buf_id 0)`
+-> `bufctrl_sync16` copying from DPRAM in the IRQ; `rp2040_usb.c` itself notes host transfers that "continue on
+buf0 (stale)" under RP2040-E4 (E4 workaround off on RP2350). First firmware probe, counters only (no
+per-transfer log): packet-length histogram and a count of packets whose first byte repeats the previous
+packet's first byte; then a 64-byte burst vs 63.
+
+## Firmware door1-door3 (BlueSCSI)
+
+Builds are told apart by the log's "FW Version" line. Local copies `C:\bs\P2H21_door1/2/3.bin/.uf2`; recovery
+`P2H21_print3.uf2`. Card runs door3 (Dec 13 18:44:33), `DAYNAIOS.VXD` v3 (md5 61ebedb9a614a7ecec5fa764a746cc21),
+`DOCKCOM.VXD` with the doorbell (md5 998538f56967e61cf7c36fba95d4c109).
+
+- door1 (18:11:56): the U232's data endpoint (82h, interrupt IN, 64 B, behind the dock's hub) read as bulk through
+  EPX; a log line per serial burst; dock event flag; every log line timestamped. 512 B: 0 wrong bytes. 2 KB: 1,023
+  arrived, all correct - the 1 KB ring was full while DOCKCOM was backed off.
+- door2 (18:31:36): receive ring 1 KB to 16 KB.
+- door3 (18:44:33): an empty DaynaPORT READ that carries the dock event (header byte 2, bit 40h) is not armed. Before
+  it the reply carrying the event was itself armed, so T130X held it to the next ring: 0 bells, 30 polls. Now 22 B
+  after 10 s quiet read at once; bells 3, polls 14 in 25 s.
+- Bursts (115200, PC sends after 1 s, door3):
+
+| Test | Bytes sent | Arrived | Breaks | Bells | Polls |
+|---|---|---|---|---|---|
+| 22 B after 10 s quiet | 22 | 22 | 0 | 3 (25 s) | 14 (25 s) |
+| 2 KB | 2,048 | 2,048 | 20 (in sequence) | - | - |
+| 8 KB | 8,192 | 7,168 | 69 | - | - |
+| 16 KB | 16,384 | 13,568 | 94 | - | - |
+
+  Bells and polls were logged for the first row only. The BlueSCSI log shows it received exactly 7,168 and 13,568
+  bytes from the U232, in 1,527 and 3,110 packets, about 95% of them 2-6 B. The bytes are lost between the U232 and
+  the Pico. Likely cause, not proven: EPX is shared with the ADM8515 and our NAK switch stops a transfer mid-flight
+  (TinyUSB hcd: "host stop current transfer, not safe, can be racing"). Next: hardware flow control (U232 CTS/RTS),
+  or the interrupt slot back with the stale-buffer cause fixed, or switch EPX only between packets.
+- No Windows freeze at 8 or 16 KB with the receive-count guard in DOCKCOM (the earlier 16 KB freeze predates it).
+- Flash: TBGET keeps 31 characters of a name, so `BlueSCSI_Pico_2_DaynaPORT_<suffix>.bin` lost its `.bin` and was
+  never flashed (the 12-13 print3 flash likely too). One put stopped at 206 KB on an SD write error
+  (`SdioCard::writeSector`); the read-back check refused the restart. `bs_flash.ps1` now deletes the old image
+  before each put. Windows restarted around one BlueSCSI restart (uptime 11.7 min): unexplained.
+- Wired ADM8515 set-up failed once at step 16 on the door1 boot, fine on the next restart.
+
 ## Poll back-off
 
 The STATUS poll doubles from 50 ms to 800 ms while nothing is waiting either way, and drops to 50 ms on any
