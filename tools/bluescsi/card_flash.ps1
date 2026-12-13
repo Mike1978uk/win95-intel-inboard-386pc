@@ -28,8 +28,8 @@ try { & $s exec -Application 'C:\TBGET.EXE' -Arguments '1 5 -reboot' -TimeoutSec
 Start-Sleep 30
 for ($i = 0; $i -lt 20; $i++) { try { & $s ping @c | Out-Null; break } catch { Start-Sleep 3 } }
 $log = Join-Path $env:TEMP 'card_flash_log.txt'
-Invoke-Tb '1 5 1 C:\BSLOG.TXT' 200 | Out-Null
-& $s get -Source 'C:\BSLOG.TXT' -Destination $log @c | Out-Null
+Invoke-Tb '1 5 1 C:\WINDOWS\TEMP\BSLOG.TXT' 200 | Out-Null
+& $s get -Source 'C:\WINDOWS\TEMP\BSLOG.TXT' -Destination $log @c | Out-Null
 Get-Content $log | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' }
 # The DaynaPORT agent must come back after the restart; if it does not, the 5160's DaynaPORT
 # driver has not recovered and the machine can crawl: stop and restart Windows.
