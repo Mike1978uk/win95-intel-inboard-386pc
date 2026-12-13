@@ -1,6 +1,6 @@
 # Tools for working on a 1980s machine from a modern PC
 
-An IBM 5160 has no network, no USB and a 5 MB RAM ceiling, and it sits in a cellar. These are the tools that let the work be done from a modern PC: run programs and copy files on the real machine remotely, read its memory and ports, test changes in emulator test beds first, and keep the method written down.
+The IBM 5160 is a 1983 design; this one carries upgrades from every decade since, up to a BlueSCSI that gives it USB, a standard that arrived over a decade after the machine. Testing on it is still slow: a bad driver hangs it and leaves no log. These are the tools that let the work be done from a modern PC: run programs and copy files on the real machine remotely, read its memory and ports, test changes in emulator test beds first, and keep the method written down.
 
 Last checked against the work: 2026-12-13
 

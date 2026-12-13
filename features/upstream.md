@@ -29,7 +29,7 @@ The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the
 
 ### Why it mattered
 
-Without a model of the card, none of the Windows 95 work could be tried safely, and the real machine is in a cellar. The emulator also had to be right: several bugs (a missing 4-bit DMA page latch, wrong shadow-RAM windows) hid the very failures being hunted.
+Without a model of the card, none of the Windows 95 work could be tried safely, and every try on the real machine is slow. The emulator also had to be right: several bugs (a missing 4-bit DMA page latch, wrong shadow-RAM windows) hid the very failures being hunted.
 
 ### The model and the pull requests
 
