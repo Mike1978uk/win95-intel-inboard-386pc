@@ -33,6 +33,7 @@ Invoke-Tb '1 5 1 C:\BSLOG.TXT' 200 | Out-Null
 Get-Content $log | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' }
 # The DaynaPORT agent must come back after the restart; if it does not, the 5160's DaynaPORT
 # driver has not recovered and the machine can crawl: stop and restart Windows.
-& $s ping -Host '192.168.68.71' -ConnectTimeoutSeconds 60 2>&1 | Out-Null
+# It takes about two minutes after the BlueSCSI restarts.
+for ($i = 0; $i -lt 6; $i++) { & $s ping -Host '192.168.68.71' -ConnectTimeoutSeconds 30 2>&1 | Out-Null; if ($LASTEXITCODE -eq 0) { break } }
 if ($LASTEXITCODE -eq 0) { 'DaynaPORT agent (.71) answers' }
 else { Write-Warning 'DaynaPORT agent (.71) does not answer after the restart: restart Windows on the 5160 before anything else' }
