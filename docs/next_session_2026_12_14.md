@@ -85,3 +85,13 @@ Owner's standing points: polling costs the bus, so the Pico does the work; every
 - `fw_build.ps1` gives every build a new FW Version (an incremental build had kept the old one). Card runs `wch1` now.
 
 Next, 12-14: DOS-route flash of `wch2`; boot without the CH340, plug it in after start-up, `CH340: up` in the log; null modem; a 5160 test program for unit 1; loop both ways at 115200/57600/38400, with and without flow control; then the CH340 present at power-up.
+
+## Late 12-13, sound test and DOS flash route
+
+- `snd1` (`C:\bs\P2H21_snd1.bin`, FW Version Dec 13 2026 23:43:42, md5 28ac4417...): `wch2` plus a USB Audio Class 1 test tone. Only with `bluescsi.ini` [SCSI] `DockSoundTest=1`: claims the audio chip, checks 2 ch 16-bit with 48 kHz, sets the streaming alternate setting (and the rate only if the device offers several), sends a 1 kHz tone, one 192-byte packet per frame, logs packets per 10 s against 10000. Untested.
+- TinyUSB 0.21 patch `bluescsi/firmware/tinyusb-0.21-rp2-iso-sof-sync.patch`: an isochronous packet waits for the next SOF (`SIE_CTRL.SOF_SYNC`), applied in the toolchain copy. The 0.21 RP2 host already sends isochronous endpoints through EPX with their type.
+- Upstream TinyUSB's `audio_host` example built for RP2350 (`C:\bs\tinyusb_audio_host_pico2.uf2`, hub support on); not needed now the test is in our firmware.
+- `card_flash.ps1` rewritten for the DOS route (stage in Windows, `bootmode dos`, TBGET reboot under DOS, check the log for the image's FW Version, `bootmode windows` on the entry it came from). `bootmode.ps1` finds the agent on either address (.71 Windows, .62 DOS) and keeps the current Windows entry. Both untested beyond `status`: TBGET under DOSNET's ASPI not yet run.
+- Owner: one dock device at a time, or all enabled with the contention written down; the menu sets limits by machine class; a single USB device without a dock is a main case.
+
+Next, 12-14: `card_flash.ps1 C:\bs\P2H21_snd1.bin` (first run of the DOS route: watch it); CH340 hot-plugged, loop test; then `DockSoundTest=1`, restart from DOS, headphones on the dock's audio out, read the packet counts with and without network traffic.

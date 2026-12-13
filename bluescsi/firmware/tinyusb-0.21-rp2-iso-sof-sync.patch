@@ -1,0 +1,14 @@
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c
+@@ -167,6 +167,11 @@
+   if (need_pre) {
+     sie_ctrl |= USB_SIE_CTRL_PREAMBLE_EN_BITS;
+   }
++  // An isochronous packet goes out after the next SOF: one per frame, as the device expects.
++  // Every caller points epx at the endpoint before starting it.
++  if (!send_setup && epx->transfer_type == TUSB_XFER_ISOCHRONOUS) {
++    sie_ctrl |= USB_SIE_CTRL_SOF_SYNC_BITS;
++  }
+ 
+   // START_TRANS bit on SIE_CTRL has the same behavior as the AVAILABLE bit
+   // described in RP2040 Datasheet, release 2.1, section "4.1.2.5.1. Concurrent access".!
