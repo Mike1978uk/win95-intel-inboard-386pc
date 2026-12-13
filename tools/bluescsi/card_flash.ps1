@@ -10,12 +10,18 @@ $s = 'C:\Users\lycet\tools\v9x-remote-agent\host\v9xremote-0.12.0\scripts\v9xctl
 $c = @{ Host = $AgentHost; ConnectTimeoutSeconds = 60; Json = $true }
 function Invoke-Tb([string]$a, [int]$t = 400) { (& $s exec -Application 'C:\TBGET.EXE' -Arguments $a -TimeoutSeconds $t @c | ConvertFrom-Json).Stdout }
 
-& $s put -Source $Image -Destination 'C:\FW.BIN' @c | Out-Null
-Invoke-Tb '1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_o.bin'
+# Names from the image's md5: an upload or read-back that fails cannot leave an older file under the
+# name the next step uses, which would then be staged and "verified" against itself.
+$tag = (Get-FileHash $Image -Algorithm MD5).Hash.Substring(0, 6)
+# Not the root of C:, whose 512 entries fill up with test files.
+$fw = "C:\WINDOWS\TEMP\FW$tag.BIN"; $back = "C:\WINDOWS\TEMP\FB$tag.BIN"
+$p = & $s put -Source $Image -Destination $fw @c | ConvertFrom-Json
+if (-not $p.Success -or $p.Bytes -ne (Get-Item $Image).Length) { throw "upload of $Image to $fw failed" }
+Invoke-Tb "1 5 -put $fw BlueSCSI_Pico_2_DaynaPORT_o.bin"
 $m = ([regex]'(?m)^\s*(\d+) file\s+(\d+) BlueSCSI_Pico_2_DaynaPORT_o\.bin').Match((Invoke-Tb '1 5' 120))
 if (-not $m.Success) { throw 'staged image not listed' }
-Invoke-Tb "1 5 $($m.Groups[1].Value) C:\FWBACK.BIN" | Out-Null
-$fc = (& $s shell -Command 'FC /B C:\FW.BIN C:\FWBACK.BIN' -TimeoutSeconds 300 @c | ConvertFrom-Json).Stdout
+Invoke-Tb "1 5 $($m.Groups[1].Value) $back" | Out-Null
+$fc = (& $s shell -Command "FC /B $fw $back" -TimeoutSeconds 300 @c | ConvertFrom-Json).Stdout
 if ($fc -notmatch 'no differences') { throw "read-back differs: $fc" }
 'staged and verified'
 try { & $s exec -Application 'C:\TBGET.EXE' -Arguments '1 5 -reboot' -TimeoutSeconds 60 @c | Out-Null } catch {}
@@ -25,3 +31,8 @@ $log = Join-Path $env:TEMP 'card_flash_log.txt'
 Invoke-Tb '1 5 1 C:\BSLOG.TXT' 200 | Out-Null
 & $s get -Source 'C:\BSLOG.TXT' -Destination $log @c | Out-Null
 Get-Content $log | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' }
+# The DaynaPORT agent must come back after the restart; if it does not, the 5160's DaynaPORT
+# driver has not recovered and the machine can crawl: stop and restart Windows.
+& $s ping -Host '192.168.68.71' -ConnectTimeoutSeconds 60 2>&1 | Out-Null
+if ($LASTEXITCODE -eq 0) { 'DaynaPORT agent (.71) answers' }
+else { Write-Warning 'DaynaPORT agent (.71) does not answer after the restart: restart Windows on the 5160 before anything else' }
