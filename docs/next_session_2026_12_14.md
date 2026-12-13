@@ -67,3 +67,9 @@ Owner's standing points: polling costs the bus, so the Pico does the work; every
 - Why .71 takes ~2 min after a BlueSCSI restart.
 - `features/bluescsi.md`: a "where this is going" section (multitool; USB devices as native ports).
 - Brother quirk fix if ever wanted: nInit pulse when paper-out clears.
+
+## Late 12-13 additions
+
+- The dock's serial port does not run at 57600: COMTEST at 57600 reached the PC as 3 garbled bytes for a 39-byte line. Check the U232 baud code for 57600 in `usb_dock.cpp` (`mct_baud_code`) first; then rerun the 16 KB burst at 57600 and 38400 to test whether the loss is polling rate.
+- COMTEST published (`dist/comtest/`, baud argument added); `DOCKCOM.INF` checked on the card (same keys as `DOCKCOM.REG`).
+- Repo-hygiene 12-13: `features/bluescsi.md` stops at patch 0041 and does not mention DOCKDOS, COMTEST, DOCKCOM or 0043 (Sonnet job). #50 status block and a comment are owed; the draft is with the owner, not posted.
