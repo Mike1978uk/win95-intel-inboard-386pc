@@ -4,7 +4,7 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 Last checked against the work: 2026-12-13
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0041: proxy, printing, USB dock) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0043: proxy, printing, USB dock) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -126,6 +126,8 @@ no code was taken from it.
 | 0027-0031, 0036-0038 | The 5160's network over the dock's wired Ethernet (receive, send, link flag, self-test), on TinyUSB 0.21 |
 | 0025, 0032-0035 | Printing from the SD card: convert DeskJet 500C output to raster and send it to a network printer |
 | 0039-0041 | The dock's serial and parallel ports, a retry for dock start-up, and a print queue for the dock's printer |
+| 0042 | Abort a dock request left unanswered for 3 s (a paper-out froze printing); report paper out and printer error |
+| 0043 | Dock serial read as bulk (fixes stale bytes); 16 KB receive ring; dock event and doorbell; one log line per burst; timestamped log |
 
 `SHA256SUMS` in that folder covers only the first `.uf2` and patch 0001; the published build's checksums are in [`dist/daynaport/SHA256.TXT`](../dist/daynaport/SHA256.TXT). The ready-to-flash image is `BlueSCSI_Pico_2_DaynaPORT.uf2` in [`dist/daynaport/`](../dist/daynaport/). Design: [`bluescsi/DESIGN.md`](../bluescsi/DESIGN.md); template config: [`bluescsi/sdcard/bluescsi.ini`](../bluescsi/sdcard/bluescsi.ini).
 
@@ -158,6 +160,16 @@ The 5160 reaches the dock's serial and parallel ports through vendor commands on
 - Printer: a 1,380-byte text file printed whole on a dot-matrix printer in 46 s, the printer's own speed. The firmware holds a 4 KB print queue, so a printer that stops taking data holds only the queue, never the USB link the network shares.
 - Windows 95 prints to the dock's printer through the `DOCK:` port of `BSMON.DLL` with any printer driver ([README](../drivers/bsmon/README.md)); one WordPad job reached the printer. The printer's own error lamp on one driver's opening codes is the printer, not the port.
 - Not yet: a Windows serial port (COM2) or LPT2, DOS ports, sound, keyboard and mouse. A Windows 95 restart hung under the full boot menu and not under the one without the LS-120 driver ([record](../docs/restart_hangs_2026_12_11.md)); cause not settled.
+
+## The dock's ports from DOS and Windows (2026-12-13)
+
+| Piece | What it gives | Where |
+|---|---|---|
+| `DOCKDOS.COM` | DOS printer port LPT2 and serial port COM2 on the dock | [dist/dockdos](../dist/dockdos/) |
+| `DOCKCOM.VXD` | Windows 95 serial port COM2 (a VCOMM port driver); install with `DOCKCOM.INF` | [drivers/daynaport](../drivers/daynaport/); not yet in `dist/` |
+| `COMTEST.EXE` | Serial port tester | [dist/comtest](../dist/comtest/) |
+
+Bursts over about 1 KB lose bytes between the dock's serial chip and the Pico; rates other than 115200 are untested (the PC end, a UDS10 serial server, stays at its configured rate). [Capture](../docs/captures/2026-12-13_dockcom_card/).
 
 ## Printing from Windows 95 (2026-12-10, 2026-12-11)
 

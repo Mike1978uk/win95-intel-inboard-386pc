@@ -70,6 +70,6 @@ Owner's standing points: polling costs the bus, so the Pico does the work; every
 
 ## Late 12-13 additions
 
-- The dock's serial port does not run at 57600: COMTEST at 57600 reached the PC as 3 garbled bytes for a 39-byte line. Check the U232 baud code for 57600 in `usb_dock.cpp` (`mct_baud_code`) first; then rerun the 16 KB burst at 57600 and 38400 to test whether the loss is polling rate.
+- Retracted: "the dock's port fails at 57600". The firmware's U232 codes match Linux's for 0711:0230; the PC end is the UDS10 serial server, whose rate stays at its configured 115200 whatever the PC asks, so the garbled run was the rig. To test bursts at a slower rate, set the UDS10's serial rate (its web/telnet setup) to match, then rerun 16 KB at 57600 and 38400.
 - COMTEST published (`dist/comtest/`, baud argument added); `DOCKCOM.INF` checked on the card (same keys as `DOCKCOM.REG`).
 - Repo-hygiene 12-13: `features/bluescsi.md` stops at patch 0041 and does not mention DOCKDOS, COMTEST, DOCKCOM or 0043 (Sonnet job). #50 status block and a comment are owed; the draft is with the owner, not posted.
