@@ -7,10 +7,14 @@ Run from the repo root:  python tools/repo_check.py [--issues]
    matches a file in dist/ (catches a README left behind by a newer build).
 3. Every file under dist/retired/ is retired: no FIXES.md download link
    points into it without a "RETIRED" heading above it.
-4. --issues: open issues whose first line is not a status block, or whose
+4. Each features/ page against the source it describes (SOURCES below): a page
+   whose newest source commit is newer than the page's last
+   commit, or than its "Last checked against the work: YYYY-MM-DD" line,
+   is reported STALE. Review the page, then update that line.
+5. --issues: open issues whose first line is not a status block, or whose
    block is older than the newest comment (needs gh).
 """
-import hashlib, json, os, re, subprocess, sys
+import datetime, hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 problems = []
@@ -67,6 +71,55 @@ for line in fixes.splitlines():
         heading = line
     if '/dist/retired/' in line and 'raw/' in line and 'RETIRED' not in heading.upper():
         problems.append(f'FIXES.md links a retired file under a live heading: {heading.strip()}')
+
+# features/ page -> the paths it describes.
+SOURCES = {
+    'bluescsi.md': ['bluescsi', 'drivers/bsmon', 'drivers/daynaport', 'drivers/t130b_aspi',
+                    'drivers/t130b_mpd', 'dist/daynaport', 'dist/t130b_aspi', 'dist/tbget',
+                    'docs/dock_serial_parallel_2026_12_11.md', 'docs/dock_ports_dos_and_com2_plan.md',
+                    'docs/dock_sound_plan.md'],
+    'storage-drivers.md': ['drivers/trantor_t130b', 'drivers/t130b_mpd', 'drivers/t130b_aspi',
+                           'drivers/imation_ls120', 'drivers/xtide_cdrom', 'dist/t130b_aspi',
+                           'dist/ls120_vendor'],
+    'xtide-driver.md': ['drivers/xtide_mpd', 'dist/xtide_mpd'],
+    'mach8-driver.md': ['drivers/mach8_display', 'dist/mach8'],
+    'directx.md': ['drivers/sbds', 'dist/directsound', 'dist/demos', 'dist/mach8'],
+    'wallpaper.md': ['tools/wallpaper'],
+    'system-fixes.md': ['vxd-patches', 'custom_vkd', 'dist/post-install-fixes', 'dist/shadram',
+                        'dist/gpkey', 'FIXES.md'],
+    'windows95-on-xt.md': ['FIXES.md', 'dist/havedisk-sbpro'],
+    'upstream.md': ['upstream-submission'],
+    'tools-and-skills.md': ['dist/dos-agent'],
+    'retired.md': ['dist/retired'],
+}
+STALE_DAYS = 0
+
+
+def git(*args):
+    return subprocess.run(['git', *args], capture_output=True, text=True, cwd=ROOT,
+                          encoding='utf-8').stdout.strip()
+
+
+for page, paths in sorted(SOURCES.items()):
+    rel = f'features/{page}'
+    if not os.path.exists(os.path.join(ROOT, rel)):
+        problems.append(f'{rel} is in SOURCES but does not exist')
+        continue
+    paths = [p for p in paths if os.path.exists(os.path.join(ROOT, p))]
+    src = git('log', '-1', '--format=%ct', '--', *paths)
+    own = git('log', '-1', '--format=%ct', '--', rel)
+    if not src or not own:
+        continue
+    page_time = int(own)
+    m = re.search(r'Last checked against the work:\s*(\d{4}-\d{2}-\d{2})', read(os.path.join(ROOT, rel)))
+    if m:
+        # Checked through the end of that day.
+        checked = datetime.datetime.strptime(m.group(1), '%Y-%m-%d') + datetime.timedelta(days=1)
+        page_time = max(page_time, int(checked.timestamp()))
+    if int(src) - page_time > STALE_DAYS * 86400:
+        since = datetime.datetime.fromtimestamp(page_time).strftime('%Y-%m-%d')
+        n = git('rev-list', '--count', f'--since={page_time}', 'HEAD', '--', *paths)
+        problems.append(f'STALE {rel}: {n} commits to {", ".join(paths)} since {since}')
 
 if '--issues' in sys.argv:
     out = subprocess.run(['gh', 'issue', 'list', '--state', 'open', '--limit', '200',

@@ -548,6 +548,13 @@ It finds: a `dist/` folder with no README or missing from `dist/README.md`; an m
 `dist/` README that matches no file in `dist/`; a retired file linked as a live fix; and open issues
 whose status block is missing or older than their newest comment.
 
+It also reports `STALE features/x.md` when the source a page describes (the table `SOURCES` in
+`tools/repo_check.py`) has a commit newer than the page's last commit. Each page
+carries a line near its top, `Last checked against the work: YYYY-MM-DD`; the check uses that date
+when it is later than the page's last commit. Run it at the end of every session that touches those
+paths: re-read the page against the work, fix it, and update the date (a page reviewed with nothing to
+change just gets the new date). Add a new page's source paths to `SOURCES` when the page is created.
+
 ### Names
 
 - **Plain English first, internal name in brackets.** "Floppy drive-size fix (`FD08FIX.COM`)", never
