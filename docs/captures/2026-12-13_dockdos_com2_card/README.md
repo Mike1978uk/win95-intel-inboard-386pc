@@ -1,6 +1,6 @@
 # DOCKDOS COM2 on the card, 2026-12-13
 
-DOS boot (DOSNET, with `NETDRIVE.SYS` added), firmware `print3`, Targus ACP45EUZ dock: UDS10 serial cable on
+DOS boot (DOSNET, with `NETDRIVE.SYS` added), firmware `print3`, Targus PAEPR090 dock: UDS10 serial cable on
 the dock's serial port (MCT U232), the PC end (HHD COM2) held by the COMrade bridge. `DOCKDOS.COM` 5,619 bytes,
 md5 6705e712c3e61a119dbd090835c8b4f9. Tests `drivers/dockdos/test/D2S.BAT`, `D2R.BAT` (`D2RX.COM`).
 

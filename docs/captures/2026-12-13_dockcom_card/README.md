@@ -1,6 +1,6 @@
 # DOCKCOM.VXD (Windows COM2 on the dock) on the card, 2026-12-13
 
-Windows, boot entry LEAN, firmware `print3`, Targus ACP45EUZ dock; UDS10 serial cable on the dock's serial port,
+Windows, boot entry LEAN, firmware `print3`, Targus PAEPR090 dock; UDS10 serial cable on the dock's serial port,
 the PC end on the PC's COM2 (both COMrade bridges stopped). Driver `drivers/daynaport/DOCKCOM.ASM`, contract
 `docs/dockcom_vcomm_contract.md`. Installed by `DOCKCOM.REG` (`Enum\Root\Ports\0001` with `PORTNAME=COM2`,
 `Services\Class\Ports\0001` with `PortDriver=dockcom.vxd`) and a restart. Client `COMTEST.EXE COM2 <s>`

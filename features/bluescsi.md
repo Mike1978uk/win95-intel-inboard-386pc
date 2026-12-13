@@ -137,7 +137,7 @@ With the Toolbox enabled in `bluescsi.ini`, the PC puts the new image on the SD 
 
 ## USB dock: the 5160's network over wired Ethernet (2026-12-10)
 
-The BlueSCSI's USB host (Pico 2 W, RP2350) enumerates the whole Targus dock: four chips behind three chained hubs. They are an ADMtek ADM8515 USB Ethernet (07A6:8515), a C-Media USB audio chip (0D8C:0001), Targus 0711:0230 and 047E:1001.
+The BlueSCSI's USB host (Pico 2 W, RP2350) enumerates the whole Targus PAEPR090 dock: four chips behind three chained hubs. They are an ADMtek ADM8515 USB Ethernet (07A6:8515), a C-Media USB audio chip (0D8C:0001), Targus 0711:0230 and 047E:1001.
 
 The 5160's DaynaPORT network now runs over the dock's wired Ethernet. The MAC is the same as on Wi-Fi and only one link is used at a time; pulling the cable falls back to Wi-Fi in about 3 s. On the real 5160, copying an 826 KB file through the V9x agent, round trip byte-identical:
 

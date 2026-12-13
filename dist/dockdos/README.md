@@ -92,7 +92,7 @@ Delete the `DOCKDOS` line from `AUTOEXEC.BAT` and restart. There is no unload.
 
 ## How it was tested
 
-IBM 5160, Inboard 386/PC, BlueSCSI firmware `print3`, DOS boot with `T130ASPI.SYS`, Targus ACP45EUZ dock.
+IBM 5160, Inboard 386/PC, BlueSCSI firmware `print3`, DOS boot with `T130ASPI.SYS`, Targus PAEPR090 dock.
 
 | Test | Result |
 |---|---|

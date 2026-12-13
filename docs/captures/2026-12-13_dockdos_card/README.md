@@ -1,7 +1,7 @@
 # DOCKDOS.COM on the card, 2026-12-13
 
 DOS boot (DOSNET: `T130ASPI.SYS`, 3Com packet driver, `DPL.COM`), BlueSCSI firmware as on the card, Brother
-M-1009 on the Targus ACP45EUZ dock's parallel port (USS720).
+M-1009 on the Targus PAEPR090 dock's parallel port (USS720).
 
 ## Results
 
