@@ -1,0 +1,240 @@
+From 45023aca71b2951b355a61d92e0ae072297f061b Mon Sep 17 00:00:00 2001
+From: Inboard Project <inboard@localhost>
+Date: Sun, 13 Dec 2026 19:01:31 +0000
+Subject: [PATCH] Read dock serial as bulk and add the dock event
+
+The U232's interrupt-endpoint slot handed back part of a packet with
+the previous packet's bytes; reading it as bulk through EPX does not.
+A 16 KB receive ring, a dock event bit in an empty unarmed READ reply
+with the doorbell, a log line per burst, and timestamps on every line.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 63 +++++++++++++++++++----
+ lib/SCSI2SD/src/firmware/network.c        | 15 ++++--
+ lib/SCSI2SD/src/firmware/network.h        |  1 +
+ src/BlueSCSI_log.h                        |  3 +-
+ 4 files changed, 66 insertions(+), 16 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index ddcd101c..b5dd0c9d 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -152,12 +152,14 @@ static bool wait_for(volatile bool *flag, uint32_t us)
+ // --- serial: MCT U232-P25 ---
+ 
+ #define SRING 1024
++#define RRING 16384     // received bytes wait here, not on the 5160: a burst outruns its polling
+ static struct {
+     uint8_t daddr, itf, ep_st, ep_rx, ep_tx;
+     bool up;
+     uint8_t msr, lsr, lcr, mcr, cts;
+     uint32_t baud;
+     uint32_t rx_total, tx_total, rx_over;
++    uint32_t rx_pkts, rx_short, rx_burst_at, rx_burst_bytes;    // a log line per burst
+     bool tx_busy;
+     uint8_t tx_len;
+     uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
+@@ -165,10 +167,24 @@ static struct {
+ static uint8_t s_st[8] __attribute__((aligned(4)));
+ static uint8_t s_srx[64] __attribute__((aligned(4)));
+ static uint8_t s_stx[MCT_TX_MAX] __attribute__((aligned(4)));
+-static uint8_t s_rring[SRING], s_tring[SRING];
++static uint8_t s_rring[RRING], s_tring[SRING];
+ static uint16_t rr_head, rr_tail, tr_head, tr_tail;
+ 
++// Set when serial bytes arrive or the transmit ring empties; the DaynaPORT's next empty READ
++// reports it and the doorbell rings for it, so the host need not poll the port.
++static uint16_t rring_used(void) { return (uint16_t)((rr_head - rr_tail) & (RRING - 1)); }
++
++static volatile bool s_dock_event;
++extern "C" bool dock_event_take(void)
++{
++    if (!s_dock_event) return false;
++    s_dock_event = false;
++    return true;
++}
++extern "C" bool dock_event_pending(void) { return s_dock_event; }
++
+ static uint16_t ring_used(uint16_t head, uint16_t tail) { return (uint16_t)((head - tail) & (SRING - 1)); }
++static uint16_t rring_used(void);
+ 
+ // The U232-P25 takes a code, not a divisor
+ static uint8_t mct_baud_code(uint32_t baud, uint32_t *actual)
+@@ -250,13 +266,23 @@ static uint16_t mct_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t co
+     {
+         if (tu_desc_type(p) != TUSB_DESC_ENDPOINT) continue;
+         tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
+-        if (!tuh_edpt_open(daddr, ep)) return 0;
+-        // Two interrupt INs: the 2-byte one carries MSR and LSR, the other the received bytes
+-        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT)
++        // Two interrupt INs: the 2-byte one carries MSR and LSR, the other the received bytes.
++        // The received bytes are read as bulk, through EPX: a hardware interrupt-endpoint slot
++        // handed back part of a packet with the previous packet's bytes on continuous input.
++        // An IN transaction is the same on the wire for either type.
++        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT && tu_edpt_packet_size(ep) > 2
++            && tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_IN)
+         {
+-            if (tu_edpt_packet_size(ep) <= 2) ser.ep_st = ep->bEndpointAddress;
+-            else ser.ep_rx = ep->bEndpointAddress;
++            tusb_desc_endpoint_t bulk = *ep;
++            bulk.bmAttributes.xfer = TUSB_XFER_BULK;
++            bulk.bInterval = 0;
++            if (!tuh_edpt_open(daddr, &bulk)) return 0;
++            ser.ep_rx = ep->bEndpointAddress;
++            n++;
++            continue;
+         }
++        if (!tuh_edpt_open(daddr, ep)) return 0;
++        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT) ser.ep_st = ep->bEndpointAddress;
+         else if (tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_OUT) ser.ep_tx = ep->bEndpointAddress;
+         n++;
+     }
+@@ -290,14 +316,21 @@ static bool mct_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+     }
+     if (ep_addr == ser.ep_rx)
+     {
+-        if (result == XFER_RESULT_SUCCESS)
++        if (result == XFER_RESULT_SUCCESS && len)
++        {
+             for (uint32_t i = 0; i < len; i++)
+             {
+-                if (ring_used(rr_head, rr_tail) == SRING - 1) { ser.rx_over++; continue; }
++                if (rring_used() == RRING - 1) { ser.rx_over++; continue; }
+                 s_rring[rr_head] = s_srx[i];
+-                rr_head = (rr_head + 1) & (SRING - 1);
++                rr_head = (rr_head + 1) & (RRING - 1);
+                 ser.rx_total++;
+             }
++            ser.rx_pkts++;
++            if (len < sizeof(s_srx)) ser.rx_short++;
++            ser.rx_burst_bytes += len;
++            ser.rx_burst_at = to_ms_since_boot(get_absolute_time());
++            s_dock_event = true;
++        }
+         if (ser.up) ser_start_rx();
+         return true;
+     }
+@@ -308,6 +341,7 @@ static bool mct_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+         {
+             tr_tail = (tr_tail + ser.tx_len) & (SRING - 1);
+             ser.tx_total += ser.tx_len;
++            if (tr_tail == tr_head) s_dock_event = true;
+         }
+         ser_tx_kick();
+         return true;
+@@ -547,7 +581,7 @@ extern "C" int dock_status(uint8_t *b, int max)
+     s[1] = ser.msr; s[2] = ser.lsr; s[3] = ser.mcr; s[4] = ser.lcr; s[5] = ser.cts;
+     s[6] = cq_count; s[7] = cq_busy ? s_cq[cq_tail].req.bRequest : 0xFF;
+     memcpy(s + 8, &ser.baud, 4);
+-    uint16_t rx = ring_used(rr_head, rr_tail), tx = ring_used(tr_head, tr_tail);
++    uint16_t rx = rring_used(), tx = ring_used(tr_head, tr_tail);
+     memcpy(s + 12, &rx, 2);
+     memcpy(s + 14, &tx, 2);
+     memcpy(s + 16, par.reg, 7);
+@@ -599,7 +633,7 @@ extern "C" int dock_serial_read(uint8_t *b, int max)
+     while (n < max && rr_tail != rr_head)
+     {
+         b[n++] = s_rring[rr_tail];
+-        rr_tail = (rr_tail + 1) & (SRING - 1);
++        rr_tail = (rr_tail + 1) & (RRING - 1);
+     }
+     return n;
+ }
+@@ -689,6 +723,13 @@ extern "C" void usb_dock_poll()
+     pr_poll(now);
+     cq_kick();
+     ser_tx_kick();
++    if (ser.rx_burst_bytes && now - ser.rx_burst_at > 1000)
++    {
++        dlog("Serial: received %lu B in %lu packets, %lu short; %lu B in all, %lu overrun",
++             (unsigned long)ser.rx_burst_bytes, (unsigned long)ser.rx_pkts, (unsigned long)ser.rx_short,
++             (unsigned long)ser.rx_total, (unsigned long)ser.rx_over);
++        ser.rx_burst_bytes = ser.rx_pkts = ser.rx_short = 0;
++    }
+ }
+ 
+ #endif
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 0e668d03..49396a7b 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -26,6 +26,8 @@
+ 
+ extern int platform_network_send(uint8_t *buf, size_t len);
+ extern bool scsiPhyDoorbell(uint8_t initiator_id);
++bool dock_event_take(void);
++bool dock_event_pending(void);
+ 
+ static volatile uint8_t scsiNetworkDoorbellArmed;
+ static uint8_t scsiNetworkDoorbellHost;
+@@ -236,7 +238,7 @@ void scsiNetworkDoorbellPoll(void)
+ {
+ 	static uint32_t last, waiting_since, busy, refused;
+ 	if (!scsiNetworkDoorbellArmed
+-		|| scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex)
++		|| (scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex && !dock_event_pending()))
+ 	{
+ 		waiting_since = 0;
+ 		return;
+@@ -285,6 +287,8 @@ __attribute__((weak)) int dock_serial_read(uint8_t *b, int max) { (void)b; (void
+ __attribute__((weak)) int dock_par_set(uint8_t reg, uint8_t val) { (void)reg; (void)val; return -1; }
+ __attribute__((weak)) int dock_par_get(uint8_t *regs) { (void)regs; return -1; }
+ __attribute__((weak)) int dock_print_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
++__attribute__((weak)) bool dock_event_take(void) { return false; }
++__attribute__((weak)) bool dock_event_pending(void) { return false; }
+ 
+ int scsiNetworkCommand()
+ {
+@@ -328,7 +332,11 @@ int scsiNetworkCommand()
+ 			&& scsiNetworkInboundQueue.readIndex != scsiNetworkInboundQueue.writeIndex)
+ 			inboundTaken = s2s_getTime_ms() - inboundAt;
+ 		scsiNetworkDoorbellArmed = 0;
+-		if ((scsiDev.cdb[5] & 0x10)
++		// A dock event goes back in an empty reply that is not armed: an armed reply is held by
++		// the host's adapter driver until the next ring, which would deliver the event late.
++		bool dockEvent = scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex
++			&& dock_event_take();
++		if ((scsiDev.cdb[5] & 0x10) && !dockEvent
+ 			&& scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex)
+ 		{
+ 			scsiNetworkDoorbellArmed = 1;
+@@ -341,7 +349,8 @@ int scsiNetworkCommand()
+ 		{
+ 			scsiDev.data[0] = 0;
+ 			scsiDev.data[1] = 0;
+-			scsiDev.data[2] = scsiNetworkDoorbellArmed ? DAYNAPORT_ARMED : 0;
++			scsiDev.data[2] = (scsiNetworkDoorbellArmed ? DAYNAPORT_ARMED : 0)
++				| (dockEvent ? DAYNAPORT_DOCK_EVENT : 0);
+ 			scsiDev.data[3] = 0;
+ 			scsiDev.data[4] = 0;
+ 			scsiDev.data[5] = 0;
+diff --git a/lib/SCSI2SD/src/firmware/network.h b/lib/SCSI2SD/src/firmware/network.h
+index d0347646..c4533728 100644
+--- a/lib/SCSI2SD/src/firmware/network.h
++++ b/lib/SCSI2SD/src/firmware/network.h
+@@ -36,6 +36,7 @@ extern "C" {
+ // Padding unit for block-friendly reads: the 53C400 moves data in 128-byte blocks.
+ #define DAYNAPORT_BLOCK             128
+ #define DAYNAPORT_ARMED             0x80  // empty READ reply, header byte 2: doorbell armed
++#define DAYNAPORT_DOCK_EVENT        0x40  // empty READ reply, header byte 2: dock serial bytes or room
+ 
+ struct scsiNetworkPacketQueue {
+ 	uint8_t packets[NETWORK_PACKET_QUEUE_SIZE][NETWORK_PACKET_MAX_SIZE];
+diff --git a/src/BlueSCSI_log.h b/src/BlueSCSI_log.h
+index 2c33ef0f..81fde28a 100644
+--- a/src/BlueSCSI_log.h
++++ b/src/BlueSCSI_log.h
+@@ -108,8 +108,7 @@ inline void log_raw(T first, T2 second, Rest... rest)
+ template<typename... Params>
+ inline void logmsg(Params... params)
+ {
+-    if (g_log_debug)
+-        log_raw("[", (int)(time_us_32() / 1000), "ms] ");
++    log_raw("[", (int)(time_us_64() / 1000), "ms] ");
+     log_raw(params...);
+     logmsg_end();
+ }
+-- 
+2.56.0.windows.4
+

@@ -8657,3 +8657,16 @@ Removing every card changes nothing.
   The restart came straight after the BIOS error-beep routine. Bisecting cards found nothing,
   because the fault was in the base machine. **A new bed starts as a copy of a bed that boots**,
   changing one thing at a time; it is never written from scratch.
+
+## Technique 159: split a data fault by driver, then by offset
+
+Symptom: bytes arrive wrong on one path (a 512-byte burst into the 5160 had 13 wrong bytes in Windows).
+
+- **Driver:** send the same input through a second, independent 5160 driver (`DOCKDOS.COM` against `DOCKCOM.VXD`).
+  The same fault in both clears the 5160 side; look upstream (here the BlueSCSI's USB receive).
+- **Offset:** compare each wrong byte with the stream. Equal to the byte 64 back = one USB packet back = a stale
+  buffer, not noise.
+- **Events:** count them in the driver's own log (bells, polls). Fast replies were the fallback poll, so latency
+  alone showed the doorbell working when it was not.
+- **Build:** read the firmware's own "FW Version" line after every flash.
+- Evidence: `docs/captures/2026-12-13_dockcom_card/`.

@@ -131,5 +131,9 @@ Two ways to flash:
   TBGET 1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_x.bin
   TBGET 1 5 -reboot
   ```
+  The Toolbox keeps 31 characters of the name: a longer one loses its `.bin` and is never flashed, so keep it
+  short. Delete the old image before each put (`bs_flash.ps1` does); a put that stops on an SD write error
+  leaves a short file and the read-back check refuses the restart. Tell builds apart by the "FW Version" line in
+  `log.txt`, not the file name.
   About 60 s to put 800 KB. `log.txt` on the SD card shows "Firmware update successful!"
   ([`dist/daynaport/README.md`](../dist/daynaport/README.md)).

@@ -12,7 +12,9 @@ param(
 $ErrorActionPreference = 'Stop'
 $c = 'C:\Users\lycet\RiderProjects\V9x-Remote-Agent\scripts\v9xctl.ps1'
 $H = @{ EndpointHost = $AgentHost; ConnectTimeoutSeconds = 60 }
-$name = "BlueSCSI_Pico_2_DaynaPORT_$Suffix.bin"
+# TBGET keeps 31 characters of a name: a suffix would cut ".bin" off and the bootloader would
+# never see the image. $Suffix only labels the local copy.
+$name = "BlueSCSI_Pico_2_DaynaPORT.bin"
 $bytes = [IO.File]::ReadAllBytes($Image)
 $local = (Get-FileHash -Algorithm SHA256 $Image).Hash
 
@@ -25,23 +27,25 @@ function Get-RemoteSha([string]$Path) {
     (& $c @H hash -RemotePath $Path -Json | ConvertFrom-Json).Sha256
 }
 
-& $c @H put -Source $Image -Destination 'C:\FW.BIN' -Json | Out-Null
-if ((Get-RemoteSha 'C:\FW.BIN') -ne $local) { throw 'upload to C:\FW.BIN differs' }
-"put: " + (Invoke-Tb "1 5 -put C:\FW.BIN $name")
+& $c @H put -Source $Image -Destination 'C:\WINDOWS\TEMP\FW.BIN' -Json | Out-Null
+if ((Get-RemoteSha 'C:\WINDOWS\TEMP\FW.BIN') -ne $local) { throw 'upload to C:\WINDOWS\TEMP\FW.BIN differs' }
+# A stale or partial image of the same name would be flashed at the next power-up: clear it first.
+try { Invoke-Tb "1 5 -del $name" 60 | Out-Null } catch {}
+"put: " + (Invoke-Tb "1 5 -put C:\WINDOWS\TEMP\FW.BIN $name")
 
 $list = Invoke-Tb '1 5' 60
 $line = ($list -split "`n") | Where-Object { $_ -match [regex]::Escape($name.Substring(0, [Math]::Min(32, $name.Length))) } | Select-Object -First 1
 if (-not $line) { throw "$name not listed:`n$list" }
 $index = ($line.Trim() -split '\s+')[0]
-Invoke-Tb "1 5 $index C:\FWBACK.BIN" | Out-Null
-if ((Get-RemoteSha 'C:\FWBACK.BIN') -ne $local) { throw "read-back of $name differs; not rebooting" }
+Invoke-Tb "1 5 $index C:\WINDOWS\TEMP\FWBACK.BIN" | Out-Null
+if ((Get-RemoteSha 'C:\WINDOWS\TEMP\FWBACK.BIN') -ne $local) { throw "read-back of $name differs; not rebooting" }
 "verified: $name, $($bytes.Length) B, SD index $index"
 
 & $c @H shell -Command 'start C:\TBGET.EXE 1 5 -reboot' -Json | Out-Null
 Start-Sleep -Seconds $LogWaitSeconds
 $list = Invoke-Tb '1 5' 60
 $logIndex = (($list -split "`n") | Where-Object { $_ -match '\slog\.txt\s*$' } | Select-Object -First 1).Trim().Split(' ')[0]
-Invoke-Tb "1 5 $logIndex C:\BSLOG.TXT" 120 | Out-Null
+Invoke-Tb "1 5 $logIndex C:\WINDOWS\TEMP\BSLOG.TXT" 120 | Out-Null
 if (-not $LogOut) { $LogOut = Join-Path $env:TEMP 'bslog.txt' }
-& $c @H get -Source 'C:\BSLOG.TXT' -Destination $LogOut -Json | Out-Null
+& $c @H get -Source 'C:\WINDOWS\TEMP\BSLOG.TXT' -Destination $LogOut -Json | Out-Null
 "log: $LogOut"
