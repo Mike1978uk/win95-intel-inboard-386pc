@@ -1,0 +1,15 @@
+# In-place BlueSCSI firmware update: what it must pass before it is offered
+
+Owner, 2026-12-13: flashing from the host with no teardown is the selling point, so it has to work every
+time. Upstream has the file upload (Toolbox) but no restart and no host-side flash
+(`docs/bluescsi_upstream_inplace_update_2026_12_13.md`). Nothing here goes upstream until every row passes
+on the 5160 and on one PS/2 Model 80.
+
+| # | Requirement | Found 2026-12-13 | State |
+|---|---|---|---|
+| 1 | The image staged is the image sent | An upload that failed at its rename left the previous `C:\FW.BIN`; the script staged and "verified" it against itself, and the board was reflashed with its own firmware | Fixed in `tools/bluescsi/card_flash.ps1`: md5-named files, upload size checked, read-back to a new name |
+| 2 | The host has room to stage | The 5160's C: root held 477 of 512 entries; the upload could not create its file | Fixed: staging in `C:\WINDOWS\TEMP`, root cleaned (`C:\ARCHIVE\`) |
+| 3 | The running build is the one sent | The log's version line still reads "Dec 10 2026" (`__DATE__` in a file that is not rebuilt) | Open: a build ID (image md5 or git hash) in the firmware, reported over Toolbox or the status reply, compared after every flash |
+| 4 | The host carries on after the board restarts | After a restart the DaynaPORT agent stayed silent; the router had dropped the 5160's address reservation (owner fixed it in the Deco app). The machine also crawled until Windows restarted | Detection added (script checks the DaynaPORT agent answers). Open: does the DaynaPORT driver recover without a Windows restart? Test on the next flash |
+| 5 | A failed flash can be undone without a teardown | - | Card: UF2 with BOOTSEL. Model 80s: `BlueSCSI_*.bin` on the SD card through the owner's front sled. Open: confirm the bootloader keeps running when the new image is bad |
+| 6 | A user can do it without our agent | Today it needs our V9x agent and `TBGET` | Open: a tray item (pick a file, stage, verify, restart, check the build ID) and a DOS command |
