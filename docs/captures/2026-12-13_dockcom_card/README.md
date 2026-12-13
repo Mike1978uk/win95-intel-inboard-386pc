@@ -19,6 +19,18 @@ the PC end on the PC's COM2 (both COMrade bridges stopped). Driver `drivers/dayn
   1-2 s; no comm errors; the driver unloaded and loaded again between runs; the agent (on the DaynaPORT) answered
   after each.
 
+## Bulk, same day
+
+- 5160 to PC, 16 KB: all 16,423 bytes arrived in 2.4 s (6.7 KB/s, 50 ms poll).
+- PC to 5160, 16 KB in one burst: Windows froze (desktop, no mouse or keyboard); power cycle. BlueSCSI
+  `lastlog.txt`: no SCSI error; the 5160's sends stop at the freeze, so the host stopped. The 3Com agent
+  connected but did not answer. Not explained. Two faults found reading DOCKCOM's receive path, fixed: a short
+  1C 43 reply was trusted (stale count could copy past the 512-byte buffer), and an unload while a command was
+  out. New `DOCKCOM.VXD` md5 0c6b59d2...
+- PC to 5160, 512 bytes, on the fix: no freeze, 512 bytes counted, but the content is wrong past byte ~330:
+  13 bytes repeated, as if a USB packet were delivered twice or the firmware's ring re-read. Next: the
+  firmware's U232 receive path, then 2 KB and 8 KB steps.
+
 ## Not tested
 
 - HyperTerminal or another terminal program; COMRADE95 on COM2.

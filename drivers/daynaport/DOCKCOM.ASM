@@ -209,7 +209,13 @@ dci_fail:
         ret
 EndProc DC_Init
 
+; A command still out, or its event still due, would come back into freed code:
+; refuse the unload then.
 BeginProc DC_Exit
+        cmp     dc_ev, 0
+        jne     dcx_busy
+        cmp     dc_state, ST_IDLE
+        jne     dcx_busy
         call    dc_untimer
         cmp     dc_opened, 0
         je      dcx_out
@@ -224,6 +230,9 @@ BeginProc DC_Exit
         pop     esi
 dcx_out:
         clc
+        ret
+dcx_busy:
+        stc
         ret
 EndProc DC_Exit
 
@@ -463,7 +472,7 @@ pc_wait:
 pc_stop:
         mov     dc_closing, 1
         call    dc_untimer
-        mov     esi, 40                         ; let a command in flight finish
+        mov     esi, 300                        ; a command in flight ends by its 5 s time-out at the latest
 pc_quiet:
         cmp     dc_ev, 0                        ; the driver may be unloaded after this:
         jne     pc_q2                           ; nothing of ours may still be pending
@@ -1493,11 +1502,25 @@ drs_none:
         ret
 EndProc dc_rx_start
 
-; The 1C 43 came back: bytes into the receive queue.
+; The 1C 43 came back: bytes into the receive queue. The count must fit what
+; really moved: a short reply leaves an older reply's bytes in dc_buf.
 BeginProc dc_rx_done
         movzx   ecx, word ptr dc_buf
         or      ecx, ecx
         jz      drd_out
+        mov     eax, dc_req.dr_xfer
+        sub     eax, 2
+        jb      drd_bad
+        cmp     ecx, eax
+        ja      drd_bad
+        mov     eax, dc_req.dr_len
+        sub     eax, 2
+        cmp     ecx, eax
+        jbe     drd_take
+drd_bad:
+        inc     dc_lg_fails
+        ret
+drd_take:
         add     dc_lg_rx, ecx
         mov     esi, offset32 dc_buf+2
         mov     edi, dc_port.QInAddr
