@@ -70,6 +70,16 @@ dock's C-Media", "Bluetooth on the BlueSCSI", "USB webcam".
 
 ## 3. USB audio isochronous on the RP2040/RP2350 native host
 
+Correction (Opus, from the source, 12-13): upstream TinyUSB master, newer than the 0.21 the
+firmware uses, has a USB Audio host class (playback and capture, UAC1/UAC2):
+https://github.com/hathach/tinyusb/blob/master/src/class/audio/audio_host.c . Its example
+`examples/host/audio_host` (mic echoed to speaker, test tone) lists `mcu:RP2040` in `only.txt`
+(commit 1b53f8a60, "restrict example to supported hcd"). The upstream RP2 host driver
+(`hcd_rp2040.c`) writes each endpoint's transfer type into EPX but has no iso-specific code
+or per-frame scheduling, unlike the WCH (4a397cb94) and EHCI (a84f3e8d9) ports, which gained
+iso commits. Builds for RP2: listed; works on RP2: no test record found. Test it on a bare
+Pico 2 with the example before anything else.
+
 State of the list in `dock_sound_plan.md`, with additions:
 
 - https://github.com/hathach/tinyusb/issues/2776 : unchanged (HCD fragile, wants

@@ -14,6 +14,8 @@ first, from `docs/dock_sound_bt_research_2026_12_13.md`:
    ACP45EUZ (0D8C:0105, a CM108: microphone unconfirmed). Needs isochronous
    transfers on the Pico's USB host; PicoUacHost does both directions, so read
    it before patching TinyUSB. The same work gives a dock microphone (iso IN).
+   First: upstream TinyUSB's `audio_host` example on a bare Pico 2 with a dock or
+   headset; upstream now has a host audio class, untested on RP2 (research doc s3).
 2. Bluetooth headphones (A2DP) from the Pico 2 W's own radio: no USB iso, but
    RAM (heap ~73 KB, shared with TLS) and Wi-Fi coexistence are unmeasured.
 3. Bluetooth headset microphone (HFP): last; needs an unofficial SCO patch.
