@@ -5,9 +5,9 @@
 
 Lets DOS programs use the Trantor T130B SCSI card through the standard ASPI interface. Written in
 8086 assembly: it runs on an 8088 and stays resident in about 3 KB. It replaces Trantor's own DOS
-driver (`MA13B.SYS`), which hangs an XT when a network driver sends traffic through it. Each LUN
-behind one SCSI ID is reachable, so a BlueSCSI with a disk on LUN 0 and a network adapter on LUN 1
-works.
+driver (`MA13B.SYS`) mainly to reach every LUN behind one SCSI ID, so a BlueSCSI with a disk on
+LUN 0 and a network adapter on LUN 1 works. `MA13B.SYS` serves disks well; it hangs on a reply
+shorter than asked, which a network adapter sends.
 
 ## Requirements
 

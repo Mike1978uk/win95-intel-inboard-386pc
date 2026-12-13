@@ -66,7 +66,7 @@ Not tested: a real target that disconnects, Zip, Jaz or CD on the new driver, lo
 
 ### DOS SCSI driver for the T130B (`T130ASPI.SYS`)
 
-Trantor's DOS driver (`MA13B.SYS`) hangs the 5160 when the DaynaPORT packet driver sends traffic through it: a reply shorter than asked never ends. `T130ASPI.SYS` is a replacement in 8086 assembly, 3,008 bytes resident. It ends short replies cleanly, reaches every LUN behind one SCSI ID, and stands aside while Windows 95 runs, so a DOS program left resident cannot drive the card under Windows' own driver.
+Trantor's DOS driver (`MA13B.SYS`) serves disks well but sees only LUN 0, and hangs on a reply shorter than asked, which the DaynaPORT sends. `T130ASPI.SYS` is a replacement in 8086 assembly, 3,008 bytes resident. It reaches every LUN behind one SCSI ID, ends short replies cleanly, and stands aside while Windows 95 runs, so a DOS program left resident cannot drive the card under Windows' own driver.
 
 - On the real machine, 2026-12-11: its test program passed on LUN 0 and LUN 1 of the BlueSCSI; the packet driver on LUN 1 got a DHCP lease at the first attempt and 4 of 4 pings to the router, about 54 ms.
 - On an 8088 PC/XT at 4.77 MHz in 86Box, same day: the test program passed on LUN 0 and LUN 1.

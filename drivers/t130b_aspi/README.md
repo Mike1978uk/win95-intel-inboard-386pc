@@ -1,8 +1,10 @@
 # DOS ASPI manager for the Trantor T130B (`T130ASPI.SYS`)
 
 A DOS ASPI manager for the Trantor T130B (NCR 53C400), written in 8086 assembly so it runs on
-an 8088 PC/XT. It replaces Trantor's `MA13B.SYS`, which hangs the 5160 when a DaynaPORT packet
-driver sends traffic through it.
+an 8088 PC/XT. It replaces Trantor's `MA13B.SYS` for one reason above all: LUN support, so several
+devices behind one SCSI ID work (the BlueSCSI's disk on LUN 0, its DaynaPORT on LUN 1). `MA13B.SYS`
+works for disks (it ran Windows 3.11 here without trouble); its one fault seen here is a reply shorter
+than asked, which the DaynaPORT sends, and which hangs it.
 
 ```
 DEVICE=C:\T130ASPI.SYS          ; card at 340h
