@@ -40,6 +40,8 @@ one there puts the T130B in compatibility mode for every unit (`docs/ios_safelis
   dual-boot section: an example `CONFIG.SYS` menu (DOS entry with the drivers, Windows entry without), and
   "leave the DOS entry by restarting, never by running WIN".
 
+The pairing table and the full list of guards: `docs/dos_windows_driver_pairing.md`.
+
 ## Boot menu: a plain DOS entry
 
 `[DOSPROMPT]` beside `DOSNET`: `T130ASPI.SYS`, 3Com packet driver and `DPL.COM` (as DOSNET), `DOCKDOS.COM`,
