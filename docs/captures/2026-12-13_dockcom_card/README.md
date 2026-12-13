@@ -33,6 +33,15 @@ the PC end on the PC's COM2 (both COMrade bridges stopped). Driver `drivers/dayn
   `mct_xfer_cb`/`dock_serial_read`) reads clean. Next, to split firmware from DOCKCOM: the same 512-byte
   burst through `DOCKDOS.COM` in DOS (same firmware path, other 5160 driver); then 2 KB and 8 KB.
 
+## The 512-byte fault is in the BlueSCSI
+
+Same burst in DOS through `DOCKDOS.COM` (`D2B.BAT`, reader `D2RX.COM`; `D2BX_dos512.TXT`): 512 bytes counted,
+25 wrong from byte 303. Windows: 13 wrong from byte 331. In both the wrong bytes equal the stream 64 bytes
+earlier ('d' for 'r', 'f' for 't'): part of one 64-byte USB packet from the U232's interrupt-IN endpoint (82h,
+64 bytes, behind the dock's hub) carries the previous packet's bytes at the same offsets. Two 5160 drivers fail
+alike, so the BlueSCSI's USB host receive path (TinyUSB RP2 host, `usb_dock.cpp` `mct_xfer_cb` into `s_srx`)
+is the place; short lines (one packet) were always right.
+
 ## Poll back-off
 
 The STATUS poll doubles from 50 ms to 800 ms while nothing is waiting either way, and drops to 50 ms on any
