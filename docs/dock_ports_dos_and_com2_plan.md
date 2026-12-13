@@ -25,6 +25,21 @@ whole-block commands only.
 - **Never into Windows:** loaded only from DOS boot-menu sections. INT 2Fh AX=1605h (Windows starting): the
   TSR turns its hooks into pass-through and prints why; it does not abort Windows.
 
+## DOS and Windows kept apart (owner, 12-13)
+
+Applies to every DOS-side BlueSCSI piece, not only this TSR. No real-mode driver on the path into Windows:
+one there puts the T130B in compatibility mode for every unit (`docs/ios_safelist_howto.md`). Same rule as
+`T130ASPI.SYS` (`drivers/t130b_aspi/README.md`, "Windows"):
+
+- **Boot menu is the separation.** DOS drivers load only in DOS menu sections; the Windows section loads none.
+- **The IOS safe list is not the fix.** Listing a DOS driver in `IOS.INI` hides the warning but leaves it
+  resident under Windows; not done.
+- **Guard if Windows is started anyway:** INT 2Fh 1605h/1606h, hooks pass through and the chip is not
+  touched until Windows exits.
+- **Published apart:** DOS pieces and Windows pieces in separate `dist/` folders. Each DOS README carries a
+  dual-boot section: an example `CONFIG.SYS` menu (DOS entry with the drivers, Windows entry without), and
+  "leave the DOS entry by restarting, never by running WIN".
+
 ## Boot menu: a plain DOS entry
 
 `[DOSPROMPT]` beside `DOSNET`: `T130ASPI.SYS`, 3Com packet driver and `DPL.COM` (as DOSNET), `DOCKDOS.COM`,
