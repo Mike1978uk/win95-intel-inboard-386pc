@@ -16,6 +16,19 @@ already holds the DaynaPORT queues, the proxy and (when built in) TLS; each piec
    A tray "flash from a local file" on the 5160 is the same upload issued over SCSI (`TBGET` already sends
    files to the board).
 
+1b. **Files to and from the old machine (owner, 12-13: "the bigger issue is files to and from")** - ahead of the
+   remote view. Windows 95 cannot use modern SMB shares, so:
+   - the BlueSCSI's own disk reachable from the network (Pico page or share): read-only while the 5160 has it
+     mounted, writable while ejected;
+   - a network LUN: the Pico serves a LUN from an image on the PC, so DOS and Windows 95 see a plain SCSI disk
+     with no new driver;
+   - DOS: mTCP NetDrive (https://www.bttr-software.de/forum/forum_entry.php?id=20910) mounts PC-side images over
+     UDP; one-way, no Windows 95 client. Ask Mike Brutman (via the owner) whether its protocol is documented;
+   - archival: raw sector images of SCSI media (MO, Zip, Jaz, the owner's other drives) read through the 5160's
+     T130B and streamed to the PC; also check upstream BlueSCSI initiator mode (may not share a bus with the T130B).
+     Complements flux tools (Greaseweazle, KryoFlux, FluxEngine), which read floppies below the controller and
+     cannot read SCSI media whose controller is in the drive. Prior-art search (e.g. ddrescue on a Linux SCSI box)
+     before any public claim; proof = one MO and one Zip image mounted on the PC.
 2. **A light 5160 agent over SCSI** - a small Windows service (and DOS TSR) that takes typed records from
    the Pico: run a command and return its output, shut down or restart from whatever is on screen,
    inject keys and mouse moves (Windows: VKD/VMD; DOS: the BIOS keyboard buffer), replay a macro. The
@@ -28,7 +41,12 @@ already holds the DaynaPORT queues, the proxy and (when built in) TLS; each piec
    keyboard), a touch pad and buttons; no app, no install. Feeds step 2's injection. Bluetooth gamepad
    later (Bluetooth item). Gamepad as joystick needs a VJOYD mini-driver on Windows.
 
-4. **Screen view and light remote desktop** - a screenshot to the Pico, then a slow-refresh view on the
+4. **LRDP, lightweight remote desktop protocol (owner, 12-13)** - structure first: one record per window (title,
+   position, state, ~1 KB a desktop), sent only on change (window create/close/activate notifications); menus and
+   controls on request; clicks sent as "press this control", typing into the focused field; raw click at a
+   position only as a fallback. Self-drawn windows (games, video) show as a labelled box. A real view on request:
+   the 5160 run-length codes native pixels from the RAM frame (X53: the 16 bpp screen is already in RAM) and sends
+   them over SCSI to the Pico, which makes the JPEG/PNG - never JPEG on the 5160. Then pixels - a screenshot to the Pico, then a slow-refresh view on the
    phone/PC page with step 3's input. Cost is the 5160 reading its screen back (800x600 at 16 bpp takes 16 s
    today, X53); serve it from the driver's RAM frame and send only dirty rectangles (the driver already
    knows them, memory `project-describe-dont-scan`). Short video: at a few frames a minute only.
