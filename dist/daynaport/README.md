@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Preview. The drivers, `DNTRAY.EXE` and `DNTEST.EXE` are the exact files on the project's 5160 (SHA-256 in `SHA256.TXT`). The firmware is the build the tray was tested on; the 5160 has since moved to a later test build (patch 0016, not released).
+**Status:** Preview. The drivers, `DNTRAY.EXE` and `DNTEST.EXE` are the exact files on the project's 5160 (SHA-256 in `SHA256.TXT`). The firmware is the build the tray was tested on; the 5160 has since moved to a later build (patches through 0041: proxy, printing, USB dock), not yet released. What it adds: [`features/bluescsi.md`](../../features/bluescsi.md).
 
 ## Install
 

@@ -2,6 +2,8 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with six devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
+Last checked against the work: 2026-12-13
+
 **Status:** mixed, per item below. The T130B and LS-120 drivers are shipped; our own T130B driver (`T130X.MPD`) is a preview.
 
 ## Download and install

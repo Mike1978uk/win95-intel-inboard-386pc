@@ -2,6 +2,8 @@
 
 The project's own Windows 95 display driver (`M8DISP.DRV`) for the ATI Graphics Ultra, an 8514/A-style accelerator card of 1991-92 vintage. It draws with the card's hardware engine, sends only what changed across the 8-bit bus, and adds 16-bit colour (a dithered stand-in, see below), DirectDraw and Direct3D; the dist README says ATI's own driver has no DirectDraw or Direct3D HAL.
 
+Last checked against the work: 2026-12-13
+
 **Status:** Preview. The files in `dist/mach8/` are the exact ones running on the real 5160 (driver files since 2026-12-03). Read "Not done yet" first.
 
 ## Download and install

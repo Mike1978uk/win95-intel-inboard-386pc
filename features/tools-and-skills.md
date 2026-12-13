@@ -2,6 +2,8 @@
 
 An IBM 5160 has no network, no USB and a 5 MB RAM ceiling, and it sits in a cellar. These are the tools that let the work be done from a modern PC: run programs and copy files on the real machine remotely, read its memory and ports, test changes in emulator test beds first, and keep the method written down.
 
+Last checked against the work: 2026-12-13
+
 **Status:** In daily use for this project. The DOS agent binaries are published; the scripts are in the repo and assume this project's folder layout and machines.
 
 ## Download and install

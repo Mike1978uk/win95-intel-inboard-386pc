@@ -2,6 +2,8 @@
 
 A generated 800x600 desktop picture ("DirectXT" lettering over an aperiodic rhomb pattern), the scripts that make it, and a second route where the display driver paints the same look itself. The scripts are small and reusable for any lettering, any size, and any 8-bit or 16-bit desktop.
 
+Last checked against the work: 2026-12-13
+
 **Status:** The scripts are shipped in the repo. The painted background is part of the Mach8 driver preview ([`dist/mach8/`](../dist/mach8/)); it ran on the real 5160 and in 86Box.
 
 ## Download and install

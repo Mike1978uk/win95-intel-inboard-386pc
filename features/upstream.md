@@ -10,7 +10,7 @@ GitHub on 2026-12-06.
 | **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 24 pull requests merged ([below](#86box)) |
 | **V9x Remote Agent**, remote control for Windows 9x and DOS | [michaeldale/V9x-Remote-Agent](https://github.com/michaeldale/V9x-Remote-Agent) | The DOS agent (run programs and copy files on a DOS PC over the network), and a tray option that stops needless redraws | 2 pull requests, shipped in 0.19.0 and 0.20.0 ([below](#v9x-remote-agent)) |
 | **Watt-32**, a TCP/IP stack for DOS | [gvanem/Watt-32](https://github.com/gvanem/Watt-32) | A bug report with the cause: a buffer 46 bytes short broke DOS's memory chain | Fixed upstream ([below](#watt-32)) |
-| **BlueSCSI v2**, SCSI device emulator firmware | [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) | Nine firmware patches: several devices behind one SCSI ID, faster network transfers, a doorbell so the PC need not poll, remote reboot, USB host | Not yet offered ([below](#bluescsi-v2)) |
+| **BlueSCSI v2**, SCSI device emulator firmware | [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) | Firmware patches (list on the [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware)): several devices behind one SCSI ID, faster network transfers, a doorbell so the PC need not poll, remote reboot, USB host | Not yet offered; the several-devices patch goes first ([below](#bluescsi-v2)) |
 
 Every submission is recorded here the session it is made, with its link and state.
 
@@ -109,7 +109,7 @@ Gisle Vanem's [Watt-32](https://github.com/gvanem/Watt-32) is the TCP/IP stack t
 The firmware patches in [`bluescsi/firmware/`](../bluescsi/firmware/) are against
 [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) `5e64e3b` and are written to be offered
 upstream: each is opt-in and changes nothing when off. They will be offered once they have passed their
-tests on real hardware; nothing has been submitted yet. What each does: [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware).
+tests on real hardware; nothing has been submitted yet. The order planned: the several-devices patch alone, then the USB host patches, then a note to Mike Brutman about the DOS driver's LUN option. What each does: [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware).
 
 ## Links
 

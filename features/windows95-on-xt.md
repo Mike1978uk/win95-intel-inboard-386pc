@@ -2,6 +2,8 @@
 
 Windows 95 boots to a usable desktop - keyboard, mouse, 32-bit programs, sound, network and accelerated video - on a real IBM 5160 (PC/XT) fitted with an Intel Inboard 386/PC, a 1987 card that replaces the XT's 8088 with an 80386. The XT motherboard underneath was never designed for Windows, so every place Windows assumes an AT-class PC had to be found and fixed.
 
+Last checked against the work: 2026-12-13
+
 **Status:** Shipped. First confirmed on the real machine on 2026-08-05 (keyboard, mouse, a 32-bit application); sound, video and network were confirmed on the real machine on 2026-08-24 ([writeup](../docs/windows95_on_inboard386pc_writeup.md)). Video: <https://youtu.be/KxuKTNQyBKE>
 
 ## Download and install

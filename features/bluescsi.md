@@ -2,7 +2,9 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160 (the firmware there is the build the tray was tested on; the 5160 has since moved to a later test build); the 3Com network card is disabled and the BlueSCSI is its only network adapter ([README](../dist/daynaport/README.md)).
+Last checked against the work: 2026-12-13
+
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0041: proxy, printing, USB dock) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -19,7 +21,7 @@ Detail: [`dist/daynaport/README.md`](../dist/daynaport/README.md).
 
 ## Internet clock and HTTPS proxy
 
-Two later firmware additions (patches 0019, 0020 and the proxy before them): the board fetches the time over the
+Two firmware additions (patches 0017-0020): the board fetches the time over the
 internet and hands it to the PC as a clock, and acts as a web proxy that fetches `https://` pages so the PC
 never does the encryption. Install and use: [`docs/bluescsi_extras_guide.md`](../docs/bluescsi_extras_guide.md).
 
@@ -96,7 +98,8 @@ Mac ([source](https://amendhub.com/jcs/wifi_da)), which shows the signal, scans 
 Apple menu without editing the BlueSCSI's config file. `DNTRAY` brings the same to the Windows 95 taskbar;
 no code was taken from it.
 | Diagnostics (`DNTEST.EXE`) | Reports network state, doorbell and byte counters by block and by byte transfer | Preview |
-| BlueSCSI firmware (`.uf2`, `.bin`, patches 0001-0015) | Our patches against BlueSCSI-v2 `5e64e3b`; list below | Preview |
+| BlueSCSI firmware (`.uf2`, `.bin`) | Our patches against BlueSCSI-v2 `5e64e3b`; list below. `dist/` holds the 0001-0015 build; later patches are in `bluescsi/firmware/` | Preview |
+| Print ports for Windows 95 (`BSMON.DLL`) | `BLUESCSI:` prints to a network printer; `DOCK:` prints to a printer on the USB dock ([README](../drivers/bsmon/README.md)); not yet in `dist/` | Preview |
 | Remote firmware update from the 5160 | Put a new firmware file on the SD card over SCSI, then reboot the board | Shipped in the README; proved twice on the real machine |
 
 ### Firmware patches ([`bluescsi/firmware/`](../bluescsi/firmware/))
@@ -118,8 +121,13 @@ no code was taken from it.
 | 0013 | Keep Wi-Fi joined while powered; rejoin after 60 s with no traffic |
 | 0014 | Report the Wi-Fi link state to the host |
 | 0015 | Report the outcome of the host's join |
+| 0016-0020 | The web proxy, internet time for the host, and `https://` pages fetched on the board |
+| 0021-0026 | USB host: enumeration logging, a log size cap, three chained hubs, reaching one LAN device directly |
+| 0027-0031, 0036-0038 | The 5160's network over the dock's wired Ethernet (receive, send, link flag, self-test), on TinyUSB 0.21 |
+| 0025, 0032-0035 | Printing from the SD card: convert DeskJet 500C output to raster and send it to a network printer |
+| 0039-0041 | The dock's serial and parallel ports, a retry for dock start-up, and a print queue for the dock's printer |
 
-`SHA256SUMS` in that folder covers only the first `.uf2` and patch 0001; the shipped build's checksums are in [`dist/daynaport/SHA256.TXT`](../dist/daynaport/SHA256.TXT). The ready-to-flash image is `BlueSCSI_Pico_2_DaynaPORT.uf2` in [`dist/daynaport/`](../dist/daynaport/) (patches 0001-0015). Design: [`bluescsi/DESIGN.md`](../bluescsi/DESIGN.md); template config: [`bluescsi/sdcard/bluescsi.ini`](../bluescsi/sdcard/bluescsi.ini).
+`SHA256SUMS` in that folder covers only the first `.uf2` and patch 0001; the published build's checksums are in [`dist/daynaport/SHA256.TXT`](../dist/daynaport/SHA256.TXT). The ready-to-flash image is `BlueSCSI_Pico_2_DaynaPORT.uf2` in [`dist/daynaport/`](../dist/daynaport/). Design: [`bluescsi/DESIGN.md`](../bluescsi/DESIGN.md); template config: [`bluescsi/sdcard/bluescsi.ini`](../bluescsi/sdcard/bluescsi.ini).
 
 ### Update the firmware from the PC itself
 
@@ -138,11 +146,22 @@ The 5160's DaynaPORT network now runs over the dock's wired Ethernet. The MAC is
 
 Earlier the same day, on TinyUSB 0.18, it was 32 KB/s and timed out PC to 5160. The USB link alone measures about 490 KB/s each way, so the limit is now the 5160's SCSI bus (the T130B), not USB. The slower 5160-to-PC figure is open. Moving to TinyUSB 0.21.0 with our patch, plus firmware patches 0029-0031, fixed three faults (two in TinyUSB 0.21's RP2350 host, one frame-length bug in our driver): [`docs/adm8515_boot_hang_2026_12_08.md`](../docs/adm8515_boot_hang_2026_12_08.md). A wired self-test sender is [`tools/bluescsi/wired_test.py`](../tools/bluescsi/wired_test.py).
 
-A second dock, the Targus ACP45EUZ, was identified: NEC hub, ASIX AX88772A Ethernet, Prolific PL2303 serial, Prolific PL2305 parallel (standard USB printer class), C-Media audio (standard USB audio class), and an MCT 0711:0260 keyboard and mouse ([IDs](../docs/captures/2026-12-10_peg_hang/acp45euz_usb_ids.txt)). Not driven yet.
+The same dock's other chips are an MCT USB-serial (0711:0230) and a USS720 USB-parallel (047E:1001) ([chips](../docs/dock_serial_parallel_2026_12_11.md)).
 
-## Printing without a PC (2026-12-10)
+A second dock, the Targus ACP45EUZ, was identified: NEC hub, ASIX AX88772A Ethernet, Prolific PL2303 serial, Prolific PL2305 parallel (standard USB printer class), C-Media audio (standard USB audio class), and an MCT 0711:0260 keyboard and mouse ([IDs](../docs/captures/2026-12-10_peg_hang/acp45euz_usb_ids.txt)). Not driven yet. A third, the PA075 (serial, parallel, PS/2, no network), has arrived and is not yet identified.
 
-The board converts `PRINT.PCL` (HP DeskJet 500C PCL3, what Windows 95's driver writes) to PWG raster on the card, at 360 dpi, using 11 KB of RAM in 1 KB slices between SCSI commands, and sends it to the Epson ET-2850 over IPPS. A colour test page printed this way on 12-10; the PCL was the 12-07 capture, delivered through the 5160 with Toolbox. Firmware patches 0032-0034. Not yet: Windows 95 printing straight to the board with no manual step ([plan](../docs/printing_via_pico_2026_12_07.md)).
+## USB dock: serial and parallel ports (2026-12-11)
+
+The 5160 reaches the dock's serial and parallel ports through vendor commands on the DaynaPORT device, so Windows needs no new device ([commands and results](../docs/dock_serial_parallel_2026_12_11.md)).
+
+- Serial, 115200 baud 8N1, both directions: 34 bytes to the 5160 and 26 back, exact, no overruns.
+- Printer: a 1,380-byte text file printed whole on a dot-matrix printer in 46 s, the printer's own speed. The firmware holds a 4 KB print queue, so a printer that stops taking data holds only the queue, never the USB link the network shares.
+- Windows 95 prints to the dock's printer through the `DOCK:` port of `BSMON.DLL` with any printer driver ([README](../drivers/bsmon/README.md)); one WordPad job reached the printer. The printer's own error lamp on one driver's opening codes is the printer, not the port.
+- Not yet: a Windows serial port (COM2) or LPT2, DOS ports, sound, keyboard and mouse. A Windows 95 restart hung under the full boot menu and not under the one without the LS-120 driver ([record](../docs/restart_hangs_2026_12_11.md)); cause not settled.
+
+## Printing from Windows 95 (2026-12-10, 2026-12-11)
+
+Windows 95 prints with no manual step on port `BLUESCSI:`, using its in-box HP DeskJet 500C driver, over Wi-Fi or the wire ([capture](../docs/captures/2026-12-10_bsmon_print/README.md)); printer off gives a failed job in under 100 s. The board converts `PRINT.PCL` (HP DeskJet 500C PCL3, what Windows 95's driver writes) to PWG raster on the card, at 360 dpi, using 11 KB of RAM in 1 KB slices between SCSI commands, and sends it to the Epson ET-2850 over IPPS. A colour test page printed this way on 12-10; the PCL was the 12-07 capture, delivered through the 5160 with Toolbox. Firmware patches 0032-0034. Printing to the dock's printer is above. Not yet: the printer's "printed/failed" back to the print dialog ([plan](../docs/printing_via_pico_2026_12_07.md)).
 
 A bug found on the way: print-job file names starting with "PR" made the BlueSCSI register LaserWriter printer devices at free SCSI IDs (ID 0 since the 12-07 test, IDs 1 and 2 briefly on 12-10). Patch 0034 stops it; the stray folders were removed.
 
@@ -175,17 +194,18 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 
 | Item | Status |
 |---|---|
-| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | Dock Ethernet working (12-10); serial, printer, audio and sticks not driven yet. See "USB dock" below ([`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
-| Printing to a network printer: Win95 prints with an in-box HP DeskJet 500C driver, the board converts to the printer's own raster and sends it over IPP | The board converts and prints on its own (12-10, see "Printing without a PC" below). Not yet: Windows 95 printing straight to the board with no manual step ([plan](../docs/printing_via_pico_2026_12_07.md)) |
+| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | Dock Ethernet, serial and printer work from the 5160 (above). Next: DOS ports and a Windows COM2, then sound through the dock's audio chip ([plan](../docs/dock_ports_dos_and_com2_plan.md), [sound](../docs/dock_sound_plan.md)); sticks not driven yet ([`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
+| Printing to a network printer: Win95 prints with an in-box HP DeskJet 500C driver, the board converts to the printer's own raster and sends it over IPP | Done: Windows 95 prints through the board to a network printer (see "Printing from Windows 95" above). Open: print status back to the print dialog ([plan](../docs/printing_via_pico_2026_12_07.md)) |
 | Bluetooth gamepad, then a serial link, using the Pico 2 W's own radio | Planned, after USB storage ([`docs/worklist.md`](../docs/worklist.md)) |
 | TLS offload: the board does the encryption, the PC keeps TCP. Idea from @andrew-hoffman | Assessed only; nothing built. Needs a Windows client and a Winsock shim ([`docs/bluescsi_tls_idea_2026_11_30.md`](../docs/bluescsi_tls_idea_2026_11_30.md)) |
-| DOS packet drivers: Chris Lenderman (@cml37) and Mike Brutman's `DP.COM` | Researched; both are real-mode ASPI drivers, nothing run on the T130B. A DOS route needs our own T130B ASPI layer ([`bluescsi/LENDERMAN.md`](../bluescsi/LENDERMAN.md), [worklist](../docs/worklist.md)) |
+| DOS packet drivers: Chris Lenderman (@cml37) and Mike Brutman's `DP.COM` | Our DOS ASPI driver for the T130B is published ([`dist/t130b_aspi/`](../dist/t130b_aspi/README.md)); Brutman's packet driver, with our LUN option kept as a patch ([`drivers/daynaport/dpl/`](../drivers/daynaport/dpl/README.md)), got a DHCP lease and pings on the 5160 ([storage page](storage-drivers.md#dos-scsi-driver-for-the-t130b-t130aspisys)). Next: DOS printer and serial ports for the dock ([plan](../docs/dock_ports_dos_and_com2_plan.md)) |
 | Receive filter in the firmware (drop broadcast and multicast the PC has not asked for) | Planned ([worklist](../docs/worklist.md)) |
 
 ## Not done yet / not tested
 
 - Any SCSI adapter other than the T130B under `T130X.MPD`; stock BlueSCSI or ZuluSCSI firmware; boards other than the Pico 2 W; any PC other than the 5160.
 - A target that disconnects on the real machine (the BlueSCSI does not).
+- Plain firmware under our network driver; a Windows serial port or DOS ports on the dock; sound through the dock.
 - The 3Com figures were measured with both cards enabled, the DaynaPORT figures with the 3Com card disabled, because two cards on one subnet broke TCP connects ([writeup](../docs/daynaport_network_writeup.md)).
 
 ## Links
