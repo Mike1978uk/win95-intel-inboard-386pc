@@ -1,0 +1,47 @@
+; DOCKCOM.INF - COM2 on the BlueSCSI's USB dock (DOCKCOM.VXD, a VCOMM port driver)
+; Right-click, Install; then restart. Needs DAYNAIOS.VXD version 3 (dist/daynaport) and a BlueSCSI
+; with the dock patches. COM2 is added as Root\Ports\0001 beside the built-in COM1 (Root\Ports\0000):
+; a machine whose 0001 is taken needs the number changed in both keys below.
+
+[Version]
+Signature="$CHICAGO$"
+Class=Ports
+Provider=%Mfg%
+
+[DestinationDirs]
+DefaultDestDir=11
+
+[DefaultInstall]
+CopyFiles=DockCom.Copy
+AddReg=DockCom.Enum, DockCom.Class
+
+[DockCom.Copy]
+DOCKCOM.VXD
+
+[DockCom.Enum]
+HKLM,Enum\Root\Ports\0001,Class,,Ports
+HKLM,Enum\Root\Ports\0001,Driver,,Ports\0001
+HKLM,Enum\Root\Ports\0001,Mfg,,%Mfg%
+HKLM,Enum\Root\Ports\0001,HardwareID,,DOCKCOM
+HKLM,Enum\Root\Ports\0001,DeviceDesc,,%Desc%
+HKLM,Enum\Root\Ports\0001,ConfigFlags,1,00,00,00,00
+HKLM,Enum\Root\Ports\0001,PORTNAME,,COM2
+HKLM,Enum\Root\Ports\0001,FRIENDLYNAME,,%Desc%
+
+[DockCom.Class]
+HKLM,System\CurrentControlSet\Services\Class\Ports\0001,DevLoader,,*vcomm
+HKLM,System\CurrentControlSet\Services\Class\Ports\0001,PortDriver,,dockcom.vxd
+HKLM,System\CurrentControlSet\Services\Class\Ports\0001,PortSubClass,1,01
+HKLM,System\CurrentControlSet\Services\Class\Ports\0001,ConfigDialog,,serialui.dll
+HKLM,System\CurrentControlSet\Services\Class\Ports\0001,EnumPropPages,,"serialui.dll,EnumPropPages"
+HKLM,System\CurrentControlSet\Services\Class\Ports\0001,DriverDesc,,"BlueSCSI dock serial port"
+
+[SourceDisksNames]
+1="DOCKCOM",,0
+
+[SourceDisksFiles]
+DOCKCOM.VXD=1
+
+[Strings]
+Mfg="Inboard 386/PC project"
+Desc="BlueSCSI dock serial port (COM2)"
