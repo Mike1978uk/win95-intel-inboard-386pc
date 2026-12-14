@@ -194,10 +194,13 @@ reported success after sending too few blocks (693,760 of 848,044 and
 
 Logs: `docs/captures/2026-12-14_dock_sound/`.
 
-## Step 2, built 2026-12-14 (untested)
+## Step 2, proven 2026-12-14
 
-Build `wav1` (FW Version "Dec 14 2026 15:19:30"). The 5160 sends sound;
-nothing here has run on the card.
+Build `wav2` (FW Version "Dec 14 2026 15:33:56", patches 0051-0052).
+On the card under Windows 95, `DNTEST dock wav SCALE.WAV` (11025 Hz 8-bit
+mono, 5.2 s) sent 57,870 bytes in 4.4 s with no refusals; the BlueSCSI
+played all 57,870 frames, 1 short packet (the end of the sound).
+`DOCKWAV.COM` (DOS, through `T130ASPI.SYS`) is built, not yet run.
 
 - Enable: `DockSound = 1` in `bluescsi.ini`.
 - `1C 48`: set format, 4 bytes: rate (LE16, 4000-48000), bits (8 or 16),
@@ -210,3 +213,33 @@ nothing here has run on the card.
   packets (u32).
 - Network transfers are split only while sound data arrived in the last
   second.
+
+## Step 3: Windows 95 wave driver (built and proven, 2026-12-14)
+
+An earlier design (a protected-mode API in `DAYNAIOS.VXD`, blocking calls) was replaced.
+
+- `DOCKSND.DRV`, 16-bit (Open Watcom): `wodMessage`; a background task
+  (`mmTaskCreate`) hands buffers to the VxD. Formats up to 22,050 bytes/s;
+  the wave mapper converts others.
+- `DOCKSND.VXD`, dynamic, loaded by the .DRV through VXDLDR: 8 KB ring;
+  sends sound to the BlueSCSI (`1C 48` format, `1C 47` data) through
+  `DAYNAIOS`'s ring-0 API asynchronously, as `DOCKCOM.VXD` does for COM2,
+  so Windows never waits on the SCSI bus. A 50 ms timer runs only while
+  sound is waiting or the BlueSCSI is still playing. `DAYNAIOS.VXD`
+  unchanged.
+- Firmware `wav2` (patches 0051-0052), `DockSound = 1`.
+- Install: copy both to `C:\WINDOWS\SYSTEM`, add `wave1=docksnd.drv` under
+  `[drivers]` in `SYSTEM.INI`, restart. Undo: remove the line.
+
+Result (real 5160): Windows lists "BlueSCSI dock sound" beside "Sound
+Blaster Playback (220)". `WAVPLAY.EXE SCALE.WAV` (11025 Hz, 8-bit mono,
+5.2 s) played four times: opened in the file's format, buffers returned in
+3.6-3.9 s, close 0, clean sound from the dock's speakers (owner listened).
+
+Limits: a buffer is returned up to 2 s before it is heard (VxD ring 8 KB +
+BlueSCSI 16 KB at 11 kHz): fine for playback, not lip sync. 22 KB/s cap
+until the bus rate is measured. DOS: `drivers/dockdos/DOCKWAV.COM` built,
+not yet run on the card.
+
+Files: [`dist/docksnd/`](../dist/docksnd/README.md), source
+`drivers/docksnd/`.

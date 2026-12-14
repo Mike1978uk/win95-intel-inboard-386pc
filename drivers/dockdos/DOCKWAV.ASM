@@ -7,7 +7,7 @@
 ; whole or refuses it when its 16 KB buffer is full; a refused block is sent again after a
 ; timer tick, so nothing is skipped. Esc stops. Ends with the BlueSCSI's sound counters
 ; (1C 40 status, bytes 56-63). Needs bluescsi.ini DockSound = 1 and a DOS ASPI manager
-; (T130ASPI.SYS), so it runs from a DOS-only boot entry.
+; (T130ASPI.SYS), so it runs from a DOS-only boot entry; under Windows it refuses to run.
 ;
 ; 8086 instructions only.
 
@@ -41,6 +41,7 @@ ten         dw 10
 
 mgr_name    db 'SCSIMGR$', 0
 m_usage     db 'Usage: DOCKWAV file.wav  (PCM, 8/16-bit, mono/stereo, 4000-48000 Hz)', 13, 10, '$'
+m_inwin     db 'DOCKWAV: not under Windows. Run it from a DOS-only boot entry.', 13, 10, '$'
 m_nomgr     db 'DOCKWAV: no ASPI manager (SCSIMGR$). Load T130ASPI.SYS first.', 13, 10, '$'
 m_nofile    db 'DOCKWAV: cannot open the file.', 13, 10, '$'
 m_notwav    db 'DOCKWAV: not a PCM WAV file this can play.', 13, 10, '$'
@@ -155,6 +156,14 @@ tk_l:
 tick endp
 
 main:
+  ; Under Windows (enhanced mode) the chip belongs to Windows' driver.
+  mov   ax, 1600h
+  int   2Fh
+  test  al, 7Fh
+  jz    in_dos
+  print m_inwin
+  quit  6
+in_dos:
   ; file name from the command tail, NUL-terminated in place
   mov   si, 81h
 skip_sp:

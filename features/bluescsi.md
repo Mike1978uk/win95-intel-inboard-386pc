@@ -198,7 +198,7 @@ Both docks' C-Media chips play a 1 kHz test tone at 48 kHz through the same stan
 
 How: sound packets are queued from the USB interrupt, and network transfers are split into 512-byte pieces while sound plays so none crosses a 1 ms frame. [Results](../docs/dock_sound_plan.md).
 
-Test tone proven. Sending sound from the 5160 (`DockSound = 1`, format and data commands) is built and untested ([step 2](../docs/dock_sound_plan.md)). A player and a Windows 95 sound driver are not written; the Targus dock's microphone input is not used yet.
+Test tone proven. Windows 95 sound proven on the 5160 (2026-12-14): a second wave-out device, "BlueSCSI dock sound", played an 11 kHz WAV through the dock's speakers, clean ([`dist/docksnd/`](../dist/docksnd/README.md), [design and results](../docs/dock_sound_plan.md)). It needs firmware `wav2` (patches 0051-0052) and `DockSound = 1`. A buffer is returned up to 2 s before it is heard; 22 KB/s cap until the bus rate is measured. The DOS player `DOCKWAV.COM` is built, not yet run. The Targus dock's microphone input is not used yet.
 
 ## The dock's ports from DOS and Windows (2026-12-13)
 
@@ -257,7 +257,7 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 - Any SCSI adapter other than the T130B under `T130X.MPD`; stock BlueSCSI or ZuluSCSI firmware; boards other than the Pico 2 W; any PC other than the 5160.
 - A target that disconnects on the real machine (the BlueSCSI does not).
 - Plain firmware under our network driver; a Windows serial port or DOS ports on the dock.
-- Targus ACP45EUZ serial (Prolific PL2303) and parallel (Prolific PL2305) drivers; PS/2 keyboard and mouse ports behind dock hubs; a Windows 95 sound driver for the dock; microphone input.
+- Targus ACP45EUZ serial (Prolific PL2303) and parallel (Prolific PL2305) drivers; PS/2 keyboard and mouse ports behind dock hubs; microphone input.
 - The 3Com figures were measured with both cards enabled, the DaynaPORT figures with the 3Com card disabled, because two cards on one subnet broke TCP connects ([writeup](../docs/daynaport_network_writeup.md)).
 
 ## Links
