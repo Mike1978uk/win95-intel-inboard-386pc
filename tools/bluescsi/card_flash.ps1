@@ -14,6 +14,11 @@ $sdName = 'BlueSCSI_Pico_2_DaynaPORT_o.bin'     # TBGET keeps 31 characters of a
 # by read-back, never by exit code alone.
 function Invoke-Tb([string]$a, [int]$t = 900) {
     $r = & $ctl -EndpointHost $WindowsHost -ConnectTimeoutSeconds 60 exec -Application 'C:\TBGET.EXE' -Arguments $a -TimeoutSeconds $t -Json | ConvertFrom-Json
+    # Just after the BlueSCSI restarts, the agent's network can drop one call: no result at all
+    if ($null -eq $r -or $null -eq $r.ExitCode) {
+        Start-Sleep 10
+        $r = & $ctl -EndpointHost $WindowsHost -ConnectTimeoutSeconds 60 exec -Application 'C:\TBGET.EXE' -Arguments $a -TimeoutSeconds $t -Json | ConvertFrom-Json
+    }
     if ($r.ExitCode -ne 0) { throw "TBGET $a failed: exit $($r.ExitCode) $($r.Stdout)" }
     $r.Stdout
 }
@@ -32,10 +37,22 @@ $tag = (Get-FileHash $Image -Algorithm MD5).Hash.Substring(0, 6)
 $fw = "C:\WINDOWS\TEMP\FW$tag.BIN"; $back = "C:\WINDOWS\TEMP\FB$tag.BIN"
 $p = & $ctl -EndpointHost $WindowsHost -ConnectTimeoutSeconds 60 put -Source $Image -Destination $fw -Json | ConvertFrom-Json
 if (-not $p.Success -or $p.Bytes -ne $len) { throw "upload of $Image to $fw failed" }
-$s = [int](Measure-Command { Invoke-Tb "1 5 -put $fw $sdName" | Out-Null }).TotalSeconds
-$m = Get-Staged
-if (-not $m.Success) { throw 'staged image not listed' }
-if ([int64]$m.Groups[2].Value -ne $len) { Remove-Staged "only $($m.Groups[2].Value) of $len bytes reached the SD card" }
+# A put has sent too few blocks while reporting success, each time straight after the upload
+# above: the SD copy is checked, and a short one is deleted and sent once more.
+$blocks = [math]::Ceiling($len / 512)
+for ($try = 1; ; $try++) {
+    $t0 = Get-Date
+    $out = (Invoke-Tb "1 5 -put $fw $sdName").Trim()
+    $s = [int]((Get-Date) - $t0).TotalSeconds
+    "put $try ($s s): $out"
+    $m = Get-Staged
+    if ($m.Success -and [int64]$m.Groups[2].Value -eq $len) { break }
+    $got = if ($m.Success) { $m.Groups[2].Value } else { 'none' }
+    if ($m.Success) { Invoke-Tb "1 5 -del $sdName" 120 | Out-Null }
+    if ($try -ge 2) { throw "only $got of $len bytes ($blocks blocks) reached the SD card twice; the staged file was deleted" }
+    "short: $got of $len bytes; deleted, sending again"
+    Start-Sleep 10
+}
 Invoke-Tb "1 5 $($m.Groups[1].Value) $back" | Out-Null
 $fc = (& $ctl -EndpointHost $WindowsHost shell -Command "FC /B $fw $back" -TimeoutSeconds 300 -Json | ConvertFrom-Json).Stdout
 if ($fc -notmatch 'no differences') { Remove-Staged "read-back differs: $fc" }
