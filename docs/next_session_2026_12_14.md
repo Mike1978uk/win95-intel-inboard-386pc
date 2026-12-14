@@ -136,5 +136,5 @@ Late 12-14:
 - Hub crash found and fixed 12-14 afternoon (diagnostic build hub1): unplugging the first dock panicked the BlueSCSI (TinyUSB "buf_ctrl already available"); two other hubs at start-up kept it off the SCSI bus. Same fault; now a counted take-back.
 - Targus ACP45EUZ: hot-plug, restart and unplug all work; its PS/2 device never enumerates. Small hub fine. No interrupt flood.
 - Found via the 3Com agent (.62) while .71 was silent; the log is saved only between SCSI commands, so hub1 saves it in the first minute.
-- Wi-Fi first join refused during USB start-up with a hub (recovered by about 11 s); no Wi-Fi fallback while running. Not investigated.
+- Wi-Fi first join refused during USB start-up with a hub (recovered by about 11 s). Wi-Fi fallback on cable pull works (12-10); the 12-14 loss was the unplug crash. Not investigated.
 - In test: AX88772 Ethernet (ax2, FW 12:58:17). Details: docs/dock_hubs_2026_12_14.md

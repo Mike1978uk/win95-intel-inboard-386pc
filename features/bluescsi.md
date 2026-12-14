@@ -2,9 +2,9 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-Last checked against the work: 2026-12-13
+Last checked against the work: 2026-12-14
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0043: proxy, printing, USB dock) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0050: proxy, printing, USB dock) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -128,6 +128,15 @@ no code was taken from it.
 | 0039-0041 | The dock's serial and parallel ports, a retry for dock start-up, and a print queue for the dock's printer |
 | 0042 | Abort a dock request left unanswered for 3 s (a paper-out froze printing); report paper out and printer error |
 | 0043 | Dock serial read as bulk (fixes stale bytes); 16 KB receive ring; dock event and doorbell; one log line per burst; timestamped log |
+| 0044 | CH340 USB-serial cable driver and a dock sound test tone (`bluescsi.ini` `DockSoundTest`) |
+| 0045-0048 | Dock sound alongside the network: the sound driver names its last interface at set-up; sound packets re-armed from the USB interrupt; network transfers split into 512-byte pieces while sound plays; ADM8515 starts at default speed if a link-partner read is refused |
+| 0049 | Start-up diagnostics for dock hubs (to be removed) |
+| 0050 | ASIX AX88772 Ethernet (Targus ACP45EUZ dock) |
+
+TinyUSB patches, alongside the firmware patches:
+
+- `tinyusb-0.21-rp2-iso-repeat.patch`: a sound packet is re-armed from the USB interrupt.
+- `tinyusb-0.21-rp2-host-buf-reclaim.patch`: a host buffer left busy is taken back instead of halting the board; this was the crash when a dock was unplugged or a hub with a PS/2 port was attached at start-up.
 
 `SHA256SUMS` in that folder covers only the first `.uf2` and patch 0001; the published build's checksums are in [`dist/daynaport/SHA256.TXT`](../dist/daynaport/SHA256.TXT). The ready-to-flash image is `BlueSCSI_Pico_2_DaynaPORT.uf2` in [`dist/daynaport/`](../dist/daynaport/). Design: [`bluescsi/DESIGN.md`](../bluescsi/DESIGN.md); template config: [`bluescsi/sdcard/bluescsi.ini`](../bluescsi/sdcard/bluescsi.ini).
 
@@ -150,7 +159,20 @@ Earlier the same day, on TinyUSB 0.18, it was 32 KB/s and timed out PC to 5160. 
 
 The same dock's other chips are an MCT USB-serial (0711:0230) and a USS720 USB-parallel (047E:1001) ([chips](../docs/dock_serial_parallel_2026_12_11.md)).
 
-A second dock, the Targus ACP45EUZ, was identified: NEC hub, ASIX AX88772A Ethernet, Prolific PL2303 serial, Prolific PL2305 parallel (standard USB printer class), C-Media audio (standard USB audio class), and an MCT 0711:0260 keyboard and mouse ([IDs](../docs/captures/2026-12-10_peg_hang/acp45euz_usb_ids.txt)). Not driven yet. A third, the PA075 (serial, parallel, PS/2, no network), has arrived and is not yet identified.
+### Three docks (2026-12-14)
+
+All three docks. "Works" means proven on the 5160; the list is the record of what the firmware supports.
+
+| Function | Targus PAEPR090 (first dock) | Targus ACP45EUZ | Targus PA075 port replicator (its driver disk also lists the PA095, likely the same chips) |
+|---|---|---|---|
+| Ethernet | ADMtek ADM8515 (07A6:8515): **works** | ASIX AX88772A (0B95:772A): **works** | none |
+| Sound | C-Media (0D8C:0001): **works**, test tone | C-Media (0D8C:0105): **works**, test tone | none |
+| Serial | MCT U232 (0711:0230): **works** | Prolific PL2303 (067B:2303): no driver yet | MCT U232 (0711:0230): **works** |
+| Parallel | USS720 (047E:1001): **works** | Prolific PL2305 (067B:2305), USB printer class: no driver yet | USS720 (047E:1001): **works** |
+| PS/2 keyboard/mouse | none | does not finish enumerating | MCT (0711:0260): no driver |
+| Hub chips | Cypress 04B4:6560 x2, TI 0451:2036 | NEC USB 2.0 hub | Philips ISP1521 (04CC:1521) |
+
+The Targus ACP45EUZ Ethernet measured 154 KB/s out and 90 KB/s in, files byte-identical, the same as the ADM8515 (the 5160 is the limit). Docks can now be unplugged and plugged in while running, and started attached, after the buffer fix ([detail](../docs/dock_hubs_2026_12_14.md)).
 
 ## USB dock: serial and parallel ports (2026-12-11)
 
@@ -159,7 +181,22 @@ The 5160 reaches the dock's serial and parallel ports through vendor commands on
 - Serial, 115200 baud 8N1, both directions: 34 bytes to the 5160 and 26 back, exact, no overruns.
 - Printer: a 1,380-byte text file printed whole on a dot-matrix printer in 46 s, the printer's own speed. The firmware holds a 4 KB print queue, so a printer that stops taking data holds only the queue, never the USB link the network shares.
 - Windows 95 prints to the dock's printer through the `DOCK:` port of `BSMON.DLL` with any printer driver ([README](../drivers/bsmon/README.md)); one WordPad job reached the printer. The printer's own error lamp on one driver's opening codes is the printer, not the port.
-- Not yet: a Windows serial port (COM2) or LPT2, DOS ports, sound, keyboard and mouse. A Windows 95 restart hung under the full boot menu and not under the one without the LS-120 driver ([record](../docs/restart_hangs_2026_12_11.md)); cause not settled.
+- Not yet: a Windows serial port (COM2) or LPT2, DOS ports, keyboard and mouse. A Windows 95 restart hung under the full boot menu and not under the one without the LS-120 driver ([record](../docs/restart_hangs_2026_12_11.md)); cause not settled.
+
+## USB dock: sound (2026-12-14)
+
+Both docks' C-Media chips play a 1 kHz test tone at 48 kHz through the same standard USB audio driver. Sound packets per 10 s under load (10,000 = every 1 ms frame):
+
+| Load | First dock (ADM8515) | Targus ACP45EUZ (AX88772A) |
+|---|---|---|
+| Idle | 9,998-10,000 | 10,000 |
+| 5160 sending | 9,964-9,985 | 9,966-9,992 |
+| 5160 receiving | 9,994-10,002 | 9,997-10,005 |
+| Network speed during sound | 138 out / 87 in KB/s | 137 out / 86 in KB/s (154/90 without sound) |
+
+How: sound packets are queued from the USB interrupt, and network transfers are split into 512-byte pieces while sound plays so none crosses a 1 ms frame. [Results](../docs/dock_sound_plan.md).
+
+Test tone only so far. A player and a Windows 95 sound driver are not written; the Targus dock's microphone input is not used yet.
 
 ## The dock's ports from DOS and Windows (2026-12-13)
 
@@ -206,7 +243,7 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 
 | Item | Status |
 |---|---|
-| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | Dock Ethernet, serial and printer work from the 5160 (above). Next: DOS ports and a Windows COM2, then sound through the dock's audio chip ([plan](../docs/dock_ports_dos_and_com2_plan.md), [sound](../docs/dock_sound_plan.md)); sticks not driven yet ([`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
+| USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | Dock Ethernet, serial and printer work from the 5160 (above). Next: DOS ports and a Windows COM2, then a Windows 95 sound driver and a player ([plan](../docs/dock_ports_dos_and_com2_plan.md), [sound](../docs/dock_sound_plan.md)); sticks not driven yet ([`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
 | Printing to a network printer: Win95 prints with an in-box HP DeskJet 500C driver, the board converts to the printer's own raster and sends it over IPP | Done: Windows 95 prints through the board to a network printer (see "Printing from Windows 95" above). Open: print status back to the print dialog ([plan](../docs/printing_via_pico_2026_12_07.md)) |
 | Bluetooth gamepad, then a serial link, using the Pico 2 W's own radio | Planned, after USB storage ([`docs/worklist.md`](../docs/worklist.md)) |
 | TLS offload: the board does the encryption, the PC keeps TCP. Idea from @andrew-hoffman | Assessed only; nothing built. Needs a Windows client and a Winsock shim ([`docs/bluescsi_tls_idea_2026_11_30.md`](../docs/bluescsi_tls_idea_2026_11_30.md)) |
@@ -217,7 +254,8 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 
 - Any SCSI adapter other than the T130B under `T130X.MPD`; stock BlueSCSI or ZuluSCSI firmware; boards other than the Pico 2 W; any PC other than the 5160.
 - A target that disconnects on the real machine (the BlueSCSI does not).
-- Plain firmware under our network driver; a Windows serial port or DOS ports on the dock; sound through the dock.
+- Plain firmware under our network driver; a Windows serial port or DOS ports on the dock.
+- Targus ACP45EUZ serial (Prolific PL2303) and parallel (Prolific PL2305) drivers; PS/2 keyboard and mouse ports behind dock hubs; a Windows 95 sound driver for the dock; microphone input.
 - The 3Com figures were measured with both cards enabled, the DaynaPORT figures with the 3Com card disabled, because two cards on one subnet broke TCP connects ([writeup](../docs/daynaport_network_writeup.md)).
 
 ## Links
