@@ -378,6 +378,73 @@ PM = https://github.com/FreddyVRetro/ISA-PicoMEM/blob/15d91a6ca57a97bb2c7bc5bfa3
 - Not shown anywhere here: RP2350 resampler cost, RAM for a larger block pool, or
   mixing alongside Wi-Fi traffic.
 
+## 8. PicoUacHost: how isochronous output is sent (2026-12-14)
+
+Source: https://github.com/ledlaux/PicoUacHost at commit 44f29629ffb14e4905e3dcddd5d965f966c1a6ab
+(12 Dec 2026), shallow clone read, not run. Files: `src/uac_host.cpp` (912 lines), `src/uac_ring.h`.
+Datasheets: https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf (section 12.7) and
+https://datasheets.raspberrypi.com/rp2040/rp2040-datasheet.pdf (section 4.1).
+
+1. **Mechanism: EPX, started from the SOF interrupt. No hardware-polled slot, no SOF_SYNC.**
+   - `usb_irq()`, `HOST_SOF` branch (uac_host.cpp:480-499): reads `sof_rd`, calls `run_from(S_ISO_IN)`.
+   - `run_from()` (343-401), `S_ISO_OUT` (354-367): `build_play_packet()`, copy into `epx_data`,
+     `target(g_play_ep)`, `epx_type(TYPE_ISO)`, `buf_arm(len|DATA0|LAST|FULL)`, `sie_start(SEND_DATA)`.
+     `sie_start` (70-74) writes SIE_CTRL, then START_TRANS. `grep SOF_SYNC` finds nothing: the
+     start is "inside the SOF interrupt" only, the case our patch improves on.
+   - Per frame, EPX runs in turn, each step started from the buffer-done interrupt of the one
+     before (header comment 197-205): iso IN capture, iso OUT playback, feedback poll, MIDI IN
+     poll, MIDI OUT.
+2. **Why RP2350 only (comment, not errata).** uac_host.cpp:203-206 gives two reasons:
+   MIDI needs `STOP_EPX_ON_NAK` ("without it a NAKed poll would keep EPX busy for the whole
+   frame"), and playback "resamples in the interrupt and needs the RP2350's FPU". Gate is
+   `#if defined(USB_NAK_POLL_STOP_EPX_ON_NAK_BITS)` (207-213). So the RP2040 limit is the
+   Cortex-M0+ having no FPU, plus no NAK-stop. No USB-controller iso-OUT erratum is cited.
+   RP2350 datasheet 12.7.2.1-12.7.2.2.2 lists E3/E4 (interrupt-slot bugs) as fixed on RP2350 and
+   STOP_EPX_ON_NAK as new; nothing there about iso OUT.
+3. **Other traffic: none besides MIDI; no hubs, one device** (README "Limits"). The only
+   coexistence rule is in the SOF branch (483-489): if the previous frame's step has not
+   finished, `sie_stop()` aborts it (counts a lost packet if it was iso IN) and the new
+   frame starts. So audio wins by aborting whatever holds EPX. Bulk is not used except MIDI,
+   and MIDI bulk is held to one packet per frame by stop-on-NAK. No bulk-with-audio test.
+4. **Buffering.** Playback ring `g_pring`: `RING_FRAMES = 2048` stereo frames, about 43 ms at
+   48 kHz (uac_ring.h:24), shared type with capture. The ISR reads it through a resampler
+   (`g_prs`). Underrun: the resampler zero-fills the rest of the packet (uac_ring.h:217) and
+   counts `underruns`; the iso packet is still sent. Capture loss: `lost_packet()`
+   (uac_host.cpp:281-287) pushes a hold of the last frame. The packet count per second is
+   exposed (`playbackPacketsPerSecond`, `g_play_pps`), a ready-made metric like ours.
+5. **Datasheet on hardware-polled slots (route 1).**
+   - Slots: 15, "interrupt endpoints", polled once per SOF, round-robin, each with its own
+     endpoint/buffer control register and ADDR_ENDP register, OUT allowed (INTEP_DIR bit;
+     "FULL + AVAILABLE if an OUT transfer"); RP2350 12.7.3.9.4, RP2040 4.1.2.9.4.
+   - Packet size: iso buffer max 1023 bytes, others 64 (RP2350 12.7.3.7). Whether a slot
+     may hold an iso-type endpoint or a >64-byte buffer is **not stated**; the slot text
+     says "interrupt" and "single-buffered" only. Unknown.
+   - The controller polls slots "in the background when there are no software controlled
+     transactions taking place" (RP2350 12.7.3.9 intro, RP2040 4.1.2.9 intro). So a bulk
+     transfer already running on EPX still delays the slot poll: slots do not pre-empt EPX.
+   - SOF_SYNC text (12.7.3.9): the controller keeps a 64-byte transaction clear of SOF; for
+     longer iso packets "software is responsible for preventing collisions": use SOF_SYNC and
+     limit packets per frame. Ours is 192 bytes, so this applies. "If a transaction is set up
+     with multiple packets, SOF_SYNC only applies to the first packet": the datasheet itself
+     says a multi-packet transfer crosses frames.
+   - Not found: any project using a slot for iso, or any erratum on it. Lacked: slot
+     behaviour with type=iso. Our `references/tinyusb_master/hcd_rp2040.c:18` says the
+     controller's interrupt poller is unused in our TinyUSB, polled "on EPX in software".
+6. **Route (b), splitting bulk per frame.** PicoUacHost shows the shape: one transfer per
+   step, next step started from the previous one's completion, abort at SOF. It never faces a
+   long bulk, so it has no evidence either way for our case. The datasheet's multi-packet
+   remark supports the hypothesis; a measurement (EPX state at each SOF while Ethernet is
+   busy) would settle it. Unknown from source.
+
+**For our firmware**
+- Route 1 (iso OUT in a hardware-polled slot): **unknown, leaning not**. Reason: slot polling
+  only runs when EPX has no software transaction, so it cannot pre-empt a bulk in flight, and
+  the datasheet does not say a slot takes iso type or >64 bytes.
+- Fix that the source does support: end bulk work at the frame boundary (cap bulk per frame
+  or abort EPX at SOF as PicoUacHost does, `sie_stop()` then start the iso packet).
+- Cheapest next test: count how often EPX is busy at SOF while Ethernet is busy, before
+  changing the scheduler.
+
 ## What this means for the plan
 
 Feasible routes, cheapest first:

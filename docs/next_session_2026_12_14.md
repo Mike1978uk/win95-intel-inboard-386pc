@@ -125,3 +125,11 @@ Logs: `docs/captures/2026-12-14_dock_sound/`. Results table: `docs/dock_sound_pl
 Next: decide the sound priority (frame-priority scheduling vs the one-device selector); CH340 loop test when
 the null modem arrives; repeat the tone test on the ACP45EUZ dock; DOS TBGET; Windows quiet-flash route; fix
 `card_flash.ps1` (owner).
+
+Late 12-14:
+
+- Sound and network together done: 99.7%+ of sound packets under load (`docs/dock_sound_plan.md`, Results).
+- Card runs snd9 (FW 11:39:37) with the tone off. Committed 03e47e34, 7e6beb6c.
+- Small spare USB hub (Philips ISP1521 hub + USS720 parallel, no network port): Windows 11 stopped it with
+  Code 43 on three ports. To be tried on the 5160.
+- Next: Targus ACP45EUZ is the owner's preferred second dock.

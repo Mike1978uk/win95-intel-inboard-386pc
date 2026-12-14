@@ -36,6 +36,7 @@ TinyUSB 0.21.0 (bulk on the RP2350's EPX, eight times the 0.18 rate): clone tag 
 `tinyusb-0.21-hub-and-epx-nak.patch` (hub descriptor, stop-on-NAK for bulk IN, single-buffered host OUT) and
 configure with `-DPICO_TINYUSB_PATH=<clone>`; the two older TinyUSB patches are for 0.18 only.
 `tinyusb-0.21-rp2-abort-xfer.patch` (after the two 0.21 patches) implements `hcd_edpt_abort_xfer` on the RP2350, which 0042 uses to drop a control request a device NAKs forever.
+`tinyusb-0.21-rp2-iso-repeat.patch` (after the 0.21 patches) lets one isochronous OUT endpoint be re-armed from the interrupt; 0046 needs it.
 USB host builds also need `tinyusb-defer-attach-while-control-busy.patch` in `lib/tinyusb`: without it a device that
 attaches while a class driver holds the control pipe leaves TinyUSB's enumeration stuck, and later devices never enumerate.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.

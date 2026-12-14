@@ -159,4 +159,37 @@ network rarely coincide; web audio could be cached to disk before playing.
 Side result: 157 KB/s is the fastest DaynaPORT transfer recorded on this
 machine; the earlier ~120 KB/s "ceiling" was disk-bound.
 
+Sound and network together (snd3 to snd9). Sound packets per 10 s (10,000
+= every 1 ms frame), network speed:
+
+| Build | Change | Idle | 5160 sending | 5160 receiving |
+|---|---|---|---|---|
+| snd3 | packets queued from the main loop | ~9,900 | 155 KB/s: ~5,300 (53%) | 91 KB/s: ~7,200 (72%) |
+| snd6 | packets re-armed from the USB interrupt | ~9,990 | 155 KB/s: 8,874-8,912 (89%) | 90 KB/s: 9,359-9,385 (94%) |
+| snd7 | sends split into 512-byte pieces while sound plays | | 139 KB/s: 9,947-9,976 | ~9,360 (receives not yet split) |
+| snd8 | receives split too | 9,998-10,000 | 138 KB/s: 9,964-9,985 (99.7-99.9%) | 87 KB/s: 9,994-10,002 |
+| snd9 | clean build, counters removed (md5 e5e56599) | | 139 KB/s | 87 KB/s; sound 9,954-10,000 |
+
+snd6: the remaining loss matched one-for-one network bulk transfers over
+1 ms (1516-byte frames take ~1.5 ms on the shared endpoint). snd8: no slot
+waits of 1 ms or more; received file byte-identical, 0 receive errors.
+snd9: sent and received files intact; all four dock devices up; tone then
+switched off (`DockSoundTest` = 0) and restart verified.
+
+Fixes:
+
+1. The sound driver named its first, not last, interface at set-up, so
+   every dock device after it was never set up (firmware 0045).
+2. Sound packet re-armed from the USB interrupt (0046 +
+   `bluescsi/firmware/tinyusb-0.21-rp2-iso-repeat.patch`).
+3. Network adapter (ADM8515) starts at the default speed if the
+   link-partner read is refused at start-up; seen in 2 of 4 boots (0047).
+4. Network transfers split into 512-byte pieces only while sound plays:
+   about 11% send speed and 3% receive speed lost during sound, none
+   otherwise (0048).
+
+`card_flash.ps1` now resends a short upload once: `TBGET -put` twice
+reported success after sending too few blocks (693,760 of 848,044 and
+144,384 of 849,516 bytes), cause unknown.
+
 Logs: `docs/captures/2026-12-14_dock_sound/`.

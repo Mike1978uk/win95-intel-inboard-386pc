@@ -11,3 +11,7 @@ Notes: `docs/dock_sound_plan.md` (Results, 2026-12-14), `docs/next_session_2026_
 - `snd2_network_only.txt` - tone with a 200 KB file fetched 48 times from Windows' cache: ~53%.
 - `wch1_log_stops_3s.txt` - wch1 boot 1: log stops at 3.2 s after "USB port: device connected".
 - `wch1_lastlog_stops_2s.txt` - wch1 boot 2: log stops at 2.6 s, same place.
+- `snd7_split_send.txt` - snd7: sends split into 512-byte pieces while sound plays; sending 9,947-9,976, receiving ~9,360.
+- `snd8_split_both.txt` - snd8: receives split too; sending 99.7-99.9%, receiving 9,994-10,002, no slot waits of 1 ms or more.
+- `snd9_clean_tone_on.txt` - snd9 (md5 e5e56599, counters removed): tone on, sound 9,954-10,000 under load.
+- `snd9_clean_tone_off.txt` - snd9 with `DockSoundTest` = 0 after restart: no audio claim.

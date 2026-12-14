@@ -1,0 +1,257 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 14 2026 11:17:56
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+ 
+[6730ms] DBG Writing flash at offset 0x000B6000 data 0x01 0xBC 0x60 0x13 
+[6775ms] DBG Writing flash at offset 0x000B7000 data 0xFF 0xC0 0x00 0x43 
+[6819ms] DBG Writing flash at offset 0x000B8000 data 0x8A 0x3C 0x00 0x00 
+[6862ms] DBG Writing flash at offset 0x000B9000 data 0x03 0x72 0x04 0x68 
+[6909ms] DBG Writing flash at offset 0x000BA000 data 0x69 0xE2 0x05 0x10 
+[6956ms] DBG Writing flash at offset 0x000BB000 data 0x10 0x10 0x10 0x10 
+[7001ms] DBG Writing flash at offset 0x000BC000 data 0x57 0x73 0x6A 0x73 
+[7046ms] DBG Writing flash at offset 0x000BD000 data 0xF3 0x97 0x0B 0x4E 
+[7091ms] DBG Writing flash at offset 0x000BE000 data 0xE8 0x6A 0x61 0x5E 
+[7135ms] DBG Writing flash at offset 0x000BF000 data 0x02 0x00 0x0B 0x41 
+[7179ms] DBG Writing flash at offset 0x000C0000 data 0x21 0x00 0x01 0x00 
+[7223ms] DBG Writing flash at offset 0x000C1000 data 0x14 0x3F 0x09 0x01 
+[7269ms] DBG Writing flash at offset 0x000C2000 data 0x58 0x50 0x98 0x47 
+[7314ms] DBG Writing flash at offset 0x000C3000 data 0x11 0x7D 0x83 0xF8 
+[7357ms] DBG Writing flash at offset 0x000C4000 data 0xDC 0xF8 0x04 0x30 
+[7402ms] DBG Writing flash at offset 0x000C5000 data 0xDF 0xE8 0x02 0xF0 
+[7447ms] DBG Writing flash at offset 0x000C6000 data 0x67 0x42 0x00 0x20 
+[7493ms] DBG Writing flash at offset 0x000C7000 data 0xDB 0x69 0x18 0x47 
+[7538ms] DBG Writing flash at offset 0x000C8000 data 0xF8 0xBD 0x00 0xBF 
+[7583ms] DBG Writing flash at offset 0x000C9000 data 0x00 0x73 0x00 0x27 
+[7626ms] DBG Writing flash at offset 0x000CA000 data 0xAC 0xE8 0x0F 0x00 
+[7670ms] DBG Writing flash at offset 0x000CB000 data 0xF2 0xE7 0x00 0xBF 
+[7713ms] DBG Writing flash at offset 0x000CC000 data 0x00 0x21 0x00 0xF0 
+[7759ms] DBG Writing flash at offset 0x000CD000 data 0x43 0x44 0x49 0x2F 
+[7801ms] DBG Writing flash at offset 0x000CE000 data 0x48 0x05 0x00 0x00 
+[7844ms] DBG Writing flash at offset 0x000CF000 data 0x01 0x00 0x41 0x53 
+[7886ms] Firmware update successful!
+[7893ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[11ms] Reclock Pico 2/2W based boards to standardized speed
+[11ms] Initial Clock set to 150MHz
+[11ms] Reclocking the MCU to 155MHz
+[11ms] Setting the SDIO clock to 26MHz
+[11ms] After reclocking, system reports clock set to 155MHz
+[571ms]  
+[571ms] === SD Card Info ===
+[571ms] SD card detected, exFAT volume size: 7446 MB
+[572ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[614ms] -- Quirks = 0
+[614ms] -- EnableLUNs = Yes
+[617ms] 
+[617ms] === Global Config ===
+[618ms] Reading configuration from bluescsi.ini
+[660ms] -- Quirks = 0
+[660ms] -- EnableLUNs = Yes
+[662ms] -- WiFiSSID = [ssid]
+[664ms] -- WiFiPassword = [set]
+[664ms] 
+[664ms] === Finding images ===
+[906ms] === Finding images in / ===
+[930ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[932ms] ---- Configuring as disk drive
+[942ms] === Finding hosted LUN images in / ===
+[965ms] == Opening /TLS52.hda for ID:0 LUN:0
+[966ms] ---- Configuring as TLS based on image name
+[966ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[989ms] == Opening /NE51.hda for ID:1 LUN:0
+[991ms] ---- Configuring as network based on image name
+[991ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[1000ms] 
+[1000ms] == Platform supports ROM drive up to 2848 kB
+[1000ms]  
+[1000ms] === Configured SCSI Devices ===
+[1000ms] Slot 0 is ID 5 LUN 2:
+[1000ms] ID: 0, Type: TLS
+[1000ms] Slot 1 is ID 5 LUN 1:
+[1000ms] ID: 1, Type: Network
+[1000ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1202ms]  
+[1203ms] === Network Initialization ===
+[1930ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[1930ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[2665ms] TLS: loaded 33 root certificates from cacerts.pem
+[2665ms] 
+[2718ms] Clock set to: 155MHz
+[2718ms] Initialization complete!
+[2718ms] Disabling status LED
+[2719ms] USB host: running
+[2719ms] USB port: device connected, full speed
+[3201ms] INFO: Pico Voltage: 3.291V.
+[4589ms] ADM8515: no PHY answered, assuming 100 Mbit/s full duplex
+[4589ms] ADM8515: 100 Mbit/s, full duplex
+[4589ms] ADM8515: MAC 00:05:1B:D9:6B:02, receiving
+[4589ms] USB 1: attached 07A6:8515
+[4590ms] USB 1: manufacturer "ADMtek"
+[4593ms] USB 1: product "USB To LAN Converter"
+[4594ms] USB 1: config 1, 1 interface(s), 160 mA
+[4594ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4594ms] USB 1:     ep 81 bulk, 64 bytes
+[4594ms] USB 1:     ep 02 bulk, 64 bytes
+[4594ms] USB 1:     ep 83 interrupt, 8 bytes
+[4992ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[5633ms] Sound: audio device, 2 ch 16-bit, 1 rate(s) incl. 48 kHz, endpoint 06: test tone
+[5633ms] USB 2: attached 0D8C:0001
+[5633ms] USB 2: manufacturer "C-Media INC."
+[5633ms] USB 2: product "USB Audio"
+[5634ms] USB 2: config 1, 2 interface(s), 500 mA
+[5634ms] USB 2:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[5634ms] USB 2:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[5634ms] USB 2:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[5634ms] USB 2:     ep 06 iso, 192 bytes
+[5695ms] ADM8515: link up
+[5695ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[5697ms] ADM8515: link partner 4DE1
+[5697ms] ADM8515: 100 Mbit/s, full duplex
+[5700ms] Disassociated from Wi-Fi SSID ""
+[5701ms] Disassociated from Wi-Fi SSID ""
+[5991ms] USB 3: attached 0711:0230
+[5994ms] USB 3: manufacturer "Targus Group Intl            "
+[5996ms] USB 3: product "Targus Group Intl"
+[5996ms] USB 3: config 1, 1 interface(s), 50 mA
+[5996ms] USB 3:   if 0 alt 0: class FF/FF/FF, 3 endpoint(s)
+[5996ms] USB 3:     ep 81 interrupt, 2 bytes
+[5996ms] USB 3:     ep 82 interrupt, 64 bytes
+[5996ms] USB 3:     ep 02 bulk, 16 bytes
+[6224ms] Clock set from the internet: 2026-12-14 11:23:42 UTC
+[6238ms] USB 4: attached 047E:1001
+[6238ms] USB 4: config 1, 1 interface(s), 98 mA
+[6238ms] USB 4:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[6238ms] USB 4:     ep 01 bulk, 64 bytes
+[6238ms] USB 4:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[6238ms] USB 4:     ep 01 bulk, 64 bytes
+[6238ms] USB 4:     ep 82 bulk, 64 bytes
+[6239ms] USB 4:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[6239ms] USB 4:     ep 01 bulk, 64 bytes
+[6239ms] USB 4:     ep 82 bulk, 64 bytes
+[6239ms] USB 4:     ep 83 interrupt, 4 bytes
+[8633ms] Sound: playing a 1 kHz test tone, interface 1 alt 1, endpoint 06
+[9009ms] Serial: MCT U232 up, 9600 baud, MSR B0
+[9251ms] Parallel: USS720 up, status 78 control 0C ECR 23
+[18633ms] Sound: 9990 packets in 10000 ms (one per ms is full rate), 0 failed
+[18633ms] EPX: 9991 queued, behind bulk out 0 / in 9966 / other 18
+[18633ms] EPX: waited 1 ms+ 10, 2 ms+ 0, max 1306 us; requeue 1 ms+ 0, max 0 us
+[18633ms] EPX: bulk out 8 (1 ms+ 0, max 244 us, 238 B)
+[18633ms] EPX: bulk in 24516 (1 ms+ 12, max 1283 us)
+[19505ms] Serial: received 2 B in 2 packets, 2 short; 2 B in all, 0 overrun
+[28744ms] Sound: 10100 packets in 10111 ms (one per ms is full rate), 0 failed
+[28744ms] EPX: 10100 queued, behind bulk out 0 / in 10100 / other 0
+[28744ms] EPX: waited 1 ms+ 10, 2 ms+ 0, max 1308 us; requeue 1 ms+ 0, max 0 us
+[28744ms] EPX: bulk out 18 (1 ms+ 0, max 479 us, 512 B)
+[28744ms] EPX: bulk in 19995 (1 ms+ 10, max 1292 us)
+[30000ms] ADM8515: received 252 frames, 89018 B, 0 errors; sent 45, 0 dropped, 0 waited
+[38744ms] Sound: 9988 packets in 10000 ms (one per ms is full rate), 0 failed
+[38744ms] EPX: 9988 queued, behind bulk out 0 / in 9988 / other 0
+[38744ms] EPX: waited 1 ms+ 12, 2 ms+ 0, max 1307 us; requeue 1 ms+ 0, max 0 us
+[38744ms] EPX: bulk out 30 (1 ms+ 0, max 475 us, 512 B)
+[38744ms] EPX: bulk in 19955 (1 ms+ 12, max 1287 us)
+[42512ms] Serial: received 2 B in 2 packets, 2 short; 4 B in all, 0 overrun
+[48744ms] Sound: 9992 packets in 10000 ms (one per ms is full rate), 0 failed
+[48744ms] EPX: 9992 queued, behind bulk out 0 / in 9992 / other 0
+[48744ms] EPX: waited 1 ms+ 8, 2 ms+ 0, max 1307 us; requeue 1 ms+ 0, max 0 us
+[48744ms] EPX: bulk out 1 (1 ms+ 0, max 59 us, 62 B)
+[48744ms] EPX: bulk in 19964 (1 ms+ 8, max 1282 us)
+[58744ms] Sound: 9989 packets in 10000 ms (one per ms is full rate), 0 failed
+[58744ms] EPX: 9989 queued, behind bulk out 0 / in 9989 / other 0
+[58744ms] EPX: waited 1 ms+ 10, 2 ms+ 0, max 1304 us; requeue 1 ms+ 0, max 0 us
+[58744ms] EPX: bulk out 0 (1 ms+ 0, max 0 us, 0 B)
+[58744ms] EPX: bulk in 19944 (1 ms+ 10, max 1282 us)
+[60000ms] ADM8515: received 495 frames, 179017 B, 0 errors; sent 49, 0 dropped, 0 waited
+[65544ms] Serial: received 2 B in 2 packets, 2 short; 6 B in all, 0 overrun
+[68744ms] Sound: 9975 packets in 10000 ms (one per ms is full rate), 0 failed
+[68745ms] EPX: 9976 queued, behind bulk out 0 / in 9976 / other 0
+[68745ms] EPX: waited 1 ms+ 10, 2 ms+ 0, max 1801 us; requeue 1 ms+ 0, max 0 us
+[68745ms] EPX: bulk out 2612 (1 ms+ 0, max 536 us, 512 B)
+[68745ms] EPX: bulk in 17811 (1 ms+ 10, max 1292 us)
+[78744ms] Sound: 9968 packets in 10000 ms (one per ms is full rate), 0 failed
+[78744ms] EPX: 9967 queued, behind bulk out 0 / in 9967 / other 0
+[78744ms] EPX: waited 1 ms+ 10, 2 ms+ 0, max 1158 us; requeue 1 ms+ 0, max 0 us
+[78744ms] EPX: bulk out 3092 (1 ms+ 0, max 527 us, 512 B)
+[78744ms] EPX: bulk in 17398 (1 ms+ 10, max 1134 us)
+[88535ms] Serial: received 2 B in 2 packets, 2 short; 8 B in all, 0 overrun
+[88744ms] Sound: 9947 packets in 10000 ms (one per ms is full rate), 0 failed
+[88744ms] EPX: 9947 queued, behind bulk out 0 / in 9947 / other 0
+[88744ms] EPX: waited 1 ms+ 8, 2 ms+ 0, max 1787 us; requeue 1 ms+ 0, max 0 us
+[88744ms] EPX: bulk out 3071 (1 ms+ 0, max 550 us, 512 B)
+[88744ms] EPX: bulk in 17433 (1 ms+ 8, max 1289 us)
+[90016ms] ADM8515: received 2425 frames, 372915 B, 0 errors; sent 3349, 0 dropped, 1688 waited
+[98744ms] Sound: 9976 packets in 10000 ms (one per ms is full rate), 0 failed
+[98744ms] EPX: 9976 queued, behind bulk out 0 / in 9976 / other 0
+[98744ms] EPX: waited 1 ms+ 9, 2 ms+ 0, max 1759 us; requeue 1 ms+ 0, max 0 us
+[98744ms] EPX: bulk out 3079 (1 ms+ 0, max 538 us, 512 B)
+[98744ms] EPX: bulk in 17368 (1 ms+ 9, max 1263 us)
+[108752ms] Sound: 9984 packets in 10008 ms (one per ms is full rate), 0 failed
+[108752ms] EPX: 9984 queued, behind bulk out 0 / in 9984 / other 0
+[108752ms] EPX: waited 1 ms+ 8, 2 ms+ 0, max 1601 us; requeue 1 ms+ 0, max 0 us
+[108752ms] EPX: bulk out 3114 (1 ms+ 0, max 541 us, 512 B)
+[108752ms] EPX: bulk in 17494 (1 ms+ 8, max 1308 us)
+[111546ms] Serial: received 2 B in 2 packets, 2 short; 10 B in all, 0 overrun
+[118752ms] Sound: 9962 packets in 10000 ms (one per ms is full rate), 0 failed
+[118752ms] EPX: 9962 queued, behind bulk out 0 / in 9962 / other 0
+[118752ms] EPX: waited 1 ms+ 8, 2 ms+ 0, max 1807 us; requeue 1 ms+ 0, max 0 us
+[118752ms] EPX: bulk out 3046 (1 ms+ 0, max 573 us, 512 B)
+[118752ms] EPX: bulk in 17446 (1 ms+ 8, max 1293 us)
+[120016ms] ADM8515: received 4374 frames, 567556 B, 0 errors; sent 6675, 0 dropped, 3363 waited
+[128752ms] Sound: 9984 packets in 10000 ms (one per ms is full rate), 0 failed
+[128752ms] EPX: 9984 queued, behind bulk out 0 / in 9984 / other 0
+[128752ms] EPX: waited 1 ms+ 12, 2 ms+ 0, max 1599 us; requeue 1 ms+ 0, max 0 us
+[128752ms] EPX: bulk out 417 (1 ms+ 0, max 529 us, 512 B)
+[128752ms] EPX: bulk in 19579 (1 ms+ 12, max 1271 us)
+[134554ms] Serial: received 2 B in 2 packets, 2 short; 12 B in all, 0 overrun
+[138752ms] Sound: 9990 packets in 10000 ms (one per ms is full rate), 0 failed
+[138752ms] EPX: 9990 queued, behind bulk out 0 / in 9990 / other 0
+[138752ms] EPX: waited 1 ms+ 10, 2 ms+ 0, max 1317 us; requeue 1 ms+ 0, max 0 us
+[138752ms] EPX: bulk out 0 (1 ms+ 0, max 0 us, 0 B)
+[138752ms] EPX: bulk in 19960 (1 ms+ 10, max 1293 us)
+[148752ms] Sound: 9441 packets in 10000 ms (one per ms is full rate), 0 failed
+[148752ms] EPX: 9441 queued, behind bulk out 0 / in 9441 / other 0
+[148752ms] EPX: waited 1 ms+ 556, 2 ms+ 0, max 1421 us; requeue 1 ms+ 0, max 0 us
+[148752ms] EPX: bulk out 366 (1 ms+ 0, max 138 us, 137 B)
+[148752ms] EPX: bulk in 17804 (1 ms+ 556, max 1319 us)
+[150016ms] ADM8515: received 5335 frames, 1649675 B, 0 errors; sent 7101, 0 dropped, 3363 waited
+[157570ms] Serial: received 2 B in 2 packets, 2 short; 14 B in all, 0 overrun
+[158752ms] Sound: 9362 packets in 10000 ms (one per ms is full rate), 0 failed
+[158752ms] EPX: 9362 queued, behind bulk out 0 / in 9360 / other 0
+[158752ms] EPX: waited 1 ms+ 631, 2 ms+ 0, max 1413 us; requeue 1 ms+ 0, max 0 us
+[158752ms] EPX: bulk out 415 (1 ms+ 0, max 138 us, 137 B)
+[158752ms] EPX: bulk in 17623 (1 ms+ 631, max 1317 us)
+[168752ms] Sound: 9370 packets in 10000 ms (one per ms is full rate), 0 failed
+[168752ms] EPX: 9370 queued, behind bulk out 0 / in 9370 / other 0
+[168752ms] EPX: waited 1 ms+ 622, 2 ms+ 0, max 1420 us; requeue 1 ms+ 0, max 0 us
+[168752ms] EPX: bulk out 412 (1 ms+ 0, max 141 us, 137 B)
+[168752ms] EPX: bulk in 17595 (1 ms+ 622, max 1318 us)
+[178752ms] Sound: 9354 packets in 10000 ms (one per ms is full rate), 0 failed
+[178752ms] EPX: 9354 queued, behind bulk out 0 / in 9354 / other 0
+[178752ms] EPX: waited 1 ms+ 644, 2 ms+ 0, max 1413 us; requeue 1 ms+ 0, max 0 us
+[178752ms] EPX: bulk out 428 (1 ms+ 0, max 146 us, 137 B)
+[178752ms] EPX: bulk in 17399 (1 ms+ 644, max 1319 us)
+[180016ms] ADM8515: received 7748 frames, 4604135 B, 0 errors; sent 8336, 0 dropped, 3363 waited
+[180582ms] Serial: received 2 B in 2 packets, 2 short; 16 B in all, 0 overrun
+[188752ms] Sound: 9386 packets in 10000 ms (one per ms is full rate), 0 failed
+[188752ms] EPX: 9386 queued, behind bulk out 0 / in 9386 / other 0
+[188752ms] EPX: waited 1 ms+ 605, 2 ms+ 0, max 1413 us; requeue 1 ms+ 0, max 0 us
+[188752ms] EPX: bulk out 409 (1 ms+ 0, max 152 us, 137 B)
+[188752ms] EPX: bulk in 17655 (1 ms+ 605, max 1320 us)
+[198752ms] Sound: 9324 packets in 10000 ms (one per ms is full rate), 0 failed
+[198752ms] EPX: 9324 queued, behind bulk out 0 / in 9324 / other 0
+[198752ms] EPX: waited 1 ms+ 670, 2 ms+ 0, max 1419 us; requeue 1 ms+ 0, max 0 us
+[198752ms] EPX: bulk out 435 (1 ms+ 0, max 147 us, 137 B)
+[198752ms] EPX: bulk in 17360 (1 ms+ 670, max 1318 us)
+[203596ms] Serial: received 2 B in 2 packets, 2 short; 18 B in all, 0 overrun
+[208752ms] Sound: 9825 packets in 10000 ms (one per ms is full rate), 0 failed
+[208752ms] EPX: 9825 queued, behind bulk out 0 / in 9825 / other 0
+[208752ms] EPX: waited 1 ms+ 174, 2 ms+ 0, max 1399 us; requeue 1 ms+ 0, max 0 us
+[208752ms] EPX: bulk out 117 (1 ms+ 0, max 135 us, 137 B)
+[208752ms] EPX: bulk in 19289 (1 ms+ 174, max 1320 us)
+[210016ms] ADM8515: received 9612 frames, 6846191 B, 0 errors; sent 9257, 0 dropped, 3363 waited
+[218752ms] Sound: 9990 packets in 10000 ms (one per ms is full rate), 0 failed
+[218752ms] EPX: 9990 queued, behind bulk out 0 / in 9990 / other 0
+[218752ms] EPX: waited 1 ms+ 10, 2 ms+ 0, max 1308 us; requeue 1 ms+ 0, max 0 us
+[218752ms] EPX: bulk out 5 (1 ms+ 0, max 134 us, 137 B)
+[218752ms] EPX: bulk in 19961 (1 ms+ 10, max 1281 us)
