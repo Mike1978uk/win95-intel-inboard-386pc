@@ -144,7 +144,13 @@ end on a Pico W is not shown anywhere found. Ask Kevin (`kevin-moonlight-is-a-co
 Image `P2H21_bt2`, `Bluetooth = 2`: radio up 1.5 s after start; free heap 150 KB, the same as with the radio off.
 Found by name within 18 s: "Goodmans Metallic ENC TWS" (`42:4A:F7:86:05:92`, class 0x240404 headset) and the
 owner's phone. Names need a remote name request after the search; the search reply carried none.
-Open: after the first restart with the radio searching, the 5160 was off the network for about 2 minutes (the
-BlueSCSI had wired link at 7 s); the next restart was normal. Try the 3Com agent (.62) first if it recurs.
+Not Bluetooth: after a restart with the radio off, the DaynaPORT address (.71) again took about 2.5 minutes to
+answer while the 3Com (.62) answered throughout. The DaynaPORT path is slow to recover after some BlueSCSI
+restarts (other restarts today: 16 s); open, worklist. Check over the 3Com agent (.62) when it happens.
 Owner: search only on request, 20-30 s, from the tray; the radio stays off (`Bluetooth = 0`) until then.
 Next: pairing (just-works, key in flash away from the ROM-drive area), A2DP stream from the DOCKSND path, tray.
+
+Pairing design (owner, 2026-12-14): the Pico keeps each paired device's address, name and link key in flash
+(~100 B each); the tray lists them, with Forget. Known devices are called by address, no search. The link is
+made when the 5160 opens the dock sound device with the headset as output, held for a grace period after the
+sound stops (setting, ~30 s), then dropped and the radio switched off until the next open (doorbell).
