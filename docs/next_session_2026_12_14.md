@@ -95,3 +95,33 @@ Next, 12-14: DOS-route flash of `wch2`; boot without the CH340, plug it in after
 - Owner: one dock device at a time, or all enabled with the contention written down; the menu sets limits by machine class; a single USB device without a dock is a main case.
 
 Next, 12-14: `card_flash.ps1 C:\bs\P2H21_snd1.bin` (first run of the DOS route: watch it); CH340 hot-plugged, loop test; then `DockSoundTest=1`, restart from DOS, headphones on the dock's audio out, read the packet counts with and without network traffic.
+
+## 12-14 session
+
+Logs: `docs/captures/2026-12-14_dock_sound/`. Results table: `docs/dock_sound_plan.md`.
+
+- Dock sound works: snd2 (FW Version Dec 14 2026 10:05:08, md5 dc0ad8a9...) played a steady 1 kHz tone out of
+  the dock's C-Media audio, heard on the 5160's speakers. snd1 never played: it read `DockSoundTest` before
+  the SD card was mounted (snd2 reads it in `platform_post_sd_card_init()`).
+- Contention, packets per 10 s of 10000: idle ~99%, disk only ~99%, disk + network ~63%, network only ~53%.
+  Network bulk takes the frames, disk does not; likely the one shared EPX transfer slot, not proven. Buffering
+  cannot fix a missed iso frame. Fix: iso packet first in each frame, or limit network while sound plays. Owner:
+  the two rarely coincide; web audio could be cached to disk first. 157 KB/s is the fastest DaynaPORT transfer
+  seen here; the old ~120 KB/s ceiling was the disk.
+- Flash routes: the DOS route in `tools/bluescsi/card_flash.ps1` (63a2f82a) cannot work. `TBGET.EXE` is a Win32
+  program ("This is a Windows NT character-mode executable" under DOS) and the script reported "restart sent"
+  unchecked; nothing was flashed by it. snd1 went in by the owner power-cycling with the 5160 in DOS. `TBGET 1 5
+  -reboot` from Windows worked 3 times on one boot (agent back after 31, 15, 31 s; no crawl). One `TBGET -put` of
+  snd2 stopped at 1355 of 1657 blocks (693,760 of 848,044 bytes) while reporting success, cause unknown; the
+  read-back `FC /B` caught it, the file was deleted with `TBGET -del`, the retry (74 s) verified. Owner wants both
+  routes: Windows (pause DAYNAIOS.VXD, DOCKCOM.VXD, BSMON SCSI traffic, restart, resume, local on the 5160) and a
+  16-bit DOS TBGET (restart + log read through the DOS ASPI driver; tested on the T130B only).
+- Faults, causes unknown: Windows came up at session start without the BlueSCSI (no DaynaPORT at .71, TBGET
+  status 82 = no device; agent on the 3Com .62); restarting the 5160 fixed it but stuck at "Please wait while
+  your computer shuts down" and the owner powered off. wch1 logs stopped early (3.2 s, 2.6 s, after "USB port:
+  device connected"). First snd1 boot: "Wi-Fi key refused once ... connection failed" with an unchanged
+  `bluescsi.ini`; the next boot connected (wired Ethernet used both times).
+
+Next: decide the sound priority (frame-priority scheduling vs the one-device selector); CH340 loop test when
+the null modem arrives; repeat the tone test on the ACP45EUZ dock; DOS TBGET; Windows quiet-flash route; fix
+`card_flash.ps1` (owner).

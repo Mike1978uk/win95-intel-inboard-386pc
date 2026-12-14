@@ -87,6 +87,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 
 ### BlueSCSI firmware
 
+- [ ] **Flashing the BlueSCSI from Windows and from DOS (owner, 12-14)** *local* - Windows: pause DAYNAIOS.VXD, DOCKCOM.VXD and BSMON, restart, resume, done on the 5160; DOS: a 16-bit `TBGET` through the DOS ASPI driver. `card_flash.ps1` DOS route cannot work (TBGET is Win32). -> docs/next_session_2026_12_14.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
 
 ### Network (DaynaPORT, Wi-Fi, NDIS, DOS networking, throughput)
@@ -107,7 +108,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 - [ ] **#50 Targus PA075 dock (owner, 12-11)** - arrived: serial, parallel, PS/2 keyboard and mouse, two USB, no network. First `lsusb`-style enumeration from the BlueSCSI log to name its chips; serial/parallel reuse the 5160-side drivers, chip drivers per chip; PS/2 mouse as a USB HID device could free COM1 (the ACP45EUZ has PS/2 ports too).
 - [ ] **#50 Parallel devices through the Pico (owner, 12-13)** - Zip, LS-120, webcam in EPP/ECP with the Pico doing the protocol. First check: the ACP45EUZ's PL2305 is printer class only (no register access); read the PA075's parallel chip descriptors, else a USB-parallel adapter with a register mode, or the USB versions of the drives as LUNs. -> same doc
 - [ ] **#50 Sound through the dock's C-Media (owner, 12-11)** - the Pico converts and streams 48 kHz to the dock; the 5160 sends sound blocks (`1C 47`); Win95 second wave device. Risk first: TinyUSB's RP2 host has no isochronous OUT, so step 1 is a Pico-only test tone. -> docs/dock_sound_plan.md
-- [ ] **#50 What can run at once on the BlueSCSI (owner, 12-13)** - a write-up of USB and bus contention: which dock devices, network and TLS can run together, per machine class (XT less, AT with 16-bit SCSI more); it sets the limits of the tray/Control Panel selector (one dock device at a time, or everything with the limits written down). First measurement: `snd1`'s packets per 10 s with the network running. -> docs/next_session_2026_12_14.md
+- [ ] **#50 What can run at once on the BlueSCSI (owner, 12-13)** - a write-up of USB and bus contention: which dock devices, network and TLS can run together, per machine class (XT less, AT with 16-bit SCSI more); it sets the limits of the tray/Control Panel selector (one dock device at a time, or everything with the limits written down). First measurement done 12-14: network takes the tone's frames, disk does not (docs/dock_sound_plan.md, Results). -> docs/next_session_2026_12_14.md
 - [ ] **#50 Print status back to the print dialog (owner, 12-06)** - printing works (done list, 12-10); next: "printed/failed" reported to the print dialog, over the typed-record channel. -> drivers/bsmon/README.md
 
 ### Remote access and files

@@ -1,0 +1,127 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 13 2026 18:44:33
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Dec  7 2026 14:59:00 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[81ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[11ms] Reclock Pico 2/2W based boards to standardized speed
+[11ms] Initial Clock set to 150MHz
+[11ms] Reclocking the MCU to 155MHz
+[11ms] Setting the SDIO clock to 26MHz
+[11ms] After reclocking, system reports clock set to 155MHz
+[566ms]  
+[566ms] === SD Card Info ===
+[566ms] SD card detected, exFAT volume size: 7446 MB
+[566ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[607ms] -- Quirks = 0
+[607ms] -- EnableLUNs = Yes
+[609ms] 
+[609ms] === Global Config ===
+[610ms] Reading configuration from bluescsi.ini
+[651ms] -- Quirks = 0
+[651ms] -- EnableLUNs = Yes
+[653ms] -- WiFiSSID = [ssid]
+[655ms] -- WiFiPassword = [set]
+[656ms] 
+[656ms] === Finding images ===
+[894ms] === Finding images in / ===
+[918ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[920ms] ---- Configuring as disk drive
+[930ms] === Finding hosted LUN images in / ===
+[952ms] == Opening /TLS52.hda for ID:0 LUN:0
+[953ms] ---- Configuring as TLS based on image name
+[953ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[976ms] == Opening /NE51.hda for ID:1 LUN:0
+[978ms] ---- Configuring as network based on image name
+[978ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[987ms] 
+[987ms] == Platform supports ROM drive up to 2848 kB
+[987ms]  
+[987ms] === Configured SCSI Devices ===
+[987ms] Slot 0 is ID 5 LUN 2:
+[987ms] ID: 0, Type: TLS
+[987ms] Slot 1 is ID 5 LUN 1:
+[987ms] ID: 1, Type: Network
+[987ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1190ms]  
+[1190ms] === Network Initialization ===
+[1912ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[1912ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[2647ms] TLS: loaded 33 root certificates from cacerts.pem
+[2648ms] 
+[2758ms] Clock set to: 155MHz
+[2758ms] Initialization complete!
+[2758ms] Disabling status LED
+[2758ms] USB host: running
+[2758ms] USB port: device connected, full speed
+[3241ms] INFO: Pico Voltage: 3.273V.
+[4613ms] ADM8515: PHY at 1, BMSR 7849
+[4614ms] ADM8515: step 16 request F1 reg 28 failed, result 2
+[4614ms] USB 1: attached 07A6:8515
+[4614ms] ADM8515: set-up failed at step 16: control transfer failed
+[4615ms] USB 1: manufacturer "ADMtek"
+[4618ms] USB 1: product "USB To LAN Converter"
+[4618ms] USB 1: config 1, 1 interface(s), 160 mA
+[4618ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4618ms] USB 1:     ep 81 bulk, 64 bytes
+[4618ms] USB 1:     ep 02 bulk, 64 bytes
+[4618ms] USB 1:     ep 83 interrupt, 8 bytes
+[4881ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[5521ms] USB 2: attached 0D8C:0001
+[5522ms] USB 2: manufacturer "C-Media INC."
+[5522ms] USB 2: product "USB Audio"
+[5522ms] USB 2: config 1, 2 interface(s), 500 mA
+[5522ms] USB 2:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[5523ms] USB 2:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[5523ms] USB 2:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[5523ms] USB 2:     ep 06 iso, 192 bytes
+[10555ms] scsi_accel_rp2040_finishRead timeout
+[10555ms] SCSI DMA state: READ
+[10555ms] Current buffer: 0x00000006/0x00000006, next 0x00000000 bytes
+[10555ms] SyncOffset: 0 SyncPeriod 0
+[10555ms] PIO Parity SM: tx_fifo 0, rx_fifo 0, pc 6, instr 0x000060C8
+[10555ms] PIO Data SM: tx_fifo 4, rx_fifo 0, pc 17, instr 0x0000201A
+[10555ms] PIO Sync SM: tx_fifo 0, rx_fifo 0, pc 0, instr 0x00000000
+[10555ms] DMA CH A: ctrl: 0x040AC041 count: 0x00000006
+[10555ms] DMA CH B: ctrl: 0x007F0007 count: 0x00000000
+[10555ms] DMA CH C: ctrl: 0x040D000B count: 0x00000001
+[10555ms] DMA CH D: ctrl: 0x04052009 count: 0x00000001
+[10555ms] GPIO states: 0x17F3F9FF
+[10755ms] USB 3: attached 0711:0230
+[10758ms] USB 3: manufacturer "Targus Group Intl            "
+[10759ms] USB 3: product "Targus Group Intl"
+[10760ms] USB 3: config 1, 1 interface(s), 50 mA
+[10760ms] USB 3:   if 0 alt 0: class FF/FF/FF, 3 endpoint(s)
+[10760ms] USB 3:     ep 81 interrupt, 2 bytes
+[10760ms] USB 3:     ep 82 interrupt, 64 bytes
+[10760ms] USB 3:     ep 02 bulk, 16 bytes
+[11108ms] USB 4: attached 047E:1001
+[11108ms] USB 4: config 1, 1 interface(s), 98 mA
+[11108ms] USB 4:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[11108ms] USB 4:     ep 01 bulk, 64 bytes
+[11108ms] USB 4:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[11108ms] USB 4:     ep 01 bulk, 64 bytes
+[11108ms] USB 4:     ep 82 bulk, 64 bytes
+[11108ms] USB 4:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[11108ms] USB 4:     ep 01 bulk, 64 bytes
+[11108ms] USB 4:     ep 82 bulk, 64 bytes
+[11108ms] USB 4:     ep 83 interrupt, 4 bytes
+[13756ms] Serial: MCT U232 up, 9600 baud, MSR B0
+[14108ms] Parallel: USS720 up, status 78 control 0C ECR 23
+[26111ms] Serial: received 1 B in 1 packets, 1 short; 1 B in all, 0 overrun
+[41138ms] Serial: received 1 B in 1 packets, 1 short; 2 B in all, 0 overrun
+[56159ms] Serial: received 1 B in 1 packets, 1 short; 3 B in all, 0 overrun
+[71194ms] Serial: received 1 B in 1 packets, 1 short; 4 B in all, 0 overrun
+[86214ms] Serial: received 1 B in 1 packets, 1 short; 5 B in all, 0 overrun
+[101248ms] Serial: received 1 B in 1 packets, 1 short; 6 B in all, 0 overrun
+[116276ms] Serial: received 1 B in 1 packets, 1 short; 7 B in all, 0 overrun
+[120698ms] Clock set from the internet: 2026-12-14 09:43:34 UTC
+[131312ms] Serial: received 1 B in 1 packets, 1 short; 8 B in all, 0 overrun
+[146338ms] Serial: received 1 B in 1 packets, 1 short; 9 B in all, 0 overrun
+[161364ms] Serial: received 1 B in 1 packets, 1 short; 10 B in all, 0 overrun
+[176385ms] Serial: received 1 B in 1 packets, 1 short; 11 B in all, 0 overrun
+[191429ms] Serial: received 1 B in 1 packets, 1 short; 12 B in all, 0 overrun
+[206458ms] Serial: received 1 B in 1 packets, 1 short; 13 B in all, 0 overrun

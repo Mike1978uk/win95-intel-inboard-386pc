@@ -1,0 +1,111 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 14 2026 10:05:11
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+[11ms] Bootloader version: Dec  7 2026 14:59:00 BlueSCSI
+[11ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[37ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[11ms] Reclock Pico 2/2W based boards to standardized speed
+[11ms] Initial Clock set to 150MHz
+[11ms] Reclocking the MCU to 155MHz
+[11ms] Setting the SDIO clock to 26MHz
+[11ms] After reclocking, system reports clock set to 155MHz
+[566ms]  
+[566ms] === SD Card Info ===
+[566ms] SD card detected, exFAT volume size: 7446 MB
+[566ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[608ms] -- Quirks = 0
+[608ms] -- EnableLUNs = Yes
+[611ms] 
+[611ms] === Global Config ===
+[612ms] Reading configuration from bluescsi.ini
+[654ms] -- Quirks = 0
+[654ms] -- EnableLUNs = Yes
+[656ms] -- WiFiSSID = [ssid]
+[658ms] -- WiFiPassword = [set]
+[659ms] 
+[659ms] === Finding images ===
+[901ms] === Finding images in / ===
+[924ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[926ms] ---- Configuring as disk drive
+[937ms] === Finding hosted LUN images in / ===
+[959ms] == Opening /TLS52.hda for ID:0 LUN:0
+[961ms] ---- Configuring as TLS based on image name
+[961ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[984ms] == Opening /NE51.hda for ID:1 LUN:0
+[986ms] ---- Configuring as network based on image name
+[986ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[995ms] 
+[995ms] == Platform supports ROM drive up to 2848 kB
+[995ms]  
+[995ms] === Configured SCSI Devices ===
+[995ms] Slot 0 is ID 5 LUN 2:
+[995ms] ID: 0, Type: TLS
+[995ms] Slot 1 is ID 5 LUN 1:
+[995ms] ID: 1, Type: Network
+[995ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1197ms]  
+[1197ms] === Network Initialization ===
+[1920ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[1920ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[2657ms] TLS: loaded 33 root certificates from cacerts.pem
+[2657ms] 
+[2699ms] Clock set to: 155MHz
+[2699ms] Initialization complete!
+[2699ms] Disabling status LED
+[2699ms] USB host: running
+[2699ms] USB port: device connected, full speed
+[3182ms] INFO: Pico Voltage: 3.291V.
+[4810ms] ADM8515: PHY at 1, BMSR 7849
+[4811ms] ADM8515: link partner 0000
+[4811ms] ADM8515: 10 Mbit/s, half duplex
+[4812ms] ADM8515: MAC 00:05:1B:D9:6B:02, receiving
+[4812ms] USB 1: attached 07A6:8515
+[4813ms] USB 1: manufacturer "ADMtek"
+[4816ms] USB 1: product "USB To LAN Converter"
+[4816ms] USB 1: config 1, 1 interface(s), 160 mA
+[4816ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4816ms] USB 1:     ep 81 bulk, 64 bytes
+[4816ms] USB 1:     ep 02 bulk, 64 bytes
+[4816ms] USB 1:     ep 83 interrupt, 8 bytes
+[4877ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[5809ms] USB 2: attached 0D8C:0001
+[5809ms] USB 2: manufacturer "C-Media INC."
+[5809ms] USB 2: product "USB Audio"
+[5810ms] USB 2: config 1, 2 interface(s), 500 mA
+[5810ms] USB 2:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[5810ms] USB 2:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[5810ms] USB 2:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[5810ms] USB 2:     ep 06 iso, 192 bytes
+[5932ms] ADM8515: link up
+[5932ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[5934ms] ADM8515: link partner 4DE1
+[5934ms] ADM8515: 100 Mbit/s, full duplex
+[5947ms] Disassociated from Wi-Fi SSID "[ssid]"
+[5948ms] Disassociated from Wi-Fi SSID "[ssid]"
+[6070ms] USB 3: attached 0711:0230
+[6073ms] USB 3: manufacturer "Targus Group Intl            "
+[6075ms] USB 3: product "Targus Group Intl"
+[6075ms] USB 3: config 1, 1 interface(s), 50 mA
+[6076ms] USB 3:   if 0 alt 0: class FF/FF/FF, 3 endpoint(s)
+[6076ms] USB 3:     ep 81 interrupt, 2 bytes
+[6076ms] USB 3:     ep 82 interrupt, 64 bytes
+[6076ms] USB 3:     ep 02 bulk, 16 bytes
+[6332ms] USB 4: attached 047E:1001
+[6336ms] USB 4: config 1, 1 interface(s), 98 mA
+[6336ms] USB 4:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[6336ms] USB 4:     ep 01 bulk, 64 bytes
+[6336ms] USB 4:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[6336ms] USB 4:     ep 01 bulk, 64 bytes
+[6336ms] USB 4:     ep 82 bulk, 64 bytes
+[6336ms] USB 4:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[6336ms] USB 4:     ep 01 bulk, 64 bytes
+[6336ms] USB 4:     ep 82 bulk, 64 bytes
+[6336ms] USB 4:     ep 83 interrupt, 4 bytes
+[9071ms] Serial: MCT U232 up, 9600 baud, MSR B0
+[9333ms] Parallel: USS720 up, status 78 control 0C ECR 23
+[28588ms] Clock set from the internet: 2026-12-14 10:21:46 UTC
+[29167ms] Serial: received 2 B in 2 packets, 2 short; 2 B in all, 0 overrun
+[30000ms] ADM8515: received 185 frames, 70931 B, 0 errors; sent 12, 0 dropped, 0 waited

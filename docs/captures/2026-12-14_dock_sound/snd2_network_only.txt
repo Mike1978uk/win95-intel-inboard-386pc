@@ -1,0 +1,156 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 14 2026 10:05:11
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+ 
+[6723ms] DBG Writing flash at offset 0x000B6000 data 0x30 0xFB 0x00 0x17 
+[6768ms] DBG Writing flash at offset 0x000B7000 data 0x00 0x00 0x00 0x00 
+[6813ms] DBG Writing flash at offset 0x000B8000 data 0x00 0x9A 0x01 0x0C 
+[6856ms] DBG Writing flash at offset 0x000B9000 data 0x12 0x6B 0x26 0x06 
+[6901ms] DBG Writing flash at offset 0x000BA000 data 0x85 0x37 0x89 0x47 
+[6948ms] DBG Writing flash at offset 0x000BB000 data 0xEE 0x71 0xEE 0x53 
+[6994ms] DBG Writing flash at offset 0x000BC000 data 0xD8 0x83 0x0B 0x84 
+[7038ms] DBG Writing flash at offset 0x000BD000 data 0x06 0x66 0x39 0x68 
+[7084ms] DBG Writing flash at offset 0x000BE000 data 0x10 0x04 0x11 0x04 
+[7128ms] DBG Writing flash at offset 0x000BF000 data 0x05 0xC6 0x0E 0x00 
+[7172ms] DBG Writing flash at offset 0x000C0000 data 0x00 0x00 0x10 0x1C 
+[7216ms] DBG Writing flash at offset 0x000C1000 data 0x19 0x01 0x00 0x00 
+[7261ms] DBG Writing flash at offset 0x000C2000 data 0x00 0xF2 0x56 0x02 
+[7305ms] DBG Writing flash at offset 0x000C3000 data 0x68 0x31 0x98 0x07 
+[7348ms] DBG Writing flash at offset 0x000C4000 data 0x03 0x00 0x00 0xF0 
+[7393ms] DBG Writing flash at offset 0x000C5000 data 0x08 0xE6 0x40 0xF6 
+[7438ms] DBG Writing flash at offset 0x000C6000 data 0x51 0x45 0x70 0xF1 
+[7482ms] DBG Writing flash at offset 0x000C7000 data 0x85 0xB0 0x9D 0x07 
+[7526ms] DBG Writing flash at offset 0x000C8000 data 0x05 0xD0 0xD1 0x7A 
+[7571ms] DBG Writing flash at offset 0x000C9000 data 0x30 0x46 0x09 0x93 
+[7614ms] DBG Writing flash at offset 0x000CA000 data 0xFB 0xF7 0xF6 0xFD 
+[7658ms] DBG Writing flash at offset 0x000CB000 data 0x2F 0x15 0x15 0x15 
+[7701ms] DBG Writing flash at offset 0x000CC000 data 0xEA 0xE5 0x41 0x46 
+[7746ms] DBG Writing flash at offset 0x000CD000 data 0x61 0x74 0x65 0x3A 
+[7789ms] DBG Writing flash at offset 0x000CE000 data 0x01 0x00 0x00 0x00 
+[7831ms] DBG Writing flash at offset 0x000CF000 data 0x4B 0x00 0x4A 0x01 
+[7870ms] Firmware update successful!
+[7877ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[11ms] Reclock Pico 2/2W based boards to standardized speed
+[11ms] Initial Clock set to 150MHz
+[11ms] Reclocking the MCU to 155MHz
+[11ms] Setting the SDIO clock to 26MHz
+[11ms] After reclocking, system reports clock set to 155MHz
+[566ms]  
+[566ms] === SD Card Info ===
+[566ms] SD card detected, exFAT volume size: 7446 MB
+[566ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[609ms] -- Quirks = 0
+[609ms] -- EnableLUNs = Yes
+[612ms] 
+[612ms] === Global Config ===
+[612ms] Reading configuration from bluescsi.ini
+[655ms] -- Quirks = 0
+[655ms] -- EnableLUNs = Yes
+[657ms] -- WiFiSSID = [ssid]
+[659ms] -- WiFiPassword = [set]
+[660ms] 
+[660ms] === Finding images ===
+[902ms] === Finding images in / ===
+[926ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[928ms] ---- Configuring as disk drive
+[939ms] === Finding hosted LUN images in / ===
+[962ms] == Opening /TLS52.hda for ID:0 LUN:0
+[963ms] ---- Configuring as TLS based on image name
+[963ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[986ms] == Opening /NE51.hda for ID:1 LUN:0
+[989ms] ---- Configuring as network based on image name
+[989ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[998ms] 
+[998ms] == Platform supports ROM drive up to 2848 kB
+[998ms]  
+[998ms] === Configured SCSI Devices ===
+[998ms] Slot 0 is ID 5 LUN 2:
+[998ms] ID: 0, Type: TLS
+[998ms] Slot 1 is ID 5 LUN 1:
+[998ms] ID: 1, Type: Network
+[998ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1200ms]  
+[1200ms] === Network Initialization ===
+[1922ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[1922ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[2659ms] TLS: loaded 33 root certificates from cacerts.pem
+[2659ms] 
+[2707ms] Clock set to: 155MHz
+[2707ms] Initialization complete!
+[2707ms] Disabling status LED
+[2707ms] USB host: running
+[2707ms] USB port: device connected, full speed
+[3190ms] INFO: Pico Voltage: 3.295V.
+[4563ms] ADM8515: PHY at 1, BMSR 7849
+[4564ms] ADM8515: link partner 0000
+[4565ms] ADM8515: 10 Mbit/s, half duplex
+[4565ms] ADM8515: MAC 00:05:1B:D9:6B:02, receiving
+[4565ms] USB 1: attached 07A6:8515
+[4566ms] USB 1: manufacturer "ADMtek"
+[4569ms] USB 1: product "USB To LAN Converter"
+[4569ms] USB 1: config 1, 1 interface(s), 160 mA
+[4569ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4569ms] USB 1:     ep 81 bulk, 64 bytes
+[4569ms] USB 1:     ep 02 bulk, 64 bytes
+[4569ms] USB 1:     ep 83 interrupt, 8 bytes
+[4888ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[5530ms] Sound: audio device, 2 ch 16-bit, 1 rate(s) incl. 48 kHz, endpoint 06: test tone
+[5665ms] Clock set from the internet: 2026-12-14 10:11:44 UTC
+[5685ms] ADM8515: link up
+[5686ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[5688ms] Disassociated from Wi-Fi SSID "[ssid]"
+[5688ms] Disassociated from Wi-Fi SSID "[ssid]"
+[5691ms] ADM8515: link partner 4DE1
+[5691ms] ADM8515: 100 Mbit/s, full duplex
+[8530ms] Sound: playing a 1 kHz test tone, interface 1 alt 1, endpoint 06
+[18530ms] Sound: 9851 packets in 10000 ms (one per ms is full rate), 0 failed
+[28530ms] Sound: 9473 packets in 10000 ms (one per ms is full rate), 0 failed
+[30000ms] ADM8515: received 241 frames, 84725 B, 0 errors; sent 41, 0 dropped, 0 waited
+[38530ms] Sound: 9906 packets in 10000 ms (one per ms is full rate), 0 failed
+[48530ms] Sound: 8023 packets in 10000 ms (one per ms is full rate), 0 failed
+[58530ms] Sound: 6375 packets in 10000 ms (one per ms is full rate), 0 failed
+[60017ms] ADM8515: received 1238 frames, 223327 B, 0 errors; sent 1594, 0 dropped, 538 waited
+[68530ms] Sound: 6297 packets in 10000 ms (one per ms is full rate), 0 failed
+[78545ms] Sound: 6305 packets in 10015 ms (one per ms is full rate), 0 failed
+[88545ms] Sound: 6328 packets in 10000 ms (one per ms is full rate), 0 failed
+[90017ms] ADM8515: received 2925 frames, 407178 B, 0 errors; sent 4443, 0 dropped, 1525 waited
+[98545ms] Sound: 6329 packets in 10000 ms (one per ms is full rate), 0 failed
+[108545ms] Sound: 8120 packets in 10000 ms (one per ms is full rate), 0 failed
+[118545ms] Sound: 9891 packets in 10000 ms (one per ms is full rate), 0 failed
+[120017ms] ADM8515: received 3810 frames, 540560 B, 0 errors; sent 5717, 0 dropped, 1950 waited
+[128545ms] Sound: 9412 packets in 10000 ms (one per ms is full rate), 0 failed
+[138545ms] Sound: 9860 packets in 10000 ms (one per ms is full rate), 0 failed
+[148545ms] Sound: 9914 packets in 10000 ms (one per ms is full rate), 0 failed
+[150017ms] ADM8515: received 4066 frames, 630174 B, 0 errors; sent 5737, 0 dropped, 1950 waited
+[158545ms] Sound: 9895 packets in 10000 ms (one per ms is full rate), 0 failed
+[168546ms] Sound: 9836 packets in 10001 ms (one per ms is full rate), 0 failed
+[178546ms] Sound: 9892 packets in 10000 ms (one per ms is full rate), 0 failed
+[180017ms] ADM8515: received 4345 frames, 733104 B, 0 errors; sent 5754, 0 dropped, 1950 waited
+[188546ms] Sound: 9906 packets in 10000 ms (one per ms is full rate), 0 failed
+[198546ms] Sound: 9857 packets in 10000 ms (one per ms is full rate), 0 failed
+[208546ms] Sound: 9904 packets in 10000 ms (one per ms is full rate), 0 failed
+[210017ms] ADM8515: received 4590 frames, 831730 B, 0 errors; sent 5754, 0 dropped, 1950 waited
+[218546ms] Sound: 9895 packets in 10000 ms (one per ms is full rate), 0 failed
+[228546ms] Sound: 9865 packets in 10000 ms (one per ms is full rate), 0 failed
+[238546ms] Sound: 9913 packets in 10000 ms (one per ms is full rate), 0 failed
+[240017ms] ADM8515: received 4805 frames, 921835 B, 0 errors; sent 5759, 0 dropped, 1950 waited
+[248546ms] Sound: 9855 packets in 10000 ms (one per ms is full rate), 0 failed
+[258546ms] Sound: 9161 packets in 10000 ms (one per ms is full rate), 0 failed
+[268546ms] Sound: 9633 packets in 10000 ms (one per ms is full rate), 0 failed
+[270017ms] ADM8515: received 5279 frames, 1026418 B, 0 errors; sent 6230, 0 dropped, 1950 waited
+[278546ms] Sound: 9906 packets in 10000 ms (one per ms is full rate), 0 failed
+[288546ms] Sound: 9271 packets in 10000 ms (one per ms is full rate), 0 failed
+[298560ms] Sound: 8169 packets in 10014 ms (one per ms is full rate), 0 failed
+[300017ms] ADM8515: received 5994 frames, 1349796 B, 0 errors; sent 6960, 0 dropped, 2129 waited
+[308560ms] Sound: 5288 packets in 10000 ms (one per ms is full rate), 0 failed
+[318560ms] Sound: 5267 packets in 10000 ms (one per ms is full rate), 0 failed
+[328560ms] Sound: 5292 packets in 10000 ms (one per ms is full rate), 0 failed
+[330017ms] ADM8515: received 8174 frames, 1571596 B, 0 errors; sent 10690, 0 dropped, 3201 waited
+[338560ms] Sound: 5289 packets in 10000 ms (one per ms is full rate), 0 failed
+[348560ms] Sound: 5251 packets in 10000 ms (one per ms is full rate), 0 failed
+[358560ms] Sound: 6477 packets in 10000 ms (one per ms is full rate), 0 failed
+[360017ms] ADM8515: received 10046 frames, 1761075 B, 0 errors; sent 13910, 0 dropped, 4106 waited
+[368560ms] Sound: 9901 packets in 10000 ms (one per ms is full rate), 0 failed

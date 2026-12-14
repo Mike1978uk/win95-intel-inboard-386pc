@@ -80,8 +80,9 @@ Evidence
   parse interface 1 ourselves and call `tuh_edpt_open` directly.
 - This tree's file has local edits; line numbers are not upstream's.
 
-Not tested: whether an iso OUT queued from the SOF callback goes out
-once per frame on the RP2350 SIE. The test tone is that test.
+Tested 2026-12-14: an iso OUT synced to SOF goes out in about 99% of
+frames on the RP2350 SIE with the network idle; the tone plays. See
+Results, 2026-12-14 below.
 
 Outside sources
 - https://github.com/hathach/tinyusb/issues/2776 : RP2040 HCD
@@ -121,3 +122,41 @@ be resent. Keep the SOF handler short (copy 192 bytes, start, return),
 convert samples outside it, and count missed frames in 1Ch 40h status.
 EPX contention is the larger worry: a long bulk transfer holding EPX
 delays the iso packet; test with network traffic running.
+
+## Results, 2026-12-14
+
+Build snd2 (FW Version Dec 14 2026 10:05:08, md5 dc0ad8a9...): a steady
+1 kHz tone through the dock's C-Media 0D8C:0001 audio out, heard on the
+5160's speakers plugged into the dock's headphone socket. Log: "Sound:
+audio device, 2 ch 16-bit, 1 rate(s) incl. 48 kHz, endpoint 06: test
+tone"; alt 1 selected, no rate request (one rate only). snd1 never played:
+it read `DockSoundTest` in the class driver init, which runs before the SD
+card is mounted, so it always read 0; snd2 reads it in
+`platform_post_sd_card_init()`.
+
+Contention, packets per 10 s (full rate 10000; failed 0 throughout):
+
+| Load | Packets | Heard |
+|---|---|---|
+| idle | 9851-9906 (~99%) | steady tone |
+| disk only (12 local COPYs of an 848 KB file, no network) | 9836-9913 (~99%) | no breaks |
+| disk + network (agent fetching the 848 KB file from the 5160's disk, 124 KB/s) | ~6300 (~63%) | crackly, in line with disk activity (the disk paced the network) |
+| network only (200 KB file fetched 48 times from Windows' cache, 157 KB/s) | 5251-5292 (~53%) | breaking a lot |
+
+Conclusion: network traffic (the ADM8515 USB Ethernet's bulk transfers)
+takes the frames; disk does not. Cause, from the named risk above and
+consistent with the counts but not proven: the RP2 host has one shared
+transfer slot (EPX); a bulk transfer holds it and the iso packet misses its
+1 ms frame. A missed iso frame cannot be resent, so buffering (PicoGUS /
+PicoMEM style, `docs/dock_sound_bt_research_2026_12_13.md` section 7) does
+not fix it.
+
+Fix direction: periodic-first scheduling (iso packet at the start of each
+frame, bulk uses the rest), or limit the network's share while sound plays,
+which fits the one-device-at-a-time selector. Owner: sound and heavy
+network rarely coincide; web audio could be cached to disk before playing.
+
+Side result: 157 KB/s is the fastest DaynaPORT transfer recorded on this
+machine; the earlier ~120 KB/s "ceiling" was disk-bound.
+
+Logs: `docs/captures/2026-12-14_dock_sound/`.

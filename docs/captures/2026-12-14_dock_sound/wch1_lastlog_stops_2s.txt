@@ -1,0 +1,54 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 13 2026 18:44:33
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Dec  7 2026 14:59:00 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[84ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[11ms] Reclock Pico 2/2W based boards to standardized speed
+[11ms] Initial Clock set to 150MHz
+[11ms] Reclocking the MCU to 155MHz
+[11ms] Setting the SDIO clock to 26MHz
+[11ms] After reclocking, system reports clock set to 155MHz
+[566ms]  
+[566ms] === SD Card Info ===
+[566ms] SD card detected, exFAT volume size: 7446 MB
+[566ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[607ms] -- Quirks = 0
+[607ms] -- EnableLUNs = Yes
+[609ms] 
+[609ms] === Global Config ===
+[610ms] Reading configuration from bluescsi.ini
+[651ms] -- Quirks = 0
+[651ms] -- EnableLUNs = Yes
+[653ms] -- WiFiSSID = [ssid]
+[655ms] -- WiFiPassword = [set]
+[656ms] 
+[656ms] === Finding images ===
+[894ms] === Finding images in / ===
+[917ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[919ms] ---- Configuring as disk drive
+[929ms] === Finding hosted LUN images in / ===
+[951ms] == Opening /TLS52.hda for ID:0 LUN:0
+[953ms] ---- Configuring as TLS based on image name
+[953ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[975ms] == Opening /NE51.hda for ID:1 LUN:0
+[978ms] ---- Configuring as network based on image name
+[978ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[987ms] 
+[987ms] == Platform supports ROM drive up to 2848 kB
+[987ms]  
+[987ms] === Configured SCSI Devices ===
+[987ms] Slot 0 is ID 5 LUN 2:
+[987ms] ID: 0, Type: TLS
+[987ms] Slot 1 is ID 5 LUN 1:
+[987ms] ID: 1, Type: Network
+[987ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1189ms]  
+[1189ms] === Network Initialization ===
+[1911ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[1911ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[2647ms] TLS: loaded 33 root certificates from cacerts.pem
+[2647ms] 
