@@ -1,0 +1,48 @@
+From 6f6fd5241b7f8a12ab4d2c8d6fdff5c60a621241 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 11:49:47 +0000
+Subject: [PATCH 45/48] Name the last audio interface at set-config
+
+The sound driver reported its first interface, so the stack stalled
+and no dock device after it was set up.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index b90c857d..cb7a538c 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -668,7 +668,7 @@ static void uss_close(uint8_t daddr)
+ #define SND_AMPLITUDE   4096    // an eighth of full scale
+ 
+ static struct {
+-    uint8_t daddr, itf_ac, itf_as, alt, ep_out;
++    uint8_t daddr, itf_ac, itf_as, itf_last, alt, ep_out;
+     uint8_t channels, subframe, bits, nfreq;
+     bool freq_48k, freq_ctl;    // 48 kHz offered; the endpoint takes a sampling-rate request
+     bool usable, up, busy;
+@@ -753,6 +753,7 @@ static uint16_t snd_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t co
+             if (d->bInterfaceClass != TUSB_CLASS_AUDIO) break;
+             cur_itf = d->bInterfaceNumber;
+             cur_alt = d->bAlternateSetting;
++            snd.itf_last = cur_itf;
+             cur_sub = d->bInterfaceSubClass;
+             in_candidate = !found && cur_sub == 2 && cur_alt > 0;
+         }
+@@ -796,7 +797,9 @@ static bool snd_set_config(uint8_t daddr, uint8_t itf_num)
+ {
+     if (daddr != snd.daddr || itf_num != snd.itf_ac) return false;
+     if (snd.usable) snd.setup_at = to_ms_since_boot(get_absolute_time()) + DOCK_SETTLE_MS;
+-    usbh_driver_set_config_complete(daddr, itf_num);
++    // The driver owns every audio interface: name the last, or the stack offers the next one to
++    // this driver again and the device, and every device after it, is never set up
++    usbh_driver_set_config_complete(daddr, snd.itf_last);
+     return true;
+ }
+ 
+-- 
+2.56.0.windows.4
+

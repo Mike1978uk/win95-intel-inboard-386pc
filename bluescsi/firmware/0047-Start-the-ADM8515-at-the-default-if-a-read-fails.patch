@@ -1,0 +1,36 @@
+From 480169517511c809c508dba55f70c40b25792bcf Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 11:49:48 +0000
+Subject: [PATCH 47/48] Start the ADM8515 at the default if a read fails
+
+The link partner read just after the PHY probe is sometimes stalled;
+the link-up read sets speed and duplex anyway.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 6f1e58f7..a3ba2587 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -213,6 +213,15 @@ static void step_done(tuh_xfer_t *x)
+             enable_mac(0x30);
+             return;
+         }
++        // The partner read just after the probe can be refused. Only the link-up read sets speed
++        // and duplex for good, so start the MAC at the setting a fresh link shows first
++        if (peg.phy != 0xFF && peg.step >= S_PHY_CLR && peg.step <= S_PHY_DATA)
++        {
++            plog("ADM8515: link partner read refused at step %d, result %d: starting at the default",
++                 peg.step, x->result);
++            enable_mac(0x00);
++            return;
++        }
+         // A stall is the device's answer; anything else may be the shared control pipe
+         if (x->result != XFER_RESULT_STALLED && ++peg.retries <= 5) { send_later(10); return; }
+         plog("ADM8515: step %d request %02X reg %02X failed, result %d", peg.step,
+-- 
+2.56.0.windows.4
+

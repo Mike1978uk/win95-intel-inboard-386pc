@@ -1,0 +1,69 @@
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c	2026-12-14 11:48:44.606782200 +0000
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c	2026-12-14 11:48:44.621300500 +0000
+@@ -72,6 +72,15 @@
+ 
+ static hw_endpoint_t *__tusb_irq_path_func(epx_next_pending)(hw_endpoint_t *cur_ep);
+ 
++// Dock sound: one isochronous OUT endpoint that the interrupt re-arms with the same buffer as
++// each packet completes, so the next packet never waits for the main loop, which is busy with
++// SCSI while the network is. Its completions are counted here, not posted to the stack.
++static hw_endpoint_t *s_iso_repeat_ep;
++static uint8_t       *s_iso_repeat_buf;
++static uint16_t       s_iso_repeat_len;
++volatile uint32_t     g_iso_repeat_sent;
++
++
+ // Only IN transfers stop on NAK. A bulk IN always does, so one the device NAKs (an idle network
+ // adapter) cannot hold EPX from transfers queued after it; control IN only while something is
+ // queued, as control fails when stopped with nothing to switch to. An OUT is never stopped: a
+@@ -273,6 +282,18 @@
+   // Mark transfer as done before we tell the tinyusb stack
+   uint32_t xferred_len = ep->xferred_len;
+   rp2usb_reset_transfer(ep);
++
++  if (ep == s_iso_repeat_ep) {
++    g_iso_repeat_sent++;
++    ep->user_buf      = s_iso_repeat_buf;
++    ep->remaining_len = s_iso_repeat_len;
++    ep->state         = EPSTATE_PENDING;
++    // Round-robin: anything already queued goes first, and the packet waits its turn
++    hw_endpoint_t *next_ep = epx_next_pending(ep);
++    epx_switch_ep(next_ep != NULL ? next_ep : ep);
++    return;
++  }
++
+   hcd_event_xfer_complete(ep->dev_addr, ep->ep_addr, xferred_len, xfer_result, true);
+ 
+   // Carry more transfer on epx
+@@ -542,6 +563,7 @@
+     hw_endpoint_t *ep = &ep_pool[i];
+     if (ep->dev_addr == dev_addr && ep->max_packet_size > 0) {
+       ep->state = EPSTATE_IDLE; // clear any pending transfer
++      if (ep == s_iso_repeat_ep) s_iso_repeat_ep = NULL;
+ 
+       if (ep->interrupt_num > 0) {
+         // disable interrupt endpoint
+@@ -641,6 +663,23 @@
+   return true;
+ }
+ 
++// Start the dock sound endpoint repeating `buf` every frame; len 0 stops it after the packet in
++// flight. The endpoint must be open and idle.
++bool hcd_iso_repeat(uint8_t daddr, uint8_t ep_addr, uint8_t *buf, uint16_t len) {
++  hw_endpoint_t *ep = edpt_find(daddr, ep_addr);
++  if (ep == NULL || ep->transfer_type != TUSB_XFER_ISOCHRONOUS) return false;
++  if (len == 0) {
++    rp2usb_critical_enter();
++    s_iso_repeat_ep = NULL;
++    rp2usb_critical_exit();
++    return true;
++  }
++  s_iso_repeat_buf = buf;
++  s_iso_repeat_len = len;
++  s_iso_repeat_ep  = ep;
++  return hcd_edpt_xfer(0, daddr, ep_addr, buf, len);
++}
++
+ bool hcd_edpt_close(uint8_t rhport, uint8_t daddr, uint8_t ep_addr) {
+   (void)rhport;
+   (void)daddr;

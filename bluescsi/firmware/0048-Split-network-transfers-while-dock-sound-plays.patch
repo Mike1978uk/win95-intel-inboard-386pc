@@ -1,0 +1,131 @@
+From 6ee78c0c21a50be9621677a22150f29a438e0d9c Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 11:49:48 +0000
+Subject: [PATCH 48/48] Split network transfers while dock sound plays
+
+A 1516-byte frame holds the shared endpoint for 1.5 ms; 512-byte
+pieces let the sound packet go every frame.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp    |  3 ++
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp | 42 +++++++++++++++++---
+ 2 files changed, 40 insertions(+), 5 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 82207513..33188abd 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -828,6 +828,9 @@ static void snd_close(uint8_t daddr)
+     memset(&snd, 0, sizeof(snd));
+ }
+ 
++// Other drivers shorten their transfers while this is true (usb_pegasus.cpp)
++extern "C" bool usb_dock_sound_active() { return snd.up; }
++
+ static void snd_poll(uint32_t now)
+ {
+     if (snd.setup_at && snd.daddr && (int32_t)(now - snd.setup_at) >= 0)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index a3ba2587..a0fba88b 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -23,6 +23,8 @@
+ #define REQ_GET_REGS    0xF0
+ #define REQ_SET_REGS    0xF1
+ #define RX_MAX          1536
++#define TX_PIECE        512     // largest transfer while the dock plays sound; see tx_kick
++extern "C" bool usb_dock_sound_active();
+ 
+ enum {
+     R_ETHCTRL0 = 0x00, R_ETHCTRL1 = 0x01, R_ETHID = 0x10, R_REG1D = 0x1D,
+@@ -142,9 +144,16 @@ static bool get_regs(uint8_t reg, uint16_t len)
+     return ctl(0xC0, REQ_GET_REGS, 0, reg, len);
+ }
+ 
++// While the dock plays sound a frame is read in pieces too (see tx_kick): a piece that comes
++// back full is followed by the next, and the frame ends, as with one read, on a short packet or
++// a full buffer.
++static uint16_t s_rx_off, s_rx_ask;
++
+ static void start_rx()
+ {
+-    usbh_edpt_xfer(peg.daddr, peg.ep_in, s_rx, RX_MAX);
++    s_rx_ask = RX_MAX - s_rx_off;
++    if (usb_dock_sound_active() && s_rx_ask > TX_PIECE) s_rx_ask = TX_PIECE;
++    usbh_edpt_xfer(peg.daddr, peg.ep_in, s_rx + s_rx_off, s_rx_ask);
+ }
+ 
+ static void start_int()
+@@ -396,10 +405,18 @@ static bool peg_set_config(uint8_t daddr, uint8_t itf_num)
+     return true;
+ }
+ 
++// While the dock plays sound, a frame goes out in pieces of eight full packets (about 0.5 ms):
++// a whole 1516-byte frame holds the shared endpoint for 1.5 ms, longer than the 1 ms in which
++// each sound packet must go. The adapter sees the same packets, and the frame still ends with
++// a short one, because eth_queue never makes a frame a multiple of 64 bytes.
++static uint16_t s_tx_off;     // bytes of the frame at tx_tail already sent
++
+ static void tx_kick()
+ {
+     if (tx_busy || !tx_count || !peg.up) return;
+-    if (usbh_edpt_xfer(peg.daddr, peg.ep_out, s_tx[tx_tail], s_tx_len[tx_tail])) tx_busy = true;
++    uint16_t n = s_tx_len[tx_tail] - s_tx_off;
++    if (usb_dock_sound_active() && n > TX_PIECE) n = TX_PIECE;
++    if (usbh_edpt_xfer(peg.daddr, peg.ep_out, s_tx[tx_tail] + s_tx_off, n)) tx_busy = true;
+ }
+ 
+ extern "C" bool usb_eth_active() { return peg.up && peg.link && !g_wired_test; }
+@@ -527,7 +544,7 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+             {
+                 peg.link = link;
+                 plog("ADM8515: link %s", link ? "up" : "down");
+-                if (!link) { tx_count = 0; tx_head = tx_tail = 0; }
++                if (!link) { tx_count = 0; tx_head = tx_tail = 0; s_tx_off = 0; }
+                 // Auto-negotiation ends after set-up: set speed and duplex from the partner now
+                 if (link && peg.step == S_DONE && peg.phy != 0xFF)
+                 {
+@@ -542,6 +559,13 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+     if (ep_addr == peg.ep_out)
+     {
+         tx_busy = false;
++        if (result == XFER_RESULT_SUCCESS && s_tx_off + len < s_tx_len[tx_tail])
++        {
++            s_tx_off += (uint16_t)len;
++            tx_kick();
++            return true;
++        }
++        s_tx_off = 0;
+         if (result == XFER_RESULT_SUCCESS) peg.tx_frames++; else peg.tx_drops++;
+         tx_tail = (tx_tail + 1) % TXQ; tx_count--;
+         tx_kick();
+@@ -549,6 +573,14 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+     }
+     if (ep_addr == peg.ep_in)
+     {
++        if (result == XFER_RESULT_SUCCESS && len == s_rx_ask && s_rx_off + len < RX_MAX)
++        {
++            s_rx_off += (uint16_t)len;
++            start_rx();
++            return true;
++        }
++        if (result == XFER_RESULT_SUCCESS) len += s_rx_off;
++        s_rx_off = 0;
+         if (result == XFER_RESULT_SUCCESS && len >= 4)
+         {
+             uint8_t status = s_rx[len - 2];
+@@ -577,8 +609,8 @@ static void peg_close(uint8_t daddr)
+     plog("ADM8515: detached after %lu frames, %lu errors", (unsigned long)peg.rx_frames,
+          (unsigned long)peg.rx_errors);
+     memset(&peg, 0, sizeof(peg));
+-    tx_count = 0; tx_head = tx_tail = 0; tx_busy = false;
+-    s_rx_held = 0;
++    tx_count = 0; tx_head = tx_tail = 0; tx_busy = false; s_tx_off = 0;
++    s_rx_held = 0; s_rx_off = 0;
+ }
+ 
+ extern "C" const usbh_class_driver_t g_dock_mct_driver, g_dock_uss_driver, g_dock_wch_driver, g_dock_snd_driver;
+-- 
+2.56.0.windows.4
+

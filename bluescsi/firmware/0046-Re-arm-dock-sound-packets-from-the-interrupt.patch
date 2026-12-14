@@ -1,0 +1,69 @@
+From f11da0b2deab443149401c70c1050215523f9e92 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 11:49:48 +0000
+Subject: [PATCH 46/48] Re-arm dock sound packets from the interrupt
+
+The main loop is busy with SCSI while the network is, so packets
+queued there missed frames. Needs tinyusb-0.21-rp2-iso-repeat.patch.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index cb7a538c..82207513 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -671,7 +671,7 @@ static struct {
+     uint8_t daddr, itf_ac, itf_as, itf_last, alt, ep_out;
+     uint8_t channels, subframe, bits, nfreq;
+     bool freq_48k, freq_ctl;    // 48 kHz offered; the endpoint takes a sampling-rate request
+-    bool usable, up, busy;
++    bool usable, up, busy, repeat;
+     uint32_t setup_at;
+     uint32_t sent, failed, last_log, last_sent, last_failed;
+ } snd;
+@@ -691,9 +691,13 @@ static void snd_make_tone(void)
+     }
+ }
+ 
++// hcd_rp2040.c re-arms the packet from the USB interrupt once started; it counts what it sends
++extern "C" bool hcd_iso_repeat(uint8_t daddr, uint8_t ep_addr, uint8_t *buf, uint16_t len);
++extern "C" volatile uint32_t g_iso_repeat_sent;
++
+ static void snd_start(void)
+ {
+-    if (!snd.up || snd.busy) return;
++    if (!snd.up || snd.busy || snd.repeat) return;
+     if (usbh_edpt_xfer(snd.daddr, snd.ep_out, (uint8_t *)s_snd_pkt, SND_PKT)) snd.busy = true;
+ }
+ 
+@@ -704,6 +708,8 @@ static void snd_setup_done(bool ok, const uint8_t *d, uint16_t len)
+     snd.up = true;
+     snd.last_log = to_ms_since_boot(get_absolute_time());
+     dlog("Sound: playing a 1 kHz test tone, interface %u alt %u, endpoint %02X", snd.itf_as, snd.alt, snd.ep_out);
++    snd.repeat = hcd_iso_repeat(snd.daddr, snd.ep_out, (uint8_t *)s_snd_pkt, SND_PKT);
++    if (!snd.repeat) dlog("Sound: interrupt re-arm refused, queuing from the main loop");
+     snd_start();
+ }
+ 
+@@ -817,6 +823,7 @@ static bool snd_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+ static void snd_close(uint8_t daddr)
+ {
+     if (!snd.daddr || daddr != snd.daddr) return;
++    if (snd.repeat) snd.sent = g_iso_repeat_sent;
+     dlog("Sound: detached after %lu packets, %lu failed", (unsigned long)snd.sent, (unsigned long)snd.failed);
+     memset(&snd, 0, sizeof(snd));
+ }
+@@ -831,6 +838,7 @@ static void snd_poll(uint32_t now)
+     snd_start();
+     if (snd.up && now - snd.last_log >= 10000)
+     {
++        if (snd.repeat) snd.sent = g_iso_repeat_sent;
+         dlog("Sound: %lu packets in %lu ms (one per ms is full rate), %lu failed",
+              (unsigned long)(snd.sent - snd.last_sent), (unsigned long)(now - snd.last_log),
+              (unsigned long)(snd.failed - snd.last_failed));
+-- 
+2.56.0.windows.4
+
