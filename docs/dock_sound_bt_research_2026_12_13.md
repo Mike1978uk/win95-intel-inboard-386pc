@@ -181,6 +181,203 @@ Arithmetic only; overheads per 1Ch command not included.
   plan needs 192 B/ms at 48 kHz stereo 16-bit (from the dock descriptor). Cost on
   RP2350: **unknown**, not measured.
 
+## 7. PicoGUS and PicoMEM (2026-12-14)
+
+Source read from shallow clones; links pinned to the commit read.
+PicoGUS `205460c44e8171d325b735adedcab29b1e11485e` (7 Dec 2026), PicoMEM
+`15d91a6ca57a97bb2c7bc5bfa35bde9e5cd2249d` (1 Dec 2026). Line numbers are at those commits.
+Neither project plays through USB audio. Neither runs a clock it does not own:
+the output clock is the Pico's own, so neither shows how to follow a USB
+device's 1 ms frame clock. Section 7.5 says what that leaves open.
+
+PG = https://github.com/polpo/picogus/blob/205460c44e8171d325b735adedcab29b1e11485e/
+PM = https://github.com/FreddyVRetro/ISA-PicoMEM/blob/15d91a6ca57a97bb2c7bc5bfa35bde9e5cd2249d/
+
+### 7.1 Buffer depth and underruns
+
+- PicoMEM, block pool: 8 buffers of 64 stereo 16-bit frames, 2 KB total; one is
+  always held back as the one playing, so at most 7 are queued.
+  - `src/lib/pm_audio/pm_audio_i2s/pm_audio.h` L9-14 (PM: `PM_SAMPLES_PER_BUFFER`
+    64, `PM_AUDIO_BUFFERS` 8); output rate `PM_AUDIO_FREQUENCY` 49716 (the OPL rate).
+  - 64 frames = 1.29 ms; 7 queued = about 9 ms. Arithmetic, not a stated figure.
+  - `take_mixed_buffer()` (pm_audio.h L51): called from the DMA-done interrupt.
+    Nothing ready: `audio_underruns++` and a permanently zeroed spare buffer
+    (`poolend`) is played. An underrun is therefore a block of silence, never a
+    repeated or stale block.
+  - `take_empty_buffer()` (L68): the mixer gets a buffer only while fewer than
+    `PM_AUDIO_BUFFERS-1` are queued; otherwise NULL and it stops.
+  - `pm_audio_domix()` (`src/audio_devices/dev_audiomix.cpp` L113-): called from the
+    main loop, mixes up to 4 blocks per call, "before giving some time for the rest"
+    (L122). Producer fills in the main loop; the consumer is interrupt-driven DMA
+    (`audio_i2s.c` L119-127, `audio_start_dma_transfer`, re-armed in
+    `audio_i2s_dma_irq_handler`), set to `PICO_HIGHEST_IRQ_PRIORITY` (L112) with a
+    comment that the sound cuts if it is not.
+  - `dev_audiomix_diag()` (L246): prints the underrun count every 5 s, only when
+    nonzero. Printing is kept off the hot path.
+  - Lacked: any statement of why 64 x 8 was chosen. The pool comment "Was 5 before AI
+    try (CD Debug)" says only that 5 was too few for CD audio.
+- PicoMEM, host-side byte FIFO: `AFIFO8_SIZE` 1024 bytes, start threshold half full
+  (512) (`src/audio_devices/audio_fifo8.h` L15-18); `AUDIO_FIFO_SIZE` 4 KB for the
+  16-bit FIFO (`audio_fifo.h` L43). At 10 kHz 8-bit mono 512 bytes is about 51 ms
+  of prefill (arithmetic).
+- PicoMEM, a slow, bursty producer: the Sound Blaster direct-DAC path
+  (`src/audio_devices/sbdsp/wm_sbdsp.cpp`, `sbdsp_dac_servo()` L903) takes one
+  byte per host `OUT`, so the host paces it, as ours will. `wm_sbdsp.cpp` is the
+  "WM10" board variant (`audio_devices/CMakeLists.txt` L25, `BOARD_WM10`); the stock
+  PicoMEM build uses `sbdsp.cpp` (L30). Which one a given PicoMEM firmware runs: not checked.
+  - The rate is measured, not assumed: samples delivered per 41 ms window (32 blocks)
+    set the resample rate; a small correction pulls the FIFO to a target level of 160
+    bytes (`SB_DAC_FIFO_TARGET`, L818, "~16 ms at 10 kHz: latency vs. the guest's
+    delivery gaps"). Start threshold 32 bytes (about 3 ms).
+  - Source comments record what failed: a correction per 64-frame block turned a
+    +-10 sample FIFO wobble into +-1 % FM at hundreds of Hz (audible roughness); an
+    early period-based lock that ignored gaps pinned the rate 8 % high and starved
+    the FIFO; a hold-off of the correction to once per window cured both.
+  - Dry FIFO in DAC mode: hold the last value, creep one step per sample toward
+    mid-scale only after a full block of dryness. Comment: snapping to silence on
+    every gap was an audible click.
+  - Dry FIFO in DMA mode: `sbdsp_updatebuffer()` (L1674) returns early and the rest of
+    the block stays zero (the block was cleared before mixing).
+- PicoGUS, output path (Sound Blaster, GUS, OPL): no block buffer at the output at all.
+  - A PWM timer interrupt at the sample rate (`sbplay.cpp` L165, L289-298,
+    `audio_sample_handler()` L178) mixes one stereo frame and writes it straight into
+    the PIO transmit FIFO (L224). OPL frames come from a 256-frame FIFO
+    (`OPL_FIFO_SIZE` L98) topped up in 256-frame slices from the main loop
+    (`OPL_FILL_PER_ITER` L171), sized so the USB drive task still runs often.
+  - If the OPL FIFO is empty the handler adds nothing for OPL that tick (L206).
+    What the I2S state machine does on an empty transmit FIFO is not handled in the
+    source; the interrupt is the only producer. Inference only: the PIO program
+    stalls on an empty transmit FIFO.
+  - SB PCM: a ring of 8 decoded frames (`SB_RING_SIZE`, `sbdsp/sbdsp.h` L123), refilled
+    by chained host DMA requests; when it runs empty the interpolator holds the last
+    sample ("graceful degradation", `sbdsp.cpp` L340).
+  - CD audio: `AUDIO_FIFO_SIZE` 2048 stereo frames, start threshold 256 frames,
+    comment: must exceed one 588-frame CD sector "to absorb slow USB/FAT reads"
+    (`audio/audio_fifo.h` L36-40; `fifo_add_samples()` sets RUNNING at the threshold
+    and `fifo_take_samples()` returns to STOPPED only when fully drained,
+    `audio_fifo.c`). Hysteresis: start at 256, run to empty.
+  - Lacked: no underrun counter anywhere in PicoGUS output code that I found.
+- How each follows the host: PicoGUS is a bus master of the transfer. It asserts DRQ
+  and the host's DMA controller pushes bytes (`sbdsp_dma_isr` L497, `DMA_Multi_Start_Write`
+  L347); it requests more only when the ring has room. The pull is demand-driven by
+  the Pico. Ours is the reverse: the 5160 pushes in `1Ch 47h` blocks, so the Pico
+  cannot slow the sender except by reporting free space in `1Ch 40h`.
+
+### 7.2 Resampling and mixing
+
+- PicoGUS, SB PCM to 44.1 kHz: phase accumulator `rateratio = rate << 12 / 44100`
+  (`SB_RSM_FRAC` 12, `sbdsp.h` L111), integer only. `sbdsp_generate_sample()`
+  (`sbdsp.cpp` L329-379): linear interpolation between two held frames, done with the
+  RP2040 hardware interpolator `interp0` in blend mode when `INTERP_SB_LINEAR=1`
+  (CMakeLists L404, in one target block), else a plain integer lerp. No figure for cost.
+- PicoGUS, OPL 49716 to 44100: two paths in `sbplay.cpp`. `USE_LINEAR_RESAMPLER`
+  (L131-157): 16.16 fixed-point lerp. Otherwise `StereoResampler` (L160,
+  `sw/resampler/resampler.hpp` L141): a 13-tap windowed-sinc FIR evaluated as a cubic
+  in the phase, coefficients generated by `resampler/taps.py` (Korneliusz Osmenda, MIT),
+  the FIR inner loop in hand-written Thumb assembly (`resampler_compute_fir()` L19),
+  16-bit samples, 32-bit accumulators, 64-bit phase. I found no definition of
+  `USE_LINEAR_RESAMPLER` in `CMakeLists.txt`, so the FIR path looks like the default;
+  not confirmed by a build. The mono `Resampler` has a `//broken downsampling` comment
+  (L133); the stereo class is the one used. Our ratios are all upsampling (11025,
+  22050, 44100 to 48000). The source shows the FIR used only at 49716 to 44100
+  (ratio 1.13). Its quality or cost at 11025 to 48000 (4.35x): unknown.
+- PicoGUS, GUS: no resampling. The GUS output rate follows the active voice count
+  (rate = GUS clock / (32 x channels)); `update_gus_timing()` (`gusplay.cpp` L91-)
+  retunes the PWM interrupt period and the I2S PIO divider together instead.
+  Not usable for us (the dock's 48 kHz is fixed) but it shows the clock-follow idea.
+- PicoGUS clock: 370 MHz, set at run time (`CMakeLists.txt` L68-73: "370MHz is
+  extremely closely evenly divisible by 44100Hz"), so the PWM sample interrupt period is
+  8390 clocks (truncated to an integer). Rate is picked from the system clock; the same divider
+  feeds the PIO clock for the I2S bit clock (`audio_i2s_minimal_setup()`,
+  `audio/audio_i2s_minimal.c` L51: `divider = sys_clk * 4 / rate`, 16.8 fixed point).
+  Both counters come from one clock, so the interrupt and the I2S output cannot drift
+  against each other.
+- PicoMEM, SB PCM (8-bit mono): `sbdsp_updatebuffer()` (`wm_sbdsp.cpp` L1674, L1730-1748):
+  32-bit phase accumulator (`increment += sample_step`, step = rate << 32 / 49716),
+  linear interpolation between two 8-bit samples, then `ssat #16` saturating add into
+  the mix buffer. The comment says linear interpolation replaced zero-order hold to
+  remove aliasing images. Older `sbdsp/sbdsp.cpp` L1132 is the zero-order-hold form.
+  Stereo is a stub in both (empty `if (sbdsp.dma_stereo)` branch): not implemented.
+- PicoMEM, mixing: every device adds into one 16-bit stereo block in
+  `pm_audio_domix()` (L113-): clear the block, call each active device's
+  `*_updatebuffer()` (OPL, SB, CMS, Tandy, Covox, GUS, MPU, CD), then scale by a Q8
+  master gain (L194; skipped at unity "to save CPU"). Saturation is per device, not at
+  the end. Fixed-point throughout; no float seen in these paths.
+- PicoMEM CPU cost: hooks exist (`oplperf_end()` L70, `mpuperf_end()`) that print
+  percent CPU per 1000 blocks, but no figure is written in the source or README.
+- Unknown: the cost of either resampler per output frame on RP2350 at our clock. Neither
+  project states one. PicoMEM 2 uses an RP2350; PicoGUS 2 boards exist
+  (`sw/boards/picogus2.h`); both overclocked (PicoGUS 370 MHz, PicoMEM 270 MHz on
+  the RP2040 per README). Not measured here.
+
+### 7.3 How output is driven
+
+- Both drive an external I2S DAC (PCM5102 named in the PicoMEM README) from a PIO state
+  machine using the stock `audio_i2s.pio` from pico-extras (PicoMEM keeps a local copy,
+  `src/lib/pm_audio/pm_audio_i2s/audio_i2s.pio`, header "Copyright (c) 2020 Raspberry
+  Pi"; PicoGUS links `pico_audio_i2s`, `CMakeLists.txt` L215, README L58). Autopull,
+  32-bit threshold, MSB first.
+  - PicoGUS: own `audio_i2s_minimal.c` (setup only, no DMA, no buffer pool). Samples are
+    pushed by the CPU from the PWM interrupt (7.1). Pins 16-18, PIO1 SM3
+    (`CMakeLists.txt` L95-98).
+  - PicoMEM: its own small copy of the pico-extras I2S layer, with the SDK buffer-pool
+    replaced by `pm_audio.cpp`. One DMA channel, re-armed per 64-frame block in the
+    DMA interrupt (`audio_i2s.c` L119-135); rate set from the system clock, same
+    divider formula as PicoGUS (L46-54).
+- So: PicoGUS = per-sample interrupt, no DMA; PicoMEM = DMA from a block pool, mixed
+  ahead in the main loop. For USB iso OUT the PicoMEM shape fits: the 1 ms frame is
+  192 bytes = 48 stereo frames of 16 bits (our plan), a block queue drained from a
+  fixed-rate event.
+- USB audio: confirmed absent in both. `grep` of both trees for `tud_audio`,
+  `tuh_audio`, `isochron`, `UAC` and "usb audio" found none. PicoGUS uses TinyUSB host
+  for HID joystick, mouse and a USB disk only (`sw/usbplay.cpp`, `sbplay.cpp` L170,
+  `tuh_task()`); PicoMEM uses it for mouse, joystick and disk
+  (`src/USB_Host_Driver*`). Neither speaks to a sound device over USB.
+
+### 7.4 XT-class host notes
+
+- PicoMEM targets 8086/8088 PCs and 8-bit ISA (README). Rev 1.x has no DMA line: its Sound
+  Blaster used a "DMA emulation (Memory copy via an interrupt), the compatibility is
+  low" (README L102); 1.2A/2.0 add hardware DMA (README L148). Our link has no DMA
+  either; the bytes arrive by programmed I/O or SCSI transfer, so the PicoMEM 1.x
+  experience (host-driven, bursty, software pump) is the nearest comparison.
+- Bus stall hazard, stated in PicoMEM source: any blocking `printf` on the core
+  that services the bus write while the board holds CHRDY becomes a permanent stall
+  (`wm_sbdsp.cpp`, comment at `DSP_DMA_PAUSE`; "plus risks the alarm-pool-vs-
+  PIC_RemoveEvent deadlock"). The diagnostic printers are kept off the bus-handling
+  core and print only when something is wrong (`sbdsp_dac_stats_print()` is silent on a
+  healthy stream). Matches the repo's standing rule against per-transfer logging.
+- PicoGUS stretches the bus cycle with IOCHRDY from the PIO program (`sw/isa/isa_io.pio`
+  L23-30, `isa_dma.pio` L23-31); the changelog adds an optional 2 us extra IOCHRDY on
+  status reads (`/mpuwait`). It is an 8-bit card: no high DMA, which SB16 software
+  tolerates (CHANGELOG L111). Neither project shows a measured XT audio data rate.
+- Not in either source: any figure for sound over a 4.77 MHz 8088 bus, or any design
+  where the host sends audio in blocks; the SB-emulating cards all emulate the
+  host's DMA or port rate. Our block push (`1Ch 47h`) has no model in either.
+
+### 7.5 What this gives the Pico-side mixer, and what it does not
+
+- Block pool, interrupt-drained, silence-on-dry, counted: PicoMEM shape, and its
+  underrun counter printed at low rate. Fits the 1 ms USB frame with a queue of
+  192-byte frames.
+- Depth to start from: PicoMEM plays at 7 queued 1.29 ms blocks (about 9 ms) for
+  mixed devices and 16 ms for a host-paced 8-bit stream, after tuning. Both were
+  tuned on a bus that is faster than ours (our SCSI ceiling about 120 KB/s, 1Ch
+  commands of 512 bytes = 2.7 ms of 48 kHz stereo 16-bit but 46 ms of 11025 8-bit
+  mono, arithmetic). Our depth should be set from measured gaps, not copied.
+- Rate follow: measure delivered samples over a window of tens of ms and smooth; add a
+  small level correction once per window, never per block; hold the last value on a
+  short gap. Prefill before start (start threshold, with start-at-N, stop-at-empty
+  hysteresis as in the PicoGUS CD FIFO).
+- Open and not answered by either project: following a *USB device's* 1 ms frame
+  clock (the dock's 48 kHz is its own crystal; the Pico's is another). Both projects
+  generate their own sample clock, so the sender drifts against nothing. In our case
+  the iso OUT cadence is the host controller's frame (Pico side), the dock free-runs,
+  and the C-Media chip's adaptive/asynchronous mode is not read from its descriptor
+  yet. No source consulted shows it.
+- Not shown anywhere here: RP2350 resampler cost, RAM for a larger block pool, or
+  mixing alongside Wi-Fi traffic.
+
 ## What this means for the plan
 
 Feasible routes, cheapest first:
