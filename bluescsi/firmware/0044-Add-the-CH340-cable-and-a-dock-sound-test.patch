@@ -1,0 +1,1084 @@
+From 8fe5d6e20d14499373f8ecb3024cc3e9118e1ff9 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 10:24:41 +0000
+Subject: [PATCH] Add the CH340 cable and a dock sound test
+
+Drives a WCH CH340 USB serial cable beside the dock's own serial
+chip. With DockSoundTest=1 in bluescsi.ini, plays a 1 kHz tone through
+a USB Audio Class 1 device and logs packets sent per 10 s. The
+setting is read once the SD card is mounted.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform.cpp                     |   4 +
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 748 +++++++++++++-----
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp |  20 +-
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  |   6 +-
+ lib/SCSI2SD/src/firmware/network.c            |  18 +-
+ 5 files changed, 604 insertions(+), 192 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index f8455a37..ac1b5ee8 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -75,6 +75,7 @@ extern "C" {
+ extern "C" void usb_host_log_poll();
+ extern "C" void usb_pegasus_poll();
+ extern "C" void usb_dock_poll();
++extern "C" void usb_dock_read_config();
+ static inline bool tud_cdc_connected() { return false; }
+ static inline uint32_t tud_cdc_available() { return 0; }
+ static inline int32_t tud_cdc_read_char() { return -1; }
+@@ -1274,6 +1275,9 @@ bool platform_supports_initiator_mode() {
+ 
+ void platform_post_sd_card_init()
+ {
++#ifdef BLUESCSI_USB_HOST
++    usb_dock_read_config();
++#endif
+ #if defined(ENABLE_AUDIO_OUTPUT)
+         // one-time control setup for DMA channels and second core
+         audio_setup();
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index b5dd0c9d..b90c857d 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1,7 +1,9 @@
+ // The dock's serial and parallel ports as TinyUSB host class drivers: an MCT U232-P25 serial adapter
+-// (0711:0230) and a Lucent USS720 parallel bridge (047E:1001). The 5160 reaches them through the
++// (0711:0230) and a Lucent USS720 parallel bridge (047E:1001); also a WCH CH340/CH341 USB serial
++// cable (1A86:7523, 1A86:5523), in the dock or on its own. The 5160 reaches them through the
+ // DaynaPORT LUN's vendor command 1Ch (network.c). Protocols from the chips' Linux drivers
+-// (drivers/usb/serial/mct_u232.c, drivers/parport/uss720.c); this is our own code.
++// (drivers/usb/serial/mct_u232.c, drivers/usb/serial/ch341.c, drivers/parport/uss720.c); this is
++// our own code.
+ //
+ // TinyUSB has one control pipe for every device, shared with the hubs and the ADM8515, so control
+ // requests go through one queue here and are sent again from the poll when the pipe is busy.
+@@ -14,14 +16,20 @@
+ #include <pico/time.h>
+ #include <pico/mutex.h>
+ #include <string.h>
++#include <stddef.h>
+ #include <stdio.h>
+ #include <stdarg.h>
+ #include "BlueSCSI_log.h"
++#include "BlueSCSI_config.h"
++#include <minIni.h>
+ 
+ #define MCT_VID         0x0711
+ #define MCT_PID         0x0230
+ #define USS_VID         0x047E
+ #define USS_PID         0x1001
++#define WCH_VID         0x1A86
++#define WCH_PID_CH340   0x7523
++#define WCH_PID_CH341   0x5523
+ 
+ // MCT vendor requests, type 40h (out) and C0h (in)
+ #define MCT_GET_MSR     2
+@@ -33,6 +41,16 @@
+ #define MCT_MCR_ALWAYS  0x08    // the adapter wants bit 3 set in every MCR write
+ #define MCT_TX_MAX      16      // the U232-P25 reports 32 but takes 16 per packet
+ 
++// WCH vendor requests, type 40h (out) and C0h (in); registers in pairs, in wValue
++#define WCH_READ_VERSION 0x5F
++#define WCH_WRITE_REG   0x9A
++#define WCH_READ_REG    0x95
++#define WCH_SERIAL_INIT 0xA1
++#define WCH_MODEM_CTRL  0xA4    // wValue: the inverted DTR and RTS bits
++#define WCH_BIT_DTR     0x20
++#define WCH_BIT_RTS     0x40
++#define WCH_LCR_RXTX    0xC0    // receiver and transmitter on
++
+ // USS720 vendor requests: 3 reads all seven registers, 4 writes one (register in wValue high byte)
+ #define USS_GET_REGS    3
+ #define USS_SET_REG     4
+@@ -149,11 +167,18 @@ static bool wait_for(volatile bool *flag, uint32_t us)
+     return *flag;
+ }
+ 
+-// --- serial: MCT U232-P25 ---
++// --- serial: the dock's MCT U232-P25 and a WCH CH340/CH341 cable ---
++//
++// Both chips are driven through one sport each. The 5160 sets and reads the line in 16550 terms
++// (LCR, MCR bits 0-1, MSR bits 4-7); each chip's own requests translate them.
+ 
+ #define SRING 1024
+-#define RRING 16384     // received bytes wait here, not on the 5160: a burst outruns its polling
+-static struct {
++#define RRING_MCT 16384 // received bytes wait here, not on the 5160: a burst outruns its polling
++#define RRING_WCH 4096  // smaller: every byte of RAM here comes out of the TLS heap
++enum { CHIP_MCT = 1, CHIP_WCH = 2 };
++struct sport {
++    const char *name;
++    uint8_t chip;
+     uint8_t daddr, itf, ep_st, ep_rx, ep_tx;
+     bool up;
+     uint8_t msr, lsr, lcr, mcr, cts;
+@@ -161,19 +186,22 @@ static struct {
+     uint32_t rx_total, tx_total, rx_over;
+     uint32_t rx_pkts, rx_short, rx_burst_at, rx_burst_bytes;    // a log line per burst
+     bool tx_busy;
+-    uint8_t tx_len;
++    uint8_t tx_len, tx_max;
++    uint8_t version;            // WCH: chip version, which decides how the line is set
+     uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
+-} ser;
+-static uint8_t s_st[8] __attribute__((aligned(4)));
+-static uint8_t s_srx[64] __attribute__((aligned(4)));
+-static uint8_t s_stx[MCT_TX_MAX] __attribute__((aligned(4)));
+-static uint8_t s_rring[RRING], s_tring[SRING];
+-static uint16_t rr_head, rr_tail, tr_head, tr_tail;
+-
+-// Set when serial bytes arrive or the transmit ring empties; the DaynaPORT's next empty READ
+-// reports it and the doorbell rings for it, so the host need not poll the port.
+-static uint16_t rring_used(void) { return (uint16_t)((rr_head - rr_tail) & (RRING - 1)); }
++    uint16_t rr_head, rr_tail, tr_head, tr_tail;
++    uint16_t rmask;             // receive ring size - 1, a power of two
++    uint8_t *rring;
++    uint8_t st[8] __attribute__((aligned(4)));
++    uint8_t rx[64] __attribute__((aligned(4)));
++    uint8_t tx[32] __attribute__((aligned(4)));
++    uint8_t tring[SRING];
++};
++static sport s_mct, s_wch;
++static uint8_t s_mct_rring[RRING_MCT], s_wch_rring[RRING_WCH];
+ 
++// Set when serial bytes arrive or a transmit ring empties; the DaynaPORT's next empty READ
++// reports it and the doorbell rings for it, so the host need not poll the port.
+ static volatile bool s_dock_event;
+ extern "C" bool dock_event_take(void)
+ {
+@@ -183,178 +211,334 @@ extern "C" bool dock_event_take(void)
+ }
+ extern "C" bool dock_event_pending(void) { return s_dock_event; }
+ 
+-static uint16_t ring_used(uint16_t head, uint16_t tail) { return (uint16_t)((head - tail) & (SRING - 1)); }
+-static uint16_t rring_used(void);
++static uint16_t sp_rused(const sport *p) { return (uint16_t)((p->rr_head - p->rr_tail) & p->rmask); }
++static uint16_t sp_tused(const sport *p) { return (uint16_t)((p->tr_head - p->tr_tail) & (SRING - 1)); }
+ 
+-// The U232-P25 takes a code, not a divisor
+-static uint8_t mct_baud_code(uint32_t baud, uint32_t *actual)
++static void sp_reset(sport *p, const char *name, uint8_t chip, uint8_t *rring, uint16_t rsize)
+ {
+-    static const struct { uint32_t baud; uint8_t code; } t[] = {
+-        { 300, 0x01 }, { 600, 0x02 }, { 1200, 0x03 }, { 2400, 0x04 }, { 4800, 0x06 }, { 9600, 0x08 },
+-        { 19200, 0x09 }, { 38400, 0x0A }, { 57600, 0x0B }, { 115200, 0x0C }
+-    };
+-    for (unsigned i = 0; i < sizeof(t) / sizeof(t[0]); i++)
+-        if (t[i].baud == baud) { *actual = baud; return t[i].code; }
+-    *actual = 9600;
+-    return 0x08;
++    memset(p, 0, offsetof(sport, tring));
++    p->name = name;
++    p->chip = chip;
++    p->rring = rring;
++    p->rmask = (uint16_t)(rsize - 1);
+ }
+ 
+-static void ser_start_st() { usbh_edpt_xfer(ser.daddr, ser.ep_st, s_st, 2); }
+-static void ser_start_rx() { usbh_edpt_xfer(ser.daddr, ser.ep_rx, s_srx, sizeof(s_srx)); }
++// The MCT's status endpoint sends MSR and LSR; the WCH's sends 4 or more bytes, modem lines
++// inverted in the low nibble of the third.
++static void sp_start_st(sport *p) { usbh_edpt_xfer(p->daddr, p->ep_st, p->st, p->chip == CHIP_MCT ? 2 : 8); }
++static void sp_start_rx(sport *p) { usbh_edpt_xfer(p->daddr, p->ep_rx, p->rx, sizeof(p->rx)); }
+ 
+-static void ser_tx_kick()
++static void sp_tx_kick(sport *p)
+ {
+-    if (!ser.up || ser.tx_busy) return;
+-    uint16_t n = ring_used(tr_head, tr_tail);
++    if (!p->up || p->tx_busy) return;
++    uint16_t n = sp_tused(p);
+     if (!n) return;
+-    if (n > MCT_TX_MAX) n = MCT_TX_MAX;
+-    for (uint16_t i = 0; i < n; i++) s_stx[i] = s_tring[(tr_tail + i) & (SRING - 1)];
+-    if (usbh_edpt_xfer(ser.daddr, ser.ep_tx, s_stx, n))
++    if (n > p->tx_max) n = p->tx_max;
++    for (uint16_t i = 0; i < n; i++) p->tx[i] = p->tring[(p->tr_tail + i) & (SRING - 1)];
++    if (usbh_edpt_xfer(p->daddr, p->ep_tx, p->tx, n))
+     {
+-        ser.tx_busy = true;
+-        ser.tx_len = (uint8_t)n;
++        p->tx_busy = true;
++        p->tx_len = (uint8_t)n;
+     }
+ }
+ 
+-static volatile bool s_ser_line_done;
+-static void ser_line_done(bool ok, const uint8_t *d, uint16_t len) { (void)ok; (void)d; (void)len; s_ser_line_done = true; }
+-
+-// Queue baud, the two requests the vendor's driver sends after it, LCR and MCR
+-static bool ser_queue_line(ctl_done_t last)
++// Endpoints of the one vendor interface: an interrupt IN for status, a data IN and a bulk OUT.
++// The MCT's received bytes come on a second interrupt IN, which is read as bulk, through EPX: a
++// hardware interrupt-endpoint slot handed back part of a packet with the previous packet's bytes
++// on continuous input. An IN transaction is the same on the wire for either type.
++static uint16_t sp_open(sport *p, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+ {
+-    uint32_t actual;
+-    uint8_t b[4] = { mct_baud_code(ser.baud, &actual), 0, 0, 0 };
+-    uint8_t z = 0, lcr = ser.lcr, mcr = (uint8_t)(ser.mcr | MCT_MCR_ALWAYS), cts = ser.cts;
+-    ser.baud = actual;
+-    return cq_add(ser.daddr, 0x40, MCT_SET_BAUD, 0, 0, b, 4, NULL)
+-        && cq_add(ser.daddr, 0x40, MCT_SET_UNK1, 0, 0, &z, 1, NULL)
+-        && cq_add(ser.daddr, 0x40, MCT_SET_CTS, 0, 0, &cts, 1, NULL)
+-        && cq_add(ser.daddr, 0x40, MCT_SET_LCR, 0, 0, &lcr, 1, NULL)
+-        && cq_add(ser.daddr, 0x40, MCT_SET_MCR, 0, 0, &mcr, 1, last);
+-}
+-
+-static void ser_setup_msr(bool ok, const uint8_t *d, uint16_t len)
+-{
+-    if (ok && len >= 1) ser.msr = d[0];
+-    ser.up = true;
+-    ser_start_st();
+-    ser_start_rx();
+-    dlog("Serial: MCT U232 up, %lu baud, MSR %02X", (unsigned long)ser.baud, ser.msr);
+-}
+-
+-static void ser_setup_line(bool ok, const uint8_t *d, uint16_t len)
+-{
+-    (void)d; (void)len;
+-    if (!ok) dlog("Serial: line set-up failed");
+-    if (!cq_add(ser.daddr, 0xC0, MCT_GET_MSR, 0, 0, NULL, 1, ser_setup_msr))
+-        ser_setup_msr(false, NULL, 0);
+-}
+-
+-static bool mct_init(void) { memset(&ser, 0, sizeof(ser)); return true; }
+-static bool mct_deinit(void) { return true; }
+-
+-static uint16_t mct_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+-{
+-    (void)rhport;
+-    uint16_t vid, pid;
+-    if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != MCT_VID || pid != MCT_PID) return 0;
+-    if (ser.daddr) return 0;
+-    uint8_t const *p = (uint8_t const *)itf;
+-    uint8_t const *end = p + max_len;
+-    p = tu_desc_next(p);
+-    for (int n = 0; n < itf->bNumEndpoints && p < end; p = tu_desc_next(p))
+-    {
+-        if (tu_desc_type(p) != TUSB_DESC_ENDPOINT) continue;
+-        tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
+-        // Two interrupt INs: the 2-byte one carries MSR and LSR, the other the received bytes.
+-        // The received bytes are read as bulk, through EPX: a hardware interrupt-endpoint slot
+-        // handed back part of a packet with the previous packet's bytes on continuous input.
+-        // An IN transaction is the same on the wire for either type.
+-        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT && tu_edpt_packet_size(ep) > 2
+-            && tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_IN)
++    uint8_t const *d = (uint8_t const *)itf;
++    uint8_t const *end = d + max_len;
++    d = tu_desc_next(d);
++    for (int n = 0; n < itf->bNumEndpoints && d < end; d = tu_desc_next(d))
++    {
++        if (tu_desc_type(d) != TUSB_DESC_ENDPOINT) continue;
++        tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)d;
++        bool in = tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_IN;
++        if (p->chip == CHIP_MCT && ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT && in
++            && tu_edpt_packet_size(ep) > 2)
+         {
+             tusb_desc_endpoint_t bulk = *ep;
+             bulk.bmAttributes.xfer = TUSB_XFER_BULK;
+             bulk.bInterval = 0;
+             if (!tuh_edpt_open(daddr, &bulk)) return 0;
+-            ser.ep_rx = ep->bEndpointAddress;
++            p->ep_rx = ep->bEndpointAddress;
+             n++;
+             continue;
+         }
+         if (!tuh_edpt_open(daddr, ep)) return 0;
+-        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT) ser.ep_st = ep->bEndpointAddress;
+-        else if (tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_OUT) ser.ep_tx = ep->bEndpointAddress;
++        if (ep->bmAttributes.xfer == TUSB_XFER_INTERRUPT) p->ep_st = ep->bEndpointAddress;
++        else if (in) p->ep_rx = ep->bEndpointAddress;
++        else
++        {
++            p->ep_tx = ep->bEndpointAddress;
++            uint16_t mps = tu_edpt_packet_size(ep);
++            p->tx_max = (uint8_t)(mps < sizeof(p->tx) ? mps : sizeof(p->tx));
++        }
+         n++;
+     }
+-    if (!ser.ep_st || !ser.ep_rx || !ser.ep_tx) return 0;
+-    ser.daddr = daddr;
+-    ser.itf = itf->bInterfaceNumber;
+-    return (uint16_t)(p - (uint8_t const *)itf);
++    if (!p->ep_st || !p->ep_rx || !p->ep_tx) return 0;
++    p->daddr = daddr;
++    p->itf = itf->bInterfaceNumber;
++    return (uint16_t)(d - (uint8_t const *)itf);
+ }
+ 
+-static bool mct_set_config(uint8_t daddr, uint8_t itf_num)
++static bool sp_set_config(sport *p, uint8_t daddr)
+ {
+-    (void)itf_num;
+-    if (daddr != ser.daddr) return false;
+-    ser.baud = 9600;
+-    ser.lcr = 0x03;             // 8 data bits, no parity, 1 stop bit
+-    ser.mcr = 0x03;             // DTR and RTS on, as a PC serial port at open
+-    ser.cts = 0;
+-    ser.setup_at = to_ms_since_boot(get_absolute_time()) + DOCK_SETTLE_MS;
+-    usbh_driver_set_config_complete(daddr, ser.itf);
++    if (daddr != p->daddr) return false;
++    p->baud = 9600;
++    p->lcr = 0x03;              // 8 data bits, no parity, 1 stop bit
++    p->mcr = 0x03;              // DTR and RTS on, as a PC serial port at open
++    p->cts = 0;
++    p->setup_at = to_ms_since_boot(get_absolute_time()) + DOCK_SETTLE_MS;
++    usbh_driver_set_config_complete(daddr, p->itf);
+     return true;
+ }
+ 
+-static bool mct_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++static bool sp_xfer_cb(sport *p, uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
+ {
+-    if (daddr != ser.daddr) return false;
+-    if (ep_addr == ser.ep_st)
++    if (!p->daddr || daddr != p->daddr) return false;
++    if (ep_addr == p->ep_st)
+     {
+-        if (result == XFER_RESULT_SUCCESS && len >= 2) { ser.msr = s_st[0]; ser.lsr = s_st[1]; }
+-        if (ser.up) ser_start_st();
++        if (result == XFER_RESULT_SUCCESS)
++        {
++            if (p->chip == CHIP_MCT && len >= 2) { p->msr = p->st[0]; p->lsr = p->st[1]; }
++            else if (p->chip == CHIP_WCH && len >= 4) p->msr = (uint8_t)((~p->st[2] & 0x0F) << 4);
++        }
++        if (p->up) sp_start_st(p);
+         return true;
+     }
+-    if (ep_addr == ser.ep_rx)
++    if (ep_addr == p->ep_rx)
+     {
+         if (result == XFER_RESULT_SUCCESS && len)
+         {
+             for (uint32_t i = 0; i < len; i++)
+             {
+-                if (rring_used() == RRING - 1) { ser.rx_over++; continue; }
+-                s_rring[rr_head] = s_srx[i];
+-                rr_head = (rr_head + 1) & (RRING - 1);
+-                ser.rx_total++;
++                if (sp_rused(p) == p->rmask) { p->rx_over++; continue; }
++                p->rring[p->rr_head] = p->rx[i];
++                p->rr_head = (p->rr_head + 1) & p->rmask;
++                p->rx_total++;
+             }
+-            ser.rx_pkts++;
+-            if (len < sizeof(s_srx)) ser.rx_short++;
+-            ser.rx_burst_bytes += len;
+-            ser.rx_burst_at = to_ms_since_boot(get_absolute_time());
++            p->rx_pkts++;
++            if (len < sizeof(p->rx)) p->rx_short++;
++            p->rx_burst_bytes += len;
++            p->rx_burst_at = to_ms_since_boot(get_absolute_time());
+             s_dock_event = true;
+         }
+-        if (ser.up) ser_start_rx();
++        if (p->up) sp_start_rx(p);
+         return true;
+     }
+-    if (ep_addr == ser.ep_tx)
++    if (ep_addr == p->ep_tx)
+     {
+-        ser.tx_busy = false;
++        p->tx_busy = false;
+         if (result == XFER_RESULT_SUCCESS)
+         {
+-            tr_tail = (tr_tail + ser.tx_len) & (SRING - 1);
+-            ser.tx_total += ser.tx_len;
+-            if (tr_tail == tr_head) s_dock_event = true;
++            p->tr_tail = (p->tr_tail + p->tx_len) & (SRING - 1);
++            p->tx_total += p->tx_len;
++            if (p->tr_tail == p->tr_head) s_dock_event = true;
+         }
+-        ser_tx_kick();
++        sp_tx_kick(p);
+         return true;
+     }
+     return false;
+ }
+ 
+-static void mct_close(uint8_t daddr)
++static void sp_close(sport *p, uint8_t daddr)
++{
++    if (!p->daddr || daddr != p->daddr) return;
++    dlog("%s: detached", p->name);
++    sp_reset(p, p->name, p->chip, p->rring, (uint16_t)(p->rmask + 1));
++}
++
++static void sp_up(sport *p)
++{
++    p->up = true;
++    sp_start_st(p);
++    sp_start_rx(p);
++}
++
++static volatile bool s_ser_line_done;
++static void ser_line_done(bool ok, const uint8_t *d, uint16_t len) { (void)ok; (void)d; (void)len; s_ser_line_done = true; }
++
++// MCT U232-P25
++
++// The U232-P25 takes a code, not a divisor
++static uint8_t mct_baud_code(uint32_t baud, uint32_t *actual)
++{
++    static const struct { uint32_t baud; uint8_t code; } t[] = {
++        { 300, 0x01 }, { 600, 0x02 }, { 1200, 0x03 }, { 2400, 0x04 }, { 4800, 0x06 }, { 9600, 0x08 },
++        { 19200, 0x09 }, { 38400, 0x0A }, { 57600, 0x0B }, { 115200, 0x0C }
++    };
++    for (unsigned i = 0; i < sizeof(t) / sizeof(t[0]); i++)
++        if (t[i].baud == baud) { *actual = baud; return t[i].code; }
++    *actual = 9600;
++    return 0x08;
++}
++
++// Queue baud, the two requests the vendor's driver sends after it, LCR and MCR
++static bool mct_queue_line(ctl_done_t last)
++{
++    sport *p = &s_mct;
++    uint32_t actual;
++    uint8_t b[4] = { mct_baud_code(p->baud, &actual), 0, 0, 0 };
++    uint8_t z = 0, lcr = p->lcr, mcr = (uint8_t)(p->mcr | MCT_MCR_ALWAYS), cts = p->cts;
++    p->baud = actual;
++    return cq_add(p->daddr, 0x40, MCT_SET_BAUD, 0, 0, b, 4, NULL)
++        && cq_add(p->daddr, 0x40, MCT_SET_UNK1, 0, 0, &z, 1, NULL)
++        && cq_add(p->daddr, 0x40, MCT_SET_CTS, 0, 0, &cts, 1, NULL)
++        && cq_add(p->daddr, 0x40, MCT_SET_LCR, 0, 0, &lcr, 1, NULL)
++        && cq_add(p->daddr, 0x40, MCT_SET_MCR, 0, 0, &mcr, 1, last);
++}
++
++static void mct_setup_msr(bool ok, const uint8_t *d, uint16_t len)
++{
++    if (ok && len >= 1) s_mct.msr = d[0];
++    sp_up(&s_mct);
++    dlog("Serial: MCT U232 up, %lu baud, MSR %02X", (unsigned long)s_mct.baud, s_mct.msr);
++}
++
++static void mct_setup_line(bool ok, const uint8_t *d, uint16_t len)
++{
++    (void)d; (void)len;
++    if (!ok) dlog("Serial: line set-up failed");
++    if (!cq_add(s_mct.daddr, 0xC0, MCT_GET_MSR, 0, 0, NULL, 1, mct_setup_msr))
++        mct_setup_msr(false, NULL, 0);
++}
++
++static bool mct_init(void) { sp_reset(&s_mct, "Serial", CHIP_MCT, s_mct_rring, RRING_MCT); return true; }
++static bool mct_deinit(void) { return true; }
++
++static uint16_t mct_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    uint16_t vid, pid;
++    if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != MCT_VID || pid != MCT_PID) return 0;
++    if (s_mct.daddr) return 0;
++    uint16_t n = sp_open(&s_mct, daddr, itf, max_len);
++    s_mct.tx_max = MCT_TX_MAX;
++    return n;
++}
++
++static bool mct_set_config(uint8_t daddr, uint8_t itf_num) { (void)itf_num; return sp_set_config(&s_mct, daddr); }
++static bool mct_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    return sp_xfer_cb(&s_mct, daddr, ep_addr, result, len);
++}
++static void mct_close(uint8_t daddr) { sp_close(&s_mct, daddr); }
++
++// WCH CH340/CH341, from Linux's drivers/usb/serial/ch341.c
++
++// The rate is 48 MHz / (2^(12 - 3 * ps - fact) * div), 0 <= ps <= 3, fact 0 or 1, div up to 256.
++// Returns the prescaler-and-divisor register pair, or -1. Below the top prescaler the base clock is
++// always halved (fact 0): some clones need it, and Linux finds them by reading the break register,
++// which they refuse with a STALL. Do not add that probe back: a STALL behind the dock's hubs is
++// suspected of stopping the USB host. Standard rates come out the same either way.
++static int wch_divisor(uint32_t speed, uint32_t *actual)
++{
++    const uint32_t clk = 48000000;
++    if (speed < 46) speed = 46;
++    if (speed > 3000000) speed = 3000000;
++    uint32_t fact = 1;
++    int ps;
++    for (ps = 3; ps >= 0; ps--)
++        if (speed > clk / ((1u << (12 - 3 * ps - 1)) * 512)) break;
++    if (ps < 0) return -1;
++    uint32_t clk_div = 1u << (12 - 3 * ps - fact);
++    uint32_t div = clk / (clk_div * speed);
++    if (div < 9 || div > 255 || ps < 3)
++    {
++        div /= 2;
++        clk_div *= 2;
++        fact = 0;
++    }
++    if (div < 2) return -1;
++    if (16 * clk / (clk_div * div) - 16 * speed >= 16 * speed - 16 * clk / (clk_div * (div + 1)))
++        div++;
++    // An even divisor at the lower base clock makes the receiver more tolerant
++    if (fact == 1 && div % 2 == 0)
++    {
++        div /= 2;
++        fact = 0;
++    }
++    *actual = clk / ((1u << (12 - 3 * ps - fact)) * div);
++    return (int)((0x100 - div) << 8 | fact << 2 | (uint32_t)ps);
++}
++
++// Queue divisor, LCR (chip version 30h and later), flow control and modem lines
++static bool wch_queue_line(ctl_done_t last)
++{
++    sport *p = &s_wch;
++    uint32_t actual;
++    int v = wch_divisor(p->baud, &actual);
++    if (v < 0) return false;
++    // From version 28h, bit 7 sends a short packet at once instead of waiting for 32 bytes
++    if (p->version > 0x27) v |= 0x80;
++    p->baud = actual;
++    uint8_t lcr = (uint8_t)(WCH_LCR_RXTX | (p->lcr & 0x3F));       // the 16550's bits 0-5 match
++    uint16_t flow = p->cts ? 0x0101 : 0;
++    uint8_t ctl = (uint8_t)((p->mcr & 1 ? WCH_BIT_DTR : 0) | (p->mcr & 2 ? WCH_BIT_RTS : 0));
++    if (!cq_add(p->daddr, 0x40, WCH_WRITE_REG, 0x1312, (uint16_t)v, NULL, 0, NULL)) return false;
++    if (p->version >= 0x30 && !cq_add(p->daddr, 0x40, WCH_WRITE_REG, 0x2518, lcr, NULL, 0, NULL)) return false;
++    return cq_add(p->daddr, 0x40, WCH_WRITE_REG, 0x2727, flow, NULL, 0, NULL)
++        && cq_add(p->daddr, 0x40, WCH_MODEM_CTRL, (uint16_t)(0xFF00 | (uint8_t)~ctl), 0, NULL, 0, last);
++}
++
++static void wch_setup_msr(bool ok, const uint8_t *d, uint16_t len)
++{
++    if (ok && len >= 1) s_wch.msr = (uint8_t)((~d[0] & 0x0F) << 4);
++    sp_up(&s_wch);
++    dlog("CH340: up, version %02X, %lu baud, MSR %02X", s_wch.version, (unsigned long)s_wch.baud, s_wch.msr);
++}
++
++static void wch_setup_line(bool ok, const uint8_t *d, uint16_t len)
+ {
+-    if (daddr != ser.daddr) return;
+-    dlog("Serial: MCT U232 detached");
+-    memset(&ser, 0, sizeof(ser));
+-    rr_head = rr_tail = tr_head = tr_tail = 0;
++    (void)d; (void)len;
++    if (!ok) dlog("CH340: line set-up failed");
++    if (!cq_add(s_wch.daddr, 0xC0, WCH_READ_REG, 0x0706, 0, NULL, 2, wch_setup_msr))
++        wch_setup_msr(false, NULL, 0);
++}
++
++static void wch_setup_version(bool ok, const uint8_t *d, uint16_t len)
++{
++    s_wch.version = ok && len >= 1 ? d[0] : 0;
++    if (!cq_add(s_wch.daddr, 0x40, WCH_SERIAL_INIT, 0, 0, NULL, 0, NULL) || !wch_queue_line(wch_setup_line))
++        wch_setup_line(false, NULL, 0);
++}
++
++static void wch_setup(void)
++{
++    if (!cq_add(s_wch.daddr, 0xC0, WCH_READ_VERSION, 0, 0, NULL, 2, wch_setup_version))
++        wch_setup_version(false, NULL, 0);
++}
++
++static bool wch_init(void) { sp_reset(&s_wch, "CH340", CHIP_WCH, s_wch_rring, RRING_WCH); return true; }
++static bool wch_deinit(void) { return true; }
++
++static uint16_t wch_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    uint16_t vid, pid;
++    if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != WCH_VID
++        || (pid != WCH_PID_CH340 && pid != WCH_PID_CH341)) return 0;
++    if (s_wch.daddr) return 0;
++    return sp_open(&s_wch, daddr, itf, max_len);
++}
++
++static bool wch_set_config(uint8_t daddr, uint8_t itf_num) { (void)itf_num; return sp_set_config(&s_wch, daddr); }
++static bool wch_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    return sp_xfer_cb(&s_wch, daddr, ep_addr, result, len);
++}
++static void wch_close(uint8_t daddr) { sp_close(&s_wch, daddr); }
++
++// Unit 0 is the port the 5160's drivers already use: the dock's when it is attached, else a
++// cable. Unit 1 is a cable while the dock's port is attached.
++static sport *sp_unit(uint8_t unit)
++{
++    sport *a = s_mct.daddr ? &s_mct : NULL, *b = s_wch.daddr ? &s_wch : NULL;
++    if (!a) { a = b; b = NULL; }
++    return unit == 0 ? a : unit == 1 ? b : NULL;
+ }
+ 
+ // --- parallel: USS720 ---
+@@ -472,9 +656,196 @@ static void uss_close(uint8_t daddr)
+     pr_fifo_mode = false;
+ }
+ 
++// --- sound: a USB Audio Class 1 output device, test tone only ---
++//
++// Claimed only when bluescsi.ini [SCSI] DockSoundTest=1, so a normal boot leaves the dock's audio
++// chip alone. Plays a 1 kHz tone at 48 kHz, 16-bit stereo: one period is exactly one 1 ms packet,
++// so one fixed packet is sent every frame. The packet count per 10 s, against 10000, shows how
++// well isochronous output shares the USB host with the dock's other devices.
++
++#define SND_RATE        48000
++#define SND_PKT         192     // 48 frames x 2 channels x 2 bytes
++#define SND_AMPLITUDE   4096    // an eighth of full scale
++
++static struct {
++    uint8_t daddr, itf_ac, itf_as, alt, ep_out;
++    uint8_t channels, subframe, bits, nfreq;
++    bool freq_48k, freq_ctl;    // 48 kHz offered; the endpoint takes a sampling-rate request
++    bool usable, up, busy;
++    uint32_t setup_at;
++    uint32_t sent, failed, last_log, last_sent, last_failed;
++} snd;
++static int8_t s_snd_enabled = -1;   // set by usb_dock_read_config() once the SD card is mounted
++static int16_t s_snd_pkt[SND_PKT / 2] __attribute__((aligned(4)));
++
++static void snd_make_tone(void)
++{
++    static const int16_t quarter[13] = {        // sin(2*pi*n/48) * 32767, n = 0..12
++        0, 4277, 8481, 12539, 16384, 19947, 23170, 25996, 28378, 30273, 31651, 32487, 32767
++    };
++    for (int n = 0; n < 48; n++)
++    {
++        int q = n % 24, v = q <= 12 ? quarter[q] : quarter[24 - q];
++        int32_t s = (int32_t)(n < 24 ? v : -v) * SND_AMPLITUDE / 32767;
++        s_snd_pkt[2 * n] = s_snd_pkt[2 * n + 1] = (int16_t)s;
++    }
++}
++
++static void snd_start(void)
++{
++    if (!snd.up || snd.busy) return;
++    if (usbh_edpt_xfer(snd.daddr, snd.ep_out, (uint8_t *)s_snd_pkt, SND_PKT)) snd.busy = true;
++}
++
++static void snd_setup_done(bool ok, const uint8_t *d, uint16_t len)
++{
++    (void)d; (void)len;
++    if (!ok) { dlog("Sound: set-up request refused, not playing"); return; }
++    snd.up = true;
++    snd.last_log = to_ms_since_boot(get_absolute_time());
++    dlog("Sound: playing a 1 kHz test tone, interface %u alt %u, endpoint %02X", snd.itf_as, snd.alt, snd.ep_out);
++    snd_start();
++}
++
++// Select the streaming alternate setting, then the rate if the endpoint takes one. A device that
++// offers 48 kHz alone is not asked: a refused request is avoided where it is not needed.
++static void snd_setup(void)
++{
++    static const uint8_t rate[3] = { SND_RATE & 0xFF, (SND_RATE >> 8) & 0xFF, SND_RATE >> 16 };
++    bool ok = snd.nfreq > 1 && snd.freq_ctl
++        ? cq_add(snd.daddr, 0x01, TUSB_REQ_SET_INTERFACE, snd.alt, snd.itf_as, NULL, 0, NULL)
++          && cq_add(snd.daddr, 0x22, 0x01, 0x0100, snd.ep_out, rate, 3, snd_setup_done)
++        : cq_add(snd.daddr, 0x01, TUSB_REQ_SET_INTERFACE, snd.alt, snd.itf_as, NULL, 0, snd_setup_done);
++    if (!ok) dlog("Sound: control queue full, not playing");
++}
++
++static bool snd_init(void)
++{
++    memset(&snd, 0, sizeof(snd));
++    snd_make_tone();
++    return true;
++}
++static bool snd_deinit(void) { return true; }
++
++// The host stack starts in platform_init(), before the SD card is mounted, so bluescsi.ini
++// cannot be read from snd_init(): it is read here, from platform_post_sd_card_init().
++extern "C" void usb_dock_read_config()
++{
++    s_snd_enabled = ini_getbool("SCSI", "DockSoundTest", 0, CONFIGFILE) ? 1 : 0;
++}
++
++// Takes the audio control interface and every audio interface after it. Records the first
++// streaming alternate setting with an isochronous OUT endpoint and its format.
++static uint16_t snd_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    if (s_snd_enabled != 1 || snd.daddr) return 0;
++    if (itf->bInterfaceClass != TUSB_CLASS_AUDIO || itf->bInterfaceSubClass != 1) return 0;
++    uint8_t const *p = (uint8_t const *)itf, *end = p + max_len, *claimed_end = p;
++    uint8_t cur_itf = 0, cur_alt = 0, cur_sub = 0;
++    bool found = false, in_candidate = false;
++    for (; p < end && p[0] >= 2 && p + p[0] <= end; p = tu_desc_next(p))
++    {
++        uint8_t type = tu_desc_type(p);
++        if (type == TUSB_DESC_INTERFACE)
++        {
++            tusb_desc_interface_t const *d = (tusb_desc_interface_t const *)p;
++            if (d->bInterfaceClass != TUSB_CLASS_AUDIO) break;
++            cur_itf = d->bInterfaceNumber;
++            cur_alt = d->bAlternateSetting;
++            cur_sub = d->bInterfaceSubClass;
++            in_candidate = !found && cur_sub == 2 && cur_alt > 0;
++        }
++        else if (type == 0x24 && in_candidate && p[0] >= 8 && p[2] == 0x02 && p[3] == 1)
++        {
++            // Format type I: channels, subframe size, bit resolution, then the rates
++            snd.channels = p[4]; snd.subframe = p[5]; snd.bits = p[6]; snd.nfreq = p[7];
++            snd.freq_48k = false;
++            for (int i = 0; i < snd.nfreq && 8 + 3 * i + 2 < p[0]; i++)
++                if ((uint32_t)(p[8 + 3 * i] | p[9 + 3 * i] << 8 | p[10 + 3 * i] << 16) == SND_RATE)
++                    snd.freq_48k = true;
++        }
++        else if (type == TUSB_DESC_ENDPOINT && in_candidate)
++        {
++            tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
++            if (ep->bmAttributes.xfer == TUSB_XFER_ISOCHRONOUS && tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_OUT)
++            {
++                snd.itf_as = cur_itf;
++                snd.alt = cur_alt;
++                snd.ep_out = ep->bEndpointAddress;
++                snd.usable = snd.channels == 2 && snd.subframe == 2 && snd.freq_48k
++                             && tu_edpt_packet_size(ep) >= SND_PKT && tuh_edpt_open(daddr, ep);
++                found = true;
++            }
++        }
++        else if (type == 0x25 && found && in_candidate && p[0] >= 4)
++        {
++            snd.freq_ctl = p[3] & 1;    // class-specific endpoint: sampling frequency control
++            in_candidate = false;
++        }
++        claimed_end = p + p[0];
++    }
++    snd.daddr = daddr;
++    snd.itf_ac = itf->bInterfaceNumber;
++    dlog("Sound: audio device, %u ch %u-bit, %u rate(s)%s, endpoint %02X: %s", snd.channels, snd.bits,
++         snd.nfreq, snd.freq_48k ? " incl. 48 kHz" : "", snd.ep_out, snd.usable ? "test tone" : "not usable");
++    return (uint16_t)(claimed_end - (uint8_t const *)itf);
++}
++
++static bool snd_set_config(uint8_t daddr, uint8_t itf_num)
++{
++    if (daddr != snd.daddr || itf_num != snd.itf_ac) return false;
++    if (snd.usable) snd.setup_at = to_ms_since_boot(get_absolute_time()) + DOCK_SETTLE_MS;
++    usbh_driver_set_config_complete(daddr, itf_num);
++    return true;
++}
++
++static bool snd_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    (void)len;
++    if (!snd.daddr || daddr != snd.daddr || ep_addr != snd.ep_out) return false;
++    snd.busy = false;
++    if (result == XFER_RESULT_SUCCESS) snd.sent++;
++    else snd.failed++;
++    snd_start();
++    return true;
++}
++
++static void snd_close(uint8_t daddr)
++{
++    if (!snd.daddr || daddr != snd.daddr) return;
++    dlog("Sound: detached after %lu packets, %lu failed", (unsigned long)snd.sent, (unsigned long)snd.failed);
++    memset(&snd, 0, sizeof(snd));
++}
++
++static void snd_poll(uint32_t now)
++{
++    if (snd.setup_at && snd.daddr && (int32_t)(now - snd.setup_at) >= 0)
++    {
++        snd.setup_at = 0;
++        snd_setup();
++    }
++    snd_start();
++    if (snd.up && now - snd.last_log >= 10000)
++    {
++        dlog("Sound: %lu packets in %lu ms (one per ms is full rate), %lu failed",
++             (unsigned long)(snd.sent - snd.last_sent), (unsigned long)(now - snd.last_log),
++             (unsigned long)(snd.failed - snd.last_failed));
++        snd.last_log = now;
++        snd.last_sent = snd.sent;
++        snd.last_failed = snd.failed;
++    }
++}
++
++extern "C" const usbh_class_driver_t g_dock_snd_driver = {
++    "Sound", snd_init, snd_deinit, snd_open, snd_set_config, snd_xfer_cb, snd_close
++};
+ extern "C" const usbh_class_driver_t g_dock_mct_driver = {
+     "MCT U232", mct_init, mct_deinit, mct_open, mct_set_config, mct_xfer_cb, mct_close
+ };
++extern "C" const usbh_class_driver_t g_dock_wch_driver = {
++    "CH340", wch_init, wch_deinit, wch_open, wch_set_config, wch_xfer_cb, wch_close
++};
+ extern "C" const usbh_class_driver_t g_dock_uss_driver = {
+     "USS720", uss_init, uss_deinit, uss_open, uss_set_config, uss_xfer_cb, uss_close
+ };
+@@ -567,27 +938,32 @@ static void pr_poll(uint32_t now)
+ 
+ // --- the 5160's side, called from the DaynaPORT vendor command (network.c) ---
+ 
+-// 40 bytes: flags (bit 0 serial, bit 1 parallel), MSR, LSR, MCR, LCR, CTS flow, control requests
+-// queued, the one in flight (FFh none), baud, bytes waiting to be read, bytes waiting to be sent,
+-// the parallel registers as last read (7) and a spare, then bytes received, bytes sent, receive
+-// overruns and failed control requests; then print data waiting, print space free, print state
+-// (bits 0-4: 0 idle, else printing; bit 5 the printer signals an error, bit 6 paper out, both from
+-// the status register as last read; bit 7 the printer has taken nothing for 10 s), a spare, bytes
+-// printed.
+-extern "C" int dock_status(uint8_t *b, int max)
++// 52 bytes for serial unit 0 or 1: flags (bit 0 serial, bit 1 parallel), MSR, LSR, MCR, LCR, CTS
++// flow, control requests queued, the one in flight (FFh none), baud, bytes waiting to be read, bytes
++// waiting to be sent, the parallel registers as last read (7) and a spare, then bytes received,
++// bytes sent, receive overruns and failed control requests; then print data waiting, print space
++// free, print state (bits 0-4: 0 idle, else printing; bit 5 the printer signals an error, bit 6
++// paper out, both from the status register as last read; bit 7 the printer has taken nothing for
++// 10 s), the serial chip (1 MCT, 2 CH340/CH341, 0 none), bytes printed.
++extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+ {
++    const sport *p = sp_unit(unit);
+     uint8_t s[52] = { 0 };
+-    s[0] = (ser.up ? 1 : 0) | (par.up ? 2 : 0);
+-    s[1] = ser.msr; s[2] = ser.lsr; s[3] = ser.mcr; s[4] = ser.lcr; s[5] = ser.cts;
++    s[0] = (p && p->up ? 1 : 0) | (par.up ? 2 : 0);
++    if (p)
++    {
++        s[1] = p->msr; s[2] = p->lsr; s[3] = p->mcr; s[4] = p->lcr; s[5] = p->cts;
++        memcpy(s + 8, &p->baud, 4);
++        uint16_t rx = sp_rused(p), tx = sp_tused(p);
++        memcpy(s + 12, &rx, 2);
++        memcpy(s + 14, &tx, 2);
++        memcpy(s + 24, &p->rx_total, 4);
++        memcpy(s + 28, &p->tx_total, 4);
++        memcpy(s + 32, &p->rx_over, 4);
++        s[45] = p->chip;
++    }
+     s[6] = cq_count; s[7] = cq_busy ? s_cq[cq_tail].req.bRequest : 0xFF;
+-    memcpy(s + 8, &ser.baud, 4);
+-    uint16_t rx = rring_used(), tx = ring_used(tr_head, tr_tail);
+-    memcpy(s + 12, &rx, 2);
+-    memcpy(s + 14, &tx, 2);
+     memcpy(s + 16, par.reg, 7);
+-    memcpy(s + 24, &ser.rx_total, 4);
+-    memcpy(s + 28, &ser.tx_total, 4);
+-    memcpy(s + 32, &ser.rx_over, 4);
+     memcpy(s + 36, &cq_fails, 4);
+     uint16_t pu = pr_used(), pf = (uint16_t)(PRING - 1 - pu);
+     memcpy(s + 40, &pu, 2);
+@@ -601,39 +977,43 @@ extern "C" int dock_status(uint8_t *b, int max)
+     return n;
+ }
+ 
+-// 8 bytes: baud (little-endian), LCR, MCR (bit 0 DTR, bit 1 RTS, bit 6 break), CTS flow, spare
+-extern "C" int dock_serial_set(const uint8_t *b, int len)
++// 8 bytes: baud (little-endian), LCR, MCR (bit 0 DTR, bit 1 RTS, bit 6 break: MCT only), CTS flow, spare
++extern "C" int dock_serial_set(uint8_t unit, const uint8_t *b, int len)
+ {
+-    if (!ser.up || len < 7) return -1;
+-    memcpy(&ser.baud, b, 4);
+-    ser.lcr = b[4];
+-    ser.mcr = b[5] & 0x43;
+-    ser.cts = b[6] ? 1 : 0;
++    sport *p = sp_unit(unit);
++    if (!p || !p->up || len < 7) return -1;
++    memcpy(&p->baud, b, 4);
++    p->lcr = b[4];
++    p->mcr = b[5] & 0x43;
++    p->cts = b[6] ? 1 : 0;
+     s_ser_line_done = false;
+-    if (!ser_queue_line(ser_line_done)) return -1;
++    if (!(p->chip == CHIP_MCT ? mct_queue_line(ser_line_done) : wch_queue_line(ser_line_done))) return -1;
+     return wait_for(&s_ser_line_done, 200000) ? 0 : -1;
+ }
+ 
+-extern "C" int dock_serial_write(const uint8_t *b, int len)
++extern "C" int dock_serial_write(uint8_t unit, const uint8_t *b, int len)
+ {
+-    if (!ser.up) return -1;
++    sport *p = sp_unit(unit);
++    if (!p || !p->up) return -1;
+     int n = 0;
+-    while (n < len && ring_used(tr_head, tr_tail) < SRING - 1)
++    while (n < len && sp_tused(p) < SRING - 1)
+     {
+-        s_tring[tr_head] = b[n++];
+-        tr_head = (tr_head + 1) & (SRING - 1);
++        p->tring[p->tr_head] = b[n++];
++        p->tr_head = (p->tr_head + 1) & (SRING - 1);
+     }
+-    ser_tx_kick();
++    sp_tx_kick(p);
+     return n;
+ }
+ 
+-extern "C" int dock_serial_read(uint8_t *b, int max)
++extern "C" int dock_serial_read(uint8_t unit, uint8_t *b, int max)
+ {
++    sport *p = sp_unit(unit);
++    if (!p) return 0;
+     int n = 0;
+-    while (n < max && rr_tail != rr_head)
++    while (n < max && p->rr_tail != p->rr_head)
+     {
+-        b[n++] = s_rring[rr_tail];
+-        rr_tail = (rr_tail + 1) & (RRING - 1);
++        b[n++] = p->rring[p->rr_tail];
++        p->rr_tail = (p->rr_tail + 1) & p->rmask;
+     }
+     return n;
+ }
+@@ -710,10 +1090,15 @@ extern "C" void usb_dock_poll()
+         }
+     }
+     uint32_t now = to_ms_since_boot(get_absolute_time());
+-    if (ser.setup_at && ser.daddr && (int32_t)(now - ser.setup_at) >= 0)
++    if (s_mct.setup_at && s_mct.daddr && (int32_t)(now - s_mct.setup_at) >= 0)
++    {
++        s_mct.setup_at = 0;
++        if (!mct_queue_line(mct_setup_line)) mct_setup_line(false, NULL, 0);
++    }
++    if (s_wch.setup_at && s_wch.daddr && (int32_t)(now - s_wch.setup_at) >= 0)
+     {
+-        ser.setup_at = 0;
+-        if (!ser_queue_line(ser_setup_line)) ser_setup_line(false, NULL, 0);
++        s_wch.setup_at = 0;
++        wch_setup();
+     }
+     if (par.setup_at && par.daddr && (int32_t)(now - par.setup_at) >= 0)
+     {
+@@ -721,14 +1106,19 @@ extern "C" void usb_dock_poll()
+         uss_setup();
+     }
+     pr_poll(now);
++    snd_poll(now);
+     cq_kick();
+-    ser_tx_kick();
+-    if (ser.rx_burst_bytes && now - ser.rx_burst_at > 1000)
++    sport *ports[2] = { &s_mct, &s_wch };
++    for (sport *p : ports)
+     {
+-        dlog("Serial: received %lu B in %lu packets, %lu short; %lu B in all, %lu overrun",
+-             (unsigned long)ser.rx_burst_bytes, (unsigned long)ser.rx_pkts, (unsigned long)ser.rx_short,
+-             (unsigned long)ser.rx_total, (unsigned long)ser.rx_over);
+-        ser.rx_burst_bytes = ser.rx_pkts = ser.rx_short = 0;
++        sp_tx_kick(p);
++        if (p->rx_burst_bytes && now - p->rx_burst_at > 1000)
++        {
++            dlog("%s: received %lu B in %lu packets, %lu short; %lu B in all, %lu overrun", p->name,
++                 (unsigned long)p->rx_burst_bytes, (unsigned long)p->rx_pkts, (unsigned long)p->rx_short,
++                 (unsigned long)p->rx_total, (unsigned long)p->rx_over);
++            p->rx_burst_bytes = p->rx_pkts = p->rx_short = 0;
++        }
+     }
+ }
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 7d66b195..c2c05ce1 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -128,20 +128,33 @@ static void config_done(tuh_xfer_t *x)
+     describe_next();
+ }
+ 
++// Each step starts the next one the device has: a string index of 0 means no such string, and
++// TinyUSB then refuses the request without calling back.
++static bool get_config(uint8_t a)
++{
++    return tuh_descriptor_get_configuration(a, 0, s_buf, sizeof(s_buf), config_done, 0);
++}
++
+ static void product_done(tuh_xfer_t *x)
+ {
+     ulog("USB %d: product \"%s\"", x->daddr, ascii_string(x));
+-    if (!tuh_descriptor_get_configuration(x->daddr, 0, s_buf, sizeof(s_buf), config_done, 0))
++    if (!get_config(x->daddr))
+     {
+         s_daddr = 0;
+         describe_next();
+     }
+ }
+ 
++static bool get_product(uint8_t a)
++{
++    return tuh_descriptor_get_product_string(a, LANG_EN_US, s_buf, sizeof(s_buf), product_done, 0)
++        || get_config(a);
++}
++
+ static void manufacturer_done(tuh_xfer_t *x)
+ {
+     ulog("USB %d: manufacturer \"%s\"", x->daddr, ascii_string(x));
+-    if (!tuh_descriptor_get_product_string(x->daddr, LANG_EN_US, s_buf, sizeof(s_buf), product_done, 0))
++    if (!get_product(x->daddr))
+     {
+         s_daddr = 0;
+         describe_next();
+@@ -159,7 +172,8 @@ static void describe_next()
+         tuh_vid_pid_get(a, &vid, &pid);
+         ulog("USB %d: attached %04X:%04X", a, vid, pid);
+         s_daddr = a;
+-        if (tuh_descriptor_get_manufacturer_string(a, LANG_EN_US, s_buf, sizeof(s_buf), manufacturer_done, 0))
++        if (tuh_descriptor_get_manufacturer_string(a, LANG_EN_US, s_buf, sizeof(s_buf), manufacturer_done, 0)
++            || get_product(a))
+             return;
+         s_daddr = 0;
+     }
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index be59d247..6f1e58f7 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -572,12 +572,14 @@ static void peg_close(uint8_t daddr)
+     s_rx_held = 0;
+ }
+ 
+-extern "C" const usbh_class_driver_t g_dock_mct_driver, g_dock_uss_driver;
++extern "C" const usbh_class_driver_t g_dock_mct_driver, g_dock_uss_driver, g_dock_wch_driver, g_dock_snd_driver;
+ 
+ static usbh_class_driver_t const s_drivers[] = {
+     { "ADM8515", peg_init, peg_deinit, peg_open, peg_set_config, peg_xfer_cb, peg_close },
+     g_dock_mct_driver,
+-    g_dock_uss_driver
++    g_dock_uss_driver,
++    g_dock_wch_driver,
++    g_dock_snd_driver
+ };
+ 
+ extern "C" usbh_class_driver_t const *usbh_app_driver_get_cb(uint8_t *count)
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 49396a7b..88a8d51e 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -280,10 +280,10 @@ void scsiNetworkDoorbellPoll(void)
+ }
+ 
+ // The dock's serial and parallel ports (usb_dock.cpp); a build without the USB host has none
+-__attribute__((weak)) int dock_status(uint8_t *b, int max) { if (max > 0) b[0] = 0; return max < 40 ? max : 40; }
+-__attribute__((weak)) int dock_serial_set(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+-__attribute__((weak)) int dock_serial_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+-__attribute__((weak)) int dock_serial_read(uint8_t *b, int max) { (void)b; (void)max; return 0; }
++__attribute__((weak)) int dock_status(uint8_t unit, uint8_t *b, int max) { (void)unit; if (max > 0) b[0] = 0; return max < 40 ? max : 40; }
++__attribute__((weak)) int dock_serial_set(uint8_t unit, const uint8_t *b, int len) { (void)unit; (void)b; (void)len; return -1; }
++__attribute__((weak)) int dock_serial_write(uint8_t unit, const uint8_t *b, int len) { (void)unit; (void)b; (void)len; return -1; }
++__attribute__((weak)) int dock_serial_read(uint8_t unit, uint8_t *b, int max) { (void)unit; (void)b; (void)max; return 0; }
+ __attribute__((weak)) int dock_par_set(uint8_t reg, uint8_t val) { (void)reg; (void)val; return -1; }
+ __attribute__((weak)) int dock_par_get(uint8_t *regs) { (void)regs; return -1; }
+ __attribute__((weak)) int dock_print_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+@@ -614,8 +614,10 @@ int scsiNetworkCommand()
+ 		case SCSI_NETWORK_WIFI_CMD_JOIN:
+ 			scsiNetworkWifiJoin(size);
+ 			break;
++		// Dock ports. CDB byte 2 picks the serial unit: 0 the port the 5160's drivers use, 1 a
++		// second USB serial cable.
+ 		case 0x40: // dock ports: status
+-			scsiDev.dataLen = dock_status(scsiDev.data, size);
++			scsiDev.dataLen = dock_status(scsiDev.cdb[2], scsiDev.data, size);
+ 			scsiDev.phase = DATA_IN;
+ 			break;
+ 		case 0x41: // dock serial: line settings, 8 bytes
+@@ -632,8 +634,8 @@ int scsiNetworkCommand()
+ 			}
+ 			scsiEnterPhase(DATA_OUT);
+ 			scsiRead(scsiDev.data, size, &parityError);
+-			if (scsiDev.cdb[1] == 0x41) rc = dock_serial_set(scsiDev.data, size);
+-			else if (scsiDev.cdb[1] == 0x42) rc = dock_serial_write(scsiDev.data, size) == (int)size ? 0 : -1;
++			if (scsiDev.cdb[1] == 0x41) rc = dock_serial_set(scsiDev.cdb[2], scsiDev.data, size);
++			else if (scsiDev.cdb[1] == 0x42) rc = dock_serial_write(scsiDev.cdb[2], scsiDev.data, size) == (int)size ? 0 : -1;
+ 			else if (scsiDev.cdb[1] == 0x46) rc = dock_print_write(scsiDev.data, size);
+ 			else if (size >= 2) rc = dock_par_set(scsiDev.data[0], scsiDev.data[1]);
+ 			scsiDev.status = rc < 0 ? CHECK_CONDITION : GOOD;
+@@ -642,7 +644,7 @@ int scsiNetworkCommand()
+ 		}
+ 		case 0x43: // dock serial: received bytes, behind a 2-byte count
+ 		{
+-			int n = dock_serial_read(scsiDev.data + 2, size > 2 ? (size > 512 ? 510 : size - 2) : 0);
++			int n = dock_serial_read(scsiDev.cdb[2], scsiDev.data + 2, size > 2 ? (size > 512 ? 510 : size - 2) : 0);
+ 			scsiDev.data[0] = (uint8_t)n;
+ 			scsiDev.data[1] = (uint8_t)(n >> 8);
+ 			scsiDev.dataLen = size < 2 ? size : (uint32_t)n + 2;
+-- 
+2.56.0.windows.4
+
