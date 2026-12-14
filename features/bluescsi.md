@@ -172,7 +172,7 @@ All three docks. "Works" means proven on the 5160; the list is the record of wha
 | PS/2 keyboard/mouse | none | does not finish enumerating | MCT (0711:0260): no driver |
 | Hub chips | Cypress 04B4:6560 x2, TI 0451:2036 | NEC USB 2.0 hub | Philips ISP1521 (04CC:1521) |
 
-The Targus ACP45EUZ Ethernet measured 154 KB/s out and 90 KB/s in, files byte-identical, the same as the ADM8515 (the 5160 is the limit). Docks can be unplugged and plugged in while running ([detail](../docs/dock_hubs_2026_12_14.md)), but **not yet started attached**: a power-up with the ACP45EUZ attached halted the BlueSCSI 0.4 s after the AX88772 attached (a USB data-sequence error, which TinyUSB treats as fatal), taking its disk and the DaynaPORT off the 5160. Until that is fixed, start without the dock.
+The Targus ACP45EUZ Ethernet measured 154 KB/s out and 90 KB/s in, files byte-identical, the same as the ADM8515 (the 5160 is the limit). Docks can be unplugged and plugged in while running ([detail](../docs/dock_hubs_2026_12_14.md)), but **not yet started attached**: a power-up with the ACP45EUZ attached halted the BlueSCSI 0.4 s after the AX88772 attached (a USB data-sequence error, which TinyUSB treats as fatal), taking its disk and the DaynaPORT off the 5160. Guards against it are built and in test, not yet proven on the card (the error now fails that one transfer and is logged). Until proven, start without the dock.
 
 **Do not use a USB serial cable for a loop test on the BlueSCSI.** The firmware's serial loop test and its `DockSerialLoop` setting were removed (2026-12-14) and are not coming back; the CH340 cable was dropped. Test serial through the dock's port and the 5160's `COMTEST.EXE` instead.
 
@@ -198,7 +198,7 @@ Both docks' C-Media chips play a 1 kHz test tone at 48 kHz through the same stan
 
 How: sound packets are queued from the USB interrupt, and network transfers are split into 512-byte pieces while sound plays so none crosses a 1 ms frame. [Results](../docs/dock_sound_plan.md).
 
-Test tone only so far. A player and a Windows 95 sound driver are not written; the Targus dock's microphone input is not used yet.
+Test tone proven. Sending sound from the 5160 (`DockSound = 1`, format and data commands) is built and untested ([step 2](../docs/dock_sound_plan.md)). A player and a Windows 95 sound driver are not written; the Targus dock's microphone input is not used yet.
 
 ## The dock's ports from DOS and Windows (2026-12-13)
 

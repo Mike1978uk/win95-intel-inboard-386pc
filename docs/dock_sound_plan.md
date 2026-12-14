@@ -193,3 +193,20 @@ reported success after sending too few blocks (693,760 of 848,044 and
 144,384 of 849,516 bytes), cause unknown.
 
 Logs: `docs/captures/2026-12-14_dock_sound/`.
+
+## Step 2, built 2026-12-14 (untested)
+
+Build `wav1` (FW Version "Dec 14 2026 15:19:30"). The 5160 sends sound;
+nothing here has run on the card.
+
+- Enable: `DockSound = 1` in `bluescsi.ini`.
+- `1C 48`: set format, 4 bytes: rate (LE16, 4000-48000), bits (8 or 16),
+  channels (1 or 2).
+- `1C 47`: send up to 512 bytes of sound. Taken whole, or refused when
+  the 16 KB buffer is full.
+- The Pico converts to 48 kHz 16-bit stereo with linear interpolation.
+- Dock status (`1C 40`) gains bytes 52-63: free bytes (u16), flags
+  (1 device up, 2 taking data), source frames played (u32), short
+  packets (u32).
+- Network transfers are split only while sound data arrived in the last
+  second.
