@@ -1,0 +1,20 @@
+--- a/src/portable/raspberrypi/rp2040/rp2040_usb.c	2026-12-14 13:05:31.132785000 +0000
++++ b/src/portable/raspberrypi/rp2040/rp2040_usb.c	2026-12-14 13:05:31.147070000 +0000
+@@ -114,11 +114,16 @@
+ #endif
+ }
+ 
++// A host transfer cut off by a device being unplugged can leave its buffer marked available;
++// the next transfer then takes the buffer back instead of halting the whole BlueSCSI.
++volatile uint32_t g_bufctrl_reclaimed;
++
+ void __tusb_irq_path_func(bufctrl_write32)(io_rw_32 *buf_reg, uint32_t value) {
+   const uint32_t current    = *buf_reg;
+   const uint32_t avail_mask = USB_BUF_CTRL_AVAIL | (USB_BUF_CTRL_AVAIL << 16);
+   if (current & value & avail_mask) {
+-    panic("buf_ctrl @ 0x%lX already available", (uintptr_t)buf_reg);
++    if (!rp2usb_is_host_mode()) panic("buf_ctrl @ 0x%lX already available", (uintptr_t)buf_reg);
++    g_bufctrl_reclaimed++;
+   }
+   *buf_reg = value & ~(USB_BUF_CTRL_AVAIL | (USB_BUF_CTRL_AVAIL << 16)); // write other bits first
+ 

@@ -1,0 +1,87 @@
+From f267619fe3a404712f164b0372b69d4b4908cc0c Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 13:05:57 +0000
+Subject: [PATCH 49/50] Log USB start-up and buffer take-backs
+
+Saves the log while the bus is idle for the first minute, counts USB
+interrupts per second, and logs buffers taken back from a host transfer.
+Diagnostic: remove once the dock hub work settles.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp | 19 +++++++++++++++++++
+ src/BlueSCSI.cpp                              |  7 ++++++-
+ 2 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index c2c05ce1..2b11d6c6 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -202,6 +202,8 @@ static void probe_port(uint8_t port)
+ }
+ #endif
+ 
++extern "C" volatile uint32_t g_hcd_irqs, g_bufctrl_reclaimed;
++
+ extern "C" void usb_host_log_poll()
+ {
+     static bool started, connected;
+@@ -221,6 +223,23 @@ extern "C" void usb_host_log_poll()
+         started = true;
+         ulog("USB host: %s", tuh_inited() ? "running" : "not initialised");
+     }
++    // Start-up diagnostic: a device that floods the host with interrupts starves the main loop
++    {
++        static uint32_t irq_at, irq_last, reclaimed_last;
++        if (now < 60000 && now - irq_at >= 1000)
++        {
++            ulog("USB: %lu interrupts in %lu ms", (unsigned long)(g_hcd_irqs - irq_last),
++                 (unsigned long)(now - irq_at));
++            irq_at = now;
++            irq_last = g_hcd_irqs;
++        }
++        if (g_bufctrl_reclaimed != reclaimed_last)
++        {
++            ulog("USB: took back %lu buffer(s) left busy, likely by an unplugged device",
++                 (unsigned long)(g_bufctrl_reclaimed - reclaimed_last));
++            reclaimed_last = g_bufctrl_reclaimed;
++        }
++    }
+     if (now - last < 500) return;
+     last = now;
+     static uint32_t connected_at;
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index cbdce9b8..a1cad5a6 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -1721,6 +1721,7 @@ extern "C" void bluescsi_setup(void)
+ #endif
+ 
+   bluescsi_setup_sd_card(!is_initiator);
++  save_logfile(true);   // start-up diagnostic: each step reaches the SD card
+ #ifdef PLATFORM_MASS_STORAGE
+   static bool check_mass_storage = true;
+   if (check_mass_storage && !is_initiator)
+@@ -1744,6 +1745,7 @@ extern "C" void bluescsi_setup(void)
+ #endif
+   logmsg("Clock set to: ", static_cast<int>(platform_sys_clock_in_hz() / 1000000), "MHz");
+   logmsg("Initialization complete!");
++  save_logfile(true);
+   // There is an issue with using the PicoW LED during SCSI activity.
+   // Trn it off and rely on the LED pins on the BlueSCSI.
+ #ifdef BLUESCSI_NETWORK
+@@ -1802,7 +1804,10 @@ extern "C" void bluescsi_main_loop(void)
+     // SCSI requests, so normally we only want to save during a phase where
+     // the host is waiting for us. But for debugging issues where no requests
+     // come through or a request hangs, it's useful to force saving of log.
+-    if (scsiDev.phase == STATUS || (g_log_debug && (uint32_t)(platform_millis() - last_request_time) > 2000))
++    // Start-up diagnostic: for the first minute the log is saved while the bus is idle too, so a
++    // start-up that never sees a SCSI command still leaves its log
++    if (scsiDev.phase == STATUS || (g_log_debug && (uint32_t)(platform_millis() - last_request_time) > 2000)
++        || (platform_millis() < 60000 && scsiDev.phase == BUS_FREE))
+     {
+       save_logfile();
+       last_request_time = platform_millis();
+-- 
+2.56.0.windows.4
+

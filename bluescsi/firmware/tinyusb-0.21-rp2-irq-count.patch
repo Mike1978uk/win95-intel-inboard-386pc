@@ -1,0 +1,14 @@
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c	2026-12-14 13:05:31.282772900 +0000
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c	2026-12-14 13:05:31.297284000 +0000
+@@ -359,8 +359,11 @@
+   }
+ }
+ 
++volatile uint32_t g_hcd_irqs;   // read by usb_host_log.cpp while the BlueSCSI starts
++
+ static void __tusb_irq_path_func(hcd_rp2040_irq)(void) {
+   const uint32_t status = usb_hw->ints;
++  g_hcd_irqs++;
+ 
+   if (status & USB_INTS_HOST_CONN_DIS_BITS) {
+     uint8_t speed = dev_speed();
