@@ -138,3 +138,10 @@ Late 12-14:
 - Found via the 3Com agent (.62) while .71 was silent; the log is saved only between SCSI commands, so hub1 saves it in the first minute.
 - Wi-Fi first join refused during USB start-up with a hub (recovered by about 11 s). Wi-Fi fallback on cable pull works (12-10); the 12-14 loss was the unplug crash. Not investigated.
 - In test: AX88772 Ethernet (ax2, FW 12:58:17). Details: docs/dock_hubs_2026_12_14.md
+
+## Late 12-14: Targus drivers, interrupt storm fixed, lp1 left the BlueSCSI off the bus
+
+- `tg3` (13:40:25, C:\bs\P2H21_tg3.uf2) is the last good firmware: ASIX, PL2303 serial, PL2305 printer port, sound and a CH340 present at power-up all came up; interrupts ~4,000/s (was 108,000/s: idle bulk INs passed EPX between them on every NAK; fixed in hcd_rp2040.c with a per-frame NAK mask). Control-transfer watchdog (2.5 s) added in hcd_rp2040.c + usb_host_log.cpp.
+- `lp1` (13:46:55) = tg3 + serial loop self-test (`DockSerialLoop=1` in bluescsi.ini, now on the SD card). After staging, the SD card listed only bluescsi.ini and the staged .bin (all logs gone); restart left the BlueSCSI answering st 04, then after a full power-off it is absent (st 82). Cause not known: lp1 itself, or the update.
+- Next: recover with tg3 UF2 by BOOTSEL; read the SD card in a reader (logs, staged file); then try lp1 on the desk first. Nothing from tg1-lp1 is committed yet (C:\bs\src and the TinyUSB tree are uncommitted).
+- CORRECTION, same evening: not a bad flash. With the CH340 unplugged the BlueSCSI answers the Toolbox (tg3 still runs), but the SD root holds only bluescsi.ini and the staged lp1 .bin: NE51.hda (DaynaPORT), the logs and probably the MS-DOS_6 image are gone, hence no .71. Last SD operations before: `TBGET 1 5 -del bluescsi.ini`, then `-put` of the new ini, then the lp1 staging. Suspect the Toolbox delete (also used by card_flash.ps1). Do not write to the card: owner reads it in a reader first, recover if needed, restore NE51.hda, delete the staged lp1 .bin.
