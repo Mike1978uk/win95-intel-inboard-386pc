@@ -3,7 +3,7 @@
  * empty READs in the block mode the NDIS driver will use. Writes C:\DNTEST.TXT.
  *
  *   DNTEST [target lun] [-n reads] [-a async-reads]
- *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file]
+ *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file] [snd] [wav file]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
@@ -198,6 +198,72 @@ static int dock_out( DWORD dcb, BYTE sub, const BYTE *data, int len )
     return( 0 );
 }
 
+/* Sound buffer on the BlueSCSI (status bytes 52-63): free bytes, flags, frames played, short packets */
+static int sound_state( DWORD dcb, WORD *space, BYTE *flags, DWORD *played, DWORD *under )
+{
+    BYTE  c[6] = { 0x1C, 0x40, 0, 0, 64, 0 };
+    DWORD us;
+
+    if( exec( dcb, c, 6, 1, 64, &us ) < 64 || obuf[3] != 0 ) return( -1 );
+    *space = *(WORD *)&obuf[HDR + 52];
+    *flags = obuf[HDR + 54];
+    *played = *(DWORD *)&obuf[HDR + 56];
+    *under = *(DWORD *)&obuf[HDR + 60];
+    return( 0 );
+}
+
+/* Plays a PCM WAV file through the dock's sound chip (1C 48 format, 1C 47 data). A block the
+ * BlueSCSI refuses (buffer full) is sent again after a pause; nothing is skipped. */
+static void play_wav( DWORD dcb, const char *path )
+{
+    HANDLE f = CreateFileA( path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL );
+    BYTE   h[512], blk[512], fmt[4], flags;
+    DWORD  got = 0, at = 12, len, data = 0, left = 0, sent = 0, retries = 0, t0, played, under, rate = 0;
+    WORD   space, bits = 0, ch = 0, tag = 0;
+
+    if( f == INVALID_HANDLE_VALUE ) { say( "wav: cannot open %s\r\n", path ); return; }
+    if( !ReadFile( f, h, sizeof( h ), &got, NULL ) || got < 44 || *(DWORD *)&h[0] != 0x46464952 /* RIFF */
+        || *(DWORD *)&h[8] != 0x45564157 /* WAVE */ ) { say( "wav: not a WAV file\r\n" ); goto done; }
+    while( at + 8 <= got ) {      /* chunks: "fmt " then "data", within the first 512 bytes */
+        len = *(DWORD *)&h[at + 4];
+        if( *(DWORD *)&h[at] == 0x20746D66 && at + 24 <= got ) {
+            tag = *(WORD *)&h[at + 8]; ch = *(WORD *)&h[at + 10]; rate = *(DWORD *)&h[at + 12]; bits = *(WORD *)&h[at + 22];
+        }
+        else if( *(DWORD *)&h[at] == 0x61746164 ) { data = at + 8; left = len; break; }
+        at += 8 + len + (len & 1);
+    }
+    if( tag != 1 || !data || (bits != 8 && bits != 16) || (ch != 1 && ch != 2) || rate < 4000 || rate > 48000 ) {
+        say( "wav: needs PCM 8/16-bit, mono/stereo, 4000-48000 Hz (tag %u, %u-bit, %u ch, %lu Hz)\r\n", tag, bits, ch, rate );
+        goto done;
+    }
+    say( "wav: %lu Hz, %u-bit, %u channel(s), %lu bytes\r\n", rate, bits, ch, left );
+    fmt[0] = (BYTE)rate; fmt[1] = (BYTE)(rate >> 8); fmt[2] = (BYTE)bits; fmt[3] = (BYTE)ch;
+    if( dock_out( dcb, 0x48, fmt, 4 ) ) { say( "wav: format refused (DockSound = 1 in bluescsi.ini? dock attached?)\r\n" ); goto done; }
+    SetFilePointer( f, (LONG)data, NULL, FILE_BEGIN );
+    t0 = GetTickCount();
+    while( left && ReadFile( f, blk, left < sizeof( blk ) ? left : sizeof( blk ), &got, NULL ) && got ) {
+        BYTE c[6] = { 0x1C, 0x47, 0, 0, 0, 0 };
+        DWORD us;
+        int k;
+        c[3] = (BYTE)(got >> 8); c[4] = (BYTE)got;
+        for( ;; ) {
+            for( k = 0; k < (int)got; k++ ) ibuf[HDR + k] = blk[k];
+            if( exec( dcb, c, 6, 2, got, &us ) < 0 ) goto done;
+            if( obuf[3] == 0 ) break;
+            if( ++retries > 100000 ) { say( "wav: refused too often\r\n" ); goto done; }
+            Sleep( 20 );
+        }
+        sent += got; left -= got;
+    }
+    say( "wav: %lu bytes sent in %lu ms, %lu resends while full\r\n", sent, GetTickCount() - t0, retries );
+    for( t0 = GetTickCount(); GetTickCount() - t0 < 5000; Sleep( 100 ) )      /* let the buffer play out */
+        if( !sound_state( dcb, &space, &flags, &played, &under ) && space >= 16383 ) break;
+done:
+    CloseHandle( f );
+    if( !sound_state( dcb, &space, &flags, &played, &under ) )
+        say( "sound: flags %02X, %u bytes free, %lu frames played, %lu short packets\r\n", flags, space, played, under );
+}
+
 static int dock_regs( DWORD dcb, BYTE *r )
 {
     BYTE  c[6] = { 0x1C, 0x45, 0, 0, 7, 0 };
@@ -265,6 +331,15 @@ static void dock_run( DWORD dcb, int argc, char **argv )
         }
         else if( !lstrcmpiA( argv[i], "pf" ) && i + 1 < argc ) {
             print_file( dcb, argv[++i] );
+        }
+        else if( !lstrcmpiA( argv[i], "wav" ) && i + 1 < argc ) {
+            play_wav( dcb, argv[++i] );
+        }
+        else if( !lstrcmpiA( argv[i], "snd" ) ) {
+            WORD space; BYTE flags; DWORD played, under;
+            if( sound_state( dcb, &space, &flags, &played, &under ) ) say( "sound: status needs firmware wav1 or later\r\n" );
+            else say( "sound: flags %02X (1 device up, 2 taking data), %u bytes free, %lu frames played, %lu short packets\r\n",
+                      flags, space, played, under );
         }
         else if( !lstrcmpiA( argv[i], "pp" ) && i + 1 < argc ) {
             /* Centronics by hand, one register write per step: data, strobe low, strobe high,

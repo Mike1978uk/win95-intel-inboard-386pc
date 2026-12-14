@@ -1,0 +1,60 @@
+From b818851ac62ddedf277869b1d41bd79d86a2bfd7 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 15:38:24 +0000
+Subject: [PATCH] Play the last sound sample and count real dropouts
+
+The last queued frame was held for a partner that never came, and
+every packet after it counted as short. Proven on the card with
+DNTEST: 57,870 of 57,870 frames played, one short packet (the end).
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 15 +++++++++------
+ 1 file changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 3fecb5d7..292200f3 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -925,15 +925,17 @@ extern "C" void hcd_iso_refill(uint8_t *buf, uint16_t len)
+     if (s_snd_enabled != 2) return;
+     int16_t *out = (int16_t *)buf;
+     uint32_t fb = (s_sfmt.bits / 8u) * s_sfmt.ch, frames = len / 4u;
+-    bool short_of_data = false;
++    bool played = false, ran_dry = false;
+     for (uint32_t n = 0; n < frames; n++)
+     {
+-        // Linear interpolation between this source frame and the next: both must be present
+-        if (snd_used() < 2 * fb) { out[2 * n] = out[2 * n + 1] = 0; short_of_data = true; continue; }
++        if (snd_used() < fb) { out[2 * n] = out[2 * n + 1] = 0; ran_dry |= played; continue; }
++        played = true;
++        // Linear interpolation towards the next source frame; the last one queued is held
++        bool next = snd_used() >= 2 * fb;
+         uint32_t t = s_stail, f = s_sphase & 0xFFFF;
+         for (int c = 0; c < 2; c++)
+         {
+-            int32_t a = snd_sample(t, c), b = snd_sample(t + fb, c);
++            int32_t a = snd_sample(t, c), b = next ? snd_sample(t + fb, c) : a;
+             out[2 * n + c] = (int16_t)(a + (((b - a) * (int32_t)f) >> 16));
+         }
+         s_sphase += s_sstep;
+@@ -945,7 +947,8 @@ extern "C" void hcd_iso_refill(uint8_t *buf, uint16_t len)
+             s_splayed++;
+         }
+     }
+-    if (short_of_data && snd_used()) s_sunder++;
++    // Counts packets where the sound stopped part-way: the 5160 fell behind, or the end of a sound
++    if (ran_dry) s_sunder++;
+ }
+ 
+ // 4 bytes: rate (little-endian), bits (8 or 16), channels (1 or 2). Clears what is queued.
+@@ -1098,7 +1101,7 @@ static uint16_t snd_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t co
+     snd.daddr = daddr;
+     snd.itf_ac = itf->bInterfaceNumber;
+     dlog("Sound: audio device, %u ch %u-bit, %u rate(s)%s, endpoint %02X: %s", snd.channels, snd.bits,
+-         snd.nfreq, snd.freq_48k ? " incl. 48 kHz" : "", snd.ep_out, snd.usable ? "test tone" : "not usable");
++         snd.nfreq, snd.freq_48k ? " incl. 48 kHz" : "", snd.ep_out, !snd.usable ? "not usable" : s_snd_enabled == 2 ? "sound from the 5160" : "test tone");
+     return (uint16_t)(claimed_end - (uint8_t const *)itf);
+ }
+ 
+-- 
+2.56.0.windows.4
+
