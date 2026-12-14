@@ -38,7 +38,11 @@ $line = ($list -split "`n") | Where-Object { $_ -match [regex]::Escape($name.Sub
 if (-not $line) { throw "$name not listed:`n$list" }
 $index = ($line.Trim() -split '\s+')[0]
 Invoke-Tb "1 5 $index C:\WINDOWS\TEMP\FWBACK.BIN" | Out-Null
-if ((Get-RemoteSha 'C:\WINDOWS\TEMP\FWBACK.BIN') -ne $local) { throw "read-back of $name differs; not rebooting" }
+# A partial image left on the SD card would be flashed at the next power-up: delete it.
+if ((Get-RemoteSha 'C:\WINDOWS\TEMP\FWBACK.BIN') -ne $local) {
+    Invoke-Tb "1 5 -del $name" 60 | Out-Null
+    throw "read-back of $name differs; deleted from the SD card, not rebooting"
+}
 "verified: $name, $($bytes.Length) B, SD index $index"
 
 & $c @H shell -Command 'start C:\TBGET.EXE 1 5 -reboot' -Json | Out-Null

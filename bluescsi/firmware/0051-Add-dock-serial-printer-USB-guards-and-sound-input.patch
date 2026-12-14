@@ -1,0 +1,739 @@
+From 59a2ee1a35e69c82141ad8a072631e77365559ec Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 15:20:17 +0000
+Subject: [PATCH] Add dock serial, printer, USB guards and sound input
+
+PL2303 serial and PL2305 printer-class drivers, a control-request
+watchdog, data-sequence and interrupt-slot guards in place of halts,
+the serial loop test removed, and sound from the 5160 (1Ch 47h/48h).
+Guards and sound are built (guard2, wav1) but not yet proven.
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 376 +++++++++++++++++-
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp |  36 +-
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  |   5 +-
+ lib/SCSI2SD/src/firmware/network.c            |   6 +
+ 4 files changed, 395 insertions(+), 28 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 33188abd..3fecb5d7 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -27,6 +27,8 @@
+ #define MCT_PID         0x0230
+ #define USS_VID         0x047E
+ #define USS_PID         0x1001
++#define PL_VID          0x067B
++#define PL_PID_2303     0x2303
+ #define WCH_VID         0x1A86
+ #define WCH_PID_CH340   0x7523
+ #define WCH_PID_CH341   0x5523
+@@ -52,6 +54,11 @@
+ #define WCH_LCR_RXTX    0xC0    // receiver and transmitter on
+ 
+ // USS720 vendor requests: 3 reads all seven registers, 4 writes one (register in wValue high byte)
++// Prolific PL2303 (Targus ACP45EUZ dock), from Linux's drivers/usb/serial/pl2303.c
++#define PL_VENDOR       0x01    // vendor register read (C0h) and write (40h)
++#define PL_SET_LINE     0x20    // CDC SET_LINE_CODING: baud, stop bits, parity, data bits
++#define PL_SET_CONTROL  0x22    // CDC SET_CONTROL_LINE_STATE: bit 0 DTR, bit 1 RTS
++
+ #define USS_GET_REGS    3
+ #define USS_SET_REG     4
+ #define USS_ECR_PS2     0x30    // ECR mode 001 (bidirectional), error interrupt off
+@@ -167,7 +174,7 @@ static bool wait_for(volatile bool *flag, uint32_t us)
+     return *flag;
+ }
+ 
+-// --- serial: the dock's MCT U232-P25 and a WCH CH340/CH341 cable ---
++// --- serial: the docks' MCT U232-P25 or Prolific PL2303, and a WCH CH340/CH341 cable ---
+ //
+ // Both chips are driven through one sport each. The 5160 sets and reads the line in 16550 terms
+ // (LCR, MCR bits 0-1, MSR bits 4-7); each chip's own requests translate them.
+@@ -175,7 +182,7 @@ static bool wait_for(volatile bool *flag, uint32_t us)
+ #define SRING 1024
+ #define RRING_MCT 16384 // received bytes wait here, not on the 5160: a burst outruns its polling
+ #define RRING_WCH 4096  // smaller: every byte of RAM here comes out of the TLS heap
+-enum { CHIP_MCT = 1, CHIP_WCH = 2 };
++enum { CHIP_MCT = 1, CHIP_WCH = 2, CHIP_PL = 3 };
+ struct sport {
+     const char *name;
+     uint8_t chip;
+@@ -192,12 +199,14 @@ struct sport {
+     uint16_t rr_head, rr_tail, tr_head, tr_tail;
+     uint16_t rmask;             // receive ring size - 1, a power of two
+     uint8_t *rring;
+-    uint8_t st[8] __attribute__((aligned(4)));
++    uint8_t st[10] __attribute__((aligned(4)));
+     uint8_t rx[64] __attribute__((aligned(4)));
+     uint8_t tx[32] __attribute__((aligned(4)));
+     uint8_t tring[SRING];
+ };
+-static sport s_mct, s_wch;
++// A dock has one serial chip, MCT or PL2303, so the two share the dock's receive ring and only one
++// is taken
++static sport s_mct, s_wch, s_pl;
+ static uint8_t s_mct_rring[RRING_MCT], s_wch_rring[RRING_WCH];
+ 
+ // Set when serial bytes arrive or a transmit ring empties; the DaynaPORT's next empty READ
+@@ -224,8 +233,11 @@ static void sp_reset(sport *p, const char *name, uint8_t chip, uint8_t *rring, u
+ }
+ 
+ // The MCT's status endpoint sends MSR and LSR; the WCH's sends 4 or more bytes, modem lines
+-// inverted in the low nibble of the third.
+-static void sp_start_st(sport *p) { usbh_edpt_xfer(p->daddr, p->ep_st, p->st, p->chip == CHIP_MCT ? 2 : 8); }
++// inverted in the low nibble of the third; the PL2303's 10, the UART state in the ninth.
++static void sp_start_st(sport *p)
++{
++    usbh_edpt_xfer(p->daddr, p->ep_st, p->st, p->chip == CHIP_MCT ? 2 : p->chip == CHIP_PL ? 10 : 8);
++}
+ static void sp_start_rx(sport *p) { usbh_edpt_xfer(p->daddr, p->ep_rx, p->rx, sizeof(p->rx)); }
+ 
+ static void sp_tx_kick(sport *p)
+@@ -305,6 +317,16 @@ static bool sp_xfer_cb(sport *p, uint8_t daddr, uint8_t ep_addr, xfer_result_t r
+         {
+             if (p->chip == CHIP_MCT && len >= 2) { p->msr = p->st[0]; p->lsr = p->st[1]; }
+             else if (p->chip == CHIP_WCH && len >= 4) p->msr = (uint8_t)((~p->st[2] & 0x0F) << 4);
++            else if (p->chip == CHIP_PL && len >= 9)
++            {
++                // UART state: DCD 01h, DSR 02h, break 04h, RI 08h, framing 10h, parity 20h,
++                // overrun 40h, CTS 80h; given back in 16550 MSR and LSR bits
++                uint8_t u = p->st[8];
++                p->msr = (uint8_t)((u & 0x80 ? 0x10 : 0) | (u & 0x02 ? 0x20 : 0) | (u & 0x08 ? 0x40 : 0)
++                                   | (u & 0x01 ? 0x80 : 0));
++                p->lsr = (uint8_t)((u & 0x40 ? 0x02 : 0) | (u & 0x20 ? 0x04 : 0) | (u & 0x10 ? 0x08 : 0)
++                                   | (u & 0x04 ? 0x10 : 0));
++            }
+         }
+         if (p->up) sp_start_st(p);
+         return true;
+@@ -414,7 +436,7 @@ static uint16_t mct_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t co
+     (void)rhport;
+     uint16_t vid, pid;
+     if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != MCT_VID || pid != MCT_PID) return 0;
+-    if (s_mct.daddr) return 0;
++    if (s_mct.daddr || s_pl.daddr) return 0;
+     uint16_t n = sp_open(&s_mct, daddr, itf, max_len);
+     s_mct.tx_max = MCT_TX_MAX;
+     return n;
+@@ -427,6 +449,69 @@ static bool mct_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+ }
+ static void mct_close(uint8_t daddr) { sp_close(&s_mct, daddr); }
+ 
++// Prolific PL2303 (the HX, as in the Targus ACP45EUZ)
++
++// Line coding from the 16550 LCR the 5160 gives, then flow control and the modem lines
++static bool pl_queue_line(ctl_done_t last)
++{
++    sport *p = &s_pl;
++    if (p->baud < 75) p->baud = 75;
++    if (p->baud > 115200) p->baud = 115200;
++    uint8_t lc[7];
++    memcpy(lc, &p->baud, 4);
++    uint8_t bits = (uint8_t)((p->lcr & 3) + 5);
++    lc[4] = (p->lcr & 4) ? (bits == 5 ? 1 : 2) : 0;                     // 1, 1.5 or 2 stop bits
++    lc[5] = !(p->lcr & 0x08) ? 0 : (p->lcr & 0x20) ? ((p->lcr & 0x10) ? 4 : 3)
++          : ((p->lcr & 0x10) ? 2 : 1);                                  // none, odd, even, mark, space
++    lc[6] = bits;
++    uint16_t ctl = (uint16_t)((p->mcr & 1) | (p->mcr & 2));
++    return cq_add(p->daddr, 0x21, PL_SET_LINE, 0, p->itf, lc, 7, NULL)
++        && cq_add(p->daddr, 0x40, PL_VENDOR, 0, p->cts ? 0x61 : 0x00, NULL, 0, NULL)
++        && cq_add(p->daddr, 0x21, PL_SET_CONTROL, ctl, p->itf, NULL, 0, last);
++}
++
++static void pl_setup_line(bool ok, const uint8_t *d, uint16_t len)
++{
++    (void)d; (void)len;
++    if (!ok) dlog("Serial: PL2303 line set-up failed");
++    sp_up(&s_pl);
++    dlog("Serial: PL2303 up, %lu baud", (unsigned long)s_pl.baud);
++}
++
++// The start-up sequence pl2303.c sends to every chip of this family, HX values
++static void pl_setup(void)
++{
++    static const struct { uint8_t read; uint16_t reg, val; } seq[] = {
++        { 1, 0x8484, 0 }, { 0, 0x0404, 0 }, { 1, 0x8484, 0 }, { 1, 0x8383, 0 }, { 1, 0x8484, 0 },
++        { 0, 0x0404, 1 }, { 1, 0x8484, 0 }, { 1, 0x8383, 0 }, { 0, 0x0000, 1 }, { 0, 0x0001, 0 },
++        { 0, 0x0002, 0x44 }
++    };
++    bool ok = true;
++    for (unsigned i = 0; ok && i < sizeof(seq) / sizeof(seq[0]); i++)
++        ok = seq[i].read ? cq_add(s_pl.daddr, 0xC0, PL_VENDOR, seq[i].reg, 0, NULL, 1, NULL)
++                         : cq_add(s_pl.daddr, 0x40, PL_VENDOR, seq[i].reg, seq[i].val, NULL, 0, NULL);
++    if (!ok || !pl_queue_line(pl_setup_line)) pl_setup_line(false, NULL, 0);
++}
++
++static bool pl_init(void) { sp_reset(&s_pl, "Serial", CHIP_PL, s_mct_rring, RRING_MCT); return true; }
++static bool pl_deinit(void) { return true; }
++
++static uint16_t pl_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    uint16_t vid, pid;
++    if (!tuh_vid_pid_get(daddr, &vid, &pid) || vid != PL_VID || pid != PL_PID_2303) return 0;
++    if (s_pl.daddr || s_mct.daddr) return 0;
++    return sp_open(&s_pl, daddr, itf, max_len);
++}
++
++static bool pl_set_config(uint8_t daddr, uint8_t itf_num) { (void)itf_num; return sp_set_config(&s_pl, daddr); }
++static bool pl_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    return sp_xfer_cb(&s_pl, daddr, ep_addr, result, len);
++}
++static void pl_close(uint8_t daddr) { sp_close(&s_pl, daddr); }
++
+ // WCH CH340/CH341, from Linux's drivers/usb/serial/ch341.c
+ 
+ // The rate is 48 MHz / (2^(12 - 3 * ps - fact) * div), 0 <= ps <= 3, fact 0 or 1, div up to 256.
+@@ -536,7 +621,7 @@ static void wch_close(uint8_t daddr) { sp_close(&s_wch, daddr); }
+ // cable. Unit 1 is a cable while the dock's port is attached.
+ static sport *sp_unit(uint8_t unit)
+ {
+-    sport *a = s_mct.daddr ? &s_mct : NULL, *b = s_wch.daddr ? &s_wch : NULL;
++    sport *a = s_mct.daddr ? &s_mct : s_pl.daddr ? &s_pl : NULL, *b = s_wch.daddr ? &s_wch : NULL;
+     if (!a) { a = b; b = NULL; }
+     return unit == 0 ? a : unit == 1 ? b : NULL;
+ }
+@@ -546,6 +631,9 @@ static sport *sp_unit(uint8_t unit)
+ static struct {
+     uint8_t daddr, itf;
+     bool up, ep_out;
++    bool cls;                   // a USB printer-class port (Prolific PL2305), not the USS720
++    uint8_t ep_lp;              // its bulk OUT
++    uint32_t sent_at;           // ms since boot the packet in flight went
+     uint8_t reg[7];             // as the chip returns them: status, control, ECR, ..., data at [4]
+     uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
+ } par;
+@@ -649,13 +737,145 @@ static bool uss_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+ static void uss_close(uint8_t daddr)
+ {
+     if (daddr != par.daddr) return;
+-    dlog("Parallel: USS720 detached");
++    dlog("Parallel: %s detached", par.cls ? "printer port" : "USS720");
+     memset(&par, 0, sizeof(par));
+     pr_head = pr_tail = 0;
+     pr_state = PR_IDLE;
+     pr_fifo_mode = false;
+ }
+ 
++// --- parallel: a USB printer-class port (Prolific PL2305 in the Targus ACP45EUZ, and others) ---
++//
++// The class gives a status byte in the bits of a PC printer port's status register (08h no error,
++// 10h selected, 20h paper out) and takes print data on bulk OUT; there are no registers for the
++// 5160 to drive. A printer that stops taking data makes the port NAK bulk OUT, which would hold the
++// USB pipe the network and sound share: so a packet goes only to a printer reported ready, one
++// packet at a time, and one not taken within 500 ms is withdrawn and sent again later.
++#define LP_PKT 64
++static uint8_t lp_chunk[LP_PKT] __attribute__((aligned(4)));
++
++static uint16_t lp_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
++{
++    (void)rhport;
++    if (itf->bInterfaceClass != 0x07 || itf->bInterfaceSubClass != 0x01 || par.daddr) return 0;
++    uint8_t const *p = (uint8_t const *)itf, *end = p + max_len;
++    uint8_t alt = itf->bAlternateSetting;
++    for (p = tu_desc_next(p); p < end; p = tu_desc_next(p))
++    {
++        if (tu_desc_type(p) == TUSB_DESC_INTERFACE)
++        {
++            tusb_desc_interface_t const *i = (tusb_desc_interface_t const *)p;
++            if (i->bInterfaceNumber != itf->bInterfaceNumber) break;
++            alt = i->bAlternateSetting;
++        }
++        else if (tu_desc_type(p) == TUSB_DESC_ENDPOINT && alt == 0 && !par.ep_lp)
++        {
++            tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
++            if (ep->bmAttributes.xfer == TUSB_XFER_BULK && tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_OUT
++                && tuh_edpt_open(daddr, ep))
++                par.ep_lp = ep->bEndpointAddress;
++        }
++    }
++    if (!par.ep_lp) return 0;
++    par.daddr = daddr;
++    par.itf = itf->bInterfaceNumber;
++    par.cls = true;
++    par.ep_out = true;
++    return (uint16_t)(p - (uint8_t const *)itf);
++}
++
++static bool lp_set_config(uint8_t daddr, uint8_t itf_num)
++{
++    (void)itf_num;
++    if (daddr != par.daddr) return false;
++    par.setup_at = to_ms_since_boot(get_absolute_time()) + DOCK_SETTLE_MS;
++    usbh_driver_set_config_complete(daddr, par.itf);
++    return true;
++}
++
++static void lp_setup_status(bool ok, const uint8_t *d, uint16_t len)
++{
++    if (ok && len >= 1) par.reg[0] = (uint8_t)((d[0] & 0x38) | 0x80);
++    par.up = ok;
++    dlog("Parallel: printer port %s, status %02X", ok ? "up" : "set-up failed", par.reg[0]);
++}
++
++static void lp_setup() { if (!cq_add(par.daddr, 0xA1, 1, 0, par.itf, NULL, 1, lp_setup_status)) lp_setup_status(false, NULL, 0); }
++
++static void lp_status(bool ok, const uint8_t *d, uint16_t len);
++static void lp_check()
++{
++    pr_state = PR_CHECK;
++    if (!cq_add(par.daddr, 0xA1, 1, 0, par.itf, NULL, 1, lp_status))
++    {
++        pr_state = PR_WAIT;
++        pr_wait_until = to_ms_since_boot(get_absolute_time()) + 10;
++    }
++}
++
++static uint16_t pr_used();
++static void lp_status(bool ok, const uint8_t *d, uint16_t len)
++{
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if (ok && len >= 1) par.reg[0] = (uint8_t)((d[0] & 0x38) | 0x80);
++    uint8_t s = par.reg[0];
++    bool ready = ok && (s & 0x08) && (s & 0x10) && !(s & 0x20);
++    if (!ready)
++    {
++        if (!pr_full_since) pr_full_since = now;
++        if (!pr_stuck && now - pr_full_since > 10000)
++        {
++            pr_stuck = true;
++            dlog("Parallel: printer not ready for 10 s, status %02X", s);
++        }
++        pr_state = PR_WAIT;
++        pr_wait_until = now + 50;
++        return;
++    }
++    pr_full_since = 0;
++    if (pr_stuck) { pr_stuck = false; dlog("Parallel: printer taking data again"); }
++    uint16_t n = pr_used();
++    if (!n) { pr_state = PR_IDLE; return; }
++    if (n > LP_PKT) n = LP_PKT;
++    for (uint16_t i = 0; i < n; i++) lp_chunk[i] = s_pring[(pr_tail + i) & (PRING - 1)];
++    pr_n = (uint8_t)n;
++    pr_state = PR_SEND;
++    par.sent_at = now;
++    if (!usbh_edpt_xfer(par.daddr, par.ep_lp, lp_chunk, n))
++    {
++        pr_state = PR_WAIT;
++        pr_wait_until = now + 10;
++    }
++}
++
++static bool lp_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uint32_t len)
++{
++    if (daddr != par.daddr) return false;
++    if (ep_addr == par.ep_lp && pr_state == PR_SEND)
++    {
++        if (result == XFER_RESULT_SUCCESS)
++        {
++            uint16_t n = len < pr_n ? (uint16_t)len : pr_n;
++            pr_tail = (pr_tail + n) & (PRING - 1);
++            pr_total += n;
++        }
++        lp_check();
++    }
++    return true;
++}
++
++static void lp_poll(uint32_t now)
++{
++    if (pr_state == PR_IDLE && pr_used() && (int32_t)(now - pr_retry_at) >= 0) lp_check();
++    else if (pr_state == PR_WAIT && (int32_t)(now - pr_wait_until) >= 0) lp_check();
++    else if (pr_state == PR_SEND && now - par.sent_at > 500)
++    {
++        tuh_edpt_abort_xfer(par.daddr, par.ep_lp);
++        pr_state = PR_WAIT;
++        pr_wait_until = now + 50;
++    }
++}
++
+ // --- sound: a USB Audio Class 1 output device, test tone only ---
+ //
+ // Claimed only when bluescsi.ini [SCSI] DockSoundTest=1, so a normal boot leaves the dock's audio
+@@ -675,9 +895,87 @@ static struct {
+     uint32_t setup_at;
+     uint32_t sent, failed, last_log, last_sent, last_failed;
+ } snd;
+-static int8_t s_snd_enabled = -1;   // set by usb_dock_read_config() once the SD card is mounted
++// Set by usb_dock_read_config() once the SD card is mounted: 0 off, 1 test tone (DockSoundTest),
++// 2 sound from the 5160 (DockSound)
++static int8_t s_snd_enabled = -1;
+ static int16_t s_snd_pkt[SND_PKT / 2] __attribute__((aligned(4)));
+ 
++// Sound from the 5160 (vendor commands 1Ch 47h data, 48h format), kept as sent and converted to
++// 48 kHz 16-bit stereo one packet at a time from the USB interrupt. One writer (the SCSI command,
++// main loop) and one reader (the interrupt), so the two indices need no lock.
++#define SNDRING 16384
++static uint8_t s_sring[SNDRING];
++static volatile uint32_t s_shead, s_stail;      // free-running byte counts
++static struct { uint16_t rate; uint8_t bits, ch; } s_sfmt = { 11025, 8, 1 };
++static uint32_t s_sstep, s_sphase;              // source frames per output frame, 16.16
++static volatile uint32_t s_splayed, s_sunder;   // source frames played; packets short of data
++static volatile uint32_t s_sfed_at;             // ms of the last sound data
++
++static inline uint32_t snd_used() { return s_shead - s_stail; }
++
++static inline int32_t snd_sample(uint32_t at, int c)
++{
++    uint32_t o = at + (s_sfmt.ch == 2 ? (uint32_t)c : 0u) * (s_sfmt.bits / 8u);
++    if (s_sfmt.bits == 8) return ((int32_t)s_sring[o % SNDRING] - 128) << 8;
++    return (int16_t)(s_sring[o % SNDRING] | (s_sring[(o + 1) % SNDRING] << 8));
++}
++
++extern "C" void hcd_iso_refill(uint8_t *buf, uint16_t len)
++{
++    if (s_snd_enabled != 2) return;
++    int16_t *out = (int16_t *)buf;
++    uint32_t fb = (s_sfmt.bits / 8u) * s_sfmt.ch, frames = len / 4u;
++    bool short_of_data = false;
++    for (uint32_t n = 0; n < frames; n++)
++    {
++        // Linear interpolation between this source frame and the next: both must be present
++        if (snd_used() < 2 * fb) { out[2 * n] = out[2 * n + 1] = 0; short_of_data = true; continue; }
++        uint32_t t = s_stail, f = s_sphase & 0xFFFF;
++        for (int c = 0; c < 2; c++)
++        {
++            int32_t a = snd_sample(t, c), b = snd_sample(t + fb, c);
++            out[2 * n + c] = (int16_t)(a + (((b - a) * (int32_t)f) >> 16));
++        }
++        s_sphase += s_sstep;
++        while (s_sphase >= 0x10000 && snd_used() >= fb)
++        {
++            s_sphase -= 0x10000;
++            __dmb();
++            s_stail = s_stail + fb;
++            s_splayed++;
++        }
++    }
++    if (short_of_data && snd_used()) s_sunder++;
++}
++
++// 4 bytes: rate (little-endian), bits (8 or 16), channels (1 or 2). Clears what is queued.
++extern "C" int dock_sound_format(const uint8_t *b, int len)
++{
++    if (s_snd_enabled != 2 || len < 4) return -1;
++    uint16_t rate = (uint16_t)(b[0] | (b[1] << 8));
++    if (rate < 4000 || rate > 48000 || (b[2] != 8 && b[2] != 16) || (b[3] != 1 && b[3] != 2)) return -1;
++    s_stail = s_shead;
++    s_sfmt.rate = rate; s_sfmt.bits = b[2]; s_sfmt.ch = b[3];
++    s_sstep = (uint32_t)(((uint64_t)rate << 16) / SND_RATE);
++    s_sphase = 0;
++    s_splayed = 0;
++    dlog("Sound: format %u Hz, %u-bit, %u channel(s)", rate, b[2], b[3]);
++    return 0;
++}
++
++// Taken whole or refused, so the 5160 resends the same block when the buffer is full
++extern "C" int dock_sound_write(const uint8_t *b, int len)
++{
++    if (s_snd_enabled != 2 || !snd.up) return -1;
++    if (SNDRING - snd_used() < (uint32_t)len) return -1;
++    uint32_t h = s_shead;
++    for (int i = 0; i < len; i++) s_sring[(h + i) % SNDRING] = b[i];
++    __dmb();
++    s_shead = h + (uint32_t)len;
++    s_sfed_at = to_ms_since_boot(get_absolute_time());
++    return 0;
++}
++
+ static void snd_make_tone(void)
+ {
+     static const int16_t quarter[13] = {        // sin(2*pi*n/48) * 32767, n = 0..12
+@@ -698,6 +996,7 @@ extern "C" volatile uint32_t g_iso_repeat_sent;
+ static void snd_start(void)
+ {
+     if (!snd.up || snd.busy || snd.repeat) return;
++    hcd_iso_refill((uint8_t *)s_snd_pkt, SND_PKT);
+     if (usbh_edpt_xfer(snd.daddr, snd.ep_out, (uint8_t *)s_snd_pkt, SND_PKT)) snd.busy = true;
+ }
+ 
+@@ -707,7 +1006,9 @@ static void snd_setup_done(bool ok, const uint8_t *d, uint16_t len)
+     if (!ok) { dlog("Sound: set-up request refused, not playing"); return; }
+     snd.up = true;
+     snd.last_log = to_ms_since_boot(get_absolute_time());
+-    dlog("Sound: playing a 1 kHz test tone, interface %u alt %u, endpoint %02X", snd.itf_as, snd.alt, snd.ep_out);
++    if (s_snd_enabled == 2) memset(s_snd_pkt, 0, sizeof(s_snd_pkt));
++    dlog("Sound: %s, interface %u alt %u, endpoint %02X",
++         s_snd_enabled == 2 ? "ready for the 5160" : "playing a 1 kHz test tone", snd.itf_as, snd.alt, snd.ep_out);
+     snd.repeat = hcd_iso_repeat(snd.daddr, snd.ep_out, (uint8_t *)s_snd_pkt, SND_PKT);
+     if (!snd.repeat) dlog("Sound: interrupt re-arm refused, queuing from the main loop");
+     snd_start();
+@@ -737,7 +1038,9 @@ static bool snd_deinit(void) { return true; }
+ // cannot be read from snd_init(): it is read here, from platform_post_sd_card_init().
+ extern "C" void usb_dock_read_config()
+ {
+-    s_snd_enabled = ini_getbool("SCSI", "DockSoundTest", 0, CONFIGFILE) ? 1 : 0;
++    s_snd_enabled = ini_getbool("SCSI", "DockSoundTest", 0, CONFIGFILE) ? 1
++                  : ini_getbool("SCSI", "DockSound", 0, CONFIGFILE) ? 2 : 0;
++    s_sstep = (uint32_t)(((uint64_t)s_sfmt.rate << 16) / SND_RATE);
+ }
+ 
+ // Takes the audio control interface and every audio interface after it. Records the first
+@@ -745,7 +1048,7 @@ extern "C" void usb_dock_read_config()
+ static uint16_t snd_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+ {
+     (void)rhport;
+-    if (s_snd_enabled != 1 || snd.daddr) return 0;
++    if (s_snd_enabled < 1 || snd.daddr) return 0;
+     if (itf->bInterfaceClass != TUSB_CLASS_AUDIO || itf->bInterfaceSubClass != 1) return 0;
+     uint8_t const *p = (uint8_t const *)itf, *end = p + max_len, *claimed_end = p;
+     uint8_t cur_itf = 0, cur_alt = 0, cur_sub = 0;
+@@ -829,7 +1132,14 @@ static void snd_close(uint8_t daddr)
+ }
+ 
+ // Other drivers shorten their transfers while this is true (usb_pegasus.cpp)
+-extern "C" bool usb_dock_sound_active() { return snd.up; }
++// Streaming counts as active for a second after the last data, so the network runs at full
++// speed when nothing is playing
++extern "C" bool usb_dock_sound_active()
++{
++    if (!snd.up) return false;
++    if (s_snd_enabled != 2) return true;
++    return snd_used() || to_ms_since_boot(get_absolute_time()) - s_sfed_at < 1000;
++}
+ 
+ static void snd_poll(uint32_t now)
+ {
+@@ -857,9 +1167,15 @@ extern "C" const usbh_class_driver_t g_dock_snd_driver = {
+ extern "C" const usbh_class_driver_t g_dock_mct_driver = {
+     "MCT U232", mct_init, mct_deinit, mct_open, mct_set_config, mct_xfer_cb, mct_close
+ };
++extern "C" const usbh_class_driver_t g_dock_pl_driver = {
++    "PL2303", pl_init, pl_deinit, pl_open, pl_set_config, pl_xfer_cb, pl_close
++};
+ extern "C" const usbh_class_driver_t g_dock_wch_driver = {
+     "CH340", wch_init, wch_deinit, wch_open, wch_set_config, wch_xfer_cb, wch_close
+ };
++extern "C" const usbh_class_driver_t g_dock_lp_driver = {
++    "Printer port", uss_init, uss_deinit, lp_open, lp_set_config, lp_xfer_cb, uss_close
++};
+ extern "C" const usbh_class_driver_t g_dock_uss_driver = {
+     "USS720", uss_init, uss_deinit, uss_open, uss_set_config, uss_xfer_cb, uss_close
+ };
+@@ -939,6 +1255,7 @@ static void pr_regs(bool ok, const uint8_t *d, uint16_t len)
+ static void pr_poll(uint32_t now)
+ {
+     if (!par.up || !par.ep_out) return;
++    if (par.cls) { lp_poll(now); return; }
+     if (pr_state == PR_IDLE && pr_used() && (int32_t)(now - pr_retry_at) >= 0)
+     {
+         if (pr_fifo_mode) { pr_check(); return; }
+@@ -962,7 +1279,7 @@ static void pr_poll(uint32_t now)
+ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+ {
+     const sport *p = sp_unit(unit);
+-    uint8_t s[52] = { 0 };
++    uint8_t s[64] = { 0 };
+     s[0] = (p && p->up ? 1 : 0) | (par.up ? 2 : 0);
+     if (p)
+     {
+@@ -986,6 +1303,13 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     s[44] = (uint8_t)(pr_state | (par.up && !(pst & 0x08) ? 0x20 : 0) | (par.up && (pst & 0x20) ? 0x40 : 0)
+                       | (pr_stuck ? 0x80 : 0));
+     memcpy(s + 46, &pr_total, 4);
++    // Sound: free bytes, flags (1 device up, 2 taking data), source frames played, short packets
++    uint16_t sf = (uint16_t)(SNDRING - 1 - (snd_used() < SNDRING ? snd_used() : SNDRING - 1));
++    memcpy(s + 52, &sf, 2);
++    s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0));
++    uint32_t pl = s_splayed, un = s_sunder;
++    memcpy(s + 56, &pl, 4);
++    memcpy(s + 60, &un, 4);
+     int n = max < (int)sizeof(s) ? max : (int)sizeof(s);
+     memcpy(b, s, n);
+     return n;
+@@ -1001,7 +1325,9 @@ extern "C" int dock_serial_set(uint8_t unit, const uint8_t *b, int len)
+     p->mcr = b[5] & 0x43;
+     p->cts = b[6] ? 1 : 0;
+     s_ser_line_done = false;
+-    if (!(p->chip == CHIP_MCT ? mct_queue_line(ser_line_done) : wch_queue_line(ser_line_done))) return -1;
++    bool queued = p->chip == CHIP_MCT ? mct_queue_line(ser_line_done)
++                : p->chip == CHIP_PL ? pl_queue_line(ser_line_done) : wch_queue_line(ser_line_done);
++    if (!queued) return -1;
+     return wait_for(&s_ser_line_done, 200000) ? 0 : -1;
+ }
+ 
+@@ -1010,10 +1336,10 @@ extern "C" int dock_serial_write(uint8_t unit, const uint8_t *b, int len)
+     sport *p = sp_unit(unit);
+     if (!p || !p->up) return -1;
+     int n = 0;
+-    while (n < len && sp_tused(p) < SRING - 1)
++    while (n < len && sp_tused(p) < SNDRING - 1)
+     {
+         p->tring[p->tr_head] = b[n++];
+-        p->tr_head = (p->tr_head + 1) & (SRING - 1);
++        p->tr_head = (p->tr_head + 1) & (SNDRING - 1);
+     }
+     sp_tx_kick(p);
+     return n;
+@@ -1034,6 +1360,7 @@ extern "C" int dock_serial_read(uint8_t unit, uint8_t *b, int max)
+ 
+ static volatile bool s_par_done;
+ static bool s_par_ok;
++
+ static void par_regs_done(bool ok, const uint8_t *d, uint16_t len)
+ {
+     if (ok && len >= 7) memcpy(par.reg, d, 7);
+@@ -1062,7 +1389,7 @@ extern "C" int dock_print_write(const uint8_t *b, int len)
+ // Register numbers as the chip has them: 0 data, 2 control, 6 ECR
+ extern "C" int dock_par_set(uint8_t reg, uint8_t val)
+ {
+-    if (!par.up || reg > 8 || pr_state != PR_IDLE) return -1;
++    if (!par.up || par.cls || reg > 8 || pr_state != PR_IDLE) return -1;
+     s_par_done = false;
+     if (pr_fifo_mode && reg != 6)
+     {
+@@ -1077,7 +1404,7 @@ extern "C" int dock_par_set(uint8_t reg, uint8_t val)
+ extern "C" int dock_par_get(uint8_t *regs)
+ {
+     if (!par.up) return -1;
+-    if (pr_state != PR_IDLE) { memcpy(regs, par.reg, 7); return 7; }
++    if (par.cls || pr_state != PR_IDLE) { memcpy(regs, par.reg, 7); return 7; }
+     s_par_done = false;
+     if (!cq_add(par.daddr, 0xC0, USS_GET_REGS, 0, 0, NULL, 7, par_regs_done)) return -1;
+     if (!wait_for(&s_par_done, 200000) || !s_par_ok) return -1;
+@@ -1109,6 +1436,11 @@ extern "C" void usb_dock_poll()
+         s_mct.setup_at = 0;
+         if (!mct_queue_line(mct_setup_line)) mct_setup_line(false, NULL, 0);
+     }
++    if (s_pl.setup_at && s_pl.daddr && (int32_t)(now - s_pl.setup_at) >= 0)
++    {
++        s_pl.setup_at = 0;
++        pl_setup();
++    }
+     if (s_wch.setup_at && s_wch.daddr && (int32_t)(now - s_wch.setup_at) >= 0)
+     {
+         s_wch.setup_at = 0;
+@@ -1117,12 +1449,12 @@ extern "C" void usb_dock_poll()
+     if (par.setup_at && par.daddr && (int32_t)(now - par.setup_at) >= 0)
+     {
+         par.setup_at = 0;
+-        uss_setup();
++        if (par.cls) lp_setup(); else uss_setup();
+     }
+     pr_poll(now);
+     snd_poll(now);
+     cq_kick();
+-    sport *ports[2] = { &s_mct, &s_wch };
++    sport *ports[3] = { &s_mct, &s_pl, &s_wch };
+     for (sport *p : ports)
+     {
+         sp_tx_kick(p);
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 2b11d6c6..53b68963 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -202,7 +202,8 @@ static void probe_port(uint8_t port)
+ }
+ #endif
+ 
+-extern "C" volatile uint32_t g_hcd_irqs, g_bufctrl_reclaimed;
++extern "C" volatile uint32_t g_hcd_irqs, g_bufctrl_reclaimed, g_hcd_seq_errs, g_hcd_int_full;
++extern "C" uint8_t hcd_ctl_watchdog(uint32_t max_us);
+ 
+ extern "C" void usb_host_log_poll()
+ {
+@@ -225,7 +226,7 @@ extern "C" void usb_host_log_poll()
+     }
+     // Start-up diagnostic: a device that floods the host with interrupts starves the main loop
+     {
+-        static uint32_t irq_at, irq_last, reclaimed_last;
++        static uint32_t irq_at, irq_last, reclaimed_last, reclaimed_at;
+         if (now < 60000 && now - irq_at >= 1000)
+         {
+             ulog("USB: %lu interrupts in %lu ms", (unsigned long)(g_hcd_irqs - irq_last),
+@@ -233,12 +234,37 @@ extern "C" void usb_host_log_poll()
+             irq_at = now;
+             irq_last = g_hcd_irqs;
+         }
+-        if (g_bufctrl_reclaimed != reclaimed_last)
++        // At most one line a second, so a device that keeps doing it cannot fill the log
++        if (g_bufctrl_reclaimed != reclaimed_last && now - reclaimed_at >= 1000)
+         {
+-            ulog("USB: took back %lu buffer(s) left busy, likely by an unplugged device",
+-                 (unsigned long)(g_bufctrl_reclaimed - reclaimed_last));
++            ulog("USB: took back %lu buffer(s) left busy in %lu ms",
++                 (unsigned long)(g_bufctrl_reclaimed - reclaimed_last), (unsigned long)(now - reclaimed_at));
+             reclaimed_last = g_bufctrl_reclaimed;
++            reclaimed_at = now;
+         }
++        static uint32_t seq_last, seq_at;
++        if (g_hcd_seq_errs != seq_last && now - seq_at >= 1000)
++        {
++            ulog("USB: %lu data-sequence error(s) in %lu ms, transfer failed and retried by its driver",
++                 (unsigned long)(g_hcd_seq_errs - seq_last), (unsigned long)(now - seq_at));
++            seq_last = g_hcd_seq_errs;
++            seq_at = now;
++        }
++        static uint32_t full_last;
++        if (g_hcd_int_full != full_last)
++        {
++            ulog("USB: %lu interrupt endpoint(s) refused, all 15 slots in use",
++                 (unsigned long)(g_hcd_int_full - full_last));
++            full_last = g_hcd_int_full;
++        }
++    }
++    // A device that never answers a control request is given up after 2.5 s, so the rest of the
++    // hub is still set up; the dock's own requests give up at 3 s (usb_dock.cpp)
++    if (mutex_try_enter(&__usb_mutex, NULL))
++    {
++        uint8_t d = hcd_ctl_watchdog(2500000);
++        mutex_exit(&__usb_mutex);
++        if (d) ulog("USB %d: control request unanswered for 2.5 s, given up", d == 0xFF ? 0 : d);
+     }
+     if (now - last < 500) return;
+     last = now;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 576b7aa5..03cdf130 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -839,12 +839,15 @@ static void peg_close(uint8_t daddr)
+     s_rx_held = 0; s_rx_off = 0;
+ }
+ 
+-extern "C" const usbh_class_driver_t g_dock_mct_driver, g_dock_uss_driver, g_dock_wch_driver, g_dock_snd_driver;
++extern "C" const usbh_class_driver_t g_dock_mct_driver, g_dock_uss_driver, g_dock_wch_driver, g_dock_snd_driver,
++    g_dock_pl_driver, g_dock_lp_driver;
+ 
+ static usbh_class_driver_t const s_drivers[] = {
+     { "USB Ethernet", peg_init, peg_deinit, peg_open, peg_set_config, peg_xfer_cb, peg_close },
+     g_dock_mct_driver,
++    g_dock_pl_driver,
+     g_dock_uss_driver,
++    g_dock_lp_driver,
+     g_dock_wch_driver,
+     g_dock_snd_driver
+ };
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 88a8d51e..138dd0f0 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -287,6 +287,8 @@ __attribute__((weak)) int dock_serial_read(uint8_t unit, uint8_t *b, int max) {
+ __attribute__((weak)) int dock_par_set(uint8_t reg, uint8_t val) { (void)reg; (void)val; return -1; }
+ __attribute__((weak)) int dock_par_get(uint8_t *regs) { (void)regs; return -1; }
+ __attribute__((weak)) int dock_print_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
++__attribute__((weak)) int dock_sound_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
++__attribute__((weak)) int dock_sound_format(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ __attribute__((weak)) bool dock_event_take(void) { return false; }
+ __attribute__((weak)) bool dock_event_pending(void) { return false; }
+ 
+@@ -624,6 +626,8 @@ int scsiNetworkCommand()
+ 		case 0x42: // dock serial: bytes to send
+ 		case 0x44: // dock parallel: register and value, 2 bytes
+ 		case 0x46: // dock parallel: print data, taken whole or refused
++		case 0x47: // dock sound: data in the set format, taken whole or refused
++		case 0x48: // dock sound: format, 4 bytes
+ 		{
+ 			int rc = -1;
+ 			if (size == 0 || size > 512)
+@@ -637,6 +641,8 @@ int scsiNetworkCommand()
+ 			if (scsiDev.cdb[1] == 0x41) rc = dock_serial_set(scsiDev.cdb[2], scsiDev.data, size);
+ 			else if (scsiDev.cdb[1] == 0x42) rc = dock_serial_write(scsiDev.cdb[2], scsiDev.data, size) == (int)size ? 0 : -1;
+ 			else if (scsiDev.cdb[1] == 0x46) rc = dock_print_write(scsiDev.data, size);
++			else if (scsiDev.cdb[1] == 0x47) rc = dock_sound_write(scsiDev.data, size);
++			else if (scsiDev.cdb[1] == 0x48) rc = dock_sound_format(scsiDev.data, size);
+ 			else if (size >= 2) rc = dock_par_set(scsiDev.data[0], scsiDev.data[1]);
+ 			scsiDev.status = rc < 0 ? CHECK_CONDITION : GOOD;
+ 			scsiDev.phase = STATUS;
+-- 
+2.56.0.windows.4
+

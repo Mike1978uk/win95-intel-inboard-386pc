@@ -40,3 +40,5 @@ configure with `-DPICO_TINYUSB_PATH=<clone>`; the two older TinyUSB patches are 
 USB host builds also need `tinyusb-defer-attach-while-control-busy.patch` in `lib/tinyusb`: without it a device that
 attaches while a class driver holds the control pipe leaves TinyUSB's enumeration stuck, and later devices never enumerate.
 `BlueSCSI_Pico_2_DaynaPORT_hostedluns.uf2` is the older 0001-only build described in `../REPORT.md`.
+`tinyusb-0.21-rp2-all-2026-12-14.patch` is the whole TinyUSB 0.21.0 tree as built on 12-14 (`git apply` on a clean `0.21.0` clone): it contains every `tinyusb-0.21-*` patch above plus the control watchdog, the per-frame NAK mask, the data-sequence and interrupt-slot guards and the sound refill hook. Use it instead of stacking the separate patches.
+0051 adds the ACP45EUZ's PL2303 serial and PL2305 printer drivers, USB guards in place of halts, and sound from the 5160 (`DockSound = 1` in `bluescsi.ini`; 1Ch 48h format, 47h data). The serial loop test is gone for good.

@@ -1,0 +1,437 @@
+diff --git a/src/host/hub.c b/src/host/hub.c
+index 7c6735e..42e2241 100644
+--- a/src/host/hub.c
++++ b/src/host/hub.c
+@@ -312,7 +312,7 @@ static void config_get_hub_descriptor(tuh_xfer_t* xfer) {
+       .direction = TUSB_DIR_IN
+     },
+     .bRequest = HUB_REQUEST_GET_DESCRIPTOR,
+-    .wValue   = 0,
++    .wValue   = 0x2900, // descriptor type 29h (hub) in the high byte, as USB 2.0 11.24.2.5 asks
+     .wIndex   = 0,
+     .wLength  = sizeof(hub_desc_cs_t)
+   };
+diff --git a/src/portable/raspberrypi/rp2040/hcd_rp2040.c b/src/portable/raspberrypi/rp2040/hcd_rp2040.c
+index 064834e..239ad76 100644
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c
+@@ -53,13 +53,52 @@
+ //--------------------------------------------------------------------+
+ 
+ // Host mode uses one shared endpoint register for non-interrupt endpoint
+-static hw_endpoint_t  ep_pool[USB_MAX_ENDPOINTS];
++// Every endpoint of every device takes an entry, control endpoints included, so the pool is not
++// bounded by the hardware's 16: only interrupt endpoints use the 15 hardware slots, counted apart.
++#ifndef CFG_TUH_RPI_EP_POOL
++  #define CFG_TUH_RPI_EP_POOL 32
++#endif
++static hw_endpoint_t  ep_pool[CFG_TUH_RPI_EP_POOL];
+ static hw_endpoint_t *epx = &ep_pool[0]; // current active endpoint
+ 
+   #ifndef HAS_STOP_EPX_ON_NAK
+ static volatile bool epx_switch_request = false;
++  #else
++// EPX stopped on a NAK with nothing else queued: retried at the next SOF, so a transfer queued
++// meanwhile gets EPX. Retrying at once with STOP_EPX_ON_NAK off would hold EPX for as long as
++// the device NAKs, which for an idle network adapter's bulk IN is for ever.
++static volatile bool epx_nak_idle = false;
+   #endif
+ 
++static hw_endpoint_t *__tusb_irq_path_func(epx_next_pending)(hw_endpoint_t *cur_ep);
++
++// Dock sound: one isochronous OUT endpoint that the interrupt re-arms with the same buffer as
++// each packet completes, so the next packet never waits for the main loop, which is busy with
++// SCSI while the network is. Its completions are counted here, not posted to the stack.
++static hw_endpoint_t *s_iso_repeat_ep;
++static uint8_t       *s_iso_repeat_buf;
++static uint16_t       s_iso_repeat_len;
++volatile uint32_t     g_iso_repeat_sent;
++
++
++// Only IN transfers stop on NAK. A bulk IN always does, so one the device NAKs (an idle network
++// adapter) cannot hold EPX from transfers queued after it; control IN only while something is
++// queued, as control fails when stopped with nothing to switch to. An OUT is never stopped: a
++// device NAKs an OUT only while its buffer drains, so it cannot hold EPX for long.
++static void __tusb_irq_path_func(epx_nak_mode)(hw_endpoint_t *ep) {
++  #ifdef HAS_STOP_EPX_ON_NAK
++  epx_nak_idle = false;
++  if (tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN &&
++      (ep->transfer_type == TUSB_XFER_BULK || epx_next_pending(ep) != NULL)) {
++    usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++  } else {
++    usb_hw_clear->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++  }
++  #else
++  (void)ep;
++  #endif
++}
++
+ enum {
+   SIE_CTRL_SPEED_DISCONNECT = 0,
+   SIE_CTRL_SPEED_LOW        = 1,
+@@ -137,6 +176,11 @@ static void __tusb_irq_path_func(sie_start_xfer)(bool send_setup, bool is_rx, bo
+   if (need_pre) {
+     sie_ctrl |= USB_SIE_CTRL_PREAMBLE_EN_BITS;
+   }
++  // An isochronous packet goes out after the next SOF: one per frame, as the device expects.
++  // Every caller points epx at the endpoint before starting it.
++  if (!send_setup && epx->transfer_type == TUSB_XFER_ISOCHRONOUS) {
++    sie_ctrl |= USB_SIE_CTRL_SOF_SYNC_BITS;
++  }
+ 
+   // START_TRANS bit on SIE_CTRL has the same behavior as the AVAILABLE bit
+   // described in RP2040 Datasheet, release 2.1, section "4.1.2.5.1. Concurrent access".!
+@@ -198,6 +242,7 @@ static void __tusb_irq_path_func(epx_switch_ep)(hw_endpoint_t *ep) {
+   if (is_setup) {
+     // panic("new setup \n");
+     usb_hw->dev_addr_ctrl = ep->dev_addr;
++    epx_nak_mode(ep);
+     sie_start_xfer(true, false, ep->need_pre);
+   } else {
+     const bool is_rx   = (tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN);
+@@ -208,10 +253,32 @@ static void __tusb_irq_path_func(epx_switch_ep)(hw_endpoint_t *ep) {
+     rp2usb_buffer_start(ep, ep_reg, buf_reg, is_rx);
+ 
+     usb_hw->dev_addr_ctrl = (uint32_t)(ep->dev_addr | (tu_edpt_number(ep->ep_addr) << USB_ADDR_ENDP_ENDPOINT_LSB));
++    epx_nak_mode(ep);
+     sie_start_xfer(is_setup, is_rx, ep->need_pre);
+   }
+ }
+ 
++// Bulk INs that have NAKed since the last SOF. Each NAK stop moves EPX to the next pending
++// transfer; with two or more idle bulk INs (a network adapter and a serial port) they would pass
++// EPX between them without pause, an interrupt each time. One that has NAKed waits for the next
++// frame instead.
++static uint32_t s_nak_frame;
++
++static bool __tusb_irq_path_func(epx_nak_waiting)(const hw_endpoint_t *ep) {
++  return ep->transfer_type == TUSB_XFER_BULK && tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN &&
++         (s_nak_frame & (1u << (uint)(ep - &ep_pool[0])));
++}
++
++// Round-robin: the next pending ep after cur_ep that has not NAKed this frame
++static hw_endpoint_t *__tusb_irq_path_func(epx_next_ready)(hw_endpoint_t *cur_ep) {
++  const uint cur_idx = (uint)(cur_ep - &ep_pool[0]);
++  for (uint n = 1; n <= TU_ARRAY_SIZE(ep_pool); n++) {
++    hw_endpoint_t *ep = &ep_pool[(cur_idx + n) % TU_ARRAY_SIZE(ep_pool)];
++    if (ep != cur_ep && ep->state >= EPSTATE_PENDING && !epx_nak_waiting(ep)) return ep;
++  }
++  return NULL;
++}
++
+ // Round-robin find next pending ep after current epx
+ static hw_endpoint_t *__tusb_irq_path_func(epx_next_pending)(hw_endpoint_t *cur_ep) {
+   const uint cur_idx = (uint)(cur_ep - &ep_pool[0]);
+@@ -232,10 +299,27 @@ static hw_endpoint_t *__tusb_irq_path_func(epx_next_pending)(hw_endpoint_t *cur_
+ //--------------------------------------------------------------------+
+ // Interrupt handlers
+ //--------------------------------------------------------------------+
++// Fills the repeating packet before it is sent again, from the USB interrupt; the default leaves
++// it as it is (a fixed test tone)
++__attribute__((weak)) void hcd_iso_refill(uint8_t *buf, uint16_t len) { (void)buf; (void)len; }
++
+ static void __tusb_irq_path_func(xfer_complete_isr)(hw_endpoint_t *ep, xfer_result_t xfer_result, bool is_more) {
+   // Mark transfer as done before we tell the tinyusb stack
+   uint32_t xferred_len = ep->xferred_len;
+   rp2usb_reset_transfer(ep);
++
++  if (ep == s_iso_repeat_ep) {
++    g_iso_repeat_sent++;
++    hcd_iso_refill(s_iso_repeat_buf, s_iso_repeat_len);
++    ep->user_buf      = s_iso_repeat_buf;
++    ep->remaining_len = s_iso_repeat_len;
++    ep->state         = EPSTATE_PENDING;
++    // Round-robin: anything already queued goes first, and the packet waits its turn
++    hw_endpoint_t *next_ep = epx_next_pending(ep);
++    epx_switch_ep(next_ep != NULL ? next_ep : ep);
++    return;
++  }
++
+   hcd_event_xfer_complete(ep->dev_addr, ep->ep_addr, xferred_len, xfer_result, true);
+ 
+   // Carry more transfer on epx
+@@ -301,8 +385,13 @@ static void __tusb_irq_path_func(handle_buf_status_isr)(void) {
+   }
+ }
+ 
++volatile uint32_t g_hcd_irqs;   // read by usb_host_log.cpp while the BlueSCSI starts
++volatile uint32_t g_hcd_seq_errs; // data-sequence errors survived, logged by usb_host_log.cpp
++volatile uint32_t g_hcd_int_full; // interrupt endpoints refused, all 15 slots in use
++
+ static void __tusb_irq_path_func(hcd_rp2040_irq)(void) {
+   const uint32_t status = usb_hw->ints;
++  g_hcd_irqs++;
+ 
+   if (status & USB_INTS_HOST_CONN_DIS_BITS) {
+     uint8_t speed = dev_speed();
+@@ -358,15 +447,32 @@ static void __tusb_irq_path_func(hcd_rp2040_irq)(void) {
+   #ifdef HAS_STOP_EPX_ON_NAK
+   if (status & USB_INTS_EPX_STOPPED_ON_NAK_BITS) {
+     usb_hw_clear->nak_poll = USB_NAK_POLL_EPX_STOPPED_ON_NAK_BITS;
+-    hw_endpoint_t *next_ep = epx_next_pending(epx);
++    if (epx->transfer_type == TUSB_XFER_BULK) s_nak_frame |= 1u << (uint)(epx - &ep_pool[0]);
++    hw_endpoint_t *next_ep = epx_next_ready(epx);
+     if (next_ep != NULL) {
+       epx_save_context(epx);
+       epx_switch_ep(next_ep);
++    } else if (epx->transfer_type == TUSB_XFER_BULK) {
++      // Rewind what the double buffers held, as for a switch: resuming without it loses or
++      // repeats a packet, and a large OUT frame then reaches the device broken
++      epx_save_context(epx);
++      epx_nak_idle     = true;
++      usb_hw_set->inte = USB_INTE_HOST_SOF_BITS;
+     } else {
+       usb_hw_clear->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
+       sie_start_xfer(false, TUSB_DIR_IN == tu_edpt_dir(epx->ep_addr), epx->need_pre);
+     }
+   }
++  if (status & USB_INTS_HOST_SOF_BITS) {
++    (void)usb_hw->sof_rd; // clear SOF by reading SOF_RD
++    usb_hw_clear->inte = USB_INTE_HOST_SOF_BITS;
++    s_nak_frame = 0;
++    if (epx_nak_idle) {
++      epx_nak_idle = false;
++      hw_endpoint_t *next_ep = epx_next_pending(epx);
++      epx_switch_ep(next_ep != NULL ? next_ep : epx);
++    }
++  }
+   #else
+   // RP2040: on SOF, switch EPX if another endpoint is pending.
+   // First SOF sets epx_switch_request. If a transfer completes before next SOF, the flag is
+@@ -394,9 +500,16 @@ static void __tusb_irq_path_func(hcd_rp2040_irq)(void) {
+   }
+   #endif
+ 
++  // A packet with the wrong DATA0/1 toggle fails that one transfer, as a timeout does. Never
++  // panic here: the host stack shares the chip with the SCSI target, and a halt takes the 5160's
++  // disk and network with it.
+   if (status & USB_INTS_ERROR_DATA_SEQ_BITS) {
+     usb_hw_clear->sie_status = USB_SIE_STATUS_DATA_SEQ_ERROR_BITS;
+-    panic("Data Seq Error \n");
++    g_hcd_seq_errs++;
++    usb_hw->sie_ctrl = (usb_hw->sie_ctrl & SIE_CTRL_BASE_MASK) | USB_SIE_CTRL_STOP_TRANS_BITS;
++    if (epx->state == EPSTATE_ACTIVE) {
++      xfer_complete_isr(epx, XFER_RESULT_FAILED, false);
++    }
+   }
+ }
+ 
+@@ -490,6 +603,7 @@ void hcd_device_close(uint8_t rhport, uint8_t dev_addr) {
+     hw_endpoint_t *ep = &ep_pool[i];
+     if (ep->dev_addr == dev_addr && ep->max_packet_size > 0) {
+       ep->state = EPSTATE_IDLE; // clear any pending transfer
++      if (ep == s_iso_repeat_ep) s_iso_repeat_ep = NULL;
+ 
+       if (ep->interrupt_num > 0) {
+         // disable interrupt endpoint
+@@ -502,6 +616,9 @@ void hcd_device_close(uint8_t rhport, uint8_t dev_addr) {
+         *ep_reg           = 0;
+       }
+ 
++      // A pool entry reused for a bulk endpoint must not carry this slot, or closing that
++      // device would switch off another device's interrupt endpoint
++      ep->interrupt_num   = 0;
+       ep->max_packet_size = 0; // mark as unused
+     }
+   }
+@@ -548,6 +665,7 @@ bool hcd_edpt_open(uint8_t rhport, uint8_t dev_addr, const tusb_desc_endpoint_t
+   ep->transfer_type   = ep_desc->bmAttributes.xfer;
+   ep->need_pre        = need_pre(dev_addr);
+   ep->next_pid        = 0u;
++  ep->interrupt_num   = 0;
+ 
+   if (ep->transfer_type != TUSB_XFER_INTERRUPT) {
+     ep->dpram_buf = usbh_dpram->epx_data;
+@@ -560,15 +678,22 @@ bool hcd_edpt_open(uint8_t rhport, uint8_t dev_addr, const tusb_desc_endpoint_t
+         break;
+       }
+     }
+-    assert(int_idx < USB_HOST_INTERRUPT_ENDPOINTS);
+-    assert(ep_desc->bInterval > 0);
++    // assert() is compiled out of Release: with every slot taken, the endpoint would be written
++    // past the register table and share another endpoint's buffer. Refuse it instead.
++    if (int_idx >= USB_HOST_INTERRUPT_ENDPOINTS) {
++      ep->max_packet_size = 0;
++      g_hcd_int_full++;
++      return false;
++    }
++    // bInterval 0 is invalid; 0 - 1 would set every interval bit
++    const uint8_t interval = ep_desc->bInterval ? ep_desc->bInterval : 1;
+ 
+     //------------- dpram buf -------------//
+     // 15x64 last bytes of DPRAM for interrupt endpoint buffers
+     ep->dpram_buf    = (uint8_t *)(USBCTRL_DPRAM_BASE + USB_DPRAM_MAX - (int_idx + 1u) * 64u);
+     uint32_t ep_ctrl = EP_CTRL_ENABLE_BITS | EP_CTRL_INTERRUPT_PER_BUFFER |
+                        (TUSB_XFER_INTERRUPT << EP_CTRL_BUFFER_TYPE_LSB) | hw_data_offset(ep->dpram_buf) |
+-                       ((uint32_t)(ep_desc->bInterval - 1) << EP_CTRL_HOST_INTERRUPT_INTERVAL_LSB);
++                       ((uint32_t)(interval - 1) << EP_CTRL_HOST_INTERRUPT_INTERVAL_LSB);
+     usbh_dpram->int_ep_ctrl[int_idx].ctrl = ep_ctrl;
+ 
+     //------------- address control -------------//
+@@ -589,6 +714,23 @@ bool hcd_edpt_open(uint8_t rhport, uint8_t dev_addr, const tusb_desc_endpoint_t
+   return true;
+ }
+ 
++// Start the dock sound endpoint repeating `buf` every frame; len 0 stops it after the packet in
++// flight. The endpoint must be open and idle.
++bool hcd_iso_repeat(uint8_t daddr, uint8_t ep_addr, uint8_t *buf, uint16_t len) {
++  hw_endpoint_t *ep = edpt_find(daddr, ep_addr);
++  if (ep == NULL || ep->transfer_type != TUSB_XFER_ISOCHRONOUS) return false;
++  if (len == 0) {
++    rp2usb_critical_enter();
++    s_iso_repeat_ep = NULL;
++    rp2usb_critical_exit();
++    return true;
++  }
++  s_iso_repeat_buf = buf;
++  s_iso_repeat_len = len;
++  s_iso_repeat_ep  = ep;
++  return hcd_edpt_xfer(0, daddr, ep_addr, buf, len);
++}
++
+ bool hcd_edpt_close(uint8_t rhport, uint8_t daddr, uint8_t ep_addr) {
+   (void)rhport;
+   (void)daddr;
+@@ -596,12 +738,30 @@ bool hcd_edpt_close(uint8_t rhport, uint8_t daddr, uint8_t ep_addr) {
+   return false; // TODO not implemented yet
+ }
+ 
++// A transfer on EPX that a device NAKs with nothing else queued is retried by the controller for
++// as long as the device keeps NAKing, holding EPX from every other device. Stop it, and give EPX
++// to whatever is waiting. Interrupt endpoints have their own slots and are not aborted here.
+ bool hcd_edpt_abort_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr) {
+   (void)rhport;
+-  (void)dev_addr;
+-  (void)ep_addr;
+-  // TODO not implemented yet
+-  return false;
++  hw_endpoint_t *ep = edpt_find(dev_addr, ep_addr);
++  TU_VERIFY(ep != NULL && ep->interrupt_num == 0);
++  rp2usb_critical_enter();
++  if (ep == epx && ep->state == EPSTATE_ACTIVE) {
++    sie_stop_xfer();
++    usbh_dpram->epx_buf_ctrl = 0;
++  #ifdef HAS_STOP_EPX_ON_NAK
++    epx_nak_idle = false;
++  #endif
++    rp2usb_reset_transfer(ep);
++    hw_endpoint_t *next_ep = epx_next_pending(ep);
++    if (next_ep != NULL) {
++      epx_switch_ep(next_ep);
++    }
++  } else if (ep->state >= EPSTATE_PENDING) {
++    rp2usb_reset_transfer(ep);
++  }
++  rp2usb_critical_exit();
++  return true;
+ }
+ 
+ bool hcd_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_t *buffer, uint16_t buflen) {
+@@ -637,7 +797,7 @@ bool hcd_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_t *b
+       ep->state         = EPSTATE_PENDING;
+ 
+   #ifdef HAS_STOP_EPX_ON_NAK
+-      usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++      if (tu_edpt_dir(epx->ep_addr) == TUSB_DIR_IN) usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
+   #else
+       // Only enable SOF round-robin for non-control endpoints
+       usb_hw->nak_poll = (300 << USB_NAK_POLL_DELAY_FS_LSB) | (300 << USB_NAK_POLL_DELAY_LS_LSB);
+@@ -652,6 +812,7 @@ bool hcd_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_t *b
+       epx_ctrl_prepare(ep->transfer_type);
+       rp2usb_xfer_start(ep, ep_reg, buf_reg, buffer, NULL, buflen); // prepare bufctrl
+       usb_hw->dev_addr_ctrl = (uint32_t)(ep->dev_addr | (tu_edpt_number(ep->ep_addr) << USB_ADDR_ENDP_ENDPOINT_LSB));
++      epx_nak_mode(ep);
+       sie_start_xfer(false, tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN, ep->need_pre);
+     }
+     rp2usb_critical_exit();
+@@ -660,11 +821,30 @@ bool hcd_edpt_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr, uint8_t *b
+   return true;
+ }
+ 
++// A control transfer that never ends holds the one control pipe, and with it the set-up of every
++// device after it on the hub; hcd_ctl_watchdog fails it so the stack moves on.
++static hw_endpoint_t *s_ctl_watch;
++static uint32_t       s_ctl_since;
++volatile uint32_t     g_ctl_timeouts;
++
++uint8_t hcd_ctl_watchdog(uint32_t max_us) {
++  hw_endpoint_t *ep = s_ctl_watch;
++  if (ep == NULL || ep->state == EPSTATE_IDLE || time_us_32() - s_ctl_since < max_us) return 0;
++  uint8_t dev_addr = ep->dev_addr, ep_addr = ep->ep_addr;
++  s_ctl_watch = NULL;
++  hcd_edpt_abort_xfer(0, dev_addr, ep_addr);
++  g_ctl_timeouts++;
++  hcd_event_xfer_complete(dev_addr, ep_addr, 0, XFER_RESULT_FAILED, false);
++  return dev_addr ? dev_addr : 0xFF;
++}
++
+ bool hcd_setup_send(uint8_t rhport, uint8_t dev_addr, const uint8_t setup_packet[8]) {
+   (void)rhport;
+ 
+   hw_endpoint_t *ep = edpt_find(dev_addr, 0x00);
+   TU_ASSERT(ep);
++  s_ctl_watch = ep;
++  s_ctl_since = time_us_32();
+ 
+   rp2usb_critical_enter();
+ 
+@@ -681,7 +861,7 @@ bool hcd_setup_send(uint8_t rhport, uint8_t dev_addr, const uint8_t setup_packet
+   if (epx->state == EPSTATE_ACTIVE) {
+     ep->state = EPSTATE_PENDING_SETUP;
+   #ifdef HAS_STOP_EPX_ON_NAK
+-    usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
++    if (tu_edpt_dir(epx->ep_addr) == TUSB_DIR_IN) usb_hw_set->nak_poll = USB_NAK_POLL_STOP_EPX_ON_NAK_BITS;
+   #else
+     usb_hw->nak_poll = (300 << USB_NAK_POLL_DELAY_FS_LSB) | (300 << USB_NAK_POLL_DELAY_LS_LSB);
+     usb_hw_set->inte = USB_INTE_HOST_SOF_BITS;
+@@ -691,6 +871,7 @@ bool hcd_setup_send(uint8_t rhport, uint8_t dev_addr, const uint8_t setup_packet
+     ep->state = EPSTATE_ACTIVE;
+ 
+     usb_hw->dev_addr_ctrl = ep->dev_addr;
++    epx_nak_mode(ep);
+     sie_start_xfer(true, tu_edpt_dir(ep->ep_addr) == TUSB_DIR_IN, ep->need_pre);
+   }
+ 
+diff --git a/src/portable/raspberrypi/rp2040/rp2040_usb.c b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+index 83ac48e..409f907 100644
+--- a/src/portable/raspberrypi/rp2040/rp2040_usb.c
++++ b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+@@ -114,11 +114,16 @@ void __tusb_irq_path_func(rp2usb_reset_transfer)(hw_endpoint_t *ep) {
+ #endif
+ }
+ 
++// A host transfer cut off by a device being unplugged can leave its buffer marked available;
++// the next transfer then takes the buffer back instead of halting the whole BlueSCSI.
++volatile uint32_t g_bufctrl_reclaimed;
++
+ void __tusb_irq_path_func(bufctrl_write32)(io_rw_32 *buf_reg, uint32_t value) {
+   const uint32_t current    = *buf_reg;
+   const uint32_t avail_mask = USB_BUF_CTRL_AVAIL | (USB_BUF_CTRL_AVAIL << 16);
+   if (current & value & avail_mask) {
+-    panic("buf_ctrl @ 0x%lX already available", (uintptr_t)buf_reg);
++    if (!rp2usb_is_host_mode()) panic("buf_ctrl @ 0x%lX already available", (uintptr_t)buf_reg);
++    g_bufctrl_reclaimed++;
+   }
+   *buf_reg = value & ~(USB_BUF_CTRL_AVAIL | (USB_BUF_CTRL_AVAIL << 16)); // write other bits first
+ 
+@@ -136,7 +141,8 @@ void __tusb_irq_path_func(bufctrl_write32)(io_rw_32 *buf_reg, uint32_t value) {
+ void __tusb_irq_path_func(bufctrl_write16)(io_rw_16 *buf_reg16, uint16_t value) {
+   const uint16_t current = *buf_reg16;
+   if (current & value & USB_BUF_CTRL_AVAIL) {
+-    panic("buf_ctrl @ 0x%lX already available", (uintptr_t)buf_reg16);
++    if (!rp2usb_is_host_mode()) panic("buf_ctrl @ 0x%lX already available", (uintptr_t)buf_reg16);
++    g_bufctrl_reclaimed++;
+   }
+   *buf_reg16 = value & (uint16_t)~USB_BUF_CTRL_AVAIL; // write other bits first
+ 
+@@ -196,7 +202,9 @@ void __tusb_irq_path_func(rp2usb_buffer_start)(hw_endpoint_t *ep, io_rw_32 *ep_r
+   if (ep_reg != NULL) {
+     uint32_t ep_ctrl = *ep_reg;
+   #if CFG_TUH_ENABLED
+-    const bool force_single = (rp2usb_is_host_mode() && ep->interrupt_num > 0);
++    // Host OUT single-buffered: double-buffered, transfers of over about 1460 bytes reach the
++    // device damaged although every packet reports success
++    const bool force_single = (rp2usb_is_host_mode() && (ep->interrupt_num > 0 || !is_rx));
+   #else
+     const bool force_single = false;
+   #endif

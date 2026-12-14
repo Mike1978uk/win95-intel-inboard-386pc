@@ -1,0 +1,133 @@
+# Bluetooth on the BlueSCSI: plan (2026-12-14)
+
+Work-list item: #50 Bluetooth, the Pico 2 W's own radio (CYW43439 + BTstack), no dongle.
+Order asked for: gamepad as a joystick, tethering, then headphones, then headset mic.
+Desk work only; nothing run on the card. Builds on
+`docs/dock_sound_bt_research_2026_12_13.md` (not repeated: A2DP, HFP/SCO patch, PicoW-usb2bt-audio,
+arduino-pico 20 KB figure). Sound path: `docs/dock_sound_plan.md`. Feature page: `features/bluescsi.md`.
+
+## 1. Memory: measured, then estimated
+
+Measured on `C:\bs\P2H21\BlueSCSI_Pico_2_DaynaPORT.elf` (`arm-none-eabi-size -A`, `-nm`).
+
+| Region | Bytes |
+|---|---|
+| SRAM total (520 KB) | 532,480 |
+| `.data` 53,480 + `.bss` 397,716 + vectors/uninit 288 | 451,484 |
+| shared_log 2,048 + scratch_x 1,536 + stacks 5,120 | 8,704 |
+| **`.heap` (what is left)** | **70,756 (69 KB)** |
+
+- The link places the heap in whatever is left, so free RAM is about **69 KB**, and that heap is
+  shared by everything that mallocs (lwIP, BearSSL/mbedTLS paths, BTstack if it mallocs).
+  Section sum 530,944 of 532,480: 1.5 KB is alignment.
+- Largest statics (`-nm`): `scsiNetworkInboundQueue` 97 KB, `scsiDev` 66 KB, `tls_contexts` 24 KB,
+  `memp_memory_PBUF_POOL_base` 24 KB, `s_mct_rring` 16 KB, `g_logbuffer` 16 KB, `ram_heap` 16 KB,
+  `sessions` 17 KB, `rx_buf` 12 KB. Candidates to shrink if BT needs room: the inbound queue
+  and the TLS contexts (TLS is not needed while BT runs). Not examined for safe sizes.
+- Flash: image ~0.82 MB of text, rodata and data, plus a 128 KB bootloader section. The Pico 2 W has
+  4 MB (board spec, not read from the ELF). Wi-Fi firmware blob `w43439A0_7_95_49_00_combined`
+  is 225 KB of that. Flash is not the limit.
+
+Estimates (sources; no measured figure for the combination exists):
+
+| Piece | RAM | Flash | Basis |
+|---|---|---|---|
+| BTstack core, Classic + HCI | ~20 KB | ~80 KB | arduino-pico figure (Classic+BLE) |
+| A2DP source + AVDTP + SBC encoder + PCM ring | +15-30 KB | +40 KB | guess; encoder state and ring sizes unread |
+| HID host (gamepad) | +2-4 KB | +10 KB | guess |
+| PAN (BNEP over lwIP) | +5-10 KB | +20 KB | guess; BNEP packets are lwIP pbufs |
+| BT controller firmware | 0 (sent to chip) | 44 KB header text; binary smaller, not measured | `cyw43_btfw_43439.h` |
+
+- Unknown: every row but the first. Cheapest way to settle it: link the BTstack library with the
+  config for one profile and read the `.bss` delta from `size`. That costs a build, no hardware.
+- Gamepad alone fits in 69 KB. A2DP plus PAN together probably does not without shrinking the
+  statics above. Do not run them at once.
+- SBC encode CPU on the RP2350: unknown (arduino-pico says it takes "a significant share of CPU").
+  The SCSI target runs on the cores; encode time competes with it. Measure, do not assume.
+
+Sources:
+- ELF measurements above: this repo's own build, gave exact figures; says nothing about BT.
+- https://arduino-pico.readthedocs.io/en/latest/bluetooth.html : ~80 KB flash, ~20 KB RAM for the
+  stack. Lacked: A2DP/PAN/HID extras.
+
+## 2. What the SDK ships
+
+`C:\Users\lycet\bluescsi-toolchain\pico-sdk-internal` carries BTstack 1.6.2 in `lib/btstack` and the
+CMake libraries in `src/rp2_common/pico_btstack/CMakeLists.txt` and `pico_cyw43_driver`.
+
+- Present: `pico_btstack_classic` (A2DP source and sink, AVDTP, AVRCP, HFP, HID, BNEP, SDP, L2CAP, RFCOMM),
+  `pico_btstack_ble`, `pico_btstack_mesh`, `pico_btstack_sbc_encoder`, `pico_btstack_sbc_decoder`,
+  `pico_btstack_sbc_common`, `pico_btstack_bnep_lwip` (+ a FreeRTOS variant),
+  `pico_btstack_run_loop_async_context`, `pico_btstack_flash_bank`, `pico_btstack_cyw43`
+  (needs `CYW43_ENABLE_BLUETOOTH=1`).
+- Source for each profile exists in `lib/btstack/src/classic`: `a2dp_source.c`, `hid_host.c`,
+  `bnep.c`, `hfp_ag.c`. Examples in `lib/btstack/example`: `a2dp_source_demo.c`, `hid_host_demo.c`,
+  `panu_demo.c`, `hfp_hf_demo.c`.
+- Our firmware links `pico_cyw43_arch_poll` + `pico_async_context_poll` (CMakeLists lines ~367-445). The
+  Pico examples use `pico_cyw43_arch_*_background` or threadsafe with `pico_btstack_cyw43`; whether
+  `pico_btstack_cyw43` + the BTstack async-context run loop works on a poll context: **unread, unknown**.
+  First build question. The BT HCI transport shares the Wi-Fi SPI/PIO bus code (`btstack_hci_transport_cyw43.c`).
+- No `pico_btstack_*` library for HID host exists as its own target; it is part of classic.
+- Not examined: BTstack config header we would need (`btstack_config.h` flags, buffer counts, `ENABLE_CLASSIC`
+  only vs with BLE). Turning BLE off is the main RAM lever.
+
+## 3. Wi-Fi and Bluetooth together on the CYW43439
+
+- https://www.raspberrypi.com/news/new-functionality-bluetooth-for-pico-w/ : Wi-Fi and BT share one
+  SPI link to the chip; that bus was the hard part. Lacked: throughput, limits.
+- https://www.farnell.com/datasheets/3758304.pdf : chip lists coexistence and adaptive frequency hopping.
+  Search snippet showed contents only; no numbers.
+- https://www.github.com/earlephilhower/arduino-pico/issues/1837 : one user reports trouble running both.
+  Not read in full.
+- https://community.infineon.com/t5/AIROC-Wi-Fi-and-Wi-Fi-Bluetooth/CYW43439-LWB-Bluetooth-Signal-Strength-Issues/m-p/365456 :
+  different module, Linux; BLE signal weak once Wi-Fi connected, poster blames antenna sharing. Snippet only.
+- https://datasheets.raspberrypi.com/picow/connecting-to-the-internet-with-pico-w.pdf : Raspberry Pi's
+  connectivity datasheet. Contents only seen; coexistence section not opened.
+- Same band: both radios are 2.4 GHz on one antenna. Expect Wi-Fi throughput to drop while BT streams
+  (A2DP is continuous). No source gives a figure. **Unknown: our DaynaPORT rate with BT active.**
+- Our baseline to compare against: DaynaPORT download rate on the card (settle first, `M8IDLE.EXE 10 10 600`).
+
+## 4. Order and first steps
+
+| Step | Why this order | Cost |
+|---|---|---|
+| 1. Radio alongside Wi-Fi + SCSI (no profile) | proves the shared-chip risk before any feature | build + one boot |
+| 2. Gamepad: HID host | no audio clock, no heavy RAM, lowest bandwidth; needs the VJOYD VxD (`dock_sound_bt_research` 5) | HID descriptor dump first |
+| 3. Tethering: PAN (BNEP) | lwIP already present; but Wi-Fi is already an uplink, so value is lower (Kevin's PicoPCMCIA use is a card with no Wi-Fi) | RAM |
+| 4. A2DP headphones | needs the Pico-side mixer and the 5160 command path; heaviest CPU/RAM | highest |
+| 5. HFP mic | SCO patch, one firmware build, one headset (research doc 2) | last |
+
+Recommended first test (step 1, no 5160 involvement beyond a normal boot):
+1. Build the existing firmware with `CYW43_ENABLE_BLUETOOTH=1`, BTstack Classic only, HCI power-on and
+   inquiry scan. No profile, no pairing.
+2. Boot the card with Win95 running a network download and a disk read.
+3. Measure, against the same build without BT: free heap (log at boot), DaynaPORT download KB/s,
+   SCSI read KB/s, any SCSI timeout or Windows I/O error, Wi-Fi drops (`cyw43` link status),
+   and Pico temperature if available.
+4. Repeat while inquiry runs continuously (worst scan load), then with a paired HID gamepad idle.
+Pass: no SCSI errors, download within noise of baseline, heap above 20 KB free afterwards.
+Gamepad HID: the 0079:181C receiver is USB, not Bluetooth; a Bluetooth pad needs buying or an
+existing one that pairs by HID. Which pad: owner's call (not in the repo).
+
+Tethering source note: no source found for Kevin's PicoPCMCIA Bluetooth tethering. The search found
+only the BNEP/lwIP library (`pico_btstack_bnep_lwip`) and `panu_demo.c`; whether PAN has run end to
+end on a Pico W is not shown anywhere found. Ask Kevin (`kevin-moonlight-is-a-contact`; owner sends).
+
+## 5. Risks
+
+1. RAM: 69 KB heap shared with lwIP and TLS; BT may need 25-50 KB with a profile. Mitigate: BLE off,
+   shrink inbound queue, no TLS during BT. All unmeasured.
+2. Radio sharing: Wi-Fi throughput loss, possible Wi-Fi drops; no figures. The DaynaPORT path is the
+   5160's only network.
+3. SPI/PIO bus contention: BT and Wi-Fi share one bus; BT polling adds latency to SCSI-side work if on
+   the same core. Core and interrupt placement unread.
+4. Poll-mode architecture: our `cyw43_arch_poll` may not suit `pico_btstack_cyw43`'s run loop.
+5. Real-time load: SBC encode (A2DP) competes with the SCSI target and 1 ms USB frames. Unmeasured.
+6. HFP/SCO needs a patch tied to one SDK build (research doc 2): our SDK is internal, version not checked.
+7. Bus cost on the 5160 side: joystick poll per game frame crosses the slow bus; cache a record on the
+   card (standing rule: no polling, doorbell).
+8. Flash safety: every flash needs the recovery UF2 first; BT adds boot steps that can hang before the
+   SCSI target is up. Keep a switch in `bluescsi.ini` to leave BT off (one feature at a time rule).
+9. Sources thin: BTstack coexistence and PAN on Pico are unreported; everything in section 1's
+   estimates is a guess until a library-only build is measured.
+10. One owner-visible rule: card stays LEAN until asked; BT is another optional feature, not default.
