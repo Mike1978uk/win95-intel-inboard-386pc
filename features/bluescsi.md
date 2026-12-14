@@ -172,7 +172,9 @@ All three docks. "Works" means proven on the 5160; the list is the record of wha
 | PS/2 keyboard/mouse | none | does not finish enumerating | MCT (0711:0260): no driver |
 | Hub chips | Cypress 04B4:6560 x2, TI 0451:2036 | NEC USB 2.0 hub | Philips ISP1521 (04CC:1521) |
 
-The Targus ACP45EUZ Ethernet measured 154 KB/s out and 90 KB/s in, files byte-identical, the same as the ADM8515 (the 5160 is the limit). Docks can now be unplugged and plugged in while running, and started attached, after the buffer fix ([detail](../docs/dock_hubs_2026_12_14.md)).
+The Targus ACP45EUZ Ethernet measured 154 KB/s out and 90 KB/s in, files byte-identical, the same as the ADM8515 (the 5160 is the limit). Docks can be unplugged and plugged in while running ([detail](../docs/dock_hubs_2026_12_14.md)), but **not yet started attached**: a power-up with the ACP45EUZ attached halted the BlueSCSI 0.4 s after the AX88772 attached (a USB data-sequence error, which TinyUSB treats as fatal), taking its disk and the DaynaPORT off the 5160. Until that is fixed, start without the dock.
+
+**Do not use a USB serial cable for a loop test on the BlueSCSI.** The firmware's serial loop test and its `DockSerialLoop` setting were removed (2026-12-14) and are not coming back; the CH340 cable was dropped. Test serial through the dock's port and the 5160's `COMTEST.EXE` instead.
 
 ## USB dock: serial and parallel ports (2026-12-11)
 
