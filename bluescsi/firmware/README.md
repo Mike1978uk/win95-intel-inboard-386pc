@@ -43,3 +43,4 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 `tinyusb-0.21-rp2-all-2026-12-14.patch` is the whole TinyUSB 0.21.0 tree as built on 12-14 (`git apply` on a clean `0.21.0` clone): it contains every `tinyusb-0.21-*` patch above plus the control watchdog, the per-frame NAK mask, the data-sequence and interrupt-slot guards and the sound refill hook. Use it instead of stacking the separate patches.
 0051 adds the ACP45EUZ's PL2303 serial and PL2305 printer drivers, USB guards in place of halts, and sound from the 5160 (`DockSound = 1` in `bluescsi.ini`; 1Ch 48h format, 47h data). The serial loop test is gone for good.
 0052 plays the last sample of a sound and counts only packets where sound ran dry (`wav2`, on the card 12-14).
+0053: free 113 KB of RAM (buffers sized from measured peaks), routine logs behind Debug, Bluetooth radio step 1 (off by default)

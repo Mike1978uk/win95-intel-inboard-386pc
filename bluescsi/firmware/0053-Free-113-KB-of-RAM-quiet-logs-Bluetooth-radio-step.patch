@@ -1,0 +1,606 @@
+From e7b5275a77b5c5b0c46bcbd9821785f9a2e11207 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 16:46:09 +0000
+Subject: [PATCH] Free 113 KB of RAM, quiet logs, Bluetooth radio step
+
+Buffers cut to measured peaks (network queue 24, dock serial 4 KB,
+sound 8 KB, log 8 KB); upstream TLS context allocated on first use.
+Routine log lines and RAM peaks need Debug = 1. Bluetooth radio
+(BLUESCSI_BT, bluescsi.ini Bluetooth=) is off by default.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                | 11 ++-
+ .../BlueSCSI_platform.cpp                     |  6 ++
+ .../bt/btstack_config.h                       | 28 ++++++
+ lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp     | 99 +++++++++++++++++++
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 24 ++++-
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  |  8 +-
+ lib/SCSI2SD/src/firmware/network.c            |  6 ++
+ lib/SCSI2SD/src/firmware/network.h            |  2 +-
+ lib/SCSI2SD/src/firmware/tls.c                | 16 ++-
+ lib/SCSI2SD/src/firmware/tls.h                |  2 +-
+ src/BlueSCSI.cpp                              | 12 +++
+ src/BlueSCSI_config.h                         |  2 +-
+ src/proxy/lwipopts.h                          | 13 ++-
+ src/ram_peaks.cpp                             | 61 ++++++++++++
+ src/ram_peaks.h                               | 29 ++++++
+ 15 files changed, 306 insertions(+), 13 deletions(-)
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/bt/btstack_config.h
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+ create mode 100644 src/ram_peaks.cpp
+ create mode 100644 src/ram_peaks.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index daabd1e6..a8366cae 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -70,6 +70,7 @@ pico_sdk_init()
+ set(BLUESCSI_TARGET "Pico" CACHE STRING "BlueSCSI target variant to build")
+ # USB port as a host instead of a device: no USB serial console and no SD card over USB.
+ option(BLUESCSI_USB_HOST "Run the Pico's USB port as a host" OFF)
++option(BLUESCSI_BT "Bluetooth Classic on the Pico 2 W radio (bluescsi.ini Bluetooth=)" OFF)
+ option(BLUESCSI_USB_DEBUG "Log TinyUSB's own enumeration messages (host build)" OFF)
+ set_property(CACHE BLUESCSI_TARGET PROPERTY STRINGS
+     Pico Pico_DaynaPORT Pico_Audio_SPDIF
+@@ -408,6 +409,14 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+         CYW43_PIO_CLOCK_DIV_DYNAMIC=1
+     )
+     target_link_libraries(BlueSCSI PRIVATE pico_cyw43_arch_poll pico_async_context_poll bearssl pico_rand pico_lwip pico_lwip_arch)
++    target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_RAM_PEAKS)
++    target_sources(BlueSCSI PRIVATE src/ram_peaks.cpp)
++    if(BLUESCSI_BT)
++        target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_BT)
++        target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp)
++        target_include_directories(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/bt)
++        target_link_libraries(BlueSCSI PRIVATE pico_btstack_classic pico_btstack_cyw43)
++    endif()
+     set_target_properties(BlueSCSI PROPERTIES OUTPUT_NAME "BlueSCSI_Pico_2_DaynaPORT")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_Audio_SPDIF")
+@@ -573,7 +582,7 @@ target_include_directories(BlueSCSI_bootloader PRIVATE
+ # Get main target's compile definitions, filter out network-related ones for bootloader
+ get_target_property(MAIN_DEFINES BlueSCSI COMPILE_DEFINITIONS)
+ set(BOOTLOADER_DEFINES ${MAIN_DEFINES})
+-list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_TLS|BLUESCSI_DAYNAPORT|BLUESCSI_USB_HOST|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
++list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_TLS|BLUESCSI_DAYNAPORT|BLUESCSI_USB_HOST|BLUESCSI_BT|BLUESCSI_RAM_PEAKS|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
+ target_compile_definitions(BlueSCSI_bootloader PRIVATE
+     ${BOOTLOADER_DEFINES}
+     PLATFORM_MASS_STORAGE
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index ac1b5ee8..c88c3a00 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -165,6 +165,9 @@ bool __isPicoW = false;
+ 
+ extern "C" {
+ #include "timings_RP2MCU.h"
++#ifdef BLUESCSI_RAM_PEAKS
++#include "ram_peaks.h"
++#endif
+ const char *g_platform_name = PLATFORM_NAME;
+ static bool g_scsi_initiator = false;
+ static bool g_supports_initiator = false;
+@@ -1129,6 +1132,9 @@ void platform_late_init()
+     dbgmsg("Starting Core1 dispatcher");
+     mutex_init(&g_core1_mutex);
+ #ifdef BLUESCSI_TLS
++#ifdef BLUESCSI_RAM_PEAKS
++    ram_peaks_paint_core1_stack(g_core1_tls_stack, sizeof(g_core1_tls_stack));
++#endif
+     multicore_launch_core1_with_stack(core1_handler, g_core1_tls_stack, sizeof(g_core1_tls_stack));
+ #else
+     multicore_launch_core1(core1_handler);
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt/btstack_config.h b/lib/BlueSCSI_platform_RP2MCU/bt/btstack_config.h
+new file mode 100644
+index 00000000..1ae25e12
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/bt/btstack_config.h
+@@ -0,0 +1,28 @@
++// BTstack settings for the BlueSCSI: Bluetooth Classic on the Pico 2 W's CYW43439.
++// Memory comes from the heap (HAVE_MALLOC): the radio is off unless bluescsi.ini asks for it,
++// and a boot with it off allocates nothing.
++#ifndef BTSTACK_CONFIG_H
++#define BTSTACK_CONFIG_H
++
++#define ENABLE_CLASSIC
++#define HAVE_MALLOC
++#define HAVE_EMBEDDED_TIME_MS
++#define HAVE_ASSERT
++#define ENABLE_PRINTF_HEXDUMP               // the SDK compiles its HCI dump; nothing calls it
++
++#define HCI_OUTGOING_PRE_BUFFER_SIZE        4
++#define HCI_ACL_CHUNK_SIZE_ALIGNMENT        4
++#define HCI_ACL_PAYLOAD_SIZE                (1021 + 4)
++#define MAX_NR_CONTROLLER_ACL_BUFFERS       3
++#define MAX_NR_CONTROLLER_SCO_PACKETS       3
++#define ENABLE_HCI_CONTROLLER_TO_HOST_FLOW_CONTROL
++#define HCI_HOST_ACL_PACKET_LEN             1024
++#define HCI_HOST_ACL_PACKET_NUM             3
++#define HCI_HOST_SCO_PACKET_LEN             120
++#define HCI_HOST_SCO_PACKET_NUM             3
++#define HCI_RESET_RESEND_TIMEOUT_MS         1000
++
++#define NVM_NUM_LINK_KEYS                   4
++#define NVM_NUM_DEVICE_DB_ENTRIES           4
++
++#endif
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+new file mode 100644
+index 00000000..c5eab9b5
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -0,0 +1,99 @@
++// Bluetooth radio on the Pico 2 W, first step: power it up beside Wi-Fi and SCSI and search for
++// devices, so the cost to the network and the disk can be measured before any profile is built.
++// bluescsi.ini [SCSI] Bluetooth = 0 off (default), 1 radio on, 2 radio on and searching without a
++// break (the heaviest load a search puts on the shared radio).
++// BTstack runs from the same polled async context as Wi-Fi, serviced by cyw43_arch_poll().
++#ifdef BLUESCSI_BT
++#include <btstack.h>
++#include <string.h>
++#include "BlueSCSI_log.h"
++#include "BlueSCSI_config.h"
++#include <minIni.h>
++#include <malloc.h>
++#include <unistd.h>
++
++extern char __HeapLimit;
++
++// Heap never yet handed out plus freed blocks: what a TLS connection (about 23 KB each) can still get.
++static int heap_free()
++{
++    return (int)(&__HeapLimit - (char *)sbrk(0)) + (int)mallinfo().fordblks;
++}
++
++#define SEEN_MAX 16
++#define SEARCH_UNITS 8      // 8 x 1.28 s
++
++static btstack_packet_callback_registration_t s_hci_cb;
++static int s_mode;
++static bd_addr_t s_seen[SEEN_MAX];
++static int s_nseen;
++static uint32_t s_rounds;
++
++static bool seen_before(const bd_addr_t a)
++{
++    for (int i = 0; i < s_nseen; i++)
++        if (memcmp(s_seen[i], a, sizeof(bd_addr_t)) == 0)
++            return true;
++    if (s_nseen < SEEN_MAX)
++        memcpy(s_seen[s_nseen++], a, sizeof(bd_addr_t));
++    return false;
++}
++
++static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
++{
++    (void)channel; (void)size;
++    if (type != HCI_EVENT_PACKET)
++        return;
++    switch (hci_event_packet_get_type(p))
++    {
++    case BTSTACK_EVENT_STATE:
++        if (btstack_event_state_get_state(p) == HCI_STATE_WORKING)
++        {
++            bd_addr_t a;
++            gap_local_bd_addr(a);
++            logmsg("Bluetooth: radio up, address ", bd_addr_to_str(a), ", free memory ", heap_free(), " bytes");
++            if (s_mode == 2)
++                gap_inquiry_start(SEARCH_UNITS);
++        }
++        break;
++    case GAP_EVENT_INQUIRY_RESULT:
++    {
++        bd_addr_t a;
++        gap_event_inquiry_result_get_bd_addr(p, a);
++        if (seen_before(a))
++            break;
++        char name[33] = "";
++        if (gap_event_inquiry_result_get_name_available(p))
++        {
++            int n = gap_event_inquiry_result_get_name_len(p);
++            if (n > 32) n = 32;
++            memcpy(name, gap_event_inquiry_result_get_name(p), n);
++            name[n] = 0;
++        }
++        logmsg("Bluetooth: found ", bd_addr_to_str(a), " class ",
++               (int)gap_event_inquiry_result_get_class_of_device(p), " \"", name, "\"");
++        break;
++    }
++    case GAP_EVENT_INQUIRY_COMPLETE:
++        // Logged sparingly: the SD log is written on the same core as SCSI.
++        if (++s_rounds % 30 == 1)
++            logmsg("Bluetooth: search ", (int)s_rounds, " done, ", s_nseen, " device(s) so far, free memory ", heap_free(), " bytes");
++        if (s_mode == 2)
++            gap_inquiry_start(SEARCH_UNITS);
++        break;
++    }
++}
++
++// After the network is up (cyw43_arch_init has run) and the SD card is mounted.
++void bt_radio_init()
++{
++    s_mode = (int)ini_getl("SCSI", "Bluetooth", 0, CONFIGFILE);
++    logmsg("Free memory before Bluetooth: ", heap_free(), " bytes");
++    if (s_mode <= 0)
++        return;
++    logmsg("Bluetooth: starting the radio", s_mode == 2 ? ", searching without a break" : "");
++    s_hci_cb.callback = &bt_event;
++    hci_add_event_handler(&s_hci_cb);
++    hci_power_control(HCI_POWER_ON);
++}
++#endif
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 292200f3..44d2981d 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -22,6 +22,9 @@
+ #include "BlueSCSI_log.h"
+ #include "BlueSCSI_config.h"
+ #include <minIni.h>
++#ifdef BLUESCSI_RAM_PEAKS
++#include "ram_peaks.h"
++#endif
+ 
+ #define MCT_VID         0x0711
+ #define MCT_PID         0x0230
+@@ -180,7 +183,7 @@ static bool wait_for(volatile bool *flag, uint32_t us)
+ // (LCR, MCR bits 0-1, MSR bits 4-7); each chip's own requests translate them.
+ 
+ #define SRING 1024
+-#define RRING_MCT 16384 // received bytes wait here, not on the 5160: a burst outruns its polling
++#define RRING_MCT 4096  // received bytes wait here, not on the 5160: a burst outruns its polling
+ #define RRING_WCH 4096  // smaller: every byte of RAM here comes out of the TLS heap
+ enum { CHIP_MCT = 1, CHIP_WCH = 2, CHIP_PL = 3 };
+ struct sport {
+@@ -340,6 +343,9 @@ static bool sp_xfer_cb(sport *p, uint8_t daddr, uint8_t ep_addr, xfer_result_t r
+                 if (sp_rused(p) == p->rmask) { p->rx_over++; continue; }
+                 p->rring[p->rr_head] = p->rx[i];
+                 p->rr_head = (p->rr_head + 1) & p->rmask;
++#ifdef BLUESCSI_RAM_PEAKS
++                peak_note(PEAK_SERIAL_RX, sp_rused(p));
++#endif
+                 p->rx_total++;
+             }
+             p->rx_pkts++;
+@@ -903,7 +909,7 @@ static int16_t s_snd_pkt[SND_PKT / 2] __attribute__((aligned(4)));
+ // Sound from the 5160 (vendor commands 1Ch 47h data, 48h format), kept as sent and converted to
+ // 48 kHz 16-bit stereo one packet at a time from the USB interrupt. One writer (the SCSI command,
+ // main loop) and one reader (the interrupt), so the two indices need no lock.
+-#define SNDRING 16384
++#define SNDRING 8192    // sets the delay: 0.74 s at 11 kHz 8-bit mono, before the VxD's own 8 KB
+ static uint8_t s_sring[SNDRING];
+ static volatile uint32_t s_shead, s_stail;      // free-running byte counts
+ static struct { uint16_t rate; uint8_t bits, ch; } s_sfmt = { 11025, 8, 1 };
+@@ -975,6 +981,9 @@ extern "C" int dock_sound_write(const uint8_t *b, int len)
+     for (int i = 0; i < len; i++) s_sring[(h + i) % SNDRING] = b[i];
+     __dmb();
+     s_shead = h + (uint32_t)len;
++#ifdef BLUESCSI_RAM_PEAKS
++    peak_note(PEAK_SOUND, snd_used());
++#endif
+     s_sfed_at = to_ms_since_boot(get_absolute_time());
+     return 0;
+ }
+@@ -1155,9 +1164,11 @@ static void snd_poll(uint32_t now)
+     if (snd.up && now - snd.last_log >= 10000)
+     {
+         if (snd.repeat) snd.sent = g_iso_repeat_sent;
+-        dlog("Sound: %lu packets in %lu ms (one per ms is full rate), %lu failed",
+-             (unsigned long)(snd.sent - snd.last_sent), (unsigned long)(now - snd.last_log),
+-             (unsigned long)(snd.failed - snd.last_failed));
++        // Only a shortfall is logged: each line is an SD write on the core that serves SCSI.
++        uint32_t sent = snd.sent - snd.last_sent, ms = now - snd.last_log;
++        if (snd.failed != snd.last_failed || sent < ms - ms / 50)
++            dlog("Sound: %lu packets in %lu ms (one per ms is full rate), %lu failed",
++                 (unsigned long)sent, (unsigned long)ms, (unsigned long)(snd.failed - snd.last_failed));
+         snd.last_log = now;
+         snd.last_sent = snd.sent;
+         snd.last_failed = snd.failed;
+@@ -1386,6 +1397,9 @@ extern "C" int dock_print_write(const uint8_t *b, int len)
+         s_pring[pr_head] = b[i];
+         pr_head = (pr_head + 1) & (PRING - 1);
+     }
++#ifdef BLUESCSI_RAM_PEAKS
++    peak_note(PEAK_PRINT, pr_used());
++#endif
+     return len;
+ }
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 03cdf130..c7ca46ee 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -879,8 +879,14 @@ extern "C" void usb_pegasus_poll()
+     if (g_wired_test) wired_test_report(now);
+     if (!peg.up || now - last < 30000) return;
+     last = now;
+-    if (peg.rx_frames != last_frames)
++    // A trouble count that moved is logged at once; the routine summary (every 10 minutes) only with
++    // Debug = 1, as each line is an SD write on the core that serves SCSI.
++    static uint32_t last_trouble, quiet;
++    uint32_t trouble = peg.rx_errors + peg.tx_drops + peg.tx_waits;
++    if (peg.rx_frames != last_frames && (trouble != last_trouble || (g_log_debug && ++quiet >= 20)))
+     {
++        quiet = 0;
++        last_trouble = trouble;
+         last_frames = peg.rx_frames;
+         plog("%s: received %lu frames, %lu B, %lu errors; sent %lu, %lu dropped, %lu waited",
+              chip_name(), (unsigned long)peg.rx_frames, (unsigned long)peg.rx_bytes, (unsigned long)peg.rx_errors,
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 138dd0f0..3f9afc4b 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -22,6 +22,9 @@
+ #include "scsiPhy.h"
+ #include "config.h"
+ #include "network.h"
++#ifdef BLUESCSI_RAM_PEAKS
++#include "ram_peaks.h"
++#endif
+ #include "log.h"
+ 
+ extern int platform_network_send(uint8_t *buf, size_t len);
+@@ -723,6 +726,9 @@ int scsiNetworkEnqueue(const uint8_t *buf, size_t len)
+ 	scsiNetworkInboundQueue.sizes[scsiNetworkInboundQueue.writeIndex] = len + 4;
+ 
+ 	scsiNetworkInboundQueue.writeIndex = next;
++#ifdef BLUESCSI_RAM_PEAKS
++	peak_note(PEAK_NET_QUEUE, (uint8_t)(next - scsiNetworkInboundQueue.readIndex + NETWORK_PACKET_QUEUE_SIZE) % NETWORK_PACKET_QUEUE_SIZE);
++#endif
+ 	if (inboundAt == 0)
+ 	{
+ 		inboundAt = s2s_getTime_ms();
+diff --git a/lib/SCSI2SD/src/firmware/network.h b/lib/SCSI2SD/src/firmware/network.h
+index c4533728..0b96b2a3 100644
+--- a/lib/SCSI2SD/src/firmware/network.h
++++ b/lib/SCSI2SD/src/firmware/network.h
+@@ -24,7 +24,7 @@ extern "C" {
+ #endif
+ 
+ #ifndef NETWORK_PACKET_QUEUE_SIZE
+-# define NETWORK_PACKET_QUEUE_SIZE   64		// must be <= 255; holds a burst while a slow host drains it
++# define NETWORK_PACKET_QUEUE_SIZE   24		// must be <= 255; holds a burst while a slow host drains it (13 seen at 100 KB/s)
+ #endif
+ 
+ #define NETWORK_PACKET_MAX_SIZE     1520
+diff --git a/lib/SCSI2SD/src/firmware/tls.c b/lib/SCSI2SD/src/firmware/tls.c
+index 118ce424..ce3aecd8 100644
+--- a/lib/SCSI2SD/src/firmware/tls.c
++++ b/lib/SCSI2SD/src/firmware/tls.c
+@@ -16,6 +16,7 @@
+ 
+ #include <stdio.h>
+ #include <string.h>
++#include <stdlib.h>
+ 
+ #include <pico/rand.h>
+ 
+@@ -28,7 +29,8 @@
+ 
+ #include "tls.h"
+ 
+-struct tls_context_entry tls_contexts[TLS_CONTEXT_COUNT] = { 0 };
++// Allocated by the first TLS command: about 24 KB that a BlueSCSI with no TLS device never needs.
++struct tls_context_entry *tls_contexts;
+ 
+ // private x509 decoder state
+ struct br_x509_insecure_context {
+@@ -66,7 +68,8 @@ void scsiTLSInit()
+ {
+ 	LOGMSG_F("Initializing TLS", 0);
+ 
+-	memset(&tls_contexts, 0, sizeof(tls_contexts));
++	if (tls_contexts)
++		memset(tls_contexts, 0, TLS_CONTEXT_COUNT * sizeof(*tls_contexts));
+ }
+ 
+ int scsiTLSCommand()
+@@ -79,6 +82,15 @@ int scsiTLSCommand()
+ 
+ 	DBGMSG_F("------ in scsiTLSCommand with command 0x%02x (size %d)", command, size);
+ 
++	if (!tls_contexts && !(tls_contexts = calloc(TLS_CONTEXT_COUNT, sizeof(*tls_contexts))))
++	{
++		LOGMSG_F("TLS: no memory for a context", 0);
++		scsiDev.status = CHECK_CONDITION;
++		scsiDev.target->sense.code = ABORTED_COMMAND;
++		scsiDev.phase = STATUS;
++		return 1;
++	}
++
+ 	switch (command) {
+ 	case SCSI_TLS_CMD:
+ 		tls_id = scsiDev.cdb[2];
+diff --git a/lib/SCSI2SD/src/firmware/tls.h b/lib/SCSI2SD/src/firmware/tls.h
+index 68067749..8797bab2 100644
+--- a/lib/SCSI2SD/src/firmware/tls.h
++++ b/lib/SCSI2SD/src/firmware/tls.h
+@@ -71,7 +71,7 @@ struct tls_context_entry {
+ 	unsigned char iobuf[BR_SSL_BUFSIZE_MONO];
+ };
+ #define TLS_CONTEXT_COUNT 1
+-extern struct tls_context_entry tls_contexts[TLS_CONTEXT_COUNT];
++extern struct tls_context_entry *tls_contexts;
+ 
+ // root certificates loaded from the SD card by tlsLoadTrustAnchors()
+ extern const br_x509_trust_anchor *tls_trust_anchors;
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index a1cad5a6..928fecdb 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -68,6 +68,12 @@
+ #include "BlueSCSI_msc.h"
+ #include "BlueSCSI_blink.h"
+ #include "ROMDrive.h"
++#ifdef BLUESCSI_BT
++void bt_radio_init();
++#endif
++#ifdef BLUESCSI_RAM_PEAKS
++#include "ram_peaks.h"
++#endif
+ 
+ /* UNIT_TEST guard: expose static functions for testing */
+ #ifdef UNIT_TEST
+@@ -1204,6 +1210,9 @@ STATIC_TESTABLE void reinitSCSI()
+         platform_network_wifi_join(scsiDev.boardCfg.wifiSSID, scsiDev.boardCfg.wifiPassword, false);
+       else
+         logmsg("No Wi-Fi SSID or Password found. Use the BlueSCSI Wi-Fi DA to configure the network.");
++#ifdef BLUESCSI_BT
++      bt_radio_init();
++#endif
+     }
+     else
+     {
+@@ -1771,6 +1780,9 @@ extern "C" void bluescsi_main_loop(void)
+ 
+   platform_reset_watchdog();
+   platform_poll();
++#ifdef BLUESCSI_RAM_PEAKS
++  ram_peaks_poll();
++#endif
+   diskEjectButtonUpdate(true);
+   blink_poll();
+ 
+diff --git a/src/BlueSCSI_config.h b/src/BlueSCSI_config.h
+index 4e5a51cb..64eab5f9 100644
+--- a/src/BlueSCSI_config.h
++++ b/src/BlueSCSI_config.h
+@@ -61,7 +61,7 @@
+ 
+ // Log buffer size in bytes, must be a power of 2
+ #ifndef LOGBUFSIZE
+-#define LOGBUFSIZE 16384
++#define LOGBUFSIZE 8192
+ #endif
+ #define LOG_SAVE_INTERVAL_MS 1000
+ 
+diff --git a/src/proxy/lwipopts.h b/src/proxy/lwipopts.h
+index 19db8202..5f569b52 100644
+--- a/src/proxy/lwipopts.h
++++ b/src/proxy/lwipopts.h
+@@ -22,7 +22,18 @@
+ // Random query IDs only: a random source port could land in the range Windows uses
+ #define LWIP_DNS_SECURE             1
+ #define LWIP_IGMP                   0
+-#define LWIP_STATS                  0
++// Pool and heap peaks only, for the RAM high-water log (ram_peaks.cpp)
++#define LWIP_STATS                  1
++#define MEM_STATS                   1
++#define MEMP_STATS                  1
++#define LINK_STATS                  0
++#define ETHARP_STATS                0
++#define IP_STATS                    0
++#define IPFRAG_STATS                0
++#define ICMP_STATS                  0
++#define UDP_STATS                   0
++#define TCP_STATS                   0
++#define SYS_STATS                   0
+ 
+ #define MEM_ALIGNMENT               4
+ #define MEM_SIZE                    16384
+diff --git a/src/ram_peaks.cpp b/src/ram_peaks.cpp
+new file mode 100644
+index 00000000..7b3955ce
+--- /dev/null
++++ b/src/ram_peaks.cpp
+@@ -0,0 +1,61 @@
++// Logs the high-water marks every 5 minutes when one has risen: buffer peaks, the lowest free heap
++// seen, the deepest use of core 1's stack, and lwIP's pool peaks.
++#include "ram_peaks.h"
++#include "BlueSCSI_log.h"
++#include <malloc.h>
++#include <unistd.h>
++#include <pico/time.h>
++#ifdef BLUESCSI_PROXY
++#include "lwip/stats.h"
++#include "lwip/memp.h"
++#endif
++
++#define PAINT 0xC0DEFEEDu
++#define EVERY_MS (5u * 60u * 1000u)
++
++extern "C" { uint32_t g_peak[PEAK_COUNT]; }
++extern char __HeapLimit;
++
++static uint32_t *s_stack;
++static uint32_t s_stack_words;
++static int s_heap_min = 0x7fffffff;
++static uint32_t s_sum_logged;
++static uint32_t s_next_ms;
++
++extern "C" void ram_peaks_paint_core1_stack(uint32_t *stack, uint32_t bytes)
++{
++    s_stack = stack;
++    s_stack_words = bytes / 4;
++    for (uint32_t i = 0; i < s_stack_words; i++) stack[i] = PAINT;
++}
++
++static int stack_used()
++{
++    if (!s_stack) return 0;
++    uint32_t i = 0;
++    while (i < s_stack_words && s_stack[i] == PAINT) i++;   // grows down from the top
++    return (int)((s_stack_words - i) * 4);
++}
++
++extern "C" void ram_peaks_poll(void)
++{
++    int f = (int)(&__HeapLimit - (char *)sbrk(0)) + (int)mallinfo().fordblks;
++    if (f < s_heap_min) s_heap_min = f;
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if ((int32_t)(now - s_next_ms) < 0) return;
++    s_next_ms = now + EVERY_MS;
++
++    int st = stack_used();
++    int pool = 0, mem = 0;
++#if defined(BLUESCSI_PROXY) && MEMP_STATS
++    pool = lwip_stats.memp[MEMP_PBUF_POOL]->max;
++    mem = lwip_stats.mem.max;
++#endif
++    uint32_t sum = g_peak[0] + g_peak[1] + g_peak[2] + g_peak[3] + (uint32_t)st + (uint32_t)pool + (uint32_t)mem
++                   - (uint32_t)s_heap_min;
++    if (sum == s_sum_logged || !g_log_debug) return;
++    s_sum_logged = sum;
++    logmsg("RAM peaks: net queue ", (int)g_peak[PEAK_NET_QUEUE], " frames, serial ", (int)g_peak[PEAK_SERIAL_RX],
++           " B, printer ", (int)g_peak[PEAK_PRINT], " B, sound ", (int)g_peak[PEAK_SOUND],
++           " B, core1 stack ", st, " B, lwIP pool ", pool, " pbufs, lwIP heap ", mem, " B, lowest free heap ", s_heap_min, " B");
++}
+diff --git a/src/ram_peaks.h b/src/ram_peaks.h
+new file mode 100644
+index 00000000..8ce05ae8
+--- /dev/null
++++ b/src/ram_peaks.h
+@@ -0,0 +1,29 @@
++// High-water marks for the buffers we size ourselves, so each can be cut to what is used.
++#pragma once
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++enum {
++    PEAK_NET_QUEUE,     // DaynaPORT frames waiting for the 5160
++    PEAK_SERIAL_RX,     // dock serial receive ring, bytes
++    PEAK_PRINT,         // dock printer ring, bytes
++    PEAK_SOUND,         // dock sound ring, bytes
++    PEAK_COUNT
++};
++
++extern uint32_t g_peak[PEAK_COUNT];
++
++static inline void peak_note(int i, uint32_t v)
++{
++    if (v > g_peak[i]) g_peak[i] = v;
++}
++
++void ram_peaks_paint_core1_stack(uint32_t *stack, uint32_t bytes);
++void ram_peaks_poll(void);
++
++#ifdef __cplusplus
++}
++#endif
+-- 
+2.56.0.windows.4
+

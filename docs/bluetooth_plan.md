@@ -97,6 +97,13 @@ CMake libraries in `src/rp2_common/pico_btstack/CMakeLists.txt` and `pico_cyw43_
 | 4. A2DP headphones | needs the Pico-side mixer and the 5160 command path; heaviest CPU/RAM | highest |
 | 5. HFP mic | SCO patch, one firmware build, one headset (research doc 2) | last |
 
+Two setups, both supported (owner, 2026-12-14):
+- **No dock:** Wi-Fi carries the network and Bluetooth shares the radio with it. No extra hardware,
+  not even a USB cable; the case to aim for. Coexistence is the risk.
+- **Dock attached:** the wired adapter carries the network and the firmware leaves Wi-Fi while it has
+  link (`BlueSCSI_platform_network.cpp`), so Bluetooth has the radio to itself. Low risk; test it first.
+Sound reaches either output through the same 1C 47 commands, so DOCKSND.DRV needs no change.
+
 Recommended first test (step 1, no 5160 involvement beyond a normal boot):
 1. Build the existing firmware with `CYW43_ENABLE_BLUETOOTH=1`, BTstack Classic only, HCI power-on and
    inquiry scan. No profile, no pairing.

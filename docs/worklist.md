@@ -87,6 +87,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 
 ### BlueSCSI firmware
 
+- [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - get back ~160 KB for TLS, browser, Bluetooth; measure first. -> docs/bluescsi_ram_plan.md
 - [ ] **Flashing the BlueSCSI from Windows and from DOS (owner, 12-14)** *local* - Windows: pause DAYNAIOS.VXD, DOCKCOM.VXD and BSMON, restart, resume, done on the 5160; DOS: a 16-bit `TBGET` through the DOS ASPI driver. `card_flash.ps1` DOS route cannot work (TBGET is Win32). -> docs/next_session_2026_12_14.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
 
