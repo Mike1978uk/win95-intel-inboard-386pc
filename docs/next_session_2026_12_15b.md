@@ -17,6 +17,10 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
    over, can-send events, longest main-loop pass), behind `Debug = 1`. Three findings to explain:
    network stops while streaming, late first sound, Wi-Fi exit during a stream hangs the card.
    `docs/bluetooth_plan.md` "Step 2 first result".
+   Design to test after measuring (owner agreed 12-14): give Bluetooth its own lane, as dock sound has the USB
+   interrupt. Either SBC encoding and radio servicing on core 1 (idle except during TLS), or the radio chip
+   serviced by interrupt (SDK "threadsafe background" mode) instead of polling. The measurements decide which;
+   test that the network, SCSI and Wi-Fi are unaffected while the headset streams.
 2. Slow DaynaPORT recovery after a BlueSCSI restart (16 s to 10 min seen 12-14; BlueSCSI has wired link at 7 s).
 3. DOS: `DOCKWAV.COM` from the DOS boot entry with T130ASPI, owner present.
 4. Idle means idle: stop the dock sound stream when silent; poll serial/printer only while open.

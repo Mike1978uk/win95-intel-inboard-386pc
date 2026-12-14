@@ -182,3 +182,8 @@ Guard added (bt4): after the watchdog restart in bt3 the Pico W check read the s
 chip still running, and the boot ran with no network or Bluetooth. If the check fails, the radio is now powered
 down (WL_ON low 100 ms) and read again, with both readings logged.
 Also to do: volume (Windows device volume, AVRCP from the headset buttons); keys in the protected secrets file.
+
+Why the dock does not suffer and the headset does: the dock's sound is converted in the USB interrupt and
+needs nothing from the main loop; the headset's encoding, BTstack timers and radio polling all run in the main
+loop beside SCSI and the network, over a radio bus shared with Wi-Fi. Fix to test: a lane of its own for
+Bluetooth (core 1, or the radio serviced by interrupt), chosen from the measurements.
