@@ -1,67 +1,76 @@
-# Flash the 5160's BlueSCSI from the DOS boot: stage the image from Windows and read it back,
-# restart into DOS, restart the BlueSCSI there, check its log, and restart into Windows.
-#   pwsh tools\bluescsi\card_flash.ps1 C:\bs\P2H21_snd1.bin
-# The BlueSCSI's devices leave the SCSI bus while it restarts. Windows' SCSI layer does not
-# expect that and the machine crawls or restarts, so the restart happens under DOS only.
+# Flash the 5160's BlueSCSI from Windows: stage the image on its SD card and read it back, restart
+# the BlueSCSI so its bootloader flashes the image, then check its log for the image's FW Version.
+#   pwsh tools\bluescsi\card_flash.ps1 C:\bs\P2H21_snd2.bin
+# TBGET is a Win32 program, so there is no DOS route until a DOS Toolbox client exists.
+# The BlueSCSI's devices, the agent's own network among them, leave the bus for about 15-30 s
+# during the restart; the script waits for the agent to answer again.
 param([Parameter(Mandatory)][string]$Image,
-      [string]$Pattern = 'FW Version|Firmware update|attached|Serial|CH340|Sound|Parallel|failed|timeout',
-      [string]$WindowsHost = '192.168.68.71', [string]$DosHost = '192.168.68.62')
+      [string]$Pattern = 'FW Version|Firmware update|attached|Serial|CH340|Sound|Parallel|Wired|failed|timeout',
+      [string]$WindowsHost = '192.168.68.71')
 $ErrorActionPreference = 'Stop'
 $ctl = 'C:\Users\lycet\RiderProjects\V9x-Remote-Agent\scripts\v9xctl.ps1'
-$bootmode = Join-Path $PSScriptRoot '..\dosagent\bootmode.ps1'
-function Invoke-Win([string]$a, [int]$t = 400) {
+$sdName = 'BlueSCSI_Pico_2_DaynaPORT_o.bin'     # TBGET keeps 31 characters of a name: this is 31
+# A put has stopped part-way while TBGET exited 0, so the copy on the SD card is checked by size and
+# by read-back, never by exit code alone.
+function Invoke-Tb([string]$a, [int]$t = 900) {
     $r = & $ctl -EndpointHost $WindowsHost -ConnectTimeoutSeconds 60 exec -Application 'C:\TBGET.EXE' -Arguments $a -TimeoutSeconds $t -Json | ConvertFrom-Json
     if ($r.ExitCode -ne 0) { throw "TBGET $a failed: exit $($r.ExitCode) $($r.Stdout)" }
     $r.Stdout
 }
-# DOS programs run detached: the agent exits, V9XLOOP.BAT runs the job, the agent restarts.
-function Invoke-Dos([string]$bat, [string]$done, [int]$wait = 300) {
-    $f = Join-Path $env:TEMP 'bsflash.bat'
-    [IO.File]::WriteAllText($f, "@ECHO OFF`r`n$bat`r`nECHO DONE > $done`r`n")
-    $p = & $ctl -EndpointHost $DosHost put -Source $f -Destination 'C:\WINDOWS\TEMP\BSFLASH.BAT' -Json | ConvertFrom-Json
-    if (-not $p.Success) { throw 'could not stage BSFLASH.BAT' }
-    & $ctl -EndpointHost $DosHost exec -Application 'C:\WINDOWS\TEMP\BSFLASH.BAT' -Detach -WaitForFile $done -WaitSeconds $wait -Json | Out-Null
-}
+function Get-Staged { ([regex]"(?m)^\s*(\d+) file\s+(\d+) $([regex]::Escape($sdName))").Match((Invoke-Tb '1 5' 120)) }
+# A partial image on the SD card would be flashed at the next power-up: never leave one there.
+function Remove-Staged([string]$why) { Invoke-Tb "1 5 -del $sdName" 120 | Out-Null; throw "$why; the staged file was deleted" }
 
-# The image's own FW Version, to check that the BlueSCSI runs it afterwards
 $want = [regex]::Match([IO.File]::ReadAllText($Image, [Text.Encoding]::ASCII), '\d{4}\.\d\d\.\d\d-\w+ \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d').Value
 if (-not $want) { throw "no FW Version string in $Image" }
-"image: $Image, FW Version $want"
+$len = (Get-Item $Image).Length
+"image: $Image, $len bytes, FW Version $want"
+if ((Invoke-Tb '1 5' 120) -match 'BlueSCSI_\S*\.bin') { throw 'a firmware file is already on the SD card: look at it first' }
 
-# 1. Stage from Windows. Names from the image's md5: a failed upload or read-back cannot leave an
-#    older file under the name the next step uses. Not in C:\, whose 512 root entries fill up.
+# 1. Stage. 5160-side names from the image's md5 (8.3, in C:\WINDOWS\TEMP, not the crowded root).
 $tag = (Get-FileHash $Image -Algorithm MD5).Hash.Substring(0, 6)
 $fw = "C:\WINDOWS\TEMP\FW$tag.BIN"; $back = "C:\WINDOWS\TEMP\FB$tag.BIN"
 $p = & $ctl -EndpointHost $WindowsHost -ConnectTimeoutSeconds 60 put -Source $Image -Destination $fw -Json | ConvertFrom-Json
-if (-not $p.Success -or $p.Bytes -ne (Get-Item $Image).Length) { throw "upload of $Image to $fw failed" }
-Invoke-Win "1 5 -put $fw BlueSCSI_Pico_2_DaynaPORT_o.bin" | Out-Null
-$m = ([regex]'(?m)^\s*(\d+) file\s+(\d+) BlueSCSI_Pico_2_DaynaPORT_o\.bin').Match((Invoke-Win '1 5' 120))
+if (-not $p.Success -or $p.Bytes -ne $len) { throw "upload of $Image to $fw failed" }
+$s = [int](Measure-Command { Invoke-Tb "1 5 -put $fw $sdName" | Out-Null }).TotalSeconds
+$m = Get-Staged
 if (-not $m.Success) { throw 'staged image not listed' }
-Invoke-Win "1 5 $($m.Groups[1].Value) $back" | Out-Null
+if ([int64]$m.Groups[2].Value -ne $len) { Remove-Staged "only $($m.Groups[2].Value) of $len bytes reached the SD card" }
+Invoke-Tb "1 5 $($m.Groups[1].Value) $back" | Out-Null
 $fc = (& $ctl -EndpointHost $WindowsHost shell -Command "FC /B $fw $back" -TimeoutSeconds 300 -Json | ConvertFrom-Json).Stdout
-if ($fc -notmatch 'no differences') { throw "read-back differs: $fc" }
-'staged and verified on the SD card'
+if ($fc -notmatch 'no differences') { Remove-Staged "read-back differs: $fc" }
+"staged in $s s and verified"
 
-# 2. Into DOS; bootmode keeps the current Windows menu entry for the way back
-$entry = ([regex]'menudefault: ([A-Z0-9]+)').Match((& $bootmode status | Out-String)).Groups[1].Value
-& $bootmode dos
+# 2. Restart the BlueSCSI; its bootloader flashes the staged image
+$rb = Invoke-Tb '1 5 -reboot' 60
+if ($rb -notmatch 'reboot accepted') { throw "restart not accepted: $rb (the image stays staged for the next power-up)" }
+$t0 = Get-Date; $away = $false
+while (((Get-Date) - $t0).TotalSeconds -lt 600) {
+    $q = & $ctl info -EndpointHost $WindowsHost -ConnectTimeoutSeconds 5 -Json 2>$null | ConvertFrom-Json
+    if ($q -and $q.Success) { if ($away) { break } } else { $away = $true }
+    Start-Sleep 3
+}
+if (-not ($q -and $q.Success)) { throw 'the agent did not answer within 10 minutes of the restart: the 5160 needs a look' }
+"agent back after $([int]((Get-Date) - $t0).TotalSeconds) s"
 
-# 3. Restart the BlueSCSI under DOS; the bootloader flashes the staged image
-Invoke-Dos 'C:\TBGET.EXE 1 5 -reboot > C:\WINDOWS\TEMP\BSRB.TXT' 'C:\WINDOWS\TEMP\BSRB.OK' 120
-'BlueSCSI restart sent; waiting 60 s'
-Start-Sleep 60
-$list = Join-Path $env:TEMP 'bsflash_list.txt'
-Invoke-Dos 'C:\TBGET.EXE 1 5 > C:\WINDOWS\TEMP\BSLIST.TXT' 'C:\WINDOWS\TEMP\BSLIST.OK'
-& $ctl -EndpointHost $DosHost get -Source 'C:\WINDOWS\TEMP\BSLIST.TXT' -Destination $list -Json | Out-Null
-$li = ([regex]'(?m)^\s*(\d+) file\s+\d+ log\.txt').Match((Get-Content $list -Raw)).Groups[1].Value
-if (-not $li) { throw "log.txt not listed: $(Get-Content $list -Raw)" }
-Invoke-Dos "C:\TBGET.EXE 1 5 $li C:\WINDOWS\TEMP\BSLOG.TXT > NUL" 'C:\WINDOWS\TEMP\BSLOG.OK'
+# 3. Check the log for this image's version and that the staged file is gone
+Start-Sleep 15
+$list = Invoke-Tb '1 5' 120
+$li = ([regex]'(?m)^\s*(\d+) file\s+\d+ log\.txt').Match($list).Groups[1].Value
+if (-not $li) { throw "log.txt not listed: $list" }
+Invoke-Tb "1 5 $li C:\WINDOWS\TEMP\BSLOG.TXT" 120 | Out-Null
 $log = Join-Path $env:TEMP 'card_flash_log.txt'
-& $ctl -EndpointHost $DosHost get -Source 'C:\WINDOWS\TEMP\BSLOG.TXT' -Destination $log -Json | Out-Null
+& $ctl -EndpointHost $WindowsHost get -Source 'C:\WINDOWS\TEMP\BSLOG.TXT' -Destination $log -Json | Out-Null
 Get-Content $log | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' }
-$ok = (Get-Content $log -Raw) -match [regex]::Escape($want)
-if ($ok) { "BlueSCSI runs FW Version $want" } else { Write-Warning "BlueSCSI does not report FW Version ${want}: staying in DOS for a look" ; return }
-
-# 4. Back into Windows on the entry it came from
-& $bootmode windows -WindowsEntry $entry
-"log: $log"
+if ($list -match [regex]::Escape($sdName)) { Write-Warning 'the staged file is still on the SD card: the bootloader did not take it' }
+# The log's FW Version time is a few seconds later than the string found in the image, so the two
+# are compared as times, within a minute.
+$fmt = 'MMM d yyyy HH:mm:ss'
+function Get-BuildTime([string]$v) {
+    $t = ($v -replace '^\S+ ', '') -replace '\s+', ' '
+    [datetime]::ParseExact($t, $fmt, [Globalization.CultureInfo]::InvariantCulture)
+}
+$got = [regex]::Match((Get-Content $log -Raw), 'FW Version: (\d{4}\.\d\d\.\d\d-\w+ \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d)').Groups[1].Value
+if (-not $got) { throw "no FW Version line in the log: $log" }
+if ([math]::Abs(((Get-BuildTime $got) - (Get-BuildTime $want)).TotalSeconds) -le 60) { "BlueSCSI runs FW Version $got" }
+else { throw "BlueSCSI reports FW Version $got, not ${want}: log at $log" }
