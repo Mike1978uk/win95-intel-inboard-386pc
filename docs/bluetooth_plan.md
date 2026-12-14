@@ -138,3 +138,13 @@ end on a Pico W is not shown anywhere found. Ask Kevin (`kevin-moonlight-is-a-co
 9. Sources thin: BTstack coexistence and PAN on Pico are unreported; everything in section 1's
    estimates is a guess until a library-only build is measured.
 10. One owner-visible rule: card stays LEAN until asked; BT is another optional feature, not default.
+
+## Step 1 result (2026-12-14, card, dock attached, wired network)
+
+Image `P2H21_bt2`, `Bluetooth = 2`: radio up 1.5 s after start; free heap 150 KB, the same as with the radio off.
+Found by name within 18 s: "Goodmans Metallic ENC TWS" (`42:4A:F7:86:05:92`, class 0x240404 headset) and the
+owner's phone. Names need a remote name request after the search; the search reply carried none.
+Open: after the first restart with the radio searching, the 5160 was off the network for about 2 minutes (the
+BlueSCSI had wired link at 7 s); the next restart was normal. Try the 3Com agent (.62) first if it recurs.
+Owner: search only on request, 20-30 s, from the tray; the radio stays off (`Bluetooth = 0`) until then.
+Next: pairing (just-works, key in flash away from the ROM-drive area), A2DP stream from the DOCKSND path, tray.

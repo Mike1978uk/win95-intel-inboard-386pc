@@ -1,0 +1,112 @@
+From 3945cc5cd23e5aed57d457d1811edcab53a65ce8 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 14 Dec 2026 16:58:58 +0000
+Subject: [PATCH] Name the Bluetooth devices a search finds
+
+A search reply need not carry the name: ask each new device once
+the search ends, then search again.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp | 53 +++++++++++++++++++----
+ 1 file changed, 44 insertions(+), 9 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+index c5eab9b5..af6c8777 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -25,20 +25,39 @@ static int heap_free()
+ 
+ static btstack_packet_callback_registration_t s_hci_cb;
+ static int s_mode;
+-static bd_addr_t s_seen[SEEN_MAX];
++// Devices found; a search reply need not carry the name, so each is asked for it once the search ends.
++static struct { bd_addr_t a; uint8_t psrm; uint16_t clk; bool named; } s_seen[SEEN_MAX];
+ static int s_nseen;
++static bool s_asking;
+ static uint32_t s_rounds;
+ 
+-static bool seen_before(const bd_addr_t a)
++static int find_seen(const bd_addr_t a)
+ {
+     for (int i = 0; i < s_nseen; i++)
+-        if (memcmp(s_seen[i], a, sizeof(bd_addr_t)) == 0)
+-            return true;
+-    if (s_nseen < SEEN_MAX)
+-        memcpy(s_seen[s_nseen++], a, sizeof(bd_addr_t));
++        if (memcmp(s_seen[i].a, a, sizeof(bd_addr_t)) == 0)
++            return i;
++    return -1;
++}
++
++// Asks the next unnamed device for its name; false when none is left.
++static bool ask_next_name()
++{
++    for (int i = 0; i < s_nseen; i++)
++        if (!s_seen[i].named)
++        {
++            s_seen[i].named = true;
++            s_asking = gap_remote_name_request(s_seen[i].a, s_seen[i].psrm, s_seen[i].clk | 0x8000) == 0;
++            if (s_asking) return true;
++        }
+     return false;
+ }
+ 
++static void search_again()
++{
++    if (s_mode == 2 && !ask_next_name())
++        gap_inquiry_start(SEARCH_UNITS);
++}
++
+ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+ {
+     (void)channel; (void)size;
+@@ -60,8 +79,12 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+     {
+         bd_addr_t a;
+         gap_event_inquiry_result_get_bd_addr(p, a);
+-        if (seen_before(a))
++        if (find_seen(a) >= 0 || s_nseen >= SEEN_MAX)
+             break;
++        int k = s_nseen++;
++        memcpy(s_seen[k].a, a, sizeof(bd_addr_t));
++        s_seen[k].psrm = gap_event_inquiry_result_get_page_scan_repetition_mode(p);
++        s_seen[k].clk = gap_event_inquiry_result_get_clock_offset(p);
+         char name[33] = "";
+         if (gap_event_inquiry_result_get_name_available(p))
+         {
+@@ -69,6 +92,7 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+             if (n > 32) n = 32;
+             memcpy(name, gap_event_inquiry_result_get_name(p), n);
+             name[n] = 0;
++            s_seen[k].named = true;
+         }
+         logmsg("Bluetooth: found ", bd_addr_to_str(a), " class ",
+                (int)gap_event_inquiry_result_get_class_of_device(p), " \"", name, "\"");
+@@ -78,10 +102,21 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+         // Logged sparingly: the SD log is written on the same core as SCSI.
+         if (++s_rounds % 30 == 1)
+             logmsg("Bluetooth: search ", (int)s_rounds, " done, ", s_nseen, " device(s) so far, free memory ", heap_free(), " bytes");
+-        if (s_mode == 2)
+-            gap_inquiry_start(SEARCH_UNITS);
++        search_again();
++        break;
++    case HCI_EVENT_REMOTE_NAME_REQUEST_COMPLETE:
++    {
++        bd_addr_t a;
++        hci_event_remote_name_request_complete_get_bd_addr(p, a);
++        if (hci_event_remote_name_request_complete_get_status(p) == 0)
++            logmsg("Bluetooth: ", bd_addr_to_str(a), " is \"", hci_event_remote_name_request_complete_get_remote_name(p), "\"");
++        else
++            logmsg("Bluetooth: ", bd_addr_to_str(a), " did not give its name");
++        s_asking = false;
++        search_again();
+         break;
+     }
++    }
+ }
+ 
+ // After the network is up (cyw43_arch_init has run) and the SD card is mounted.
+-- 
+2.56.0.windows.4
+

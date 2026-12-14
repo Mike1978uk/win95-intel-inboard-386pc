@@ -44,3 +44,4 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 0051 adds the ACP45EUZ's PL2303 serial and PL2305 printer drivers, USB guards in place of halts, and sound from the 5160 (`DockSound = 1` in `bluescsi.ini`; 1Ch 48h format, 47h data). The serial loop test is gone for good.
 0052 plays the last sample of a sound and counts only packets where sound ran dry (`wav2`, on the card 12-14).
 0053: free 113 KB of RAM (buffers sized from measured peaks), routine logs behind Debug, Bluetooth radio step 1 (off by default)
+0054: Bluetooth search names the devices it finds (radio found the owner's headset and phone by name)
