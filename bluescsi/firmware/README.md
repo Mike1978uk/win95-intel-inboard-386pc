@@ -45,3 +45,4 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 0052 plays the last sample of a sound and counts only packets where sound ran dry (`wav2`, on the card 12-14).
 0053: free 113 KB of RAM (buffers sized from measured peaks), routine logs behind Debug, Bluetooth radio step 1 (off by default)
 0054: Bluetooth search names the devices it finds (radio found the owner's headset and phone by name)
+0055: Bluetooth headset playback (Bluetooth = 3, heard on the card; network stops while streaming, open) and a guard for the Pico W check after a watchdog restart

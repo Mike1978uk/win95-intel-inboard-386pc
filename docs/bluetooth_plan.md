@@ -154,3 +154,31 @@ Pairing design (owner, 2026-12-14): the Pico keeps each paired device's address,
 (~100 B each); the tray lists them, with Forget. Known devices are called by address, no search. The link is
 made when the 5160 opens the dock sound device with the headset as output, held for a grace period after the
 sound stops (setting, ~30 s), then dropped and the radio switched off until the next open (doorbell).
+
+Stored devices and secrets (owner, 2026-12-14): paired devices are one line each (address, name, link key),
+like the Wi-Fi password. Secrets live in their own file (e.g. `secrets.ini`) that the Toolbox and any network
+share never list or serve, as protected system files elsewhere; `bluescsi.ini` stays shared for settings.
+Secrets change only through explicit commands (set Wi-Fi, pair, forget) that write but never read back.
+Today the Toolbox shares the SD root, so `bluescsi.ini` and its Wi-Fi password are readable from the 5160.
+
+## Step 2 first result: headset plays (2026-12-14, card, dock attached)
+
+`Bluetooth = 3`, `BluetoothDevice = 42:4A:F7:86:05:92`, `BluetoothTone = 1`. Images `P2H21_bt3`, `P2H21_bt4`.
+Proven: the Pico paired (just-works, key in RAM only), connected, agreed SBC at 44.1 kHz and streamed a 441 Hz
+tone the owner heard in the headset, continuously; the dock got silence meanwhile (`g_bt_audio`). No extra
+hardware. Tone too loud: a quarter of full scale with no volume control.
+
+Not usable yet; three findings for one measuring build (per-second: timer ticks, frames encoded, packets
+handed over, can-send events, longest main-loop pass), first next session:
+1. bt3 called the headset at 3.8 s; leaving Wi-Fi for the wire at 6.8 s while audio ran stalled the main loop;
+   watchdog bus reset at 25 s, restart at 40 s (`err.txt`). The 5160 hung on its disk meanwhile.
+2. bt4 called at 18.8 s, after the network settled: no stall, SCSI and the Toolbox kept working, but the
+   DaynaPORT network (.71) stopped while the headset streamed; the 3Com (.62) was fine.
+3. The tone was heard well after "playing" was logged.
+All three suggest the Bluetooth work starving or blocking the network polling on the same core and the shared
+radio bus. Status 4 (page timeout) when the headset was off: expected.
+
+Guard added (bt4): after the watchdog restart in bt3 the Pico W check read the shared pin wrong with the radio
+chip still running, and the boot ran with no network or Bluetooth. If the check fails, the radio is now powered
+down (WL_ON low 100 ms) and read again, with both readings logged.
+Also to do: volume (Windows device volume, AVRCP from the headset buttons); keys in the protected secrets file.
