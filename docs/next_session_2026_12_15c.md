@@ -79,3 +79,6 @@ The link held; the card, SCSI and the network stayed up.
 
 Next: 1. dock-only 100 s for the ping baseline; 2. delay at first sound; 3. shutdown faults with the owner present;
 4. taskbar controls (off by default, dock or headset, search, pair, Forget), keys kept over a restart.
+- Shutdown with the new `.DRV`, after 105 s of sound: clean (owner, Start > Shut Down). One pass: the 06E7:0B60 crash
+  needs a few more clean ones to call it cured, and the "please wait" hang with no sound played is not retested.
+  New driver published in `dist/docksnd/` (md5 f88313c2).
