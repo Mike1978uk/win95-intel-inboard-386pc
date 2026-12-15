@@ -102,3 +102,6 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 - [x] **#50 Print to the Epson ET-2850 through the Pico** (owner 12-06, done 12-10) - Win95 prints with no prompt on port `BLUESCSI:` (`BSMON.DLL`, DeskJet 500C driver), over Wi-Fi and the wire; printer off gives `FAILED.PWG` in under 100 s. -> docs/captures/2026-12-10_bsmon_print/README.md
 - [x] **#50 Tray link icon** (owner 12-07, done 12-10) - socket on the wire, bars on Wi-Fi (firmware 0037, `dntray.c`).
 - [x] **#50 USB serial cable (CH340)** - dropped by the owner 12-14: not needed, serial tested other ways; `DockSerialLoop = 0`.
+- [x] **#50 Windows sound on a Bluetooth headset** (owner 12-06, done 12-15) - 100 s heard clean through the Pico's own radio, dock attached. -> docs/bluetooth_plan.md
+- [x] **#50 Card lost when the headset connects** (owner 12-14, done 12-15) - the hang was our dock printer driver looping on a bad USB reply, now bounded; the radio runs on core 1 (firmware 0056). -> docs/bluetooth_plan.md
+- [x] **#50 Dock sound driver stalls part-way** (done 12-15) - a wake-up lost when it fired early; 100 s plays to the end, published in `dist/docksnd/`. -> docs/next_session_2026_12_15c.md
