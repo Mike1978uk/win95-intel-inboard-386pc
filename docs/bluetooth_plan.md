@@ -187,3 +187,27 @@ Why the dock does not suffer and the headset does: the dock's sound is converted
 needs nothing from the main loop; the headset's encoding, BTstack timers and radio polling all run in the main
 loop beside SCSI and the network, over a radio bus shared with Wi-Fi. Fix to test: a lane of its own for
 Bluetooth (core 1, or the radio serviced by interrupt), chosen from the measurements.
+
+## Logs re-read (2026-12-15): the hang was ours, the "stopped network" is unproven
+
+From `err.txt`, `lastlog2.txt` and `lastlog3.txt` on the SD card; no card run needed.
+
+- The bt3 hang was not Bluetooth. The watchdog's stack dump, matched to the build, is `lp_open` in `usb_dock.cpp`,
+  the driver for the second dock's Prolific printer port. It steps through the USB descriptor by its length byte;
+  a failed USB transfer left zeros, so it never ended, and SCSI and both network routes went with it.
+  `sp_open`, `uss_open` and the wired adapter's open had the same unguarded walk.
+- bt4 never starved the main loop: for the 160 s the headset played, the USB interrupt rate stayed at about 2,000/s.
+- "The network stops while it streams" is unproven. The headset was called at 18.8 s, before Windows was up, so the
+  DaynaPORT address was never seen working first. The slow recovery seen with Bluetooth off explains it equally well.
+- Nothing capped the sound owed after a stall, so a stall became lasting delay.
+
+Build in progress (bt5), chosen by the owner's aim that the card is never lost:
+- Every descriptor walk is bounded.
+- With `Bluetooth` on, core 1 services the radio from its lowest interrupt (BTstack, SBC encoder, Wi-Fi receive);
+  with it off the firmware runs as before. Log lines and Wi-Fi frames pass to core 0 through queues.
+- The headset is called when the 5160 opens the sound device. The stream suspends 5 s after the last sound and the
+  link drops after 30 s.
+- A start or a stream that hangs the card leaves Bluetooth off at the next boot.
+- Counters per stream: time to first packet, longest timer gap, longest wait to send, longest main-loop pass.
+
+To test: network known good first, then play a sound with the headset on.
