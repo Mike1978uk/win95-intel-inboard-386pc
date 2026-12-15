@@ -200,6 +200,18 @@ How: sound packets are queued from the USB interrupt, and network transfers are 
 
 Test tone proven. Windows 95 sound proven on the 5160 (2026-12-14): a second wave-out device, "BlueSCSI dock sound", played an 11 kHz WAV through the dock's speakers, clean ([`dist/docksnd/`](../dist/docksnd/README.md), [design and results](../docs/dock_sound_plan.md)). It needs firmware `wav2` (patches 0051-0052) and `DockSound = 1`. A buffer is returned up to 2 s before it is heard; 22 KB/s cap until the bus rate is measured. The DOS player `DOCKWAV.COM` is built, not yet run. The Targus dock's microphone input is not used yet.
 
+## Bluetooth headset (2026-12-15)
+
+Windows 95 sound played on a Bluetooth headset through the Pico 2 W's own radio, with no extra hardware: 100 s of
+scales, heard clean. The card, the disk and the wired network stayed up. It uses the same Windows sound device as
+the dock ([`dist/docksnd/`](../dist/docksnd/)).
+
+Set by hand in `bluescsi.ini` for now: `Bluetooth = 3` and `BluetoothDevice = <address>`. Off by default.
+
+Known limits: the dock must be attached; the network is slower while sound plays (14 of 118 pings lost); the headset
+pairs again after each restart; the delay before the first sound is not measured. Not tested: no dock, with Wi-Fi and
+the headset sharing the radio. Details: [`docs/bluetooth_plan.md`](../docs/bluetooth_plan.md).
+
 ## The dock's ports from DOS and Windows (2026-12-13)
 
 | Piece | What it gives | Where |
@@ -247,6 +259,7 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 |---|---|
 | USB host (a USB dock's Ethernet, serial and printer; USB sticks; keyboard and mouse as devices behind the SCSI ID) | Dock Ethernet, serial and printer work from the 5160 (above). Next: DOS ports and a Windows COM2, then a Windows 95 sound driver and a player ([plan](../docs/dock_ports_dos_and_com2_plan.md), [sound](../docs/dock_sound_plan.md)); sticks not driven yet ([`bluescsi/USB_PLAN.md`](../bluescsi/USB_PLAN.md)) |
 | Printing to a network printer: Win95 prints with an in-box HP DeskJet 500C driver, the board converts to the printer's own raster and sends it over IPP | Done: Windows 95 prints through the board to a network printer (see "Printing from Windows 95" above). Open: print status back to the print dialog ([plan](../docs/printing_via_pico_2026_12_07.md)) |
+| Bluetooth from the tray (on/off, pair, dock or headset) | Next ([`docs/worklist.md`](../docs/worklist.md)) |
 | Bluetooth gamepad, then a serial link, using the Pico 2 W's own radio | Planned, after USB storage ([`docs/worklist.md`](../docs/worklist.md)) |
 | TLS offload: the board does the encryption, the PC keeps TCP. Idea from @andrew-hoffman | Assessed only; nothing built. Needs a Windows client and a Winsock shim ([`docs/bluescsi_tls_idea_2026_11_30.md`](../docs/bluescsi_tls_idea_2026_11_30.md)) |
 | DOS packet drivers: Chris Lenderman (@cml37) and Mike Brutman's `DP.COM` | Our DOS ASPI driver for the T130B is published ([`dist/t130b_aspi/`](../dist/t130b_aspi/README.md)); Brutman's packet driver, with our LUN option kept as a patch ([`drivers/daynaport/dpl/`](../drivers/daynaport/dpl/README.md)), got a DHCP lease and pings on the 5160 ([storage page](storage-drivers.md#dos-scsi-driver-for-the-t130b-t130aspisys)). Next: DOS printer and serial ports for the dock ([plan](../docs/dock_ports_dos_and_com2_plan.md)) |

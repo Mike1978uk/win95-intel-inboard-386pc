@@ -46,3 +46,4 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 0053: free 113 KB of RAM (buffers sized from measured peaks), routine logs behind Debug, Bluetooth radio step 1 (off by default)
 0054: Bluetooth search names the devices it finds (radio found the owner's headset and phone by name)
 0055: Bluetooth headset playback (Bluetooth = 3, heard on the card; network stops while streaming, open) and a guard for the Pico W check after a watchdog restart
+0056: Bluetooth runs on core 1, so SCSI and the wired network carry on while the headset plays; the headset is called when the 5160 opens the sound device and dropped 30 s after the last sound; remote control (AVRCP); USB descriptor walks bounded (a bad reply hung the card in the dock printer driver)

@@ -233,5 +233,6 @@ Controls decided (owner, 2026-12-15):
 - All of it from the taskbar item: Bluetooth on/off, output, search and pair on request, paired list, Forget.
 - The taskbar item covers the whole card: "BlueSCSI not found" when it is absent, "Dock: not connected" greyed out
   when there is no dock. It checks when opened, not by polling.
-- No boot-menu entry for the dock: callers report "not ready". `DOCK:` should fail at once, not after 20 s.
+- No boot-menu entry for the dock: callers report "not ready". `DOCK:` already does (`BSMON.C`
+  `dock_write`); the 20 s wait is for a printer that is there and takes nothing. Not tested with no dock.
 - Sound is accepted only while the dock is up, so the headset needs the dock today; lift that with the selector.

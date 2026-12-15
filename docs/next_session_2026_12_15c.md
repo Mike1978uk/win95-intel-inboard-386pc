@@ -30,8 +30,8 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 2. Headset silent: needs a stream that stays fed for over a minute. Either after item 1, or `BluetoothTone = 1` with
    the 5 s suspend lifted. The 12-14 tone came late in a 160 s stream, so time the first sound heard.
 3. Sound Blaster silent from Sound Recorder: not looked into; may be the same Windows session fault.
-4. The controls in `docs/bluetooth_plan.md` (taskbar item, one output at a time, off by default); `DOCK:` failing
-   at once with no dock.
+4. The controls in `docs/bluetooth_plan.md` (taskbar item, one output at a time, off by default); one run
+   with the dock unplugged.
 5. The guard that leaves Bluetooth off after a hang is untested. `.71` back 16, 39 and 31 s after restarts today.
 
 ## Late addition: driver fix built, not yet run
