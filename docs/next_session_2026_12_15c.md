@@ -64,3 +64,18 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 - STALL FIXED: new `DOCKSND.DRV` (f88313c2, 2,942 bytes) in place; `BEEPS.WAV` x3 and `BEEPL.WAV` all finished and closed
   (100 s file: buffers back after 99.2 s). Headset off. Fresh Windows as well as new driver, so not a pure A/B.
   Next: the same 100 s file with the headset on. Shutdown not yet retested with the new driver.
+
+## HEADSET PLAYS WINDOWS SOUND (12-15, owner's ear)
+
+`BEEPL.WAV` through `DOCKSND` to the headset, bt6 and the new `.DRV`: scales heard, "playing good", to the end of 105 s.
+The link held; the card, SCSI and the network stayed up.
+
+- Call to playing 1.68 s (with pairing), first packet 35 ms later. First sound came after "connected"; the owner's
+  gap was not timed: measure it, and whether a second sound on a held link starts at once.
+- `.71`: 14 of 118 pings lost, 52 over 60 ms. Worse than earlier runs, but those stalled and carried little sound;
+  there is no 100 s dock-only run with the new driver to compare. Do that first.
+- Longest wait to send 520 ms, 2.5 s of playing time dropped in 105 s (109,895 samples): the radio pauses now and then.
+- Longest main-loop pass 39 ms, encode 6.3 ms at worst, free memory 124 KB.
+
+Next: 1. dock-only 100 s for the ping baseline; 2. delay at first sound; 3. shutdown faults with the owner present;
+4. taskbar controls (off by default, dock or headset, search, pair, Forget), keys kept over a restart.
