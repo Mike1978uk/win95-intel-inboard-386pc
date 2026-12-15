@@ -7,19 +7,29 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 
 - Goal: headset sound without losing the card. Findings: end of `docs/bluetooth_plan.md`.
 - Card: second dock (AX88772, Prolific printer and serial, C-Media). `bluescsi.ini` has `Bluetooth = 3`,
-  `BluetoothTone = 0`. bt6 was being flashed when this was written: check `FW Version` in the log
-  (bt5 = 09:29:36, bt6 = 09:46:29). Recovery `C:\bs\P2H21_ram2.uf2`. Build: `C:\bs\build_p2h21bt.sh`.
+  `BluetoothTone = 0`. Runs bt6 (`FW Version` 09:46:31). Recovery `C:\bs\P2H21_ram2.uf2`. Build: `C:\bs\build_p2h21bt.sh`.
 - bt6 = bt5 plus the remote-control service (AVRCP) and "loudest sample" in the per-stream log line.
+
+## Results with bt6 (headset and dock)
+
+- The owner spotted it: the link drops because the sound stops arriving. Fed a 100 s file, Windows stopped after
+  about 5 s; the card then suspended after 5 s of silence and dropped the link 25 s later, as designed.
+- The same stall happens on the dock with the headset off, so it is our Windows driver (`DOCKSND.DRV`/`.VXD`),
+  not Bluetooth. Ping loss is no worse with the headset (1 of 134) than with the dock alone (3 of 55).
+- Real sound left the card (loudest sample 10752), remote control connected, headset volume 127 of 127, and the
+  headset still played nothing in about 5 s of sound (about 19 s with bt5).
+- Killing the player makes the driver send a format command, which calls the headset again for nothing
+  (loudest sample 0). Call on the first sound data, or ignore a format that follows a reset.
 
 ## Do next
 
-1. Headset silent. Suspect: it holds audio back longer than the 23 s streamed (the 12-14 tone came late in a
-   160 s stream). Headset on, play `C:\WINDOWS\TEMP\BEEPS.WAV` (11025 Hz 8-bit mono) several times back to back with
-   `C:\WINDOWS\TEMP\WAVPLAY.EXE`; read "remote control", "headset volume" and "loudest sample" in the log.
-   Loudest 0 = the fault is ours, before the encoder.
-2. `WAVPLAY` never finishes and the second run stops feeding after 4 s. Run the same file on the dock with the
-   headset off first: if it stalls there too, it is `DOCKSND`, not Bluetooth. Same run gives the ping loss of plain sound.
-3. Sound Blaster silent from Sound Recorder: not looked into.
-4. Then the controls in `docs/bluetooth_plan.md` (taskbar item, one output at a time, off by default), and
-   `DOCK:` failing at once with no dock.
-5. The guard that leaves Bluetooth off after a hang is untested. `.71` slow recovery: 16 s and 39 s today.
+1. `DOCKSND` stall: feeding stops after 4-19 s and `WAVPLAY` never finishes; needs no headset. Suspects, unread:
+   the driver's one-shot 50 ms timer and wake (`docksnd.c` `mover`/`wake`), the VxD's `ds_timer`/`ds_event` losing
+   a wake-up. It worked on 12-14, so first run the 12-14 `SCALE.WAV`, then again after a Windows restart: the
+   BlueSCSI has restarted under this Windows session four times today.
+2. Headset silent: needs a stream that stays fed for over a minute. Either after item 1, or `BluetoothTone = 1` with
+   the 5 s suspend lifted. The 12-14 tone came late in a 160 s stream, so time the first sound heard.
+3. Sound Blaster silent from Sound Recorder: not looked into; may be the same Windows session fault.
+4. The controls in `docs/bluetooth_plan.md` (taskbar item, one output at a time, off by default); `DOCK:` failing
+   at once with no dock.
+5. The guard that leaves Bluetooth off after a hang is untested. `.71` back 16, 39 and 31 s after restarts today.
