@@ -211,3 +211,27 @@ Build in progress (bt5), chosen by the owner's aim that the card is never lost:
 - Counters per stream: time to first packet, longest timer gap, longest wait to send, longest main-loop pass.
 
 To test: network known good first, then play a sound with the headset on.
+
+## bt5 on the card (2026-12-15): the card survives the headset; no sound heard yet
+
+Image `C:\bs\P2H21_bt5.bin` (md5 986bb795), second dock attached, wired network. `Bluetooth = 3`, `BluetoothTone = 0`.
+`.71` was confirmed working before any sound was played, which the 12-14 test lacked.
+
+- Boot with Bluetooth off: normal; `.71` back 16 s after the restart. The printer port gave "control request
+  unanswered for 2.5 s", as before the 12-14 hang, and this time the card carried on.
+- Boot with Bluetooth on: radio on core 1, up at 3.8 s; `.71` back 39 s after the restart.
+- Headset streaming about 39 s in four runs: `.71` lost 7 of 118 pings, `.62` none. No dock-only run to compare yet.
+  Longest main-loop pass 40 ms, longest encoder timer gap 17 ms, encode 5.4 ms at worst, free memory 125 KB.
+- Headset call to playing: 1.05, 0.32 and 1.96 s; first packet 26-36 ms after the stream starts.
+- Open: the headset connects and is sent packets at the right rate but the owner heard nothing.
+- Open: `WAVPLAY` never finished (killed at 60 s, twice); the second run stopped feeding after about 4 s.
+- Open: the dock driver refuses 16-bit stereo at 22 kHz, the format of `Jungle Windows Start`. Sound Recorder plays to
+  the first wave device (Sound Blaster) and the owner heard nothing from that either; not looked into.
+
+Controls decided (owner, 2026-12-15):
+- One output at a time, dock or headset, never both; Bluetooth is off, radio included, until turned on.
+- All of it from the taskbar item: Bluetooth on/off, output, search and pair on request, paired list, Forget.
+- The taskbar item covers the whole card: "BlueSCSI not found" when it is absent, "Dock: not connected" greyed out
+  when there is no dock. It checks when opened, not by polling.
+- No boot-menu entry for the dock: callers report "not ready". `DOCK:` should fail at once, not after 20 s.
+- Sound is accepted only while the dock is up, so the headset needs the dock today; lift that with the selector.
