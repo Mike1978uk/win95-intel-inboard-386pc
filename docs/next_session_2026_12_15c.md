@@ -50,7 +50,7 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
   (8A8h), so this fits but is not proven: the test is clean shutdowns after playing a sound.
 - 12-15, owner read the screen after the first stuck restart: the same error. A second restart, with no sound played
   since power-on, stuck the same way (screen not yet read). So the shutdown fault does not need a sound played, and
-  the DRV_FREE fix may not be the cure. The card's driver was an earlier build (2,808 bytes, 12-14 16:01), backed
+  the DRV_FREE fix may not be the cure. The card's driver was the published one (2,808 bytes, e23fc8f0), backed
   up as `C:\WINDOWS\TEMP\DOCKOLD.DRV`; `WININIT.INI` swaps in the new one (2,942 bytes) at the next Windows start.
 - Next: confirm the swap, play `BEEPS.WAV` x3 and `BEEPL.WAV`, restart. If it still faults, take `wave1=` out of
   SYSTEM.INI (`SNDBACK.BAT`) and restart: that says whether the driver is involved at all.

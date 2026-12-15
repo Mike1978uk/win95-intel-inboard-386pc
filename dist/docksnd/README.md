@@ -28,7 +28,7 @@ Copy `WAVPLAY.EXE` and `SCALE.WAV` to the PC and run `WAVPLAY.EXE SCALE.WAV` (11
 
 | File | Bytes | md5 |
 |---|---|---|
-| `DOCKSND.DRV` | 2808 | `e23fc8f0be01033f40e5e656f4457ad8` |
+| `DOCKSND.DRV` | 2942 | `f88313c26e1e188a79072a4ddf3f0510` |
 | `DOCKSND.VXD` | 14271 | `0b5bd2af3581b6514af7acea904b1db6` |
 | `WAVPLAY.EXE` | 4608 | `b28c52f87b7cca31eb547efc011ad775` |
 | `SCALE.WAV` | 57914 | `d1d46ed446f8f9d3eadf24ba445b49e4` |
