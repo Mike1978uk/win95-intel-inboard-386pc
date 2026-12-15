@@ -38,9 +38,13 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 
 - Likely cause of the stall, from reading `docksnd.c`: the 50 ms wake-up can fire before `timeSetEvent` returns; the
   mark set afterwards is never cleared and no other wake-up is set. Fixed in the source and built
-  (`drivers/docksnd/build/DOCKSND.DRV`, md5 076fd9be). NOT installed; the card still has the old one (e23fc8f0).
+  (`drivers/docksnd/build/DOCKSND.DRV`, md5 in the commit that follows). NOT installed; the card still has the old one (e23fc8f0).
 - The Windows restart to test it did not complete: for over 8 minutes both addresses answered ping and refused the
   agent's port. Either the shutdown is stuck (the killed players are a suspect) or Windows is waiting at a prompt;
   the screen decides. Nothing had been changed on the 5160.
 - Then: old driver on a fresh Windows, three plays of `BEEPS.WAV`; install the new one; restart; the same again plus
   `BEEPL.WAV` (100 s). Headset off.
+- Blue screen at shutdown seen by the owner on 12-14, after the sound driver went in: fatal exception 0D at 06E7:0B60,
+  16-bit code (`bsod_bt.jpg`, owner's photos). `DOCKSND.DRV` returned from DRV_FREE without waiting for its task or
+  its timer, so either could run in freed code; it now waits, 2 s at most. The address is past the end of our code
+  (8A8h), so this fits but is not proven: the test is clean shutdowns after playing a sound.

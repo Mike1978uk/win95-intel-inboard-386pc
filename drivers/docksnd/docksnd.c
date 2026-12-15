@@ -52,7 +52,7 @@ static HWAVE     h_wave;
 static DWORD     cb, cb_inst, cb_flags;
 static LPWAVEHDR q_head, q_tail;
 static DWORD     q_off;              /* bytes of q_head already taken */
-static UINT      timer;
+static volatile UINT timer;
 
 /* AX function, CX, DX, ES:BX = data. */
 static void vxd_call( WORD fn, WORD c_in, WORD d_in, void FAR *data )
@@ -277,10 +277,17 @@ LRESULT FAR PASCAL __export __loadds DriverProc( DWORD id, HDRVR hdrv, UINT msg,
     case DRV_LOAD:
         load_vxd();
         return( 1 );
-    case DRV_FREE:
+    case DRV_FREE: {
+        /* Windows frees this code on return: the mover task and a wake-up still due must both be
+         * finished with it first. Bounded, so a stuck task cannot hold up the shutdown. */
+        DWORD t0 = GetTickCount();
         quit = TRUE;
+        reset_queue();
         if( task ) mmTaskSignal( task );
+        while( (task || timer) && GetTickCount() - t0 < 2000 ) Yield();
+        Yield();                                /* the task's last instructions after it clears `task` */
         return( 1 );
+    }
     case DRV_OPEN:
     case DRV_CLOSE:
     case DRV_ENABLE:
