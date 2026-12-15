@@ -1,0 +1,784 @@
+From f228ee04d3ea8f4d61f90570e4d6c01de610028d Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Tue, 15 Dec 2026 09:47:47 +0000
+Subject: [PATCH] Run Bluetooth on core 1; bound USB descriptor walks
+
+A bad USB reply looped the dock printer driver and took the card down.
+With Bluetooth on, core 1 services the radio so SCSI and USB carry on.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |   2 +-
+ .../BlueSCSI_platform.cpp                     |   7 +
+ .../BlueSCSI_platform_network.cpp             |  39 ++
+ lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp     | 363 ++++++++++++++++--
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     |  26 +-
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  |   1 +
+ src/BlueSCSI.cpp                              |   4 +
+ 7 files changed, 395 insertions(+), 47 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 292a6063..41a10604 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -416,7 +416,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+         target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+             ${PICO_SDK_PATH}/lib/btstack/src/classic/btstack_link_key_db_memory.c)
+         target_include_directories(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/bt)
+-        target_link_libraries(BlueSCSI PRIVATE pico_btstack_classic pico_btstack_cyw43 pico_btstack_sbc_encoder)
++        target_link_libraries(BlueSCSI PRIVATE pico_btstack_classic pico_btstack_cyw43 pico_btstack_sbc_encoder pico_async_context_threadsafe_background)
+     endif()
+     set_target_properties(BlueSCSI PROPERTIES OUTPUT_NAME "BlueSCSI_Pico_2_DaynaPORT")
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index 098e3579..fd3bb1c9 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -1915,8 +1915,15 @@ void platform_poll()
+ #endif // ENABLE_AUDIO_OUTPUT_SPDIF
+ }
+ 
++#ifdef BLUESCSI_BT
++extern "C" void bt_restart_ok(void);
++#endif
++
+ void platform_reset_mcu()
+ {
++#ifdef BLUESCSI_BT
++    bt_restart_ok();
++#endif
+     watchdog_reboot(0, 0, 2000);
+ }
+ bool platform_has_i2c() {
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 8bf6c1f1..5a175446 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -277,11 +277,32 @@ bool platform_network_wifi_join(char *ssid, char *password, bool reconnect)
+ 	return (ret == 0);
+ }
+ 
++#ifdef BLUESCSI_BT
++// With Bluetooth on, the radio is serviced on core 1 and its callbacks arrive there; everything
++// past these points (the queues, lwIP, the log) belongs to core 0.
++bool bt_lane_rx(const uint8_t *buf, size_t len);
++void bt_lane_poll(void);
++static volatile bool s_link_up_due, s_link_down_due;
++#endif
++
+ void platform_network_poll()
+ {
+ 	static int last_network_status = CYW43_LINK_DOWN;
+ 	if (!network_in_use)
+ 		return;
++#ifdef BLUESCSI_BT
++	bt_lane_poll();
++	if (s_link_down_due)
++	{
++		s_link_down_due = false;
++		cyw43_cb_tcpip_set_link_down(&cyw43_state, CYW43_ITF_STA);
++	}
++	if (s_link_up_due)
++	{
++		s_link_up_due = false;
++		cyw43_cb_tcpip_set_link_up(&cyw43_state, CYW43_ITF_STA);
++	}
++#endif
+ 	char * ssid = scsiDev.boardCfg.wifiSSID;
+ 	// One link at a time: the same MAC on Wi-Fi and the wire would have the LAN's switches
+ 	// moving it between ports. Wi-Fi is left while the wire has link and joined again after.
+@@ -650,16 +671,34 @@ void cyw43_cb_process_ethernet(void *cb_data, int itf, size_t len, const uint8_t
+ 	wifi_last_rx = platform_millis();
+ 	if (usb_eth_active())
+ 		return;
++#ifdef BLUESCSI_BT
++	if (bt_lane_rx(buf, len))
++		return;
++#endif
+ 	platform_network_frame_in(buf, len);
+ }
+ 
+ void cyw43_cb_tcpip_set_link_down(cyw43_t *self, int itf)
+ {
++#ifdef BLUESCSI_BT
++	if (get_core_num() != 0)
++	{
++		s_link_down_due = true;
++		return;
++	}
++#endif
+ 	logmsg("Disassociated from Wi-Fi SSID \"",  (char *)self->ap_ssid,"\"");
+ }
+ 
+ void cyw43_cb_tcpip_set_link_up(cyw43_t *self, int itf)
+ {
++#ifdef BLUESCSI_BT
++	if (get_core_num() != 0)
++	{
++		s_link_up_due = true;
++		return;
++	}
++#endif
+ 	char *ssid = platform_network_wifi_ssid();
+ 
+ 	// The link is genuinely up, so stop watching for a stalled association.
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+index 2c214765..bef81c23 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -4,7 +4,13 @@
+ // break (the heaviest load a search puts on the shared radio), 3 headset: pair with and play to
+ // BluetoothDevice = <address> (as a search logs it). BluetoothTone = 1 plays a 441 Hz tone instead of
+ // the 5160's sound. The link key is kept in RAM only: after a restart the headset pairs again.
+-// BTstack runs from the same polled async context as Wi-Fi, serviced by cyw43_arch_poll().
++// The headset is called when the 5160 opens the sound device and let go HOLD_MS after the last sound.
++//
++// With Bluetooth on, core 1 services the radio from its lowest interrupt: BTstack, the SBC encoder
++// and Wi-Fi's receive side all run there, so neither a busy radio nor a stuck one holds up SCSI or
++// the USB port on core 0. Code in those callbacks must not log, touch the network queues or lwIP;
++// it passes them to core 0, which collects them in bt_lane_poll(). With Bluetooth off none of this
++// is set up and the radio is polled from the main loop.
+ #ifdef BLUESCSI_BT
+ #include <btstack.h>
+ #include <string.h>
+@@ -16,6 +22,12 @@
+ #include "classic/btstack_sbc_bluedroid.h"
+ #include <malloc.h>
+ #include <unistd.h>
++#include <stdarg.h>
++#include <stdio.h>
++#include <pico/cyw43_arch.h>
++#include <hardware/watchdog.h>
++#include <pico/async_context_threadsafe_background.h>
++#include "BlueSCSI_platform.h"
+ 
+ extern char __HeapLimit;
+ 
+@@ -25,17 +37,109 @@ static int heap_free()
+     return (int)(&__HeapLimit - (char *)sbrk(0)) + (int)mallinfo().fordblks;
+ }
+ 
++// --- core 1 to core 0: log lines and Wi-Fi frames. One writer (under the radio's lock), one reader.
++#define LOGQ 16
++static char s_lq[LOGQ][200];
++static volatile uint32_t s_lq_head, s_lq_tail;
++
++static void btlog(const char *fmt, ...)
++{
++    if (s_lq_head - s_lq_tail >= LOGQ) return;
++    va_list a;
++    va_start(a, fmt);
++    vsnprintf(s_lq[s_lq_head % LOGQ], sizeof(s_lq[0]), fmt, a);
++    va_end(a);
++    __dmb();
++    s_lq_head = s_lq_head + 1;
++}
++
++#define RXQ 8
++struct rx_frame { uint16_t len; uint8_t data[1520]; };
++static rx_frame *s_rxq;
++static volatile uint32_t s_rx_head, s_rx_tail;
++
++extern "C" bool bt_lane_rx(const uint8_t *buf, size_t len)
++{
++    if (!s_rxq) return false;
++    if (s_rx_head - s_rx_tail < RXQ && len <= sizeof(s_rxq[0].data))
++    {
++        rx_frame *f = &s_rxq[s_rx_head % RXQ];
++        f->len = (uint16_t)len;
++        memcpy(f->data, buf, len);
++        __dmb();
++        s_rx_head = s_rx_head + 1;
++    }
++    return true;
++}
++
++static async_context_threadsafe_background_t s_ctx;
++static volatile bool s_lane;
++static int s_mode;
++
++static void lane_start()    // on core 1, so its interrupts are core 1's
++{
++    async_context_threadsafe_background_config_t c = async_context_threadsafe_background_default_config();
++    if (!async_context_threadsafe_background_init(&s_ctx, &c)) return;
++    cyw43_arch_set_async_context(&s_ctx.core);
++    if (cyw43_arch_init() == 0) { s_lane = true; return; }
++    async_context_deinit(&s_ctx.core);
++}
++
++// Bluetooth must never cost the card: a mark that outlives a watchdog reset is set while the radio
++// starts and while it plays. A boot that finds it leaves Bluetooth off until the power is cycled.
++#define BT_MARK 0x42544F4Eu
++#define START_MS 8000
++#define SETTLED_MS 30000
++static inline void mark(bool busy) { watchdog_hw->scratch[0] = busy ? BT_MARK : 0; }
++
++// Before platform_network_init()
++void bt_lane_init()
++{
++    s_mode = (int)ini_getl("SCSI", "Bluetooth", 0, CONFIGFILE);
++    bool failed = watchdog_hw->scratch[0] == BT_MARK;
++    mark(false);
++    if (s_mode <= 0) return;
++    if (failed)
++    {
++        logmsg("Bluetooth: the card stopped last time with Bluetooth busy; off until the power is cycled");
++        s_mode = 0;
++        return;
++    }
++    mark(true);
++    watchdog_enable(START_MS, false);   // the main loop's own watchdog is not running yet
++    cyw43_arch_deinit();
++    platform_run_on_core1(lane_start);
++    if (s_lane)
++    {
++        s_rxq = (rx_frame *)malloc(RXQ * sizeof(rx_frame));
++        logmsg("Bluetooth: radio moved to core 1");
++        return;
++    }
++    logmsg("Bluetooth: core 1 could not take the radio, Bluetooth stays off");
++    s_mode = 0;
++    cyw43_arch_set_async_context(NULL);
++    cyw43_arch_init();
++    watchdog_disable();
++    mark(false);
++}
++
+ #define SEEN_MAX 16
+ #define SEARCH_UNITS 8      // 8 x 1.28 s
+ 
+ static btstack_packet_callback_registration_t s_hci_cb;
+ 
+ extern "C" volatile bool g_bt_audio;
++extern "C" uint32_t dock_sound_idle_ms();
++extern "C" void platform_network_frame_in(const uint8_t *buf, size_t len);
+ extern "C" void dock_sound_pull(int16_t *out, uint32_t frames, uint32_t out_rate);
+ 
+ // Headset (A2DP source), after BTstack's a2dp_source_demo
+ #define SBC_STORAGE 1030
+ #define AUDIO_MS 10
++#define BACKLOG_MS 60           // sound owed beyond this is dropped, or a stall becomes lasting delay
++#define PLAY_MS 5000            // silence after which the stream is suspended: no encoding, no traffic
++#define HOLD_MS 30000           // silence after which the link is dropped too
++#define RETRY_MS 10000
+ static bd_addr_t s_dev;
+ static bool s_tone;
+ static uint8_t s_sbc_caps[] = {
+@@ -50,7 +154,18 @@ static struct {
+     btstack_timer_source_t timer;
+     uint8_t storage[SBC_STORAGE]; uint16_t count; bool to_send;
+ } m;
++static uint16_t s_rc;
+ static int s_sine;
++// One stream's figures, logged when it ends and every 10 s with Debug = 1
++static struct { uint32_t start, first_ms, pkts, dropped, tick_max, wait_max, asked, enc_max_us, next_log; int loudest; } st;
++
++static void log_stats(const char *when)
++{
++    btlog("Bluetooth: %s %lu s: %lu packets, first after %lu ms, longest timer gap %lu ms, longest wait to send %lu ms, "
++          "encode %lu us, dropped %lu, loudest sample %d", when, (unsigned long)((btstack_run_loop_get_time_ms() - st.start) / 1000),
++          (unsigned long)st.pkts, (unsigned long)st.first_ms, (unsigned long)st.tick_max, (unsigned long)st.wait_max,
++          (unsigned long)st.enc_max_us, (unsigned long)st.dropped, st.loudest);
++}
+ 
+ static void make_audio(int16_t *pcm, int n)
+ {
+@@ -67,6 +182,9 @@ static void send_media()
+ {
+     int frame = s_enc->sbc_buffer_length(&s_enc_state);
+     uint8_t nf = m.count / frame;
++    uint32_t now = btstack_run_loop_get_time_ms();
++    if (!st.pkts++) st.first_ms = now - st.start;
++    if (now - st.asked > st.wait_max) st.wait_max = now - st.asked;
+     m.storage[0] = nf;
+     a2dp_source_stream_send_media_payload_rtp(m.cid, m.seid, 0, m.rtp, m.storage, m.count + 1);
+     m.rtp += nf * s_enc->num_audio_frames(&s_enc_state);
+@@ -83,20 +201,28 @@ static void audio_tick(btstack_timer_source_t *t)
+     m.missed += (ms * m.rate) % 1000;
+     while (m.missed >= 1000) { m.ready++; m.missed -= 1000; }
+     m.sent_at = now;
++    if (ms > st.tick_max) st.tick_max = ms;
++    uint32_t cap = (uint32_t)m.rate * BACKLOG_MS / 1000;
++    if (m.ready > cap) { st.dropped += m.ready - cap; m.ready = cap; }
++    if (g_log_debug && (int32_t)(now - st.next_log) >= 0) { st.next_log = now + 10000; log_stats("playing"); }
+     if (m.to_send) return;
+     unsigned per = s_enc->num_audio_frames(&s_enc_state);
+     uint16_t len = s_enc->sbc_buffer_length(&s_enc_state);
++    uint32_t t0 = time_us_32();
+     while (m.ready >= per && m.max_payload - m.count >= len)
+     {
+         static int16_t pcm[256 * 2];
+         make_audio(pcm, per);
++        for (unsigned i = 0; i < per; i++) if (pcm[2 * i] > st.loudest) st.loudest = pcm[2 * i];
+         s_enc->encode_signed_16(&s_enc_state, pcm, &m.storage[1 + m.count]);
+         m.count += len;
+         m.ready -= per;
+     }
++    if (time_us_32() - t0 > st.enc_max_us) st.enc_max_us = time_us_32() - t0;
+     if (m.count + len > m.max_payload)
+     {
+         m.to_send = true;
++        st.asked = now;
+         a2dp_source_stream_endpoint_request_can_send_now(m.cid, m.seid);
+     }
+ }
+@@ -104,32 +230,122 @@ static void audio_tick(btstack_timer_source_t *t)
+ static void audio_start()
+ {
+     m.max_payload = btstack_min(a2dp_max_media_payload_size(m.cid, m.seid), SBC_STORAGE);
++    memset(&st, 0, sizeof(st));
++    st.start = btstack_run_loop_get_time_ms();
++    st.next_log = st.start + 10000;
+     m.count = 0; m.to_send = false; m.sent_at = 0; m.missed = 0; m.ready = 0;
+     btstack_run_loop_remove_timer(&m.timer);
+     btstack_run_loop_set_timer_handler(&m.timer, audio_tick);
+     btstack_run_loop_set_timer(&m.timer, AUDIO_MS);
+     btstack_run_loop_add_timer(&m.timer);
+     g_bt_audio = true;
++    if (s_rc) avrcp_target_set_playback_status(s_rc, AVRCP_PLAYBACK_STATUS_PLAYING);
+ }
+ 
+ static void audio_stop()
+ {
+     btstack_run_loop_remove_timer(&m.timer);
++    if (g_bt_audio) log_stats("played");
+     g_bt_audio = false;
++    if (s_rc) avrcp_target_set_playback_status(s_rc, AVRCP_PLAYBACK_STATUS_PAUSED);
++}
++
++// Core 0 sets what it wants and rings the worker; the call itself is made on core 1.
++enum { WANT_NOTHING, WANT_LINK, WANT_PLAY };
++static volatile uint8_t s_want;
++static bool s_calling;
++static uint32_t s_call_at;
++static btstack_timer_source_t s_retry;
++
++static void call_or_drop()
++{
++    btstack_run_loop_remove_timer(&s_retry);
++    if (!s_want)
++    {
++        if (m.cid) a2dp_source_disconnect(m.cid);
++        return;
++    }
++    if (s_calling) return;
++    if (m.cid)
++    {
++        if (s_want == WANT_PLAY && !g_bt_audio) a2dp_source_start_stream(m.cid, m.seid);
++        if (s_want == WANT_LINK && g_bt_audio) a2dp_source_pause_stream(m.cid, m.seid);
++        return;
++    }
++    if (s_want != WANT_PLAY) return;
++    if (hci_get_state() == HCI_STATE_WORKING)
++    {
++        s_calling = true;
++        s_call_at = btstack_run_loop_get_time_ms();
++        btlog("Bluetooth: calling the headset %s", bd_addr_to_str(s_dev));
++        if (a2dp_source_establish_stream(s_dev, &m.cid) == ERROR_CODE_SUCCESS) return;
++        s_calling = false;
++        m.cid = 0;
++    }
++    btstack_run_loop_set_timer_handler(&s_retry, [](btstack_timer_source_t *) { call_or_drop(); });
++    btstack_run_loop_set_timer(&s_retry, RETRY_MS);
++    btstack_run_loop_add_timer(&s_retry);
++}
++
++static async_when_pending_worker_t s_want_worker = {
++    NULL, [](async_context_t *, async_when_pending_worker_t *) { call_or_drop(); }, false, NULL };
++
++static void retry_later()
++{
++    s_calling = false;
++    m.cid = 0;
++    if (s_want != WANT_PLAY) return;
++    btstack_run_loop_remove_timer(&s_retry);
++    btstack_run_loop_set_timer_handler(&s_retry, [](btstack_timer_source_t *) { call_or_drop(); });
++    btstack_run_loop_set_timer(&s_retry, RETRY_MS);
++    btstack_run_loop_add_timer(&s_retry);
++}
++
++// Remote control (AVRCP), which headsets expect of anything that plays to them: they read the
++// playing state from it and report their volume through it.
++static uint8_t s_sdp_rc_target[200], s_sdp_rc_control[200], s_sdp_id[100];
++
++static void rc_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
++{
++    (void)channel; (void)size;
++    if (type != HCI_EVENT_PACKET || hci_event_packet_get_type(p) != HCI_EVENT_AVRCP_META) return;
++    switch (p[2])
++    {
++    case AVRCP_SUBEVENT_CONNECTION_ESTABLISHED:
++    {
++        uint8_t status = avrcp_subevent_connection_established_get_status(p);
++        btlog("Bluetooth: remote control %s, status %d", status ? "refused" : "connected", status);
++        if (status) break;
++        s_rc = avrcp_subevent_connection_established_get_avrcp_cid(p);
++        avrcp_target_support_event(s_rc, AVRCP_NOTIFICATION_EVENT_PLAYBACK_STATUS_CHANGED);
++        avrcp_target_set_playback_status(s_rc, g_bt_audio ? AVRCP_PLAYBACK_STATUS_PLAYING : AVRCP_PLAYBACK_STATUS_PAUSED);
++        avrcp_controller_enable_notification(s_rc, AVRCP_NOTIFICATION_EVENT_VOLUME_CHANGED);
++        break;
++    }
++    case AVRCP_SUBEVENT_CONNECTION_RELEASED:
++        s_rc = 0;
++        break;
++    case AVRCP_SUBEVENT_PLAY_STATUS_QUERY:
++        avrcp_target_play_status(s_rc, 0, 0, g_bt_audio ? AVRCP_PLAYBACK_STATUS_PLAYING : AVRCP_PLAYBACK_STATUS_PAUSED);
++        break;
++    case AVRCP_SUBEVENT_NOTIFICATION_VOLUME_CHANGED:
++        btlog("Bluetooth: headset volume %d of 127", avrcp_subevent_notification_volume_changed_get_absolute_volume(p));
++        break;
++    }
+ }
+ 
+ static void a2dp_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+ {
+     (void)channel; (void)size;
+     if (type != HCI_EVENT_PACKET || hci_event_packet_get_type(p) != HCI_EVENT_A2DP_META) return;
+-    uint8_t st;
++    uint8_t status;
+     switch (hci_event_a2dp_meta_get_subevent_code(p))
+     {
+     case A2DP_SUBEVENT_SIGNALING_CONNECTION_ESTABLISHED:
+-        st = a2dp_subevent_signaling_connection_established_get_status(p);
+-        if (st) logmsg("Bluetooth: headset did not connect, status ", (int)st);
+-        else logmsg("Bluetooth: headset connected");
+-        m.cid = st ? 0 : a2dp_subevent_signaling_connection_established_get_a2dp_cid(p);
++        status = a2dp_subevent_signaling_connection_established_get_status(p);
++        if (status) { btlog("Bluetooth: headset did not connect, status %d", status); retry_later(); break; }
++        m.cid = a2dp_subevent_signaling_connection_established_get_a2dp_cid(p);
++        btlog("Bluetooth: headset connected");
+         break;
+     case A2DP_SUBEVENT_SIGNALING_MEDIA_CODEC_SBC_CONFIGURATION:
+     {
+@@ -144,16 +360,24 @@ static void a2dp_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size
+             a2dp_subevent_signaling_media_codec_sbc_configuration_get_subbands(p),
+             (btstack_sbc_allocation_method_t)(a2dp_subevent_signaling_media_codec_sbc_configuration_get_allocation_method(p) - 1),
+             m.rate, a2dp_subevent_signaling_media_codec_sbc_configuration_get_max_bitpool_value(p), mode);
+-        logmsg("Bluetooth: headset takes SBC at ", m.rate, " Hz");
++        btlog("Bluetooth: headset takes SBC at %d Hz", m.rate);
+         break;
+     }
+     case A2DP_SUBEVENT_STREAM_ESTABLISHED:
+-        st = a2dp_subevent_stream_established_get_status(p);
+-        if (st) { logmsg("Bluetooth: audio stream refused, status ", (int)st); break; }
+-        a2dp_source_start_stream(m.cid, m.seid);
++        status = a2dp_subevent_stream_established_get_status(p);
++        if (status) 
++        {
++            btlog("Bluetooth: audio stream refused, status %d", status);
++            if (m.cid) a2dp_source_disconnect(m.cid); else retry_later();
++            break;
++        }
++        s_calling = false;
++        if (!s_rc) { uint16_t c; avrcp_connect(s_dev, &c); }    // unless the headset already did
++        call_or_drop();     // what is wanted may have changed during the call
+         break;
+     case A2DP_SUBEVENT_STREAM_STARTED:
+-        logmsg("Bluetooth: playing to the headset", s_tone ? " (test tone)" : " (sound from the 5160)", ", free memory ", heap_free(), " bytes");
++        btlog("Bluetooth: playing to the headset (%s), %lu ms after the call", s_tone ? "test tone" : "sound from the 5160",
++              (unsigned long)(btstack_run_loop_get_time_ms() - s_call_at));
+         audio_start();
+         break;
+     case A2DP_SUBEVENT_STREAMING_CAN_SEND_MEDIA_PACKET_NOW:
+@@ -161,13 +385,13 @@ static void a2dp_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size
+         break;
+     case A2DP_SUBEVENT_STREAM_SUSPENDED:
+     case A2DP_SUBEVENT_STREAM_RELEASED:
+-        logmsg("Bluetooth: headset stream stopped");
+         audio_stop();
++        if (hci_event_a2dp_meta_get_subevent_code(p) == A2DP_SUBEVENT_STREAM_SUSPENDED) call_or_drop();
+         break;
+     case A2DP_SUBEVENT_SIGNALING_CONNECTION_RELEASED:
+-        logmsg("Bluetooth: headset disconnected");
++        btlog("Bluetooth: headset disconnected");
+         audio_stop();
+-        m.cid = 0;
++        retry_later();
+         break;
+     }
+ }
+@@ -190,10 +414,21 @@ static void headset_init()
+     memset(s_sdp_a2dp, 0, sizeof(s_sdp_a2dp));
+     a2dp_source_create_sdp_record(s_sdp_a2dp, sdp_create_service_record_handle(), AVDTP_SOURCE_FEATURE_MASK_PLAYER, NULL, NULL);
+     sdp_register_service(s_sdp_a2dp);
++    avrcp_init();
++    avrcp_register_packet_handler(&rc_event);
++    avrcp_target_init();
++    avrcp_target_register_packet_handler(&rc_event);
++    avrcp_controller_init();
++    avrcp_controller_register_packet_handler(&rc_event);
++    avrcp_target_create_sdp_record(s_sdp_rc_target, sdp_create_service_record_handle(), 1 << AVRCP_TARGET_SUPPORTED_FEATURE_CATEGORY_PLAYER_OR_RECORDER, NULL, NULL);
++    sdp_register_service(s_sdp_rc_target);
++    avrcp_controller_create_sdp_record(s_sdp_rc_control, sdp_create_service_record_handle(), 1 << AVRCP_CONTROLLER_SUPPORTED_FEATURE_CATEGORY_MONITOR_OR_AMPLIFIER, NULL, NULL);
++    sdp_register_service(s_sdp_rc_control);
++    device_id_create_sdp_record(s_sdp_id, sdp_create_service_record_handle(), DEVICE_ID_VENDOR_ID_SOURCE_BLUETOOTH, BLUETOOTH_COMPANY_ID_BLUEKITCHEN_GMBH, 1, 1);
++    sdp_register_service(s_sdp_id);
+     gap_set_local_name("BlueSCSI");
+     gap_set_class_of_device(0x200408);
+ }
+-static int s_mode;
+ // Devices found; a search reply need not carry the name, so each is asked for it once the search ends.
+ static struct { bd_addr_t a; uint8_t psrm; uint16_t clk; bool named; } s_seen[SEEN_MAX];
+ static int s_nseen;
+@@ -239,21 +474,9 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+         {
+             bd_addr_t a;
+             gap_local_bd_addr(a);
+-            logmsg("Bluetooth: radio up, address ", bd_addr_to_str(a), ", free memory ", heap_free(), " bytes");
++            btlog("Bluetooth: radio up, address %s", bd_addr_to_str(a));
+             if (s_mode == 2)
+                 gap_inquiry_start(SEARCH_UNITS);
+-            if (s_mode == 3)
+-            {
+-                // Called once the network has settled: leaving Wi-Fi for the wire while audio runs on
+-                // the same chip is the suspect for the stall seen at the first try (bluetooth_plan.md).
+-                static btstack_timer_source_t later;
+-                btstack_run_loop_set_timer_handler(&later, [](btstack_timer_source_t *) {
+-                    logmsg("Bluetooth: calling the headset ", bd_addr_to_str(s_dev));
+-                    a2dp_source_establish_stream(s_dev, &m.cid);
+-                });
+-                btstack_run_loop_set_timer(&later, 15000);
+-                btstack_run_loop_add_timer(&later);
+-            }
+         }
+         break;
+     case GAP_EVENT_INQUIRY_RESULT:
+@@ -275,17 +498,16 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+             name[n] = 0;
+             s_seen[k].named = true;
+         }
+-        logmsg("Bluetooth: found ", bd_addr_to_str(a), " class ",
+-               (int)gap_event_inquiry_result_get_class_of_device(p), " \"", name, "\"");
++        btlog("Bluetooth: found %s class %06lx \"%s\"", bd_addr_to_str(a),
++              (unsigned long)gap_event_inquiry_result_get_class_of_device(p), name);
+         break;
+     }
+     case HCI_EVENT_SIMPLE_PAIRING_COMPLETE:
+-        logmsg("Bluetooth: pairing ", hci_event_simple_pairing_complete_get_status(p) ? "failed" : "done");
++        btlog("Bluetooth: pairing %s", hci_event_simple_pairing_complete_get_status(p) ? "failed" : "done");
+         break;
+     case GAP_EVENT_INQUIRY_COMPLETE:
+-        // Logged sparingly: the SD log is written on the same core as SCSI.
+         if (++s_rounds % 30 == 1)
+-            logmsg("Bluetooth: search ", (int)s_rounds, " done, ", s_nseen, " device(s) so far, free memory ", heap_free(), " bytes");
++            btlog("Bluetooth: search %lu done, %d device(s) so far", (unsigned long)s_rounds, s_nseen);
+         search_again();
+         break;
+     case HCI_EVENT_REMOTE_NAME_REQUEST_COMPLETE:
+@@ -293,9 +515,9 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+         bd_addr_t a;
+         hci_event_remote_name_request_complete_get_bd_addr(p, a);
+         if (hci_event_remote_name_request_complete_get_status(p) == 0)
+-            logmsg("Bluetooth: ", bd_addr_to_str(a), " is \"", hci_event_remote_name_request_complete_get_remote_name(p), "\"");
++            btlog("Bluetooth: %s is \"%s\"", bd_addr_to_str(a), hci_event_remote_name_request_complete_get_remote_name(p));
+         else
+-            logmsg("Bluetooth: ", bd_addr_to_str(a), " did not give its name");
++            btlog("Bluetooth: %s did not give its name", bd_addr_to_str(a));
+         s_asking = false;
+         search_again();
+         break;
+@@ -303,10 +525,23 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+     }
+ }
+ 
++static void radio_on()      // on core 1
++{
++    async_context_acquire_lock_blocking(&s_ctx.core);
++    if (s_mode == 3)
++    {
++        headset_init();
++        async_context_add_when_pending_worker(&s_ctx.core, &s_want_worker);
++    }
++    s_hci_cb.callback = &bt_event;
++    hci_add_event_handler(&s_hci_cb);
++    hci_power_control(HCI_POWER_ON);
++    async_context_release_lock(&s_ctx.core);
++}
++
+ // After the network is up (cyw43_arch_init has run) and the SD card is mounted.
+ void bt_radio_init()
+ {
+-    s_mode = (int)ini_getl("SCSI", "Bluetooth", 0, CONFIGFILE);
+     logmsg("Free memory before Bluetooth: ", heap_free(), " bytes");
+     if (s_mode <= 0)
+         return;
+@@ -314,13 +549,59 @@ void bt_radio_init()
+     {
+         char a[20];
+         ini_gets("SCSI", "BluetoothDevice", "", a, sizeof(a), CONFIGFILE);
+-        if (!sscanf_bd_addr(a, s_dev)) { logmsg("Bluetooth: no BluetoothDevice address for the headset"); return; }
++        if (!sscanf_bd_addr(a, s_dev)) { logmsg("Bluetooth: no BluetoothDevice address for the headset"); watchdog_disable(); return; }
+         s_tone = ini_getbool("SCSI", "BluetoothTone", 0, CONFIGFILE);
+-        headset_init();
+     }
+     logmsg("Bluetooth: starting the radio", s_mode == 2 ? ", searching without a break" : "");
+-    s_hci_cb.callback = &bt_event;
+-    hci_add_event_handler(&s_hci_cb);
+-    hci_power_control(HCI_POWER_ON);
++    watchdog_update();
++    platform_run_on_core1(radio_on);
++    watchdog_disable();
++}
++
++// A restart asked for is not a failure
++extern "C" void bt_restart_ok(void) { mark(false); }
++
++// Core 0, every pass of the main loop
++extern "C" void bt_lane_poll(void)
++{
++    if (!s_lane) return;
++    while (s_rx_tail != s_rx_head)
++    {
++        __dmb();
++        rx_frame *f = &s_rxq[s_rx_tail % RXQ];
++        platform_network_frame_in(f->data, f->len);
++        s_rx_tail = s_rx_tail + 1;
++    }
++    while (s_lq_tail != s_lq_head)
++    {
++        __dmb();
++        logmsg(s_lq[s_lq_tail % LOGQ]);
++        s_lq_tail = s_lq_tail + 1;
++    }
++    static bool marked = true;
++    bool busy = g_bt_audio || s_want || to_ms_since_boot(get_absolute_time()) < SETTLED_MS;
++    if (busy != marked) { marked = busy; mark(busy); }
++    if (s_mode != 3) return;
++
++    // The longest gap between main-loop passes while the headset plays: what the lane is to keep short
++    static uint32_t last_us, gap_us;
++    static bool was;
++    uint32_t us = time_us_32();
++    if (g_bt_audio && was && us - last_us > gap_us) gap_us = us - last_us;
++    last_us = us;
++    if (was && !g_bt_audio)
++    {
++        logmsg("Bluetooth: longest main-loop pass while playing ", (int)(gap_us / 1000), " ms, free memory ", heap_free(), " bytes");
++        gap_us = 0;
++    }
++    was = g_bt_audio;
++
++    uint32_t idle = dock_sound_idle_ms();
++    uint8_t want = idle < PLAY_MS ? WANT_PLAY : idle < HOLD_MS && s_want ? WANT_LINK : WANT_NOTHING;
++    if (want != s_want)
++    {
++        s_want = want;
++        async_context_set_work_pending(&s_ctx.core, &s_want_worker);
++    }
+ }
+ #endif
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 31dd030e..f179ef86 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -257,6 +257,13 @@ static void sp_tx_kick(sport *p)
+     }
+ }
+ 
++// The next descriptor, or end when the length byte cannot be right. A failed transfer leaves a
++// descriptor of zeros, and a walk that trusts its length never ends.
++static inline uint8_t const *desc_next(uint8_t const *p, uint8_t const *end)
++{
++    return (p < end && p[0] >= 2 && p[0] < end - p) ? p + p[0] : end;
++}
++
+ // Endpoints of the one vendor interface: an interrupt IN for status, a data IN and a bulk OUT.
+ // The MCT's received bytes come on a second interrupt IN, which is read as bulk, through EPX: a
+ // hardware interrupt-endpoint slot handed back part of a packet with the previous packet's bytes
+@@ -265,8 +272,8 @@ static uint16_t sp_open(sport *p, uint8_t daddr, tusb_desc_interface_t const *it
+ {
+     uint8_t const *d = (uint8_t const *)itf;
+     uint8_t const *end = d + max_len;
+-    d = tu_desc_next(d);
+-    for (int n = 0; n < itf->bNumEndpoints && d < end; d = tu_desc_next(d))
++    d = desc_next(d, end);
++    for (int n = 0; n < itf->bNumEndpoints && d < end; d = desc_next(d, end))
+     {
+         if (tu_desc_type(d) != TUSB_DESC_ENDPOINT) continue;
+         tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)d;
+@@ -679,7 +686,7 @@ static uint16_t uss_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t co
+     uint8_t const *p = (uint8_t const *)itf;
+     uint8_t const *end = p + max_len;
+     uint8_t alt = itf->bAlternateSetting;
+-    for (p = tu_desc_next(p); p < end; p = tu_desc_next(p))
++    for (p = desc_next(p, end); p < end; p = desc_next(p, end))
+     {
+         if (tu_desc_type(p) == TUSB_DESC_INTERFACE)
+         {
+@@ -766,7 +773,7 @@ static uint16_t lp_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t con
+     if (itf->bInterfaceClass != 0x07 || itf->bInterfaceSubClass != 0x01 || par.daddr) return 0;
+     uint8_t const *p = (uint8_t const *)itf, *end = p + max_len;
+     uint8_t alt = itf->bAlternateSetting;
+-    for (p = tu_desc_next(p); p < end; p = tu_desc_next(p))
++    for (p = desc_next(p, end); p < end; p = desc_next(p, end))
+     {
+         if (tu_desc_type(p) == TUSB_DESC_INTERFACE)
+         {
+@@ -917,7 +924,9 @@ static uint32_t s_sstep, s_sphase;              // source frames per output fram
+ static volatile uint32_t s_splayed, s_sunder;   // source frames played; packets short of data
+ static volatile uint32_t s_sfed_at;             // ms of the last sound data
+ 
+-static inline uint32_t snd_used() { return s_shead - s_stail; }
++// A format change moves the tail while the headset's reader, on the other core, may be moving it
++// too: a tail past the head reads as empty.
++static inline uint32_t snd_used() { uint32_t n = s_shead - s_stail; return n > SNDRING ? 0 : n; }
+ 
+ static inline int32_t snd_sample(uint32_t at, int c)
+ {
+@@ -976,12 +985,19 @@ extern "C" void dock_sound_pull(int16_t *out, uint32_t frames, uint32_t out_rate
+     if (snd_render(out, frames, step, &phase)) s_sunder++;
+ }
+ 
++// ms since the 5160 last sent sound; UINT32_MAX before the first
++extern "C" uint32_t dock_sound_idle_ms()
++{
++    return s_sfed_at ? to_ms_since_boot(get_absolute_time()) - s_sfed_at : UINT32_MAX;
++}
++
+ // 4 bytes: rate (little-endian), bits (8 or 16), channels (1 or 2). Clears what is queued.
+ extern "C" int dock_sound_format(const uint8_t *b, int len)
+ {
+     if (s_snd_enabled != 2 || len < 4) return -1;
+     uint16_t rate = (uint16_t)(b[0] | (b[1] << 8));
+     if (rate < 4000 || rate > 48000 || (b[2] != 8 && b[2] != 16) || (b[3] != 1 && b[3] != 2)) return -1;
++    s_sfed_at = to_ms_since_boot(get_absolute_time());   // opening the device calls the headset
+     s_stail = s_shead;
+     s_sfmt.rate = rate; s_sfmt.bits = b[2]; s_sfmt.ch = b[3];
+     s_sstep = (uint32_t)(((uint64_t)rate << 16) / SND_RATE);
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index c7ca46ee..be39b311 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -548,6 +548,7 @@ static open_result_t peg_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface
+     p = tu_desc_next(p);
+     for (int n = 0; n < itf->bNumEndpoints && p < end; p = tu_desc_next(p))
+     {
++        if (p[0] < 2) break;    // zeros from a failed transfer would never end the walk
+         if (tu_desc_type(p) != TUSB_DESC_ENDPOINT) continue;
+         tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
+         if (!tuh_edpt_open(daddr, ep)) return false;
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index 928fecdb..9e23d2b6 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -70,6 +70,7 @@
+ #include "ROMDrive.h"
+ #ifdef BLUESCSI_BT
+ void bt_radio_init();
++void bt_lane_init();
+ #endif
+ #ifdef BLUESCSI_RAM_PEAKS
+ #include "ram_peaks.h"
+@@ -1205,6 +1206,9 @@ STATIC_TESTABLE void reinitSCSI()
+   if (platform_network_supported()) {
+     if (scsiDiskCheckAnyDevicesConfigured(S2S_CFG_NETWORK) || scsiDiskCheckAnyDevicesConfigured(S2S_CFG_AMIGAWIFI))
+     {
++#ifdef BLUESCSI_BT
++      bt_lane_init();   // before Wi-Fi joins: it moves the radio to core 1
++#endif
+       platform_network_init(scsiDev.boardCfg.wifiMACAddress);
+       if (scsiDev.boardCfg.wifiSSID[0] != '\0')
+         platform_network_wifi_join(scsiDev.boardCfg.wifiSSID, scsiDev.boardCfg.wifiPassword, false);
+-- 
+2.56.0.windows.4
+
