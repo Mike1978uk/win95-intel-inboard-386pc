@@ -157,8 +157,16 @@ void CALLBACK __loadds mover( DWORD inst )
             }
             else if( r_ax < n ) break;              /* ring full */
         }
-        if( q_head && !paused && !timer )
-            timer = timeSetEvent( 50, 10, (LPTIMECALLBACK)wake, 0, TIME_ONESHOT );
+        /* Marked before it is set: the wake-up can fire before timeSetEvent returns, and a mark
+         * made after that would never be cleared, so no other wake-up would be set. */
+        if( q_head && !paused && !timer ) {
+            timer = 1;
+            if( !timeSetEvent( 50, 10, (LPTIMECALLBACK)wake, 0, TIME_ONESHOT ) ) {
+                timer = 0;
+                mmTaskSignal( task );           /* no timer to be had: ask again */
+                Yield();
+            }
+        }
         mmTaskBlock( task );
     }
     task = 0;

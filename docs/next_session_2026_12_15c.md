@@ -33,3 +33,14 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 4. The controls in `docs/bluetooth_plan.md` (taskbar item, one output at a time, off by default); `DOCK:` failing
    at once with no dock.
 5. The guard that leaves Bluetooth off after a hang is untested. `.71` back 16, 39 and 31 s after restarts today.
+
+## Late addition: driver fix built, not yet run
+
+- Likely cause of the stall, from reading `docksnd.c`: the 50 ms wake-up can fire before `timeSetEvent` returns; the
+  mark set afterwards is never cleared and no other wake-up is set. Fixed in the source and built
+  (`drivers/docksnd/build/DOCKSND.DRV`, md5 076fd9be). NOT installed; the card still has the old one (e23fc8f0).
+- The Windows restart to test it did not complete: for over 8 minutes both addresses answered ping and refused the
+  agent's port. Either the shutdown is stuck (the killed players are a suspect) or Windows is waiting at a prompt;
+  the screen decides. Nothing had been changed on the 5160.
+- Then: old driver on a fresh Windows, three plays of `BEEPS.WAV`; install the new one; restart; the same again plus
+  `BEEPL.WAV` (100 s). Headset off.
