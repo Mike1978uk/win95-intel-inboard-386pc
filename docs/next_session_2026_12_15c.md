@@ -61,3 +61,6 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 - Running at the time of writing: new `.DRV` checked in place, then the stall test (output prints "returned" and
   "close: 0" for each play that finishes). Do not restart Windows without the owner beside the machine.
 - If all plays finish: headset on, play `BEEPL.WAV` (100 s), time the first sound heard.
+- STALL FIXED: new `DOCKSND.DRV` (f88313c2, 2,942 bytes) in place; `BEEPS.WAV` x3 and `BEEPL.WAV` all finished and closed
+  (100 s file: buffers back after 99.2 s). Headset off. Fresh Windows as well as new driver, so not a pure A/B.
+  Next: the same 100 s file with the headset on. Shutdown not yet retested with the new driver.
