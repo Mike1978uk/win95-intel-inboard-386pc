@@ -54,3 +54,10 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
   up as `C:\WINDOWS\TEMP\DOCKOLD.DRV`; `WININIT.INI` swaps in the new one (2,942 bytes) at the next Windows start.
 - Next: confirm the swap, play `BEEPS.WAV` x3 and `BEEPL.WAV`, restart. If it still faults, take `wave1=` out of
   SYSTEM.INI (`SNDBACK.BAT`) and restart: that says whether the driver is involved at all.
+- Owner's reading of the second stuck restart: no blue screen, stuck on "please wait". So two shutdown faults: the
+  06E7:0B60 crash after sound has played, and this hang with none played. The owner dates both to the afternoon the
+  sound driver went in (12-14). `DOCKSND.VXD` is unread for the hang: what it has outstanding (time-out, SCSI
+  command, DAYNAIOS registration) when Windows closes.
+- Running at the time of writing: new `.DRV` checked in place, then the stall test (output prints "returned" and
+  "close: 0" for each play that finishes). Do not restart Windows without the owner beside the machine.
+- If all plays finish: headset on, play `BEEPL.WAV` (100 s), time the first sound heard.
