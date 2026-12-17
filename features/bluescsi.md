@@ -2,9 +2,9 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-Last checked against the work: 2026-12-14
+Last checked against the work: 2026-12-17
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0050: proxy, printing, USB dock) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0056: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -132,6 +132,11 @@ no code was taken from it.
 | 0045-0048 | Dock sound alongside the network: the sound driver names its last interface at set-up; sound packets re-armed from the USB interrupt; network transfers split into 512-byte pieces while sound plays; ADM8515 starts at default speed if a link-partner read is refused |
 | 0049 | Start-up diagnostics for dock hubs (to be removed) |
 | 0050 | ASIX AX88772 Ethernet (Targus ACP45EUZ dock) |
+| 0051-0052 | Second dock's serial and printer ports, USB error guards, sound input; the last sound sample is played and real dropouts counted |
+| 0053 | 113 KB of RAM freed, quieter log |
+| 0054-0056 | Bluetooth search by name, headset playback, Bluetooth on the Pico's second core; damaged USB descriptors no longer hang the card |
+| 0057 | Each LUN keeps its own removable images and settings (built, not yet run on the 5160) |
+| 0058 | Optional timers for SCSI commands (built, not yet run on the 5160) |
 
 TinyUSB patches, alongside the firmware patches:
 

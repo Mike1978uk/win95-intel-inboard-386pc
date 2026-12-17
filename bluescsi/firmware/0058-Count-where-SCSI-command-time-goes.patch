@@ -1,0 +1,381 @@
+From 08b796c0ce8a3b62732920674ded34590a3f5e6e Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 17 Dec 2026 12:49:46 +0000
+Subject: [PATCH 58/58] Count where SCSI command time goes
+
+Per slot: time to answer selection, to act on the command, and the whole; plus the longest pass of each main-loop job. Read with vendor command 1C 7E. Off unless BLUESCSI_SCSI_TIMING is set.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                           |   7 +-
+ lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp |   7 ++
+ lib/SCSI2SD/src/firmware/network.c       |  10 +++
+ lib/SCSI2SD/src/firmware/scsi.c          |   2 +
+ src/BlueSCSI.cpp                         |  13 +++
+ src/scsi_timing.cpp                      | 101 +++++++++++++++++++++++
+ src/scsi_timing.h                        |  41 +++++++++
+ 7 files changed, 180 insertions(+), 1 deletion(-)
+ create mode 100644 src/scsi_timing.cpp
+ create mode 100644 src/scsi_timing.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 41a10604..283a39c6 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -71,6 +71,7 @@ set(BLUESCSI_TARGET "Pico" CACHE STRING "BlueSCSI target variant to build")
+ # USB port as a host instead of a device: no USB serial console and no SD card over USB.
+ option(BLUESCSI_USB_HOST "Run the Pico's USB port as a host" OFF)
+ option(BLUESCSI_BT "Bluetooth Classic on the Pico 2 W radio (bluescsi.ini Bluetooth=)" OFF)
++option(BLUESCSI_SCSI_TIMING "Count where SCSI command time goes (vendor command 1C 7E)" OFF)
+ option(BLUESCSI_USB_DEBUG "Log TinyUSB's own enumeration messages (host build)" OFF)
+ set_property(CACHE BLUESCSI_TARGET PROPERTY STRINGS
+     Pico Pico_DaynaPORT Pico_Audio_SPDIF
+@@ -411,6 +412,10 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     target_link_libraries(BlueSCSI PRIVATE pico_cyw43_arch_poll pico_async_context_poll bearssl pico_rand pico_lwip pico_lwip_arch)
+     target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_RAM_PEAKS)
+     target_sources(BlueSCSI PRIVATE src/ram_peaks.cpp)
++    if(BLUESCSI_SCSI_TIMING)
++        target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_SCSI_TIMING)
++        target_sources(BlueSCSI PRIVATE src/scsi_timing.cpp)
++    endif()
+     if(BLUESCSI_BT)
+         target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_BT)
+         target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -583,7 +588,7 @@ target_include_directories(BlueSCSI_bootloader PRIVATE
+ # Get main target's compile definitions, filter out network-related ones for bootloader
+ get_target_property(MAIN_DEFINES BlueSCSI COMPILE_DEFINITIONS)
+ set(BOOTLOADER_DEFINES ${MAIN_DEFINES})
+-list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_TLS|BLUESCSI_DAYNAPORT|BLUESCSI_USB_HOST|BLUESCSI_BT|BLUESCSI_RAM_PEAKS|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
++list(FILTER BOOTLOADER_DEFINES EXCLUDE REGEX "BLUESCSI_NETWORK|BLUESCSI_TLS|BLUESCSI_DAYNAPORT|BLUESCSI_USB_HOST|BLUESCSI_BT|BLUESCSI_RAM_PEAKS|BLUESCSI_SCSI_TIMING|BLUESCSI_RM2|CYW43_PIO_CLOCK_DIV_DYNAMIC|PICO_CYW43_SUPPORTED")
+ target_compile_definitions(BlueSCSI_bootloader PRIVATE
+     ${BOOTLOADER_DEFINES}
+     PLATFORM_MASS_STORAGE
+diff --git a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
+index 384e7d9c..5e65c499 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/scsiPhy.cpp
+@@ -58,6 +58,8 @@ extern "C" bool scsiStatusBSY()
+ /* SCSI selection logic */
+ /************************/
+ 
++#include "scsi_timing.h"
++
+ static SCSI_PHASE g_scsi_phase;
+ volatile uint8_t g_scsi_sts_selection;
+ volatile uint8_t g_scsi_ctrl_bsy;
+@@ -89,6 +91,7 @@ void scsi_bsy_deassert_interrupt()
+         {
+             // Set ATN flag here unconditionally, real value is only known after
+             // OUT_BSY is enabled in scsiStatusSEL() below.
++            timing_selected();
+             g_scsi_sts_selection = SCSI_STS_SELECTION_SUCCEEDED | SCSI_STS_SELECTION_ATN | sel_id;
+         }
+ 
+@@ -115,6 +118,7 @@ extern "C" bool scsiStatusSEL()
+ #endif
+ 
+         SCSI_OUT(BSY, 1);
++        timing_answered();
+ 
+         // On RP2040 hardware the ATN signal is only available after OUT_BSY enables
+         // the IO buffer U105, so check the signal status here.
+@@ -239,6 +243,7 @@ static void scsiPhyIRQ(uint gpio, uint32_t events)
+ extern "C" void scsiPhyReset(void)
+ {
+     SCSI_RELEASE_OUTPUTS();
++    timing_bus_free();
+     g_scsi_sts_selection = 0;
+     g_scsi_ctrl_bsy = 0;
+     g_scsi_phase = BUS_FREE;
+@@ -283,6 +288,7 @@ extern "C" uint32_t scsiEnterPhaseImmediate(int phase)
+ {
+     if (phase != g_scsi_phase)
+     {
++        timing_phase();
+         // ANSI INCITS 362-2002 SPI-3 10.7.1:
+         // Phase changes are not allowed while REQ or ACK is asserted.
+         while (likely(!scsiDev.resetFlag) && SCSI_IN(ACK)) {}
+@@ -394,6 +400,7 @@ extern "C" uint32_t scsiEnterPhaseImmediate(int phase)
+ // Release all signals
+ void scsiEnterBusFree(void)
+ {
++    timing_bus_free();
+     g_scsi_phase = BUS_FREE;
+     g_scsi_sts_selection = 0;
+     g_scsi_ctrl_bsy = 0;
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 3f9afc4b..c21e390e 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -24,6 +24,7 @@
+ #include "network.h"
+ #ifdef BLUESCSI_RAM_PEAKS
+ #include "ram_peaks.h"
++#include "scsi_timing.h"
+ #endif
+ #include "log.h"
+ 
+@@ -670,6 +671,15 @@ int scsiNetworkCommand()
+ 			scsiDev.dataLen = size < 7 ? size : 7;
+ 			scsiDev.phase = DATA_IN;
+ 			break;
++#ifdef BLUESCSI_SCSI_TIMING
++		case 0x7E: // command timing (scsi_timing.h); CDB[2] = 1 starts it afresh
++		{
++			uint32_t n = timing_read(scsiDev.data, scsiDev.cdb[2] == 1);
++			scsiDev.dataLen = size < n ? size : n;
++			scsiDev.phase = DATA_IN;
++			break;
++		}
++#endif
+ 		case 0x7F:
+ 			// Doorbell counters, little-endian words, then armed and queue depth.
+ 			memcpy(scsiDev.data, doorbellStats, sizeof(doorbellStats));
+diff --git a/lib/SCSI2SD/src/firmware/scsi.c b/lib/SCSI2SD/src/firmware/scsi.c
+index 2404fdec..08efb81a 100755
+--- a/lib/SCSI2SD/src/firmware/scsi.c
++++ b/lib/SCSI2SD/src/firmware/scsi.c
+@@ -22,6 +22,7 @@
+ 
+ #include <string.h>
+ #include "scsi.h"
++#include "scsi_timing.h"
+ #include "scsiPhy.h"
+ #include "config.h"
+ #include "diagnostic.h"
+@@ -635,6 +636,7 @@ static void process_Command()
+ 	}
+ 
+ 	control = scsiDev.cdb[scsiDev.cdbLen - 1];
++	timing_command(scsiDev.target - scsiDev.targets, command);
+ 
+ 	scsiDev.cmdCount++;
+ 	const S2S_TargetCfg* cfg = scsiDev.target->cfg;
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index 8e66b6d8..dc0e7361 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -72,6 +72,7 @@
+ void bt_radio_init();
+ void bt_lane_init();
+ #endif
++#include "scsi_timing.h"
+ #ifdef BLUESCSI_RAM_PEAKS
+ #include "ram_peaks.h"
+ #endif
+@@ -1766,7 +1767,9 @@ extern "C" void bluescsi_main_loop(void)
+ #endif
+ 
+   platform_reset_watchdog();
++  uint32_t poll_start = timing_now();
+   platform_poll();
++  timing_poll(TPOLL_PLATFORM, poll_start);
+ #ifdef BLUESCSI_RAM_PEAKS
+   ram_peaks_poll();
+ #endif
+@@ -1774,8 +1777,10 @@ extern "C" void bluescsi_main_loop(void)
+   blink_poll();
+ 
+ #ifdef BLUESCSI_NETWORK
++  poll_start = timing_now();
+   platform_network_poll();
+   scsiNetworkDoorbellPoll();
++  timing_poll(TPOLL_NETWORK, poll_start);
+ #endif // BLUESCSI_NETWORK
+ 
+ #ifdef PLATFORM_HAS_INITIATOR_MODE
+@@ -1794,7 +1799,11 @@ extern "C" void bluescsi_main_loop(void)
+     // BUS_BUSY is another device on the bus, or BSY held between commands as on the 5160's bus:
+     // no transfer of ours either way, so the SD card is free
+     if (scsiDev.phase == BUS_FREE || scsiDev.phase == BUS_BUSY)
++    {
++      poll_start = timing_now();
+       print_poll();
++      timing_poll(TPOLL_PRINT, poll_start);
++    }
+ #endif
+ 
+     // Save log periodically during status phase if there are new messages.
+@@ -1808,7 +1817,9 @@ extern "C" void bluescsi_main_loop(void)
+     if (scsiDev.phase == STATUS || (g_log_debug && (uint32_t)(platform_millis() - last_request_time) > 2000)
+         || (platform_millis() < 60000 && scsiDev.phase == BUS_FREE))
+     {
++      poll_start = timing_now();
+       save_logfile();
++      timing_poll(TPOLL_LOG, poll_start);
+       last_request_time = platform_millis();
+     }
+   }
+@@ -1820,6 +1831,7 @@ extern "C" void bluescsi_main_loop(void)
+         (uint32_t)(platform_millis() - sd_card_check_time) > SDCARD_POLL_INTERVAL)
+     {
+       sd_card_check_time = platform_millis();
++      poll_start = timing_now();
+       if (!poll_sd_card())
+       {
+         if (!poll_sd_card())
+@@ -1828,6 +1840,7 @@ extern "C" void bluescsi_main_loop(void)
+           logmsg("SD card removed, trying to reinit");
+         }
+       }
++      timing_poll(TPOLL_SDCHECK, poll_start);
+     }
+   }
+ 
+diff --git a/src/scsi_timing.cpp b/src/scsi_timing.cpp
+new file mode 100644
+index 00000000..14106925
+--- /dev/null
++++ b/src/scsi_timing.cpp
+@@ -0,0 +1,101 @@
++#include "scsi_timing.h"
++#include <string.h>
++#include <pico.h>
++#include <pico/time.h>
++
++#define SLOTS   8
++#define BUCKETS 6
++
++// All words little-endian, in the order the host reads them
++static struct {
++    uint32_t since_ms;              // time covered, filled in when read
++    uint32_t wait_hist[BUCKETS];    // answers within 50 us, 200 us, 1 ms, 5 ms, 20 ms, longer
++    uint32_t poll_max_us[TPOLL_COUNT];
++    struct {
++        uint32_t count;
++        uint32_t wait_sum, wait_max;
++        uint32_t think_sum, think_max;
++        uint32_t total_sum, total_max;
++        uint8_t  wait_op, think_op, total_op, unused;
++    } slot[SLOTS];
++} st;
++
++static uint32_t started_ms;
++// Written by the selection interrupt; zero means no selection of ours is open
++static volatile uint32_t sel_at;
++static uint32_t wait_us, cdb_at;
++static int cur = -1;
++static uint8_t cur_op;
++
++uint32_t __not_in_flash_func(timing_now)(void) { return time_us_32(); }
++
++void __not_in_flash_func(timing_selected)(void)
++{
++    if (!sel_at) sel_at = time_us_32() | 1;
++}
++
++void __not_in_flash_func(timing_answered)(void)
++{
++    cur = -1;
++    cdb_at = 0;
++    wait_us = sel_at ? time_us_32() - sel_at : 0;
++}
++
++void __not_in_flash_func(timing_command)(int slot, uint8_t opcode)
++{
++    if (slot < 0 || slot >= SLOTS) return;
++    cur = slot;
++    cur_op = opcode;
++    cdb_at = time_us_32() | 1;
++}
++
++void __not_in_flash_func(timing_phase)(void)
++{
++    if (!cdb_at || cur < 0) return;
++    uint32_t us = time_us_32() - cdb_at;
++    if ((int32_t)us < 0) us = 0;
++    cdb_at = 0;
++    st.slot[cur].think_sum += us;
++    if (us > st.slot[cur].think_max) { st.slot[cur].think_max = us; st.slot[cur].think_op = cur_op; }
++}
++
++void __not_in_flash_func(timing_bus_free)(void)
++{
++    static const uint16_t __not_in_flash("timing") limit[BUCKETS - 1] = { 50, 200, 1000, 5000, 20000 };
++
++    if (cur >= 0 && sel_at)
++    {
++        auto &s = st.slot[cur];
++        uint32_t total = time_us_32() - sel_at;
++        int b = 0;
++        while (b < BUCKETS - 1 && wait_us > limit[b]) b++;
++        st.wait_hist[b]++;
++        s.count++;
++        s.wait_sum += wait_us;
++        if (wait_us > s.wait_max) { s.wait_max = wait_us; s.wait_op = cur_op; }
++        s.total_sum += total;
++        if (total > s.total_max) { s.total_max = total; s.total_op = cur_op; }
++    }
++    cur = -1;
++    cdb_at = 0;
++    sel_at = 0;
++}
++
++void __not_in_flash_func(timing_poll)(int which, uint32_t start_us)
++{
++    uint32_t us = time_us_32() - start_us;
++    if (us > st.poll_max_us[which]) st.poll_max_us[which] = us;
++}
++
++uint32_t timing_read(uint8_t *buf, int clear)
++{
++    uint32_t now = time_us_64() / 1000;
++    st.since_ms = now - started_ms;
++    memcpy(buf, &st, sizeof(st));
++    if (clear)
++    {
++        memset(&st, 0, sizeof(st));
++        started_ms = now;
++    }
++    return sizeof(st);
++}
+diff --git a/src/scsi_timing.h b/src/scsi_timing.h
+new file mode 100644
+index 00000000..a54ee5be
+--- /dev/null
++++ b/src/scsi_timing.h
+@@ -0,0 +1,41 @@
++// Where a SCSI command's time goes, per device slot: the wait for us to answer selection, then
++// from the command's last byte to our first phase after it. The rest of the command is mostly
++// the host taking or giving the data. Read with the DaynaPORT's vendor command 1C 7E.
++#pragma once
++#include <stdint.h>
++
++#ifdef __cplusplus
++extern "C" {
++#endif
++
++enum {
++    TPOLL_PLATFORM,     // platform_poll: USB host among it
++    TPOLL_NETWORK,
++    TPOLL_PRINT,
++    TPOLL_LOG,
++    TPOLL_SDCHECK,
++    TPOLL_COUNT
++};
++
++#ifdef BLUESCSI_SCSI_TIMING
++void timing_selected(void);         // our ID seen on the bus; may be called twice for one selection
++void timing_answered(void);         // BSY driven in reply
++void timing_command(int slot, uint8_t opcode);
++void timing_phase(void);            // any phase change
++void timing_bus_free(void);
++void timing_poll(int which, uint32_t start_us);
++uint32_t timing_now(void);
++uint32_t timing_read(uint8_t *buf, int clear);  // returns the length
++#else
++static inline void timing_selected(void) {}
++static inline void timing_answered(void) {}
++static inline void timing_command(int slot, uint8_t opcode) { (void)slot; (void)opcode; }
++static inline void timing_phase(void) {}
++static inline void timing_bus_free(void) {}
++static inline void timing_poll(int which, uint32_t start_us) { (void)which; (void)start_us; }
++static inline uint32_t timing_now(void) { return 0; }
++#endif
++
++#ifdef __cplusplus
++}
++#endif
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,226 @@
+From 096dc5e93eb414855444e62c42db9144a3e6d401 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 17 Dec 2026 12:49:46 +0000
+Subject: [PATCH 57/58] Keep each LUN's images and settings apart
+
+Removable images, Img0-9 and BlockSize are read per LUN, and a drive in flash cannot take a hosted LUN's slot.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/BlueSCSI.cpp        | 37 ++++++++++---------------------------
+ src/BlueSCSI_disk.cpp   | 34 ++++++++++++++++++++++++++--------
+ src/BlueSCSI_disk.h     |  4 ++++
+ src/BlueSCSI_settings.h |  5 ++++-
+ 4 files changed, 44 insertions(+), 36 deletions(-)
+
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index 9e23d2b6..8e66b6d8 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -478,24 +478,6 @@ static bool typeIsRemovable(S2S_CFG_TYPE type)
+   }
+ }
+ 
+-// LUN 1-7 named by the fourth character (HD51...), when EnableLUNs is set.
+-static int hostedLunFromName(const char *name)
+-{
+-  size_t shift = 0;
+-#ifdef BLUESCSI_TLS
+-  // TLS images have a three-letter prefix, so ID and LUN sit one place later
+-  if (strncasecmp(name, "tls", 3) == 0)
+-    shift = 1;
+-#endif
+-  if (!g_scsi_settings.getSystem()->enableLUNs || strlen(name) <= HDIMG_LUN_POS + shift)
+-    return 0;
+-  int id = scsiDecodeID(name[HDIMG_ID_POS + shift]);
+-  if (id < 0 || id >= NUM_SCSIID)
+-    return 0;
+-  int lun = name[HDIMG_LUN_POS + shift] - '0';
+-  return (lun >= 1 && lun <= 7) ? lun : 0;
+-}
+-
+ static int findFreeSlot()
+ {
+   for (int i = 0; i < S2S_MAX_TARGETS; i++)
+@@ -547,10 +529,6 @@ bool findHDDImages()
+   // LUN 0 image claimed.
+   bool hosted_pending = false;
+   bool hosted_pass = false;
+-  for (int i = 0; i < S2S_MAX_TARGETS; i++)
+-  {
+-    g_scsi_settings.setHostedLun(i, 0, 0);
+-  }
+ #ifdef BLUESCSI_BUTTONS
+   uint8_t eject_btn_set = 0;
+   uint8_t last_removable_device = 255;
+@@ -757,6 +735,8 @@ bool findHDDImages()
+             logmsg("---- Warning: ID ", host_id, " has no LUN 0 image, hosts may not scan its LUNs");
+           }
+           id = slot;
++          g_scsi_settings.setHostedLun(id, host_id, hosted_lun);
++          g_scsi_settings.initDevice(id, S2S_CFG_FIXED);
+         }
+ 
+         // Add the directory name to get the full file path
+@@ -783,6 +763,7 @@ bool findHDDImages()
+         if ((is_ne || is_am) && !platform_network_supported())
+         {
+           logmsg("-- Ignoring ", fullname, ", networking is not supported on this hardware");
++          if (hosted_lun > 0) g_scsi_settings.setHostedLun(id, 0, 0);
+           continue;
+         }
+ #endif // BLUESCSI_NETWORK
+@@ -804,10 +785,6 @@ bool findHDDImages()
+         if (is_tls) type = S2S_CFG_TLS;
+ #endif // BLUESCSI_TLS
+ 
+-        if (hosted_lun > 0)
+-        {
+-          g_scsi_settings.setHostedLun(id, host_id, hosted_lun);
+-        }
+         g_scsi_settings.initDevice(id & (NUM_SCSIID - 1), type);
+         // Open the image file
+         if (hosted_lun > 0 && is_romdrive)
+@@ -941,7 +918,7 @@ bool findHDDImages()
+       {
+         if( getEjectButton(id) != 0)
+         {
+-          logmsg("-- ID: ", (int)id, " type: ", (int) s2s_getConfigById(id)->deviceType, " button mask: ", getEjectButton(id));
++          logmsg("-- ID: ", (int)id, " type: ", (int) s2s_getConfigByIndex(id)->deviceType, " button mask: ", getEjectButton(id));
+         }
+       }
+     }
+@@ -962,6 +939,12 @@ void readSCSIDeviceConfig()
+ {
+   s2s_configInit(&scsiDev.boardCfg);
+ 
++  // The LUN map decides which section initDevice() reads
++  for (int i = 0; i < S2S_MAX_TARGETS; i++)
++  {
++    g_scsi_settings.setHostedLun(i, 0, 0);
++  }
++
+   logmsg("");
+   logmsg("=== Finding images ===");
+   for (int i = 0; i < NUM_SCSIID; i++)
+diff --git a/src/BlueSCSI_disk.cpp b/src/BlueSCSI_disk.cpp
+index dd50dbef..0711e2ba 100644
+--- a/src/BlueSCSI_disk.cpp
++++ b/src/BlueSCSI_disk.cpp
+@@ -192,7 +192,7 @@ bool scsiDiskActivateRomDrive()
+         logmsg("---- ROM drive SCSI id overridden in ini file, changed to ", (int)hdr.scsi_id);
+     }
+ 
+-    if (s2s_getConfigById(hdr.scsi_id))
++    if (s2s_getConfigById(hdr.scsi_id) || g_scsi_settings.getHostedLun(hdr.scsi_id))
+     {
+         logmsg("---- ROM drive SCSI id ", (int)hdr.scsi_id, " is already in use, not enabling");
+         return false;
+@@ -1049,8 +1049,8 @@ static void scsiDiskSetConfig(int target_idx)
+ 
+     scsiDiskSetImageConfig(target_idx);
+ 
+-    char section[8];
+-    snprintf(section, sizeof(section), "SCSI%d", target_idx);
++    char section[12];
++    g_scsi_settings.deviceSection(target_idx, section, sizeof(section));
+     char tmp[32];
+ 
+     ini_gets(section, "ImgDir", "", tmp, sizeof(tmp), CONFIGFILE);
+@@ -1093,7 +1093,24 @@ static void scsiDiskSetConfig(int target_idx)
+     g_scsi_settings.initDevice(target_idx, (S2S_CFG_TYPE)img.deviceType);
+ }
+ 
+-// Compares the prefix of both files and the scsi ID
++int hostedLunFromName(const char *name)
++{
++    size_t shift = 0;
++#ifdef BLUESCSI_TLS
++    // TLS images have a three-letter prefix, so ID and LUN sit one place later
++    if (strncasecmp(name, "tls", 3) == 0)
++        shift = 1;
++#endif
++    if (!g_scsi_settings.getSystem()->enableLUNs || strlen(name) <= HDIMG_LUN_POS + shift)
++        return 0;
++    int id = scsiDecodeID(name[HDIMG_ID_POS + shift]);
++    if (id < 0 || id >= NUM_SCSIID)
++        return 0;
++    int lun = name[HDIMG_LUN_POS + shift] - '0';
++    return (lun >= 1 && lun <= 7) ? lun : 0;
++}
++
++// Compares the prefix of both files and the scsi ID, and the LUN if EnableLUNs is set
+ // cd3-name.iso and CD3-otherfile.bin matches, zp3.img or cd4-name.iso would not
+ static bool compare_prefix(const char* name, const char* compare)
+ {
+@@ -1102,6 +1119,7 @@ static bool compare_prefix(const char* name, const char* compare)
+         if (tolower(name[0]) == tolower(compare[0])
+             && tolower(name[1]) == tolower(compare[1])
+             && tolower(name[2]) == tolower(compare[2])
++            && hostedLunFromName(name) == hostedLunFromName(compare)
+         )
+         return true;
+     }
+@@ -1182,8 +1200,8 @@ int findNextImageAfter(image_config_t &img,
+     char candidate_name[MAX_FILE_PATH] = {'\0'};
+     FsFile file;
+     const uint8_t target = img.getTargetId();
+-    char section[8];
+-    snprintf(section, sizeof(section), "SCSI%d", (int)target);
++    char section[12];
++    g_scsi_settings.deviceSection(target, section, sizeof(section));
+ 
+     // See if we have a current image set in the ini file:
+     ini_gets(section, "Img0", "", candidate_name, sizeof(candidate_name), CONFIGFILE);
+@@ -1285,8 +1303,8 @@ int scsiDiskGetNextImageName(image_config_t &img, char *buf, size_t buflen)
+ {
+     int target_idx = img.getTargetId();
+ 
+-    char section[8];
+-    snprintf(section, sizeof(section), "SCSI%d", target_idx);
++    char section[12];
++    g_scsi_settings.deviceSection(target_idx, section, sizeof(section));
+ 
+     // sanity check: is provided buffer is long enough to store a filename?
+     assert(buflen >= MAX_FILE_PATH);
+diff --git a/src/BlueSCSI_disk.h b/src/BlueSCSI_disk.h
+index a4895566..755c6882 100644
+--- a/src/BlueSCSI_disk.h
++++ b/src/BlueSCSI_disk.h
+@@ -171,6 +171,10 @@ bool scsiDiskActivateRomDrive();
+ // Returns true if there is at least one image active
+ bool scsiDiskCheckAnyImagesConfigured();
+ 
++// With EnableLUNs set, the LUN (1-7) named by the fourth character of an image
++// name (HD51... is ID 5 LUN 1), else 0.
++int hostedLunFromName(const char *name);
++
+ // Finds filename with the lowest lexical order _after_ the given filename in
+ // the given folder. If there is no file after the given one, or if there is
+ // no current file, this will return the lowest filename encountered.
+diff --git a/src/BlueSCSI_settings.h b/src/BlueSCSI_settings.h
+index 541a7a4d..3e1d795b 100644
+--- a/src/BlueSCSI_settings.h
++++ b/src/BlueSCSI_settings.h
+@@ -173,6 +173,10 @@ public:
+     scsi_device_settings_t *initDevice(uint8_t scsiId, S2S_CFG_TYPE type);
+     // Read slot scsiId's settings from [SCSI<hostId>L<lun>] instead of [SCSI<scsiId>].
+     void setHostedLun(uint8_t scsiId, uint8_t hostId, uint8_t lun);
++    // LUN slot scsiId is hosted as, 0 for an ordinary device.
++    uint8_t getHostedLun(uint8_t scsiId) const { return m_hostedLun[scsiId]; }
++    // Name of slot scsiId's section in CONFIGFILE.
++    void deviceSection(uint8_t scsiId, char *section, size_t len);
+     // return the system settings struct to read values
+     scsi_system_settings_t *getSystem();
+ 
+@@ -207,7 +211,6 @@ protected:
+     // is loaded and the device type is known.
+     void setDefaultDriveInfo(uint8_t scsiId, const char *presetName, S2S_CFG_TYPE type);
+ 
+-    void deviceSection(uint8_t scsiId, char *section, size_t len);
+     uint8_t m_hostId[S2S_MAX_TARGETS];
+     uint8_t m_hostedLun[S2S_MAX_TARGETS];
+ 
+-- 
+2.56.0.windows.4
+
