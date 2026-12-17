@@ -80,9 +80,27 @@ Flash by network with Windows running: agent back in 31 s, no restart needed. Di
   sound command (1C 47) went through the 53C80 byte by byte, several port accesses each. This is why both networks
   answered slowly while sound played.
 
-## Next: sound in block mode
+## Sound in block mode: done (2026-12-17)
 
-`T130X.MPD` now sends dock sound and printer data (1C 47, 1C 46) in 128-byte blocks; the firmware reads the full length of
-both. Built, not run. The card has the published `e7a789fd`; the new build also carries the counters of 12-11.
-Expect: bus busy well under 75 %, ping near the idle 10 ms. After that, the status reads: about 5,000 against 2,154 sends.
+`T130X.MPD` sends dock sound and printer data (1C 47, 1C 46) in 128-byte blocks; the firmware reads the full length of both.
+Build `cd1e2d1a` (with the 12-11 counters), on the card; the old driver is `C:\WINDOWS\SYSTEM\T130X.SAV` (`e7a789fd`). Same 100 s file, settled,
+headset off, after a restart. `docs/captures/2026-12-17_sound_block_mode/`.
+
+| With dock sound playing | Before | After |
+|---|---|---|
+| SCSI bus busy | 83.4 s of 112 (75 %) | 35.4 s of 123 (29 %) |
+| Ping, BlueSCSI network: median / over 60 ms / worst | 61 ms / 60 / 407 | 26 ms / 12 / 115 |
+| Ping, 3Com: median / over 60 ms / worst | 37 ms / 33 / 379 | 6 ms / 0 / 52 |
+| Pings lost, either network | 0 | 0 |
+
+- Owner's ear, dock speakers: scales as before, finished cleanly.
+- 1 MB to the 5160 (10.6 s), to F: and back, and to the PC again (8.7 s): identical.
+- Windows restart before it, after sound had been played: clean, agent back in 145 s.
+- **Not run: printing to `DOCK:` with the new driver.** Publish to `dist/` after one page prints.
+
+## Next: fewer status reads while sound plays
+
+About 4,800 of the 10,000 commands are `DOCKSND.VXD` asking how full the buffer is: 48 a second, 64 bytes each, a byte at a
+time. With the buffer full it asks straight after every block, then again 50 ms later, for room for one 512-byte block. Waiting
+100 ms and not asking right after a send would cut that to about 10 a second, with over 14 KB of the 16 KB still queued.
 Not measured: a run with the headset playing.

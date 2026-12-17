@@ -1,0 +1,31 @@
+== settle
+ 48 s  cpu   4 %  quiet 9
+ 49 s  cpu   3 %  quiet 10
+
+== driver before
+
+  IRQ 3: handler 693, ours 631, reselections 2, doorbells 629
+  DaynaPORT bytes: out 19200 block + 0 PIO, in 646912 block + 250 PIO
+  commands 1850, blocks 5232, status reads waiting for a block 21272
+idle2        dayna  lost 0/118  median 11 ms  over60 0  max 42
+idle2        tcom   lost 0/118  median 6 ms  over60 0  max 25
+dock2        dayna  lost 0/118  median 26 ms  over60 12  max 115
+dock2        tcom   lost 0/118  median 6 ms  over60 0  max 52
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 1102500 bytes
+open device 1 in the file's format: 0
+all buffers returned after 98819 ms; position 1088142 bytes
+close: 0
+
+== sound
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 38357 us, sense 00/00/00
+  over 123395 ms
+  answered in 50 us 0, 200 us 8221, 1 ms 1775, 5 ms 18, 20 ms 0, longer 0
+  longest pass, us: USB 804, network 688, print 4114, log 5299, SD check 51
+  slot 1: 10014 commands; mean/longest us: to answer 167/4385 (1C), to act 69/5263 (1C), whole 3538/18018 (1C)
+== driver after
+  DaynaPORT bytes: out 1164928 block + 40 PIO, in 2007680 block + 307206 PIO
+  commands 13685, blocks 24814, status reads waiting for a block 84214
+
