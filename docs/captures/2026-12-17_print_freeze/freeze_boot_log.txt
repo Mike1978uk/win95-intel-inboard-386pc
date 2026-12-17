@@ -1,0 +1,256 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 17 2026 12:49:37
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+ 
+[8004ms] DBG Writing flash at offset 0x000D2000 data 0x00 0xD1 0x00 0x00 
+[8047ms] DBG Writing flash at offset 0x000D3000 data 0x11 0x86 0x05 0x10 
+[8091ms] DBG Writing flash at offset 0x000D4000 data 0x21 0xC1 0x26 0x26 
+[8134ms] DBG Writing flash at offset 0x000D5000 data 0x0F 0x05 0x13 0x05 
+[8177ms] DBG Writing flash at offset 0x000D6000 data 0x21 0x58 0x21 0x13 
+[8220ms] DBG Writing flash at offset 0x000D7000 data 0x30 0x30 0x30 0x30 
+[8264ms] DBG Writing flash at offset 0x000D8000 data 0x02 0x7B 0x0F 0x7B 
+[8307ms] DBG Writing flash at offset 0x000D9000 data 0x11 0x4F 0xCA 0x53 
+[8350ms] DBG Writing flash at offset 0x000DA000 data 0x00 0x8B 0x8C 0x8C 
+[8392ms] DBG Writing flash at offset 0x000DB000 data 0x01 0x00 0x0B 0x4D 
+[8437ms] DBG Writing flash at offset 0x000DC000 data 0x29 0x00 0x00 0x00 
+[8480ms] DBG Writing flash at offset 0x000DD000 data 0x09 0x82 0x11 0x01 
+[8523ms] DBG Writing flash at offset 0x000DE000 data 0xCC 0xF8 0x34 0x60 
+[8565ms] DBG Writing flash at offset 0x000DF000 data 0x59 0x68 0x00 0x23 
+[8608ms] DBG Writing flash at offset 0x000E0000 data 0x8B 0x79 0x48 0x79 
+[8650ms] DBG Writing flash at offset 0x000E1000 data 0x07 0xF0 0x26 0xFF 
+[8694ms] DBG Writing flash at offset 0x000E2000 data 0x05 0xB0 0xBD 0xE8 
+[8736ms] DBG Writing flash at offset 0x000E3000 data 0x02 0x35 0x02 0xEB 
+[8778ms] DBG Writing flash at offset 0x000E4000 data 0xC0 0xF8 0x14 0x12 
+[8821ms] DBG Writing flash at offset 0x000E5000 data 0x4F 0xEA 0x43 0x25 
+[8864ms] DBG Writing flash at offset 0x000E6000 data 0x0C 0x46 0x82 0xB0 
+[8907ms] DBG Writing flash at offset 0x000E7000 data 0x23 0x7C 0x28 0xB9 
+[8953ms] DBG Writing flash at offset 0x000E8000 data 0xD5 0xF8 0x2C 0x11 
+[8995ms] DBG Writing flash at offset 0x000E9000 data 0x5F 0xF8 0x00 0xF0 
+[9039ms] DBG Writing flash at offset 0x000EA000 data 0x95 0x77 0x0C 0xCC 
+[9082ms] DBG Writing flash at offset 0x000EB000 data 0x00 0x00 0x00 0x00 
+[9122ms] Firmware update successful!
+[9128ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[12ms] Reclock Pico 2/2W based boards to standardized speed
+[12ms] Initial Clock set to 150MHz
+[12ms] Reclocking the MCU to 155MHz
+[12ms] Setting the SDIO clock to 26MHz
+[12ms] After reclocking, system reports clock set to 155MHz
+[570ms]  
+[570ms] === SD Card Info ===
+[570ms] SD card detected, exFAT volume size: 7446 MB
+[570ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[632ms] -- Quirks = 0
+[632ms] -- EnableLUNs = Yes
+[638ms] 
+[638ms] === Global Config ===
+[639ms] Reading configuration from bluescsi.ini
+[701ms] -- Quirks = 0
+[701ms] -- EnableLUNs = Yes
+[704ms] -- WiFiSSID = [masked]
+[707ms] -- WiFiPassword = [masked]
+[708ms] 
+[708ms] === Finding images ===
+[1050ms] === Finding images in / ===
+[1083ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[1085ms] ---- Configuring as disk drive
+[1101ms] === Finding hosted LUN images in / ===
+[1165ms] == Opening /TLS52.hda for ID:0 LUN:0
+[1166ms] ---- Configuring as TLS based on image name
+[1166ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[1231ms] == Opening /NE51.hda for ID:1 LUN:0
+[1233ms] ---- Configuring as network based on image name
+[1234ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[1247ms] 
+[1247ms] == Platform supports ROM drive up to 2848 kB
+[1247ms]  
+[1247ms] === Configured SCSI Devices ===
+[1247ms] Slot 0 is ID 5 LUN 2:
+[1247ms] ID: 0, Type: TLS
+[1247ms] Slot 1 is ID 5 LUN 1:
+[1247ms] ID: 1, Type: Network
+[1247ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1251ms] Bluetooth: radio moved to core 1
+[1988ms]  
+[1988ms] === Network Initialization ===
+[2721ms] Wi-Fi MAC: [addr]
+[2721ms] Connecting to Wi-Fi SSID "[masked]" with WPA/WPA2 PSK
+[2890ms] Free memory before Bluetooth: 140792 bytes
+[2893ms] Bluetooth: starting the radio
+[3788ms] TLS: loaded 33 root certificates from cacerts.pem
+[3788ms] 
+[3875ms] Clock set to: 155MHz
+[3875ms] Initialization complete!
+[3879ms] Disabling status LED
+[3880ms] USB host: running
+[3880ms] USB: 1 interrupts in 3880 ms
+[3880ms] USB port: device connected, full speed
+[3880ms] Bluetooth: radio up, address [addr]
+[4359ms] INFO: Pico Voltage: 3.269V.
+[4880ms] USB: 76 interrupts in 1000 ms
+[5584ms] AX88772: chip code 10, PHY at 10
+[5710ms] Successfully connected to Wi-Fi SSID "[masked]"
+[6173ms] USB: 140 interrupts in 1293 ms
+[6374ms] AX88772: 100 Mbit/s, full duplex
+[6375ms] AX88772: MAC [addr], receiving
+[6375ms] USB 1: attached 0B95:772A
+[6378ms] USB 1: manufacturer "ASIX Elec. Corp."
+[6380ms] USB 1: product "AX88772 "
+[6382ms] AX88772: first status A1 00 08 00 00 00 00 00
+[6385ms] USB 1: config 1, 1 interface(s), 250 mA
+[6385ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[6385ms] USB 1:     ep 81 interrupt, 8 bytes
+[6385ms] USB 1:     ep 82 bulk, 64 bytes
+[6385ms] USB 1:     ep 03 bulk, 64 bytes
+[6561ms] USB: took back 1 buffer(s) left busy in 6561 ms
+[6776ms] USB 3: attached 067B:2305
+[6777ms] USB 3: manufacturer "Prolific Technology Inc."
+[6777ms] USB 3: product "IEEE-1284 Controller"
+[6778ms] USB 3: config 1, 1 interface(s), 100 mA
+[6778ms] USB 3:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[6778ms] USB 3:     ep 01 bulk, 64 bytes
+[6778ms] USB 3:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[6778ms] USB 3:     ep 01 bulk, 64 bytes
+[6778ms] USB 3:     ep 82 bulk, 64 bytes
+[6778ms] USB 3:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[6778ms] USB 3:     ep 01 bulk, 64 bytes
+[6778ms] USB 3:     ep 82 bulk, 64 bytes
+[6778ms] USB 3:     ep 83 interrupt, 4 bytes
+[7030ms] USB 4: attached 067B:2303
+[7031ms] USB 4: manufacturer "Prolific Technology Inc. "
+[7031ms] USB 4: product "USB-Serial Controller D"
+[7032ms] USB 4: config 1, 1 interface(s), 100 mA
+[7032ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[7032ms] USB 4:     ep 81 interrupt, 10 bytes
+[7032ms] USB 4:     ep 02 bulk, 64 bytes
+[7032ms] USB 4:     ep 83 bulk, 64 bytes
+[7173ms] USB: 1988 interrupts in 1000 ms
+[7285ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[7286ms] USB 5: attached 0D8C:0105
+[7286ms] USB 5: manufacturer "C-Media Electronics Inc.??????"
+[7286ms] USB 5: product "USB Multimedia Audio Device?????????????????????????????????"
+[7287ms] USB 5: config 1, 4 interface(s), 500 mA
+[7287ms] USB 5:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[7287ms] USB 5:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[7287ms] USB 5:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[7287ms] USB 5:     ep 01 iso, 200 bytes
+[7287ms] USB 5:   if 2 alt 0: class 01/02/00, 0 endpoint(s)
+[7287ms] USB 5:   if 2 alt 1: class 01/02/00, 1 endpoint(s)
+[7287ms] USB 5:     ep 82 iso, 200 bytes
+[7287ms] USB 5:   if 3 alt 0: class 03/00/00, 1 endpoint(s)
+[7287ms] USB 5:     ep 87 interrupt, 16 bytes
+[7561ms] USB: took back 6 buffer(s) left busy in 1000 ms
+[7982ms] AX88772: link up
+[7983ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[7984ms] AX88772: link partner 4DE1
+[7984ms] AX88772: 100 Mbit/s, full duplex
+[7991ms] Disassociated from Wi-Fi SSID "[masked]"
+[7992ms] Disassociated from Wi-Fi SSID "[masked]"
+[8173ms] USB: 2153 interrupts in 1000 ms
+[8561ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[9173ms] USB: 2059 interrupts in 1000 ms
+[9561ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[9776ms] Parallel: printer port up, status B8
+[10033ms] Serial: PL2303 up, 9600 baud
+[10173ms] USB: 2249 interrupts in 1000 ms
+[10285ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[10561ms] USB: took back 1 buffer(s) left busy in 1000 ms
+[11173ms] USB: 2188 interrupts in 1000 ms
+[12173ms] USB: 2085 interrupts in 1000 ms
+[13173ms] USB: 2101 interrupts in 1000 ms
+[14173ms] USB: 2053 interrupts in 1000 ms
+[15173ms] USB: 2020 interrupts in 1000 ms
+[16173ms] USB: 2058 interrupts in 1000 ms
+[17173ms] USB: 2006 interrupts in 1000 ms
+[18173ms] USB: 2011 interrupts in 1000 ms
+[19173ms] USB: 2100 interrupts in 1000 ms
+[19696ms] Clock set from the internet: 2026-12-17 13:05:19 UTC
+[20173ms] USB: 2145 interrupts in 1000 ms
+[21173ms] USB: 2048 interrupts in 1000 ms
+[22173ms] USB: 2108 interrupts in 1000 ms
+[23173ms] USB: 2302 interrupts in 1000 ms
+[24173ms] USB: 2014 interrupts in 1000 ms
+[25173ms] USB: 2021 interrupts in 1000 ms
+[26173ms] USB: 2105 interrupts in 1000 ms
+[27173ms] USB: 2103 interrupts in 1000 ms
+[28173ms] USB: 2059 interrupts in 1000 ms
+[29173ms] USB: 2032 interrupts in 1000 ms
+[30173ms] USB: 2057 interrupts in 1000 ms
+[31173ms] USB: 2012 interrupts in 1000 ms
+[32173ms] USB: 2012 interrupts in 1000 ms
+[33173ms] USB: 2050 interrupts in 1000 ms
+[34173ms] USB: 2048 interrupts in 1000 ms
+[35173ms] USB: 2103 interrupts in 1000 ms
+[36173ms] USB: 2052 interrupts in 1000 ms
+[37173ms] USB: 2062 interrupts in 1000 ms
+[38173ms] USB: 2016 interrupts in 1000 ms
+[39173ms] USB: 2085 interrupts in 1000 ms
+[40173ms] USB: 2043 interrupts in 1000 ms
+[41173ms] USB: 2052 interrupts in 1000 ms
+[42173ms] USB: 2037 interrupts in 1000 ms
+[43173ms] USB: 2115 interrupts in 1000 ms
+[44174ms] USB: 2056 interrupts in 1001 ms
+[45174ms] USB: 2245 interrupts in 1000 ms
+[46174ms] USB: 2057 interrupts in 1000 ms
+[47174ms] USB: 2006 interrupts in 1000 ms
+[48174ms] USB: 2065 interrupts in 1000 ms
+[49174ms] USB: 2114 interrupts in 1000 ms
+[50174ms] USB: 2054 interrupts in 1000 ms
+[51174ms] USB: 2029 interrupts in 1000 ms
+[52174ms] USB: 2125 interrupts in 1000 ms
+[53174ms] USB: 2234 interrupts in 1000 ms
+[54174ms] USB: 2011 interrupts in 1000 ms
+[55174ms] USB: 2056 interrupts in 1000 ms
+[56174ms] USB: 2038 interrupts in 1000 ms
+[57174ms] USB: 2289 interrupts in 1000 ms
+[58174ms] USB: 2208 interrupts in 1000 ms
+[59174ms] USB: 2064 interrupts in 1000 ms
+[170291ms] Sound: 9711 packets in 10006 ms (one per ms is full rate), 0 failed
+[180291ms] Sound: 9565 packets in 10000 ms (one per ms is full rate), 0 failed
+[221048ms] Sound: format 11025 Hz, 8-bit, 1 channel(s)
+[221053ms] Bluetooth: calling the headset [addr]
+[236421ms] Bluetooth: headset did not connect, status 4
+[236421ms] Bluetooth: audio stream refused, status 4
+[246437ms] Bluetooth: calling the headset [addr]
+[261807ms] Bluetooth: headset did not connect, status 4
+[261808ms] Bluetooth: audio stream refused, status 4
+[271789ms] Bluetooth: calling the headset [addr]
+[287156ms] Bluetooth: headset did not connect, status 4
+[287157ms] Bluetooth: audio stream refused, status 4
+[297158ms] Bluetooth: calling the headset [addr]
+[312523ms] Bluetooth: headset did not connect, status 4
+[312523ms] Bluetooth: audio stream refused, status 4
+[322525ms] Bluetooth: calling the headset [addr]
+[337891ms] Bluetooth: headset did not connect, status 4
+[337891ms] Bluetooth: audio stream refused, status 4
+[934162ms] Sound: format 11025 Hz, 8-bit, 1 channel(s)
+[934166ms] Bluetooth: calling the headset [addr]
+[949533ms] Bluetooth: headset did not connect, status 4
+[949533ms] Bluetooth: audio stream refused, status 4
+[959533ms] Bluetooth: calling the headset [addr]
+[974900ms] Bluetooth: headset did not connect, status 4
+[974900ms] Bluetooth: audio stream refused, status 4
+[984903ms] Bluetooth: calling the headset [addr]
+[1000269ms] Bluetooth: headset did not connect, status 4
+[1000269ms] Bluetooth: audio stream refused, status 4
+[1010271ms] Bluetooth: calling the headset [addr]
+[1025637ms] Bluetooth: headset did not connect, status 4
+[1025639ms] Bluetooth: audio stream refused, status 4
+[1035640ms] Bluetooth: calling the headset [addr]
+[1051005ms] Bluetooth: headset did not connect, status 4
+[1051006ms] Bluetooth: audio stream refused, status 4
+[1080340ms] Sound: 9343 packets in 10000 ms (one per ms is full rate), 0 failed
+[1130349ms] Sound: 9369 packets in 10009 ms (one per ms is full rate), 0 failed
+[1140036ms] AX88772: received 12299 frames, 5880122 B, 0 errors; sent 2800, 0 dropped, 290 waited
+[1562949ms] USB: took back 1 buffer(s) left busy in 1552388 ms
+[1563949ms] USB: took back 237 buffer(s) left busy in 1000 ms
+[1564949ms] USB: took back 246 buffer(s) left busy in 1000 ms
+[1565949ms] USB: took back 248 buffer(s) left busy in 1000 ms
+[1566949ms] USB: took back 247 buffer(s) left busy in 1000 ms
+[1567949ms] USB: took back 248 buffer(s) left busy in 1000 ms
+[1568949ms] USB: took back 249 buffer(s) left busy in 1000 ms
+[1569949ms] USB: took back 245 buffer(s) left busy in 1000 ms
+[1570949ms] USB: took back 244 buffer(s) left busy in 1000 ms
+[1571949ms] USB: took back 242 buffer(s) left busy in 1000 ms

@@ -1,0 +1,21 @@
+sent 15:29:03
+15:29:12 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+15:29:37 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+15:30:17 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+15:30:46 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+15:31:18 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+15:31:37 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+15:32:13 71=Success 62=Success wp=Running print: 1693 waiting, 2402 free, state 04, 960 printed
+15:32:30 71=Success 62=Success wp=Running print: 669 waiting, 3426 free, state 04, 1984 printed
+15:32:40 71=Success 62=Success wp=Completed print: 157 waiting, 3938 free, state 04, 2496 printed
+15:32:52 71=Success 62=Success wp=Completed print: 0 waiting, 4095 free, state 00, 2653 printed
+15:33:02 71=Success 62=Success wp=Completed print: 0 waiting, 4095 free, state 00, 2653 printed
+[6565ms] USB: took back 1 buffer(s) left busy in 6565 ms
+[7565ms] USB: took back 10 buffer(s) left busy in 1000 ms
+[8565ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[9565ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[9785ms] Parallel: printer port up, setting 1, status 98
+[10565ms] USB: took back 1 buffer(s) left busy in 1000 ms
+[322411ms] Parallel: packets not taken within 500 ms, status 98, 2397 bytes waiting
+[361690ms] Parallel: packets not taken within 500 ms, status 98, 797 bytes waiting
+[380389ms] Parallel: queue empty, 2653 bytes sent in all; 93 packets held, 0 refused since it last was

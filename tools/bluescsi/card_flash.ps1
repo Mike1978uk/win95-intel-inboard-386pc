@@ -64,7 +64,7 @@ if ($rb -notmatch 'reboot accepted') { throw "restart not accepted: $rb (the ima
 $t0 = Get-Date; $away = $false
 while (((Get-Date) - $t0).TotalSeconds -lt 600) {
     $q = & $ctl info -EndpointHost $WindowsHost -ConnectTimeoutSeconds 5 -Json 2>$null | ConvertFrom-Json
-    if ($q -and $q.Success) { if ($away) { break } } else { $away = $true }
+    if ($q -and $q.Success) { if ($away -or ((Get-Date) - $t0).TotalSeconds -gt 60) { break } } else { $away = $true }     # over the 3Com the agent never goes away
     Start-Sleep 3
 }
 if (-not ($q -and $q.Success)) { throw 'the agent did not answer within 10 minutes of the restart: the 5160 needs a look' }

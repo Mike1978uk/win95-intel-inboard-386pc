@@ -1,0 +1,9 @@
+sent 14:42:12
+14:42:19 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:42:43 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:43:22 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:43:55 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:44:18 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:44:41 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 733 waiting, 3362 free, state 04, 1920 printed
+14:45:19 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 2653 printed
+14:45:30 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 2653 printed

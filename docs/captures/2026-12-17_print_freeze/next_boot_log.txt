@@ -1,0 +1,668 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 17 2026 12:49:37
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Dec  7 2026 14:59:00 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[657ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[12ms] Reclock Pico 2/2W based boards to standardized speed
+[12ms] Initial Clock set to 150MHz
+[12ms] Reclocking the MCU to 155MHz
+[12ms] Setting the SDIO clock to 26MHz
+[12ms] After reclocking, system reports clock set to 155MHz
+[570ms]  
+[570ms] === SD Card Info ===
+[570ms] SD card detected, exFAT volume size: 7446 MB
+[570ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[633ms] -- Quirks = 0
+[633ms] -- EnableLUNs = Yes
+[638ms] 
+[638ms] === Global Config ===
+[639ms] Reading configuration from bluescsi.ini
+[702ms] -- Quirks = 0
+[702ms] -- EnableLUNs = Yes
+[705ms] -- WiFiSSID = [masked]
+[708ms] -- WiFiPassword = [masked]
+[709ms] 
+[709ms] === Finding images ===
+[1053ms] === Finding images in / ===
+[1087ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[1089ms] ---- Configuring as disk drive
+[1104ms] === Finding hosted LUN images in / ===
+[1169ms] == Opening /TLS52.hda for ID:0 LUN:0
+[1170ms] ---- Configuring as TLS based on image name
+[1170ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[1235ms] == Opening /NE51.hda for ID:1 LUN:0
+[1238ms] ---- Configuring as network based on image name
+[1238ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[1252ms] 
+[1252ms] == Platform supports ROM drive up to 2848 kB
+[1252ms]  
+[1252ms] === Configured SCSI Devices ===
+[1252ms] Slot 0 is ID 5 LUN 2:
+[1252ms] ID: 0, Type: TLS
+[1252ms] Slot 1 is ID 5 LUN 1:
+[1252ms] ID: 1, Type: Network
+[1252ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1256ms] Bluetooth: radio moved to core 1
+[1992ms]  
+[1992ms] === Network Initialization ===
+[2725ms] Wi-Fi MAC: [addr]
+[2725ms] Connecting to Wi-Fi SSID "[masked]" with WPA/WPA2 PSK
+[2894ms] Free memory before Bluetooth: 140792 bytes
+[2897ms] Bluetooth: starting the radio
+[3792ms] TLS: loaded 33 root certificates from cacerts.pem
+[3792ms] 
+[3955ms] Clock set to: 155MHz
+[3955ms] Initialization complete!
+[3964ms] Disabling status LED
+[3964ms] USB host: running
+[3964ms] USB: 1 interrupts in 3964 ms
+[3964ms] USB port: device connected, full speed
+[3964ms] Bluetooth: radio up, address [addr]
+[4438ms] INFO: Pico Voltage: 3.261V.
+[4964ms] USB: 76 interrupts in 1000 ms
+[5663ms] AX88772: chip code 10, PHY at 10
+[5721ms] Successfully connected to Wi-Fi SSID "[masked]"
+[6179ms] USB: 140 interrupts in 1215 ms
+[6379ms] AX88772: 100 Mbit/s, full duplex
+[6379ms] AX88772: MAC [addr], receiving
+[6379ms] USB 1: attached 0B95:772A
+[6383ms] USB 1: manufacturer "ASIX Elec. Corp."
+[6385ms] USB 1: product "AX88772 "
+[6390ms] USB 1: config 1, 1 interface(s), 250 mA
+[6390ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[6390ms] USB 1:     ep 81 interrupt, 8 bytes
+[6390ms] USB 1:     ep 82 bulk, 64 bytes
+[6390ms] USB 1:     ep 03 bulk, 64 bytes
+[6461ms] AX88772: first status A1 00 08 00 00 00 00 00
+[6566ms] USB: took back 1 buffer(s) left busy in 6566 ms
+[6853ms] USB: 1 data-sequence error(s) in 6853 ms, transfer failed and retried by its driver
+[6855ms] USB 3: attached 067B:2305
+[6855ms] USB 3: manufacturer "Prolific Technology Inc."
+[6856ms] USB 3: product "IEEE-1284 Controller"
+[6857ms] USB 3: config 1, 1 interface(s), 100 mA
+[6857ms] USB 3:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[6857ms] USB 3:     ep 01 bulk, 64 bytes
+[6857ms] USB 3:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[6857ms] USB 3:     ep 01 bulk, 64 bytes
+[6857ms] USB 3:     ep 82 bulk, 64 bytes
+[6857ms] USB 3:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[6857ms] USB 3:     ep 01 bulk, 64 bytes
+[6857ms] USB 3:     ep 82 bulk, 64 bytes
+[6857ms] USB 3:     ep 83 interrupt, 4 bytes
+[7109ms] USB 4: attached 067B:2303
+[7109ms] USB 4: manufacturer "Prolific Technology Inc. "
+[7110ms] USB 4: product "USB-Serial Controller D"
+[7110ms] USB 4: config 1, 1 interface(s), 100 mA
+[7110ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[7110ms] USB 4:     ep 81 interrupt, 10 bytes
+[7110ms] USB 4:     ep 02 bulk, 64 bytes
+[7110ms] USB 4:     ep 83 bulk, 64 bytes
+[7179ms] USB: 1840 interrupts in 1000 ms
+[7364ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[7364ms] USB 5: attached 0D8C:0105
+[7365ms] USB 5: manufacturer "C-Media Electronics Inc.??????"
+[7365ms] USB 5: product "USB Multimedia Audio Device?????????????????????????????????"
+[7366ms] USB 5: config 1, 4 interface(s), 500 mA
+[7366ms] USB 5:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[7366ms] USB 5:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[7366ms] USB 5:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[7366ms] USB 5:     ep 01 iso, 200 bytes
+[7366ms] USB 5:   if 2 alt 0: class 01/02/00, 0 endpoint(s)
+[7366ms] USB 5:   if 2 alt 1: class 01/02/00, 1 endpoint(s)
+[7366ms] USB 5:     ep 82 iso, 200 bytes
+[7366ms] USB 5:   if 3 alt 0: class 03/00/00, 1 endpoint(s)
+[7366ms] USB 5:     ep 87 interrupt, 16 bytes
+[7566ms] USB: took back 6 buffer(s) left busy in 1000 ms
+[8061ms] AX88772: link up
+[8062ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[8063ms] AX88772: link partner 4DE1
+[8063ms] AX88772: 100 Mbit/s, full duplex
+[8064ms] Disassociated from Wi-Fi SSID "[masked]"
+[8064ms] Disassociated from Wi-Fi SSID "[masked]"
+[8179ms] USB: 2165 interrupts in 1000 ms
+[8566ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[9179ms] USB: 2072 interrupts in 1000 ms
+[9566ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[9855ms] Parallel: printer port up, status 98
+[10111ms] Serial: PL2303 up, 9600 baud
+[10179ms] USB: 2164 interrupts in 1000 ms
+[10364ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[10566ms] USB: took back 2 buffer(s) left busy in 1000 ms
+[11179ms] USB: 2218 interrupts in 1000 ms
+[12179ms] USB: 2058 interrupts in 1000 ms
+[13179ms] USB: 2016 interrupts in 1000 ms
+[14179ms] USB: 2023 interrupts in 1000 ms
+[15179ms] USB: 2073 interrupts in 1000 ms
+[16179ms] USB: 2082 interrupts in 1000 ms
+[17179ms] USB: 2048 interrupts in 1000 ms
+[18179ms] USB: 2068 interrupts in 1000 ms
+[19179ms] USB: 2010 interrupts in 1000 ms
+[20028ms] USB: took back 2 buffer(s) left busy in 9462 ms
+[20179ms] USB: 8510 interrupts in 1000 ms
+[20364ms] Sound: 9653 packets in 10000 ms (one per ms is full rate), 0 failed
+[21028ms] USB: took back 22362 buffer(s) left busy in 1000 ms
+[21179ms] USB: 44765 interrupts in 1000 ms
+[22028ms] USB: took back 22940 buffer(s) left busy in 1000 ms
+[22179ms] USB: 45683 interrupts in 1000 ms
+[23028ms] USB: took back 23007 buffer(s) left busy in 1000 ms
+[23179ms] USB: 45902 interrupts in 1000 ms
+[24028ms] USB: took back 23127 buffer(s) left busy in 1000 ms
+[24179ms] USB: 46077 interrupts in 1000 ms
+[25028ms] USB: took back 23061 buffer(s) left busy in 1000 ms
+[25179ms] USB: 45944 interrupts in 1000 ms
+[26028ms] USB: took back 23008 buffer(s) left busy in 1000 ms
+[26179ms] USB: 45920 interrupts in 1000 ms
+[27028ms] USB: took back 23028 buffer(s) left busy in 1000 ms
+[27179ms] USB: 45825 interrupts in 1000 ms
+[28028ms] USB: took back 23075 buffer(s) left busy in 1000 ms
+[28179ms] USB: 46009 interrupts in 1000 ms
+[29028ms] USB: took back 22945 buffer(s) left busy in 1000 ms
+[29179ms] USB: 45775 interrupts in 1000 ms
+[30000ms] AX88772: received 76 frames, 31140 B, 725 errors; sent 0, 0 dropped, 0 waited
+[30028ms] USB: took back 23061 buffer(s) left busy in 1000 ms
+[30179ms] USB: 46010 interrupts in 1000 ms
+[30364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[31028ms] USB: took back 23032 buffer(s) left busy in 1000 ms
+[31179ms] USB: 45871 interrupts in 1000 ms
+[32028ms] USB: took back 22958 buffer(s) left busy in 1000 ms
+[32179ms] USB: 45818 interrupts in 1000 ms
+[33028ms] USB: took back 23037 buffer(s) left busy in 1000 ms
+[33179ms] USB: 45961 interrupts in 1000 ms
+[34028ms] USB: took back 23019 buffer(s) left busy in 1000 ms
+[34179ms] USB: 45883 interrupts in 1000 ms
+[35028ms] USB: took back 23034 buffer(s) left busy in 1000 ms
+[35179ms] USB: 45937 interrupts in 1000 ms
+[36028ms] USB: took back 23027 buffer(s) left busy in 1000 ms
+[36179ms] USB: 45886 interrupts in 1000 ms
+[37028ms] USB: took back 23127 buffer(s) left busy in 1000 ms
+[37179ms] USB: 46097 interrupts in 1000 ms
+[38028ms] USB: took back 22899 buffer(s) left busy in 1000 ms
+[38179ms] USB: 45668 interrupts in 1000 ms
+[39028ms] USB: took back 22976 buffer(s) left busy in 1000 ms
+[39179ms] USB: 45765 interrupts in 1000 ms
+[40028ms] USB: took back 23022 buffer(s) left busy in 1000 ms
+[40179ms] USB: 45938 interrupts in 1000 ms
+[40364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[41028ms] USB: took back 22963 buffer(s) left busy in 1000 ms
+[41179ms] USB: 45790 interrupts in 1000 ms
+[42028ms] USB: took back 23013 buffer(s) left busy in 1000 ms
+[42179ms] USB: 45845 interrupts in 1000 ms
+[43028ms] USB: took back 23003 buffer(s) left busy in 1000 ms
+[43179ms] USB: 45986 interrupts in 1000 ms
+[44028ms] USB: took back 22970 buffer(s) left busy in 1000 ms
+[44179ms] USB: 45742 interrupts in 1000 ms
+[45028ms] USB: took back 23011 buffer(s) left busy in 1000 ms
+[45179ms] USB: 45850 interrupts in 1000 ms
+[46028ms] USB: took back 23004 buffer(s) left busy in 1000 ms
+[46179ms] USB: 45843 interrupts in 1000 ms
+[47028ms] USB: took back 22896 buffer(s) left busy in 1000 ms
+[47179ms] USB: 45724 interrupts in 1000 ms
+[48028ms] USB: took back 23014 buffer(s) left busy in 1000 ms
+[48179ms] USB: 45928 interrupts in 1000 ms
+[49028ms] USB: took back 23005 buffer(s) left busy in 1000 ms
+[49179ms] USB: 45870 interrupts in 1000 ms
+[50028ms] USB: took back 22911 buffer(s) left busy in 1000 ms
+[50179ms] USB: 45663 interrupts in 1000 ms
+[50364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[51028ms] USB: took back 23052 buffer(s) left busy in 1000 ms
+[51179ms] USB: 45936 interrupts in 1000 ms
+[52028ms] USB: took back 22959 buffer(s) left busy in 1000 ms
+[52179ms] USB: 45810 interrupts in 1000 ms
+[53028ms] USB: took back 22867 buffer(s) left busy in 1000 ms
+[53179ms] USB: 45617 interrupts in 1000 ms
+[54028ms] USB: took back 23006 buffer(s) left busy in 1000 ms
+[54179ms] USB: 45881 interrupts in 1000 ms
+[55028ms] USB: took back 22972 buffer(s) left busy in 1000 ms
+[55179ms] USB: 45823 interrupts in 1000 ms
+[56028ms] USB: took back 22885 buffer(s) left busy in 1000 ms
+[56179ms] USB: 45591 interrupts in 1000 ms
+[57028ms] USB: took back 22919 buffer(s) left busy in 1000 ms
+[57179ms] USB: 45801 interrupts in 1000 ms
+[58028ms] USB: took back 22979 buffer(s) left busy in 1000 ms
+[58179ms] USB: 45753 interrupts in 1000 ms
+[59028ms] USB: took back 22842 buffer(s) left busy in 1000 ms
+[59179ms] USB: 45552 interrupts in 1000 ms
+[60028ms] USB: took back 22934 buffer(s) left busy in 1000 ms
+[60364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[61028ms] USB: took back 24040 buffer(s) left busy in 1000 ms
+[62028ms] USB: took back 23977 buffer(s) left busy in 1000 ms
+[63028ms] USB: took back 24125 buffer(s) left busy in 1000 ms
+[64028ms] USB: took back 24142 buffer(s) left busy in 1000 ms
+[65028ms] USB: took back 23959 buffer(s) left busy in 1000 ms
+[66028ms] USB: took back 24072 buffer(s) left busy in 1000 ms
+[67028ms] USB: took back 24044 buffer(s) left busy in 1000 ms
+[68028ms] USB: took back 24055 buffer(s) left busy in 1000 ms
+[69028ms] USB: took back 24001 buffer(s) left busy in 1000 ms
+[70028ms] USB: took back 24073 buffer(s) left busy in 1000 ms
+[70364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[71028ms] USB: took back 24024 buffer(s) left busy in 1000 ms
+[72028ms] USB: took back 24106 buffer(s) left busy in 1000 ms
+[73028ms] USB: took back 24118 buffer(s) left busy in 1000 ms
+[74028ms] USB: took back 23994 buffer(s) left busy in 1000 ms
+[75028ms] USB: took back 24106 buffer(s) left busy in 1000 ms
+[76028ms] USB: took back 24035 buffer(s) left busy in 1000 ms
+[77028ms] USB: took back 24019 buffer(s) left busy in 1000 ms
+[78028ms] USB: took back 24118 buffer(s) left busy in 1000 ms
+[79028ms] USB: took back 24069 buffer(s) left busy in 1000 ms
+[80028ms] USB: took back 23984 buffer(s) left busy in 1000 ms
+[80364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[81028ms] USB: took back 24133 buffer(s) left busy in 1000 ms
+[82028ms] USB: took back 24073 buffer(s) left busy in 1000 ms
+[83028ms] USB: took back 24087 buffer(s) left busy in 1000 ms
+[84028ms] USB: took back 24128 buffer(s) left busy in 1000 ms
+[85028ms] USB: took back 24096 buffer(s) left busy in 1000 ms
+[86028ms] USB: took back 24024 buffer(s) left busy in 1000 ms
+[87028ms] USB: took back 24144 buffer(s) left busy in 1000 ms
+[88028ms] USB: took back 24185 buffer(s) left busy in 1000 ms
+[89028ms] USB: took back 24052 buffer(s) left busy in 1000 ms
+[90028ms] USB: took back 24078 buffer(s) left busy in 1000 ms
+[90364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[91028ms] USB: took back 24020 buffer(s) left busy in 1000 ms
+[92028ms] USB: took back 24068 buffer(s) left busy in 1000 ms
+[93028ms] USB: took back 24134 buffer(s) left busy in 1000 ms
+[94028ms] USB: took back 24108 buffer(s) left busy in 1000 ms
+[95028ms] USB: took back 24024 buffer(s) left busy in 1000 ms
+[96028ms] USB: took back 24069 buffer(s) left busy in 1000 ms
+[97028ms] USB: took back 24129 buffer(s) left busy in 1000 ms
+[98028ms] USB: took back 24049 buffer(s) left busy in 1000 ms
+[99028ms] USB: took back 24211 buffer(s) left busy in 1000 ms
+[100028ms] USB: took back 24078 buffer(s) left busy in 1000 ms
+[100364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[101028ms] USB: took back 24063 buffer(s) left busy in 1000 ms
+[102028ms] USB: took back 24097 buffer(s) left busy in 1000 ms
+[103028ms] USB: took back 24085 buffer(s) left busy in 1000 ms
+[104028ms] USB: took back 24084 buffer(s) left busy in 1000 ms
+[105028ms] USB: took back 24209 buffer(s) left busy in 1000 ms
+[106028ms] USB: took back 24066 buffer(s) left busy in 1000 ms
+[107028ms] USB: took back 24031 buffer(s) left busy in 1000 ms
+[108028ms] USB: took back 24138 buffer(s) left busy in 1000 ms
+[109028ms] USB: took back 24115 buffer(s) left busy in 1000 ms
+[110028ms] USB: took back 24022 buffer(s) left busy in 1000 ms
+[110364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[111028ms] USB: took back 24169 buffer(s) left busy in 1000 ms
+[112028ms] USB: took back 24100 buffer(s) left busy in 1000 ms
+[113028ms] USB: took back 24009 buffer(s) left busy in 1000 ms
+[114028ms] USB: took back 24163 buffer(s) left busy in 1000 ms
+[115028ms] USB: took back 24158 buffer(s) left busy in 1000 ms
+[116028ms] USB: took back 24051 buffer(s) left busy in 1000 ms
+[117028ms] USB: took back 24049 buffer(s) left busy in 1000 ms
+[118028ms] USB: took back 24138 buffer(s) left busy in 1000 ms
+[119028ms] USB: took back 24052 buffer(s) left busy in 1000 ms
+[120028ms] USB: took back 24095 buffer(s) left busy in 1000 ms
+[120364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[121028ms] USB: took back 24107 buffer(s) left busy in 1000 ms
+[122028ms] USB: took back 23961 buffer(s) left busy in 1000 ms
+[123028ms] USB: took back 24146 buffer(s) left busy in 1000 ms
+[124028ms] USB: took back 24057 buffer(s) left busy in 1000 ms
+[125028ms] USB: took back 24062 buffer(s) left busy in 1000 ms
+[126028ms] USB: took back 24111 buffer(s) left busy in 1000 ms
+[127028ms] USB: took back 24104 buffer(s) left busy in 1000 ms
+[128028ms] USB: took back 24003 buffer(s) left busy in 1000 ms
+[129028ms] USB: took back 24103 buffer(s) left busy in 1000 ms
+[130028ms] USB: took back 23118 buffer(s) left busy in 1000 ms
+[130364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[131028ms] USB: took back 23345 buffer(s) left busy in 1000 ms
+[132028ms] USB: took back 24102 buffer(s) left busy in 1000 ms
+[133028ms] USB: took back 23904 buffer(s) left busy in 1000 ms
+[134028ms] USB: took back 23972 buffer(s) left busy in 1000 ms
+[135028ms] USB: took back 23883 buffer(s) left busy in 1000 ms
+[136028ms] USB: took back 24153 buffer(s) left busy in 1000 ms
+[137028ms] USB: took back 23867 buffer(s) left busy in 1000 ms
+[138028ms] USB: took back 24048 buffer(s) left busy in 1000 ms
+[139028ms] USB: took back 23974 buffer(s) left busy in 1000 ms
+[140028ms] USB: took back 23958 buffer(s) left busy in 1000 ms
+[140364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[141028ms] USB: took back 23896 buffer(s) left busy in 1000 ms
+[142028ms] USB: took back 24130 buffer(s) left busy in 1000 ms
+[143028ms] USB: took back 23718 buffer(s) left busy in 1000 ms
+[144028ms] USB: took back 24069 buffer(s) left busy in 1000 ms
+[145028ms] USB: took back 23911 buffer(s) left busy in 1000 ms
+[146028ms] USB: took back 23908 buffer(s) left busy in 1000 ms
+[147028ms] USB: took back 23913 buffer(s) left busy in 1000 ms
+[148028ms] USB: took back 24086 buffer(s) left busy in 1000 ms
+[149028ms] USB: took back 23765 buffer(s) left busy in 1000 ms
+[150028ms] USB: took back 24119 buffer(s) left busy in 1000 ms
+[150364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[151028ms] USB: took back 23914 buffer(s) left busy in 1000 ms
+[152028ms] USB: took back 24004 buffer(s) left busy in 1000 ms
+[153028ms] USB: took back 23895 buffer(s) left busy in 1000 ms
+[154028ms] USB: took back 24089 buffer(s) left busy in 1000 ms
+[155028ms] USB: took back 23880 buffer(s) left busy in 1000 ms
+[156028ms] USB: took back 24125 buffer(s) left busy in 1000 ms
+[157028ms] USB: took back 23936 buffer(s) left busy in 1000 ms
+[158028ms] USB: took back 23920 buffer(s) left busy in 1000 ms
+[159028ms] USB: took back 23906 buffer(s) left busy in 1000 ms
+[160028ms] USB: took back 24034 buffer(s) left busy in 1000 ms
+[160364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[161028ms] USB: took back 23880 buffer(s) left busy in 1000 ms
+[162028ms] USB: took back 24099 buffer(s) left busy in 1000 ms
+[163028ms] USB: took back 23880 buffer(s) left busy in 1000 ms
+[164028ms] USB: took back 23984 buffer(s) left busy in 1000 ms
+[165028ms] USB: took back 23848 buffer(s) left busy in 1000 ms
+[166028ms] USB: took back 24077 buffer(s) left busy in 1000 ms
+[167028ms] USB: took back 24019 buffer(s) left busy in 1000 ms
+[168028ms] USB: took back 23942 buffer(s) left busy in 1000 ms
+[169028ms] USB: took back 24068 buffer(s) left busy in 1000 ms
+[170028ms] USB: took back 23812 buffer(s) left busy in 1000 ms
+[170364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[171028ms] USB: took back 24085 buffer(s) left busy in 1000 ms
+[172028ms] USB: took back 23950 buffer(s) left busy in 1000 ms
+[173028ms] USB: took back 23946 buffer(s) left busy in 1000 ms
+[174028ms] USB: took back 23939 buffer(s) left busy in 1000 ms
+[175028ms] USB: took back 24119 buffer(s) left busy in 1000 ms
+[176028ms] USB: took back 23828 buffer(s) left busy in 1000 ms
+[177028ms] USB: took back 24067 buffer(s) left busy in 1000 ms
+[178028ms] USB: took back 23914 buffer(s) left busy in 1000 ms
+[179028ms] USB: took back 23986 buffer(s) left busy in 1000 ms
+[180028ms] USB: took back 23942 buffer(s) left busy in 1000 ms
+[180364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[181028ms] USB: took back 24041 buffer(s) left busy in 1000 ms
+[182028ms] USB: took back 23792 buffer(s) left busy in 1000 ms
+[183028ms] USB: took back 24014 buffer(s) left busy in 1000 ms
+[184028ms] USB: took back 23915 buffer(s) left busy in 1000 ms
+[185028ms] USB: took back 23917 buffer(s) left busy in 1000 ms
+[186028ms] USB: took back 23949 buffer(s) left busy in 1000 ms
+[187028ms] USB: took back 24133 buffer(s) left busy in 1000 ms
+[188028ms] USB: took back 23833 buffer(s) left busy in 1000 ms
+[189028ms] USB: took back 24086 buffer(s) left busy in 1000 ms
+[190028ms] USB: took back 23980 buffer(s) left busy in 1000 ms
+[190364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[191028ms] USB: took back 23983 buffer(s) left busy in 1000 ms
+[192028ms] USB: took back 23909 buffer(s) left busy in 1000 ms
+[193028ms] USB: took back 24078 buffer(s) left busy in 1000 ms
+[194028ms] USB: took back 23840 buffer(s) left busy in 1000 ms
+[195028ms] USB: took back 24058 buffer(s) left busy in 1000 ms
+[196028ms] USB: took back 23930 buffer(s) left busy in 1000 ms
+[197028ms] USB: took back 23970 buffer(s) left busy in 1000 ms
+[198028ms] USB: took back 23897 buffer(s) left busy in 1000 ms
+[199028ms] USB: took back 24083 buffer(s) left busy in 1000 ms
+[200028ms] USB: took back 23742 buffer(s) left busy in 1000 ms
+[200364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[201028ms] USB: took back 24060 buffer(s) left busy in 1000 ms
+[202028ms] USB: took back 23646 buffer(s) left busy in 1000 ms
+[203028ms] USB: took back 23890 buffer(s) left busy in 1000 ms
+[204028ms] USB: took back 23886 buffer(s) left busy in 1000 ms
+[205028ms] USB: took back 23967 buffer(s) left busy in 1000 ms
+[206028ms] USB: took back 23794 buffer(s) left busy in 1000 ms
+[207028ms] USB: took back 24116 buffer(s) left busy in 1000 ms
+[208028ms] USB: took back 23934 buffer(s) left busy in 1000 ms
+[209028ms] USB: took back 23998 buffer(s) left busy in 1000 ms
+[210028ms] USB: took back 23907 buffer(s) left busy in 1000 ms
+[210364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[211028ms] USB: took back 24055 buffer(s) left busy in 1000 ms
+[212028ms] USB: took back 23812 buffer(s) left busy in 1000 ms
+[213028ms] USB: took back 24072 buffer(s) left busy in 1000 ms
+[214028ms] USB: took back 23854 buffer(s) left busy in 1000 ms
+[215028ms] USB: took back 24041 buffer(s) left busy in 1000 ms
+[216028ms] USB: took back 23792 buffer(s) left busy in 1000 ms
+[217028ms] USB: took back 23980 buffer(s) left busy in 1000 ms
+[218028ms] USB: took back 23849 buffer(s) left busy in 1000 ms
+[219028ms] USB: took back 24057 buffer(s) left busy in 1000 ms
+[220028ms] USB: took back 23902 buffer(s) left busy in 1000 ms
+[220364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[221028ms] USB: took back 23994 buffer(s) left busy in 1000 ms
+[222028ms] USB: took back 23942 buffer(s) left busy in 1000 ms
+[223028ms] USB: took back 24098 buffer(s) left busy in 1000 ms
+[224028ms] USB: took back 23935 buffer(s) left busy in 1000 ms
+[225028ms] USB: took back 23937 buffer(s) left busy in 1000 ms
+[226028ms] USB: took back 23895 buffer(s) left busy in 1000 ms
+[227028ms] USB: took back 23881 buffer(s) left busy in 1000 ms
+[228028ms] USB: took back 24006 buffer(s) left busy in 1000 ms
+[229028ms] USB: took back 23917 buffer(s) left busy in 1000 ms
+[230028ms] USB: took back 24045 buffer(s) left busy in 1000 ms
+[230364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[231028ms] USB: took back 23928 buffer(s) left busy in 1000 ms
+[232028ms] USB: took back 23611 buffer(s) left busy in 1000 ms
+[233028ms] USB: took back 23878 buffer(s) left busy in 1000 ms
+[234028ms] USB: took back 23989 buffer(s) left busy in 1000 ms
+[235028ms] USB: took back 23841 buffer(s) left busy in 1000 ms
+[236028ms] USB: took back 24011 buffer(s) left busy in 1000 ms
+[237028ms] USB: took back 23928 buffer(s) left busy in 1000 ms
+[238028ms] USB: took back 24015 buffer(s) left busy in 1000 ms
+[239028ms] USB: took back 23853 buffer(s) left busy in 1000 ms
+[240028ms] USB: took back 23859 buffer(s) left busy in 1000 ms
+[240364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[241028ms] USB: took back 24043 buffer(s) left busy in 1000 ms
+[242028ms] USB: took back 23971 buffer(s) left busy in 1000 ms
+[243028ms] USB: took back 23967 buffer(s) left busy in 1000 ms
+[244028ms] USB: took back 24034 buffer(s) left busy in 1000 ms
+[245028ms] USB: took back 23847 buffer(s) left busy in 1000 ms
+[246028ms] USB: took back 24065 buffer(s) left busy in 1000 ms
+[247028ms] USB: took back 23922 buffer(s) left busy in 1000 ms
+[248028ms] USB: took back 24068 buffer(s) left busy in 1000 ms
+[249028ms] USB: took back 23888 buffer(s) left busy in 1000 ms
+[250028ms] USB: took back 24055 buffer(s) left busy in 1000 ms
+[250364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[251028ms] USB: took back 23823 buffer(s) left busy in 1000 ms
+[252028ms] USB: took back 24127 buffer(s) left busy in 1000 ms
+[253028ms] USB: took back 23872 buffer(s) left busy in 1000 ms
+[254028ms] USB: took back 23978 buffer(s) left busy in 1000 ms
+[255028ms] USB: took back 23847 buffer(s) left busy in 1000 ms
+[256028ms] USB: took back 24145 buffer(s) left busy in 1000 ms
+[257028ms] USB: took back 23848 buffer(s) left busy in 1000 ms
+[258028ms] USB: took back 24063 buffer(s) left busy in 1000 ms
+[259028ms] USB: took back 23837 buffer(s) left busy in 1000 ms
+[260028ms] USB: took back 23861 buffer(s) left busy in 1000 ms
+[260364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[261028ms] USB: took back 23907 buffer(s) left busy in 1000 ms
+[262028ms] USB: took back 23719 buffer(s) left busy in 1000 ms
+[263028ms] USB: took back 23695 buffer(s) left busy in 1000 ms
+[264028ms] USB: took back 23987 buffer(s) left busy in 1000 ms
+[265028ms] USB: took back 23856 buffer(s) left busy in 1000 ms
+[266028ms] USB: took back 23950 buffer(s) left busy in 1000 ms
+[267028ms] USB: took back 23920 buffer(s) left busy in 1000 ms
+[268028ms] USB: took back 24085 buffer(s) left busy in 1000 ms
+[269028ms] USB: took back 23817 buffer(s) left busy in 1000 ms
+[270028ms] USB: took back 23941 buffer(s) left busy in 1000 ms
+[270364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[271028ms] USB: took back 23851 buffer(s) left busy in 1000 ms
+[272028ms] USB: took back 23977 buffer(s) left busy in 1000 ms
+[273028ms] USB: took back 23944 buffer(s) left busy in 1000 ms
+[274028ms] USB: took back 24106 buffer(s) left busy in 1000 ms
+[275028ms] USB: took back 23775 buffer(s) left busy in 1000 ms
+[276028ms] USB: took back 23991 buffer(s) left busy in 1000 ms
+[277028ms] USB: took back 23862 buffer(s) left busy in 1000 ms
+[278028ms] USB: took back 23931 buffer(s) left busy in 1000 ms
+[279028ms] USB: took back 23911 buffer(s) left busy in 1000 ms
+[280028ms] USB: took back 24027 buffer(s) left busy in 1000 ms
+[280364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[281028ms] USB: took back 23811 buffer(s) left busy in 1000 ms
+[282028ms] USB: took back 24124 buffer(s) left busy in 1000 ms
+[283028ms] USB: took back 23882 buffer(s) left busy in 1000 ms
+[284028ms] USB: took back 24003 buffer(s) left busy in 1000 ms
+[285028ms] USB: took back 23908 buffer(s) left busy in 1000 ms
+[286028ms] USB: took back 24109 buffer(s) left busy in 1000 ms
+[287028ms] USB: took back 23798 buffer(s) left busy in 1000 ms
+[288028ms] USB: took back 24087 buffer(s) left busy in 1000 ms
+[289028ms] USB: took back 23806 buffer(s) left busy in 1000 ms
+[290028ms] USB: took back 23991 buffer(s) left busy in 1000 ms
+[290364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[291028ms] USB: took back 24141 buffer(s) left busy in 1000 ms
+[292028ms] USB: took back 23514 buffer(s) left busy in 1000 ms
+[293028ms] USB: took back 23957 buffer(s) left busy in 1000 ms
+[294028ms] USB: took back 23724 buffer(s) left busy in 1000 ms
+[295028ms] USB: took back 24049 buffer(s) left busy in 1000 ms
+[296028ms] USB: took back 23793 buffer(s) left busy in 1000 ms
+[297028ms] USB: took back 24098 buffer(s) left busy in 1000 ms
+[298028ms] USB: took back 23962 buffer(s) left busy in 1000 ms
+[299028ms] USB: took back 23982 buffer(s) left busy in 1000 ms
+[300028ms] USB: took back 23837 buffer(s) left busy in 1000 ms
+[300364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[301028ms] USB: took back 24085 buffer(s) left busy in 1000 ms
+[302028ms] USB: took back 23698 buffer(s) left busy in 1000 ms
+[303028ms] USB: took back 24027 buffer(s) left busy in 1000 ms
+[304028ms] USB: took back 23944 buffer(s) left busy in 1000 ms
+[305028ms] USB: took back 23966 buffer(s) left busy in 1000 ms
+[306028ms] USB: took back 23891 buffer(s) left busy in 1000 ms
+[307028ms] USB: took back 24120 buffer(s) left busy in 1000 ms
+[308028ms] USB: took back 23814 buffer(s) left busy in 1000 ms
+[309028ms] USB: took back 24047 buffer(s) left busy in 1000 ms
+[310028ms] USB: took back 23899 buffer(s) left busy in 1000 ms
+[310364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[311028ms] USB: took back 23903 buffer(s) left busy in 1000 ms
+[312028ms] USB: took back 23949 buffer(s) left busy in 1000 ms
+[313028ms] USB: took back 24166 buffer(s) left busy in 1000 ms
+[314028ms] USB: took back 23852 buffer(s) left busy in 1000 ms
+[315028ms] USB: took back 24043 buffer(s) left busy in 1000 ms
+[316028ms] USB: took back 23951 buffer(s) left busy in 1000 ms
+[317028ms] USB: took back 23753 buffer(s) left busy in 1000 ms
+[318028ms] USB: took back 24089 buffer(s) left busy in 1000 ms
+[319028ms] USB: took back 23861 buffer(s) left busy in 1000 ms
+[320028ms] USB: took back 23740 buffer(s) left busy in 1000 ms
+[320364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[321028ms] USB: took back 24022 buffer(s) left busy in 1000 ms
+[322028ms] USB: took back 23955 buffer(s) left busy in 1000 ms
+[323028ms] USB: took back 24038 buffer(s) left busy in 1000 ms
+[324028ms] USB: took back 23953 buffer(s) left busy in 1000 ms
+[325028ms] USB: took back 23957 buffer(s) left busy in 1000 ms
+[326028ms] USB: took back 23421 buffer(s) left busy in 1000 ms
+[327028ms] USB: took back 24082 buffer(s) left busy in 1000 ms
+[328028ms] USB: took back 23875 buffer(s) left busy in 1000 ms
+[329028ms] USB: took back 24010 buffer(s) left busy in 1000 ms
+[330028ms] USB: took back 23935 buffer(s) left busy in 1000 ms
+[330364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[331028ms] USB: took back 24019 buffer(s) left busy in 1000 ms
+[332028ms] USB: took back 23855 buffer(s) left busy in 1000 ms
+[333028ms] USB: took back 24117 buffer(s) left busy in 1000 ms
+[334028ms] USB: took back 23870 buffer(s) left busy in 1000 ms
+[335028ms] USB: took back 24001 buffer(s) left busy in 1000 ms
+[336028ms] USB: took back 23986 buffer(s) left busy in 1000 ms
+[337028ms] USB: took back 24067 buffer(s) left busy in 1000 ms
+[338028ms] USB: took back 23890 buffer(s) left busy in 1000 ms
+[339028ms] USB: took back 24076 buffer(s) left busy in 1000 ms
+[340028ms] USB: took back 23916 buffer(s) left busy in 1000 ms
+[340364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[341028ms] USB: took back 24016 buffer(s) left busy in 1000 ms
+[342028ms] USB: took back 23856 buffer(s) left busy in 1000 ms
+[343028ms] USB: took back 24104 buffer(s) left busy in 1000 ms
+[344028ms] USB: took back 23819 buffer(s) left busy in 1000 ms
+[345028ms] USB: took back 24090 buffer(s) left busy in 1000 ms
+[346028ms] USB: took back 23913 buffer(s) left busy in 1000 ms
+[347028ms] USB: took back 23939 buffer(s) left busy in 1000 ms
+[348028ms] USB: took back 23964 buffer(s) left busy in 1000 ms
+[349028ms] USB: took back 24102 buffer(s) left busy in 1000 ms
+[350028ms] USB: took back 23800 buffer(s) left busy in 1000 ms
+[350364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[351028ms] USB: took back 24045 buffer(s) left busy in 1000 ms
+[352028ms] USB: took back 23572 buffer(s) left busy in 1000 ms
+[353028ms] USB: took back 23869 buffer(s) left busy in 1000 ms
+[354028ms] USB: took back 24024 buffer(s) left busy in 1000 ms
+[355028ms] USB: took back 23931 buffer(s) left busy in 1000 ms
+[356028ms] USB: took back 23952 buffer(s) left busy in 1000 ms
+[357028ms] USB: took back 23928 buffer(s) left busy in 1000 ms
+[358028ms] USB: took back 23961 buffer(s) left busy in 1000 ms
+[359028ms] USB: took back 23830 buffer(s) left busy in 1000 ms
+[360028ms] USB: took back 24073 buffer(s) left busy in 1000 ms
+[360364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[361028ms] USB: took back 23958 buffer(s) left busy in 1000 ms
+[362028ms] USB: took back 23969 buffer(s) left busy in 1000 ms
+[363028ms] USB: took back 23953 buffer(s) left busy in 1000 ms
+[364028ms] USB: took back 24070 buffer(s) left busy in 1000 ms
+[365028ms] USB: took back 23784 buffer(s) left busy in 1000 ms
+[366028ms] USB: took back 24121 buffer(s) left busy in 1000 ms
+[367028ms] USB: took back 23901 buffer(s) left busy in 1000 ms
+[368028ms] USB: took back 23892 buffer(s) left busy in 1000 ms
+[369028ms] USB: took back 23978 buffer(s) left busy in 1000 ms
+[370028ms] USB: took back 24111 buffer(s) left busy in 1000 ms
+[370364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[371028ms] USB: took back 23798 buffer(s) left busy in 1000 ms
+[372028ms] USB: took back 24082 buffer(s) left busy in 1000 ms
+[373028ms] USB: took back 23880 buffer(s) left busy in 1000 ms
+[374028ms] USB: took back 24007 buffer(s) left busy in 1000 ms
+[375028ms] USB: took back 23937 buffer(s) left busy in 1000 ms
+[376028ms] USB: took back 24075 buffer(s) left busy in 1000 ms
+[377028ms] USB: took back 23780 buffer(s) left busy in 1000 ms
+[378028ms] USB: took back 24032 buffer(s) left busy in 1000 ms
+[379028ms] USB: took back 23852 buffer(s) left busy in 1000 ms
+[380028ms] USB: took back 23957 buffer(s) left busy in 1000 ms
+[380364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[381028ms] USB: took back 23891 buffer(s) left busy in 1000 ms
+[382028ms] USB: took back 23544 buffer(s) left busy in 1000 ms
+[383028ms] USB: took back 23943 buffer(s) left busy in 1000 ms
+[384028ms] USB: took back 23956 buffer(s) left busy in 1000 ms
+[385028ms] USB: took back 23909 buffer(s) left busy in 1000 ms
+[386028ms] USB: took back 23917 buffer(s) left busy in 1000 ms
+[387028ms] USB: took back 23934 buffer(s) left busy in 1000 ms
+[388028ms] USB: took back 24108 buffer(s) left busy in 1000 ms
+[389028ms] USB: took back 23869 buffer(s) left busy in 1000 ms
+[390028ms] USB: took back 24003 buffer(s) left busy in 1000 ms
+[390364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[391028ms] USB: took back 23913 buffer(s) left busy in 1000 ms
+[392028ms] USB: took back 23951 buffer(s) left busy in 1000 ms
+[393028ms] USB: took back 23934 buffer(s) left busy in 1000 ms
+[394028ms] USB: took back 24050 buffer(s) left busy in 1000 ms
+[395028ms] USB: took back 23818 buffer(s) left busy in 1000 ms
+[396028ms] USB: took back 24133 buffer(s) left busy in 1000 ms
+[397028ms] USB: took back 23911 buffer(s) left busy in 1000 ms
+[398028ms] USB: took back 23968 buffer(s) left busy in 1000 ms
+[399028ms] USB: took back 23931 buffer(s) left busy in 1000 ms
+[400028ms] USB: took back 24091 buffer(s) left busy in 1000 ms
+[400364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[401028ms] USB: took back 23753 buffer(s) left busy in 1000 ms
+[402028ms] USB: took back 24125 buffer(s) left busy in 1000 ms
+[403028ms] USB: took back 23929 buffer(s) left busy in 1000 ms
+[404028ms] USB: took back 23954 buffer(s) left busy in 1000 ms
+[405028ms] USB: took back 23929 buffer(s) left busy in 1000 ms
+[406028ms] USB: took back 24083 buffer(s) left busy in 1000 ms
+[407028ms] USB: took back 23846 buffer(s) left busy in 1000 ms
+[408028ms] USB: took back 24077 buffer(s) left busy in 1000 ms
+[409028ms] USB: took back 23904 buffer(s) left busy in 1000 ms
+[410028ms] USB: took back 23964 buffer(s) left busy in 1000 ms
+[410364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[411028ms] USB: took back 23946 buffer(s) left busy in 1000 ms
+[412028ms] USB: took back 23702 buffer(s) left busy in 1000 ms
+[413028ms] USB: took back 23603 buffer(s) left busy in 1000 ms
+[414028ms] USB: took back 24059 buffer(s) left busy in 1000 ms
+[415028ms] USB: took back 23864 buffer(s) left busy in 1000 ms
+[416028ms] USB: took back 23974 buffer(s) left busy in 1000 ms
+[417028ms] USB: took back 23949 buffer(s) left busy in 1000 ms
+[418028ms] USB: took back 24089 buffer(s) left busy in 1000 ms
+[419028ms] USB: took back 23876 buffer(s) left busy in 1000 ms
+[420028ms] USB: took back 24013 buffer(s) left busy in 1000 ms
+[420364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[421028ms] USB: took back 24105 buffer(s) left busy in 1000 ms
+[422028ms] USB: took back 23673 buffer(s) left busy in 1000 ms
+[423028ms] USB: took back 24031 buffer(s) left busy in 1000 ms
+[424028ms] USB: took back 24007 buffer(s) left busy in 1000 ms
+[425028ms] USB: took back 24029 buffer(s) left busy in 1000 ms
+[426028ms] USB: took back 23920 buffer(s) left busy in 1000 ms
+[427028ms] USB: took back 24029 buffer(s) left busy in 1000 ms
+[428028ms] USB: took back 23741 buffer(s) left busy in 1000 ms
+[429028ms] USB: took back 24063 buffer(s) left busy in 1000 ms
+[430028ms] USB: took back 23924 buffer(s) left busy in 1000 ms
+[430364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[431028ms] USB: took back 23946 buffer(s) left busy in 1000 ms
+[432028ms] USB: took back 23915 buffer(s) left busy in 1000 ms
+[433028ms] USB: took back 24110 buffer(s) left busy in 1000 ms
+[434028ms] USB: took back 23818 buffer(s) left busy in 1000 ms
+[435028ms] USB: took back 24054 buffer(s) left busy in 1000 ms
+[436028ms] USB: took back 23849 buffer(s) left busy in 1000 ms
+[437028ms] USB: took back 23543 buffer(s) left busy in 1000 ms
+[438028ms] USB: took back 23955 buffer(s) left busy in 1000 ms
+[439028ms] USB: took back 24183 buffer(s) left busy in 1000 ms
+[440028ms] USB: took back 23881 buffer(s) left busy in 1000 ms
+[440364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[441028ms] USB: took back 23483 buffer(s) left busy in 1000 ms
+[442028ms] USB: took back 23566 buffer(s) left busy in 1000 ms
+[443028ms] USB: took back 23944 buffer(s) left busy in 1000 ms
+[444028ms] USB: took back 23864 buffer(s) left busy in 1000 ms
+[445028ms] USB: took back 24005 buffer(s) left busy in 1000 ms
+[446028ms] USB: took back 23828 buffer(s) left busy in 1000 ms
+[447028ms] USB: took back 24104 buffer(s) left busy in 1000 ms
+[448028ms] USB: took back 23874 buffer(s) left busy in 1000 ms
+[449028ms] USB: took back 24013 buffer(s) left busy in 1000 ms
+[450028ms] USB: took back 23871 buffer(s) left busy in 1000 ms
+[450364ms] Sound: 0 packets in 10000 ms (one per ms is full rate), 0 failed
+[451028ms] USB: took back 24084 buffer(s) left busy in 1000 ms
+[452028ms] USB: took back 23828 buffer(s) left busy in 1000 ms
+[453028ms] USB: took back 24024 buffer(s) left busy in 1000 ms
+[454028ms] USB: took back 23911 buffer(s) left busy in 1000 ms
+[455028ms] USB: took back 23919 buffer(s) left busy in 1000 ms
+[456028ms] USB: took back 23857 buffer(s) left busy in 1000 ms
+[457028ms] USB: took back 22779 buffer(s) left busy in 1000 ms
+[458028ms] USB: took back 23935 buffer(s) left busy in 1000 ms
+[459028ms] USB: took back 24082 buffer(s) left busy in 1000 ms

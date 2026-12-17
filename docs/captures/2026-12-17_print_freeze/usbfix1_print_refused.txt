@@ -1,0 +1,25 @@
+sent 14:27:46
+14:27:55 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:28:35 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:29:02 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:29:38 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:29:58 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 0 printed
+14:30:22 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:30:52 71=Success 62=Success wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:31:03 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:31:14 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:31:23 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:31:32 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:31:41 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:31:50 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:31:59 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:32:07 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:32:15 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:32:24 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:32:33 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:32:41 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:32:49 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:32:58 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:33:06 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+14:33:15 71=Success 62=Success wp=Completed parallel up: registers 98 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state 03, 0 printed
+wordpad Completed: {"Success":true,"RequestId":1888083372,"AgentBuild":"v0.19.0","BootCounter":705,"Mode":"Direct","ExitCode":0,"ResultCategory":0,"NativeError":0,"ElapsedMilliseconds":190503,"Stdout":"","Stderr":"","StdoutBytes":0,"StderrBytes":0,"StdoutTruncated":false,"StderrTruncated":false,"TimedOut":false,"Cancelled":false,"CaptureMode":"pipes","GuiWindow":true,"Detached":false,"Orphaned":false,"Pid":4294807033} 

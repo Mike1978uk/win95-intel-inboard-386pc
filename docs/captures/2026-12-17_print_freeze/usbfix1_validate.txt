@@ -1,0 +1,29 @@
+put 10.7 s
+get 9.1 s; same=True
+ 13 s  cpu   2 %  quiet 10
+
+dock3        dayna  lost 0/118  median 28 ms  over60 15  max 110
+dock3        tcom   lost 0/118  median 6 ms  over60 0  max 54
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 1102500 bytes
+open device 1 in the file's format: 0
+all buffers returned after 98808 ms; position 1087227 bytes
+close: 0
+
+[10617ms] USB: took back 2 buffer(s) left busy in 1000 ms
+[760549ms] Sound: 9413 packets in 10000 ms (one per ms is full rate), 0 failed
+[790549ms] Sound: 9698 packets in 10000 ms (one per ms is full rate), 0 failed
+[800549ms] Sound: 9572 packets in 10000 ms (one per ms is full rate), 0 failed
+[810000ms] AX88772: received 7799 frames, 3662231 B, 0 errors; sent 1338, 0 dropped, 283 waited
+[844063ms] Bluetooth: audio stream refused, status 4
+[869425ms] Bluetooth: audio stream refused, status 4
+[894797ms] Bluetooth: audio stream refused, status 4
+[920164ms] Bluetooth: audio stream refused, status 4
+[945529ms] Bluetooth: audio stream refused, status 4
+
+parallel registers 98 00 00 00 00 00 00
+  parallel up: registers 98 00 00 00 00 00 00
+  print: 0 waiting, 4095 free, state 00, 0 printed
+

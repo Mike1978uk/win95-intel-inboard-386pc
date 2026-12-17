@@ -1,0 +1,47 @@
+17:37:31 loaded in process FFFA2EE9, key System\CurrentControlSet\Control\Print\Monitors\BlueSCSI Port, BlueSCSI at 1:5, ASPI found
+17:44:41 job 1 for "ET-2850 via BlueSCSI" started
+17:44:44 job 1: 3245 bytes, 7 blocks to PRINT.PCL, end st 01
+17:56:13 job 2 for "ET-2850 via BlueSCSI" started
+17:56:16 job 2: 3245 bytes, 7 blocks to PRINT.PCL, end st 01
+18:42:22 job 3 for "ET-2850 via BlueSCSI" started
+18:42:24 job 3: 3245 bytes, 7 blocks to PRINT.PCL, end st 01
+18:57:00 job 4 for "ET-2850 via BlueSCSI" started
+18:57:03 job 4: 3245 bytes, 7 blocks to PRINT.PCL, end st 01
+19:31:05 job 5 for "ET-2850 via BlueSCSI" started
+19:31:08 job 5: 3245 bytes, 7 blocks to PRINT.PCL, end st 01
+19:20:46 loaded in process FFFC724F, key System\CurrentControlSet\Control\Print\Monitors\BlueSCSI Port, BlueSCSI at 1:5, ASPI found
+19:22:58 loaded in process FFFFFACB, key System\CurrentControlSet\Control\Print\Monitors\BlueSCSI Port, BlueSCSI at 1:5, ASPI found
+19:25:45 job 1 for "Brother M-1009" started on DOCK:
+19:26:10 job 1: printer took nothing for 20 s after 4096 bytes
+19:26:36 job 1: printer took nothing for 20 s after 4096 bytes
+19:27:02 job 1: printer took nothing for 20 s after 4096 bytes
+19:27:27 job 1: printer took nothing for 20 s after 4096 bytes
+19:27:53 job 1: printer took nothing for 20 s after 4096 bytes
+19:28:18 job 1: printer took nothing for 20 s after 4096 bytes
+19:28:44 job 1: printer took nothing for 20 s after 4096 bytes
+19:29:09 job 1: printer took nothing for 20 s after 4096 bytes
+19:29:35 job 1: printer took nothing for 20 s after 4096 bytes
+19:30:00 job 1: printer took nothing for 20 s after 4096 bytes
+19:30:25 job 1: printer took nothing for 20 s after 4096 bytes
+19:30:51 job 1: printer took nothing for 20 s after 4096 bytes
+19:31:17 job 1: printer took nothing for 20 s after 4096 bytes
+19:31:42 job 1: printer took nothing for 20 s after 4096 bytes
+19:32:07 job 1: printer took nothing for 20 s after 4096 bytes
+19:32:32 job 1: printer took nothing for 20 s after 4096 bytes
+19:32:58 job 1: printer took nothing for 20 s after 4096 bytes
+19:33:23 job 1: printer took nothing for 20 s after 4096 bytes
+19:33:48 job 1: printer took nothing for 20 s after 4096 bytes
+19:34:13 job 1: printer took nothing for 20 s after 4096 bytes
+19:34:39 job 1: printer took nothing for 20 s after 4096 bytes
+19:35:04 job 1: printer took nothing for 20 s after 4096 bytes
+19:35:30 job 1: printer took nothing for 20 s after 4096 bytes
+19:35:55 job 1: printer took nothing for 20 s after 4096 bytes
+19:36:20 job 1: printer took nothing for 20 s after 4096 bytes
+19:36:45 job 1: printer took nothing for 20 s after 4096 bytes
+19:37:10 job 1: printer took nothing for 20 s after 4096 bytes
+19:37:36 job 1: printer took nothing for 20 s after 4096 bytes
+19:38:01 job 1: printer took nothing for 20 s after 4096 bytes
+19:38:52 job 1: 8192 bytes queued for the dock's printer
+13:30:52 loaded in process FFFAE3C3, key System\CurrentControlSet\Control\Print\Monitors\BlueSCSI Port, BlueSCSI at 1:5, ASPI found
+13:31:01 job 1 for "Brother text" started on DOCK:
+13:31:03 job 1: 2653 bytes queued for the dock's printer

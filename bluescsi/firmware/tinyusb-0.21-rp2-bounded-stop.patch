@@ -1,0 +1,97 @@
+--- a/src/portable/raspberrypi/rp2040/hcd_rp2040.c
++++ b/src/portable/raspberrypi/rp2040/hcd_rp2040.c
+@@ -72,6 +72,17 @@
+ 
+ static hw_endpoint_t *__tusb_irq_path_func(epx_next_pending)(hw_endpoint_t *cur_ep);
+ 
++// After a failed transfer EPX starts nothing until the controller has stopped, so what is queued
++// is started at the next SOF. Without this it waits for whoever submits next.
++static void __tusb_irq_path_func(epx_resume_at_sof)(void) {
++  #ifdef HAS_STOP_EPX_ON_NAK
++  if (epx->state != EPSTATE_ACTIVE) {
++    epx_nak_idle     = true;
++    usb_hw_set->inte = USB_INTE_HOST_SOF_BITS;
++  }
++  #endif
++}
++
+ // Dock sound: one isochronous OUT endpoint that the interrupt re-arms with the same buffer as
+ // each packet completes, so the next packet never waits for the main loop, which is busy with
+ // SCSI while the network is. Its completions are counted here, not posted to the stack.
+@@ -160,10 +171,19 @@
+ //--------------------------------------------------------------------+
+ // EPX
+ //--------------------------------------------------------------------+
++// Callers hold the critical section, so interrupts are off and nothing else, the watchdog
++// included, can run until this returns: the wait must end even if the controller never stops.
++volatile uint32_t g_hcd_stop_stuck;
+ TU_ATTR_ALWAYS_INLINE static inline void sie_stop_xfer(void) {
+   uint32_t sie_ctrl = (usb_hw->sie_ctrl & SIE_CTRL_BASE_MASK) | USB_SIE_CTRL_STOP_TRANS_BITS;
+   usb_hw->sie_ctrl  = sie_ctrl;
+-  while (usb_hw->sie_ctrl & USB_SIE_CTRL_STOP_TRANS_BITS) {}
++  const uint32_t start = time_us_32();
++  while (usb_hw->sie_ctrl & USB_SIE_CTRL_STOP_TRANS_BITS) {
++    if (time_us_32() - start > 1000) {
++      g_hcd_stop_stuck++;
++      break;
++    }
++  }
+ }
+ 
+ static void __tusb_irq_path_func(sie_start_xfer)(bool send_setup, bool is_rx, bool need_pre) {
+@@ -423,7 +443,13 @@
+     // Even if STOP_TRANS bit is clear, controller maybe in middle of retrying and may re-raise timeout once extra time
+     // Only handle if epx is active, don't carry more epx transfer since STOP_TRANS is raced and not safe.
+     if (epx->state == EPSTATE_ACTIVE) {
++      // A bulk OUT sent again must carry the same DATA0/1 as the one that failed: the device takes
++      // a changed one for a repeat, acknowledges it and drops the data.
++      if (epx->transfer_type == TUSB_XFER_BULK && tu_edpt_dir(epx->ep_addr) == TUSB_DIR_OUT) {
++        epx_save_context(epx);
++      }
+       xfer_complete_isr(epx, XFER_RESULT_FAILED, false);
++      epx_resume_at_sof();
+     }
+   }
+ 
+@@ -470,7 +496,8 @@
+     if (epx_nak_idle) {
+       epx_nak_idle = false;
+       hw_endpoint_t *next_ep = epx_next_pending(epx);
+-      epx_switch_ep(next_ep != NULL ? next_ep : epx);
++      if (next_ep == NULL && epx->state >= EPSTATE_PENDING) next_ep = epx;
++      if (next_ep != NULL) epx_switch_ep(next_ep);
+     }
+   }
+   #else
+@@ -509,6 +536,7 @@
+     usb_hw->sie_ctrl = (usb_hw->sie_ctrl & SIE_CTRL_BASE_MASK) | USB_SIE_CTRL_STOP_TRANS_BITS;
+     if (epx->state == EPSTATE_ACTIVE) {
+       xfer_complete_isr(epx, XFER_RESULT_FAILED, false);
++      epx_resume_at_sof();
+     }
+   }
+ }
+@@ -741,6 +769,10 @@
+ // A transfer on EPX that a device NAKs with nothing else queued is retried by the controller for
+ // as long as the device keeps NAKing, holding EPX from every other device. Stop it, and give EPX
+ // to whatever is waiting. Interrupt endpoints have their own slots and are not aborted here.
++// True when the last bulk OUT aborted had in fact been acknowledged: it must not be sent again.
++// For transfers of one packet.
++volatile bool g_hcd_abort_sent;
++
+ bool hcd_edpt_abort_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr) {
+   (void)rhport;
+   hw_endpoint_t *ep = edpt_find(dev_addr, ep_addr);
+@@ -748,6 +780,12 @@
+   rp2usb_critical_enter();
+   if (ep == epx && ep->state == EPSTATE_ACTIVE) {
+     sie_stop_xfer();
++    g_hcd_abort_sent = false;
++    if (ep->transfer_type == TUSB_XFER_BULK && tu_edpt_dir(ep->ep_addr) == TUSB_DIR_OUT) {
++      g_hcd_abort_sent = !(usbh_dpram->epx_buf_ctrl & (USB_BUF_CTRL_AVAIL | USB_BUF_CTRL_FULL));
++      epx_save_context(ep); // puts DATA0/1 back if the packet was not acknowledged
++      usb_hw_clear->buf_status = 1u;
++    }
+     usbh_dpram->epx_buf_ctrl = 0;
+   #ifdef HAS_STOP_EPX_ON_NAK
+     epx_nak_idle = false;

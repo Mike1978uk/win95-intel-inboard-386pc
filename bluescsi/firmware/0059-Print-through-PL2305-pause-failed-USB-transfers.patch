@@ -1,0 +1,279 @@
+From c6664e0e9ea93c5039b172f76ef689343f39536d Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 17 Dec 2026 15:34:14 +0000
+Subject: [PATCH] Print through PL2305; pause failed USB transfers
+
+Select the printer port's alternate setting before sending, as usblp
+does. Retry refused packets and failed reads after a pause, and use
+Wi-Fi while the dock's Ethernet reads keep failing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 70 ++++++++++++++++++-
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp |  8 ++-
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  | 48 ++++++++++++-
+ 3 files changed, 120 insertions(+), 6 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index f179ef86..3b4489e7 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -195,6 +195,8 @@ struct sport {
+     uint32_t baud;
+     uint32_t rx_total, tx_total, rx_over;
+     uint32_t rx_pkts, rx_short, rx_burst_at, rx_burst_bytes;    // a log line per burst
++    uint32_t rx_fails;          // reads failed in a row
++    uint32_t rx_retry_at;       // ms since boot of the next read after a failure; 0 when none waits
+     bool tx_busy;
+     uint8_t tx_len, tx_max;
+     uint8_t version;            // WCH: chip version, which decides how the line is set
+@@ -361,6 +363,15 @@ static bool sp_xfer_cb(sport *p, uint8_t daddr, uint8_t ep_addr, xfer_result_t r
+             p->rx_burst_at = to_ms_since_boot(get_absolute_time());
+             s_dock_event = true;
+         }
++        if (result != XFER_RESULT_SUCCESS)
++        {
++            // Asked again at once, a read that keeps failing takes the USB host from every device
++            if (++p->rx_fails == 5) dlog("%s: reads failing, result %d, now with pauses", p->name, (int)result);
++            uint32_t pause = p->rx_fails < 7 ? 1u << (p->rx_fails - 1) : 64;
++            p->rx_retry_at = (to_ms_since_boot(get_absolute_time()) + pause) | 1;
++            return true;
++        }
++        p->rx_fails = 0;
+         if (p->up) sp_start_rx(p);
+         return true;
+     }
+@@ -646,6 +657,7 @@ static struct {
+     bool up, ep_out;
+     bool cls;                   // a USB printer-class port (Prolific PL2305), not the USS720
+     uint8_t ep_lp;              // its bulk OUT
++    uint8_t alts, alt;          // printer-class alternate settings it has; the one used
+     uint32_t sent_at;           // ms since boot the packet in flight went
+     uint8_t reg[7];             // as the chip returns them: status, control, ECR, ..., data at [4]
+     uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
+@@ -766,6 +778,9 @@ static void uss_close(uint8_t daddr)
+ // packet at a time, and one not taken within 500 ms is withdrawn and sent again later.
+ #define LP_PKT 64
+ static uint8_t lp_chunk[LP_PKT] __attribute__((aligned(4)));
++static uint32_t lp_fails;       // packets refused in a row
++static uint32_t lp_held, lp_refused;    // packets withdrawn after 500 ms, and refused, this job
++extern "C" volatile bool g_hcd_abort_sent;
+ 
+ static uint16_t lp_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+ {
+@@ -780,6 +795,11 @@ static uint16_t lp_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t con
+             tusb_desc_interface_t const *i = (tusb_desc_interface_t const *)p;
+             if (i->bInterfaceNumber != itf->bInterfaceNumber) break;
+             alt = i->bAlternateSetting;
++            if (i->bInterfaceClass == 0x07)
++            {
++                par.alts++;
++                if (i->bInterfaceProtocol == 2) par.alt = alt;
++            }
+         }
+         else if (tu_desc_type(p) == TUSB_DESC_ENDPOINT && alt == 0 && !par.ep_lp)
+         {
+@@ -810,10 +830,19 @@ static void lp_setup_status(bool ok, const uint8_t *d, uint16_t len)
+ {
+     if (ok && len >= 1) par.reg[0] = (uint8_t)((d[0] & 0x38) | 0x80);
+     par.up = ok;
+-    dlog("Parallel: printer port %s, status %02X", ok ? "up" : "set-up failed", par.reg[0]);
++    dlog("Parallel: printer port %s, setting %u, status %02X", ok ? "up" : "set-up failed", par.alt, par.reg[0]);
+ }
+ 
+-static void lp_setup() { if (!cq_add(par.daddr, 0xA1, 1, 0, par.itf, NULL, 1, lp_setup_status)) lp_setup_status(false, NULL, 0); }
++// A port with more than one printer setting has one selected before any data, the bidirectional
++// one if it is there, as Linux's usblp does. Its bulk OUT has the same address in each.
++static void lp_setup()
++{
++    bool ok = true;
++    if (par.alts || par.alt)
++        ok = cq_add(par.daddr, 0x01, TUSB_REQ_SET_INTERFACE, par.alt, par.itf, NULL, 0, NULL);
++    ok = ok && cq_add(par.daddr, 0xA1, 1, 0, par.itf, NULL, 1, lp_setup_status);
++    if (!ok) lp_setup_status(false, NULL, 0);
++}
+ 
+ static void lp_status(bool ok, const uint8_t *d, uint16_t len);
+ static void lp_check()
+@@ -848,7 +877,14 @@ static void lp_status(bool ok, const uint8_t *d, uint16_t len)
+     pr_full_since = 0;
+     if (pr_stuck) { pr_stuck = false; dlog("Parallel: printer taking data again"); }
+     uint16_t n = pr_used();
+-    if (!n) { pr_state = PR_IDLE; return; }
++    if (!n)
++    {
++        dlog("Parallel: queue empty, %lu bytes sent in all; %lu packets held, %lu refused since it last was",
++             (unsigned long)pr_total, (unsigned long)lp_held, (unsigned long)lp_refused);
++        lp_held = lp_refused = 0;
++        pr_state = PR_IDLE;
++        return;
++    }
+     if (n > LP_PKT) n = LP_PKT;
+     for (uint16_t i = 0; i < n; i++) lp_chunk[i] = s_pring[(pr_tail + i) & (PRING - 1)];
+     pr_n = (uint8_t)n;
+@@ -871,6 +907,18 @@ static bool lp_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, uin
+             uint16_t n = len < pr_n ? (uint16_t)len : pr_n;
+             pr_tail = (pr_tail + n) & (PRING - 1);
+             pr_total += n;
++            lp_fails = 0;
++        }
++        else
++        {
++            // A port that refuses a packet refuses the next one too: pause, then ask its status
++            lp_refused++;
++            if (++lp_fails == 5)
++                dlog("Parallel: packets refused, result %d, status %02X, %u bytes waiting", (int)result,
++                     par.reg[0], (unsigned)pr_used());
++            pr_state = PR_WAIT;
++            pr_wait_until = to_ms_since_boot(get_absolute_time()) + (lp_fails < 10 ? 100 : 1000);
++            return true;
+         }
+         lp_check();
+     }
+@@ -883,7 +931,18 @@ static void lp_poll(uint32_t now)
+     else if (pr_state == PR_WAIT && (int32_t)(now - pr_wait_until) >= 0) lp_check();
+     else if (pr_state == PR_SEND && now - par.sent_at > 500)
+     {
++        if (++lp_fails == 5)
++            dlog("Parallel: packets not taken within 500 ms, status %02X, %u bytes waiting", par.reg[0],
++                 (unsigned)pr_used());
++        lp_held++;
++        g_hcd_abort_sent = false;
+         tuh_edpt_abort_xfer(par.daddr, par.ep_lp);
++        if (g_hcd_abort_sent)
++        {
++            // Acknowledged as it was being withdrawn
++            pr_tail = (pr_tail + pr_n) & (PRING - 1);
++            pr_total += pr_n;
++        }
+         pr_state = PR_WAIT;
+         pr_wait_until = now + 50;
+     }
+@@ -1510,6 +1569,11 @@ extern "C" void usb_dock_poll()
+     for (sport *p : ports)
+     {
+         sp_tx_kick(p);
++        if (p->up && p->rx_retry_at && (int32_t)(now - p->rx_retry_at) >= 0)
++        {
++            p->rx_retry_at = 0;
++            sp_start_rx(p);
++        }
+         if (p->rx_burst_bytes && now - p->rx_burst_at > 1000)
+         {
+             dlog("%s: received %lu B in %lu packets, %lu short; %lu B in all, %lu overrun", p->name,
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 53b68963..752f20a7 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -202,7 +202,7 @@ static void probe_port(uint8_t port)
+ }
+ #endif
+ 
+-extern "C" volatile uint32_t g_hcd_irqs, g_bufctrl_reclaimed, g_hcd_seq_errs, g_hcd_int_full;
++extern "C" volatile uint32_t g_hcd_irqs, g_bufctrl_reclaimed, g_hcd_seq_errs, g_hcd_int_full, g_hcd_stop_stuck;
+ extern "C" uint8_t hcd_ctl_watchdog(uint32_t max_us);
+ 
+ extern "C" void usb_host_log_poll()
+@@ -250,6 +250,12 @@ extern "C" void usb_host_log_poll()
+             seq_last = g_hcd_seq_errs;
+             seq_at = now;
+         }
++        static uint32_t stuck_last;
++        if (g_hcd_stop_stuck != stuck_last)
++        {
++            stuck_last = g_hcd_stop_stuck;
++            ulog("USB: the controller did not stop within 1 ms, %lu time(s); carried on", (unsigned long)stuck_last);
++        }
+         static uint32_t full_last;
+         if (g_hcd_int_full != full_last)
+         {
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index be39b311..cdc39241 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -60,6 +60,10 @@ static struct {
+     bool up, link;
+     bool relink;            // reading the link partner again after link up, MAC already running
+     uint32_t rx_frames, rx_errors, rx_bytes;
++    uint32_t rx_fails;      // reads failed in a row
++    uint32_t rx_retry_at;   // ms since boot of the next read after a failure; 0 when none waits
++    uint32_t rx_failed_at;
++    bool sick;              // reads keep failing: Wi-Fi carries the traffic until they stop
+     uint32_t tx_frames, tx_drops, tx_waits;
+ } peg;
+ 
+@@ -169,6 +173,44 @@ static void start_rx()
+     usbh_edpt_xfer(peg.daddr, peg.ep_in, s_rx + s_rx_off, s_rx_ask);
+ }
+ 
++// A read that fails at once fails again at once: asked again without a pause it takes the whole
++// USB host, tens of thousands of interrupts a second, from the dock's other devices.
++#define RX_SICK_FAILS 40        // about 2 s of failures, with the pauses below
++#define RX_WELL_MS    5000      // no failure for this long: the adapter is back
++static void rx_failed(xfer_result_t result)
++{
++    uint32_t now = now_ms();
++    peg.rx_errors++;
++    peg.rx_fails++;
++    peg.rx_failed_at = now;
++    uint32_t pause = peg.rx_fails < 7 ? 1u << (peg.rx_fails - 1) : 64;
++    peg.rx_retry_at = (now + pause) | 1;
++    if (peg.rx_fails == 5)
++        plog("%s: reads failing, result %d, now with pauses", chip_name(), (int)result);
++    if (peg.rx_fails == RX_SICK_FAILS && !peg.sick)
++    {
++        peg.sick = true;
++        plog("%s: still failing after %d reads, traffic goes to Wi-Fi", chip_name(), RX_SICK_FAILS);
++    }
++}
++
++static void rx_retry_poll()
++{
++    if (!peg.up) return;
++    uint32_t now = now_ms();
++    if (peg.rx_retry_at && (int32_t)(now - peg.rx_retry_at) >= 0)
++    {
++        peg.rx_retry_at = 0;
++        start_rx();
++    }
++    if (peg.rx_fails && now - peg.rx_failed_at > RX_WELL_MS)
++    {
++        if (peg.rx_fails >= 5) plog("%s: reads working again after %lu failures", chip_name(), (unsigned long)peg.rx_fails);
++        peg.rx_fails = 0;
++        peg.sick = false;
++    }
++}
++
+ static void start_int()
+ {
+     usbh_edpt_xfer(peg.daddr, peg.ep_int, s_int, sizeof(s_int));
+@@ -589,7 +631,7 @@ static void tx_kick()
+     if (usbh_edpt_xfer(peg.daddr, peg.ep_out, s_tx[tx_tail] + s_tx_off, n)) tx_busy = true;
+ }
+ 
+-extern "C" bool usb_eth_active() { return peg.up && peg.link && !g_wired_test; }
++extern "C" bool usb_eth_active() { return peg.up && peg.link && !peg.sick && !g_wired_test; }
+ 
+ static int eth_queue(const uint8_t *buf, size_t len)
+ {
+@@ -818,7 +860,8 @@ static bool peg_xfer_cb(uint8_t daddr, uint8_t ep_addr, xfer_result_t result, ui
+             start_rx();
+             return true;
+         }
+-        if (result != XFER_RESULT_SUCCESS) { s_rx_off = 0; peg.rx_errors++; start_rx(); return true; }
++        if (result == XFER_RESULT_SUCCESS && !peg.sick) peg.rx_fails = 0;
++        if (result != XFER_RESULT_SUCCESS) { s_rx_off = 0; rx_failed(result); return true; }
+         len += s_rx_off;
+         s_rx_off = 0;
+         // Inside eth_queue's wait the frames are held for the poll: the sender may be lwIP
+@@ -871,6 +914,7 @@ extern "C" void usb_pegasus_poll()
+     }
+     static uint32_t last, last_frames;
+     uint32_t now = now_ms();
++    rx_retry_poll();
+     tx_kick();
+     if (peg.pending && peg.daddr && (int32_t)(now - peg.send_at) >= 0)
+     {
+-- 
+2.56.0.windows.4
+
