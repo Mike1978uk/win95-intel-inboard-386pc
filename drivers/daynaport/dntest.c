@@ -3,6 +3,7 @@
  * empty READs in the block mode the NDIS driver will use. Writes C:\DNTEST.TXT.
  *
  *   DNTEST [target lun] [-n reads] [-a async-reads]
+ *   DNTEST time | time0     where SCSI command time goes, as the BlueSCSI saw it; time0 also starts afresh
  *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file] [snd] [wav file]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
@@ -379,13 +380,15 @@ static void run( int argc, char **argv )
     BYTE  c_mac[6]  = { 0x09, 0, 0, 0, 18, 0 };
     BYTE  c_read[6] = { 0x08, 0, 0, READ_SIZE >> 8, READ_SIZE & 0xFF, 0xC0 | BLK_FLAG };
     DWORD got = 0, dcb = 0, us, total = 0, worst = 0;
-    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0, bell = 0, rxon = 0, dock = 0;
+    int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0, bell = 0, stime = 0, rxon = 0, dock = 0;
     LARGE_INTEGER t0;
 
     for( i = 1; i < argc; i++ ) {
         if( i == 1 && lstrcmpiA( argv[i], "dock" ) == 0 ) { dock = 2; break; }
         if( lstrcmpiA( argv[i], "t130x" ) == 0 ) t130x = 1;
         else if( lstrcmpiA( argv[i], "bell" ) == 0 ) bell = 1;
+        else if( lstrcmpiA( argv[i], "time" ) == 0 ) stime = 1;
+        else if( lstrcmpiA( argv[i], "time0" ) == 0 ) stime = 2;
         else if( lstrcmpiA( argv[i], "rxon" ) == 0 ) rxon = 1;
         else if( lstrcmpiA( argv[i], "-n" ) == 0 && i + 1 < argc ) reads = num( argv[++i] );
         else if( lstrcmpiA( argv[i], "-a" ) == 0 && i + 1 < argc ) async = num( argv[++i] );
@@ -519,6 +522,31 @@ static void run( int argc, char **argv )
                  w[9], w[10] / w[9], w[11], w[12] / w[9] );
         if( n >= 55 ) say( "  features %02X (01: WRITE takes its padding)\r\n", obuf[HDR + 54] );
         else say( "  features: none reported (54-byte reply)\r\n" );
+        return;
+    }
+
+    if( stime ) {
+        /* Layout: scsi_timing.cpp in the BlueSCSI firmware */
+        BYTE c_time[6] = { 0x1C, 0x7E, 0, 1, 0x30, 0 };
+        DWORD *w = (DWORD *)&obuf[HDR];
+
+        if( stime == 2 ) c_time[2] = 1;
+        n = exec( dcb, c_time, 6, 1, 304, &us );
+        if( n < 0 ) return;
+        status( "command timing", us );
+        if( n < 304 || obuf[3] != 0 ) { say( "  this firmware does not count command time\r\n" ); return; }
+        say( "  over %lu ms\r\n", w[0] );
+        say( "  answered in 50 us %lu, 200 us %lu, 1 ms %lu, 5 ms %lu, 20 ms %lu, longer %lu\r\n",
+             w[1], w[2], w[3], w[4], w[5], w[6] );
+        say( "  longest pass, us: USB %lu, network %lu, print %lu, log %lu, SD check %lu\r\n",
+             w[7], w[8], w[9], w[10], w[11] );
+        for( i = 0; i < 8; i++ ) {
+            DWORD *s = &w[12 + i * 8];
+            BYTE  *op = (BYTE *)&s[7];
+            if( !s[0] ) continue;
+            say( "  slot %d: %lu commands; mean/longest us: to answer %lu/%lu (%02X), to act %lu/%lu (%02X), whole %lu/%lu (%02X)\r\n",
+                 i, s[0], s[1] / s[0], s[2], op[0], s[3] / s[0], s[4], op[1], s[5] / s[0], s[6], op[2] );
+        }
         return;
     }
 

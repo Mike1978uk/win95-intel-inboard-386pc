@@ -35,7 +35,7 @@ before the BlueSCSI answers it, which our additions can make worse, and safety d
 2. If the wait for the loop shows: answer selection first, and cap the time each of our polls may take per pass.
 3. Only then look at read-ahead per LUN, and only if the disk is measured to wait for the SD card.
 
-## LUN patch faults (fixed on branch `hosted-luns`, not yet on the card)
+## LUN patch faults (fixed, not yet on the card)
 
 - LUN 0 and the LUNs behind it shared one list of removable images, so an eject could bring up another LUN's image.
 - `Img0`-`Img9` and `BlockSize` for a LUN were not read from its own section (`[SCSI5L1]`).
@@ -44,3 +44,15 @@ before the BlueSCSI answers it, which our additions can make worse, and safety d
 - After an SD card change, the old LUN map was used for the first read of the settings.
 
 The 5160's present images (one disk, network and TLS LUNs, no removable or ROM drive) do not reach any of these.
+
+## Build `time1` (2026-12-17, built, not yet on the card)
+
+`C:\bs\P2H21_time1.bin`, md5 `0380d3d3673ca84eac00d0e1cec23e45`, FW Version `Dec 17 2026 12:49:37`: bt6 plus patches
+0057 (LUN faults) and 0058 (timers). Recovery: `C:\bs\P2H21_ram2.uf2`.
+
+- Flash: `pwsh tools\bluescsi\card_flash.ps1 C:\bs\P2H21_time1.bin`, owner beside the machine.
+- Measure: `pwsh tools\bluescsi\scsi_time.ps1` settles Windows, then idle, network, disk and dock sound, about 7 minutes.
+- `to answer` is selection to BSY: the main-loop wait. `to act` is last command byte to our next phase: our own work.
+  The rest of `whole` is mostly the 5160 moving data; a wait on the SD card in the middle of a transfer hides there.
+- A network READ parked for a doorbell makes `to act` or `whole` long by design; judge by the disk's slot.
+- The selection interrupt itself runs from flash, so a cache miss delays it unseen by these timers. Candidate fix.
