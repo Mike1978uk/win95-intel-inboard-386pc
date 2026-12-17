@@ -4,7 +4,7 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 Last checked against the work: 2026-12-17
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0059: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0060: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -138,6 +138,7 @@ no code was taken from it.
 | 0057 | Each LUN keeps its own removable images and settings (on the 5160, 2026-12-17; removable images not tried) |
 | 0058 | Optional timers for SCSI commands: the BlueSCSI answers in about 0.2 ms |
 | 0059 | Printer port of the second Targus dock (ACP45EUZ); USB faults no longer retried without a pause |
+| 0060 | A slow printer gets every packet once; with no paper the page waits and the 5160 carries on |
 
 TinyUSB patches, alongside the firmware patches:
 
@@ -174,7 +175,7 @@ All three docks. "Works" means proven on the 5160; the list is the record of wha
 | Ethernet | ADMtek ADM8515 (07A6:8515): **works** | ASIX AX88772A (0B95:772A): **works** | none |
 | Sound | C-Media (0D8C:0001): **works**, test tone | C-Media (0D8C:0105): **works**, test tone | none |
 | Serial | MCT U232 (0711:0230): **works** | Prolific PL2303 (067B:2303): no driver yet | MCT U232 (0711:0230): **works** |
-| Parallel | USS720 (047E:1001): **works** | Prolific PL2305 (067B:2305), USB printer class: no driver yet | USS720 (047E:1001): **works** |
+| Parallel | USS720 (047E:1001): **works** | Prolific PL2305 (067B:2305), USB printer class: **prints** (2026-12-17) | USS720 (047E:1001): **works** |
 | PS/2 keyboard/mouse | none | does not finish enumerating | MCT (0711:0260): no driver |
 | Hub chips | Cypress 04B4:6560 x2, TI 0451:2036 | NEC USB 2.0 hub | Philips ISP1521 (04CC:1521) |
 

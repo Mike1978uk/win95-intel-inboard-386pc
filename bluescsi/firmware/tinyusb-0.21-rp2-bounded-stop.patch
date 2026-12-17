@@ -71,19 +71,23 @@
      }
    }
  }
-@@ -741,6 +769,10 @@
+@@ -741,13 +769,27 @@
  // A transfer on EPX that a device NAKs with nothing else queued is retried by the controller for
  // as long as the device keeps NAKing, holding EPX from every other device. Stop it, and give EPX
  // to whatever is waiting. Interrupt endpoints have their own slots and are not aborted here.
 +// True when the last bulk OUT aborted had in fact been acknowledged: it must not be sent again.
 +// For transfers of one packet.
 +volatile bool g_hcd_abort_sent;
++// True when the transfer had already ended, its completion still queued: that completion, not the
++// abort, says whether the data went.
++volatile bool g_hcd_abort_late;
 +
  bool hcd_edpt_abort_xfer(uint8_t rhport, uint8_t dev_addr, uint8_t ep_addr) {
    (void)rhport;
    hw_endpoint_t *ep = edpt_find(dev_addr, ep_addr);
-@@ -748,6 +780,12 @@
+   TU_VERIFY(ep != NULL && ep->interrupt_num == 0);
    rp2usb_critical_enter();
++  g_hcd_abort_late = (ep->state == EPSTATE_IDLE);
    if (ep == epx && ep->state == EPSTATE_ACTIVE) {
      sie_stop_xfer();
 +    g_hcd_abort_sent = false;

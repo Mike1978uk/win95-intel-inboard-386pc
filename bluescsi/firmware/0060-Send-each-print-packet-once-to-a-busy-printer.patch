@@ -1,0 +1,66 @@
+From c72be57b4d62ecd747018e7dec283372e49f2b64 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 17 Dec 2026 16:27:34 +0000
+Subject: [PATCH] Send each print packet once to a busy printer
+
+A packet that ended while it was being withdrawn was sent again. Let
+its completion decide, and count held, late and refused packets.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 21 +++++++++++++++------
+ 1 file changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 3b4489e7..13cfe6fd 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -780,7 +780,8 @@ static void uss_close(uint8_t daddr)
+ static uint8_t lp_chunk[LP_PKT] __attribute__((aligned(4)));
+ static uint32_t lp_fails;       // packets refused in a row
+ static uint32_t lp_held, lp_refused;    // packets withdrawn after 500 ms, and refused, this job
+-extern "C" volatile bool g_hcd_abort_sent;
++static uint32_t lp_late;                // packets that ended just as they were being withdrawn
++extern "C" volatile bool g_hcd_abort_sent, g_hcd_abort_late;
+ 
+ static uint16_t lp_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+ {
+@@ -879,9 +880,9 @@ static void lp_status(bool ok, const uint8_t *d, uint16_t len)
+     uint16_t n = pr_used();
+     if (!n)
+     {
+-        dlog("Parallel: queue empty, %lu bytes sent in all; %lu packets held, %lu refused since it last was",
+-             (unsigned long)pr_total, (unsigned long)lp_held, (unsigned long)lp_refused);
+-        lp_held = lp_refused = 0;
++        dlog("Parallel: queue empty, %lu B sent in all; packets held %lu, ended late %lu, refused %lu",
++             (unsigned long)pr_total, (unsigned long)lp_held, (unsigned long)lp_late, (unsigned long)lp_refused);
++        lp_held = lp_late = lp_refused = 0;
+         pr_state = PR_IDLE;
+         return;
+     }
+@@ -934,12 +935,20 @@ static void lp_poll(uint32_t now)
+         if (++lp_fails == 5)
+             dlog("Parallel: packets not taken within 500 ms, status %02X, %u bytes waiting", par.reg[0],
+                  (unsigned)pr_used());
+-        lp_held++;
+-        g_hcd_abort_sent = false;
++        g_hcd_abort_sent = g_hcd_abort_late = false;
+         tuh_edpt_abort_xfer(par.daddr, par.ep_lp);
++        if (g_hcd_abort_late)
++        {
++            // lp_xfer_cb is about to be told how it ended: sending it again now would print it twice
++            lp_late++;
++            par.sent_at = now;
++            return;
++        }
++        lp_held++;
+         if (g_hcd_abort_sent)
+         {
+             // Acknowledged as it was being withdrawn
++            lp_late++;
+             pr_tail = (pr_tail + pr_n) & (PRING - 1);
+             pr_total += pr_n;
+         }
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,33 @@
+before 
+sent 16:19:36
+16:19:44 71=Success/25 62=Success/12 wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 2653 printed
+16:20:10 71=Success/32 62=Success/10 wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 2653 printed
+16:20:42 71=Success/33 62=Success/25 wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 2653 printed
+16:21:25 71=Success/27 62=Success/27 wp=Running parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 2653 printed
+16:21:53 71=Success/13 62=Success/12 wp=Running parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:22:24 71=Success/13 62=Success/23 wp=Running parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:22:35 71=Success/15 62=Success/23 wp=Completed parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:22:48 71=Success/14 62=Success/9 wp=Completed parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:22:59 71=Success/13 62=Success/7 wp=Completed parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:23:10 71=Success/9 62=Success/5 wp=Completed parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:23:20 71=Success/14 62=Success/6 wp=Completed parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:23:31 71=Success/64 62=Success/9 wp=Completed parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+disk: TSCSI    SYS        13,951  09/11/93  20:20 TSCSI.SYS          2 dir(s)     368,640,000 bytes free
+192.168.68.71 stuck-print pings ok 15/15 median 13 max 23
+192.168.68.62 stuck-print pings ok 15/15 median 5 max 6
+16:24:30 parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E3, 2653 printed
+16:25:14 parallel up: registers B0 00 00 00 00 00 00 | print: 2653 waiting, 1442 free, state E2, 2653 printed
+16:25:22 parallel up: registers 98 00 00 00 00 00 00 | print: 2333 waiting, 1762 free, state 04, 2973 printed
+16:25:31 parallel up: registers 98 00 00 00 00 00 00 | print: 2013 waiting, 2082 free, state 04, 3293 printed
+16:25:40 parallel up: registers 98 00 00 00 00 00 00 | print: 1629 waiting, 2466 free, state 04, 3677 printed
+16:25:48 parallel up: registers 98 00 00 00 00 00 00 | print: 1309 waiting, 2786 free, state 04, 3997 printed
+16:25:56 parallel up: registers 98 00 00 00 00 00 00 | print: 925 waiting, 3170 free, state 04, 4381 printed
+16:26:04 parallel up: registers 98 00 00 00 00 00 00 | print: 605 waiting, 3490 free, state 04, 4701 printed
+16:26:13 parallel up: registers 98 00 00 00 00 00 00 | print: 157 waiting, 3938 free, state 04, 5149 printed
+16:26:21 parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 5306 printed
+16:26:29 last: parallel up: registers 98 00 00 00 00 00 00 | print: 0 waiting, 4095 free, state 00, 5306 printed
+[17642ms] Parallel: printer port up, setting 1, status 98
+[535763ms] Parallel: queue empty, 2653 B sent in all; packets held 86, ended late 0, refused 0
+[1097242ms] Parallel: printer not ready for 10 s, status B0
+[1314503ms] Parallel: printer taking data again
+[1371342ms] Parallel: queue empty, 5306 B sent in all; packets held 87, ended late 0, refused 0

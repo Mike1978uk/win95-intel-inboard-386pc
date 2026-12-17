@@ -1,0 +1,12 @@
+sent 16:09:27
+16:09:37 71=Success 62=TimedOut wp=Running 
+16:10:14 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+16:10:43 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+16:11:16 71=Success 62=Success wp=Running print: 0 waiting, 4095 free, state 00, 0 printed
+16:11:43 71=Success 62=Success wp=Running print: 1693 waiting, 2402 free, state 04, 960 printed
+16:12:12 71=Success 62=Success wp=Running print: 541 waiting, 3554 free, state 04, 2112 printed
+16:12:22 71=Success 62=Success wp=Completed print: 29 waiting, 4066 free, state 04, 2624 printed
+16:12:34 71=Success 62=Success wp=Completed print: 0 waiting, 4095 free, state 00, 2653 printed
+16:12:44 71=Success 62=Success wp=Completed print: 0 waiting, 4095 free, state 00, 2653 printed
+[17642ms] Parallel: printer port up, setting 1, status 98
+[535763ms] Parallel: queue empty, 2653 B sent in all; packets held 86, ended late 0, refused 0
