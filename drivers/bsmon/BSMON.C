@@ -28,7 +28,7 @@
 #define PORT_NAME   "BLUESCSI:"
 #define DOCK_NAME   "DOCK:"
 #define DOCK_BLOCK  512         /* most print data in one 1Ch 46h */
-#define DOCK_WAIT   20000       /* ms with no room before the spooler is told the printer stopped */
+#define DOCK_WAIT   20000       /* ms with no room before the user is asked about the printer */
 #define MON_NAME    "BlueSCSI Port"
 #define CARD_FILE   "PRINT.PCL"
 
@@ -69,6 +69,7 @@ typedef DWORD (__cdecl *ASPI_SEND)( void * );
 typedef struct {
     BOOL    dock;       /* DOCK: rather than BLUESCSI: */
     BOOL    active;     /* DOCK: between StartDocPort and EndDocPort */
+    BOOL    dropped;    /* DOCK: the user has been told, the rest of the job is thrown away */
     HANDLE  file;       /* the job being collected, INVALID_HANDLE_VALUE between jobs */
     char    path[MAX_PATH];
     DWORD   job;
@@ -267,38 +268,70 @@ static BOOL dock_put( LPBYTE data, DWORD n )
     return( ok );
 }
 
-/* A block at a time, each once the queue has room for it. A printer that takes nothing for
- * DOCK_WAIT fails the write: the spooler then reports the printer as stopped and retries. */
+/* The spooler repeats a failed write every 5 s for ever, over the slow bus and without a word. So
+ * a fault is shown here, with nothing sent while the message is up, and a job given up on is
+ * accepted and thrown away. Never called with `lock` held. */
+static void dock_drop( PORT *p, const char *why )
+{
+    char    text[300];
+
+    p->dropped = TRUE;
+    say( "job %lu dropped after %lu bytes: %s", p->job, p->bytes, why );
+    sprintf( text, "%s\n\nThe document was not printed. Check the dock and the printer, then print it again.", why );
+    MessageBox( NULL, text, "Printer on the BlueSCSI dock", MB_OK | MB_ICONEXCLAMATION | MB_SETFOREGROUND | MB_TOPMOST );
+}
+
+static BOOL dock_ask_retry( PORT *p )
+{
+    say( "job %lu: printer took nothing for %u s after %lu bytes", p->job, DOCK_WAIT / 1000, p->bytes );
+    if( MessageBox( NULL, "The printer is not taking data. Check that it has paper and is on line.\n\n"
+                    "Retry carries on from where it stopped. Cancel drops the rest of the document.",
+                    "Printer on the BlueSCSI dock",
+                    MB_RETRYCANCEL | MB_ICONEXCLAMATION | MB_SETFOREGROUND | MB_TOPMOST ) == IDRETRY )
+        return( TRUE );
+    p->dropped = TRUE;
+    say( "job %lu: rest dropped by the user after %lu bytes", p->job, p->bytes );
+    return( FALSE );
+}
+
+/* A block at a time, each once the queue has room for it. */
 static BOOL dock_write( PORT *p, LPBYTE data, DWORD cb, LPDWORD done )
 {
     DWORD   n, t0;
     int     room;
 
     while( *done < cb ) {
+        if( p->dropped ) {
+            *done = cb;
+            break;
+        }
         n = cb - *done;
         if( n > DOCK_BLOCK )
             n = DOCK_BLOCK;
         for( t0 = GetTickCount();; ) {
             room = dock_room();
+            if( room < 0 ) {        /* one failed command is not a missing dock */
+                Sleep( 500 );
+                room = dock_room();
+            }
             if( room < 0 ) {
-                say( "job %lu: dock printer port not there", p->job );
-                SetLastError( ERROR_NOT_READY );
-                return( FALSE );
+                dock_drop( p, "The dock's printer port is not connected." );
+                break;
             }
             if( (DWORD)room >= n )
                 break;
             if( GetTickCount() - t0 > DOCK_WAIT ) {
-                say( "job %lu: printer took nothing for %u s after %lu bytes", p->job, DOCK_WAIT / 1000,
-                     p->bytes );
-                SetLastError( ERROR_NOT_READY );
-                return( FALSE );
+                if( !dock_ask_retry( p ) )
+                    break;
+                t0 = GetTickCount();
             }
             Sleep( 100 );
         }
+        if( p->dropped )
+            continue;
         if( !dock_put( data + *done, n ) ) {
-            say( "job %lu: print data refused after %lu bytes", p->job, p->bytes );
-            SetLastError( ERROR_IO_DEVICE );
-            return( FALSE );
+            dock_drop( p, "The BlueSCSI refused the print data." );
+            continue;
         }
         *done += n;
         p->bytes += n;
@@ -377,6 +410,7 @@ static BOOL WINAPI BsStartDocPort( HANDLE h, LPSTR printer, DWORD job, DWORD lev
 
     if( p->dock ) {
         p->active = TRUE;
+        p->dropped = FALSE;
         p->job = job;
         p->bytes = 0;
         say( "job %lu for \"%s\" started on " DOCK_NAME, job, printer ? printer : "" );
@@ -441,7 +475,7 @@ static BOOL WINAPI BsEndDocPort( HANDLE h )
     BOOL    ok;
 
     if( p->dock ) {
-        if( p->active )
+        if( p->active && !p->dropped )
             say( "job %lu: %lu bytes queued for the dock's printer", p->job, p->bytes );
         p->active = FALSE;
         return( TRUE );

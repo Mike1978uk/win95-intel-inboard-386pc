@@ -7,8 +7,9 @@ A port monitor that adds two printer ports, `BLUESCSI:` and `DOCK:`.
 
 `DOCK:` (tested 2026-12-11) streams each job to a printer on the USB dock's parallel port: the BlueSCSI
 queues it (firmware patch 0041, command `1Ch 46h` on the DaynaPORT LUN) and feeds the printer through the
-dock's USS720. Any Windows printer driver works. A printer that takes nothing for 20 s fails the write, so
-Windows shows its own printer-error message and retries; the job resumes when the printer is back. A WordPad
+dock's USS720. Any Windows printer driver works. With no dock one message says so and the job is
+dropped: print it again (2026-12-17 build; the spooler would retry every 5 s for ever). A printer that takes nothing for 20 s
+brings a Retry/Cancel message: Retry carries on, Cancel drops the rest. A WordPad
 job through the Epson FX-80 driver reached a Brother M-1009; the printer itself stopped with its error lamp
 on the driver's opening codes, which is the printer, not the port.
 
