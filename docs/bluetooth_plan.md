@@ -235,7 +235,7 @@ Controls decided (owner, 2026-12-15):
   when there is no dock. It checks when opened, not by polling.
 - No boot-menu entry for the dock: callers report "not ready". `DOCK:` already does (`BSMON.C`
   `dock_write`); the 20 s wait is for a printer that is there and takes nothing. Not tested with no dock.
-- Sound is accepted only while the dock is up, so the headset needs the dock today; lift that with the selector.
+- Sound was accepted only while the dock was up; lifted 12-17 (firmware 0061).
 
 ## Dock alone against the headset (2026-12-17)
 
@@ -254,3 +254,13 @@ for 118 s. `docs/captures/2026-12-17_dock_only_ping/`.
 - With `Bluetooth = 3` and the headset off, the firmware called it four times in 100 s (about 15 s each). The dock
   played throughout.
 - Owner, same day: with the dock unplugged the network fell back to Wi-Fi, and went back to the wire when it was plugged in.
+
+## No dock, one radio for Wi-Fi and the headset (2026-12-17)
+
+Works: 0.9 s lost of 105 s, one floor away. Figures and what did not help: `docs/captures/2026-12-17_no_dock/README.md`.
+
+Owner's decisions, same day:
+- Stereo always. Slower network while the headset plays is accepted, if stated.
+- Taskbar choice: "best sound (network off)" or "sound and network"; the dock's cable gives both.
+- The taskbar item shows printer, serial, sound and other USB devices as unavailable when the dock is out.
+- Think of people with a BlueSCSI alone: no sound card, no dock, perhaps no network.

@@ -1,0 +1,31 @@
+before .71 Wi-Fi: lost 0 of 25, median 22, 90% 78, max 167 ms
+before .62 3Com: lost 0 of 25, median 12, 90% 47, max 210 ms
+play 16:55:46
+during .71 Wi-Fi: lost 0 of 234, median 56, 90% 162, max 338 ms
+during .62 3Com: lost 0 of 234, median 11, 90% 42, max 288 ms
+end 16:58:32
+exit 0 timed out False after 164912 ms
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 1102500 bytes
+open device 1 in the file's format: 0
+all buffers returned after 153204 ms; position 1090560 bytes
+close: 0
+
+[94928ms] Bluetooth: calling the headset <addr>
+[110295ms] Bluetooth: headset did not connect, status 4
+[110295ms] Bluetooth: audio stream refused, status 4
+[120297ms] Bluetooth: calling the headset <addr>
+[135662ms] Bluetooth: headset did not connect, status 4
+[135662ms] Bluetooth: audio stream refused, status 4
+[377602ms] Sound: format 11025 Hz, 8-bit, 1 channel(s)
+[377607ms] Bluetooth: calling the headset <addr>
+[379061ms] Bluetooth: pairing done
+[379238ms] Bluetooth: headset connected
+[379362ms] Bluetooth: headset takes SBC at 44100 Hz
+[379434ms] Bluetooth: playing to the headset (sound from the 5160), 1827 ms after the call
+[379671ms] Bluetooth: remote control connected, status 0
+[379853ms] Bluetooth: headset volume 127 of 127
+[536317ms] Bluetooth: played 156 s: 5210 packets, first after 37 ms, longest timer gap 15 ms, longest wait to send 2810 ms, encode 5980 us, dropped 2247388, loudest sample 10752
+[536317ms] Bluetooth: longest main-loop pass while playing 9 ms, free memory 122600 bytes

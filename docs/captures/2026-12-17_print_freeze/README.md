@@ -32,4 +32,4 @@ Test page: `PTEST.TXT`, from WordPad to "Brother text" on `DOCK:`, 2,653 bytes a
 5. **Retries at start-up without printing.** Not seen in the four flash restarts since; no full power-up tried yet. Failing network reads now move the traffic to Wi-Fi after
    about 2 s and back when they stop. That path has not run yet.
 
-Not run: dock unplugged.
+Dock unplugged: `../2026-12-17_no_dock/README.md`.

@@ -1,0 +1,22 @@
+new files in place:
+BSMON.DLL new build running: True
+DOCKSND.DRV new build running: True
+DOCKSND.VXD new build running: True
+sound, no dock, headset off 17:31:06
+exit 0 timed out False 63356 ms
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 220500 bytes
+open device 1 in the file's format: 0
+all buffers returned after 35474 ms; position 206286 bytes
+close: 0
+
+print, no dock 17:32:10
+wordpad Completed
+
+16:57:45 job 7: 0 bytes queued for the dock's printer
+17:30:28 loaded in process FFFFF00D, key System\CurrentControlSet\Control\Print\Monitors\BlueSCSI Port, BlueSCSI at 1:5, ASPI found
+17:33:02 job 1 for "Brother text" started on DOCK:
+17:33:04 job 1 dropped after 0 bytes: The dock's printer port is not connected.
+

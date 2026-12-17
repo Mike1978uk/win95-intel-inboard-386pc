@@ -1,0 +1,51 @@
+
+FFFC737D DNTRAY.EXE         2 False    False            0 C:\DAYNA\DNTRAY.EXE
+FFFDB265 SPOOL32.EXE        3 False    False            0 C:\WINDOWS\SYSTEM\SPOOL32.EXE
+FFFDB091 WORDPAD.EXE        1 False     True   1860498424 C:\PROGRAM FILES\ACCESSORIES\WORDPAD.EXE
+{"Success":true,"RequestId":125821486,"AgentBuild":"v0.19.0","Source":"C:\\Users\\lycet\\AppData\\Local\\Temp\\claude\\s\\142994661240\\scratchpad\\nodock.txt","Destination":"C:\\WINDOWS\\TEMP\\NODOCK.TXT","Bytes":20,"Crc32":"532D17F9"}
+
+on the 5160: No-dock print test
+
+print sent 16:35:39
+16:35:40 71=Success/40 62=Success/11 wp=Running
+16:35:52 71=Success/20 62=Success/24 wp=Running
+16:36:04 71=Success/18 62=Success/6 wp=Running
+16:36:16 71=Success/15 62=Success/7 wp=Running
+16:36:28 71=Success/15 62=Success/30 wp=Running
+16:36:40 71=Success/22 62=Success/22 wp=Running
+16:36:52 71=Success/82 62=Success/16 wp=Running
+16:37:04 71=Success/43 62=Success/39 wp=Completed
+16:37:16 71=Success/14 62=Success/8 wp=Completed
+16:37:28 71=Success/202 62=Success/10 wp=Completed
+16:37:40 71=Success/20 62=Success/8 wp=Completed
+{"Success":true,"RequestId":1389252818,"AgentBuild":"v0.19.0","BootCounter":705,"Mode":"Direct","ExitCode":0,"ResultCategory":0,"NativeError":0,"ElapsedMilliseconds":81803,"Stdout":"","Stderr":"","StdoutBytes":0,"StderrBytes":0,"StdoutTruncated":false,"StderrTruncated":false,"TimedOut":false,"Cancelled":false,"CaptureMode":"pipes","GuiWindow":true,"Detached":false,"Orphaned":false,"Pid":4294811525}
+
+
+spool:
+
+ Volume in drive C is MS-DOS_6   
+ Volume Serial Number is 5CF6-5E32
+ Directory of C:\WINDOWS\spool\PRINTERS
+
+.              <DIR>        02/01/80   0:09 .
+..             <DIR>        02/01/80   0:09 ..
+00007    SPL            39  17/12/26  16:36 00007.SPL
+00007    SHD           139  17/12/26  16:36 00007.SHD
+         2 file(s)            178 bytes
+         2 dir(s)     285,835,264 bytes free
+
+monitor log:
+C:\BSMON.TXT
+16:37:00 job 7: dock printer port not there
+16:37:06 job 7: dock printer port not there
+16:37:11 job 7: dock printer port not there
+16:37:17 job 7: dock printer port not there
+16:37:22 job 7: dock printer port not there
+16:37:27 job 7: dock printer port not there
+16:37:32 job 7: dock printer port not there
+16:37:37 job 7: dock printer port not there
+16:37:42 job 7: dock printer port not there
+16:37:48 job 7: dock printer port not there
+16:37:53 job 7: dock printer port not there
+
+

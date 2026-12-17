@@ -4,7 +4,7 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 Last checked against the work: 2026-12-17
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0060: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0061: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -139,6 +139,7 @@ no code was taken from it.
 | 0058 | Optional timers for SCSI commands: the BlueSCSI answers in about 0.2 ms |
 | 0059 | Printer port of the second Targus dock (ACP45EUZ); USB faults no longer retried without a pause |
 | 0060 | A slow printer gets every packet once; with no paper the page waits and the 5160 carries on |
+| 0061 | Bluetooth headset without the dock, sharing the radio with Wi-Fi; sound volume; no stuck sound when nothing is attached |
 
 TinyUSB patches, alongside the firmware patches:
 
@@ -215,9 +216,13 @@ the dock ([`dist/docksnd/`](../dist/docksnd/)).
 
 Set by hand in `bluescsi.ini` for now: `Bluetooth = 3` and `BluetoothDevice = <address>`. Off by default.
 
-Known limits: the dock must be attached; the network is slower while sound plays (14 of 118 pings lost); the headset
-pairs again after each restart; the delay before the first sound is not measured. Not tested: no dock, with Wi-Fi and
-the headset sharing the radio. Details: [`docs/bluetooth_plan.md`](../docs/bluetooth_plan.md).
+No dock is needed (2026-12-17): the headset played 100 s a floor away from the 5160, over the same radio as Wi-Fi, with
+0.9 s lost and no gaps heard. Wi-Fi gives way while sound plays (pings 329 ms typical, 2 of 106 lost) and is back to
+normal afterwards. With the dock's wired network, or no Wi-Fi, the headset gets its full rate.
+[Results](../docs/captures/2026-12-17_no_dock/README.md).
+
+Known limits: the headset pairs again after each BlueSCSI restart. Not tested: stereo material, no Wi-Fi configured, any SCSI
+card but the T130B. Details: [`docs/bluetooth_plan.md`](../docs/bluetooth_plan.md).
 
 ## The dock's ports from DOS and Windows (2026-12-13)
 

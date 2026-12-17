@@ -1,0 +1,11 @@
+.71 back by 16:51:04 (try 0)
+--- no dock, headset not connected
+exit 0 timed out False after 42718 ms; .71 pings 18/20
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 220500 bytes
+open device 1 in the file's format: 0
+all buffers returned after 33728 ms; position 205755 bytes
+close: 0
+

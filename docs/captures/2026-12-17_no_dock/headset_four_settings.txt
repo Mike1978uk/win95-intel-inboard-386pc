@@ -1,0 +1,30 @@
+BlueSCSI runs FW Version 2026.08.18-dev Dec 17 2026 17:04:01
+play 17:08:50
+end 17:14:39, 453 pings, .71 lost 13, .62 lost 0
+exit 0 timed out False 193884 ms: all buffers returned after 187737 ms; position 1087671 bytes
+exit 0 timed out False 153657 ms: all buffers returned after 147441 ms; position 1086948 bytes
+[231968ms] Bluetooth: remote control connected, status 0
+[232642ms] Bluetooth: headset volume 127 of 127
+[232771ms] Bluetooth: headset takes SBC at 44100 Hz
+[232835ms] Bluetooth: playing to the headset (sound from the 5160), 5316 ms after the call
+[232835ms] Bluetooth: bitpool 38 of 38, Wi-Fi as usual
+[262842ms] Bluetooth: setting 1, 30 s: 513 packets, first after 38 ms, longest timer gap 14 ms, longest wait to send 2231 ms, encode 5234 us, dropped 862111, loudest sample 10752
+[262842ms] Bluetooth: bitpool 28 of 38, Wi-Fi as usual
+[284200ms] Bluetooth: played 21 s: 624 packets, first after 0 ms, longest timer gap 15 ms, longest wait to send 413 ms, encode 6518 us, dropped 222629, loudest sample 10752
+[284201ms] Bluetooth: longest main-loop pass while playing 9 ms, free memory 122592 bytes
+[284727ms] Sound: format 11025 Hz, 8-bit, 1 channel(s)
+[284836ms] Bluetooth: playing to the headset (sound from the 5160), 57318 ms after the call
+[284836ms] Bluetooth: bitpool 38 of 38, Wi-Fi as usual
+[314943ms] Bluetooth: setting 1, 30 s: 680 packets, first after 36 ms, longest timer gap 15 ms, longest wait to send 510 ms, encode 5300 us, dropped 715364, loudest sample 10752
+[314943ms] Bluetooth: bitpool 28 of 38, Wi-Fi as usual
+[344946ms] Bluetooth: setting 2, 30 s: 469 packets, first after 0 ms, longest timer gap 14 ms, longest wait to send 1519 ms, encode 8567 us, dropped 781392, loudest sample 10752
+[344946ms] Bluetooth: bitpool 38 of 38, Wi-Fi gives way
+[374947ms] Bluetooth: setting 3, 30 s: 1286 packets, first after 0 ms, longest timer gap 17 ms, longest wait to send 869 ms, encode 6927 us, dropped 170796, loudest sample 10752
+[374947ms] Bluetooth: bitpool 28 of 38, Wi-Fi gives way
+[404958ms] Bluetooth: setting 4, 30 s: 1128 packets, first after 0 ms, longest timer gap 14 ms, longest wait to send 352 ms, encode 6432 us, dropped 24413, loudest sample 10752
+[404969ms] Bluetooth: bitpool 38 of 38, Wi-Fi as usual
+[434957ms] Bluetooth: setting 1, 30 s: 923 packets, first after 0 ms, longest timer gap 15 ms, longest wait to send 290 ms, encode 5280 us, dropped 495034, loudest sample 10752
+[434958ms] Bluetooth: bitpool 28 of 38, Wi-Fi as usual
+[438760ms] Bluetooth: played 3 s: 117 packets, first after 0 ms, longest timer gap 14 ms, longest wait to send 232 ms, encode 7442 us, dropped 31138, loudest sample 0
+[438761ms] Bluetooth: longest main-loop pass while playing 14 ms, free memory 122592 bytes
+now 17:14:59

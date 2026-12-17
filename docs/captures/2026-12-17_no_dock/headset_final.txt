@@ -1,0 +1,23 @@
+before .71 Wi-Fi: lost 0 of 15, median 11, 90% 49, max 52 ms
+before .62 3Com: lost 0 of 15, median 3, 90% 5, max 5 ms
+play 17:20:26
+during .71 Wi-Fi: lost 2 of 106, median 329, 90% 933, max 1616 ms
+during .62 3Com: lost 0 of 106, median 8, 90% 23, max 53 ms
+end 17:22:22
+exit 0 timed out False: all buffers returned after 108385 ms; position 1087264 bytes
+after .71 Wi-Fi: lost 0 of 25, median 22, 90% 37, max 96 ms
+after .62 3Com: lost 0 of 25, median 5, 90% 8, max 9 ms
+[2889ms] Bluetooth: starting the radio
+[3833ms] Bluetooth: radio up, address <addr>
+[93669ms] Sound: format 11025 Hz, 8-bit, 1 channel(s)
+[93675ms] Bluetooth: calling the headset <addr>
+[102065ms] Bluetooth: pairing done
+[102297ms] Bluetooth: headset connected
+[102412ms] Bluetooth: headset takes SBC at 44100 Hz
+[102551ms] Bluetooth: playing to the headset (sound from the 5160), 8877 ms after the call
+[102552ms] Bluetooth: bitpool 28 of 38, Wi-Fi gives way
+[102614ms] Bluetooth: remote control connected, status 0
+[102664ms] Bluetooth: headset volume 127 of 127
+[207775ms] Bluetooth: played 105 s: 3994 packets, first after 47 ms, longest timer gap 14 ms, longest wait to send 292 ms, encode 6704 us, dropped 38489, loudest sample 2048
+[207784ms] Bluetooth: longest main-loop pass while playing 10 ms, free memory 122592 bytes
+[232851ms] Bluetooth: headset disconnected

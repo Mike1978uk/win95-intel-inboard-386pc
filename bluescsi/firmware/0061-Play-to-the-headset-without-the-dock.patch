@@ -1,0 +1,230 @@
+From 88dcc42f64b857780b4da49fcddb37518e67c808 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 17 Dec 2026 17:37:39 +0000
+Subject: [PATCH] Play to the headset without the dock
+
+Wi-Fi dozes while the headset plays, or it holds the shared radio.
+Sound with no output is played to nothing, so programs finish. Add a
+volume and report which outputs exist.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp | 45 ++++++++++++++++++----
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 46 ++++++++++++++++++++---
+ 2 files changed, 78 insertions(+), 13 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+index bef81c23..49efef7c 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -135,6 +135,7 @@ extern "C" void dock_sound_pull(int16_t *out, uint32_t frames, uint32_t out_rate
+ 
+ // Headset (A2DP source), after BTstack's a2dp_source_demo
+ #define SBC_STORAGE 1030
++#define SBC_FRAMES_MAX 15       // the media header counts the frames in 4 bits
+ #define AUDIO_MS 10
+ #define BACKLOG_MS 60           // sound owed beyond this is dropped, or a stall becomes lasting delay
+ #define PLAY_MS 5000            // silence after which the stream is suspended: no encoding, no traffic
+@@ -144,6 +145,11 @@ static bd_addr_t s_dev;
+ static bool s_tone;
+ static uint8_t s_sbc_caps[] = {
+     (AVDTP_SBC_44100 << 4) | (AVDTP_SBC_48000 << 4) | AVDTP_SBC_STEREO, 0xFF, 2, 53 };
++// While Wi-Fi shares the radio the headset is sent less than its best rate. This helps only together
++// with wifi_give_way(). Without Wi-Fi the best rate is used.
++#define BITPOOL_WIFI 28
++extern "C" bool usb_eth_active();
++static struct { uint8_t blocks, bands, bitpool; btstack_sbc_allocation_method_t alloc; btstack_sbc_channel_mode_t mode; } s_sbc;
+ static uint8_t s_sbc_conf[4];
+ static uint8_t s_sdp_a2dp[150];
+ static const btstack_sbc_encoder_t *s_enc;
+@@ -167,6 +173,15 @@ static void log_stats(const char *when)
+           (unsigned long)st.enc_max_us, (unsigned long)st.dropped, st.loudest);
+ }
+ 
++static void set_encoder()
++{
++    bool sharing = !usb_eth_active() && cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) == CYW43_LINK_JOIN;
++    int pool = !sharing ? s_sbc.bitpool : btstack_min(s_sbc.bitpool, BITPOOL_WIFI);
++    s_enc = btstack_sbc_encoder_bluedroid_init_instance(&s_enc_state);
++    s_enc->configure(&s_enc_state, SBC_MODE_STANDARD, s_sbc.blocks, s_sbc.bands, s_sbc.alloc, m.rate, pool, s_sbc.mode);
++    btlog("Bluetooth: bitpool %d of %d, Wi-Fi %s", pool, s_sbc.bitpool, sharing ? "gives way" : "not sharing");
++}
++
+ static void make_audio(int16_t *pcm, int n)
+ {
+     if (!s_tone) { dock_sound_pull(pcm, n, m.rate); return; }
+@@ -209,7 +224,7 @@ static void audio_tick(btstack_timer_source_t *t)
+     unsigned per = s_enc->num_audio_frames(&s_enc_state);
+     uint16_t len = s_enc->sbc_buffer_length(&s_enc_state);
+     uint32_t t0 = time_us_32();
+-    while (m.ready >= per && m.max_payload - m.count >= len)
++    while (m.ready >= per && m.max_payload - m.count >= len && m.count / len < SBC_FRAMES_MAX)
+     {
+         static int16_t pcm[256 * 2];
+         make_audio(pcm, per);
+@@ -219,7 +234,7 @@ static void audio_tick(btstack_timer_source_t *t)
+         m.ready -= per;
+     }
+     if (time_us_32() - t0 > st.enc_max_us) st.enc_max_us = time_us_32() - t0;
+-    if (m.count + len > m.max_payload)
++    if (m.count + len > m.max_payload || m.count / len >= SBC_FRAMES_MAX)
+     {
+         m.to_send = true;
+         st.asked = now;
+@@ -229,6 +244,7 @@ static void audio_tick(btstack_timer_source_t *t)
+ 
+ static void audio_start()
+ {
++    set_encoder();
+     m.max_payload = btstack_min(a2dp_max_media_payload_size(m.cid, m.seid), SBC_STORAGE);
+     memset(&st, 0, sizeof(st));
+     st.start = btstack_run_loop_get_time_ms();
+@@ -354,12 +370,11 @@ static void a2dp_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size
+             : ch == AVDTP_CHANNEL_MODE_STEREO ? SBC_CHANNEL_MODE_STEREO
+             : ch == AVDTP_CHANNEL_MODE_DUAL_CHANNEL ? SBC_CHANNEL_MODE_DUAL_CHANNEL : SBC_CHANNEL_MODE_MONO;
+         m.rate = a2dp_subevent_signaling_media_codec_sbc_configuration_get_sampling_frequency(p);
+-        s_enc = btstack_sbc_encoder_bluedroid_init_instance(&s_enc_state);
+-        s_enc->configure(&s_enc_state, SBC_MODE_STANDARD,
+-            a2dp_subevent_signaling_media_codec_sbc_configuration_get_block_length(p),
+-            a2dp_subevent_signaling_media_codec_sbc_configuration_get_subbands(p),
+-            (btstack_sbc_allocation_method_t)(a2dp_subevent_signaling_media_codec_sbc_configuration_get_allocation_method(p) - 1),
+-            m.rate, a2dp_subevent_signaling_media_codec_sbc_configuration_get_max_bitpool_value(p), mode);
++        s_sbc.blocks = a2dp_subevent_signaling_media_codec_sbc_configuration_get_block_length(p);
++        s_sbc.bands = a2dp_subevent_signaling_media_codec_sbc_configuration_get_subbands(p);
++        s_sbc.alloc = (btstack_sbc_allocation_method_t)(a2dp_subevent_signaling_media_codec_sbc_configuration_get_allocation_method(p) - 1);
++        s_sbc.bitpool = a2dp_subevent_signaling_media_codec_sbc_configuration_get_max_bitpool_value(p);
++        s_sbc.mode = mode;
+         btlog("Bluetooth: headset takes SBC at %d Hz", m.rate);
+         break;
+     }
+@@ -561,6 +576,19 @@ void bt_radio_init()
+ // A restart asked for is not a failure
+ extern "C" void bt_restart_ok(void) { mark(false); }
+ 
++// Wi-Fi normally never dozes, for a quick network, and then holds the radio against Bluetooth. While
++// the headset plays it dozes 20 ms after its last frame.
++static void wifi_give_way()
++{
++    static bool given;
++    bool give = g_bt_audio && !usb_eth_active();
++    if (give == given || cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) != CYW43_LINK_JOIN) return;
++    given = give;
++    cyw43_wifi_pm(&cyw43_state, give ? cyw43_pm_value(CYW43_PM2_POWERSAVE_MODE, 20, 1, 1, 1) : CYW43_NONE_PM);
++}
++
++extern "C" bool bt_headset_set() { return s_lane && s_mode == 3; }
++
+ // Core 0, every pass of the main loop
+ extern "C" void bt_lane_poll(void)
+ {
+@@ -582,6 +610,7 @@ extern "C" void bt_lane_poll(void)
+     bool busy = g_bt_audio || s_want || to_ms_since_boot(get_absolute_time()) < SETTLED_MS;
+     if (busy != marked) { marked = busy; mark(busy); }
+     if (s_mode != 3) return;
++    wifi_give_way();
+ 
+     // The longest gap between main-loop passes while the headset plays: what the lane is to keep short
+     static uint32_t last_us, gap_us;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 13cfe6fd..a4589913 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -991,6 +991,7 @@ static struct { uint16_t rate; uint8_t bits, ch; } s_sfmt = { 11025, 8, 1 };
+ static uint32_t s_sstep, s_sphase;              // source frames per output frame, 16.16
+ static volatile uint32_t s_splayed, s_sunder;   // source frames played; packets short of data
+ static volatile uint32_t s_sfed_at;             // ms of the last sound data
++static volatile uint16_t s_svol[2] = { 256, 256 };      // left, right; 256 is full
+ 
+ // A format change moves the tail while the headset's reader, on the other core, may be moving it
+ // too: a tail past the head reads as empty.
+@@ -1022,7 +1023,7 @@ static bool snd_render(int16_t *out, uint32_t frames, uint32_t step, uint32_t *p
+         for (int c = 0; c < 2; c++)
+         {
+             int32_t a = snd_sample(t, c), b = next ? snd_sample(t + fb, c) : a;
+-            out[2 * n + c] = (int16_t)(a + (((b - a) * (int32_t)f) >> 16));
++            out[2 * n + c] = (int16_t)(((a + (((b - a) * (int32_t)f) >> 16)) * s_svol[c]) >> 8);
+         }
+         *phase += step;
+         while (*phase >= 0x10000 && snd_used() >= fb)
+@@ -1059,13 +1060,45 @@ extern "C" uint32_t dock_sound_idle_ms()
+     return s_sfed_at ? to_ms_since_boot(get_absolute_time()) - s_sfed_at : UINT32_MAX;
+ }
+ 
++// A headset is set up, so sound may have somewhere to go without the dock (bt_radio.cpp)
++extern "C" __attribute__((weak)) bool bt_headset_set() { return false; }
++
++// With neither dock nor headset the sound is played into nothing at its own speed: a program waits
++// for its buffers to be played and would wait for ever. A headset gets time to connect first.
++#define HEADSET_WAIT_MS 15000
++static uint32_t s_sopened_at;
++
++static void snd_drain(uint32_t now)
++{
++    static uint32_t last;
++    uint32_t used = snd_used(), fb = (s_sfmt.bits / 8u) * s_sfmt.ch;
++    if (s_snd_enabled != 2 || snd.up || g_bt_audio || used < fb) { last = now; return; }
++    if (bt_headset_set())
++    {
++        s_sfed_at = now;        // keeps the headset being called while sound waits for it
++        if (now - s_sopened_at < HEADSET_WAIT_MS) { last = now; return; }
++    }
++    if (now - last < 20) return;
++    uint32_t n = (now - last) * s_sfmt.rate / 1000u;
++    if (n > used / fb) n = used / fb;
++    last = now;
++    s_stail = s_stail + n * fb;
++    s_splayed = s_splayed + n;
++}
++
+ // 4 bytes: rate (little-endian), bits (8 or 16), channels (1 or 2). Clears what is queued.
++// 2 bytes: volume, left and right, 0-255.
+ extern "C" int dock_sound_format(const uint8_t *b, int len)
+ {
++    if (s_snd_enabled == 2 && len == 2)
++    {
++        for (int c = 0; c < 2; c++) s_svol[c] = (uint16_t)(b[c] + (b[c] >> 7));
++        return 0;
++    }
+     if (s_snd_enabled != 2 || len < 4) return -1;
+     uint16_t rate = (uint16_t)(b[0] | (b[1] << 8));
+     if (rate < 4000 || rate > 48000 || (b[2] != 8 && b[2] != 16) || (b[3] != 1 && b[3] != 2)) return -1;
+-    s_sfed_at = to_ms_since_boot(get_absolute_time());   // opening the device calls the headset
++    s_sfed_at = s_sopened_at = to_ms_since_boot(get_absolute_time());   // opening the device calls the headset
+     s_stail = s_shead;
+     s_sfmt.rate = rate; s_sfmt.bits = b[2]; s_sfmt.ch = b[3];
+     s_sstep = (uint32_t)(((uint64_t)rate << 16) / SND_RATE);
+@@ -1078,7 +1111,7 @@ extern "C" int dock_sound_format(const uint8_t *b, int len)
+ // Taken whole or refused, so the 5160 resends the same block when the buffer is full
+ extern "C" int dock_sound_write(const uint8_t *b, int len)
+ {
+-    if (s_snd_enabled != 2 || !(snd.up || g_bt_audio)) return -1;
++    if (s_snd_enabled != 2) return -1;
+     if (SNDRING - snd_used() < (uint32_t)len) return -1;
+     uint32_t h = s_shead;
+     for (int i = 0; i < len; i++) s_sring[(h + i) % SNDRING] = b[i];
+@@ -1258,6 +1291,7 @@ extern "C" bool usb_dock_sound_active()
+ 
+ static void snd_poll(uint32_t now)
+ {
++    snd_drain(now);
+     if (snd.setup_at && snd.daddr && (int32_t)(now - snd.setup_at) >= 0)
+     {
+         snd.setup_at = 0;
+@@ -1420,10 +1454,12 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     s[44] = (uint8_t)(pr_state | (par.up && !(pst & 0x08) ? 0x20 : 0) | (par.up && (pst & 0x20) ? 0x40 : 0)
+                       | (pr_stuck ? 0x80 : 0));
+     memcpy(s + 46, &pr_total, 4);
+-    // Sound: free bytes, flags (1 device up, 2 taking data), source frames played, short packets
++    // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing),
++    // source frames played, short packets
+     uint16_t sf = (uint16_t)(SNDRING - 1 - (snd_used() < SNDRING ? snd_used() : SNDRING - 1));
+     memcpy(s + 52, &sf, 2);
+-    s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0));
++    s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
++                      | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0));
+     uint32_t pl = s_splayed, un = s_sunder;
+     memcpy(s + 56, &pl, 4);
+     memcpy(s + 60, &un, 4);
+-- 
+2.56.0.windows.4
+

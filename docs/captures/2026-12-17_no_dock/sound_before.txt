@@ -1,0 +1,59 @@
+previous device list:
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 1102500 bytes
+open device 1 in the file's format: 0
+all buffers returned after 98808 ms; position 1087227 bytes
+close: 0
+
+Sound Blaster device: Sound Blaster Playback (220)
+--- BlueSCSI at 16:38:25
+16:38:25 71=Success/72 62=Success/24 Running
+16:38:33 71=Success/45 62=Success/8 Running
+16:38:41 71=Success/36 62=Success/11 Running
+16:38:49 71=Success/66 62=Success/8 Running
+16:38:57 71=Success/25 62=Success/7 Running
+16:39:05 71=Success/33 62=Success/15 Running
+16:39:13 71=Success/60 62=Success/8 Running
+16:39:21 71=Success/46 62=Success/7 Running
+16:39:29 71=Success/28 62=Success/16 Running
+16:39:37 71=Success/27 62=Success/15 Running
+exit 4294967293 timed out True after 71429 ms
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 220500 bytes
+open device 1 in the file's format: 0
+
+log:
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 220500 bytes
+open device 1 in the file's format: 0
+
+--- Sound Blaster Playback (220) at 16:39:53
+16:39:53 71=Success/14 62=Success/27 Running
+16:40:01 71=Success/14 62=Success/7 Running
+16:40:09 71=Success/13 62=Success/9 Running
+16:40:17 71=Success/19 62=Success/7 Running
+exit 0 timed out False after 29801 ms
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 220500 bytes
+open device 0 in the file's format: 0
+all buffers returned after 20408 ms; position 220500 bytes
+close: 0
+
+log:
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 220500 bytes
+open device 0 in the file's format: 0
+all buffers returned after 20408 ms; position 220500 bytes
+close: 0
+
+still running?
