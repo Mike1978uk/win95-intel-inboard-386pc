@@ -8,6 +8,9 @@ Owner's question: we took the SCSI side as it came and only added to it. First r
 The transfer engine is not what limits the 5160. Two things around it deserve a retro: how long a command waits
 before the BlueSCSI answers it, which our additions can make worse, and safety delays aimed at old music samplers.
 
+**Measured the same day (end of this note): the BlueSCSI spends about 0.2 ms on a command that takes 2 to 12 ms. It is
+not the limit. Dock sound was: our own driver sends it a byte at a time, and the bus was busy 75 % of the time.**
+
 ## Findings
 
 1. **Moving bytes: no gain expected.** The Pico drives REQ/ACK in hardware (PIO and DMA). The 5160 takes
@@ -35,7 +38,7 @@ before the BlueSCSI answers it, which our additions can make worse, and safety d
 2. If the wait for the loop shows: answer selection first, and cap the time each of our polls may take per pass.
 3. Only then look at read-ahead per LUN, and only if the disk is measured to wait for the SD card.
 
-## LUN patch faults (fixed, not yet on the card)
+## LUN patch faults (fixed; on the card in `time1`, 12-17)
 
 - LUN 0 and the LUNs behind it shared one list of removable images, so an eject could bring up another LUN's image.
 - `Img0`-`Img9` and `BlockSize` for a LUN were not read from its own section (`[SCSI5L1]`).
@@ -45,7 +48,7 @@ before the BlueSCSI answers it, which our additions can make worse, and safety d
 
 The 5160's present images (one disk, network and TLS LUNs, no removable or ROM drive) do not reach any of these.
 
-## Build `time1` (2026-12-17, built, not yet on the card)
+## Build `time1` (2026-12-17, on the card)
 
 `C:\bs\P2H21_time1.bin`, md5 `0380d3d3673ca84eac00d0e1cec23e45`, FW Version `Dec 17 2026 12:49:37`: bt6 plus patches
 0057 (LUN faults) and 0058 (timers). Recovery: `C:\bs\P2H21_ram2.uf2`.
@@ -56,3 +59,30 @@ The 5160's present images (one disk, network and TLS LUNs, no removable or ROM d
   The rest of `whole` is mostly the 5160 moving data; a wait on the SD card in the middle of a transfer hides there.
 - A network READ parked for a doorbell makes `to act` or `whole` long by design; judge by the disk's slot.
 - The selection interrupt itself runs from flash, so a cache miss delays it unseen by these timers. Candidate fix.
+
+## Results on the 5160 (2026-12-17, settled, `docs/captures/2026-12-17_scsi_time1/`)
+
+Flash by network with Windows running: agent back in 31 s, no restart needed. Disk, network and TLS LUNs all present.
+
+| Run | Commands | To answer, mean / worst | To act, mean | Whole command, mean | Bus busy |
+|---|---|---|---|---|---|
+| Idle, 65 s (network) | 729 | 0.15 / 4.1 ms | 0.02 ms | 2.3 ms | 3 % |
+| 1 MB to the 5160 (network) | 1,085 | 0.17 / 3.2 ms | 0.002 ms | 4.1 ms | 30 % |
+| 1 MB to F: and back (disk) | 557 | 0.16 / 3.9 ms | 0.04 ms | 11.9 ms | 25 % |
+| Dock sound, 100 s | 7,182 | 0.19 / 4.4 ms | 0.08 ms | 11.6 ms | 75 % |
+
+- **Our share is 0.2 to 0.3 ms a command.** Over the whole sound run that is 1.9 s of 83 s on the bus. Answering faster is not worth
+  work; the main-loop worry (finding 3) is answered, with no headset playing.
+- **Disk: 3.2 us a byte**, the pace of the 5160's word I/O. Nothing to win there.
+- **The worst waits (3-4 ms) match the print check**, the longest job in the loop at 3.8-4.3 ms, run even with nothing to print.
+  37 answers of 10,000 took over 1 ms. Minor.
+- **Sound costs 76 us a byte, about 20 times the disk.** `T130X.MPD` used block mode only for disk and network commands, so the
+  sound command (1C 47) went through the 53C80 byte by byte, several port accesses each. This is why both networks
+  answered slowly while sound played.
+
+## Next: sound in block mode
+
+`T130X.MPD` now sends dock sound and printer data (1C 47, 1C 46) in 128-byte blocks; the firmware reads the full length of
+both. Built, not run. The card has the published `e7a789fd`; the new build also carries the counters of 12-11.
+Expect: bus busy well under 75 %, ping near the idle 10 ms. After that, the status reads: about 5,000 against 2,154 sends.
+Not measured: a run with the headset playing.

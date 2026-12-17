@@ -89,7 +89,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - get back ~160 KB for TLS, browser, Bluetooth; measure first. -> docs/bluescsi_ram_plan.md
 - [ ] **Flashing the BlueSCSI from Windows and from DOS (owner, 12-14)** *local* - Windows: pause DAYNAIOS.VXD, DOCKCOM.VXD and BSMON, restart, resume, done on the 5160; DOS: a 16-bit `TBGET` through the DOS ASPI driver. `card_flash.ps1` DOS route cannot work (TBGET is Win32). -> docs/next_session_2026_12_14.md
-- [ ] **BlueSCSI's own SCSI code, a retro (owner, 12-17)** *local* - first read done: the bytes are not the limit; commands wait for the main loop. Build `time1` counts command time: flash it, then `scsi_time.ps1`. -> docs/bluescsi_scsi_review_2026_12_17.md
+- [ ] **Dock sound and printer data in block mode (from the SCSI retro, owner, 12-17)** *local* - BlueSCSI measured: 0.2 ms a command, not the limit; sound goes byte by byte and fills 75 % of the bus. `T130X.MPD` change built; next: on the card, rerun `scsi_time.ps1` and the pings. -> docs/bluescsi_scsi_review_2026_12_17.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
 
 ### Network (DaynaPORT, Wi-Fi, NDIS, DOS networking, throughput)

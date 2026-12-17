@@ -1,0 +1,69 @@
+== idle
+8 devices from IOS:
+  DCB C10115A8 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1011810 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10119AC bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C10108CC bus 1 ID 4 LUN 0 type 01  HP      C1537A          
+  DCB C1010A38 bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014CB0 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014DE0 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1014F10 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014CB0
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 45917 us, sense 00/00/00
+  over 64608 ms
+  answered in 50 us 0, 200 us 582, 1 ms 146, 5 ms 1, 20 ms 0, longer 0
+  longest pass, us: USB 206, network 193, print 3753, log 27, SD check 44
+  slot 1: 729 commands; mean/longest us: to answer 149/4084 (08), to act 24/5319 (1C), whole 2267/19201 (1C)
+
+== network
+8 devices from IOS:
+  DCB C10115A8 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1011810 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10119AC bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C10108CC bus 1 ID 4 LUN 0 type 01  HP      C1537A          
+  DCB C1010A38 bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014CB0 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014DE0 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1014F10 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014CB0
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 23811 us, sense 00/00/00
+  over 15060 ms
+  answered in 50 us 0, 200 us 682, 1 ms 400, 5 ms 3, 20 ms 0, longer 0
+  longest pass, us: USB 212, network 96, print 3976, log 4819, SD check 50
+  slot 1: 1085 commands; mean/longest us: to answer 169/3210 (08), to act 2/107 (1C), whole 4128/55930 (08)
+
+== disk
+8 devices from IOS:
+  DCB C10115A8 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1011810 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10119AC bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C10108CC bus 1 ID 4 LUN 0 type 01  HP      C1537A          
+  DCB C1010A38 bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014CB0 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014DE0 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1014F10 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014CB0
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 48247 us, sense 00/00/00
+  over 26225 ms
+  answered in 50 us 0, 200 us 789, 1 ms 134, 5 ms 3, 20 ms 0, longer 0
+  longest pass, us: USB 198, network 233, print 4307, log 29, SD check 46
+  slot 1: 369 commands; mean/longest us: to answer 143/4294 (08), to act 14/4318 (1C), whole 2230/18896 (1C)
+  slot 5: 557 commands; mean/longest us: to answer 161/3876 (28), to act 40/158 (28), whole 11901/63449 (2A)
+
+== sound
+8 devices from IOS:
+  DCB C10115A8 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1011810 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10119AC bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C10108CC bus 1 ID 4 LUN 0 type 01  HP      C1537A          
+  DCB C1010A38 bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014CB0 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014DE0 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1014F10 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014CB0
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 38965 us, sense 00/00/00
+  over 111713 ms
+  answered in 50 us 0, 200 us 5947, 1 ms 1202, 5 ms 33, 20 ms 0, longer 0
+  longest pass, us: USB 580, network 594, print 4143, log 6767, SD check 47
+  slot 1: 7182 commands; mean/longest us: to answer 189/4389 (1C), to act 76/5355 (1C), whole 11607/42594 (1C)
+

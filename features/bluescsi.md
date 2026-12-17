@@ -4,7 +4,7 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 Last checked against the work: 2026-12-17
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0056: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0058: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -135,8 +135,8 @@ no code was taken from it.
 | 0051-0052 | Second dock's serial and printer ports, USB error guards, sound input; the last sound sample is played and real dropouts counted |
 | 0053 | 113 KB of RAM freed, quieter log |
 | 0054-0056 | Bluetooth search by name, headset playback, Bluetooth on the Pico's second core; damaged USB descriptors no longer hang the card |
-| 0057 | Each LUN keeps its own removable images and settings (built, not yet run on the 5160) |
-| 0058 | Optional timers for SCSI commands (built, not yet run on the 5160) |
+| 0057 | Each LUN keeps its own removable images and settings (on the 5160, 2026-12-17; removable images not tried) |
+| 0058 | Optional timers for SCSI commands: the BlueSCSI answers in about 0.2 ms |
 
 TinyUSB patches, alongside the firmware patches:
 

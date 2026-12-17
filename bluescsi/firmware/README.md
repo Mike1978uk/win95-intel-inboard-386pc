@@ -48,4 +48,4 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 0055: Bluetooth headset playback (Bluetooth = 3, heard on the card; network stops while streaming, open) and a guard for the Pico W check after a watchdog restart
 0056: Bluetooth runs on core 1, so SCSI and the wired network carry on while the headset plays; the headset is called when the 5160 opens the sound device and dropped 30 s after the last sound; remote control (AVRCP); USB descriptor walks bounded (a bad reply hung the card in the dock printer driver)
 0057: each LUN keeps its own removable images, `Img0-9` and `BlockSize` (faults listed in `../../docs/bluescsi_scsi_review_2026_12_17.md`)
-0058: `-DBLUESCSI_SCSI_TIMING=ON` counts where SCSI command time goes, read with `DNTEST time`. Build `time1` (md5 0380d3d3) has 0057-0058; not on the card yet
+0058: `-DBLUESCSI_SCSI_TIMING=ON` counts where SCSI command time goes, read with `DNTEST time`. Build `time1` (md5 0380d3d3) has 0057-0058; on the card 2026-12-17
