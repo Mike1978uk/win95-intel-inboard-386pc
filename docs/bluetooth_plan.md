@@ -236,3 +236,21 @@ Controls decided (owner, 2026-12-15):
 - No boot-menu entry for the dock: callers report "not ready". `DOCK:` already does (`BSMON.C`
   `dock_write`); the 20 s wait is for a printer that is there and takes nothing. Not tested with no dock.
 - Sound is accepted only while the dock is up, so the headset needs the dock today; lift that with the selector.
+
+## Dock alone against the headset (2026-12-17)
+
+`BEEPL.WAV` (100 s, 11 kHz) to the dock, headset switched off, desktop settled first; one ping a second to both networks
+for 118 s. `docs/captures/2026-12-17_dock_only_ping/`.
+
+| Run | BlueSCSI network (`.71`) | 3Com (`.62`) |
+|---|---|---|
+| No sound | 0 lost, median 10 ms, worst 55 | 9 lost, median 7 ms, worst 30 |
+| Dock sound | 0 lost, median 61 ms, 60 over 60 ms, worst 407 | 0 lost, median 37 ms, 33 over 60 ms, worst 379 |
+| Headset (12-15) | 14 lost, 52 over 60 ms | not recorded |
+
+- The slower replies come with sound on either network, so they are the 5160's own load, not the BlueSCSI's.
+- The lost pings appear only with the headset. One run each, on different boots.
+- The 3Com losing 9 with no sound is unexplained.
+- With `Bluetooth = 3` and the headset off, the firmware called it four times in 100 s (about 15 s each). The dock
+  played throughout.
+- Owner, same day: with the dock unplugged the network fell back to Wi-Fi, and went back to the wire when it was plugged in.

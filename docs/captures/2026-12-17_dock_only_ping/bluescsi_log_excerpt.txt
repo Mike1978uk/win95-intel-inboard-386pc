@@ -1,0 +1,13 @@
+[3274448ms] Sound: format 11025 Hz, 8-bit, 1 channel(s)
+[3274453ms] Bluetooth: calling the headset <addr>
+[3289830ms] Bluetooth: headset did not connect, status 4
+[3289830ms] Bluetooth: audio stream refused, status 4
+[3299841ms] Bluetooth: calling the headset <addr>
+[3315187ms] Bluetooth: headset did not connect, status 4
+[3315187ms] Bluetooth: audio stream refused, status 4
+[3325199ms] Bluetooth: calling the headset <addr>
+[3340563ms] Bluetooth: headset did not connect, status 4
+[3340563ms] Bluetooth: audio stream refused, status 4
+[3350555ms] Bluetooth: calling the headset <addr>
+[3365922ms] Bluetooth: headset did not connect, status 4
+[3365922ms] Bluetooth: audio stream refused, status 4
