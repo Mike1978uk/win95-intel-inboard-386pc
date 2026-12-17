@@ -287,8 +287,9 @@ static ULONG blocks_out( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
 
 /* Block mode only where every block is whole: READ/WRITE to a disk, WORM, CD-ROM or optical,
  * a DaynaPORT READ with CDB[5] bit 5, which our BlueSCSI firmware answers in whole
- * 128-byte blocks (bluescsi/firmware/0004), and a DaynaPORT WRITE(6), whose target
- * takes every byte the CDB names: its whole blocks go in block mode, the tail by PIO. */
+ * 128-byte blocks (bluescsi/firmware/0004), and a DaynaPORT WRITE(6), dock printer data
+ * (1C 46) or dock sound (1C 47), whose target takes every byte the CDB names: its whole
+ * blocks go in block mode, the tail by PIO. */
 static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
 {
     UCHAR t = d->type[srb->TargetId][srb->Lun];
@@ -296,6 +297,7 @@ static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
 
     if( t == 3 && in && op == 0x08 && (srb->Cdb[5] & 0x20) ) return( TRUE );
     if( t == 3 && !in && op == 0x0A ) return( TRUE );
+    if( t == 3 && !in && op == 0x1C && (srb->Cdb[1] == 0x46 || srb->Cdb[1] == 0x47) ) return( TRUE );
     if( t != 0 && t != 4 && t != 5 && t != 7 ) return( FALSE );
     if( in ) return( op == 0x08 || op == 0x28 || op == 0xA8 || op == 0xBE || op == 0xB9 );
     return( op == 0x0A || op == 0x2A || op == 0xAA || op == 0x2E );
