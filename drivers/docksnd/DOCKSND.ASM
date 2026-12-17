@@ -21,6 +21,9 @@
 ;     AX=1 open: CX = rate, DL = bits, DH = channels
 ;                                           -> AX = 0, or 1 no DaynaPORT
 ;     AX=2 write: ES:BX data, CX bytes      -> AX = bytes taken (ring room)
+;     AX=5 outputs, CX=1 ask the BlueSCSI now -> AX count of answers (15 bits),
+;          CX 1 dock, 4 headset set up, 8 headset playing, DX 0 no BlueSCSI
+;     AX=6 volume, CL left, DL right, 0-255
 ;     AX=3 status                           -> DX:AX frames played, CX bytes
 ;                                              not yet at the BlueSCSI
 ;     AX=4 reset: drop what is waiting, empty the BlueSCSI's buffer
@@ -69,6 +72,7 @@ ST_IDLE         equ     0
 ST_FORMAT       equ     1
 ST_STATUS       equ     2
 ST_SEND         equ     3
+ST_VOLUME       equ     4
 
 ;------------------------------------------------------------------------------
 
@@ -82,7 +86,12 @@ ds_ev           db      0               ; event scheduled
 ds_done         db      0               ; command completed, not yet handled
 ds_fmt_due      db      0               ; 1C 48 owed
 ds_drain        db      0               ; status reads left once the ring is empty
-                db      0, 0
+ds_ask          db      0               ; a status asked for by function 5
+ds_vol_due      db      0               ; 1C 48 with the volume owed
+ds_out          db      0               ; outputs, last status: 1 dock, 4 headset set up, 8 playing
+ds_vol          db      255, 255        ; left, right
+                align   4
+ds_seq          dd      0               ; statuses read
 ds_th           dd      0               ; time-out handle
 ds_head         dd      0               ; free-running byte counts
 ds_tail         dd      0
@@ -197,10 +206,38 @@ BeginProc DS_PM_API
         je      dpa_status
         cmp     eax, 4
         je      dpa_reset
+        cmp     eax, 5
+        je      dpa_outputs
+        cmp     eax, 6
+        je      dpa_volume
         mov     [ebp].Client_AX, -1
         ret
 dpa_version:
-        mov     [ebp].Client_AX, 1
+        mov     [ebp].Client_AX, 2
+        ret
+dpa_outputs:
+        cmp     [ebp].Client_CX, 0
+        je      dpa_outputs_last
+        call    ds_find_lun
+        mov     ds_ask, 1
+        call    ds_schedule
+dpa_outputs_last:
+        movzx   eax, ds_out
+        mov     [ebp].Client_CX, ax
+        movzx   eax, ds_opened
+        mov     [ebp].Client_DX, ax
+        mov     eax, ds_seq
+        and     eax, 7FFFh
+        mov     [ebp].Client_AX, ax
+        ret
+dpa_volume:
+        mov     al, byte ptr [ebp].Client_CX
+        mov     ds_vol, al
+        mov     al, byte ptr [ebp].Client_DX
+        mov     ds_vol+1, al
+        mov     [ebp].Client_AX, 0
+        mov     ds_vol_due, 1
+        call    ds_schedule
         ret
 dpa_open:
         call    ds_find_lun
@@ -374,6 +411,7 @@ dsu_ok:
 EndProc ds_submit
 
 BeginProc ds_send_status
+        mov     ds_ask, 0                       ; asked once: a failure is not repeated for it
         mov     ds_state, ST_STATUS
         mov     al, 40h
         mov     ecx, 64
@@ -407,6 +445,20 @@ BeginProc ds_next
         call    ds_timer
         ret
 dnx_data:
+        cmp     ds_vol_due, 0
+        je      dnx_ask
+        mov     ds_vol_due, 0
+        mov     ax, word ptr ds_vol
+        mov     word ptr ds_buf, ax
+        mov     ds_state, ST_VOLUME
+        mov     al, 48h
+        mov     ecx, 2
+        mov     bl, 2
+        call    ds_submit                       ; refused: the next change sends it again
+        jnc     dnx_out
+dnx_ask:
+        cmp     ds_ask, 0
+        jne     ds_send_status
         mov     eax, ds_head
         cmp     eax, ds_tail
         jne     ds_send_status
@@ -504,6 +556,9 @@ dev_flushed:
         call    ds_next
         jmp     dev_out
 dev_status:
+        mov     al, ds_buf+54
+        mov     ds_out, al
+        inc     ds_seq
         movzx   eax, word ptr ds_buf+52
         mov     ds_room, eax
         mov     eax, dword ptr ds_buf+56

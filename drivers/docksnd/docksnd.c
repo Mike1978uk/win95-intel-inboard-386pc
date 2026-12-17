@@ -23,10 +23,14 @@
 #define WODM_RESTART      11
 #define WODM_RESET        12
 #define WODM_GETPOS       13
+#define WODM_GETVOLUME    16
+#define WODM_SETVOLUME    17
 #define WODM_BREAKLOOP    20
 
 #define MAX_BYTES_PER_SEC 22050L
 #define VXDLDR_ID         0x0027
+#define ASK_MS            500             /* longest wait for the BlueSCSI's answer on open */
+#define OUT_ANY           (1 | 4)         /* the dock's sound device, or a headset set up */
 #define CHUNK             0x4000          /* most handed to the VxD per call */
 
 typedef struct {
@@ -53,6 +57,7 @@ static DWORD     cb, cb_inst, cb_flags;
 static LPWAVEHDR q_head, q_tail;
 static DWORD     q_off;              /* bytes of q_head already taken */
 static volatile UINT timer;
+static DWORD     volume = 0xFFFFFFFFL;  /* right, left */
 
 /* AX function, CX, DX, ES:BX = data. */
 static void vxd_call( WORD fn, WORD c_in, WORD d_in, void FAR *data )
@@ -180,6 +185,26 @@ static void reset_queue( void )
     while( h ) { next = h->lpNext; finish( h ); h = next; }
 }
 
+/* FALSE if there is neither a dock nor a headset to play to. The answer comes from the VxD's events,
+ * which run while this loop calls into it. No answer (or an older DOCKSND.VXD) counts as TRUE: the
+ * BlueSCSI plays to nothing at the right speed, so a wrong guess costs silence, not a stuck program. */
+static BOOL output_there( void )
+{
+    DWORD t0;
+    WORD  seq;
+
+    vxd_call( 5, 0, 0, NULL );
+    if( r_ax == 0xFFFF ) return( TRUE );
+    seq = r_ax;
+    vxd_call( 5, 1, 0, NULL );
+    if( !r_dx ) return( FALSE );
+    for( t0 = GetTickCount(); GetTickCount() - t0 < ASK_MS; ) {
+        vxd_call( 5, 0, 0, NULL );
+        if( r_ax != seq ) return( (r_cx & OUT_ANY) != 0 );
+    }
+    return( TRUE );
+}
+
 static BOOL format_ok( const WAVEFORMAT FAR *f, WORD bits )
 {
     return( f->wFormatTag == WAVE_FORMAT_PCM && (bits == 8 || bits == 16)
@@ -204,6 +229,7 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
         for( i = 0; nm[i] && i < MAXPNAMELEN - 1; i++ ) caps.szPname[i] = nm[i];
         caps.dwFormats = WAVE_FORMAT_1M08 | WAVE_FORMAT_1S08 | WAVE_FORMAT_1M16 | WAVE_FORMAT_2M08;
         caps.wChannels = 2;
+        caps.dwSupport = WAVECAPS_VOLUME | WAVECAPS_LRVOLUME;
         if( (WORD)p2 > sizeof( caps ) ) p2 = sizeof( caps );
         _fmemcpy( (void FAR *)p1, &caps, (WORD)p2 );
         return( MMSYSERR_NOERROR );
@@ -215,6 +241,7 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
         if( !format_ok( f, bits ) ) return( WAVERR_BADFORMAT );
         if( p2 & WAVE_FORMAT_QUERY ) return( MMSYSERR_NOERROR );
         if( open_now ) return( MMSYSERR_ALLOCATED );
+        if( !output_there() ) return( MMSYSERR_NODRIVER );
         vxd_call( 1, (WORD)f->nSamplesPerSec, (WORD)(bits | (f->nChannels << 8)), NULL );
         if( r_ax ) return( MMSYSERR_NOTENABLED );
         if( !task ) {
@@ -254,6 +281,13 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
         reset_queue();
         vxd_call( 4, 0, 0, NULL );
         paused = FALSE;
+        return( MMSYSERR_NOERROR );
+    case WODM_GETVOLUME:
+        *(DWORD FAR *)p1 = volume;
+        return( MMSYSERR_NOERROR );
+    case WODM_SETVOLUME:                        /* the BlueSCSI scales the sound, not this CPU */
+        volume = p1;
+        vxd_call( 6, LOWORD( p1 ) >> 8, HIWORD( p1 ) >> 8, NULL );
         return( MMSYSERR_NOERROR );
     case WODM_BREAKLOOP:
         return( MMSYSERR_NOERROR );
