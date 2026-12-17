@@ -50,7 +50,7 @@ Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md
 | File | What it is |
 |---|---|
 | `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0015` (`bluescsi/firmware/`). `.bin` CRC32 `042FC075`, 772,356 B |
-| `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`) |
+| `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %) |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
 | `DNTRAY.EXE` | tray icon: WiFi network and signal, pause/resume, scan and join; says when a join, pause, resume or key fails; one copy runs |

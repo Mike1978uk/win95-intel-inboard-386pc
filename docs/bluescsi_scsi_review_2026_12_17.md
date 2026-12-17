@@ -96,7 +96,7 @@ headset off, after a restart. `docs/captures/2026-12-17_sound_block_mode/`.
 - Owner's ear, dock speakers: scales as before, finished cleanly.
 - 1 MB to the 5160 (10.6 s), to F: and back, and to the PC again (8.7 s): identical.
 - Windows restart before it, after sound had been played: clean, agent back in 145 s.
-- **Not run: printing to `DOCK:` with the new driver.** Publish to `dist/` after one page prints.
+- Printing to `DOCK:` with it: a clean page (owner, 12-17), after three BlueSCSI firmware faults were fixed (`docs/captures/2026-12-17_print_freeze/README.md`). Published in `dist/daynaport/`.
 
 ## Next: fewer status reads while sound plays
 
