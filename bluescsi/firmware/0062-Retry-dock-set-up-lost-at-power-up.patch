@@ -1,0 +1,182 @@
+From 9fe00430d657e53eada6d543602f46e01781fc9f Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 18 Dec 2026 10:39:10 +0000
+Subject: [PATCH 62/63] Retry dock set-up lost at power-up
+
+The dock printer's set-up was lost among USB errors at start-up and
+never retried, so it stayed "not connected". Printer, serial and sound
+chips still attached but not up are set up again, a few times at most.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 72 ++++++++++++++++++++++-
+ 1 file changed, 69 insertions(+), 3 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index a4589913..3395c5f6 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -201,6 +201,8 @@ struct sport {
+     uint8_t tx_len, tx_max;
+     uint8_t version;            // WCH: chip version, which decides how the line is set
+     uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
++    uint32_t seen_at;           // ms since boot the main loop first saw it attached
++    bool started;               // its set-up has been sent
+     uint16_t rr_head, rr_tail, tr_head, tr_tail;
+     uint16_t rmask;             // receive ring size - 1, a power of two
+     uint8_t *rring;
+@@ -397,6 +399,17 @@ static void sp_close(sport *p, uint8_t daddr)
+     sp_reset(p, p->name, p->chip, p->rring, (uint16_t)(p->rmask + 1));
+ }
+ 
++// A chip whose configuration was lost among USB errors at power-up never has its set-up started.
++// Its set-up always ends with the port up, so starting it once is enough.
++static void sp_late_setup(sport *p, uint32_t now)
++{
++    if (!p->daddr) return;
++    if (!p->seen_at) p->seen_at = now;
++    if (p->started || p->setup_at || now - p->seen_at <= DOCK_SETTLE_MS + 2000) return;
++    dlog("%s: set-up never started, starting it now", p->name);
++    p->setup_at = now;
++}
++
+ static void sp_up(sport *p)
+ {
+     p->up = true;
+@@ -661,8 +674,22 @@ static struct {
+     uint32_t sent_at;           // ms since boot the packet in flight went
+     uint8_t reg[7];             // as the chip returns them: status, control, ECR, ..., data at [4]
+     uint32_t setup_at;          // ms since boot; 0 when no set-up is waiting
++    uint32_t seen_at;           // ms since boot the main loop first saw it attached
++    uint8_t tries;              // set-ups started
++    bool setting_up;            // its requests are queued, the answer not yet in
++    uint32_t setup_started;     // ms since boot
+ } par;
+ 
++// A port whose set-up fails, or never starts because its configuration was lost among USB errors
++// at power-up, would refuse every page until the dock is unplugged. It is set up again, a few times.
++#define PAR_TRIES 4
++static void par_setup_done(bool ok)
++{
++    par.setting_up = false;
++    par.up = ok;
++    if (!ok && par.tries < PAR_TRIES) par.setup_at = to_ms_since_boot(get_absolute_time()) + 1000;
++}
++
+ // Print queue. A printer that is busy, off line or out of paper leaves the FIFO full, and the chip
+ // then refuses bulk data for as long as it stays so: a bulk OUT sent then would hold the USB pipe
+ // the network shares. So data goes only into an empty FIFO, one FIFO's worth at a time, with a
+@@ -680,7 +707,7 @@ static bool pr_fifo_mode;       // ECR left in FIFO mode after a job: register a
+ static void par_setup_regs(bool ok, const uint8_t *d, uint16_t len)
+ {
+     if (ok && len >= 7) memcpy(par.reg, d, 7);
+-    par.up = ok;
++    par_setup_done(ok);
+     dlog("Parallel: USS720 %s, status %02X control %02X ECR %02X", ok ? "up" : "set-up failed",
+          par.reg[0], par.reg[1], par.reg[2]);
+ }
+@@ -830,7 +857,7 @@ static bool lp_set_config(uint8_t daddr, uint8_t itf_num)
+ static void lp_setup_status(bool ok, const uint8_t *d, uint16_t len)
+ {
+     if (ok && len >= 1) par.reg[0] = (uint8_t)((d[0] & 0x38) | 0x80);
+-    par.up = ok;
++    par_setup_done(ok);
+     dlog("Parallel: printer port %s, setting %u, status %02X", ok ? "up" : "set-up failed", par.alt, par.reg[0]);
+ }
+ 
+@@ -974,6 +1001,8 @@ static struct {
+     bool freq_48k, freq_ctl;    // 48 kHz offered; the endpoint takes a sampling-rate request
+     bool usable, up, busy, repeat;
+     uint32_t setup_at;
++    uint32_t seen_at;           // ms since boot the main loop first saw it attached
++    uint8_t tries;              // set-ups started
+     uint32_t sent, failed, last_log, last_sent, last_failed;
+ } snd;
+ // Set by usb_dock_read_config() once the SD card is mounted: 0 off, 1 test tone (DockSoundTest),
+@@ -1148,10 +1177,18 @@ static void snd_start(void)
+     if (usbh_edpt_xfer(snd.daddr, snd.ep_out, (uint8_t *)s_snd_pkt, SND_PKT)) snd.busy = true;
+ }
+ 
++#define SND_TRIES 4
+ static void snd_setup_done(bool ok, const uint8_t *d, uint16_t len)
+ {
+     (void)d; (void)len;
+-    if (!ok) { dlog("Sound: set-up request refused, not playing"); return; }
++    if (!ok)
++    {
++        // A refused set-up is tried again a few times, then the sound chip is left alone
++        bool again = snd.tries < SND_TRIES;
++        dlog("Sound: set-up request refused, %s", again ? "trying again" : "not playing");
++        if (again) snd.setup_at = to_ms_since_boot(get_absolute_time()) + 1000;
++        return;
++    }
+     snd.up = true;
+     snd.last_log = to_ms_since_boot(get_absolute_time());
+     if (s_snd_enabled == 2) memset(s_snd_pkt, 0, sizeof(s_snd_pkt));
+@@ -1292,9 +1329,17 @@ extern "C" bool usb_dock_sound_active()
+ static void snd_poll(uint32_t now)
+ {
+     snd_drain(now);
++    if (snd.daddr && !snd.seen_at) snd.seen_at = now;
++    if (snd.usable && snd.daddr && !snd.up && !snd.tries && !snd.setup_at
++        && now - snd.seen_at > DOCK_SETTLE_MS + 2000)
++    {
++        dlog("Sound: set-up never started, starting it now");
++        snd.setup_at = now;
++    }
+     if (snd.setup_at && snd.daddr && (int32_t)(now - snd.setup_at) >= 0)
+     {
+         snd.setup_at = 0;
++        snd.tries++;
+         snd_setup();
+     }
+     snd_start();
+@@ -1587,24 +1632,45 @@ extern "C" void usb_dock_poll()
+         }
+     }
+     uint32_t now = to_ms_since_boot(get_absolute_time());
++    sport *chips[3] = { &s_mct, &s_pl, &s_wch };
++    for (sport *p : chips) sp_late_setup(p, now);
+     if (s_mct.setup_at && s_mct.daddr && (int32_t)(now - s_mct.setup_at) >= 0)
+     {
+         s_mct.setup_at = 0;
++        s_mct.started = true;
+         if (!mct_queue_line(mct_setup_line)) mct_setup_line(false, NULL, 0);
+     }
+     if (s_pl.setup_at && s_pl.daddr && (int32_t)(now - s_pl.setup_at) >= 0)
+     {
+         s_pl.setup_at = 0;
++        s_pl.started = true;
+         pl_setup();
+     }
+     if (s_wch.setup_at && s_wch.daddr && (int32_t)(now - s_wch.setup_at) >= 0)
+     {
+         s_wch.setup_at = 0;
++        s_wch.started = true;
+         wch_setup();
+     }
++    if (par.daddr && !par.seen_at) par.seen_at = now;
++    if (par.daddr && !par.up && !par.tries && !par.setup_at && !par.setting_up
++        && now - par.seen_at > DOCK_SETTLE_MS + 2000)
++    {
++        dlog("Parallel: set-up never started, starting it now");
++        par.setup_at = now;
++    }
++    if (par.setting_up && now - par.setup_started > 5000)
++    {
++        dlog("Parallel: set-up got no answer");
++        par_setup_done(false);
++    }
+     if (par.setup_at && par.daddr && (int32_t)(now - par.setup_at) >= 0)
+     {
+         par.setup_at = 0;
++        if (par.tries) dlog("Parallel: set-up again, try %u", par.tries + 1);
++        par.tries++;
++        par.setting_up = true;
++        par.setup_started = now;
+         if (par.cls) lp_setup(); else uss_setup();
+     }
+     pr_poll(now);
+-- 
+2.56.0.windows.4
+

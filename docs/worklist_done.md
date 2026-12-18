@@ -2,6 +2,8 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Headset called while the dock plays (12-18; closed 12-18)** - with the headset off it was called every 25 s during dock sound and held the radio while Wi-Fi rejoined (14 s). Firmware 0063 (`dock1`): called only while the dock's sound chip is not up; Wi-Fi rejoin 3 s. -> docs/captures/2026-12-18_dock_back/README.md
+
 - [x] **Sound and print with nothing attached (12-17; closed 12-18)** - no dock: one print error, job dropped; sound finishes. Dock back in: volume (100/25/5 %), a clean page, dock pulled and replugged during a sound (resumed in ~5 s), restart after sound. `BSMON.DLL`, `DOCKSND.DRV/.VXD` published in `dist/bsmon/`, `dist/docksnd/`. -> docs/captures/2026-12-18_dock_back/README.md
 
 - [x] **#50 Network drivers: Win95 NDIS + DOS packet driver (owner, 12-03; closed 12-13)** - NDIS 3.0 miniport `DAYNANET.VXD` over T130X in two layers (SCSI command layer, NDIS on top; TLS later reuses the first, owner 12-04) shipped in `dist/daynaport/`; DOS: own T130B ASPI manager `T130ASPI.SYS` with Brutman's `DP.COM` (5160 DHCP + ping, 8088 bed PASS) shipped 12-11 in `dist/t130b_aspi/`. The 3C509B stays as the management fallback (done above). -> docs/t130b_miniport_plan.md, drivers/t130b_aspi/README.md

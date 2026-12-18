@@ -1,0 +1,53 @@
+From af4a43efbcb99eef57c32d25d4f9b7c5565f69f8 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Fri, 18 Dec 2026 10:39:16 +0000
+Subject: [PATCH 63/63] Call the headset only without dock sound
+
+With the headset off it was called every 25 s while the dock played,
+holding the shared radio while Wi-Fi rejoined. Dock or headset, not both.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp | 4 +++-
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 3 +++
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+index 49efef7c..146d9658 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -130,6 +130,7 @@ static btstack_packet_callback_registration_t s_hci_cb;
+ 
+ extern "C" volatile bool g_bt_audio;
+ extern "C" uint32_t dock_sound_idle_ms();
++extern "C" bool dock_sound_up();
+ extern "C" void platform_network_frame_in(const uint8_t *buf, size_t len);
+ extern "C" void dock_sound_pull(int16_t *out, uint32_t frames, uint32_t out_rate);
+ 
+@@ -625,7 +626,8 @@ extern "C" void bt_lane_poll(void)
+     }
+     was = g_bt_audio;
+ 
+-    uint32_t idle = dock_sound_idle_ms();
++    // Dock or headset, never both: with the dock's sound chip up the headset is not called
++    uint32_t idle = dock_sound_up() ? UINT32_MAX : dock_sound_idle_ms();
+     uint8_t want = idle < PLAY_MS ? WANT_PLAY : idle < HOLD_MS && s_want ? WANT_LINK : WANT_NOTHING;
+     if (want != s_want)
+     {
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 3395c5f6..958c603e 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1089,6 +1089,9 @@ extern "C" uint32_t dock_sound_idle_ms()
+     return s_sfed_at ? to_ms_since_boot(get_absolute_time()) - s_sfed_at : UINT32_MAX;
+ }
+ 
++// The dock's sound chip is taking the 5160's sound, so the headset is not wanted (bt_radio.cpp)
++extern "C" bool dock_sound_up() { return snd.up && s_snd_enabled == 2; }
++
+ // A headset is set up, so sound may have somewhere to go without the dock (bt_radio.cpp)
+ extern "C" __attribute__((weak)) bool bt_headset_set() { return false; }
+ 
+-- 
+2.56.0.windows.4
+
