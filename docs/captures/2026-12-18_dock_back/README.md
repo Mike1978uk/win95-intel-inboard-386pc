@@ -16,6 +16,11 @@ Targus ACP45EUZ dock powered before Windows started; owner at the speakers for e
 | Windows restart after dock sound | `par1` | Agent back by itself, boot 708; no fault on screen (owner) |
 | `SCALE.WAV` through the dock | `dock1` (57f7c5ab) | Heard; headset not called |
 | Dock power pulled, Wi-Fi icon awaited, replugged | `dock1` | Wi-Fi in 3 s (14 s with `par1`, headset being called); printer, serial, sound up 4 s after replug |
+| Tray icon with dock dot (`DNTRAY` CRC 90D95E84, 30 s refresh) | `dock2` (4373949d) | Wired icon, green dot |
+| Tray read on change only (`DNTRAY` 4D00D5EE, `DAYNAIOS` c3569ad5) | `dock3` (c0fab83e) | Dock pulled and replugged: icon changed at once both ways, faster than before (owner) |
+| Same, tray stops its timer only when the firmware says it reports changes (`DNTRAY` A32B5DAA) | `dock4` (abe296c3) | Dock pulled and replugged: as `dock3` (owner) |
+| BlueSCSI restarted by a flash, dock left powered | `dock4`, `dock5` | Only the network chip started, twice in a row; printer, serial, sound never attached (`dock4_no_dock_chips.log`) |
+| Same | `dock6` (34a45e95) | All four started; the new hub-port check read every port as 0: TinyUSB answers into the hub's own buffer, fixed in `dock7` |
 
 - `snd6` carried a test switch that was removed before the 0061 commit. It was never heard on the dock; do not flash it.
 - `snd7` start-up: the PL2305's set-up never ran after two USB data-sequence errors at 6.5-7.5 s: no "up", no "failed"

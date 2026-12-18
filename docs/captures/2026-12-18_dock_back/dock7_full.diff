@@ -1,0 +1,279 @@
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 958c603e..d3d4a60e 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -12,7 +12,10 @@
+ #ifdef BLUESCSI_USB_HOST
+ 
+ #include <tusb.h>
++#include "BlueSCSI_platform_network.h"
+ #include <host/usbh_pvt.h>
++#include <host/hub.h>
++#include <host/hcd.h>
+ #include <pico/time.h>
+ #include <pico/mutex.h>
+ #include <string.h>
+@@ -219,13 +222,16 @@ static uint8_t s_mct_rring[RRING_MCT], s_wch_rring[RRING_WCH];
+ // Set when serial bytes arrive or a transmit ring empties; the DaynaPORT's next empty READ
+ // reports it and the doorbell rings for it, so the host need not poll the port.
+ static volatile bool s_dock_event;
+-extern "C" bool dock_event_take(void)
++// Set when something the 5160's tray shows changes (state_watch), so it reads the status only then.
++static volatile bool s_state_event;
++// Header byte 2 bits for the next empty READ reply (network.h DAYNAPORT_DOCK_EVENT, _STATE_EVENT)
++extern "C" uint8_t dock_event_take(void)
+ {
+-    if (!s_dock_event) return false;
+-    s_dock_event = false;
+-    return true;
++    uint8_t e = (uint8_t)((s_dock_event ? 0x40 : 0) | (s_state_event ? 0x20 : 0));
++    s_dock_event = s_state_event = false;
++    return e;
+ }
+-extern "C" bool dock_event_pending(void) { return s_dock_event; }
++extern "C" bool dock_event_pending(void) { return s_dock_event || s_state_event; }
+ 
+ static uint16_t sp_rused(const sport *p) { return (uint16_t)((p->rr_head - p->rr_tail) & p->rmask); }
+ static uint16_t sp_tused(const sport *p) { return (uint16_t)((p->tr_head - p->tr_tail) & (SRING - 1)); }
+@@ -1468,7 +1474,8 @@ static void pr_poll(uint32_t now)
+ 
+ // --- the 5160's side, called from the DaynaPORT vendor command (network.c) ---
+ 
+-// 52 bytes for serial unit 0 or 1: flags (bit 0 serial, bit 1 parallel), MSR, LSR, MCR, LCR, CTS
++// 52 bytes for serial unit 0 or 1: flags (bit 0 serial up, bit 1 parallel up, bit 2 serial chip attached,
++// bit 3 parallel chip attached: attached but not up is a set-up that failed), MSR, LSR, MCR, LCR, CTS
+ // flow, control requests queued, the one in flight (FFh none), baud, bytes waiting to be read, bytes
+ // waiting to be sent, the parallel registers as last read (7) and a spare, then bytes received,
+ // bytes sent, receive overruns and failed control requests; then print data waiting, print space
+@@ -1479,7 +1486,7 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+ {
+     const sport *p = sp_unit(unit);
+     uint8_t s[64] = { 0 };
+-    s[0] = (p && p->up ? 1 : 0) | (par.up ? 2 : 0);
++    s[0] = (uint8_t)((p && p->up ? 1 : 0) | (par.up ? 2 : 0) | (p && p->daddr ? 4 : 0) | (par.daddr ? 8 : 0));
+     if (p)
+     {
+         s[1] = p->msr; s[2] = p->lsr; s[3] = p->mcr; s[4] = p->lcr; s[5] = p->cts;
+@@ -1502,12 +1509,14 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     s[44] = (uint8_t)(pr_state | (par.up && !(pst & 0x08) ? 0x20 : 0) | (par.up && (pst & 0x20) ? 0x40 : 0)
+                       | (pr_stuck ? 0x80 : 0));
+     memcpy(s + 46, &pr_total, 4);
+-    // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing),
++    // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing,
++    // 10h a usable sound chip attached), features (1: state changes are reported, DAYNAPORT_STATE_EVENT),
+     // source frames played, short packets
+     uint16_t sf = (uint16_t)(SNDRING - 1 - (snd_used() < SNDRING ? snd_used() : SNDRING - 1));
+     memcpy(s + 52, &sf, 2);
+     s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
+-                      | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0));
++                      | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0));
++    s[55] = 1;
+     uint32_t pl = s_splayed, un = s_sunder;
+     memcpy(s + 56, &pl, 4);
+     memcpy(s + 60, &un, 4);
+@@ -1616,6 +1625,142 @@ extern "C" int dock_par_get(uint8_t *regs)
+     return 7;
+ }
+ 
++// What the tray shows: network (wired, Wi-Fi link and join outcome, signal bars), each dock device
++// attached and up, headset playing. A change rings the doorbell. Looked at every 250 ms; the
++// signal, a slow request to the radio, every 5 s, which also keeps a signal near a step from
++// ringing it over and over.
++static void state_watch(uint32_t now)
++{
++    static uint32_t last, at, bars_at;
++    static uint8_t bars;
++    if (now - at < 250) return;
++    at = now;
++    if (now - bars_at >= 5000)
++    {
++        int rssi = platform_network_wifi_rssi();
++        uint8_t b = (uint8_t)(rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -75 ? 2 : 1);
++        bars_at = now;
++        if (b != bars) { bars = b; s_state_event = true; }
++    }
++    const sport *p = s_mct.daddr ? &s_mct : s_pl.daddr ? &s_pl : &s_wch;
++    uint32_t sig = platform_network_wifi_state() | ((uint32_t)platform_network_wifi_flags() << 8)
++        | (p->up ? 1u << 16 : 0) | (p->daddr ? 1u << 17 : 0) | (par.up ? 1u << 18 : 0) | (par.daddr ? 1u << 19 : 0)
++        | (snd.up ? 1u << 20 : 0) | (snd.daddr && snd.usable ? 1u << 21 : 0) | (g_bt_audio ? 1u << 22 : 0);
++    if (sig != last) { last = sig; s_state_event = true; }
++}
++
++// A hub can report a device on a port that never starts: the change that announces it is lost among
++// the start-up USB errors, and nothing asks again, which leaves the dock with its network chip alone.
++// Once the bus has been quiet for HUB_QUIET_MS, with a hub and at least one device behind it started,
++// each started hub's ports are read; a device on a port with nothing started on it resets the dock: the host is told it was unplugged and plugged back in,
++// the path a real pull takes. HUB_TRIES resets until the dock is really unplugged, then one line and
++// no more; with no hub nothing is read, so idle stays idle.
++#define HUB_FIRST       (CFG_TUH_DEVICE_MAX + 1)
++#define HUB_LAST        (CFG_TUH_DEVICE_MAX + CFG_TUH_HUB)
++#define HUB_PORTS       7
++#define HUB_QUIET_MS    5000
++#define HUB_DOWN_MS     1000
++#define HUB_TRIES       2
++static struct
++{
++    uint32_t quiet_from, down_at;
++    uint16_t started;           // addresses started, one bit each, to see the bus change
++    uint8_t tries, hub, port, busy, stuck, down, checked;
++} hk;
++static hub_port_status_response_t hk_st __attribute__((aligned(4)));
++static char hk_line[96];            // what each port said this round: until the reset is proven
++static uint8_t hk_len;
++
++static uint16_t hk_started(void)
++{
++    uint16_t m = 0;
++    for (uint8_t a = 1; a <= HUB_LAST; a++) if (tuh_mounted(a)) m |= (uint16_t)(1u << a);
++    return m;
++}
++
++static bool hk_port_used(uint8_t hub, uint8_t port)
++{
++    for (uint8_t a = 1; a <= HUB_LAST; a++)
++    {
++        tuh_bus_info_t bi;
++        if (a != hub && tuh_mounted(a) && tuh_bus_info_get(a, &bi) && bi.hub_addr == hub && bi.hub_port == port)
++            return true;
++    }
++    return false;
++}
++
++static void hk_next(void);
++static void hk_status_done(tuh_xfer_t *x)
++{
++    hk.busy = 0;
++    // TinyUSB answers a port's status into the hub's own buffer, not the one passed in
++    if (x->result == XFER_RESULT_SUCCESS) memcpy(&hk_st, x->buffer, sizeof(hk_st));
++    if (hk_len < sizeof(hk_line) - 12)
++        hk_len += (uint8_t)snprintf(hk_line + hk_len, sizeof(hk_line) - hk_len, x->result == XFER_RESULT_SUCCESS
++                                    ? " %u.%u=%X%s" : " %u.%u=fail", hk.hub, hk.port, hk_st.status.value & 0x3FF,
++                                    x->result == XFER_RESULT_SUCCESS && hk_port_used(hk.hub, hk.port) ? "u" : "");
++    if (x->result != XFER_RESULT_SUCCESS) hk.port = HUB_PORTS;     // past the hub's last port
++    else if (hk_st.status.connection && !hk_port_used(hk.hub, hk.port) && !hk.stuck)
++    {
++        hk.stuck = 1;
++        dlog("Dock: hub %u port %u has a device that never started (status %04X)", hk.hub, hk.port, hk_st.status.value);
++    }
++    hk_next();
++}
++
++// Reads the next port, moving through the started hubs; the round ends with hk.hub past the last.
++static void hk_next(void)
++{
++    while (hk.hub <= HUB_LAST)
++    {
++        if (++hk.port > HUB_PORTS || !tuh_mounted(hk.hub)) { hk.hub++; hk.port = 0; continue; }
++        hk.busy = 1;
++        if (hub_port_get_status(hk.hub, hk.port, &hk_st, hk_status_done, 0)) return;
++        hk.busy = 0; hk.port--;     // control pipe busy: this port again next poll
++        return;
++    }
++}
++
++static void hub_watch(uint32_t now)
++{
++    if (!hcd_port_connect_status(0)) { memset(&hk, 0, sizeof(hk)); return; }   // unplugged: tries start afresh
++    if (hk.down)
++    {
++        if (now - hk.down_at < HUB_DOWN_MS) return;
++        hk.down = 0;
++        hk.quiet_from = now;
++        hcd_event_device_attach(0, false);
++        return;
++    }
++    uint16_t m = hk_started();
++    if (m != hk.started) { hk.started = m; hk.quiet_from = now; hk.checked = 0; return; }
++    // A hub alone is not enough: a device that started shows the dock is powered and answering
++    if (hk.busy || !(m >> HUB_FIRST) || !(m & ((1u << HUB_FIRST) - 2))) return;
++    if (hk.hub >= HUB_FIRST && hk.hub <= HUB_LAST) { hk_next(); return; }   // a round in progress
++    if (hk.hub > HUB_LAST)                  // a round has ended
++    {
++        hk.hub = 0;
++        hk.checked = 1;
++        logmsg("Dock: hub ports (hub.port=status, u started):", hk_line);
++        if (!hk.stuck) return;
++        hk.stuck = 0;
++        if (hk.tries >= HUB_TRIES)
++        {
++            if (hk.tries++ == HUB_TRIES) dlog("Dock: devices still not started after %u resets, leaving it", HUB_TRIES);
++            return;
++        }
++        hk.tries++;
++        dlog("Dock: resetting it, try %u of %u", hk.tries, HUB_TRIES);
++        hk.down = 1; hk.down_at = now;
++        hcd_event_device_remove(0, false);
++        return;
++    }
++    if (hk.checked || now - hk.quiet_from < HUB_QUIET_MS) return;    // read once per quiet bus
++    hk.hub = HUB_FIRST; hk.port = 0;
++    hk_len = 0; hk_line[0] = 0;
++    hk_next();
++}
++
+ extern "C" void usb_dock_poll()
+ {
+     // A request the device never answers would hold every later one (the dock's serial and
+@@ -1635,6 +1780,8 @@ extern "C" void usb_dock_poll()
+         }
+     }
+     uint32_t now = to_ms_since_boot(get_absolute_time());
++    state_watch(now);
++    hub_watch(now);
+     sport *chips[3] = { &s_mct, &s_pl, &s_wch };
+     for (sport *p : chips) sp_late_setup(p, now);
+     if (s_mct.setup_at && s_mct.daddr && (int32_t)(now - s_mct.setup_at) >= 0)
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index c21e390e..b9df6d2f 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -30,7 +30,7 @@
+ 
+ extern int platform_network_send(uint8_t *buf, size_t len);
+ extern bool scsiPhyDoorbell(uint8_t initiator_id);
+-bool dock_event_take(void);
++uint8_t dock_event_take(void);
+ bool dock_event_pending(void);
+ 
+ static volatile uint8_t scsiNetworkDoorbellArmed;
+@@ -293,7 +293,7 @@ __attribute__((weak)) int dock_par_get(uint8_t *regs) { (void)regs; return -1; }
+ __attribute__((weak)) int dock_print_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ __attribute__((weak)) int dock_sound_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ __attribute__((weak)) int dock_sound_format(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+-__attribute__((weak)) bool dock_event_take(void) { return false; }
++__attribute__((weak)) uint8_t dock_event_take(void) { return 0; }
+ __attribute__((weak)) bool dock_event_pending(void) { return false; }
+ 
+ int scsiNetworkCommand()
+@@ -340,8 +340,8 @@ int scsiNetworkCommand()
+ 		scsiNetworkDoorbellArmed = 0;
+ 		// A dock event goes back in an empty reply that is not armed: an armed reply is held by
+ 		// the host's adapter driver until the next ring, which would deliver the event late.
+-		bool dockEvent = scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex
+-			&& dock_event_take();
++		uint8_t dockEvent = scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex
++			? dock_event_take() : 0;
+ 		if ((scsiDev.cdb[5] & 0x10) && !dockEvent
+ 			&& scsiNetworkInboundQueue.readIndex == scsiNetworkInboundQueue.writeIndex)
+ 		{
+@@ -356,7 +356,7 @@ int scsiNetworkCommand()
+ 			scsiDev.data[0] = 0;
+ 			scsiDev.data[1] = 0;
+ 			scsiDev.data[2] = (scsiNetworkDoorbellArmed ? DAYNAPORT_ARMED : 0)
+-				| (dockEvent ? DAYNAPORT_DOCK_EVENT : 0);
++				| dockEvent;
+ 			scsiDev.data[3] = 0;
+ 			scsiDev.data[4] = 0;
+ 			scsiDev.data[5] = 0;
+diff --git a/lib/SCSI2SD/src/firmware/network.h b/lib/SCSI2SD/src/firmware/network.h
+index 0b96b2a3..dec9c6bd 100644
+--- a/lib/SCSI2SD/src/firmware/network.h
++++ b/lib/SCSI2SD/src/firmware/network.h
+@@ -37,6 +37,7 @@ extern "C" {
+ #define DAYNAPORT_BLOCK             128
+ #define DAYNAPORT_ARMED             0x80  // empty READ reply, header byte 2: doorbell armed
+ #define DAYNAPORT_DOCK_EVENT        0x40  // empty READ reply, header byte 2: dock serial bytes or room
++#define DAYNAPORT_STATE_EVENT       0x20  // empty READ reply, header byte 2: network, dock or headset state changed
+ 
+ struct scsiNetworkPacketQueue {
+ 	uint8_t packets[NETWORK_PACKET_QUEUE_SIZE][NETWORK_PACKET_MAX_SIZE];

@@ -233,6 +233,11 @@ Controls decided (owner, 2026-12-15):
 - All of it from the taskbar item: Bluetooth on/off, output, search and pair on request, paired list, Forget.
 - The taskbar item covers the whole card: "BlueSCSI not found" when it is absent, "Dock: not connected" greyed out
   when there is no dock. It checks when opened, not by polling.
+  Amended (owner, 2026-12-18): one icon, the network link as before, a dot for the dock (green up, amber attached
+  but not up) and blue while the headset plays. Read only on change (owner: "it needs to be only changing on
+  event"): the BlueSCSI marks the empty network-read reply (header byte 2 bit 20h) when network, dock or headset
+  state changes, DAYNAIOS sets the tray's event (DeviceIoControl 4), and the tray reads the status once. No
+  timer with today's firmware (dock status byte 55 bit 0); older firmware or DAYNAIOS keep the 30 s refresh.
 - No boot-menu entry for the dock: callers report "not ready". `DOCK:` already does (`BSMON.C`
   `dock_write`); the 20 s wait is for a printer that is there and takes nothing. Not tested with no dock.
 - Sound was accepted only while the dock was up; lifted 12-17 (firmware 0061).
