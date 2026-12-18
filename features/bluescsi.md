@@ -2,9 +2,9 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-Last checked against the work: 2026-12-17
+Last checked against the work: 2026-12-18
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0061: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0063: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -140,6 +140,7 @@ no code was taken from it.
 | 0059 | Printer port of the second Targus dock (ACP45EUZ); USB faults no longer retried without a pause |
 | 0060 | A slow printer gets every packet once; with no paper the page waits and the 5160 carries on |
 | 0061 | Bluetooth headset without the dock, sharing the radio with Wi-Fi; sound volume; no stuck sound when nothing is attached |
+| 0062-0063 | A dock device whose set-up was lost at power-up is set up again; the headset is not called while the dock plays |
 
 TinyUSB patches, alongside the firmware patches:
 
@@ -180,7 +181,7 @@ All three docks. "Works" means proven on the 5160; the list is the record of wha
 | PS/2 keyboard/mouse | none | does not finish enumerating | MCT (0711:0260): no driver |
 | Hub chips | Cypress 04B4:6560 x2, TI 0451:2036 | NEC USB 2.0 hub | Philips ISP1521 (04CC:1521) |
 
-The Targus ACP45EUZ Ethernet measured 154 KB/s out and 90 KB/s in, files byte-identical, the same as the ADM8515 (the 5160 is the limit). Docks can be unplugged and plugged in while running ([detail](../docs/dock_hubs_2026_12_14.md)), but **not yet started attached**: a power-up with the ACP45EUZ attached halted the BlueSCSI 0.4 s after the AX88772 attached (a USB data-sequence error, which TinyUSB treats as fatal), taking its disk and the DaynaPORT off the 5160. Guards against it are built and in test, not yet proven on the card (the error now fails that one transfer and is logged). Until proven, start without the dock.
+The Targus ACP45EUZ Ethernet measured 154 KB/s out and 90 KB/s in, files byte-identical, the same as the ADM8515 (the 5160 is the limit). Docks can be unplugged and plugged in while running ([detail](../docs/dock_hubs_2026_12_14.md)), but **not yet started attached**: a power-up with the ACP45EUZ attached halted the BlueSCSI 0.4 s after the AX88772 attached (a USB data-sequence error, which TinyUSB treats as fatal), taking its disk and the DaynaPORT off the 5160. Guards against it are built: the error now fails that one transfer and is logged. On 2026-12-18 the BlueSCSI started five times with the ACP45EUZ attached, logged those errors each time, and did not halt; once, the printer port's set-up was lost among them, which patch 0062 now repeats ([results](../docs/captures/2026-12-18_dock_back/README.md)).
 
 **Do not use a USB serial cable for a loop test on the BlueSCSI.** The firmware's serial loop test and its `DockSerialLoop` setting were removed (2026-12-14) and are not coming back; the CH340 cable was dropped. Test serial through the dock's port and the 5160's `COMTEST.EXE` instead.
 
