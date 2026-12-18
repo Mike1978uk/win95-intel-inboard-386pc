@@ -53,7 +53,7 @@ Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md
 | `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %) |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
-| `DNTRAY.EXE` | tray icon: WiFi network and signal, pause/resume, scan and join; says when a join, pause, resume or key fails; one copy runs |
+| `DNTRAY.EXE` | tray icon: WiFi network and signal, pause/resume, scan and join; says when a join, pause, resume or key fails; one copy runs. A dot for the USB dock (green up, amber attached but not up), blue while the Bluetooth headset plays; with firmware patch 0064 or later it reads the card only when something changes, otherwise every 30 s |
 | `DNTEST.EXE` | diagnostics; refuses an unknown word |
 
 Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
