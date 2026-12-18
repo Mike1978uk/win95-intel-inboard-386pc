@@ -1,13 +1,14 @@
 # Sound through a USB dock (`DOCKSND.DRV`, `DOCKSND.VXD`)
 
-**Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-14. Heard on the dock's speakers, clean.
+**Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-14 to 2026-12-18. Heard on the dock's speakers, clean; volume, dock unplugged and plugged back during a sound, and a Windows restart after sound all pass (`docs/captures/2026-12-18_dock_back/README.md`).
 
 Windows 95 lists a second wave-out device, "BlueSCSI dock sound", beside the Sound Blaster. Sound goes over SCSI to the BlueSCSI, which plays it through the dock's USB sound chip.
 
 ## Requirements
 
-- A BlueSCSI with our firmware, build `wav2` (patches 0051-0052) or later, and `DockSound = 1` in `bluescsi.ini`.
-- A dock with a USB sound chip (C-Media 0D8C:0001 on the Targus docks tried).
+- A BlueSCSI with our firmware, build `wav2` (patches 0051-0052) or later, and `DockSound = 1` in `bluescsi.ini`. Volume, and sound
+  that finishes with no dock attached, need patch 0061 or later.
+- A dock with a USB sound chip (C-Media 0D8C:0001 and 0D8C:0105 on the Targus docks tried), or a Bluetooth headset (patch 0055 or later).
 - `DAYNAIOS.VXD` (our DaynaPORT driver, [`../daynaport/`](../daynaport/)) installed. It is unchanged.
 
 ## Install
@@ -22,15 +23,16 @@ Remove the `wave1=docksnd.drv` line and restart.
 
 ## Test
 
-Copy `WAVPLAY.EXE` and `SCALE.WAV` to the PC and run `WAVPLAY.EXE SCALE.WAV` (11025 Hz, 8-bit mono, 5.2 s). On the 5160 it played four times, every buffer returned in 3.6-3.9 s.
+Copy `WAVPLAY.EXE` and `SCALE.WAV` to the PC and run `WAVPLAY.EXE SCALE.WAV` (11025 Hz, 8-bit mono, 5.2 s). On the 5160 every buffer returns in about 4 s.
+`WAVPLAY.EXE SCALE.WAV BlueSCSI 25` plays it at 25 % volume.
 
 ## Files
 
 | File | Bytes | md5 |
 |---|---|---|
-| `DOCKSND.DRV` | 2942 | `f88313c26e1e188a79072a4ddf3f0510` |
-| `DOCKSND.VXD` | 14271 | `0b5bd2af3581b6514af7acea904b1db6` |
-| `WAVPLAY.EXE` | 4608 | `b28c52f87b7cca31eb547efc011ad775` |
+| `DOCKSND.DRV` | 3172 | `2e7da888fdc5bfd870a24228810e41eb` |
+| `DOCKSND.VXD` | 14495 | `2c1e5c2cf8dc5c6e3af7eaee6c03ca7f` |
+| `WAVPLAY.EXE` | 38400 | `07ede463888a92c271083349a3d5f140` |
 | `SCALE.WAV` | 57914 | `d1d46ed446f8f9d3eadf24ba445b49e4` |
 
 Source: [`drivers/docksnd/`](../../drivers/docksnd/). Design and results: [`docs/dock_sound_plan.md`](../../docs/dock_sound_plan.md).

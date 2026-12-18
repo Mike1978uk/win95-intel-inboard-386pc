@@ -1,7 +1,7 @@
 # Print to the BlueSCSI (`BSMON.DLL`)
 
-**Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-10 and
-2026-12-11. md5 of each file below.
+**Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-10 to
+2026-12-18. md5 of each file below.
 
 A Windows 95 print monitor that adds two printer ports through a BlueSCSI on the SCSI card:
 
@@ -16,10 +16,11 @@ Windows only. It needs no DOS driver and loads nothing in `CONFIG.SYS`.
 
 - `WNASPI32.DLL` in `SYSTEM` and a SCSI card driver ASPI sees (the T130B with our driver).
 - A BlueSCSI with `EnableToolbox = 1` and firmware with the print patches (0032-0034 for `BLUESCSI:`, 0041 for
-  `DOCK:`). **The firmware published in [`../daynaport/`](../daynaport/) does not have them yet;** the 5160 runs
+  `DOCK:`, 0059-0060 for the ACP45EUZ dock's printer port). **The firmware published in [`../daynaport/`](../daynaport/) does not have them yet;** the 5160 runs
   a later build.
 - For `BLUESCSI:`, the HP DeskJet 500C driver installed: the board converts DeskJet 500C PCL only.
-- For `DOCK:`, a USB dock with a USS720 parallel port.
+- For `DOCK:`, a USB dock with a USS720 parallel port, or a USB printer-class port (Prolific PL2305 in the
+  Targus ACP45EUZ).
 
 ## Install
 
@@ -45,7 +46,7 @@ Delete the printers, then `BSMINST -remove`.
 
 | File | Size | md5 |
 |---|---|---|
-| `BSMON.DLL` | 34,816 | `fafa0b526e7261bae22ba325c13dec62` |
+| `BSMON.DLL` | 35,328 | `27f752d5d79562a897a162f510315fa5` |
 | `BSMINST.EXE` | 32,256 | `43b32e6461ec9808f0c6f5af98852519` |
 
 ## How it was tested
@@ -55,6 +56,9 @@ Delete the printers, then `BSMINST -remove`.
 | IBM 5160, Inboard 386/PC, 2026-12-10 | WordPad text page on `BLUESCSI:` to an Epson ET-2850; colour test page | printed |
 | same | printer off | failed job in under 100 s |
 | same, 2026-12-11 | WordPad job on `DOCK:` through the Epson FX-80 driver to a Brother M-1009 | reached the printer; the printer's error lamp lit on the driver's opening codes (the printer, not the port) |
+
+| same, 2026-12-17/18 | WordPad text page on `DOCK:` (Generic / Text Only) through a Targus ACP45EUZ to a Brother M-1109 | clean page, all 2,653 bytes; no paper: waits, resumes when loaded |
+| same, 2026-12-17 | `DOCK:` job with the dock unplugged | one message, job dropped, no retry |
 
 Not tested: other printers; other SCSI cards; stock BlueSCSI firmware; long jobs.
 

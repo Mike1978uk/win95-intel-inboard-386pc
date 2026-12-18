@@ -1,7 +1,7 @@
 /* WAVPLAY: play a WAV file on a named wave-out device through the Windows sound API, and report
  * each step's result. Tests DOCKSND.DRV the way any program uses it.
  *
- *   WAVPLAY file.wav [device-name-prefix]     default prefix "BlueSCSI"
+ *   WAVPLAY file.wav [device-name-prefix [volume-percent]]     default prefix "BlueSCSI"
  *
  * Lists the wave-out devices, opens the first whose name starts with the prefix in the file's
  * own format, writes the data in 8 KB buffers and waits for each. Writes C:\WINDOWS\TEMP\WAVPLAY.TXT.
@@ -60,9 +60,10 @@ static void run( int argc, char **argv )
     WAVEOUTCAPSA caps;
     MMTIME       pos;
     UINT         n, i, dev = (UINT)-1, k;
+    DWORD        vol;
     MMRESULT     r;
 
-    if( argc < 2 ) { say( "usage: WAVPLAY file.wav [device-name-prefix]\r\n" ); return; }
+    if( argc < 2 ) { say( "usage: WAVPLAY file.wav [device-name-prefix [volume-percent]]\r\n" ); return; }
     n = waveOutGetNumDevs();
     say( "%u wave-out device(s):\r\n", n );
     for( i = 0; i < n; i++ ) {
@@ -95,6 +96,16 @@ static void run( int argc, char **argv )
     r = waveOutOpen( &wo, dev, &fmt, 0, 0, CALLBACK_NULL );
     say( "open device %u in the file's format: %u%s\r\n", dev, r, r == WAVERR_BADFORMAT ? " (format refused)" : "" );
     if( r ) goto done;
+    if( argc > 3 ) {
+        const char *q = argv[3];
+        for( vol = 0; *q >= '0' && *q <= '9'; q++ ) vol = vol * 10 + (DWORD)(*q - '0');
+        vol = vol >= 100 ? 0xFFFF : vol * 0xFFFF / 100;
+        r = waveOutSetVolume( wo, vol | (vol << 16) );
+        say( "set volume %s%% (%04lX): %u\r\n", argv[3], vol, r );
+        vol = 0;
+        r = waveOutGetVolume( wo, &vol );
+        say( "read back volume: %u, %08lX\r\n", r, vol );
+    }
     SetFilePointer( f, (LONG)data_at, NULL, FILE_BEGIN );
     t0 = GetTickCount();
     for( k = 0; left; k = (k + 1) % BUFS ) {
