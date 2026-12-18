@@ -23,6 +23,9 @@
 ;   with header byte 2 bit 40h says the BlueSCSI's dock has serial bytes or
 ;   room. The callback (cdecl, no arguments) may come at interrupt time, so it
 ;   only schedules work. One callback at a time.
+;   Bit 20h in the same header says the network, dock or headset state changed:
+;   DAYNAIOS sets the Win32 event a program gave it with DeviceIoControl 4, so
+;   the tray reads the status only when something changed.
 ;   Slots are shared by everyone who opened the DCB: close frees as many idle
 ;   slots as its caller opened, never another opener's. Version 1 freed them all.
 ;   Each keeps ebx, esi, edi and ebp. open allocates and may block: call it at
@@ -51,6 +54,9 @@
 ;        runs that many submits, each started from the last one's callback.
 ;        out = +0 completed, +4 errors, +8 bytes moved, +12 last IOR status (word),
 ;          +14 last SRB status, +15 last SCSI status
+;     4  state event: in = ring-0 event handle (OpenVxDHandle), or 0 to stop.
+;        One program at a time; the event is dropped when that program's handle
+;        to DAYNAIOS closes, so one that ends without saying so leaves none behind.
 ;
 ;******************************************************************************
 
@@ -132,6 +138,9 @@ dn_api  dd      3
         dd      offset32 api_dock_event
 
 dn_dock_cb      dd      0
+dn_state_ev     dd      0               ; the tray's ring-0 event, 0 none
+dn_state_tag    dd      0               ; its process (DIOCParams tagProcess)
+dn_state_evh    dd      0               ; global event scheduled to set it, 0 none
 
 dn_slot SLOT    DN_SLOTS dup (<0, 0, 0>)
 
@@ -442,10 +451,9 @@ dnd_nocb:
 EndProc dn_done
 
 ; In: ebp = finished DNREQ.  An empty DaynaPORT READ (08h) whose header has
-; the dock event bit calls the dock callback.  Keeps ebx, esi, edi, ebp.
+; the state bit wakes the tray; the dock event bit calls the dock callback.
+; Keeps ebx, esi, edi, ebp.
 BeginProc dn_dock_check
-        cmp     dn_dock_cb, 0
-        je      ddc_out
         cmp     [ebp].dr_cdb, 08h
         jne     ddc_out
         cmp     [ebp].dr_dir, 1
@@ -455,6 +463,11 @@ BeginProc dn_dock_check
         mov     eax, [ebp].dr_buffer
         cmp     word ptr [eax], 0               ; frame length: empty
         jne     ddc_out
+        test    byte ptr [eax+2], 20h
+        jz      ddc_dock
+        call    dn_state_signal
+        mov     eax, [ebp].dr_buffer
+ddc_dock:
         test    byte ptr [eax+2], 40h
         jz      ddc_out
         mov     eax, dn_dock_cb
@@ -464,6 +477,33 @@ BeginProc dn_dock_check
 ddc_out:
         ret
 EndProc dn_dock_check
+
+; May run at interrupt time: schedules the event that sets the tray's, once.
+; Keeps ebx, esi, edi, ebp.
+BeginProc dn_state_signal
+        cmp     dn_state_ev, 0
+        je      dsg_out
+        cmp     dn_state_evh, 0
+        jne     dsg_out
+        push    esi
+        mov     esi, offset32 dn_state_event
+        VMMCall Schedule_Global_Event
+        mov     dn_state_evh, esi
+        pop     esi
+dsg_out:
+        ret
+EndProc dn_state_signal
+
+; Global event.  Reads the handle now, as the tray may have stopped since.
+BeginProc dn_state_event
+        mov     dn_state_evh, 0
+        mov     eax, dn_state_ev
+        or      eax, eax
+        jz      dse_out
+        VxDCall _VWIN32_SetWin32Event
+dse_out:
+        ret
+EndProc dn_state_event
 
 ;------------------------------------------------------------------------------
 ; Ring-0 API
@@ -618,17 +658,58 @@ BeginProc DN_Ioctl
         cmp     ecx, DIOC_OPEN
         je      dni_ret
         cmp     ecx, DIOC_CLOSEHANDLE
-        je      dni_ret
+        je      dn_state_closed
         cmp     ecx, 1
         je      dn_list
         cmp     ecx, 2
         je      dn_exec
         cmp     ecx, 3
         je      dn_selftest
+        cmp     ecx, 4
+        je      dn_state_set
         mov     eax, ERROR_NOT_SUPPORTED
 dni_ret:
         ret
 EndProc DN_Ioctl
+
+; DeviceIoControl 4.  In: esi -> DIOCParams.  Out: eax = 0 or a Win32 error.
+BeginProc dn_state_set
+        mov     eax, ERROR_INVALID_PARAMETER
+        cmp     [esi].cbInBuffer, 4
+        jb      dst_ret
+        mov     eax, [esi].lpvInBuffer
+        mov     eax, [eax]
+        mov     ecx, [esi].tagProcess
+        or      eax, eax
+        jnz     dst_keep
+        xor     ecx, ecx
+dst_keep:
+        xchg    eax, dn_state_ev
+        mov     dn_state_tag, ecx
+        or      eax, eax
+        jz      dst_ok
+        VxDCall _VWIN32_CloseVxDHandle
+dst_ok:
+        xor     eax, eax
+dst_ret:
+        ret
+EndProc dn_state_set
+
+; DIOC_CLOSEHANDLE: the program that gave the state event has let DAYNAIOS go.
+BeginProc dn_state_closed
+        mov     ecx, [esi].tagProcess
+        cmp     ecx, dn_state_tag
+        jne     dsc_ok
+        cmp     dn_state_ev, 0
+        je      dsc_ok
+        xor     eax, eax
+        xchg    eax, dn_state_ev
+        mov     dn_state_tag, 0
+        VxDCall _VWIN32_CloseVxDHandle
+dsc_ok:
+        xor     eax, eax
+        ret
+EndProc dn_state_closed
 
 ; In: ecx = bytes returned, esi -> DIOCParams.
 BeginProc dn_returned
