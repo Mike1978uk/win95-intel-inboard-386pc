@@ -95,6 +95,7 @@ git ls-files <dir>              # anything here is someone's deliverable
 
 Root-level `.md` files are the shop window. Session notes, handoffs and "NEXT_SESSION_*"
 files belong in `docs/archive/` with a README saying which documents win when they disagree.
+Rewrite the State section each session; do not append dated sections (`next_session_2026_12_15c.md` grew by appending).
 
 ### README
 

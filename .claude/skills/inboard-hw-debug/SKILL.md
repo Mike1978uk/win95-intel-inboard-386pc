@@ -8669,4 +8669,13 @@ Symptom: bytes arrive wrong on one path (a 512-byte burst into the 5160 had 13 w
 - **Events:** count them in the driver's own log (bells, polls). Fast replies were the fallback poll, so latency
   alone showed the doorbell working when it was not.
 - **Build:** read the firmware's own "FW Version" line after every flash.
+- **Watch the log of a build that acts on its own before leaving it on the card:** `dock7` looped; the log read after the flash showed it.
 - Evidence: `docs/captures/2026-12-13_dockcom_card/`.
+
+## Technique 160: a recovery path is unproven until it has run
+
+Code that acts only on a fault (set-up retry 0062, dock reset 0065) ships as unproven.
+
+- **Close the item only when a log shows it acting.** A boot where the fault did not occur proves nothing.
+- **A retry limit lives outside the state the retry resets.** `dock7` looped because its own unplug cleared the try count.
+- Evidence: `docs/retro_2026_12_19_dock_tray.md` (F3).
