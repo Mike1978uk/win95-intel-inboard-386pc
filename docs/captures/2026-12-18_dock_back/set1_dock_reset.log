@@ -1,0 +1,217 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 19 2026 12:05:19
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+ 
+[8115ms] DBG Writing flash at offset 0x000D4000 data 0x18 0x09 0x98 0xB1 
+[8158ms] DBG Writing flash at offset 0x000D5000 data 0x04 0x13 0x01 0x03 
+[8200ms] DBG Writing flash at offset 0x000D6000 data 0x01 0x0C 0xD8 0x00 
+[8245ms] DBG Writing flash at offset 0x000D7000 data 0x00 0x00 0x01 0x80 
+[8287ms] DBG Writing flash at offset 0x000D8000 data 0x17 0x00 0x00 0x00 
+[8332ms] DBG Writing flash at offset 0x000D9000 data 0x15 0x5D 0x17 0x5D 
+[8375ms] DBG Writing flash at offset 0x000DA000 data 0x92 0x8B 0x93 0x8B 
+[8419ms] DBG Writing flash at offset 0x000DB000 data 0x1A 0x6E 0xB6 0x5E 
+[8464ms] DBG Writing flash at offset 0x000DC000 data 0x1E 0x22 0x34 0x22 
+[8507ms] DBG Writing flash at offset 0x000DD000 data 0x06 0xA0 0x16 0x00 
+[8549ms] DBG Writing flash at offset 0x000DE000 data 0x01 0x00 0x16 0x38 
+[8595ms] DBG Writing flash at offset 0x000DF000 data 0x24 0x01 0xC3 0x00 
+[8638ms] DBG Writing flash at offset 0x000E0000 data 0x06 0x2B 0x42 0xF8 
+[8683ms] DBG Writing flash at offset 0x000E1000 data 0x02 0x2B 0x3F 0xF4 
+[8727ms] DBG Writing flash at offset 0x000E2000 data 0x0F 0x00 0xDE 0x45 
+[8770ms] DBG Writing flash at offset 0x000E3000 data 0xBE 0x60 0x76 0x4B 
+[8815ms] DBG Writing flash at offset 0x000E4000 data 0x07 0xF0 0x0E 0xFA 
+[8860ms] DBG Writing flash at offset 0x000E5000 data 0x01 0x23 0x20 0x6A 
+[8904ms] DBG Writing flash at offset 0x000E6000 data 0x3A 0x46 0x50 0x46 
+[8947ms] DBG Writing flash at offset 0x000E7000 data 0xDD 0xF8 0x0C 0xE0 
+[8993ms] DBG Writing flash at offset 0x000E8000 data 0x2D 0xE9 0xF0 0x47 
+[9037ms] DBG Writing flash at offset 0x000E9000 data 0x23 0x18 0xA3 0xF8 
+[9079ms] DBG Writing flash at offset 0x000EA000 data 0x80 0xF0 0x40 0x09 
+[9123ms] DBG Writing flash at offset 0x000EB000 data 0xC6 0xE9 0x00 0x54 
+[9165ms] DBG Writing flash at offset 0x000EC000 data 0x00 0x00 0x00 0x00 
+[9209ms] DBG Writing flash at offset 0x000ED000 data 0xE8 0xD9 0x00 0x20 
+[9218ms] Firmware update successful!
+[9223ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[12ms] Reclock Pico 2/2W based boards to standardized speed
+[12ms] Initial Clock set to 150MHz
+[12ms] Reclocking the MCU to 155MHz
+[12ms] Setting the SDIO clock to 26MHz
+[12ms] After reclocking, system reports clock set to 155MHz
+[570ms]  
+[570ms] === SD Card Info ===
+[570ms] SD card detected, exFAT volume size: 7446 MB
+[570ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[632ms] -- Quirks = 0
+[632ms] -- EnableLUNs = Yes
+[637ms] 
+[637ms] === Global Config ===
+[638ms] Reading configuration from bluescsi.ini
+[700ms] -- Quirks = 0
+[700ms] -- EnableLUNs = Yes
+[703ms] -- WiFiSSID = [ssid]
+[706ms] -- WiFiPassword = [set]
+[707ms] 
+[707ms] === Finding images ===
+[1045ms] === Finding images in / ===
+[1079ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[1080ms] ---- Configuring as disk drive
+[1096ms] === Finding hosted LUN images in / ===
+[1160ms] == Opening /TLS52.hda for ID:0 LUN:0
+[1161ms] ---- Configuring as TLS based on image name
+[1161ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[1225ms] == Opening /NE51.hda for ID:1 LUN:0
+[1227ms] ---- Configuring as network based on image name
+[1227ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[1241ms] 
+[1241ms] == Platform supports ROM drive up to 2848 kB
+[1241ms]  
+[1241ms] === Configured SCSI Devices ===
+[1241ms] Slot 0 is ID 5 LUN 2:
+[1241ms] ID: 0, Type: TLS
+[1241ms] Slot 1 is ID 5 LUN 1:
+[1241ms] ID: 1, Type: Network
+[1241ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1245ms] Bluetooth: radio moved to core 1
+[1981ms]  
+[1981ms] === Network Initialization ===
+[2713ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[2713ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[2880ms] Free memory before Bluetooth: 137888 bytes
+[2883ms] Bluetooth: starting the radio
+[3765ms] TLS: loaded 33 root certificates from cacerts.pem
+[3765ms] 
+[3808ms] Clock set to: 155MHz
+[3808ms] Initialization complete!
+[3813ms] Disabling status LED
+[3813ms] USB host: running
+[3813ms] USB: 1 interrupts in 3813 ms
+[3813ms] USB port: device connected, full speed
+[3813ms] Bluetooth: radio up, address 00:80:19:8B:9E:90
+[4292ms] INFO: Pico Voltage: 3.276V.
+[4813ms] USB: 76 interrupts in 1000 ms
+[5731ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[6189ms] USB: 52 interrupts in 1376 ms
+[6397ms] AX88772: chip code 10, PHY at 10
+[6783ms] AX88772: 100 Mbit/s, full duplex
+[6784ms] AX88772: MAC 00:80:19:8B:9E:8F, receiving
+[6784ms] USB 1: attached 0B95:772A
+[6788ms] USB 1: manufacturer "ASIX Elec. Corp."
+[6790ms] USB 1: product "AX88772 "
+[6794ms] USB 1: config 1, 1 interface(s), 250 mA
+[6794ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[6794ms] USB 1:     ep 81 interrupt, 8 bytes
+[6794ms] USB 1:     ep 82 bulk, 64 bytes
+[6794ms] USB 1:     ep 03 bulk, 64 bytes
+[6876ms] AX88772: first status A1 00 08 00 00 00 00 00
+[7189ms] USB: 933 interrupts in 1000 ms
+[8189ms] USB: 2007 interrupts in 1000 ms
+[8437ms] Clock set from the internet: 2026-12-19 12:08:57 UTC
+[8476ms] AX88772: link up
+[8477ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[8479ms] AX88772: link partner 4DE1
+[8479ms] AX88772: 100 Mbit/s, full duplex
+[8479ms] Disassociated from Wi-Fi SSID "[ssid]"
+[8480ms] Disassociated from Wi-Fi SSID "[ssid]"
+[9189ms] USB: 2049 interrupts in 1000 ms
+[10189ms] USB: 2061 interrupts in 1000 ms
+[11189ms] USB: 2017 interrupts in 1000 ms
+[11400ms] Dock: hub 11 port 2 has a device that never started (status 0101)
+[11401ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=301
+[11401ms] Dock: resetting it, try 1 of 2
+[11401ms] USB 1: detached
+[11401ms] AX88772: detached after 26 frames, 0 errors
+[11401ms] Wired Ethernet lost link: back to Wi-Fi
+[12189ms] USB: 507 interrupts in 1000 ms
+[12189ms] USB port: nothing enumerated 8 s after connecting, restarting USB host (1 of 3)
+[12689ms] USB port: device connected, full speed
+[13189ms] USB: 77 interrupts in 1000 ms
+[13717ms] AX88772: chip code 10, PHY at 10
+[14102ms] AX88772: 100 Mbit/s, full duplex
+[14103ms] AX88772: MAC 00:80:19:8B:9E:8F, receiving
+[14103ms] USB 1: attached 0B95:772A
+[14106ms] USB 1: manufacturer "ASIX Elec. Corp."
+[14109ms] USB 1: product "AX88772 "
+[14113ms] USB 1: config 1, 1 interface(s), 250 mA
+[14113ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[14113ms] USB 1:     ep 81 interrupt, 8 bytes
+[14113ms] USB 1:     ep 82 bulk, 64 bytes
+[14113ms] USB 1:     ep 03 bulk, 64 bytes
+[14189ms] USB: 347 interrupts in 1000 ms
+[14293ms] USB: took back 1 buffer(s) left busy in 14293 ms
+[14354ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[15004ms] USB: 1 data-sequence error(s) in 15004 ms, transfer failed and retried by its driver
+[15006ms] USB 3: attached 067B:2305
+[15007ms] USB 3: manufacturer "Prolific Technology Inc."
+[15007ms] USB 3: product "IEEE-1284 Controller"
+[15008ms] USB 3: config 1, 1 interface(s), 100 mA
+[15008ms] USB 3:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[15008ms] USB 3:     ep 01 bulk, 64 bytes
+[15008ms] USB 3:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[15008ms] USB 3:     ep 01 bulk, 64 bytes
+[15008ms] USB 3:     ep 82 bulk, 64 bytes
+[15008ms] USB 3:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[15008ms] USB 3:     ep 01 bulk, 64 bytes
+[15008ms] USB 3:     ep 82 bulk, 64 bytes
+[15008ms] USB 3:     ep 83 interrupt, 4 bytes
+[15189ms] USB: 2248 interrupts in 1000 ms
+[15293ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[15419ms] USB 4: attached 067B:2303
+[15419ms] USB 4: manufacturer "Prolific Technology Inc. "
+[15420ms] USB 4: product "USB-Serial Controller D"
+[15420ms] USB 4: config 1, 1 interface(s), 100 mA
+[15421ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[15421ms] USB 4:     ep 81 interrupt, 10 bytes
+[15421ms] USB 4:     ep 02 bulk, 64 bytes
+[15421ms] USB 4:     ep 83 bulk, 64 bytes
+[15679ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[15679ms] USB 5: attached 0D8C:0105
+[15679ms] USB 5: manufacturer "C-Media Electronics Inc.??????"
+[15680ms] USB 5: product "USB Multimedia Audio Device?????????????????????????????????"
+[15680ms] USB 5: config 1, 4 interface(s), 500 mA
+[15681ms] USB 5:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[15681ms] USB 5:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[15681ms] USB 5:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[15681ms] USB 5:     ep 01 iso, 200 bytes
+[15681ms] USB 5:   if 2 alt 0: class 01/02/00, 0 endpoint(s)
+[15681ms] USB 5:   if 2 alt 1: class 01/02/00, 1 endpoint(s)
+[15681ms] USB 5:     ep 82 iso, 200 bytes
+[15681ms] USB 5:   if 3 alt 0: class 03/00/00, 1 endpoint(s)
+[15681ms] USB 5:     ep 87 interrupt, 16 bytes
+[15795ms] AX88772: link up
+[15795ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[15797ms] AX88772: link partner 4DE1
+[15797ms] AX88772: 100 Mbit/s, full duplex
+[15799ms] Disassociated from Wi-Fi SSID "[ssid]"
+[15800ms] Disassociated from Wi-Fi SSID "[ssid]"
+[16189ms] USB: 2505 interrupts in 1000 ms
+[16293ms] USB: took back 2 buffer(s) left busy in 1000 ms
+[17189ms] USB: 2056 interrupts in 1000 ms
+[17293ms] USB: took back 2 buffer(s) left busy in 1000 ms
+[18006ms] Parallel: printer port up, setting 1, status 98
+[18189ms] USB: 2039 interrupts in 1000 ms
+[18293ms] USB: took back 2 buffer(s) left busy in 1000 ms
+[18423ms] Serial: PL2303 up, 9600 baud
+[18679ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[19189ms] USB: 2412 interrupts in 1000 ms
+[20189ms] USB: 2032 interrupts in 1000 ms
+[20717ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[21189ms] USB: 2063 interrupts in 1000 ms
+[22189ms] USB: 2016 interrupts in 1000 ms
+[23189ms] USB: 2025 interrupts in 1000 ms
+[24189ms] USB: 2022 interrupts in 1000 ms
+[25189ms] USB: 2032 interrupts in 1000 ms
+[26189ms] USB: 2070 interrupts in 1000 ms
+[27189ms] USB: 2101 interrupts in 1000 ms
+[28189ms] USB: 2067 interrupts in 1000 ms
+[29189ms] USB: 2037 interrupts in 1000 ms
+[30000ms] AX88772: received 172 frames, 42696 B, 2 errors; sent 11, 0 dropped, 0 waited
+[30189ms] USB: 2051 interrupts in 1000 ms
+[31189ms] USB: 2048 interrupts in 1000 ms
+[32189ms] USB: 2112 interrupts in 1000 ms
+[33189ms] USB: 2057 interrupts in 1000 ms
+[34189ms] USB: 2072 interrupts in 1000 ms
+[35189ms] USB: 2060 interrupts in 1000 ms
+[36189ms] USB: 2087 interrupts in 1000 ms
+[37189ms] USB: 2023 interrupts in 1000 ms
+[38189ms] USB: 2057 interrupts in 1000 ms
