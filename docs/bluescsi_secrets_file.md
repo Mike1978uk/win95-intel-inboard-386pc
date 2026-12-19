@@ -1,8 +1,7 @@
 # BlueSCSI settings and secrets: why `bluescsi.ini` is kept from the host (2026-12-19)
 
-Owner's decisions, 2026-12-19. Built so far: firmware 0066 (`set1`, on the card 2026-12-19). Toolbox protection and
-both settings commands tested on the card; saving a joined network's password is built but not yet run; tray
-and Bluetooth pairing not started.
+Owner's decisions, 2026-12-19. Built and tested on the card 2026-12-19: firmware 0066-0067 (`set3`) and the tray
+(`DNTRAY.EXE` md5 ccfb86bd). Bluetooth pairing not started.
 
 ## Why we depart from the usual BlueSCSI model
 
@@ -54,6 +53,18 @@ loses nothing. What changes is that the host reaches it only through the firmwar
 - `ini` returns the file with `WiFiPassword = [set]`.
 - `set Debug=0` and `set BluetoothTone=0` saved; `WiFiPassword=abc`, `EnableLUNs=0` and `Bluetooth=3;x` refused.
 - After the writes the file matches the morning's copy line for line (35 lines).
+
+## Joining from the tray (2026-12-19)
+
+- `set1`/`set2` failed it: a wrong key for the home network was saved. The access point let the radio back in on the
+  previous session for about a second; `set1` took that link as proof. The 3 s retry also joined a garbled name: it
+  pointed at the host's request after the command had ended. The printer's network gave no clear answer.
+- `set3` (0067) and the tray, owner at the 5160, dock network cable out: right key connected and saved; a nonsense
+  key for the network in use refused, the working network kept; a nonsense key for the printer's network refused,
+  amber dot. Owner: all worked.
+- Not seen: the tray's own "no longer accepted" question. Wi-Fi was already connected when the test began.
+- Bus cost: none while joined. The tray reads only on a state change; a join's outcome arrives as one (the
+  earlier 5 s poll during a join remains only for firmware without change reports). No scan unless asked.
 
 ## Limits, stated
 

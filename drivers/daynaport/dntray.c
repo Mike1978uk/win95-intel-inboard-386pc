@@ -36,6 +36,7 @@
 #define MAX_NETS        10
 #define FLAG_AUTH       0x01
 #define FLAG_WIRED      0x80    /* info reply only: the BlueSCSI's wired adapter has the link (firmware 0037) */
+#define FLAG_REFUSED    0x40    /* info reply only: the saved key was refused twice running (firmware 0067) */
 #define DOCK_STATUS     0x40    /* 1Ch 40h: the dock's devices (firmware usb_dock.cpp dock_status) */
 #define DOCK_LEN        64
 
@@ -52,7 +53,11 @@ typedef struct {
     char ssid[65];
     signed char rssi;
     BYTE channel, flags, state;
+    BYTE mark;                      /* our last join to it: MARK_* */
 } NET;
+
+/* A dot before each network in the menu, the same colours as the dock dot */
+enum { MARK_NONE, MARK_REFUSED, MARK_FAILED };
 
 /* Outcome of our last join, high nibble of the info reply's last byte (our firmware; 0 = older) */
 enum { JOIN_NONE, JOIN_PENDING, JOIN_OK, JOIN_BADAUTH, JOIN_NONET, JOIN_FAIL };
@@ -68,6 +73,7 @@ static HICON    icons[7][2][3];     /* network picture (0-4 bars by signal, 5 pa
 static volatile LONG busy;
 static volatile int  job;
 static char     join_ssid[64], join_key[64];
+static char     pend_ssid[64];     /* a join waiting for its outcome */
 
 /* Written by the worker, read by the UI after WM_DONE. */
 static NET      cur;
@@ -77,6 +83,7 @@ static int      linked, wired, paused, found = 1, scanned;
 static int      dock_up, dock_att, headset, fw_events;
 static NET      nets[MAX_NETS];
 static int      nnets;
+static DWORD    scan_tick;
 static char     last_error[96];
 
 static BYTE     ibuf[HDR + 1024], obuf[HDR + 1024];
@@ -166,8 +173,13 @@ static void do_scan( void )
 {
     int i, n;
 
+    NET old[MAX_NETS];
+    int nold = nnets, k;
+
+    memcpy( old, nets, sizeof( old ) );     /* a refused key stays marked across scans */
     nnets = 0;
     scanned = 1;
+    scan_tick = GetTickCount();
     if( wifi( WIFI_SCAN, 1, 1, NULL ) < 1 || (signed char)obuf[HDR] < 0 ) {
         lstrcpyA( last_error, "The scan did not start." );
         return;
@@ -184,6 +196,9 @@ static void do_scan( void )
     n = ((obuf[HDR] << 8) | obuf[HDR + 1]) / ENTRY;
     for( i = 0; i < n && i < MAX_NETS; i++ ) {
         get_entry( &nets[nnets], &obuf[HDR + 2 + i * ENTRY] );
+        nets[nnets].mark = MARK_NONE;
+        for( k = 0; k < nold; k++ )
+            if( !lstrcmpA( old[k].ssid, nets[nnets].ssid ) && old[k].mark == MARK_REFUSED ) nets[nnets].mark = MARK_REFUSED;
         if( nets[nnets].ssid[0] ) nnets++;
     }
 }
@@ -353,6 +368,8 @@ static void update_tray( void )
     else if( paused ) wsprintfA( nid.szTip, "DaynaPORT: paused" );
     else if( wired ) wsprintfA( nid.szTip, "DaynaPORT: wired Ethernet" );
     else if( linked ) wsprintfA( nid.szTip, "DaynaPORT: %.40s, %d dBm", cur.ssid, cur.rssi );
+    else if( pend_ssid[0] ) wsprintfA( nid.szTip, "DaynaPORT: joining %.40s", pend_ssid );
+    else if( cur.flags & FLAG_REFUSED ) wsprintfA( nid.szTip, "DaynaPORT: key refused by %.30s", cur.ssid );
     else wsprintfA( nid.szTip, "DaynaPORT: no network" );
     /* The tip holds 63 characters: the dock's devices that are down, else just "dock" */
     extra[0] = 0;
@@ -370,34 +387,11 @@ static void update_tray( void )
     if( !Shell_NotifyIconA( NIM_MODIFY, &nid ) ) Shell_NotifyIconA( NIM_ADD, &nid );
 }
 
-/* Keys of networks that connected, one value per SSID. Windows 95 has no protected store, so
- * they are as readable as the WiFiPassword line in bluescsi.ini. */
+/* Earlier trays kept joined networks' keys here, readable by any program on the PC. The BlueSCSI
+ * now saves a key once it connects and never gives it back, so these copies are deleted. */
 #define KEYS_PATH "Software\\DaynaPORT+\\Networks"
 
-static void load_key( const char *ssid, char *key, DWORD size )
-{
-    HKEY k;
-
-    key[0] = 0;
-    if( RegOpenKeyExA( HKEY_CURRENT_USER, KEYS_PATH, 0, KEY_READ, &k ) != ERROR_SUCCESS ) return;
-    if( RegQueryValueExA( k, ssid, NULL, NULL, (BYTE *)key, &size ) != ERROR_SUCCESS ) key[0] = 0;
-    RegCloseKey( k );
-}
-
-static void save_key( const char *ssid, const char *key )
-{
-    HKEY  k;
-    DWORD disp;
-
-    if( RegCreateKeyExA( HKEY_CURRENT_USER, KEYS_PATH, 0, NULL, 0, KEY_WRITE, NULL, &k, &disp )
-        != ERROR_SUCCESS ) return;
-    RegSetValueExA( k, ssid, 0, REG_SZ, (const BYTE *)key, lstrlenA( key ) + 1 );
-    RegCloseKey( k );
-}
-
-/* A join waiting to be confirmed: its key is saved only once that network is the one linked,
- * so a mistyped key is never remembered. */
-static char pend_ssid[64], pend_key[64];
+static int  refused_asked;      /* the "no longer accepted" question is asked once per refusal */
 static DWORD pend_tick;
 
 /* The key for a secured network: a small window, since a dialog would need a resource. */
@@ -429,14 +423,14 @@ static LRESULT CALLBACK key_proc( HWND h, UINT m, WPARAM w, LPARAM l )
     return( DefWindowProcA( h, m, w, l ) );
 }
 
-static int ask_key( const char *ssid )
+static int ask_key( const char *ssid, int again )
 {
     HWND  h, e;
     MSG   msg;
     char  title[96];
     HFONT f = (HFONT)GetStockObject( DEFAULT_GUI_FONT );
 
-    wsprintfA( title, "Key for %.60s", ssid );
+    wsprintfA( title, again ? "New key for %.50s" : "Key for %.60s", ssid );
     h = CreateWindowExA( WS_EX_TOPMOST | WS_EX_DLGMODALFRAME, "DNTRAYKEY", title,
                          WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
                          CW_USEDEFAULT, CW_USEDEFAULT, 280, 110, NULL, NULL, GetModuleHandleA( NULL ), NULL );
@@ -463,6 +457,19 @@ static int ask_key( const char *ssid )
     return( key_done > 0 );
 }
 
+/* Joins with key_buf, then clears it; the BlueSCSI keeps the key only if the join connects */
+static void start_join( const char *ssid )
+{
+    memset( join_ssid, 0, sizeof( join_ssid ) );
+    memset( join_key, 0, sizeof( join_key ) );
+    lstrcpynA( join_ssid, ssid, sizeof( join_ssid ) );
+    lstrcpynA( join_key, key_buf, sizeof( join_key ) );
+    lstrcpynA( pend_ssid, ssid, sizeof( pend_ssid ) );
+    pend_tick = GetTickCount();
+    memset( key_buf, 0, sizeof( key_buf ) );
+    start( JOB_JOIN );
+}
+
 static void show_menu( void )
 {
     HMENU m = CreatePopupMenu();
@@ -476,16 +483,23 @@ static void show_menu( void )
         if( paused ) lstrcpyA( line, "Network paused" );
         else if( wired ) lstrcpyA( line, "Connected: wired Ethernet" );
         else if( linked ) wsprintfA( line, "Connected: %.40s (%d dBm, ch %u)", cur.ssid, cur.rssi, cur.channel );
+        else if( cur.flags & FLAG_REFUSED ) wsprintfA( line, "Not connected: key for %.40s refused", cur.ssid );
         else lstrcpyA( line, "Not connected" );
         AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
+        if( pend_ssid[0] ) {
+            wsprintfA( line, "Joining %.40s: checking the key...", pend_ssid );
+            AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
+        }
         AppendMenuA( m, MF_SEPARATOR, 0, NULL );
         AppendMenuA( m, MF_STRING, ID_PAUSE, paused ? "&Resume network" : "&Pause network" );
         AppendMenuA( m, MF_SEPARATOR, 0, NULL );
-        for( i = 0; i < nnets; i++ ) {
-            wsprintfA( line, "%.40s  %d dBm%s", nets[i].ssid, nets[i].rssi, nets[i].flags & FLAG_AUTH ? "  (secured)" : "" );
-            AppendMenuA( m, MF_STRING | (linked && !lstrcmpA( nets[i].ssid, cur.ssid ) ? MF_CHECKED : 0)
-                         | (paused ? MF_GRAYED : 0), ID_NET + i, line );
+        if( nnets ) {
+            DWORD age = (GetTickCount() - scan_tick) / 60000;
+            if( age ) wsprintfA( line, "Seen %lu min ago:", age ); else lstrcpyA( line, "Seen just now:" );
+            AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
         }
+        for( i = 0; i < nnets; i++ )        /* drawn by WM_DRAWITEM, with the dot */
+            AppendMenuA( m, MF_OWNERDRAW | (paused ? MF_GRAYED : 0), ID_NET + i, (LPCSTR)(INT_PTR)i );
         if( scanned && !nnets ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "No networks found" );
         AppendMenuA( m, MF_STRING | (busy || paused ? MF_GRAYED : 0), ID_SCAN,
                      busy ? "Working..." : "&Scan for networks" );
@@ -506,54 +520,133 @@ static void show_menu( void )
         NET *n = &nets[cmd - ID_NET];
         char note[96];
 
-        if( linked && !lstrcmpA( n->ssid, cur.ssid ) ) {
-            /* rejoining would drop a working link to ask for a key we may not hold */
-            wsprintfA( note, "Already connected to %.40s", n->ssid );
-            MessageBoxA( NULL, note, "DaynaPORT", MB_OK | MB_TOPMOST | MB_ICONINFORMATION );
+        int again = linked && !lstrcmpA( n->ssid, cur.ssid );
+
+        /* a new key for the network in use: a wrong one is refused and the working one kept */
+        wsprintfA( note, "Connected to %.40s. Enter a new key for it?", n->ssid );
+        if( again && (!(n->flags & FLAG_AUTH)
+                      || MessageBoxA( NULL, note, "DaynaPORT", MB_YESNO | MB_TOPMOST | MB_ICONQUESTION ) != IDYES) )
+            return;
+        key_buf[0] = 0;
+        if( (n->flags & FLAG_AUTH) && !ask_key( n->ssid, again ) ) {
+            memset( key_buf, 0, sizeof( key_buf ) );
             return;
         }
-        key_buf[0] = 0;
-        if( n->flags & FLAG_AUTH ) {
-            load_key( n->ssid, key_buf, sizeof( key_buf ) );
-            if( !ask_key( n->ssid ) ) {
-                memset( key_buf, 0, sizeof( key_buf ) );
-                return;
-            }
-        }
-        memset( join_ssid, 0, sizeof( join_ssid ) );
-        memset( join_key, 0, sizeof( join_key ) );
-        lstrcpynA( join_ssid, n->ssid, sizeof( join_ssid ) );
-        lstrcpynA( join_key, key_buf, sizeof( join_key ) );
-        lstrcpynA( pend_ssid, n->ssid, sizeof( pend_ssid ) );
-        lstrcpynA( pend_key, key_buf, sizeof( pend_key ) );
-        pend_tick = GetTickCount();
-        memset( key_buf, 0, sizeof( key_buf ) );
-        start( JOB_JOIN );
+        start_join( n->ssid );
     }
+}
+
+/* A network's menu line: name, signal, secured, and what our last join to it found */
+static void net_line( const NET *n, char *line )
+{
+    int on = linked && !lstrcmpA( n->ssid, cur.ssid );
+    wsprintfA( line, "%.40s  %d dBm%s%s", n->ssid, n->rssi, n->flags & FLAG_AUTH ? "  (secured)" : "",
+               on ? "  - connected" : n->mark == MARK_REFUSED || (!linked && (cur.flags & FLAG_REFUSED)
+               && !lstrcmpA( n->ssid, cur.ssid )) ? "  - key refused" : n->mark == MARK_FAILED ? "  - could not join" : "" );
+}
+
+static COLORREF net_dot( const NET *n )
+{
+    if( linked && !lstrcmpA( n->ssid, cur.ssid ) ) return( RGB( 0, 160, 0 ) );
+    if( n->mark == MARK_REFUSED || (!linked && (cur.flags & FLAG_REFUSED) && !lstrcmpA( n->ssid, cur.ssid )) )
+        return( RGB( 255, 160, 0 ) );
+    if( n->mark == MARK_FAILED ) return( RGB( 200, 0, 0 ) );
+    return( CLR_INVALID );
+}
+
+static HFONT menu_font( void )
+{
+    static HFONT f;
+    if( !f ) {
+        NONCLIENTMETRICSA nc;
+        memset( &nc, 0, sizeof( nc ) );
+        nc.cbSize = sizeof( nc );
+        f = SystemParametersInfoA( SPI_GETNONCLIENTMETRICS, sizeof( nc ), &nc, 0 )
+            ? CreateFontIndirectA( &nc.lfMenuFont ) : (HFONT)GetStockObject( DEFAULT_GUI_FONT );
+    }
+    return( f );
 }
 
 static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
 {
     switch( m ) {
+    case WM_MEASUREITEM:
+    {
+        MEASUREITEMSTRUCT *mi = (MEASUREITEMSTRUCT *)l;
+        char  line[128];
+        SIZE  sz;
+        HDC   dc = GetDC( h );
+        HFONT old = SelectObject( dc, menu_font() );
+
+        if( mi->CtlType != ODT_MENU || mi->itemData >= (DWORD)nnets ) break;
+        net_line( &nets[mi->itemData], line );
+        GetTextExtentPoint32A( dc, line, lstrlenA( line ), &sz );
+        SelectObject( dc, old );
+        ReleaseDC( h, dc );
+        mi->itemWidth = sz.cx + 24;
+        mi->itemHeight = sz.cy + 4 > GetSystemMetrics( SM_CYMENU ) ? sz.cy + 4 : GetSystemMetrics( SM_CYMENU );
+        return( TRUE );
+    }
+    case WM_DRAWITEM:
+    {
+        DRAWITEMSTRUCT *di = (DRAWITEMSTRUCT *)l;
+        const NET *n;
+        char  line[128];
+        RECT  r;
+        int   sel, gray, cy;
+        COLORREF dot;
+        HFONT old;
+
+        if( di->CtlType != ODT_MENU || di->itemData >= (DWORD)nnets ) break;
+        n = &nets[di->itemData];
+        sel = (di->itemState & ODS_SELECTED) != 0;
+        gray = (di->itemState & ODS_GRAYED) != 0;
+        FillRect( di->hDC, &di->rcItem, GetSysColorBrush( sel ? COLOR_HIGHLIGHT : COLOR_MENU ) );
+        dot = net_dot( n );
+        cy = (di->rcItem.top + di->rcItem.bottom) / 2;
+        if( dot != CLR_INVALID ) {
+            HBRUSH b = CreateSolidBrush( dot ), ob = SelectObject( di->hDC, b );
+            HPEN   op = SelectObject( di->hDC, GetStockObject( BLACK_PEN ) );
+            Ellipse( di->hDC, di->rcItem.left + 5, cy - 4, di->rcItem.left + 14, cy + 5 );
+            SelectObject( di->hDC, op );
+            SelectObject( di->hDC, ob );
+            DeleteObject( b );
+        }
+        net_line( n, line );
+        old = SelectObject( di->hDC, menu_font() );
+        SetBkMode( di->hDC, TRANSPARENT );
+        SetTextColor( di->hDC, GetSysColor( gray ? COLOR_GRAYTEXT : sel ? COLOR_HIGHLIGHTTEXT : COLOR_MENUTEXT ) );
+        r = di->rcItem;
+        r.left += 20;
+        DrawTextA( di->hDC, line, -1, &r, DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX );
+        SelectObject( di->hDC, old );
+        return( TRUE );
+    }
     case WM_TRAY:
         if( l == WM_RBUTTONUP || l == WM_LBUTTONUP ) show_menu();
         return( 0 );
     case WM_DONE:
     {
-        static const char *const said[] = { "Connected to %.40s", "Key refused by %.40s",
-                                            "%.40s not found", "Could not join %.40s" };
-        char note[96];
-        int  r = cur.state >> 4, bad = 1;
+        static const char *const said[] = { "Connected to %.40s. Its key is saved on the BlueSCSI.",
+                                            "Key refused by %.40s. The saved network is kept.",
+                                            "%.40s not found, taken off the list. The saved network is kept.",
+                                            "Could not join %.40s. The saved network is kept." };
+        char note[128];
+        int  r = cur.state >> 4, bad = 1, i, k;
 
         note[0] = 0;
         if( pend_ssid[0] && r >= JOIN_OK && r <= JOIN_FAIL ) {
-            if( r == JOIN_OK ) {
-                bad = 0;
-                if( pend_key[0] ) save_key( pend_ssid, pend_key );
-            }
+            if( r == JOIN_OK ) bad = 0;
             wsprintfA( note, said[r - JOIN_OK], pend_ssid );
+            for( i = 0; i < nnets; i++ ) {
+                if( lstrcmpA( nets[i].ssid, pend_ssid ) ) continue;
+                if( r == JOIN_NONET ) {             /* gone: off the list */
+                    for( k = i + 1; k < nnets; k++ ) nets[k - 1] = nets[k];
+                    nnets--;
+                } else nets[i].mark = r == JOIN_BADAUTH ? MARK_REFUSED : r == JOIN_FAIL ? MARK_FAILED : MARK_NONE;
+                break;
+            }
             memset( pend_ssid, 0, sizeof( pend_ssid ) );
-            memset( pend_key, 0, sizeof( pend_key ) );
         } else if( w == JOB_PAUSE || w == JOB_RESUME ) {
             bad = (w == JOB_PAUSE) != paused;
             if( w == JOB_PAUSE ) lstrcpyA( note, paused ? "Network paused" : "The network did not pause" );
@@ -562,16 +655,28 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
             else if( linked ) wsprintfA( note, "Network resumed, connected to %.40s", cur.ssid );
             else lstrcpyA( note, "Network resumed, no network yet" );
         }
-        /* While a join is unsettled, look every 5 s so its outcome is reported promptly */
         if( pend_ssid[0] && GetTickCount() - pend_tick > 90000 ) {
             wsprintfA( note, "No answer about %.40s", pend_ssid );
             memset( pend_ssid, 0, sizeof( pend_ssid ) );
-            memset( pend_key, 0, sizeof( pend_key ) );
         }
-        if( pend_ssid[0] ) SetTimer( wnd, 2, 5000, NULL );
+        /* A join's outcome arrives as a state change; firmware that does not report changes is
+         * asked every 5 s. Either way one timer ends a join that never answers. */
+        if( pend_ssid[0] )
+            SetTimer( wnd, 2, state_event && fw_events ? 90500 - (GetTickCount() - pend_tick) : 5000, NULL );
         update_tray();
         if( note[0] ) MessageBoxA( NULL, note, "DaynaPORT", MB_OK | MB_TOPMOST
                                    | (bad ? MB_ICONWARNING : MB_ICONINFORMATION) );
+        /* The saved key stopped working (changed at the access point): ask once for the new one */
+        if( !(cur.flags & FLAG_REFUSED) ) refused_asked = 0;
+        else if( !refused_asked && !pend_ssid[0] && !busy && cur.ssid[0] ) {
+            refused_asked = 1;
+            wsprintfA( note, "The key for %.40s is no longer accepted. Enter the new one?", cur.ssid );
+            key_buf[0] = 0;
+            if( MessageBoxA( NULL, note, "DaynaPORT", MB_YESNO | MB_TOPMOST | MB_ICONWARNING ) == IDYES
+                && ask_key( cur.ssid, 1 ) )
+                start_join( cur.ssid );
+            memset( key_buf, 0, sizeof( key_buf ) );
+        }
         return( 0 );
     }
     case WM_TIMER:
@@ -634,6 +739,7 @@ void entry( void )
     c.lpszClassName = "DNTRAYKEY";
     RegisterClassA( &c );
     wnd = CreateWindowExA( 0, "DNTRAY", "DNTRAY", 0, 0, 0, 0, 0, NULL, NULL, c.hInstance, NULL );
+    RegDeleteKeyA( HKEY_CURRENT_USER, KEYS_PATH );
 
     memset( &nid, 0, sizeof( nid ) );
     nid.cbSize = sizeof( nid );
