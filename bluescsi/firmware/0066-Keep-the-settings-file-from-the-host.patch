@@ -1,0 +1,259 @@
+From c7aed8bd9851abd97b0e057fe6e7a57f7c9fd751 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sat, 19 Dec 2026 12:11:47 +0000
+Subject: [PATCH] Keep the settings file from the host
+
+bluescsi.ini holds the Wi-Fi password and the Toolbox share is
+reachable from the host, so the Toolbox no longer serves it. DaynaPORT
+vendor commands 50h/51h read it with secrets hidden and set switches
+from a fixed list; a joined network is saved once it connects.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |   1 +
+ .../BlueSCSI_platform_network.cpp             |  14 +++
+ .../settings_host.cpp                         | 104 ++++++++++++++++++
+ lib/SCSI2SD/src/firmware/network.c            |  24 ++++
+ src/BlueSCSI_Toolbox.cpp                      |  13 +++
+ 5 files changed, 156 insertions(+)
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 283a39c6..9d529fe0 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -282,6 +282,7 @@ target_include_directories(BlueSCSI PRIVATE
+     ${cueparser_SOURCE_DIR}/src
+ )
+ target_compile_definitions(BlueSCSI PRIVATE ${COMMON_DEFINES})
++target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/settings_host.cpp)
+ if(BLUESCSI_USB_HOST)
+     target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_HOST)
+     if(BLUESCSI_USB_DEBUG)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 5a175446..56b86d95 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -95,6 +95,10 @@ static bool wifi_badauth_retried;
+ static uint32_t wifi_badauth_retry_at;   // 0 = none pending
+ #define WIFI_BADAUTH_RETRY_MS 3000
+ static char *wifi_join_ssid, *wifi_join_key;
++// A host's network that has connected is written to bluescsi.ini from the main loop, between
++// SCSI commands: the link-up callback may run on the radio's core.
++static volatile bool wifi_save_due;
++extern "C" bool settings_save_wifi(const char *ssid, const char *key);
+ 
+ static void host_join_ended(uint8_t result)
+ {
+@@ -290,6 +294,15 @@ void platform_network_poll()
+ 	static int last_network_status = CYW43_LINK_DOWN;
+ 	if (!network_in_use)
+ 		return;
++	if (wifi_save_due && scsiDev.phase == BUS_FREE)
++	{
++		wifi_save_due = false;
++		// the board's fields hold a full-length name or key with no terminating zero
++		char s[sizeof(scsiDev.boardCfg.wifiSSID) + 1] = { 0 }, k[sizeof(scsiDev.boardCfg.wifiPassword) + 1] = { 0 };
++		memcpy(s, scsiDev.boardCfg.wifiSSID, sizeof(scsiDev.boardCfg.wifiSSID));
++		memcpy(k, scsiDev.boardCfg.wifiPassword, sizeof(scsiDev.boardCfg.wifiPassword));
++		settings_save_wifi(s, k);
++	}
+ #ifdef BLUESCSI_BT
+ 	bt_lane_poll();
+ 	if (s_link_down_due)
+@@ -711,6 +724,7 @@ void cyw43_cb_tcpip_set_link_up(cyw43_t *self, int itf)
+ 		memcpy(scsiDev.boardCfg.wifiPassword, wifi_try_key, sizeof(wifi_try_key));
+ 		wifi_try_ssid[0] = '\0';
+ 		wifi_host_join = HOST_JOIN_OK;
++		wifi_save_due = true;
+ 	}
+ 
+ 	if (ssid)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+new file mode 100644
+index 00000000..822a1043
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+@@ -0,0 +1,104 @@
++// The 5160 reads and changes bluescsi.ini only through these DaynaPORT vendor commands (network.c
++// 1Ch 50h/51h): the Toolbox never serves the file, because its shared folder is reachable from the
++// host and the file holds the Wi-Fi password. Reads show secret values as [set]; writes take one
++// setting from a fixed list. Why: docs/bluescsi_secrets_file.md in the project repository.
++
++#include <SdFat.h>
++#include <minIni.h>
++#include <string.h>
++#include <strings.h>
++#include <ctype.h>
++#include "BlueSCSI_log.h"
++#include "BlueSCSI_config.h"
++
++extern SdFs SD;
++
++// Keys whose values never leave the card
++static bool key_secret(const char *k, int n)
++{
++    return (n == 12 && strncasecmp(k, "WiFiPassword", 12) == 0)
++        || (n > 16 && strncasecmp(k, "BluetoothPaired", 15) == 0);
++}
++
++// Settings the host may set: switches and the headset's address, never anything that moves a disk
++static const char *const s_settable[] = { "Bluetooth", "BluetoothTone", "BluetoothDevice", "DockSound", "Debug" };
++
++extern "C" bool settings_name_protected(const char *name)
++{
++    const char *b = strrchr(name, '/');
++    return strcasecmp(b ? b + 1 : name, CONFIGFILE) == 0;
++}
++
++// bluescsi.ini as text, secret values replaced; returns the bytes written
++extern "C" int settings_read(uint8_t *out, int max)
++{
++    FsFile f = SD.open(CONFIGFILE, O_RDONLY);
++    if (!f.isOpen()) return 0;
++    char line[160];
++    int len = 0;
++    while (len < max)
++    {
++        int n = f.fgets(line, sizeof(line));
++        if (n <= 0) break;
++        const char *p = line;
++        while (*p == ' ' || *p == '\t') p++;
++        const char *eq = strchr(p, '=');
++        int kn = 0;
++        if (eq && *p != ';' && *p != '#')
++        {
++            kn = (int)(eq - p);
++            while (kn > 0 && (p[kn - 1] == ' ' || p[kn - 1] == '\t')) kn--;
++        }
++        if (kn && key_secret(p, kn))
++            n = snprintf(line, sizeof(line), "%.*s = [set]\r\n", kn, p);
++        if (n > max - len) n = max - len;
++        memcpy(out + len, line, n);
++        len += n;
++    }
++    f.close();
++    return len;
++}
++
++// "Key=Value" from the host: returns 0 if written, -1 if refused
++extern "C" int settings_set(const uint8_t *in, int len)
++{
++    char buf[64];
++    if (len <= 0 || len >= (int)sizeof(buf)) return -1;
++    memcpy(buf, in, len);
++    buf[len] = 0;
++    char *eq = strchr(buf, '=');
++    if (!eq) return -1;
++    *eq = 0;
++    const char *val = eq + 1;
++    bool known = false;
++    for (const char *k : s_settable) if (strcasecmp(buf, k) == 0) known = true;
++    // values are digits or an address: nothing that could start a new line or section
++    bool clean = strlen(val) <= 17;
++    for (const char *v = val; *v && clean; v++) clean = isxdigit((unsigned char)*v) || *v == ':';
++    if (!known || !clean)
++    {
++        logmsg("Settings: host asked to set \"", buf, "\", refused");
++        return -1;
++    }
++    bool ok = ini_puts("SCSI", buf, val, CONFIGFILE) == 1;
++    logmsg("Settings: ", buf, " = ", val, ok ? " from the host, applies at the next start" : " from the host, write failed");
++    return ok ? 0 : -1;
++}
++
++// Saved only once the network has connected with them (BlueSCSI_platform_network.cpp)
++extern "C" bool settings_save_wifi(const char *ssid, const char *key)
++{
++    // the start-up join comes here too, with what the file already holds
++    char s[66], k[66];
++    ini_gets("SCSI", "WiFiSSID", "", s, sizeof(s), CONFIGFILE);
++    ini_gets("SCSI", "WiFiPassword", "", k, sizeof(k), CONFIGFILE);
++    if (strcmp(s, ssid) == 0 && strcmp(k, key) == 0) return true;
++    // ; and # start a comment unless the value is in double quotes, which the reader takes off
++    char qs[68], qk[68];
++    snprintf(qs, sizeof(qs), strpbrk(ssid, ";#") ? "\"%s\"" : "%s", ssid);
++    snprintf(qk, sizeof(qk), strpbrk(key, ";#") ? "\"%s\"" : "%s", key);
++    bool ok = ini_puts("SCSI", "WiFiSSID", qs, CONFIGFILE) == 1
++           && ini_puts("SCSI", "WiFiPassword", qk, CONFIGFILE) == 1;
++    logmsg("Settings: Wi-Fi network \"", ssid, ok ? "\" and its password saved" : "\" not saved, write failed");
++    return ok;
++}
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index b9df6d2f..fbf3569d 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -295,6 +295,9 @@ __attribute__((weak)) int dock_sound_write(const uint8_t *b, int len) { (void)b;
+ __attribute__((weak)) int dock_sound_format(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ __attribute__((weak)) uint8_t dock_event_take(void) { return 0; }
+ __attribute__((weak)) bool dock_event_pending(void) { return false; }
++int settings_read(uint8_t *out, int max);
++int settings_set(const uint8_t *in, int len);
++void platform_reset_mcu(void);
+ 
+ int scsiNetworkCommand()
+ {
+@@ -671,6 +674,27 @@ int scsiNetworkCommand()
+ 			scsiDev.dataLen = size < 7 ? size : 7;
+ 			scsiDev.phase = DATA_IN;
+ 			break;
++		case 0x50: // settings: bluescsi.ini as text, secret values shown as [set]
++			scsiDev.dataLen = (uint32_t)settings_read(scsiDev.data, size > 8192 ? 8192 : (int)size);
++			scsiDev.phase = DATA_IN;
++			break;
++		case 0x51: // settings: one "Key=Value" from the allowed list; CDB[2] bit 0 restarts the BlueSCSI after
++		{
++			if (size == 0 || size > 63)
++			{
++				scsiDev.status = CHECK_CONDITION;
++				scsiDev.phase = STATUS;
++				break;
++			}
++			scsiEnterPhase(DATA_OUT);
++			scsiRead(scsiDev.data, size, &parityError);
++			int rc = settings_set(scsiDev.data, size);
++			if (rc == 0 && (scsiDev.cdb[2] & 1))
++				platform_reset_mcu();	// fires after STATUS has gone out, as the Toolbox reboot does
++			scsiDev.status = rc < 0 ? CHECK_CONDITION : GOOD;
++			scsiDev.phase = STATUS;
++			break;
++		}
+ #ifdef BLUESCSI_SCSI_TIMING
+ 		case 0x7E: // command timing (scsi_timing.h); CDB[2] = 1 starts it afresh
+ 		{
+diff --git a/src/BlueSCSI_Toolbox.cpp b/src/BlueSCSI_Toolbox.cpp
+index a9f512a2..fba9a785 100644
+--- a/src/BlueSCSI_Toolbox.cpp
++++ b/src/BlueSCSI_Toolbox.cpp
+@@ -75,8 +75,13 @@ void toolbox_get_effective_dir(char *dir_name)
+ }
+ #endif
+ 
++extern "C" bool settings_name_protected(const char *name);
++
+ static bool toolboxFilenameValid(const char* name, const bool isCD = false)
+ {
++    // The settings hold the Wi-Fi password: the host reaches them only through settings_host.cpp
++    if (settings_name_protected(name))
++        return false;
+     if(strlen(name) == 0)
+     {
+         dbgmsg("toolbox: Ignoring filename empty file name");
+@@ -485,6 +490,14 @@ static void onSendFilePrep(char * dir_name)
+     file_name[32] = '\0';
+ 
+     dbgmsg("TOOLBOX OPEN FILE FOR WRITE: '", file_name, "'");
++    if (!toolboxFilenameValid(file_name) || strchr(file_name, '\\') != NULL)
++    {
++        logmsg("Toolbox write '", file_name, "': refused");
++        scsiDev.status = CHECK_CONDITION;
++        scsiDev.target->sense.code = ILLEGAL_REQUEST;
++        scsiDev.phase = STATUS;
++        return;
++    }
+     if (!SD.chdir(dir_name))
+     {
+         if (!SD.mkdir(dir_name) || !SD.chdir(dir_name))
+-- 
+2.56.0.windows.4
+

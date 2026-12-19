@@ -4,7 +4,7 @@
  *
  *   DNTEST [target lun] [-n reads] [-a async-reads]
  *   DNTEST time | time0     where SCSI command time goes, as the BlueSCSI saw it; time0 also starts afresh
- *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file] [snd] [wav file]
+ *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file] [snd] [wav file] [ini] [set|setr Key=Value]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
@@ -329,6 +329,24 @@ static void dock_run( DWORD dcb, int argc, char **argv )
                 if( r[4] != pat[k] ) bad++;
             }
             say( "parallel latch test: %s\r\n", bad < 0 ? "failed to run" : bad ? "MISMATCH" : "pass" );
+        }
+        else if( !lstrcmpiA( argv[i], "ini" ) ) {
+            /* bluescsi.ini with secret values shown as [set]: the Toolbox does not serve it */
+            BYTE c[6] = { 0x1C, 0x50, 0, 4000 >> 8, 4000 & 0xFF, 0 };
+            n = exec( dcb, c, 6, 1, 4000, &us );
+            if( n <= 0 || obuf[3] != 0 ) say( "settings: not read (firmware before 0066?)\r\n" );
+            else for( k = 0; k < n && obuf[HDR + k]; k++ ) say( "%c", obuf[HDR + k] );
+        }
+        else if( (!lstrcmpiA( argv[i], "set" ) || !lstrcmpiA( argv[i], "setr" )) && i + 1 < argc ) {
+            /* one Key=Value from the firmware's list; setr restarts the BlueSCSI to apply it */
+            BYTE c[6] = { 0x1C, 0x51, 0, 0, 0, 0 };
+            DWORD got;
+            c[2] = (BYTE)(argv[i][3] ? 1 : 0);
+            for( n = 0; argv[i + 1][n] && n < 63; n++ ) ibuf[HDR + n] = (BYTE)argv[i + 1][n];
+            c[4] = (BYTE)n;
+            got = (DWORD)exec( dcb, c, 6, 2, (DWORD)n, &us );
+            say( "setting %s: %s\r\n", argv[i + 1], (int)got < 0 || obuf[3] != 0 ? "refused" : c[2] ? "saved, BlueSCSI restarting" : "saved, applies at the next start" );
+            i++;
         }
         else if( !lstrcmpiA( argv[i], "pf" ) && i + 1 < argc ) {
             print_file( dcb, argv[++i] );

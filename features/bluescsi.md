@@ -4,7 +4,7 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 Last checked against the work: 2026-12-18
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0065: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0066: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -143,6 +143,7 @@ no code was taken from it.
 | 0062-0063 | A dock device whose set-up was lost at power-up is set up again; the headset is not called while the dock plays |
 | 0064 | The tray reads the card only when network, dock or headset state changes: no polling of the 5160's bus |
 | 0065 | A dock whose chips did not start after a BlueSCSI restart is reset from the host side, twice at most |
+| 0066 | The settings file, which holds the Wi-Fi password, is no longer served to the host; the 5160 reads it with secrets hidden and changes switches through the firmware ([why](../docs/bluescsi_secrets_file.md)) |
 
 TinyUSB patches, alongside the firmware patches:
 

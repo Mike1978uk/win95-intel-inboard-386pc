@@ -1,0 +1,68 @@
+# BlueSCSI settings and secrets: why `bluescsi.ini` is kept from the host (2026-12-19)
+
+Owner's decisions, 2026-12-19. Built so far: firmware 0066 (`set1`, on the card 2026-12-19). Toolbox protection and
+both settings commands tested on the card; saving a joined network's password is built but not yet run; tray
+and Bluetooth pairing not started.
+
+## Why we depart from the usual BlueSCSI model
+
+A stock BlueSCSI keeps every setting in `bluescsi.ini` in the SD card's root, and its owner edits it by taking
+the card out. That suits a device whose SD card is only reached by hand.
+
+Ours is reached from the host. The BlueSCSI Toolbox (`TBGET.EXE`) lists, fetches, writes and deletes SD files
+from the 5160, and on this card its shared folder is the root. Planned work widens it: a network share, the
+Pico's web page, files to and from the PC. So any program on the 5160, and later anything on the network, could:
+
+- read the Wi-Fi password (`WiFiPassword`) and, once pairing is built, each Bluetooth device's link key, with
+  which another device can pose as the paired headset;
+- overwrite or delete the settings: a Toolbox delete once removed the root `bluescsi.ini` and the card started
+  with none (worklist, "BlueSCSI SD guards", 12-14).
+
+Everything stays in the one `bluescsi.ini`, where BlueSCSI users expect it, so going back to stock firmware
+loses nothing. What changes is that the host reaches it only through the firmware.
+
+## What changes
+
+- **Toolbox and any later share or web page:** `bluescsi.ini` is not listed, fetched, written or deleted, in
+  any folder, whatever the letter case.
+- **Read from the host:** a command returns the settings with secret values shown as `[set]`
+  (`WiFiPassword`, Bluetooth link keys).
+- **Change from the host:** a command sets one setting from a fixed list (`Bluetooth`, `BluetoothTone`,
+  `BluetoothDevice`, `DockSound`, `Debug`; values are digits or an address); the BlueSCSI restarts to apply it. Secrets are written only by the commands below and never read back.
+- **Wi-Fi password:** a new password is saved only after it connects. A wrong one is dropped and the working
+  one stays, so no "are you sure" step is needed. The tray asks for a new password ("no longer accepted")
+  only after the saved one is refused twice running: the first join after start-up is refused about once in
+  most boots with the right password and joins on the retry (worklist, Network, "First Wi-Fi join").
+- **Bluetooth:** a pairing key is saved only after pairing succeeds, as one line per device
+  (`BluetoothPaired1 = <address>,<link key>,<key type>,<name>`); Forget removes it. Stock firmware ignores
+  these lines.
+- **Tray:** it stops keeping joined networks' passwords in the 5160's registry (`dntray.c`,
+  `Software\DaynaPORT+\Networks`), which any program there can read; the card holds the only copy.
+
+## Commands (DaynaPORT vendor 1Ch)
+
+| Sub | Direction | What |
+|---|---|---|
+| 50h | in | `bluescsi.ini` as text, secret values `[set]` |
+| 51h | out | `Key=Value`, under 64 bytes; CDB[2] bit 0 restarts the BlueSCSI after the reply |
+
+`DNTEST dock ini`, `DNTEST dock set Key=Value`, `DNTEST dock setr Key=Value`.
+
+## Tested on the card (2026-12-19, `set1`)
+
+- `TBGET 1 5` lists no `bluescsi.ini`.
+- `ini` returns the file with `WiFiPassword = [set]`.
+- `set Debug=0` and `set BluetoothTone=0` saved; `WiFiPassword=abc`, `EnableLUNs=0` and `Bluetooth=3;x` refused.
+- After the writes the file matches the morning's copy line for line (35 lines).
+
+## Limits, stated
+
+- Not encryption. Anyone holding the SD card in a card reader reads the file; the aim is to keep secrets
+  from the host and the network.
+- Settings travel with the SD card, pairings included, as the owner set out on 2026-12-14
+  (`docs/bluetooth_plan.md`, "Stored devices and secrets").
+
+## Upstream
+
+A later offer to BlueSCSI is its own patch with this rationale: it matters to any board whose SD card the
+host can reach through the Toolbox.

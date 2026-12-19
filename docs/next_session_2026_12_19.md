@@ -6,8 +6,10 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 ## State of the 5160
 
 - Windows up, **dock attached and powered**, speakers on the dock and on the Sound Blaster (two sets).
-- BlueSCSI runs `dock8` (`FW Version` Dec 19 11:40:51, md5 5980703a) = committed source, patch 0065 (12-19).
-  Fallback `C:\bs\P2H21_dock4.bin` (abe296c3, patch 0064).
+- BlueSCSI runs `set1` (`FW Version` Dec 19 12:05:19, md5 f3a5e461) = committed source, patches 0065-0066 (12-19).
+  Fallbacks `C:\bs\P2H21_dock8.bin` (0065), `C:\bs\P2H21_dock4.bin` (0064). `C:\DAYNA\DNTEST.EXE` = repo build
+  (md5 738052c2, `ini`/`set`); previous `DNTEST.B07`. The card's `bluescsi.ini` as of 12-19: `card_archive\bluescsi_ini\`
+  (untracked, holds the password: never stage it).
   Recovery `C:\bs\P2H21_ram2.uf2`. Build `C:\bs\build_p2h21st.sh`, flash `tools\bluescsi\card_flash.ps1 <bin>`.
 - `C:\WINDOWS\SYSTEM\IOSUBSYS\DAYNAIOS.VXD` = repo build (c3569ad5); previous kept as `DAYNAIOS.V3`.
   `C:\DAYNA\DNTRAY.EXE` = repo build (CRC A32B5DAA); previous `DNTRAY.B19`. `C:\WINDOWS\BACKOUT.BAT` puts both back.
