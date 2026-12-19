@@ -6,7 +6,9 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 ## State of the 5160
 
 - Windows up, **dock attached and powered**, speakers on the dock and on the Sound Blaster (two sets).
-- BlueSCSI runs `set1` (`FW Version` Dec 19 12:05:19, md5 f3a5e461) = committed source, patches 0065-0066 (12-19).
+- **5160 powered down by the owner at session end (12-19).** Dock network cable unplugged for the Wi-Fi test.
+- BlueSCSI runs `set3` (`FW Version` Dec 19 12:35:44, md5 912d8f5b) = committed source, patches 0065-0067 (12-19).
+  `C:\DAYNA\DNTRAY.EXE` = repo build (md5 ccfb86bd), old one `DNTRAY.A32`. The card saved the right Wi-Fi key 12-19.
   Fallbacks `C:\bs\P2H21_dock8.bin` (0065), `C:\bs\P2H21_dock4.bin` (0064). `C:\DAYNA\DNTEST.EXE` = repo build
   (md5 738052c2, `ini`/`set`); previous `DNTEST.B07`. The card's `bluescsi.ini` as of 12-19: `card_archive\bluescsi_ini\`
   (untracked, holds the password: never stage it).
@@ -23,7 +25,11 @@ DAYNAIOS DeviceIoControl 4). Results: `docs/captures/2026-12-18_dock_back/README
 
 ## Next, in order
 
-1. **Dock reset when its chips never start** - loop fixed in 0065 (`dock8`, 12-19); reset unproven, the fault did not recur in two restarts. Was: (worklist, Dock). After a BlueSCSI restart with the dock left powered,
+Done 12-19: dock reset proven (0065); retro follow-ups W3, W5-W7; settings kept from the host and tray joins (0066-0067).
+Next 12-20: Bluetooth pairing (below), W2 `DOCKSND.VXD` buffer-level polling (48/s), W4 shutdown check, the tray's
+"no longer accepted" question (needs a changed key, e.g. the phone's hotspot).
+
+1. (done 12-19) **Dock reset when its chips never start**. Was: (worklist, Dock). After a BlueSCSI restart with the dock left powered,
    only the network chip starts (twice running). `dock7` (`docs/captures/2026-12-18_dock_back/dock7_full.diff`,
    not committed) found the stuck port and its reset brought all four chips up in 2-4 s, but it looped:
    - hub 11 port 1 holds a low-speed device (status 0303, likely the dock's PS/2 adapter) that never starts on

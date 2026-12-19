@@ -2,6 +2,7 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Settings and secrets kept from the host (owner, 12-19; closed 12-19)** - firmware 0066-0067 (`set3`) and DNTRAY on the card: the Toolbox no longer serves `bluescsi.ini`; the 5160 reads it with secrets as `[set]` and sets switches from a fixed list (`DNTEST dock ini`, `set`); a key from the tray is kept only once the link has held 10 s, a wrong one is refused at once and the working network kept; the tray keeps no keys and marks networks green/amber/red. Owner: all worked. -> docs/bluescsi_secrets_file.md
 - [x] **Dock chips not started after a BlueSCSI restart (12-18; closed 12-19)** - with the dock left powered only its network chip started. Firmware 0065 resets the dock from the host side when a full-speed hub port holds a device that never started: on the 12-19 `set1` flash it found hub 11 port 2 (0101), reset once, all four chips up 4 s later, no second reset. -> docs/captures/2026-12-18_dock_back/set1_dock_reset.log
 
 - [x] **Headset called while the dock plays (12-18; closed 12-18)** - with the headset off it was called every 25 s during dock sound and held the radio while Wi-Fi rejoined (14 s). Firmware 0063 (`dock1`): called only while the dock's sound chip is not up; Wi-Fi rejoin 3 s. -> docs/captures/2026-12-18_dock_back/README.md
