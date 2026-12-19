@@ -21,6 +21,8 @@ Targus ACP45EUZ dock powered before Windows started; owner at the speakers for e
 | Same, tray stops its timer only when the firmware says it reports changes (`DNTRAY` A32B5DAA) | `dock4` (abe296c3) | Dock pulled and replugged: as `dock3` (owner) |
 | BlueSCSI restarted by a flash, dock left powered | `dock4`, `dock5` | Only the network chip started, twice in a row; printer, serial, sound never attached (`dock4_no_dock_chips.log`) |
 | Same | `dock6` (34a45e95) | All four started; the new hub-port check read every port as 0: TinyUSB answers into the hub's own buffer, fixed in `dock7` |
+| Same | `dock7` (`dock7_full.diff`) | Reset brought all four up in 2-4 s, then reset in a loop: hub 11 port 1 (status 0303, low speed) never starts, and the software unplug cleared the try count |
+| BlueSCSI restarted by a flash, then by `TBGET 1 5 -reboot`, dock left powered | `dock8` (5980703a, 2026-12-19) | All four started both times without a reset; one port scan at 20 s, 11.1=303 skipped, no further rounds in 7 min. The reset itself has not run on this build |
 
 - `snd6` carried a test switch that was removed before the 0061 commit. It was never heard on the dock; do not flash it.
 - `snd7` start-up: the PL2305's set-up never ran after two USB data-sequence errors at 6.5-7.5 s: no "up", no "failed"

@@ -6,7 +6,8 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 ## State of the 5160
 
 - Windows up, **dock attached and powered**, speakers on the dock and on the Sound Blaster (two sets).
-- BlueSCSI runs `dock4` (`FW Version` Dec 18 11:13:10, md5 abe296c3) = committed source, patch 0064.
+- BlueSCSI runs `dock8` (`FW Version` Dec 19 11:40:51, md5 5980703a) = committed source, patch 0065 (12-19).
+  Fallback `C:\bs\P2H21_dock4.bin` (abe296c3, patch 0064).
   Recovery `C:\bs\P2H21_ram2.uf2`. Build `C:\bs\build_p2h21st.sh`, flash `tools\bluescsi\card_flash.ps1 <bin>`.
 - `C:\WINDOWS\SYSTEM\IOSUBSYS\DAYNAIOS.VXD` = repo build (c3569ad5); previous kept as `DAYNAIOS.V3`.
   `C:\DAYNA\DNTRAY.EXE` = repo build (CRC A32B5DAA); previous `DNTRAY.B19`. `C:\WINDOWS\BACKOUT.BAT` puts both back.
@@ -20,7 +21,7 @@ DAYNAIOS DeviceIoControl 4). Results: `docs/captures/2026-12-18_dock_back/README
 
 ## Next, in order
 
-1. **Dock reset when its chips never start** (worklist, Dock). After a BlueSCSI restart with the dock left powered,
+1. **Dock reset when its chips never start** - loop fixed in 0065 (`dock8`, 12-19); reset unproven, the fault did not recur in two restarts. Was: (worklist, Dock). After a BlueSCSI restart with the dock left powered,
    only the network chip starts (twice running). `dock7` (`docs/captures/2026-12-18_dock_back/dock7_full.diff`,
    not committed) found the stuck port and its reset brought all four chips up in 2-4 s, but it looped:
    - hub 11 port 1 holds a low-speed device (status 0303, likely the dock's PS/2 adapter) that never starts on

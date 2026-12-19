@@ -1,0 +1,175 @@
+From a4935f8bf2e093b2523af1e108248a09903039ef Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sat, 19 Dec 2026 11:49:52 +0000
+Subject: [PATCH] Reset a dock whose chips never started
+
+With the dock left powered through a BlueSCSI restart, only its
+network chip can start. Once USB is quiet, a full-speed device on a
+hub port with nothing started resets the dock, twice at most until a
+real unplug. Low-speed ports are skipped. Build dock8.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 132 ++++++++++++++++++++++
+ 1 file changed, 132 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 3ed076bb..640883ba 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -14,6 +14,8 @@
+ #include <tusb.h>
+ #include "BlueSCSI_platform_network.h"
+ #include <host/usbh_pvt.h>
++#include <host/hub.h>
++#include <host/hcd.h>
+ #include <pico/time.h>
+ #include <pico/mutex.h>
+ #include <string.h>
+@@ -1647,6 +1649,135 @@ static void state_watch(uint32_t now)
+     if (sig != last) { last = sig; s_state_event = true; }
+ }
+ 
++// A hub can report a device on a port that never starts: the change that announces it is lost among
++// the start-up USB errors, and nothing asks again, which leaves the dock with its network chip alone.
++// Once the bus has been quiet for HUB_QUIET_MS, with a hub and at least one device behind it started,
++// each started hub's ports are read; a full-speed device on a port with nothing started on it resets
++// the dock: the host is told it was unplugged and plugged back in, the path a real pull takes.
++// Low-speed ports are skipped: a low-speed device behind a hub never starts on this host (the dock's
++// PS/2 adapter), so it would reset the dock every round. HUB_TRIES resets, then one line and no more,
++// until the dock is really unplugged; with no hub nothing is read, so idle stays idle.
++#define HUB_FIRST       (CFG_TUH_DEVICE_MAX + 1)
++#define HUB_LAST        (CFG_TUH_DEVICE_MAX + CFG_TUH_HUB)
++#define HUB_PORTS       7
++#define HUB_QUIET_MS    5000
++#define HUB_DOWN_MS     1000
++// The port also reads disconnected while the controller resets the bus after our own unplug and
++// replug; only a disconnect this long is a real pull, which gives the dock its tries back.
++#define HUB_GONE_MS     3000
++#define HUB_TRIES       2
++#define HUB_LOW_SPEED   0x0200      // wPortStatus bit 9
++static struct
++{
++    uint32_t quiet_from, down_at;
++    uint16_t started;           // addresses started, one bit each, to see the bus change
++    uint8_t hub, port, busy, stuck, down, checked;
++} hk;
++static uint8_t hk_tries;            // outside hk: a round's reset must not clear it
++static uint32_t hk_gone_at;         // when the port first read disconnected, 0 while connected
++static hub_port_status_response_t hk_st __attribute__((aligned(4)));
++static char hk_line[96];            // what each port said this round: until the reset is proven
++static uint8_t hk_len;
++
++static uint16_t hk_started(void)
++{
++    uint16_t m = 0;
++    for (uint8_t a = 1; a <= HUB_LAST; a++) if (tuh_mounted(a)) m |= (uint16_t)(1u << a);
++    return m;
++}
++
++static bool hk_port_used(uint8_t hub, uint8_t port)
++{
++    for (uint8_t a = 1; a <= HUB_LAST; a++)
++    {
++        tuh_bus_info_t bi;
++        if (a != hub && tuh_mounted(a) && tuh_bus_info_get(a, &bi) && bi.hub_addr == hub && bi.hub_port == port)
++            return true;
++    }
++    return false;
++}
++
++static void hk_next(void);
++static void hk_status_done(tuh_xfer_t *x)
++{
++    hk.busy = 0;
++    // TinyUSB answers a port's status into the hub's own buffer, not the one passed in
++    if (x->result == XFER_RESULT_SUCCESS) memcpy(&hk_st, x->buffer, sizeof(hk_st));
++    if (hk_len < sizeof(hk_line) - 12)
++        hk_len += (uint8_t)snprintf(hk_line + hk_len, sizeof(hk_line) - hk_len, x->result == XFER_RESULT_SUCCESS
++                                    ? " %u.%u=%X%s" : " %u.%u=fail", hk.hub, hk.port, hk_st.status.value & 0x3FF,
++                                    x->result == XFER_RESULT_SUCCESS && hk_port_used(hk.hub, hk.port) ? "u" : "");
++    if (x->result != XFER_RESULT_SUCCESS) hk.port = HUB_PORTS;     // past the hub's last port
++    else if (hk_st.status.connection && !(hk_st.status.value & HUB_LOW_SPEED)
++             && !hk_port_used(hk.hub, hk.port) && !hk.stuck)
++    {
++        hk.stuck = 1;
++        dlog("Dock: hub %u port %u has a device that never started (status %04X)", hk.hub, hk.port, hk_st.status.value);
++    }
++    hk_next();
++}
++
++// Reads the next port, moving through the started hubs; the round ends with hk.hub past the last.
++static void hk_next(void)
++{
++    while (hk.hub <= HUB_LAST)
++    {
++        if (++hk.port > HUB_PORTS || !tuh_mounted(hk.hub)) { hk.hub++; hk.port = 0; continue; }
++        hk.busy = 1;
++        if (hub_port_get_status(hk.hub, hk.port, &hk_st, hk_status_done, 0)) return;
++        hk.busy = 0; hk.port--;     // control pipe busy: this port again next poll
++        return;
++    }
++}
++
++static void hub_watch(uint32_t now)
++{
++    if (hk.down)
++    {
++        if (now - hk.down_at < HUB_DOWN_MS) return;
++        hk.down = 0;
++        hk.quiet_from = now;
++        hk_gone_at = 0;
++        hcd_event_device_attach(0, false);
++        return;
++    }
++    if (!hcd_port_connect_status(0))
++    {
++        if (!hk_gone_at) hk_gone_at = now | 1;
++        else if (now - hk_gone_at >= HUB_GONE_MS) hk_tries = 0;
++        memset(&hk, 0, sizeof(hk));
++        return;
++    }
++    hk_gone_at = 0;
++    uint16_t m = hk_started();
++    if (m != hk.started) { hk.started = m; hk.quiet_from = now; hk.checked = 0; return; }
++    // A hub alone is not enough: a device that started shows the dock is powered and answering
++    if (hk.busy || !(m >> HUB_FIRST) || !(m & ((1u << HUB_FIRST) - 2))) return;
++    if (hk.hub >= HUB_FIRST && hk.hub <= HUB_LAST) { hk_next(); return; }   // a round in progress
++    if (hk.hub > HUB_LAST)                  // a round has ended
++    {
++        hk.hub = 0;
++        hk.checked = 1;
++        logmsg("Dock: hub ports (hub.port=status, u started):", hk_line);
++        if (!hk.stuck) return;
++        hk.stuck = 0;
++        if (hk_tries >= HUB_TRIES)
++        {
++            if (hk_tries++ == HUB_TRIES) dlog("Dock: devices still not started after %u resets, leaving it", HUB_TRIES);
++            return;
++        }
++        hk_tries++;
++        dlog("Dock: resetting it, try %u of %u", hk_tries, HUB_TRIES);
++        hk.down = 1; hk.down_at = now;
++        hcd_event_device_remove(0, false);
++        return;
++    }
++    if (hk.checked || now - hk.quiet_from < HUB_QUIET_MS) return;    // read once per quiet bus
++    hk.hub = HUB_FIRST; hk.port = 0;
++    hk_len = 0; hk_line[0] = 0;
++    hk_next();
++}
++
+ extern "C" void usb_dock_poll()
+ {
+     // A request the device never answers would hold every later one (the dock's serial and
+@@ -1667,6 +1798,7 @@ extern "C" void usb_dock_poll()
+     }
+     uint32_t now = to_ms_since_boot(get_absolute_time());
+     state_watch(now);
++    hub_watch(now);
+     sport *chips[3] = { &s_mct, &s_pl, &s_wch };
+     for (sport *p : chips) sp_late_setup(p, now);
+     if (s_mct.setup_at && s_mct.daddr && (int32_t)(now - s_mct.setup_at) >= 0)
+-- 
+2.56.0.windows.4
+
