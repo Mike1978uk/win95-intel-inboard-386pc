@@ -13,6 +13,7 @@ Last checked against the work: 2026-12-13
 | [M8DISP.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.DRV) · [M8DD32.DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [M8DISP.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.REG) | Ours, on the vmdisp9x frame | The display driver, with DirectDraw and Direct3D | Copy the `.DRV` and `.DLL` to `C:\WINDOWS\SYSTEM`, double-click `M8DISP.REG`, restart. For 16-bit colour: Display Properties, Settings, High Color, restart again |
 | [M8D3D.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8D3D.INI) | Ours | Optional settings for DirectX programs | Copy to `C:\M8D3D.INI` |
 | [M8FINE.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8FINE.EXE) | Ours | Optional, 16-bit colour: redraws still areas with a finer dither while the machine is idle | Copy into `C:\WINDOWS\Start Menu\Programs\StartUp` |
+| [M8FINE.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8FINE.VXD) | Ours | Goes with M8FINE.EXE: the driver wakes it when something new is drawn, so it never asks on a timer | Copy to `C:\WINDOWS\SYSTEM` |
 | [ATIM8.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/ATIM8.REG) | Ours | Puts ATI's driver back | Double-click it and restart. If Windows will not start: F8, Command prompt only, `REGEDIT ATIM8.REG` |
 
 Detail: [`dist/mach8/README.md`](../dist/mach8/README.md).
@@ -35,7 +36,7 @@ The Mach8 has no 16-bit colour mode ([driver README](../dist/mach8/README.md); t
 |---|---|---|
 | Display driver (`M8DISP.DRV`) | Fills, copies, lines and text on the Mach8 engine; 256 colours at 640x480, 800x600 and 1024x768; 16-bit colour at 640x480 and 800x600, held in RAM and sent to the card as 256 colours | Preview |
 | DirectDraw and Direct3D HAL (`M8DD32.DLL`) | Lets DirectX programs use the card; see [DirectX on an XT](directx.md). HAL = hardware abstraction layer, the DLL between DirectX and the card | Preview |
-| Fine-dither helper (`M8FINE.EXE`) | At 16-bit colour, resends still screen areas with a finer dither, only while the CPU is idle | Preview |
+| Fine-dither helper (`M8FINE.EXE`) | At 16-bit colour, resends still screen areas with a finer dither, only while the CPU is idle; sleeps until the driver draws again (`M8FINE.VXD`) | Preview |
 | Painted background (`bgpaint=1`, `BGPAINT.REG`) | The driver paints a generated desktop pattern instead of loading a wallpaper bitmap | Preview |
 
 800x600 is the base mode; 16-bit colour is a dithered 256-colour picture of a RAM frame buffer, so it is a look, not true colour. The frame (Enable, DIB Engine thunks) comes from Michal Necasek's boxv9x via [JHRobotics' vmdisp9x](https://github.com/JHRobotics/vmdisp9x) (MIT), per the [source README](../drivers/mach8_display/src/README.md). Source licence GPL-3.0-or-later.

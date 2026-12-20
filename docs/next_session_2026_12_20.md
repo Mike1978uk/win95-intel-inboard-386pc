@@ -11,7 +11,8 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
   `C:\bs\P2H21_ram2.uf2`. **`Bluetooth=0`** in `bluescsi.ini` (owner 12-20: never on at start-up unless the tray asks).
   Wi-Fi key re-entered by the owner 12-20 and saved (the 12-19 one was wrong).
 - `C:\DAYNA\DNTRAY.EXE` = repo build (CRC 1B4665BD, bars only with the link up); previous `DNTRAY.C20`.
-- Display driver `C:\WINDOWS\SYSTEM\M8X55.DRV` (md5 449d6a5b) = `dist/mach8/M8DISP.DRV`; `M8X52`-`M8X54` kept.
+- Display driver `C:\WINDOWS\SYSTEM\M8X59.DRV` (md5 96e0cb04) = `dist/mach8/M8DISP.DRV`; `M8X52`-`M8X58` kept. `M8FINE.VXD` in
+  SYSTEM, new `M8FINE.EXE` in StartUp (old one `C:\WINDOWS\TEMP\M8FINE.C20`).
 - Tell the owner before any sound plays and wait for "go".
 
 ## Done 12-20
