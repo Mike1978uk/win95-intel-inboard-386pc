@@ -13,6 +13,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 - [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Glyph cache shipped `29419f9a`, slot counting in the fast paths `a517d007`; their WIP branches deleted 12-02.
 - [ ] **X52 Fine pieces cut by draws, from the 12-03 retro** *local* - solid fills resend only cut edge pieces (card 12-03: 7,680 pixels for a 200x120 fill, was ~26,880; FB16CHK 0); scanline fills likewise (`6b2cbb43`); flat-source copies and per-run row widening on the card 12-03 (`card_x521`: pixels same in 36, FB16CHK 0); open: a probe that drives OS_POLYSCANLINE over fine pieces. -> docs/captures/2026-12-03_x52_card/, -> docs/retro_2026_12_03_batch.md
 - [ ] **X54 Full-screen read-back at 16 bpp** *local* - 12-20: of SHOT's 16 s, the BitBlt alone is 3-7 s (`SHOT time`) and the same with a 16 bpp DIB (no conversion), falling on repeats: paging of the 1.4 MB DIB; the rest is the BMP write (1.4 MB copy 14.9 s). A driver-side 16->24 path never ran (GDI gives DIB sections to the DIB Engine). Next, the owner's call: the agent's screenshot helper (`Mike1978uk/V9x-Remote-Agent` fork) reads the screen in strips and sends them without a file. -> docs/captures/2026-12-20_bench_noise/README.md
+- [ ] **M8FINE woken by the driver, no polling (owner, 12-20)** *local* - today it asks every 250 ms (1 s when done); the driver should wake it only when a still area waits (a small VxD event, as the dock doorbell). Plus an on/off picture compare at 16 bpp.
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** *card trip* (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor. Same trip: the X49 640x400 letterbox look (86Box ignores V_DISP 400).
 - [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
 
@@ -97,6 +98,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 
 ### Network (DaynaPORT, Wi-Fi, NDIS, DOS networking, throughput)
 
+- [ ] **Pico drops broadcasts the 5160 does not need (12-20)** *local* - the wired network costs the idle 5160 ~3% and 4% jitter, Wi-Fi and an idle dock nothing measurable (`SPIN`). Pass ARP for our IP, DHCP and our own traffic; count what is dropped. -> docs/captures/2026-12-20_idle_cost/README.md
 - [ ] **#50 DOS networking (owner, 12-06)** - own ASPI manager `T130ASPI.SYS` done 12-11: 5160 DHCP + ping with `DP.COM -l 1`, PASS on an 8088 bed, published `dist/t130b_aspi/`. Next: mTCP tools and a DOS browser; the `-l` option goes to Brutman after the BlueSCSI LUN offer (below). -> drivers/t130b_aspi/README.md
 - [ ] **#50 DOS access to the SCSI drives (owner, 12-13)** - the DOS half of `T130X.MPD`: BlueSCSI disk, Zip, MO, CD changer in the DOS boot entries only (docs/dos_windows_driver_pairing.md). First: Trantor's `TSCSI.SYS` on `T130ASPI.SYS` (LUNs above 0?), then ASPIDISK/DUSE and an ASPI CD driver + MSCDEX; own driver only if all fail on the XT.
 - [ ] **#50 DaynaPORT receive filter in the firmware (owner, 12-04)** - drop broadcast/multicast the 5160 has not asked for before it crosses the bus (NDIS sets the filter and multicast list). Also address and link lessons from PiSCSI (owner, 12-11): firmware re-learns the 5160's IP and gateway on lease change and on a Wi-Fi/wired switch, not only at boot; drop stale frames on enable; "more data" only when a frame is queued. -> docs/t130b_miniport_plan.md, docs/piscsi_networking_comparison_2026_12_11.md
@@ -130,7 +132,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 ### Browser and video proxy
 
 - [ ] **#50 TLS on the BlueSCSI (@andrew-hoffman, 11-30)** - the Pico does the TLS crypto (jcs, upstream [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464), opcode 0x1D); Win95 TCP over DAYNANET. Rebased onto `main` with #464 (`C:\bs\src` tls464), 311 KB static + 211 KB heap measured; on the card as TLS52.hda (ID 5 LUN 2), no 5160 client. Kept as the browser's fallback; the proxy (next item) is the main route. -> docs/bluescsi_tls_review_2026_12_06.md
-- [ ] **#50 A light Windows browser (owner, 12-06)** - the Pico as a simplifying HTTPS proxy (TLS 1.3 via mbedTLS, gzip, scripts stripped, JPEG to small GIF, cookies) sharing the 5160's IP; the 5160 browser is MicroWeb's core with our Win32 layer at 800x600, save-to-disk. Phase 0 done 12-07; phase 1 done 12-07 on the card: the 5160 pings the Pico at 172.31.86.1 (6 ms, lwIP), router unaffected; +24 KB RAM, +25 KB flash. Phases 2-3 done 12-07: http:// and https:// pages fetched through the Pico (BearSSL, bad certificates refused). Next: owner tries IE with proxy 172.31.86.1:8080; phase 4, the simplifier. -> docs/browser_phase0_2026_12_07.md
+- [ ] **#50 A light Windows browser (owner, 12-06)** - the Pico as a simplifying HTTPS proxy (TLS 1.3 via mbedTLS, gzip, scripts stripped, JPEG to small GIF, cookies) sharing the 5160's IP; the 5160 browser is MicroWeb's core with our Win32 layer at 800x600, save-to-disk. Phase 0 done 12-07; phase 1 done 12-07 on the card: the 5160 pings the Pico at 172.31.86.1 (6 ms, lwIP), router unaffected; +24 KB RAM, +25 KB flash. Phases 2-3 done 12-07: http:// and https:// pages fetched through the Pico (BearSSL, bad certificates refused). Next: owner tries IE with proxy 172.31.86.1:8080; phase 4, the simplifier. Owner 12-20: TLS 1.3 wanted (BearSSL stops at 1.2); compare wolfSSL with mbedTLS, as in [XPModernNetwork](https://github.com/r57zone/XPModernNetwork) (XP schannel.dll on wolfSSL, TLS 1.3; local CA re-signs certificates, errors mapped to the browser's own; XP only). -> docs/browser_phase0_2026_12_07.md
 
 ### Tray and Control Panel
 
@@ -157,15 +159,16 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 
 ## System (memory, timing, beds, benches)
 
+- [ ] **Card disk tidy (owner, 12-20)** *local* - list C: against a clean Windows 95 install and against git; our files not in use move off (list to the owner first). C: 247 MB free, F: 369 MB.
 - [ ] **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.
 - [ ] **Locked RAM** (*local*) - bed 12-03: the four unneeded loads out saved 13 KB, inside the ~135 KB swing between readings (88 KB expected), so not shown; MTRR also needs its registry entry removed or boot stops. Next: find the swing (Deb386), then measure. -> docs/captures/2026-12-03_locked_ram_bed/README.md
 - [ ] **Timer** (*local*) - T2 DOS box and serial at MinTimeSlice; T3 cost per tick; lead: lordofmice TimerRes.
 - [ ] **#57 Mach8 levers to other drivers** - after DirectDraw. -> docs/cross_driver_levers_2026_11_01.md
 - [ ] **SIV tests for red-ray** (*local*) - read the later pages of [the VOGONS thread](https://www.vogons.org/viewtopic.php?t=112093), run his outstanding SIV requests on the card through the agent (skip MCA), owner reads each reply before it is posted. V5.88 release run 12-10 (logs `card_archive/siv_2026_12_10/`); File > Save Local owed at the machine. Next: owner replies to red-ray with that output; Beta-10 on hold until then.
-- [ ] **Winstone 96 for Simon** (*local*, owed) - run it on the card; on his 5150 it stopped after Lotus 1-2-3 (Windows alive) and timed out 30 min later. Tell him whether ours stops there too.
 
 ### Later
 
+- [ ] **Winstone 96 for Simon** (*local*, on ice 12-20, owner) - not ours to prove: a run on a lean card with no real-mode drivers is not like for like with his 5150. First ask his set-up (real-mode drivers, memory manager, cards, disk) and what he wants to learn; the CD (615 MB, `Downloads\Winstone_96.rar`) installs the office programs it times.
 - [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 - [ ] **#57 Background I/O cost (from #59)** - IDLECOST nolan, noext, tick, three runs each against the 11-06 base. -> docs/captures/2026-11-06_noagent/
 - [ ] **#57 BIOS at F0000 in the L1 (from #59)** - CTCHIP 1001h:1 = &10000011 (back up CPUSET.BAT), IDLECOST f0cache vs base, timed DIR /S.
