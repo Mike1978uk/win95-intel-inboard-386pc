@@ -7756,6 +7756,9 @@ implementation that has executed outranks the docs and the disassembly).
 
 ## Technique 128: attribute the fixed per-access cost before selling a width win
 
+⛔ **Corrected 2026-12-21 (technique 161): the absolute times in 128 and 128a-d are DOUBLE** - the probes read the PIT
+in the BIOS's mode 3. Real: I/O byte 2.750, word 1.916, dword 1.491 us/B. Ratios and conclusions stand.
+
 The cost model in `docs/xt_bus_optimisation_roadmap.md` is **~3.90 us fixed +
 ~1.87 us per byte inside an access**. Everything ranked on "access count, not
 byte count" rests on that 3.90 us, and **what it is paid per has never been
@@ -8679,3 +8682,17 @@ Code that acts only on a fault (set-up retry 0062, dock reset 0065) ships as unp
 - **Close the item only when a log shows it acting.** A boot where the fault did not occur proves nothing.
 - **A retry limit lives outside the state the retry resets.** `dock7` looped because its own unplug cleared the try count.
 - Evidence: `docs/retro_2026_12_19_dock_tray.md` (F3).
+
+## Technique 161: know the PIT's mode before converting its counts
+
+The IBM BIOS leaves PIT channel 0 in mode 3, which counts down by 2 per 1.193 MHz clock; Watt-32 (the DOS agent)
+and M8DOS hosted builds set mode 2, which counts by 1. A probe that converts counts at 0.838 us in mode 3 reports
+twice the real time, and every ratio still looks right.
+
+- **Set mode 2 at the start of a probe** (`out 43h,34h; out 40h,0; out 40h,0`), or record the mode it ran in.
+  `PITMODE.SCR` sums counts over one BIOS tick: 131,072 = mode 3, 65,536 = mode 2.
+- **Check absolute figures against bus clocks** (0.21 us each at 4.77 MHz). 1.94 us per 8-bit cycle is ~9
+  clocks, impossible without wait states; the real 1.07 us is 5.
+- **Correction:** technique 128 and 128d, `docs/iowidth_measured_2026_09_20.md`, `isa_memory_vs_io_2026_09_20.md`,
+  M8BUS, M8FIFO, refresh and ZWS probes were run in mode 3: absolute times halve, ratios stand.
+- Evidence: `docs/captures/2026-12-21_iochrdy/`.

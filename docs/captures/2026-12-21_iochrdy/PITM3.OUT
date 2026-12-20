@@ -1,0 +1,21 @@
+-e 100 b8 40 00 8e d8 8b 36 6c 00 3b 36 6c 00 74 fa 8b
+-e 110 36 6c 00 31 db 31 d2 e8 21 00 89 c7 e8 1c 00 89
+-e 120 f9 29 c1 01 cb 83 d2 00 89 c7 3b 36 6c 00 74 ec
+-e 130 0e 1f 89 1e 00 02 89 16 02 02 cc b0 00 e6 43 e4
+-e 140 40 88 c4 e4 40 86 c4 c3
+-e 200 00 00 00 00
+-g=100 13a
+
+AX=FF16  BX=0000  CX=0100  DX=0002  SP=FFEE  BP=0000  SI=8A9B  DI=FF16  
+DS=1713  ES=1713  SS=1713  CS=1713  IP=013A   NV UP EI NG NZ AC PE CY 
+1713:013A CC            INT	3                                  
+-d 200 l 4
+1713:0200  00 00 02 00                                       ....
+-g=100 13a
+
+AX=FF16  BX=0000  CX=0100  DX=0002  SP=FFEE  BP=0000  SI=8A9D  DI=FF16  
+DS=1713  ES=1713  SS=1713  CS=1713  IP=013A   NV UP EI NG NZ AC PE CY 
+1713:013A CC            INT	3                                  
+-d 200 l 4
+1713:0200  00 00 02 00                                       ....
+-q
