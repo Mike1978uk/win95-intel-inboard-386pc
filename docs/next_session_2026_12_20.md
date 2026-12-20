@@ -41,8 +41,19 @@ Retro: `docs/retro_2026_12_20_session.md` (W5 done; W1-W4, W6-W11 open).
 4. X54 strip screenshots in the `Mike1978uk/V9x-Remote-Agent` fork: owner said yes 12-20; fork work, perhaps
    upstream later.
 5. Winstone 96: on ice. First ask Simon his set-up (real-mode drivers, memory manager, cards, disk).
-6. Issue status blocks for #50 and #49: drafted 12-20, posted only once the owner approves the wording.
-   #41 (pace polling) closed 12-20 on the owner's decision: our drivers replaced T130.MPD; 3Com is the fallback.
+Done at session end: status blocks for #50 and #49 posted (owner approved); #41 (pace polling) closed on the owner's
+decision: our drivers replaced T130.MPD, the floppy driver completes by interrupt, the 3Com driver is the fallback.
+
+## Waiting on the owner: close, keep or park (raised 12-20; rule: raise these at every session end)
+
+| Issue | State | Recommendation |
+|---|---|---|
+| #61 own T130B driver | `T130X.MPD` runs daily on the card; still called a preview; the "hold the read until a frame" item is covered by the doorbell | Publish as shipped, close; any new work under #50 |
+| #51 filesystem cuts bus bytes | Not started since 09; first step is one CHKDSK and a metadata count | Keep, but as one cheap card measurement; close if metadata < 10% |
+| #52 WINDISK learnings for xtide_mpd | Not started; READ MULTIPLE already ruled out | Fold into #57 (learnings for our drivers), close |
+| #43 IOCHRDY cost | Not started; one card probe would answer it | Keep for the next card trip, or park under Later |
+| #18 floppy after disk change (Andrew's emulator report) | Parked; card reads and writes fine | Build the bed set-up once, or close with thanks |
+| #60 AVI playback, #47 FastDoom with sound | Not started | Keep: both are graphics/sound goals; park under Later until X52/A3 are done |
 
 ## Next, in order (no owner needed)
 
