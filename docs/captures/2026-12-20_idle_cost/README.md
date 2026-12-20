@@ -21,8 +21,12 @@ The files were copied from the agent's output; the card's copies are deleted.
 | run | state | windows | mean | range |
 |---|---|---|---|---|
 | `spin_mc1.txt` (14:53) | dock in, cable in (AX88772, 100 Mbit/s), firmware 0071 | 30 | 12,084 | 11,944-12,144 |
+| `spin_bc1.txt` (15:12) | same, firmware 0072 (broadcasts about the 5160 only) | 30 | 12,206 | 12,127-12,331 |
 
-  Wired is now 0.5% under Wi-Fi (was 3%), jitter 1.7% (was 4%). What is left is likely broadcasts for other
-  addresses: next, the Pico passes only those about the 5160 and answers others' pings itself.
+  0071 took wired to 0.5% under Wi-Fi (was 3%). 0072 passes a broadcast only if it is an address lookup
+  for or from the 5160, a DHCP reply, or NetBIOS for a name the 5160 registered (none here: no sharing);
+  its address and names are learned from its own frames. Wired idle is now 3.5% above the morning's, and
+  above the Wi-Fi run taken before the filter. The agent answered over it. Pings to the 5160 still pass:
+  answered by the Pico they would hide a hung Windows.
 - Tray bars with the cable out: empty while joining, full on connection (owner). The join used the saved key;
   a join with the key typed in the tray is still owed.

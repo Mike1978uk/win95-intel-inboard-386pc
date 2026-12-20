@@ -6,8 +6,8 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 ## State of the 5160
 
 - Windows up (boot 713 or later), dock attached, **dock network cable in** (wired in use, Wi-Fi left).
-- BlueSCSI runs `mc1` (`FW Version` Dec 20 14:48:55, md5 7f8a508d, `C:\bs\P2H21_mc1.bin`) = firmware source
-  0068-0071 (0071: wired multicast only on request). Fallback `C:\bs\P2H21_join2.bin` (0070); recovery
+- BlueSCSI runs `bc1` (`FW Version` Dec 20 15:06:55, md5 81919898, `C:\bs\P2H21_bc1.bin`) = firmware source
+  0068-0072 (0071/0072: the 5160 gets only multicast it asked for and broadcasts about it). Fallback `C:\bs\P2H21_join2.bin` (0070); recovery
   `C:\bs\P2H21_ram2.uf2`. **`Bluetooth=0`** in `bluescsi.ini` (owner 12-20: never on at start-up unless the tray asks).
   Wi-Fi key re-entered by the owner 12-20 and saved (the 12-19 one was wrong).
 - `C:\DAYNA\DNTRAY.EXE` = repo build (CRC 1B4665BD, bars only with the link up); previous `DNTRAY.C20`.

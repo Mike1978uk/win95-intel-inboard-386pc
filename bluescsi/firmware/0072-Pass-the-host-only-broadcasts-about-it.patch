@@ -1,0 +1,123 @@
+From dbcf1fcb2514320c5d7148077e2d24cd27f4763b Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 15:17:59 +0000
+Subject: [PATCH] Pass the host only broadcasts about it
+
+Address lookups for or from the host, DHCP replies, and NetBIOS for
+names it registered; its address and names are learned from its own
+frames. The rest of a home network's broadcasts cost it for nothing.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform_network.cpp             | 81 +++++++++++++++++++
+ 1 file changed, 81 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 1b8d7599..fcd44368 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -541,6 +541,84 @@ void platform_network_get_mac(uint8_t *mac)
+ 	memcpy(mac, cyw43_state.mac, 6);
+ }
+ 
++// Broadcasts cross the slow bus to the host only when they are about it: lookups of its address,
++// DHCP replies, and NetBIOS traffic for names it registered (none if it does not share). The rest
++// of a home network's broadcasts cost the idle host time for nothing. Its address and names are
++// learned from its own frames; until the address is known everything passes.
++#define FILTER_NAMES 6
++static uint8_t f_ip[4];
++static bool f_ip_known;
++static uint8_t f_names[FILTER_NAMES][30];	// NetBIOS names, first-level encoded, suffix left out
++static uint8_t f_name_count;
++
++static bool udp_at(const uint8_t *buf, size_t len, const uint8_t **udp)
++{
++	if (len < 34 || buf[12] != 0x08 || buf[13] != 0x00 || buf[23] != 17)
++		return false;
++	unsigned ihl = (buf[14] & 0x0F) * 4;
++	if (ihl < 20 || len < 14 + ihl + 8)
++		return false;
++	*udp = buf + 14 + ihl;
++	return true;
++}
++
++static bool name_known(const uint8_t *enc)
++{
++	for (unsigned k = 0; k < f_name_count; k++)
++		if (memcmp(f_names[k], enc, 30) == 0)
++			return true;
++	return false;
++}
++
++static void filter_learn(const uint8_t *buf, size_t len)
++{
++	const uint8_t *u;
++
++	if (len >= 42 && buf[12] == 0x08 && buf[13] == 0x06)
++	{
++		if (buf[28] != 0 && buf[28] < 224) { memcpy(f_ip, buf + 28, 4); f_ip_known = true; }
++		return;
++	}
++	if (!udp_at(buf, len, &u))
++	{
++		if (len >= 34 && buf[12] == 0x08 && buf[13] == 0x00 && buf[26] != 0 && buf[26] < 224)
++		{ memcpy(f_ip, buf + 26, 4); f_ip_known = true; }
++		return;
++	}
++	if (buf[26] != 0 && buf[26] < 224) { memcpy(f_ip, buf + 26, 4); f_ip_known = true; }
++	// NetBIOS name registration (5) or refresh (8, 9) from port 137
++	if ((u[0] << 8 | u[1]) != 137 || u + 8 + 13 + 30 > buf + len)
++		return;
++	const uint8_t *nb = u + 8;
++	uint8_t op = (nb[2] >> 3) & 0x0F;
++	if ((op != 5 && op != 8 && op != 9) || nb[12] != 0x20 || name_known(nb + 13)
++	    || f_name_count >= FILTER_NAMES)
++		return;
++	memcpy(f_names[f_name_count++], nb + 13, 30);
++}
++
++static bool filter_pass(const uint8_t *buf, size_t len)
++{
++	static const uint8_t bcast[6] = { 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF };
++	const uint8_t *u;
++
++	if (len < 14 || !f_ip_known || memcmp(buf, bcast, 6) != 0)
++		return true;
++	if (buf[12] == 0x08 && buf[13] == 0x06)
++		return len >= 42 && (memcmp(buf + 38, f_ip, 4) == 0 || memcmp(buf + 28, f_ip, 4) == 0);
++	if (!udp_at(buf, len, &u))
++		return false;
++	uint16_t port = (uint16_t)(u[2] << 8 | u[3]);
++	if (port == 68)
++		return true;
++	// name service: question name at 12; datagram service: destination name after the source's
++	if (port == 137 && u + 8 + 13 + 30 <= buf + len)
++		return u[8 + 12] == 0x20 && name_known(u + 8 + 13);
++	if (port == 138 && u + 8 + 49 + 30 <= buf + len)
++		return u[8 + 48] == 0x20 && name_known(u + 8 + 49);
++	return false;
++}
++
+ // Frames from the LAN, by either link
+ void platform_network_frame_in(const uint8_t *buf, size_t len)
+ {
+@@ -548,6 +626,8 @@ void platform_network_frame_in(const uint8_t *buf, size_t len)
+ 	if (proxy_frame_from_wifi(buf, len))
+ 		return;
+ #endif
++	if (!filter_pass(buf, len))
++		return;
+ 	scsiNetworkEnqueue(buf, len);
+ }
+ 
+@@ -561,6 +641,7 @@ int platform_uplink_send(const uint8_t *buf, size_t len)
+ 
+ int platform_network_send(uint8_t *buf, size_t len)
+ {
++	filter_learn(buf, len);
+ #ifdef BLUESCSI_PROXY
+ 	if (proxy_frame_from_host(buf, len))
+ 		return 0;
+-- 
+2.56.0.windows.4
+
