@@ -41,7 +41,8 @@ Retro: `docs/retro_2026_12_20_session.md` (W5 done; W1-W4, W6-W11 open).
 4. X54 strip screenshots in the `Mike1978uk/V9x-Remote-Agent` fork: owner said yes 12-20; fork work, perhaps
    upstream later.
 5. Winstone 96: on ice. First ask Simon his set-up (real-mode drivers, memory manager, cards, disk).
-6. Issue status blocks for #50, #49, #41: drafted 12-20, posted only once the owner approves the wording.
+6. Issue status blocks for #50 and #49: drafted 12-20, posted only once the owner approves the wording.
+   #41 (pace polling) closed 12-20 on the owner's decision: our drivers replaced T130.MPD; 3Com is the fallback.
 
 ## Next, in order (no owner needed)
 
