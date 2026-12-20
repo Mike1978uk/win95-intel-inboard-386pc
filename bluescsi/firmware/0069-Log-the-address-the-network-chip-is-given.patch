@@ -1,0 +1,62 @@
+From bf855c8a4b4b11b010bff78e6e1a6bfc30859a80 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 12:58:09 +0000
+Subject: [PATCH 69/70] Log the address the network chip is given
+
+The receiving line printed the address the chip held before it was
+programmed.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp | 7 ++-----
+ 1 file changed, 2 insertions(+), 5 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index cdc39241..80ac291f 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -50,7 +50,6 @@ static struct {
+     uint8_t ax_code;        // AX88772 variant: 00h 772, 10h 772A, 20h 772B
+     uint8_t daddr, itf;
+     uint8_t ep_in, ep_out, ep_int;
+-    uint8_t mac[6];
+     uint8_t phy;            // PHY address found, 0xFF none
+     uint16_t phy_reg;       // last PHY register read
+     uint8_t step, tries;
+@@ -318,7 +317,6 @@ static void step_done(tuh_xfer_t *x)
+         // Ethernet and Wi-Fi
+         // In the wired self-test the host keeps the DaynaPORT address on Wi-Fi, so the wire takes
+         // it with the locally-administered bit set: one address is never on two ports.
+-        memcpy(peg.mac, s_ctl, 6);
+         platform_network_get_mac(s_mac);
+         if (g_wired_test) s_mac[0] |= 0x02;
+         peg.step = S_SETMAC; set_regs(R_ETHID, s_mac, 6);
+@@ -405,7 +403,7 @@ static void step_done(tuh_xfer_t *x)
+             break;
+         }
+         plog("ADM8515: MAC %02X:%02X:%02X:%02X:%02X:%02X, receiving",
+-             peg.mac[0], peg.mac[1], peg.mac[2], peg.mac[3], peg.mac[4], peg.mac[5]);
++             s_mac[0], s_mac[1], s_mac[2], s_mac[3], s_mac[4], s_mac[5]);
+         peg.step = S_DONE;
+         finish(true, NULL);
+         break;
+@@ -485,7 +483,6 @@ static void ax_step_done(tuh_xfer_t *x)
+     switch (peg.step)
+     {
+     case A_MAC:
+-        memcpy(peg.mac, s_ctl, 6);
+         ax_req(A_PHYID, 0xC0, 0x19, 0, 0, 2, 0);
+         break;
+     case A_PHYID:
+@@ -524,7 +521,7 @@ static void ax_step_done(tuh_xfer_t *x)
+     case A_MEDIUM:
+         if (peg.relink) { peg.relink = false; peg.step = A_DONE; break; }
+         plog("AX88772: MAC %02X:%02X:%02X:%02X:%02X:%02X, receiving",
+-             peg.mac[0], peg.mac[1], peg.mac[2], peg.mac[3], peg.mac[4], peg.mac[5]);
++             s_mac[0], s_mac[1], s_mac[2], s_mac[3], s_mac[4], s_mac[5]);
+         peg.step = A_DONE;
+         finish(true, NULL);
+         break;
+-- 
+2.56.0.windows.4
+
