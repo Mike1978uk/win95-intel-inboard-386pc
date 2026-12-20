@@ -12,14 +12,14 @@ Haiku: every commit and push; Sonnet: research and write-ups). One list: `docs/w
 - DOS agent on the DaynaPORT (.71), 3Com fallback; `bootmode.ps1` switches unattended.
 - Card disk tidy: C: free 240 -> 1,086 MB.
 - Waits audit (`docs/waits_audit_2026_12_20.md`). Simon emailed about Winstone (ledger).
-- X52: polygon / ellipse fills at 16 bpp fixed on the bed (`fb16.c`), see the work list.
+- X52 closed: polygon / ellipse fills at 16 bpp fixed, card-tested, published in `dist/mach8`.
 
 ## Next, in order
 1. **XT-IDE write waits** (#57, owner: "disk really does matter"): `drivers/xtide_mpd/build/XTIDEMP_w35.MPD`
    (both write waits 7000 -> 3500 passes, only change; source edit in `XTIDETR.ASM` uncommitted). On the card:
    M8IDLE settle, `tools/xtsect/XTWRITE.EXE base` (3 rounds, 2 MB, write-through), swap the MPD (back up the
    current one; rollback = DOS boot, copy back), restart, settle, `XTWRITE w35`. Ship if faster and clean.
-2. X52 closed 12-20 on the card (pixels same vs `card_x59_1`, geomean 0.976); `M8X60.DRV` is the card's driver.
+2. X52 closed 12-20 on the card (pixels same vs `card_x59_1`, geomean 0.976); `M8X60.DRV` is the card's driver, published in `dist/mach8` (ed514e53).
 3. **Firmware sw3**: the proxy line taking `GET https://` (uncommitted in `C:\bs\src\src\proxy\proxy_http.c`).
    Flash, test, commit as 0076.
 4. **MicroWeb+**: stock MicroWeb 2.1 first run in DOS on the card (`tools/microweb/stage/` -> `C:\MWEB\`,
