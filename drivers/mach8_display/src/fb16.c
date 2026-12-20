@@ -78,7 +78,9 @@ static int              m8_fb16_nseg;
  * the card, which a send from RAM would overwrite. */
 static HGLOBAL          m8_fb16_fmem;
 static BYTE FAR         *m8_fb16_fine;  /* rows x m8_fb16_nseg */
-static DWORD            m8_fb16_drawn;  /* BIOS tick of the last drawing call */
+/* BIOS tick of the last call that drew, on the screen or off it, or moved the pointer: a refine
+ * takes the bus, and a program drawing into memory bitmaps leaves the screen still. */
+DWORD                   m8_fb16_drawn;
 #define M8_FB16_TICKS   (*(volatile DWORD FAR *)MK_FP( 0x40, 0x6C ))
 #define M8_FB16_STILL   8               /* ticks (55 ms) without drawing before refining */
 #define M8_FB16_FINE_PX 6144L           /* pixels sent a refine call: ~25 ms of bus */
@@ -1453,6 +1455,7 @@ WORD m8_fb16_output( LPPDEVICE lpDestDev, WORD wStyle, WORD wCount, LPPOINT lpPo
     WORD    rc;
     WORD    i;
 
+    m8_fb16_drawn = M8_FB16_TICKS;
     if( (wStyle == OS_SCANLINES || wStyle == OS_POLYSCANLINE) && lpPoints != NULL &&
         wCount >= 1 && m8_fb16_depth == 0 && (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev &&
         m8_fb16_sel == m8_fb16_msel ) {
@@ -1507,6 +1510,7 @@ BOOL m8_fb16_bitblt( LPPDEVICE lpDestDev, WORD wDestX, WORD wDestY, LPPDEVICE lp
 {
     BOOL    rc;
 
+    m8_fb16_drawn = M8_FB16_TICKS;
     if( (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev && (LPVOID)lpSrcDev == (LPVOID)m8_fb16_dev &&
         m8_fb16_sel == m8_fb16_msel &&
         dwRop3 == 0x00CC0020UL && m8_fb16_depth == 0 && (short)wXext > 0 && (short)wYext > 0 ) {
@@ -1542,6 +1546,7 @@ DWORD m8_fb16_pixel( LPPDEVICE lpDestDev, WORD X, WORD Y, DWORD dwPhysColor,
 {
     DWORD   rc;
 
+    m8_fb16_drawn = M8_FB16_TICKS;
     if( lpDrawMode == NULL ) {
         m8_fb16_lim.l = m8_fb16_lim.r = 0;
         m8_fb16_lim_on = 1;

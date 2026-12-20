@@ -289,6 +289,7 @@ extern void __far m8_ov_merge( WORD FAR *src, int y, int l, int r );
 
 /* fb16.c: the 16 bpp modes (640x480, 800x600), a frame buffer in RAM shown dithered. */
 extern int     m8_fb16;
+extern DWORD   m8_fb16_drawn;
 extern RGBQUAD m8_fb16_pal[256];
 extern DWORD   m8_fb16_stat[5];
 extern int  __far m8_fb16_alloc( void );

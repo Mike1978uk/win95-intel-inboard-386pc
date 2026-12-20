@@ -42,7 +42,7 @@ and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does n
 
 | File | What it is | MD5 |
 |---|---|---|
-| `M8DISP.DRV` | the display driver (16-bit); the card runs this file as `M8X52.DRV` | `C48B30DA107F09EB78194E53024314DA` |
+| `M8DISP.DRV` | the display driver (16-bit); the card runs this file as `M8X54.DRV` | `3CD4C3D7DC214892CCE5489EB7C45D47` |
 | `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `69DB1657BDA13D5879DC7F1DE86CC812` |
 | `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither, only while nothing else runs | `C641BCEA62CE05D3CC217C3EA19DABA6` |
 | `BGPAINT.REG` | sets the desktop colour to magenta (RGB 255 0 255) for the current user | |
@@ -50,11 +50,12 @@ and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does n
 | `ATIM8.REG` | puts ATI's driver back | |
 | `M8D3D.INI` | optional settings for DirectX programs; a template with the defaults, the card's own file is shorter (see below) | `712AC560AE93A9C00521E69955A3943A` |
 
-Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom): commit `7da34bc5` plus X52 work and queued styled
-lines that were not committed when the card ran them (`docs/captures/2026-12-03_x52_card/README.md`). `ff2c2371`
-(12-03, "Widen fine cuts per row run, queue dashes") is the commit that followed; no build of any commit reproduces
-these two files byte for byte (checked against `drivers/mach8_display/src/build*`), so the hashes are of the card's copies.
-`M8FINE.EXE` is built from `tools/fb16test/M8FINE.C` (commit `aa017cf`). The driver files have run on the 5160 since
+Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8DISP.DRV`: the commit that adds the 16 bpp
+activity stamps (2026-12-20, M8FINE no longer refines during memory drawing or pointer moves), on the 5160 since
+2026-12-20 (`docs/captures/2026-12-20_bench_noise/README.md`). `M8DD32.DLL`: commit `7da34bc5` plus X52 work not
+committed when the card ran it (`docs/captures/2026-12-03_x52_card/README.md`); no commit reproduces it byte for byte,
+so its hash is of the card's copy.
+`M8FINE.EXE` is built from `tools/fb16test/M8FINE.C` (commit `aa017cf`). `M8DD32.DLL` has run on the 5160 since
 2026-12-03 (boot 586), `M8FINE.EXE` since 2026-12-02. Source licence
 GPL-3.0-or-later; the driver frame is from boxv9x / vmdisp9x (MIT, `drivers/mach8_display/src/LICENSE-MIT.txt`).
 

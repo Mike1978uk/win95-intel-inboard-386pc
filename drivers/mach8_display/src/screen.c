@@ -5319,6 +5319,9 @@ VOID WINAPI __loadds MoveCursor( WORD wAbsX, WORD wAbsY )
 {
     m8_cur_x = wAbsX;
     m8_cur_y = wAbsY;
+    if( m8_fb16 ) {
+        m8_fb16_drawn = *(volatile DWORD FAR *)MK_FP( 0x40, 0x6C );
+    }
     if( m8_busy || (m8_screen == NULL && !m8_fb16) ) {
         m8_cur_pending = 1;
         return;
