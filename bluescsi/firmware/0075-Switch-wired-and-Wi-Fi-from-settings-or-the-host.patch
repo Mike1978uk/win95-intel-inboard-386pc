@@ -1,0 +1,175 @@
+From 9cb96d656d2da04af659ddd510433e9a04e29c90 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 22:19:57 +0000
+Subject: [PATCH] Switch wired and Wi-Fi from settings or the host
+
+Wired and WiFi keys in bluescsi.ini (default on) turn each link off;
+set from the host they apply at once and show in the info reply.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform_network.cpp             | 40 ++++++++++++++++++-
+ .../settings_host.cpp                         |  8 +++-
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  |  5 ++-
+ lib/SCSI2SD/src/firmware/network.h            |  3 ++
+ 4 files changed, 51 insertions(+), 5 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index fcd44368..aa8538ee 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -22,12 +22,17 @@
+ #include "BlueSCSI_settings.h"
+ #include <scsi.h>
+ #include <network.h>
++#include <minIni.h>
+ 
+ extern "C" {
+ 
+ #include <cyw43.h>
+ #include <pico/cyw43_arch.h>
+ #include <pico/unique_id.h>
++
++// Wired=0 / WiFi=0 in bluescsi.ini switch a link off; the host's tray sets them live (settings_host.cpp).
++// Both default on, so a card with neither key behaves as before.
++bool g_net_wired_off, g_net_wifi_off;
+ #ifdef BLUESCSI_PROXY
+ #include "proxy_lwip.h"
+ #include <time.h>
+@@ -197,6 +202,10 @@ int platform_network_init(char *mac)
+ 
+ 	logmsg(" ");
+ 	logmsg("=== Network Initialization ===");
++	g_net_wired_off = ini_getl("SCSI", "Wired", 1, CONFIGFILE) == 0;
++	g_net_wifi_off = ini_getl("SCSI", "WiFi", 1, CONFIGFILE) == 0;
++	if (g_net_wired_off) logmsg("Wired network off in settings");
++	if (g_net_wifi_off) logmsg("Wi-Fi off in settings");
+ 
+ 	memset(wifi_network_list, 0, sizeof(wifi_network_list));
+ 
+@@ -259,6 +268,8 @@ bool platform_network_wifi_join(char *ssid, char *password, bool reconnect)
+ 
+ 	if (!platform_network_supported())
+ 		return false;
++	if (g_net_wifi_off)
++		return false;
+ 
+ 	// Explicit join (e.g. SCSI command with new credentials) resets reconnect state
+ 	if (reconnect)
+@@ -374,7 +385,24 @@ void platform_network_poll()
+ 				platform_network_wifi_join(ssid, scsiDev.boardCfg.wifiPassword, true);
+ 		}
+ 	}
+-	if (wired)
++	// Wi-Fi switched off while joined: leave once; platform_network_wifi_join refuses until it is on again
++	static bool wifi_left;
++	if (g_net_wifi_off != wifi_left)
++	{
++		wifi_left = g_net_wifi_off;
++		if (wifi_left)
++		{
++			logmsg("Wi-Fi switched off");
++			cyw43_wifi_leave(&cyw43_state, CYW43_ITF_STA);
++		}
++		else if (!wired && ssid[0] != '\0')
++		{
++			logmsg("Wi-Fi switched on");
++			last_network_status = CYW43_LINK_DOWN;
++			platform_network_wifi_join(ssid, scsiDev.boardCfg.wifiPassword, true);
++		}
++	}
++	if (wired || g_net_wifi_off)
+ 	{
+ 		cyw43_arch_poll();
+ #ifdef BLUESCSI_PROXY
+@@ -534,6 +562,7 @@ void platform_network_poll()
+ // A wired USB adapter, when one is linked, carries every frame instead of Wi-Fi.
+ // Builds without one get these.
+ __attribute__((weak)) bool usb_eth_active() { return false; }
++__attribute__((weak)) uint8_t usb_eth_daddr() { return 0; }
+ __attribute__((weak)) int usb_eth_send(const uint8_t *buf, size_t len) { (void)buf; (void)len; return -1; }
+ 
+ void platform_network_get_mac(uint8_t *mac)
+@@ -816,7 +845,16 @@ char * platform_network_wifi_bssid()
+ 	return bssid;
+ }
+ 
++uint8_t platform_network_wifi_link_flags();
++
+ uint8_t platform_network_wifi_flags()
++{
++	uint8_t off = (g_net_wired_off ? WIFI_NETWORK_FLAG_WIRED_OFF : 0) | (g_net_wifi_off ? WIFI_NETWORK_FLAG_WIFI_OFF : 0)
++	            | (usb_eth_daddr() ? WIFI_NETWORK_FLAG_WIRED_HERE : 0);
++	return off | platform_network_wifi_link_flags();
++}
++
++uint8_t platform_network_wifi_link_flags()
+ {
+ 	// The host's tray shows which link carries its traffic; Wi-Fi is left while this is set
+ 	if (usb_eth_active())
+diff --git a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+index 822a1043..79cf023e 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+@@ -21,7 +21,8 @@ static bool key_secret(const char *k, int n)
+ }
+ 
+ // Settings the host may set: switches and the headset's address, never anything that moves a disk
+-static const char *const s_settable[] = { "Bluetooth", "BluetoothTone", "BluetoothDevice", "DockSound", "Debug" };
++static const char *const s_settable[] = { "Bluetooth", "BluetoothTone", "BluetoothDevice", "DockSound", "Debug", "Wired", "WiFi" };
++extern bool g_net_wired_off, g_net_wifi_off;
+ 
+ extern "C" bool settings_name_protected(const char *name)
+ {
+@@ -81,7 +82,10 @@ extern "C" int settings_set(const uint8_t *in, int len)
+         return -1;
+     }
+     bool ok = ini_puts("SCSI", buf, val, CONFIGFILE) == 1;
+-    logmsg("Settings: ", buf, " = ", val, ok ? " from the host, applies at the next start" : " from the host, write failed");
++    // The link switches apply at once; the rest at the next start
++    bool live = strcasecmp(buf, "Wired") == 0 || strcasecmp(buf, "WiFi") == 0;
++    if (ok && live) *(strcasecmp(buf, "Wired") == 0 ? &g_net_wired_off : &g_net_wifi_off) = (val[0] == '0');
++    logmsg("Settings: ", buf, " = ", val, !ok ? " from the host, write failed" : live ? " from the host, applied" : " from the host, applies at the next start");
+     return ok ? 0 : -1;
+ }
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index f7233f3e..5607b51c 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -642,7 +642,8 @@ static void tx_kick()
+ 
+ // The address of the network chip this driver holds, 0 for none
+ extern "C" uint8_t usb_eth_daddr() { return peg.daddr; }
+-extern "C" bool usb_eth_active() { return peg.up && peg.link && !peg.sick && !g_wired_test; }
++extern bool g_net_wired_off;
++extern "C" bool usb_eth_active() { return peg.up && peg.link && !peg.sick && !g_wired_test && !g_net_wired_off; }
+ 
+ static int eth_queue(const uint8_t *buf, size_t len)
+ {
+@@ -764,7 +765,7 @@ static void wired_test_report(uint32_t now)
+ 
+ static void rx_deliver(const uint8_t *f, uint16_t flen)
+ {
+-    if (!peg.link) return;
++    if (!peg.link || g_net_wired_off) return;   // switched off: the wire's frames never reach the host
+     if (g_wired_test) wired_test_rx(f, flen);
+     else platform_network_frame_in(f, flen);
+ }
+diff --git a/lib/SCSI2SD/src/firmware/network.h b/lib/SCSI2SD/src/firmware/network.h
+index a7fd60d0..aa8be135 100644
+--- a/lib/SCSI2SD/src/firmware/network.h
++++ b/lib/SCSI2SD/src/firmware/network.h
+@@ -55,6 +55,9 @@ struct __attribute__((packed)) wifi_network_entry {
+ #define WIFI_NETWORK_FLAG_AUTH 0x1
+ #define WIFI_NETWORK_FLAG_WIRED 0x80	// current-network info only: a wired adapter has the link
+ #define WIFI_NETWORK_FLAG_REFUSED 0x40	// current-network info only: the saved key was refused twice running
++#define WIFI_NETWORK_FLAG_WIFI_OFF 0x20	// current-network info only: Wi-Fi switched off (WiFi=0)
++#define WIFI_NETWORK_FLAG_WIRED_OFF 0x10	// current-network info only: wired switched off (Wired=0)
++#define WIFI_NETWORK_FLAG_WIRED_HERE 0x08	// current-network info only: a wired adapter is attached, link or not
+ 	uint8_t _padding;
+ };
+ 
+-- 
+2.56.0.windows.4
+

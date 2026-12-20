@@ -38,6 +38,10 @@
 #define FLAG_WIRED      0x80    /* info reply only: the BlueSCSI's wired adapter has the link (firmware 0037) */
 #define FLAG_REFUSED    0x40    /* info reply only: the saved key was refused twice running (firmware 0067) */
 #define STATE_UP        0x80    /* info reply state: the link is up, not just joining (firmware 0068) */
+#define FLAG_WIFI_OFF   0x20    /* info reply only: Wi-Fi switched off, WiFi=0 (firmware 0075) */
+#define FLAG_WIRED_OFF  0x10    /* info reply only: wired switched off, Wired=0 (firmware 0075) */
+#define FLAG_WIRED_HERE 0x08    /* info reply only: a wired adapter is attached (firmware 0075) */
+#define SETTING_SET     0x51    /* 1Ch 51h: one "Key=Value" into bluescsi.ini; Wired and WiFi apply at once */
 #define DOCK_STATUS     0x40    /* 1Ch 40h: the dock's devices (firmware usb_dock.cpp dock_status) */
 #define DOCK_LEN        64
 
@@ -45,10 +49,12 @@
 #define WM_DONE         (WM_APP + 2)
 #define ID_PAUSE        100
 #define ID_SCAN         101
+#define ID_WIRED        102
+#define ID_WIFI         103
 #define ID_NET          200
 #define REFRESH_MS      30000
 
-enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME };
+enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH };
 
 typedef struct {
     char ssid[65];
@@ -79,6 +85,8 @@ static char     pend_ssid[64];     /* a join waiting for its outcome */
 /* Written by the worker, read by the UI after WM_DONE. */
 static NET      cur;
 static int      linked, wired, paused, found = 1, scanned;
+static int      link_off;          /* FLAG_WIRED_OFF | FLAG_WIFI_OFF from the info reply */
+static char     switch_req[16];    /* "Wired=0" etc., written by the UI while busy is 0 */
 /* From the dock status: devices up and attached (bit 0 serial, 1 printer, 2 sound), headset playing.
  * Attached is reported by firmware 0064 on; older firmware reports none, and up counts as attached. */
 static int      dock_up, dock_att, headset, fw_events;
@@ -154,6 +162,7 @@ static void do_info( void )
     cur.state = 0;
     cur.flags = 0;
     if( linked ) get_entry( &cur, &obuf[HDR + 2] );
+    link_off = cur.flags & (FLAG_WIRED_OFF | FLAG_WIFI_OFF | FLAG_WIRED_HERE);
     wired = linked && (cur.flags & FLAG_WIRED);
     /* The driver says "joined" from the moment a join starts, with a signal of 0: connected is bit 7
        of the state (firmware 0068), else joined with a real signal. */
@@ -221,6 +230,15 @@ static void do_join( void )
     do_info();
 }
 
+/* Wired or Wi-Fi on or off: the BlueSCSI saves it and applies it at once. */
+static void do_switch( void )
+{
+    if( wifi( SETTING_SET, 2, lstrlenA( switch_req ), (const BYTE *)switch_req ) < 0 )
+        lstrcpyA( last_error, "The BlueSCSI refused the switch (older firmware?)." );
+    Sleep( 2000 );                      /* a leave or join takes a moment to show */
+    do_info();
+}
+
 /* Receiver on or off (DaynaPORT command 0E, CDB[5] bit 7). */
 static void receiver( int on )
 {
@@ -266,6 +284,7 @@ static DWORD WINAPI worker( LPVOID unused )
         case JOB_JOIN:   do_join(); break;
         case JOB_PAUSE:  do_pause( 1 ); break;
         case JOB_RESUME: do_pause( 0 ); break;
+        case JOB_SWITCH: do_switch(); break;
         }
         InterlockedExchange( (LONG *)&busy, 0 );
         PostMessageA( wnd, WM_DONE, job, 0 );
@@ -487,6 +506,7 @@ static void show_menu( void )
         if( paused ) lstrcpyA( line, "Network paused" );
         else if( wired ) lstrcpyA( line, "Connected: wired Ethernet" );
         else if( linked ) wsprintfA( line, "Connected: %.40s (%d dBm, ch %u)", cur.ssid, cur.rssi, cur.channel );
+        else if( link_off & FLAG_WIFI_OFF ) lstrcpyA( line, "Not connected: Wi-Fi off" );
         else if( cur.flags & FLAG_REFUSED ) wsprintfA( line, "Not connected: key for %.40s refused", cur.ssid );
         else lstrcpyA( line, "Not connected" );
         AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
@@ -496,17 +516,25 @@ static void show_menu( void )
         }
         AppendMenuA( m, MF_SEPARATOR, 0, NULL );
         AppendMenuA( m, MF_STRING, ID_PAUSE, paused ? "&Resume network" : "&Pause network" );
+        /* only what is there: the wired switch needs an adapter, on the dock or alone */
+        if( link_off & FLAG_WIRED_HERE )
+            AppendMenuA( m, MF_STRING | (link_off & FLAG_WIRED_OFF ? 0 : MF_CHECKED) | (busy ? MF_GRAYED : 0),
+                         ID_WIRED, "&Wired network" );
+        AppendMenuA( m, MF_STRING | (link_off & FLAG_WIFI_OFF ? 0 : MF_CHECKED) | (busy ? MF_GRAYED : 0),
+                     ID_WIFI, "Wi-&Fi" );
         AppendMenuA( m, MF_SEPARATOR, 0, NULL );
-        if( nnets ) {
-            DWORD age = (GetTickCount() - scan_tick) / 60000;
-            if( age ) wsprintfA( line, "Seen %lu min ago:", age ); else lstrcpyA( line, "Seen just now:" );
-            AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
+        if( !(link_off & FLAG_WIFI_OFF) ) {     /* nothing to scan or join with the radio off */
+            if( nnets ) {
+                DWORD age = (GetTickCount() - scan_tick) / 60000;
+                if( age ) wsprintfA( line, "Seen %lu min ago:", age ); else lstrcpyA( line, "Seen just now:" );
+                AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
+            }
+            for( i = 0; i < nnets; i++ )        /* drawn by WM_DRAWITEM, with the dot */
+                AppendMenuA( m, MF_OWNERDRAW | (paused ? MF_GRAYED : 0), ID_NET + i, (LPCSTR)(INT_PTR)i );
+            if( scanned && !nnets ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "No networks found" );
+            AppendMenuA( m, MF_STRING | (busy || paused ? MF_GRAYED : 0), ID_SCAN,
+                         busy ? "Working..." : "&Scan for networks" );
         }
-        for( i = 0; i < nnets; i++ )        /* drawn by WM_DRAWITEM, with the dot */
-            AppendMenuA( m, MF_OWNERDRAW | (paused ? MF_GRAYED : 0), ID_NET + i, (LPCSTR)(INT_PTR)i );
-        if( scanned && !nnets ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "No networks found" );
-        AppendMenuA( m, MF_STRING | (busy || paused ? MF_GRAYED : 0), ID_SCAN,
-                     busy ? "Working..." : "&Scan for networks" );
     }
     if( last_error[0] ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, last_error );
 
@@ -518,6 +546,10 @@ static void show_menu( void )
 
     if( cmd == ID_PAUSE ) {
         start( paused ? JOB_RESUME : JOB_PAUSE );
+    } else if( (cmd == ID_WIRED || cmd == ID_WIFI) && !busy ) {
+        int now_off = link_off & (cmd == ID_WIRED ? FLAG_WIRED_OFF : FLAG_WIFI_OFF);
+        wsprintfA( switch_req, "%s=%d", cmd == ID_WIRED ? "Wired" : "WiFi", now_off ? 1 : 0 );
+        start( JOB_SWITCH );
     } else if( cmd == ID_SCAN ) {
         start( JOB_SCAN );
     } else if( cmd >= ID_NET && cmd < ID_NET + nnets && !busy ) {
