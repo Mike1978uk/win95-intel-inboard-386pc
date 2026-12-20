@@ -43,7 +43,7 @@ and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does n
 
 | File | What it is | MD5 |
 |---|---|---|
-| `M8DISP.DRV` | the display driver (16-bit); the card runs this file as `M8X59.DRV` | `96E0CB044B535296607DE85325CB50F0` |
+| `M8DISP.DRV` | the display driver (16-bit); the card runs this file as `M8X60.DRV` | `2F9A25126678835F13DF91056D9FDC43` |
 | `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `69DB1657BDA13D5879DC7F1DE86CC812` |
 | `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither, only while nothing else runs | `1BE1269564B028114728C7E9232BB2E8` |
 | `M8FINE.VXD` | goes with `M8FINE.EXE`: the driver wakes it through this, so it does not ask on a timer | `A7A5BED7FF62C0CA9A34244798CD0F9B` |
@@ -52,9 +52,9 @@ and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does n
 | `ATIM8.REG` | puts ATI's driver back | |
 | `M8D3D.INI` | optional settings for DirectX programs; a template with the defaults, the card's own file is shorter (see below) | `712AC560AE93A9C00521E69955A3943A` |
 
-Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8DISP.DRV`: the commit that wakes M8FINE by
-event (2026-12-20; M8FINE also holds off while anything draws or the pointer moves), on the 5160 since 2026-12-20
-(`docs/captures/2026-12-20_m8fine_wake/README.md`). `M8DD32.DLL`: commit `7da34bc5` plus X52 work not
+Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8DISP.DRV`: commit `b7f48466`, polygon and ellipse
+fills at 16 bpp reach the screen (on the 5160 since 2026-12-20: bench pixels same as `M8X59` in every test;
+`docs/captures/2026-12-20_x52_poly_bed/README.md`). `M8DD32.DLL`: commit `7da34bc5` plus X52 work not
 committed when the card ran it (`docs/captures/2026-12-03_x52_card/README.md`); no commit reproduces it byte for byte,
 so its hash is of the card's copy.
 `M8FINE.EXE` and `M8FINE.VXD` are built from `tools/fb16test/M8FINE.C` and `M8FINEV.ASM` (`build_fine.ps1`), in the
