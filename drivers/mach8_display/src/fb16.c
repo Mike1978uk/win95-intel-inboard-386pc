@@ -1473,6 +1473,62 @@ static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPR
                         m8_fb16_any_fine( box.l, box.t, box.r, box.b ) );
 }
 
+/* The box a scanline list's spans cover, clipped to the screen: added to the dirty list, so the
+ * access that is open goes out when it closes. Its records are counts and spans, not points. */
+static void m8_fb16_scan_mark( WORD wStyle, WORD wCount, const short FAR *w )
+{
+    M8_FB16_RECT    box;
+    const short FAR *p = w;
+    const short FAR *xs;
+    WORD            recs = wStyle == OS_POLYSCANLINE ? wCount : 1;
+    WORD            n;
+    WORD            i;
+    int             y0;
+    int             y1;
+    int             x0;
+    int             x1;
+    int             any = 0;
+
+    for( ; recs > 0; --recs ) {
+        if( wStyle == OS_POLYSCANLINE ) {
+            n = (WORD)p[0];
+            y0 = p[1];
+            y1 = p[2];
+            xs = p + 3;
+            p += n + 4;
+        } else {
+            n = (WORD)((wCount - 1) * 2);
+            y0 = p[1];
+            y1 = y0 + 1;
+            xs = p + 2;
+        }
+        if( y0 < 0 ) y0 = 0;
+        if( y1 > m8_scr_y ) y1 = m8_scr_y;
+        for( i = 0; y0 < y1 && i + 1 < n; i += 2 ) {
+            x0 = xs[i] < 0 ? 0 : xs[i];
+            x1 = xs[i + 1] > m8_scr_x ? m8_scr_x : xs[i + 1];
+            if( x0 >= x1 ) {
+                continue;
+            }
+            if( !any ) {
+                box.l = x0;
+                box.t = y0;
+                box.r = x1;
+                box.b = y1;
+                any = 1;
+            } else {
+                if( x0 < box.l ) box.l = x0;
+                if( y0 < box.t ) box.t = y0;
+                if( x1 > box.r ) box.r = x1;
+                if( y1 > box.b ) box.b = y1;
+            }
+        }
+    }
+    if( any ) {
+        m8_fb16_add( &box );
+    }
+}
+
 WORD m8_fb16_output( LPPDEVICE lpDestDev, WORD wStyle, WORD wCount, LPPOINT lpPoints,
                      LPPPEN lpPPen, LPPBRUSH lpPBrush, LPDRAWMODE lpDrawMode,
                      LPRECT lpClipRect )
@@ -1491,6 +1547,15 @@ WORD m8_fb16_output( LPPDEVICE lpDestDev, WORD wStyle, WORD wCount, LPPOINT lpPo
                          lpClipRect );
         m8_fb16_lim_on = 0;
         m8_fb16_scan_sent( wStyle, wCount, (const short FAR *)lpPoints, lpClipRect );
+        return( rc );
+    }
+    if( (wStyle == OS_SCANLINES || wStyle == OS_POLYSCANLINE) && lpPoints != NULL &&
+        wCount >= 1 && m8_fb16_depth > 0 && (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev ) {
+        /* Inside GDI's BEGINNSCAN/ENDNSCAN bracket the access is opened once, for the whole
+         * device, and the scanline calls open none: their spans are marked here instead. */
+        rc = DIB_Output( lpDestDev, wStyle, wCount, lpPoints, lpPPen, lpPBrush, lpDrawMode,
+                         lpClipRect );
+        m8_fb16_scan_mark( wStyle, wCount, (const short FAR *)lpPoints );
         return( rc );
     }
     if( wStyle == OS_POLYLINE && lpPoints != NULL && wCount >= 2 && m8_fb16_depth == 0 &&

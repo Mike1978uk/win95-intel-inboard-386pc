@@ -1,0 +1,41 @@
+== bed_after8d  driver m8x49.drv  800x600x16  1980-01-02 00:15  1000 ms
+== x52h  driver m8x49.drv  800x600x16  1980-01-02 00:03  1000 ms
+test             bed_after8d ops/s     x52h ops/s     B/A  pixels
+text_sys                  156.3          155.2    0.99  same
+text_same                 119.8          118.4    0.99  same
+text_gui                  201.6          200.7    1.00  same
+text_varied               147.0          139.4    0.95  same  <--
+fill_small                456.8          465.3    1.02  same
+fill_large                 12.0           11.6    0.96  same
+fill_hatch                 18.6           17.9    0.96  same
+fill_xor                  104.0          102.0    0.98  same
+dstinvert                  18.8           17.8    0.95  same
+blit_small                653.4          631.5    0.97  same
+blit_large                 78.8           77.2    0.98  same
+scroll                     18.8           18.8    1.00  same
+bmp_icon                  227.7          225.5    0.99  same
+bmp_card                   59.9           58.6    0.98  same
+bmp_changing               63.5           62.6    0.99  same
+bmp_large                   5.1            5.2    1.02  same
+dib_8bpp                   14.6           14.4    0.99  same
+stretch_dib                 6.9            6.8    0.98  same
+stretchblt                 15.7           15.4    0.98  same
+mono_bmp                    4.6            4.5    0.98  same
+draw_icon                  54.8           57.1    1.04  same
+scr_to_mem                995.5         1047.8    1.05  same
+mem_to_mem                569.7          586.7    1.03  same
+drag_frame                 11.8           11.6    0.99  same
+lines                      65.2           68.7    1.05  same
+lines_hv                   33.7           33.1    0.98  same
+lines_dash                 69.1           63.4    0.92  same  <--
+rubber_band               103.7          102.0    0.98  same
+setpixel                 1999.7         2265.4    1.13  same
+getpixel                 3726.9         4898.1    1.31  same
+polygon                    12.7            6.2    0.48  same  <--
+rectangle                  90.3           88.8    0.98  same
+floodfill                   2.7            2.8    1.03  same
+cursor_move              2997.1         2914.7    0.97  same
+ellipse                    18.7            8.4    0.45  same  <--
+focus_rect                257.7          270.2    1.05  same
+x52h faster in 4, slower in 4; pixels differ in 0 tests
+geometric mean B/A 0.961
