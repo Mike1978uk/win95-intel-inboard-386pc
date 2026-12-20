@@ -67,7 +67,7 @@ for something else. Candidates, counted before changing:
 - Serial and printer adapters are polled while no program has COM2 or the printer open: poll only when opened.
 - Any fixed-schedule timer that wakes to find nothing to do.
 
-## Round 3: code in RAM (2026-12-21, firmware 0073, build `cold1`)
+## Round 3: code in RAM (2026-12-20, firmware 0073, build `cold1`)
 
 Measured with `arm-none-eabi-size` on `bc1` (0068-0072): `.data` 57,468 B, of which ~48 KB is code placed in RAM by
 upstream's RP2350 linker template (every `.cpp` object, SCSI2SD, SdFat, minIni, CUEParser); heap 151,344 B.
@@ -77,13 +77,13 @@ upstream's RP2350 linker template (every `.cpp` object, SCSI2SD, SdFat, minIni, 
 - `BLUESCSI_COLD_IN_FLASH` (CMake option, default OFF so other hosts keep upstream placement): settings parser,
   CUE sheets, Amiga Wi-Fi, long file names, mode pages, inquiry, diagnostics, geometry, SPI-mode SD driver stay in
   flash. With it: `.data` 34,540 B, **heap 174,272 B (+22.9 KB on `bc1`)**.
-- On the card 12-21: network and BlueSCSI-disk rates unchanged (`docs/captures/2026-12-21_cold1/`). Runtime free heap
+- On the card 12-20: network and BlueSCSI-disk rates unchanged (`docs/captures/2026-12-20_cold1/`). Runtime free heap
   (peaks line, `Debug = 1`) not yet read.
-- Upstream shape (owner, 12-21): placement is fixed at build time, so it is a build option, not a `bluescsi.ini`
+- Upstream shape (owner, 12-20): placement is fixed at build time, so it is a build option, not a `bluescsi.ini`
   setting; run-time defaults for slow PC hosts could become a `System=PC` preset beside upstream's Mac, X68000, NeXT.
 
 
-## Round 4 candidates: memory shared by things that never run together (owner, 12-21)
+## Round 4 candidates: memory shared by things that never run together (owner, 12-20)
 
 Round 1 cut sizes; nothing yet shares. Static buffers on `cold1`, grouped by the rule that keeps them apart:
 
@@ -92,7 +92,7 @@ Round 1 cut sizes; nothing yet shares. Static buffers on `cold1`, grouped by the
   active device: ~16 KB. Precondition: the firmware enforces the rule, not only the tray.
 - **Browser only while used**: proxy `sessions` 17 KB, `rx_buf` 12 KB, `copybuf` 5.8 KB, `frame` 1.5 KB, core 1 TLS
   stack 12 KB = ~48 KB taken at first proxy use and given back after an idle minute, as one block (no fragmentation).
-- **One parallel-port mode at a time** (owner, 12-21): printer (SPP), or a device in EPP or ECP (Zip, LS-120,
+- **One parallel-port mode at a time** (owner, 12-20): printer (SPP), or a device in EPP or ECP (Zip, LS-120,
   webcam) once the dock's parallel chip can do it: each mode's buffers come from the same pool as the printer's
   `s_pring` + `s_work`, chosen by the mode in `bluescsi.ini`, so a faster mode adds code, not RAM.
 - **Headset or dock sound, never both**: the headset should play from `s_sring`, not a buffer of its own; check.

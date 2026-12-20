@@ -1,4 +1,4 @@
-# Card disk tidy: what is on C: and what could leave (2026-12-21)
+# Card disk tidy: what is on C: and what could leave (2026-12-20)
 
 Listing: `DIR C:\ /S /A` on the 5160 through the V9x agent (boot 720), 67 s. C: holds 1,507 MB in 11,346 files;
 **241 MB free**. F: (the BlueSCSI scratch disk `MS-DOS_6`) has ~369 MB free. Nothing has been moved; the owner

@@ -1,8 +1,8 @@
 # An ISA I/O access costs 2.87 us more to start than an ISA memory access
 
-> **Corrected 2026-12-21:** these probes read PIT channel 0 in the BIOS's mode 3, which counts by 2, so every
+> **Corrected 2026-12-20:** these probes read PIT channel 0 in the BIOS's mode 3, which counts by 2, so every
 > absolute time here is double the real one; ratios and conclusions stand. Real I/O: byte 2.750, word 1.916,
-> dword 1.491 us/B ([docs/captures/2026-12-21_iochrdy/](captures/2026-12-21_iochrdy/README.md)).
+> dword 1.491 us/B ([docs/captures/2026-12-20_iochrdy/](captures/2026-12-20_iochrdy/README.md)).
 
 Real 5160, Inboard 386/PC, 2026-09-20, LS-120 powered off. `tools/gen_memwidth_probe.py`,
 512 bytes copied out of an option ROM with `rep movsb` / `movsw` / `movsd`, PIT

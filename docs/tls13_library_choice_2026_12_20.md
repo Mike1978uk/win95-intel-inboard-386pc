@@ -1,4 +1,4 @@
-# TLS 1.3 library choice for the Pico 2 W proxy (2026-12-21)
+# TLS 1.3 library choice for the Pico 2 W proxy (2026-12-20)
 
 Recommendation: mbedTLS 3.6 LTS (Apache-2.0, ships in the pico-sdk, stable TLS 1.3 client, SHA-256 accelerator hook). wolfSSL is the fallback if a measured build of mbedTLS does not fit.
 No source gives a measured per-connection RAM figure for a TLS 1.3 client on either library. Build both on the chip and read the heap before committing.

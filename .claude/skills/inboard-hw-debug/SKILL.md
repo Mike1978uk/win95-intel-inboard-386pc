@@ -7756,7 +7756,7 @@ implementation that has executed outranks the docs and the disassembly).
 
 ## Technique 128: attribute the fixed per-access cost before selling a width win
 
-⛔ **Corrected 2026-12-21 (technique 161): the absolute times in 128 and 128a-d are DOUBLE** - the probes read the PIT
+⛔ **Corrected 2026-12-20 (technique 161): the absolute times in 128 and 128a-d are DOUBLE** - the probes read the PIT
 in the BIOS's mode 3. Real: I/O byte 2.750, word 1.916, dword 1.491 us/B. Ratios and conclusions stand.
 
 The cost model in `docs/xt_bus_optimisation_roadmap.md` is **~3.90 us fixed +
@@ -8695,4 +8695,4 @@ twice the real time, and every ratio still looks right.
   clocks, impossible without wait states; the real 1.07 us is 5.
 - **Correction:** technique 128 and 128d, `docs/iowidth_measured_2026_09_20.md`, `isa_memory_vs_io_2026_09_20.md`,
   M8BUS, M8FIFO, refresh and ZWS probes were run in mode 3: absolute times halve, ratios stand.
-- Evidence: `docs/captures/2026-12-21_iochrdy/`.
+- Evidence: `docs/captures/2026-12-20_iochrdy/`.

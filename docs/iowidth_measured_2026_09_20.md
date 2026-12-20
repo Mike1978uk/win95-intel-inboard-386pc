@@ -1,8 +1,8 @@
 # The third point, measured: dword is worth 44% over byte-wide
 
-> **Corrected 2026-12-21:** these probes read PIT channel 0 in the BIOS's mode 3, which counts by 2, so every
+> **Corrected 2026-12-20:** these probes read PIT channel 0 in the BIOS's mode 3, which counts by 2, so every
 > absolute time here is double the real one; ratios and conclusions stand. Real I/O: byte 2.750, word 1.916,
-> dword 1.491 us/B ([docs/captures/2026-12-21_iochrdy/](captures/2026-12-21_iochrdy/README.md)).
+> dword 1.491 us/B ([docs/captures/2026-12-20_iochrdy/](captures/2026-12-20_iochrdy/README.md)).
 
 Real 5160, Inboard 386/PC, 2026-09-20, LS-120 powered off. `tools/gen_iowidth_probe.py`,
 run through COMrade as `DEBUG < C:\IOWIDTH.SCR`. 512 bytes written to one port

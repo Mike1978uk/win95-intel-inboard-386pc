@@ -1,4 +1,4 @@
-# #43: what a held bus costs (2026-12-21)
+# #43: what a held bus costs (2026-12-20)
 
 ## Already measured on the 5160
 
@@ -24,7 +24,7 @@ What it answers: if time = a + n x c at every width, a fixed per-run cost shows 
 per-access cost as c. A bus that stays fast for short bursts and slows on long ones (refresh, a buffer
 filling) shows as curvature. 86Box models neither, so the card is the only source.
 
-## Result, 2026-12-21 (DOS boot, DOS agent detached job, interrupts off)
+## Result, 2026-12-20 (DOS boot, DOS agent detached job, interrupts off)
 
 | width | us per byte | us per access | intercept |
 |---|---|---|---|

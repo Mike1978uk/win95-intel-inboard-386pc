@@ -1,4 +1,4 @@
-# 2026-12-21: firmware 0073 (`cold1`) against `bc1`, on the 5160
+# 2026-12-20: firmware 0073 (`cold1`) against `bc1`, on the 5160
 
 `tools/bluescsi/ab_rates.ps1`, card at the desktop, dock and cable in, 1 MB each way over the DaynaPORT
 (agent put/get) and to/from the BlueSCSI disk (F:, serial 5A91-4911). Three rounds each, KB/s:

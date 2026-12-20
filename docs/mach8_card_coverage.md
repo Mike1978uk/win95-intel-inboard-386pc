@@ -117,8 +117,8 @@ touching any knob - one DOS run, three costs on the card, against an undecoded-p
    Technique 128d measured memory reads only.
 3. Mach8 ROM reads at C000h, which ROM_SPEED governs. Shadowed? Check first - EGACACHE is off.
 
-(Corrected 2026-12-21: the M8BUS, M8FIFO and refresh times below were read with the PIT in mode 3 and are double;
-ratios stand. `docs/captures/2026-12-21_iochrdy/README.md`.)
+(Corrected 2026-12-20: the M8BUS, M8FIFO and refresh times below were read with the PIT in mode 3 and are double;
+ratios stand. `docs/captures/2026-12-20_iochrdy/README.md`.)
 
 **Measured on the 5160, 2026-10-10** (`tools/gen_m8bus_probe.py`, `docs/captures/2026-10-10_m8bus/`),
 512 bytes each, us per byte:
