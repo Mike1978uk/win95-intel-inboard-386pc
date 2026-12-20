@@ -562,7 +562,7 @@ LONG WINAPI __loadds Control( LPVOID lpDevice, UINT function, LPVOID lpInput, LP
         return( 1 );
     }
     if( function == M8_ESC_FB16FINE && lpOutput != NULL && m8_fb16 ) {
-        m8_fb16_refine( (DWORD FAR *)lpOutput );
+        m8_fb16_refine( (DWORD FAR *)lpOutput, lpInput != NULL && *(DWORD FAR *)lpInput == 1 );
         return( 1 );
     }
     if( function == M8_ESC_FB16CHECK && lpOutput != NULL && m8_fb16 ) {

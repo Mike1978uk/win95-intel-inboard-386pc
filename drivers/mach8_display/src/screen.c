@@ -1746,7 +1746,7 @@ static void m8_px_touch( LPVOID dev, WORD why )
 static void m8_px_touch_dest( LPVOID dev, WORD why )
 {
     if( m8_fb16 ) {
-        m8_fb16_drawn = *(volatile DWORD FAR *)MK_FP( 0x40, 0x6C );
+        m8_fb16_active( 0 );
     }
     if( dev != NULL ) {
         m8_bc_forget( dev );

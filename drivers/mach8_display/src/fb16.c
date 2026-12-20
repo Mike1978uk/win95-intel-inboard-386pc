@@ -85,6 +85,30 @@ DWORD                   m8_fb16_drawn;
 #define M8_FB16_STILL   8               /* ticks (55 ms) without drawing before refining */
 #define M8_FB16_FINE_PX 6144L           /* pixels sent a refine call: ~25 ms of bus */
 
+/* M8FINE sleeps on an event once a pass finds nothing to do, and M8FINE.VXD sets it when the
+ * driver next draws: asking on a timer would cost the bus while the screen is still. The VxD
+ * stays loaded once M8FINE has loaded it, so the address found here stays good. */
+static DWORD            m8_fine_vxd;
+static BYTE             m8_fine_armed;
+static BYTE             m8_fine_work;   /* a piece lost its fine dither since the pass ended */
+static const char       m8_fine_name[8] = { 'M', '8', 'F', 'I', 'N', 'E', ' ', ' ' };
+static DWORD m8_fine_find( unsigned ax, unsigned bx, const char FAR *name );
+#pragma aux m8_fine_find = "int 2Fh" "mov ax, di" "mov dx, es" parm [ax] [bx] [es di] value [dx ax];
+static void m8_fine_ring( void );
+#pragma aux m8_fine_ring = "call dword ptr m8_fine_vxd" modify [ax bx cx dx si di es];
+
+/* Every call that draws, except the pointer's (it may run at interrupt time, and moves no
+ * pixel a refine would resend). M8FINE is woken only once a piece has lost its fine dither,
+ * at the next call on the screen: memory drawing and screen reads leave it nothing to do. */
+void m8_fb16_active( int screen )
+{
+    m8_fb16_drawn = M8_FB16_TICKS;
+    if( screen && m8_fine_armed && m8_fine_work ) {
+        m8_fine_armed = 0;
+        m8_fine_ring();
+    }
+}
+
 /* The background store. In 16 bpp mode GDI draws in RAM, so video memory off
  * the screen holds only the pointer's corner (x >= 992, m8.h). At 800x600 the
  * rest keeps a copy of what the card shows, piece by piece, with each piece's
@@ -418,7 +442,7 @@ static void m8_fb16_forget( int l, int t, int r, int b )
         for( s = s0; s <= s1; ++s ) {
             m8_fb16_hash[(long)y * m8_fb16_nseg + s] = 0;
             if( m8_fb16_fine != NULL ) {
-                m8_fb16_fine[(long)y * m8_fb16_nseg + s] = 0;
+                m8_fb16_fine[(long)y * m8_fb16_nseg + s] = 0;   /* no work: never refined */
             }
         }
     }
@@ -523,6 +547,7 @@ static void m8_fb16_known( int l, int t, int r, int b, WORD c )
             m8_fb16_hash[(long)y * m8_fb16_nseg + s] = h;
             if( m8_fb16_fine != NULL ) {
                 m8_fb16_fine[(long)y * m8_fb16_nseg + s] = 0;
+                m8_fine_work = 1;
             }
         }
     }
@@ -1134,7 +1159,7 @@ static VOID WINAPI __loadds m8_fb16_end( LPPDEVICE lpDevice, WORD wFlags )
     int k;
 
     DIB_EndAccess( lpDevice, wFlags );
-    m8_fb16_drawn = M8_FB16_TICKS;
+    m8_fb16_active( 1 );
     if( m8_fb16_depth > 0 && --m8_fb16_depth == 0 ) {
         /* GDI draws in the frame buffer only. With the back buffer on show, what it
          * drew is not visible, and a send would read the back buffer's RAM, which a
@@ -1455,7 +1480,7 @@ WORD m8_fb16_output( LPPDEVICE lpDestDev, WORD wStyle, WORD wCount, LPPOINT lpPo
     WORD    rc;
     WORD    i;
 
-    m8_fb16_drawn = M8_FB16_TICKS;
+    m8_fb16_active( (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev );
     if( (wStyle == OS_SCANLINES || wStyle == OS_POLYSCANLINE) && lpPoints != NULL &&
         wCount >= 1 && m8_fb16_depth == 0 && (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev &&
         m8_fb16_sel == m8_fb16_msel ) {
@@ -1510,7 +1535,7 @@ BOOL m8_fb16_bitblt( LPPDEVICE lpDestDev, WORD wDestX, WORD wDestY, LPPDEVICE lp
 {
     BOOL    rc;
 
-    m8_fb16_drawn = M8_FB16_TICKS;
+    m8_fb16_active( (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev );
     if( (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev && (LPVOID)lpSrcDev == (LPVOID)m8_fb16_dev &&
         m8_fb16_sel == m8_fb16_msel &&
         dwRop3 == 0x00CC0020UL && m8_fb16_depth == 0 && (short)wXext > 0 && (short)wYext > 0 ) {
@@ -1546,7 +1571,7 @@ DWORD m8_fb16_pixel( LPPDEVICE lpDestDev, WORD X, WORD Y, DWORD dwPhysColor,
 {
     DWORD   rc;
 
-    m8_fb16_drawn = M8_FB16_TICKS;
+    m8_fb16_active( (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev );
     if( lpDrawMode == NULL ) {
         m8_fb16_lim.l = m8_fb16_lim.r = 0;
         m8_fb16_lim_on = 1;
@@ -1913,6 +1938,7 @@ static int __far m8_fb16_changed( int y, int l, int r, int *cl, int *cr )
         }
         if( k != 0 && f != NULL ) {
             f[s] = k == 1 && (g[s] & M8_FB16_BG_FINE) != 0;
+            m8_fine_work |= f[s] == 0 && h[s] != 0;
         }
     }
     return( 0 );
@@ -2100,7 +2126,7 @@ int __far m8_fb16_box_far( int l, int t, int r, int b, int FAR *box, WORD FAR *c
 static int      m8_fb16_fine_y;
 static int      m8_fb16_fine_left;      /* pieces made fine since the pass began */
 
-void __far m8_fb16_refine( DWORD FAR *out )
+void __far m8_fb16_refine( DWORD FAR *out, int wake )
 {
     BYTE    *coarse = m8_fb16_band;
     BYTE    *fine = m8_fb16_band + M8_FB16_MAXW;
@@ -2109,6 +2135,12 @@ void __far m8_fb16_refine( DWORD FAR *out )
     int     y;
 
     out[0] = out[1] = out[2] = out[3] = 0;
+    if( wake && m8_fine_vxd == 0 ) {
+        m8_fine_vxd = m8_fine_find( 0x1684, 0, m8_fine_name );
+        if( m8_fine_vxd == (DWORD)(const char FAR *)m8_fine_name ) {
+            m8_fine_vxd = 0;            /* ES:DI came back as passed: no such lookup */
+        }
+    }
     if( m8_fb16_hash == NULL || m8_fb16_fine == NULL || m8_fb16_sending || m8_fb16_depth ||
         m8_fb16_sel != m8_fb16_msel || m8_ov.on ||
         M8_FB16_TICKS - m8_fb16_drawn < M8_FB16_STILL ) {
@@ -2128,7 +2160,10 @@ void __far m8_fb16_refine( DWORD FAR *out )
         if( m8_fb16_fine_y >= m8_scr_y ) {
             m8_fb16_fine_y = 0;
             if( m8_fb16_fine_left == 0 ) {
-                out[3] = 1;
+                /* 2: armed, M8FINE waits for the event; 1: it asks again later */
+                m8_fine_armed = wake && m8_fine_vxd != 0;
+                m8_fine_work = 0;
+                out[3] = m8_fine_armed ? 2 : 1;
                 break;
             }
             m8_fb16_fine_left = 0;
@@ -2208,7 +2243,7 @@ void m8_fb16_batch( const WORD FAR *in, DWORD FAR *out )
     /* Registers are written afresh at each flip: the shadows have been found
      * stale here (a black fill drawn white), cause not yet found. */
     m8_hw_forget();
-    m8_fb16_drawn = M8_FB16_TICKS;
+    m8_fb16_active( 1 );
     for( n = in[0]; n > 0; --n, e += 6 ) {
         l = (short)e[1] < 0 ? 0 : (short)e[1];
         t = (short)e[2] < 0 ? 0 : (short)e[2];
