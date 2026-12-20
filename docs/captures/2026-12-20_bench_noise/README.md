@@ -13,8 +13,9 @@ Card, 800x600x16, M8BENCH through `tools/m8_card_cycle.ps1 -BenchOnly`, each bat
 `mem_to_mem` draws into memory bitmaps and `cursor_move` only moves the pointer, so the screen stays still and
 the driver let M8FINE refine (25 ms of sends a call) during them. The driver now counts every blit, output, pixel
 call and pointer move as activity (`m8_fb16_drawn`), not only screen drawing. Pixels same in all 36 tests.
-`m8x54` is `m8x53` with an unused read-back path removed (below), built from the commit; its bench is in
-`bench_x54.txt`.
+`m8x54` is `m8x53` with an unused read-back path removed (below), built from the commit (`bench_x54.txt`).
+`m8x55` adds text, DIB and stretch entries (retro 12-20 W5): against `m8x54` geomean 0.995, pixels same
+(`bench_x55.txt`); published.
 
 ## Full-screen read-back at 16 bpp (X54)
 

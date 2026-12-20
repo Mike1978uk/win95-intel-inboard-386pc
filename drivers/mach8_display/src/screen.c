@@ -1741,9 +1741,13 @@ static void m8_px_touch( LPVOID dev, WORD why )
     }
 }
 
-/* The touch at an entry that draws into dev: its RAM is about to change. */
+/* The touch at an entry that draws into dev: its RAM is about to change. At 16 bpp, drawing on or off
+ * the screen also holds M8FINE's refine off (fb16.c m8_fb16_drawn). */
 static void m8_px_touch_dest( LPVOID dev, WORD why )
 {
+    if( m8_fb16 ) {
+        m8_fb16_drawn = *(volatile DWORD FAR *)MK_FP( 0x40, 0x6C );
+    }
     if( dev != NULL ) {
         m8_bc_forget( dev );
     }
