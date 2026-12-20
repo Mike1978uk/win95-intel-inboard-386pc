@@ -37,6 +37,7 @@
 #define FLAG_AUTH       0x01
 #define FLAG_WIRED      0x80    /* info reply only: the BlueSCSI's wired adapter has the link (firmware 0037) */
 #define FLAG_REFUSED    0x40    /* info reply only: the saved key was refused twice running (firmware 0067) */
+#define STATE_UP        0x80    /* info reply state: the link is up, not just joining (firmware 0068) */
 #define DOCK_STATUS     0x40    /* 1Ch 40h: the dock's devices (firmware usb_dock.cpp dock_status) */
 #define DOCK_LEN        64
 
@@ -154,6 +155,9 @@ static void do_info( void )
     cur.flags = 0;
     if( linked ) get_entry( &cur, &obuf[HDR + 2] );
     wired = linked && (cur.flags & FLAG_WIRED);
+    /* The driver says "joined" from the moment a join starts, with a signal of 0: connected is bit 7
+       of the state (firmware 0068), else joined with a real signal. */
+    if( linked && !(cur.state & STATE_UP) && ((cur.state & 0x0F) != 9 || cur.rssi >= 0) ) linked = 0;
     if( !linked || wired || !cur.ssid[0] ) linked = 0;
     {
         BYTE cdb[6] = { WIFI_CMD, DOCK_STATUS, 0, 0, DOCK_LEN, 0 };

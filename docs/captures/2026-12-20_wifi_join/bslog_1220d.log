@@ -1,0 +1,188 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 19 2026 12:35:44
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+[10ms] Bootloader version: Dec  7 2026 14:59:00 BlueSCSI
+[10ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[36ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[12ms] Reclock Pico 2/2W based boards to standardized speed
+[12ms] Initial Clock set to 150MHz
+[12ms] Reclocking the MCU to 155MHz
+[12ms] Setting the SDIO clock to 26MHz
+[12ms] After reclocking, system reports clock set to 155MHz
+[569ms]  
+[569ms] === SD Card Info ===
+[569ms] SD card detected, exFAT volume size: 7446 MB
+[569ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[613ms] -- Quirks = 0
+[613ms] -- EnableLUNs = Yes
+[618ms] 
+[618ms] === Global Config ===
+[618ms] Reading configuration from bluescsi.ini
+[663ms] -- Quirks = 0
+[663ms] -- EnableLUNs = Yes
+[665ms] -- WiFiSSID = [ssid]
+[667ms] -- WiFiPassword = [set]
+[668ms] 
+[668ms] === Finding images ===
+[929ms] === Finding images in / ===
+[953ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[955ms] ---- Configuring as disk drive
+[967ms] === Finding hosted LUN images in / ===
+[1012ms] == Opening /TLS52.hda for ID:0 LUN:0
+[1014ms] ---- Configuring as TLS based on image name
+[1014ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[1060ms] == Opening /NE51.hda for ID:1 LUN:0
+[1062ms] ---- Configuring as network based on image name
+[1062ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[1072ms] 
+[1072ms] == Platform supports ROM drive up to 2848 kB
+[1072ms]  
+[1072ms] === Configured SCSI Devices ===
+[1072ms] Slot 0 is ID 5 LUN 2:
+[1072ms] ID: 0, Type: TLS
+[1072ms] Slot 1 is ID 5 LUN 1:
+[1072ms] ID: 1, Type: Network
+[1072ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1276ms]  
+[1276ms] === Network Initialization ===
+[1993ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[1993ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[2153ms] Free memory before Bluetooth: 150200 bytes
+[2725ms] TLS: loaded 33 root certificates from cacerts.pem
+[2725ms] 
+[2762ms] Clock set to: 155MHz
+[2762ms] Initialization complete!
+[2766ms] Disabling status LED
+[2766ms] USB host: running
+[2766ms] USB: 1 interrupts in 2766 ms
+[2766ms] USB port: device connected, full speed
+[2777ms] INFO: Pico Voltage: 3.284V.
+[3766ms] USB: 82 interrupts in 1000 ms
+[4145ms] AX88772: chip code 10, PHY at 10
+[4530ms] AX88772: 100 Mbit/s, full duplex
+[4531ms] AX88772: MAC 00:80:19:8B:9E:8F, receiving
+[4531ms] USB 1: attached 0B95:772A
+[4534ms] USB 1: manufacturer "ASIX Elec. Corp."
+[4537ms] USB 1: product "AX88772 "
+[4541ms] USB 1: config 1, 1 interface(s), 250 mA
+[4541ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4541ms] USB 1:     ep 81 interrupt, 8 bytes
+[4541ms] USB 1:     ep 82 bulk, 64 bytes
+[4541ms] USB 1:     ep 03 bulk, 64 bytes
+[4623ms] AX88772: first status A1 00 08 00 00 00 00 00
+[4721ms] USB: took back 1 buffer(s) left busy in 4721 ms
+[4766ms] USB: 715 interrupts in 1000 ms
+[5082ms] USB 3: attached 067B:2305
+[5082ms] USB 3: manufacturer "Prolific Technology Inc."
+[5083ms] USB 3: product "IEEE-1284 Controller"
+[5083ms] USB: 1 data-sequence error(s) in 5083 ms, transfer failed and retried by its driver
+[5084ms] USB 3: configuration descriptor read failed
+[5336ms] USB 4: attached 067B:2303
+[5337ms] USB 4: manufacturer "Prolific Technology Inc. "
+[5337ms] USB 4: product "USB-Serial Controller D"
+[5337ms] USB 4: config 1, 1 interface(s), 100 mA
+[5338ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[5338ms] USB 4:     ep 81 interrupt, 10 bytes
+[5338ms] USB 4:     ep 02 bulk, 64 bytes
+[5338ms] USB 4:     ep 83 bulk, 64 bytes
+[5591ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[5591ms] USB 5: attached 0D8C:0105
+[5592ms] USB 5: manufacturer "C-Media Electronics Inc.??????"
+[5593ms] USB 5: product "USB Multimedia Audio Device?????????????????????????????????"
+[5593ms] USB 5: config 1, 4 interface(s), 500 mA
+[5593ms] USB 5:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[5593ms] USB 5:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[5593ms] USB 5:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[5593ms] USB 5:     ep 01 iso, 200 bytes
+[5593ms] USB 5:   if 2 alt 0: class 01/02/00, 0 endpoint(s)
+[5593ms] USB 5:   if 2 alt 1: class 01/02/00, 1 endpoint(s)
+[5593ms] USB 5:     ep 82 iso, 200 bytes
+[5594ms] USB 5:   if 3 alt 0: class 03/00/00, 1 endpoint(s)
+[5594ms] USB 5:     ep 87 interrupt, 16 bytes
+[5721ms] USB: took back 3 buffer(s) left busy in 1000 ms
+[5766ms] USB: 2407 interrupts in 1000 ms
+[6766ms] USB: 2006 interrupts in 1000 ms
+[7766ms] USB: 2006 interrupts in 1000 ms
+[8082ms] Parallel: printer port up, setting 1, status 98
+[8339ms] Serial: PL2303 up, 9600 baud
+[8591ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[8766ms] USB: 2353 interrupts in 1000 ms
+[9766ms] USB: 2007 interrupts in 1000 ms
+[10630ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[10766ms] USB: 2045 interrupts in 1000 ms
+[11766ms] USB: 2006 interrupts in 1000 ms
+[12766ms] USB: 2006 interrupts in 1000 ms
+[13766ms] USB: 2007 interrupts in 1000 ms
+[14766ms] USB: 2006 interrupts in 1000 ms
+[15766ms] USB: 2006 interrupts in 1000 ms
+[16766ms] USB: 2006 interrupts in 1000 ms
+[17766ms] USB: 2007 interrupts in 1000 ms
+[18766ms] USB: 2006 interrupts in 1000 ms
+[19766ms] USB: 2006 interrupts in 1000 ms
+[20766ms] USB: 2006 interrupts in 1000 ms
+[21766ms] USB: 2007 interrupts in 1000 ms
+[22766ms] USB: 2006 interrupts in 1000 ms
+[23766ms] USB: 2006 interrupts in 1000 ms
+[24766ms] USB: 2006 interrupts in 1000 ms
+[25766ms] USB: 2007 interrupts in 1000 ms
+[26766ms] USB: 2006 interrupts in 1000 ms
+[27766ms] USB: 2006 interrupts in 1000 ms
+[28766ms] USB: 2006 interrupts in 1000 ms
+[29766ms] USB: 2007 interrupts in 1000 ms
+[30766ms] USB: 2006 interrupts in 1000 ms
+[31766ms] USB: 2006 interrupts in 1000 ms
+[32001ms] Wi-Fi association to "[ssid]" has not completed after 30 seconds, if it does not connect check that "WiFiSecurity" (currently WPA/WPA2 PSK) in bluescsi.ini matches the access point
+[32766ms] USB: 2006 interrupts in 1000 ms
+[33766ms] USB: 2007 interrupts in 1000 ms
+[34766ms] USB: 2006 interrupts in 1000 ms
+[35766ms] USB: 2006 interrupts in 1000 ms
+[36766ms] USB: 2006 interrupts in 1000 ms
+[37153ms] Wi-Fi key refused once by "[ssid]", trying it again in 3 s
+[37766ms] USB: 2007 interrupts in 1000 ms
+[38766ms] USB: 2006 interrupts in 1000 ms
+[39766ms] USB: 2006 interrupts in 1000 ms
+[40766ms] USB: 2006 interrupts in 1000 ms
+[40812ms] Wi-Fi authentication failure connecting to "[ssid]", please check the settings "WiFiPassword" and "WiFiSecurity" (currently WPA/WPA2 PSK) in bluescsi.ini
+[41766ms] USB: 2007 interrupts in 1000 ms
+[42766ms] USB: 2006 interrupts in 1000 ms
+[43766ms] USB: 2006 interrupts in 1000 ms
+[44766ms] USB: 2006 interrupts in 1000 ms
+[45766ms] USB: 2007 interrupts in 1000 ms
+[46766ms] USB: 2006 interrupts in 1000 ms
+[47766ms] USB: 2006 interrupts in 1000 ms
+[48766ms] USB: 2006 interrupts in 1000 ms
+[49766ms] USB: 2007 interrupts in 1000 ms
+[50766ms] USB: 2006 interrupts in 1000 ms
+[51766ms] USB: 2006 interrupts in 1000 ms
+[52766ms] USB: 2006 interrupts in 1000 ms
+[53766ms] USB: 2007 interrupts in 1000 ms
+[54766ms] USB: 2006 interrupts in 1000 ms
+[55766ms] USB: 2006 interrupts in 1000 ms
+[56766ms] USB: 2006 interrupts in 1000 ms
+[57766ms] USB: 2007 interrupts in 1000 ms
+[58766ms] USB: 2006 interrupts in 1000 ms
+[59766ms] USB: 2006 interrupts in 1000 ms
+[529237ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[529262ms] Disassociated from Wi-Fi SSID "[ssid]"
+[529262ms] Disassociated from Wi-Fi SSID "[ssid]"
+[539238ms] Attempting Wi-Fi reconnection to "[ssid]" (attempt 1)
+[539916ms] Wi-Fi key refused once by "[ssid]", trying it again in 3 s
+[540797ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[543589ms] Wi-Fi authentication failure connecting to "[ssid]", please check the settings "WiFiPassword" and "WiFiSecurity" (currently WPA/WPA2 PSK) in bluescsi.ini
+[544481ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[582251ms] Connecting to Wi-Fi SSID "[ssid]" with WPA/WPA2 PSK
+[582252ms] Disassociated from Wi-Fi SSID "[ssid]"
+[582253ms] Disassociated from Wi-Fi SSID "[ssid]"
+[585199ms] Successfully connected to Wi-Fi SSID "[ssid]"
+[595239ms] Settings: Wi-Fi network "[ssid]" and its password saved
+[612783ms] AX88772: link up
+[612784ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[612785ms] Disassociated from Wi-Fi SSID "[ssid]"
+[612786ms] Disassociated from Wi-Fi SSID "[ssid]"
+[612795ms] AX88772: link partner 4DE1
+[612795ms] AX88772: 100 Mbit/s, full duplex
+[630003ms] AX88772: received 141 frames, 43275 B, 1 errors; sent 0, 0 dropped, 0 waited
+[781962ms] Clock set from the internet: 2026-12-20 12:37:47 UTC

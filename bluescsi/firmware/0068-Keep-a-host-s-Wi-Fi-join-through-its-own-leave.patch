@@ -1,0 +1,135 @@
+From 80ad9fff5de17ce52a49b9c70c0c5c0ada6ae5b9 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 12:58:09 +0000
+Subject: [PATCH 68/70] Keep a host's Wi-Fi join through its own leave
+
+The leave's disassociation arrived after the new join started and
+cleared it, so the reconnect used the saved key and the tray saw a
+failure. Until the join has a result only its key is tried; a link
+coming up cancels a refusal retry; the info reply reports link up.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform_network.cpp             | 38 ++++++++++++++++++-
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 17 ++-------
+ 2 files changed, 40 insertions(+), 15 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index daec176c..6e3632f5 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -106,6 +106,12 @@ static bool wifi_saved_refused;
+ // ends it at once: the power-up false refusal that earns a retry is not seen on later joins.
+ static bool wifi_host_try;
+ static uint32_t wifi_try_up_at;        // 0 = the host's network has not come up
++// The driver reads "joined" from the moment a join starts; only the link-up callback means connected.
++static bool wifi_up;
++// The disassociation from the network a host's join leaves arrives after the new join has started
++// and clears the driver's join state: the host's join is started again, this many times at most.
++static uint8_t wifi_host_rejoins;
++#define WIFI_HOST_REJOINS 3
+ #define WIFI_PROVE_MS 10000
+ extern "C" bool settings_save_wifi(const char *ssid, const char *key);
+ 
+@@ -260,6 +266,7 @@ bool platform_network_wifi_join(char *ssid, char *password, bool reconnect)
+ 		strncpy(wifi_try_ssid, ssid, sizeof(wifi_try_ssid));
+ 		strncpy(wifi_try_key, password ? password : "", sizeof(wifi_try_key));
+ 		wifi_host_join = HOST_JOIN_PENDING;
++		wifi_host_rejoins = 0;
+ 		wifi_reconnect_attempts = 0;
+ 		wifi_reconnect_interval = WIFI_RECONNECT_INTERVAL;
+ 		wifi_reconnect_time = platform_millis();
+@@ -411,6 +418,28 @@ void platform_network_poll()
+ 		cyw43_arch_poll();
+ 		return;
+ 	}
++	// Until the host's join has a result, only the host's key is tried
++	if (wifi_host_try && wifi_try_up_at == 0 && status <= CYW43_LINK_DOWN && wifi_badauth_retry_at == 0)
++	{
++		if (wifi_host_rejoins < WIFI_HOST_REJOINS)
++		{
++			wifi_host_rejoins++;
++			logmsg("Wi-Fi join to \"", wifi_try_ssid, "\" cut short, starting it again (", wifi_host_rejoins, ")");
++			cyw43_arch_wifi_connect_async(wifi_try_ssid, wifi_try_key[0] ? wifi_try_key : NULL,
++				wifi_try_key[0] ? wifi_security_auth(scsiDev.boardCfg.wifiSecurity) : CYW43_AUTH_OPEN);
++			wifi_join_time = platform_millis();
++			wifi_join_stall_reported = false;
++			last_network_status = CYW43_LINK_JOIN;
++		}
++		else
++		{
++			logmsg("Wi-Fi join to \"", wifi_try_ssid, "\" did not start, keeping the saved network");
++			host_join_ended(HOST_JOIN_FAIL);
++			last_network_status = status;
++		}
++		cyw43_arch_poll();
++		return;
++	}
+ 	if (wifi_badauth_retry_at != 0 && (int32_t)(platform_millis() - wifi_badauth_retry_at) >= 0)
+ 	{
+ 		wifi_badauth_retry_at = 0;
+@@ -722,7 +751,8 @@ uint8_t platform_network_wifi_flags()
+ 
+ uint8_t platform_network_wifi_state()
+ {
+-	return (uint8_t)((wifi_host_join << 4) | ((cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) + 8) & 0x0F));
++	// bit 7 connected, bits 4-6 the host's last join, bits 0-3 the driver's link status + 8
++	return (uint8_t)((wifi_up ? 0x80 : 0) | (wifi_host_join << 4) | ((cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) + 8) & 0x0F));
+ }
+ 
+ int platform_network_wifi_channel()
+@@ -763,6 +793,7 @@ void cyw43_cb_tcpip_set_link_down(cyw43_t *self, int itf)
+ 		return;
+ 	}
+ #endif
++	wifi_up = false;
+ 	logmsg("Disassociated from Wi-Fi SSID \"",  (char *)self->ap_ssid,"\"");
+ }
+ 
+@@ -777,7 +808,10 @@ void cyw43_cb_tcpip_set_link_up(cyw43_t *self, int itf)
+ #endif
+ 	char *ssid = platform_network_wifi_ssid();
+ 
+-	// The link is genuinely up, so stop watching for a stalled association.
++	// The link is genuinely up, so stop watching for a stalled association, and a refusal's retry
++	// would only break it.
++	wifi_up = true;
++	wifi_badauth_retry_at = 0;
+ 	wifi_join_time = 0;
+ 	wifi_join_stall_reported = false;
+ 	wifi_saved_refused = false;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 640883ba..97f47833 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1625,23 +1625,14 @@ extern "C" int dock_par_get(uint8_t *regs)
+     return 7;
+ }
+ 
+-// What the tray shows: network (wired, Wi-Fi link and join outcome, signal bars), each dock device
+-// attached and up, headset playing. A change rings the doorbell. Looked at every 250 ms; the
+-// signal, a slow request to the radio, every 5 s, which also keeps a signal near a step from
+-// ringing it over and over.
++// What the tray shows: network (wired, Wi-Fi link and join outcome), each dock device attached and up,
++// headset playing. A change rings the doorbell. The signal is not watched: the tray reads it when the
++// link comes up, and asking the radio again would be a standing poll.
+ static void state_watch(uint32_t now)
+ {
+-    static uint32_t last, at, bars_at;
+-    static uint8_t bars;
++    static uint32_t last, at;
+     if (now - at < 250) return;
+     at = now;
+-    if (now - bars_at >= 5000)
+-    {
+-        int rssi = platform_network_wifi_rssi();
+-        uint8_t b = (uint8_t)(rssi > -55 ? 4 : rssi > -67 ? 3 : rssi > -75 ? 2 : 1);
+-        bars_at = now;
+-        if (b != bars) { bars = b; s_state_event = true; }
+-    }
+     const sport *p = s_mct.daddr ? &s_mct : s_pl.daddr ? &s_pl : &s_wch;
+     uint32_t sig = platform_network_wifi_state() | ((uint32_t)platform_network_wifi_flags() << 8)
+         | (p->up ? 1u << 16 : 0) | (p->daddr ? 1u << 17 : 0) | (par.up ? 1u << 18 : 0) | (par.daddr ? 1u << 19 : 0)
+-- 
+2.56.0.windows.4
+
