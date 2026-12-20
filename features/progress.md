@@ -20,8 +20,6 @@ each line is the issue's own status block. The detailed plan, in the project's s
 
 | Issue | Where it stands | Updated |
 |---|---|---|
-| [#61 Own T130B miniport to replace Trantor's T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61) | Our own T130B driver (T130X.MPD) runs on the card and is a preview build. It makes fewer port accesses per byte and moves network data in blocks: an empty network read fell from 5.44 to 4.06 ms; a two-frame read takes about 13 ms, against about 175 ms byte by byte. The BlueSCSI board cannot reselect, so a "doorbell" in the firmware wakes the host when a frame arrives. Next: a firmware change that holds a network read until a frame arrives, ended by an interrupt (emulator first, then the card); then a smaller driver footprint. | 2026-12-06 |
-| [#52 What can xtide_mpd learn from WINDISK's PDR and IDE code?](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/52) | Not started; nothing measured on our hardware. Retry with a soft reset, a media-change counter and real error (sense) data are still ideas. The work list holds them with wedged-drive recovery for the XT-CF driver. Answered: reading several sectors per command (READ/WRITE MULTIPLE) saves nothing here, because this CF card reports one sector per block. Next: count status reads per sector in the XT-CF driver. | 2026-12-06 |
 | [#51 Does a different filesystem cut bus bytes on Win95 OSR1?](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/51) | Not started; no measurement exists. First: one CHKDSK for cluster and FAT size, then count what share of bytes is metadata (FAT and directory sectors) inside the XT-CF driver. If under about 10%, stop: no filesystem helps. Leads, none run: FAT16 cluster size, CH376 file-level access (the chip does the FAT work, only file data crosses the bus), WINUDF. | 2026-12-06 |
 | [#18 Floppy reads return garbage once the 32-bit driver loads (DMA buffer above 1 MB)](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/18) | Parked. The 5160 runs the patched floppy driver (HSFLOP_XTDMA.PDR) and floppies read and write correctly; the fix for buffers above the 1 MB DMA reach is shipped. Not reproduced on the card. Open is @andrew-hoffman's emulator report: after a disk change, a trashed disk and a blue screen, with the Monster Floppy controller. The test setup (86Box, Monster Floppy, patched driver, a disk change) is not built; no disk change has been tested on the real 5160. Next: build that setup. Thank you for the report and the corrupt image. | 2026-12-06 |
 
@@ -42,6 +40,8 @@ each line is the issue's own status block. The detailed plan, in the project's s
 
 | Closed | Issue |
 |---|---|
+| 2026-12-20 | [#52 What can xtide_mpd learn from WINDISK's PDR and IDE code?](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/52) |
+| 2026-12-20 | [#61 Own T130B miniport to replace Trantor's T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61) |
 | 2026-12-20 | [#41 Pace the polling in every driver that spins: T130.MPD, HSFLOP.PDR, ELNK3.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/41) |
 | 2026-12-02 | [#48 Optimisation timeline: what each change bought, from first boot to now](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/48) |
 | 2026-12-02 | [#54 Change detection by hash: rules learned on the Mach8 16 bpp driver](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/54) |

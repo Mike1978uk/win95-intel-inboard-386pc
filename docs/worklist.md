@@ -14,7 +14,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 - [ ] **X52 Fine pieces cut by draws, from the 12-03 retro** *local* - solid fills resend only cut edge pieces (card 12-03: 7,680 pixels for a 200x120 fill, was ~26,880; FB16CHK 0); scanline fills likewise (`6b2cbb43`); flat-source copies and per-run row widening on the card 12-03 (`card_x521`: pixels same in 36, FB16CHK 0); open: a probe that drives OS_POLYSCANLINE over fine pieces. -> docs/captures/2026-12-03_x52_card/, -> docs/retro_2026_12_03_batch.md
 - [ ] **X54 Full-screen read-back at 16 bpp** *local* - 12-20: of SHOT's 16 s, the BitBlt alone is 3-7 s (`SHOT time`) and the same with a 16 bpp DIB (no conversion), falling on repeats: paging of the 1.4 MB DIB; the rest is the BMP write (1.4 MB copy 14.9 s). A driver-side 16->24 path never ran (GDI gives DIB sections to the DIB Engine). Next, the owner's call: the agent's screenshot helper (`Mike1978uk/V9x-Remote-Agent` fork) reads the screen in strips and sends them without a file. -> docs/captures/2026-12-20_bench_noise/README.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** *card trip* (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor. Same trip: the X49 640x400 letterbox look (86Box ignores V_DISP 400).
-- [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
+- [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43, owner: next session) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
 
 ### VGA half
 
@@ -32,6 +32,9 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 ### Video and titles (AVI, FastDoom, test titles)
 
 - [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
+
+#### Later (owner 12-20: after the drivers are finished)
+
 - [ ] **#47 FastDoom** - X12 VGA-half whole-frame pushes; settings for SB sound.
 - [ ] **#60 AVI playback** - VGA-half write ~1.15 us/B (X1 card); DirectDraw players can use X1's 320x200, GDI players draw via StretchDIBits on the 8514 half. Next: which player, decode cost. -> docs/video_playback_plan_2026_11_12.md
 
@@ -82,8 +85,6 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 ### SCSI card and T130X driver
 
 - [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect so a DaynaPORT READ waits at the target and IRQ 3 ends it: no polling), firmware to match, then NDIS. Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card; next: held READ with phase-mismatch IRQ, bed first. Also: padded DAYNAPRB on the card (NE51 staged); bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
-- [ ] **#61 Tighten T130X** (owner, 12-04) - done on the card 12-04: fewer port accesses per byte, inline I/O, block mode for flagged DaynaPORT READs (firmware 0004); empty READ 5.44 -> 4.06 ms, 8.2 KB. Frames: two-frame READ ~13 ms block vs ~175 ms PIO (~190 vs ~16 KB/s). Next: footprint. -> docs/captures/2026-12-04_blk2_card/
-- [ ] **#41 Pace spinning drivers** - T130.MPD 500 Hz poll per command: `push 7D0h` (2,000 us) before `push 10857h` (HwTimer) at file offsets 0x8B4 and 0x970, dwords at 0x8B6/0x972 (12-02); test a longer interval on the bed with an AIN-on CD, latency vs bus time. 12-20: the card loads our `T130X.MPD` (IRQ 3), not `T130.MPD`, so this part goes with #61 (T130.MPD stays only for users without T130X). Left: HSFLOP, ELNK3.
 
 ### BlueSCSI firmware
 
@@ -140,9 +141,9 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 
 ### Disks and floppy
 
-- [ ] **#52 xtide_mpd** - WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1.
-- [ ] **#18 Floppy DMA above 1 MB** - repro bed never built.
-- [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF.
+- [ ] **#57 xtide_mpd (was #52)** - WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1.
+- [ ] **#18 Floppy DMA above 1 MB** - repro bed never built; owner 12-20: a bed session later.
+- [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF. Owner 12-20: keep (FAT32 or alternatives; CH376 leads in docs/resources_and_sources.md, dfmcwhir repos).
 
 ### Later
 
