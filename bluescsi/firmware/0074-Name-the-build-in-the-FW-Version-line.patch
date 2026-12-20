@@ -1,0 +1,50 @@
+From af8deb0b1a487b492be4a53d1722d7b7e3e40235 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 21:35:06 +0000
+Subject: [PATCH 74/74] Name the build in the FW Version line
+
+Optional BLUESCSI_BUILD_NAME appends " build <name>", so a log shows
+which image runs even when two builds share a build time.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt       | 5 +++++
+ src/BlueSCSI_log.cpp | 5 +++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 831bca07..f9f1995d 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -520,6 +520,11 @@ string(REPLACE "\$program_size" "${PROGRAM_FLASH_ALLOCATION}" LINKER_CONTENT "${
+ string(REPLACE "\${program_size}" "${PROGRAM_FLASH_ALLOCATION}" LINKER_CONTENT "${LINKER_CONTENT}")
+ string(REPLACE "\$bootloader_size" "${BOOTLOADER_FLASH_ALLOCATION}" LINKER_CONTENT "${LINKER_CONTENT}")
+ string(REPLACE "\${bootloader_size}" "${BOOTLOADER_FLASH_ALLOCATION}" LINKER_CONTENT "${LINKER_CONTENT}")
++# Optional build name appended to the FW Version line (fw_build.ps1 sets it); empty keeps upstream's line.
++set(BLUESCSI_BUILD_NAME "" CACHE STRING "Name shown after the FW Version")
++if(BLUESCSI_BUILD_NAME)
++    set_source_files_properties(src/BlueSCSI_log.cpp PROPERTIES COMPILE_DEFINITIONS "BLUESCSI_BUILD_NAME=\"${BLUESCSI_BUILD_NAME}\"")
++endif()
+ # Code that runs only at start-up or on rare commands, kept in flash to free RAM. Off by default:
+ # flash code is slower on a cache miss, so other hosts keep upstream placement unless they opt in.
+ option(BLUESCSI_COLD_IN_FLASH "Keep start-up and rare-command code in flash" OFF)
+diff --git a/src/BlueSCSI_log.cpp b/src/BlueSCSI_log.cpp
+index 7e274598..8f7ed699 100644
+--- a/src/BlueSCSI_log.cpp
++++ b/src/BlueSCSI_log.cpp
+@@ -28,7 +28,12 @@
+ #include <stdio.h>
+ #include <stdarg.h>
+ 
++// A named build carries its name, so a log shows which image runs even when two share a build time.
++#ifdef BLUESCSI_BUILD_NAME
++const char *g_log_firmwareversion = BLUE_FW_VERSION " " __DATE__ " " __TIME__ " build " BLUESCSI_BUILD_NAME;
++#else
+ const char *g_log_firmwareversion = BLUE_FW_VERSION " " __DATE__ " " __TIME__;
++#endif
+ 
+ bool g_log_debug = false;
+ bool g_log_ignore_busy_free = false;
+-- 
+2.56.0.windows.4
+

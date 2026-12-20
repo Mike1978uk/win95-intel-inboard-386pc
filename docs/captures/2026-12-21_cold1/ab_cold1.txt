@@ -1,0 +1,6 @@
+
+cold1 round 1: to 5160 97.6 KB/s, from 5160 124.3 KB/s, disk write 103.9 KB/s, disk read 151.6 KB/s
+cold1 round 2: to 5160 99.2 KB/s, from 5160 127.2 KB/s, disk write 102.9 KB/s, disk read 151.9 KB/s
+cold1 round 3: to 5160 99.2 KB/s, from 5160 125.5 KB/s, disk write 103.7 KB/s, disk read 149.4 KB/s
+
+[exited with code 0]

@@ -1,0 +1,6 @@
+
+bc1 round 1: to 5160 98.4 KB/s, from 5160 125.7 KB/s, disk write 94.6 KB/s, disk read 148.8 KB/s
+bc1 round 2: to 5160 100.9 KB/s, from 5160 125.1 KB/s, disk write 101.5 KB/s, disk read 147.1 KB/s
+bc1 round 3: to 5160 99.4 KB/s, from 5160 125.1 KB/s, disk write 100.3 KB/s, disk read 150.2 KB/s
+
+[exited with code 0]

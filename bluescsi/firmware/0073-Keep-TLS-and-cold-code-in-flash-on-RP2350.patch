@@ -1,0 +1,66 @@
+From 35f6568e2977fe3116b8d138e4fd0c57819fc3e9 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 21:35:03 +0000
+Subject: [PATCH 73/74] Keep TLS and cold code in flash on RP2350
+
+Upstream's keep-in-flash rule named *tls.c.o, which a Windows build's
+.obj files never matched, so TLS code sat in RAM. BLUESCSI_COLD_IN_FLASH
+(off by default) also keeps start-up and rare-command code in flash:
+heap 151 KB -> 174 KB, network and disk rates unchanged on the 5160.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                  | 9 +++++++++
+ lib/BlueSCSI_platform_RP2MCU/rp23xx-template.ld | 9 +++++----
+ 2 files changed, 14 insertions(+), 4 deletions(-)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9d529fe0..831bca07 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -520,6 +520,15 @@ string(REPLACE "\$program_size" "${PROGRAM_FLASH_ALLOCATION}" LINKER_CONTENT "${
+ string(REPLACE "\${program_size}" "${PROGRAM_FLASH_ALLOCATION}" LINKER_CONTENT "${LINKER_CONTENT}")
+ string(REPLACE "\$bootloader_size" "${BOOTLOADER_FLASH_ALLOCATION}" LINKER_CONTENT "${LINKER_CONTENT}")
+ string(REPLACE "\${bootloader_size}" "${BOOTLOADER_FLASH_ALLOCATION}" LINKER_CONTENT "${LINKER_CONTENT}")
++# Code that runs only at start-up or on rare commands, kept in flash to free RAM. Off by default:
++# flash code is slower on a cache miss, so other hosts keep upstream placement unless they opt in.
++option(BLUESCSI_COLD_IN_FLASH "Keep start-up and rare-command code in flash" OFF)
++if(BLUESCSI_COLD_IN_FLASH)
++    set(COLD_IN_FLASH "*minIni*.o*(.text .text*) *CUEParser.cpp.o*(.text .text*) *AmigaWIFI.c.o*(.text .text*) *FatFileLFN.cpp.o*(.text .text*) *diagnostic.c.o*(.text .text*) *geometry.c.o*(.text .text*) *mode.c.o*(.text .text*) *inquiry.c.o*(.text .text*) *SdSpiCard.cpp.o*(.text .text*)")
++else()
++    set(COLD_IN_FLASH "")
++endif()
++string(REPLACE "/* \$cold_in_flash */" "${COLD_IN_FLASH}" LINKER_CONTENT "${LINKER_CONTENT}")
+ file(WRITE ${GENERATED_LINKER} "${LINKER_CONTENT}")
+ 
+ message(STATUS "Generated linker script: ${GENERATED_LINKER}")
+diff --git a/lib/BlueSCSI_platform_RP2MCU/rp23xx-template.ld b/lib/BlueSCSI_platform_RP2MCU/rp23xx-template.ld
+index c721a1e0..8127cdbe 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/rp23xx-template.ld
++++ b/lib/BlueSCSI_platform_RP2MCU/rp23xx-template.ld
+@@ -77,8 +77,9 @@ SECTIONS
+ 
+ /* =============================================================== */
+         /* Keep TLS code in flash */
+-        *tls.c.o(.text .text*)
+-        *BlueSCSI_tls_anchors.cpp.o(.text .text*)
++        *tls.c.o*(.text .text*)
++        *BlueSCSI_tls_anchors.cpp.o*(.text .text*)
++        /* $cold_in_flash */
+ 
+     /* Exclude as much code from flash as possible as the RP2350 series has twice as much SRAM */
+         *(EXCLUDE_FILE(*libgcc.a: *libc.a:*lib_a-mem*.o *libm.a: *SCSI2SD* *sdfat* *minIni* *CUEParser* *.cpp.o) .text*)
+@@ -155,8 +156,8 @@ SECTIONS
+         "ERROR: Pico second stage bootloader must be no more than 256 bytes in size")
+ 
+     .rodata : {
+-        *tls.c.o(.rodata .rodata*)
+-        *BlueSCSI_tls_anchors.cpp.o(.rodata .rodata*)
++        *tls.c.o*(.rodata .rodata*)
++        *BlueSCSI_tls_anchors.cpp.o*(.rodata .rodata*)
+ 
+         /* Exclude as many constants as possible from flash as corresponding to the code that has been removed from flash
+             to keep the MCU from having to hit flash while it is executing in SRAM */
+-- 
+2.56.0.windows.4
+
