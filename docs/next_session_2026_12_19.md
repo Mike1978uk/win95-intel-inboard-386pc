@@ -8,7 +8,7 @@ Sonnet does research and write-ups, no commits; no Fable unless the owner says s
 - Windows up, **dock attached and powered**, speakers on the dock and on the Sound Blaster (two sets).
 - **5160 powered down by the owner at session end (12-19).** Dock network cable unplugged for the Wi-Fi test.
 - BlueSCSI runs `set3` (`FW Version` Dec 19 12:35:44, md5 912d8f5b) = committed source, patches 0065-0067 (12-19).
-  `C:\DAYNA\DNTRAY.EXE` = repo build (md5 ccfb86bd), old one `DNTRAY.A32`. The card saved the right Wi-Fi key 12-19.
+  `C:\DAYNA\DNTRAY.EXE` = repo build (md5 ccfb86bd), old one `DNTRAY.A32`. (Corrected 12-20: the card had saved a wrong key from the 12-19 tests on 0066; the owner re-entered it 12-20, docs/captures/2026-12-20_wifi_join/.)
   Fallbacks `C:\bs\P2H21_dock8.bin` (0065), `C:\bs\P2H21_dock4.bin` (0064). `C:\DAYNA\DNTEST.EXE` = repo build
   (md5 738052c2, `ini`/`set`); previous `DNTEST.B07`. The card's `bluescsi.ini` as of 12-19: `card_archive\bluescsi_ini\`
   (untracked, holds the password: never stage it).
