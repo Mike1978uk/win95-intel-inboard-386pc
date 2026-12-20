@@ -26,7 +26,7 @@ function Get-Staged { ([regex]"(?m)^\s*(\d+) file\s+(\d+) $([regex]::Escape($sdN
 # A partial image on the SD card would be flashed at the next power-up: never leave one there.
 function Remove-Staged([string]$why) { Invoke-Tb "1 5 -del $sdName" 120 | Out-Null; throw "$why; the staged file was deleted" }
 
-$want = [regex]::Match([IO.File]::ReadAllText($Image, [Text.Encoding]::ASCII), '\d{4}\.\d\d\.\d\d-\w+ \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d').Value
+$want = [regex]::Match([IO.File]::ReadAllText($Image, [Text.Encoding]::ASCII), '\d{4}\.\d\d\.\d\d-\w+ \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d( build \w+)?').Value
 if (-not $want) { throw "no FW Version string in $Image" }
 $len = (Get-Item $Image).Length
 "image: $Image, $len bytes, FW Version $want"
@@ -57,6 +57,8 @@ Invoke-Tb "1 5 $($m.Groups[1].Value) $back" | Out-Null
 $fc = (& $ctl -EndpointHost $WindowsHost shell -Command "FC /B $fw $back" -TimeoutSeconds 300 -Json | ConvertFrom-Json).Stdout
 if ($fc -notmatch 'no differences') { Remove-Staged "read-back differs: $fc" }
 "staged in $s s and verified"
+# The 5160's copies are not needed once the SD copy is verified; each is ~1 MB of a small disk.
+& $ctl -EndpointHost $WindowsHost shell -Command "DEL $back" -Json | Out-Null
 
 # 2. Restart the BlueSCSI; its bootloader flashes the staged image
 $rb = Invoke-Tb '1 5 -reboot' 60
@@ -84,10 +86,15 @@ if ($list -match [regex]::Escape($sdName)) { Write-Warning 'the staged file is s
 # are compared as times, within a minute.
 $fmt = 'MMM d yyyy HH:mm:ss'
 function Get-BuildTime([string]$v) {
-    $t = ($v -replace '^\S+ ', '') -replace '\s+', ' '
+    $t = (($v -replace ' build \w+$', '') -replace '^\S+ ', '') -replace '\s+', ' '
     [datetime]::ParseExact($t, $fmt, [Globalization.CultureInfo]::InvariantCulture)
 }
-$got = [regex]::Match((Get-Content $log -Raw), 'FW Version: (\d{4}\.\d\d\.\d\d-\w+ \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d)').Groups[1].Value
+$got = [regex]::Match((Get-Content $log -Raw), 'FW Version: (\d{4}\.\d\d\.\d\d-\w+ \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d( build \w+)?)').Groups[1].Value
 if (-not $got) { throw "no FW Version line in the log: $log" }
-if ([math]::Abs(((Get-BuildTime $got) - (Get-BuildTime $want)).TotalSeconds) -le 60) { "BlueSCSI runs FW Version $got" }
+# A named build must match by name too: two builds can share a build time.
+$sameName = ([regex]::Match($got, ' build (\w+)$').Value -eq [regex]::Match($want, ' build (\w+)$').Value)
+if ($sameName -and [math]::Abs(((Get-BuildTime $got) - (Get-BuildTime $want)).TotalSeconds) -le 60) {
+    "BlueSCSI runs FW Version $got"
+    & $ctl -EndpointHost $WindowsHost shell -Command "DEL $fw" -Json | Out-Null
+}
 else { throw "BlueSCSI reports FW Version $got, not ${want}: log at $log" }

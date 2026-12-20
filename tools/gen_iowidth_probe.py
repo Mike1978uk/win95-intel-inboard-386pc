@@ -67,7 +67,7 @@ class Asm:
         return bytes(self.b)
 
 
-def build(port):
+def build(port, sizes):
     a = Asm(ORG)
 
     # PIT channel 0 counts down at 1.193182 MHz and free-runs, wrapping every
@@ -100,9 +100,10 @@ def build(port):
         off = RES + slot * 2
         a.emit(0x89, 0x2E, off & 0xFF, off >> 8)    # mov [RES+slot*2], bp
 
-    run(0, NBYTES,      (0xF3, 0x6E))               # rep outsb
-    run(1, NBYTES // 2, (0xF3, 0x6F))               # rep outsw
-    run(2, NBYTES // 4, (0x66, 0xF3, 0x6F))         # rep outsd
+    for i, n in enumerate(sizes):
+        run(3 * i,     n,      (0xF3, 0x6E))        # rep outsb
+        run(3 * i + 1, n // 2, (0xF3, 0x6F))        # rep outsw
+        run(3 * i + 2, n // 4, (0x66, 0xF3, 0x6F))  # rep outsd
 
     a.emit(0xFB)                                    # sti
     a.label("done")
@@ -111,7 +112,7 @@ def build(port):
     return a.link(), a.lbl["done"]
 
 
-def verify(code, port):
+def verify(code, port, nslots):
     """Disassemble what we built. A wrong prefix still runs and still lies."""
     try:
         import capstone
@@ -127,20 +128,31 @@ def verify(code, port):
     for want in ("outsb", "outsw", "outsd"):
         if not any(want in m for m in seen):
             sys.exit(f"FAILED: no {want} in the generated code")
-    if seen.count("rep") < 3 and sum("rep" in m for m in seen) < 3:
-        sys.exit("FAILED: fewer than three rep-prefixed transfers")
-    print(f"; verified: three widths, port {port:#05x}", file=sys.stderr)
+    if sum(m.startswith("rep") for m in seen) < nslots:
+        sys.exit(f"FAILED: fewer than {nslots} rep-prefixed transfers")
+    print(f"; verified: {nslots} transfers, port {port:#05x}", file=sys.stderr)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", default="378",
                     help="hex port to write, default 378 (LPT1 data register)")
+    ap.add_argument("--sizes", default=str(NBYTES),
+                    help="comma-separated byte counts, each run at three widths;"
+                         " a fixed per-run cost shows as a non-zero intercept")
     args = ap.parse_args()
     port = int(args.port, 16)
+    sizes = [int(x) for x in args.sizes.split(",")]
+    global RES
+    if len(sizes) > 1:
+        RES = 0x1000          # several sizes outgrow 100h-1FFh; clear of code and BUF
+    # The PIT wraps every 65536 ticks (54.9 ms); 5.8 us/B keeps 8 KB inside it.
+    assert all(n % 4 == 0 and n <= 8192 for n in sizes)
+    assert BUF + max(sizes) <= 0x10000
 
-    code, done = build(port)
-    verify(code, port)
+    code, done = build(port, sizes)
+    assert ORG + len(code) <= RES or RES + 6 * len(sizes) <= ORG, "results overlap code"
+    verify(code, port, 3 * len(sizes))
 
     # DEBUG truncates an input line at ~256 chars, and a truncated `e` writes
     # a short patch that still runs and still produces a number. 16 a line.
@@ -148,9 +160,10 @@ def main():
     for off in range(0, len(code), 16):
         chunk = code[off:off + 16]
         out.append(f"e {ORG + off:x} " + " ".join(f"{b:02x}" for b in chunk))
-    out.append(f"e {RES:x} 00 00 00 00 00 00")
+    nres = 6 * len(sizes)
+    out.append(f"e {RES:x} " + " ".join(["00"] * nres))
     out.append(f"g={ORG:x} {done:x}")
-    out.append(f"d {RES:x} l 6")
+    out.append(f"d {RES:x} l {nres:x}")
     out.append("q")
     # Binary stdout: text mode on Windows turns each \r\n into \r\r\n.
     sys.stdout.buffer.write(("\r\n".join(out) + "\r\n").encode("ascii"))
