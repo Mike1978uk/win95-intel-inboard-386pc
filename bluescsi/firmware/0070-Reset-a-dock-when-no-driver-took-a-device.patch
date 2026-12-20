@@ -1,0 +1,90 @@
+From 6c75dc1f990acaab7da16403e0424880cda4fa00 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 12:58:15 +0000
+Subject: [PATCH 70/70] Reset a dock when no driver took a device
+
+A configured device whose driver never took it counted as started,
+so the dock reset never ran for it (printer port, 2026-12-20).
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp    | 29 +++++++++++++++++---
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp |  2 ++
+ 2 files changed, 27 insertions(+), 4 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 97f47833..66fcf423 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -35,6 +35,8 @@
+ #define USS_PID         0x1001
+ #define PL_VID          0x067B
+ #define PL_PID_2303     0x2303
++#define PL_PID_2305     0x2305      // printer port
++#define CM_VID          0x0D8C      // C-Media sound
+ #define WCH_VID         0x1A86
+ #define WCH_PID_CH340   0x7523
+ #define WCH_PID_CH341   0x5523
+@@ -838,9 +840,11 @@ static uint16_t lp_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t con
+         else if (tu_desc_type(p) == TUSB_DESC_ENDPOINT && alt == 0 && !par.ep_lp)
+         {
+             tusb_desc_endpoint_t const *ep = (tusb_desc_endpoint_t const *)p;
+-            if (ep->bmAttributes.xfer == TUSB_XFER_BULK && tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_OUT
+-                && tuh_edpt_open(daddr, ep))
+-                par.ep_lp = ep->bEndpointAddress;
++            if (ep->bmAttributes.xfer == TUSB_XFER_BULK && tu_edpt_dir(ep->bEndpointAddress) == TUSB_DIR_OUT)
++            {
++                if (tuh_edpt_open(daddr, ep)) par.ep_lp = ep->bEndpointAddress;
++                else dlog("Parallel: device %u, endpoint %02X would not open", daddr, ep->bEndpointAddress);
++            }
+         }
+     }
+     if (!par.ep_lp) return 0;
+@@ -1677,13 +1681,30 @@ static uint16_t hk_started(void)
+     return m;
+ }
+ 
++// A device one of our drivers is for counts as started only once that driver holds it: the driver's
++// set-up can be lost among the start-up USB errors while the device itself is configured (the printer
++// port, seen once), and the dock is then reset as for a device that never started. A device we have
++// no driver for never asks for a reset.
++extern "C" uint8_t usb_eth_daddr(void);
++static bool hk_unclaimed(uint8_t a)
++{
++    uint16_t vid, pid;
++    if (!tuh_vid_pid_get(a, &vid, &pid)) return false;
++    bool ours = (vid == PL_VID && (pid == PL_PID_2303 || pid == PL_PID_2305)) || (vid == MCT_VID && pid == MCT_PID)
++        || (vid == USS_VID && pid == USS_PID) || (vid == WCH_VID && (pid == WCH_PID_CH340 || pid == WCH_PID_CH341))
++        || (vid == 0x07A6 && pid == 0x8515) || (vid == 0x0B95 && (pid == 0x7720 || pid == 0x772A || pid == 0x772B))
++        || (vid == CM_VID && s_snd_enabled >= 1);
++    return ours && a != par.daddr && a != s_pl.daddr && a != s_mct.daddr && a != s_wch.daddr
++        && a != snd.daddr && a != usb_eth_daddr();
++}
++
+ static bool hk_port_used(uint8_t hub, uint8_t port)
+ {
+     for (uint8_t a = 1; a <= HUB_LAST; a++)
+     {
+         tuh_bus_info_t bi;
+         if (a != hub && tuh_mounted(a) && tuh_bus_info_get(a, &bi) && bi.hub_addr == hub && bi.hub_port == port)
+-            return true;
++            return !hk_unclaimed(a);
+     }
+     return false;
+ }
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 80ac291f..6aaed4f2 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -628,6 +628,8 @@ static void tx_kick()
+     if (usbh_edpt_xfer(peg.daddr, peg.ep_out, s_tx[tx_tail] + s_tx_off, n)) tx_busy = true;
+ }
+ 
++// The address of the network chip this driver holds, 0 for none
++extern "C" uint8_t usb_eth_daddr() { return peg.daddr; }
+ extern "C" bool usb_eth_active() { return peg.up && peg.link && !peg.sick && !g_wired_test; }
+ 
+ static int eth_queue(const uint8_t *buf, size_t len)
+-- 
+2.56.0.windows.4
+
