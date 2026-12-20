@@ -21,6 +21,8 @@ Haiku: every commit and push; Sonnet: research and write-ups). One list: `docs/w
    current one; rollback = DOS boot, copy back), restart, settle, `XTWRITE w35`. Ship if faster and clean.
 2. **X52 on the card**: the fixed driver is installed and running as `M8X60.DRV` (93,648 B); the bench `card_x60`
    started 12-20 at session end. Read it: `tools\m8_card_cycle.ps1 -FetchOnly -Label card_x60 -CardHost 192.168.68.71`.
+   Ran 12-20 (`card_x601`), but compared by default against `card_ati1,2` (ATI driver): not valid. Re-compare with
+   `-FetchOnly -Label card_x60 -Against <last M8 16 bpp run, e.g. the M8X59 label>`.
    Pass = pixels same in all tests, FB16CHK 0; then commit is already done, move X52 to done. Fail = rename back
    to the previous driver (SYSTEM.INI display.drv).
 3. **Firmware sw3**: the proxy line taking `GET https://` (uncommitted in `C:\bs\src\src\proxy\proxy_http.c`).
