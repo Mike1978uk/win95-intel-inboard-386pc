@@ -2,6 +2,8 @@
 
 DirectX (Microsoft's 1990s game layer: DirectDraw for 2D, Direct3D for 3D, DirectSound for audio) running on a 1983-design IBM 5160 with an Intel Inboard 386/PC and an ATI Graphics Ultra (Mach8) card. The project wrote a DirectDraw and Direct3D driver layer (`M8DD32.DLL`), a DirectSound driver (`SBDS.VXD`), a 320x200 route for Doom 95, and DOS demos.
 
+Last checked against the work: 2026-12-20
+
 **Status:** Mixed, per item in the table below. The goal, in [issue #58](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/58), is a machine that passes dxdiag's tests and runs DirectX 5-7 era games; it is not there yet.
 
 ## Download and install

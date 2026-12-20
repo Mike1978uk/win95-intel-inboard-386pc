@@ -2,7 +2,7 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-Last checked against the work: 2026-12-18
+Last checked against the work: 2026-12-20
 
 **Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0067: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
@@ -145,6 +145,8 @@ no code was taken from it.
 | 0065 | A dock whose chips did not start after a BlueSCSI restart is reset from the host side, twice at most |
 | 0066 | The settings file, which holds the Wi-Fi password, is no longer served to the host; the 5160 reads it with secrets hidden and changes switches through the firmware ([why](../docs/bluescsi_secrets_file.md)) |
 | 0067 | A new Wi-Fi key is kept only once the link has held for 10 s; a wrong one is refused at once and the working network kept |
+| 0068-0070 | A Wi-Fi join from the tray is no longer undone by the network it left; the tray shows signal bars only with the link up; a dock device no driver took counts as not started, so the dock reset covers it |
+| 0071-0072 | The 5160 receives only multicast it asked for and only broadcasts about itself: the idle 5160 on the wired network has about 3.5% more CPU ([capture](../docs/captures/2026-12-20_idle_cost/README.md)) |
 
 TinyUSB patches, alongside the firmware patches:
 
@@ -280,7 +282,7 @@ Files and install steps: [`dist/daynaport/`](../dist/daynaport/README.md). You n
 | Bluetooth gamepad, then a serial link, using the Pico 2 W's own radio | Planned, after USB storage ([`docs/worklist.md`](../docs/worklist.md)) |
 | TLS offload: the board does the encryption, the PC keeps TCP. Idea from @andrew-hoffman | Assessed only; nothing built. Needs a Windows client and a Winsock shim ([`docs/bluescsi_tls_idea_2026_11_30.md`](../docs/bluescsi_tls_idea_2026_11_30.md)) |
 | DOS packet drivers: Chris Lenderman (@cml37) and Mike Brutman's `DP.COM` | Our DOS ASPI driver for the T130B is published ([`dist/t130b_aspi/`](../dist/t130b_aspi/README.md)); Brutman's packet driver, with our LUN option kept as a patch ([`drivers/daynaport/dpl/`](../drivers/daynaport/dpl/README.md)), got a DHCP lease and pings on the 5160 ([storage page](storage-drivers.md#dos-scsi-driver-for-the-t130b-t130aspisys)). Next: DOS printer and serial ports for the dock ([plan](../docs/dock_ports_dos_and_com2_plan.md)) |
-| Receive filter in the firmware (drop broadcast and multicast the PC has not asked for) | Planned ([worklist](../docs/worklist.md)) |
+| Receive filter in the firmware (drop broadcast and multicast the PC has not asked for) | Done 2026-12-20 (0071-0072): wired idle 11,794 to 12,206 loop passes per 10 s ([capture](../docs/captures/2026-12-20_idle_cost/README.md)) |
 
 ## Not done yet / not tested
 
