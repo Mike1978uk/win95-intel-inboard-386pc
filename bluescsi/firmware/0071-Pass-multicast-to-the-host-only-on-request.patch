@@ -1,0 +1,82 @@
+From a228d1ca54cca63776b3572a1fca7242d6cfc7e0 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 20 Dec 2026 14:59:39 +0000
+Subject: [PATCH] Pass multicast to the host only on request
+
+The wired dock chips received all multicast and passed it over the
+bus; the Wi-Fi chip passes only registered addresses. Both now do.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform_network.cpp             |  3 +++
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp  | 20 +++++++++++++++----
+ 2 files changed, 19 insertions(+), 4 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+index 6e3632f5..1b8d7599 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform_network.cpp
+@@ -242,10 +242,13 @@ int platform_network_init(char *mac)
+ 	return 0;
+ }
+ 
++extern "C" void usb_eth_allow_multicast();
++
+ void platform_network_add_multicast_address(uint8_t *mac)
+ {
+ 	int ret;
+ 
++	usb_eth_allow_multicast();
+ 	if ((ret = cyw43_wifi_update_multicast_filter(&cyw43_state, mac, true)) != 0)
+ 		logmsg( __func__, ": cyw43_wifi_update_multicast_filter: ", ret);
+ }
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 6aaed4f2..f7233f3e 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -245,10 +245,21 @@ static void finish(bool ok, const char *why)
+     start_rx();
+ }
+ 
+-// RX and TX on, status appended, no CRC; EthCtrl1 carries duplex (20h) and 100 Mbit/s (10h)
++// Multicast frames cross the slow bus to the host only if the host asked for one (DaynaPORT 0Dh):
++// a home network carries many it never uses, and the Wi-Fi chip passes none it was not given.
++static bool s_allmulti;
++
++extern "C" void usb_eth_allow_multicast()
++{
++    if (!s_allmulti) plog("Wired: host asked for multicast, passed from the next dock set-up");
++    s_allmulti = true;
++}
++
++// RX and TX on, status appended, no CRC, multicast (02h) only on request; EthCtrl1 carries
++// duplex (20h) and 100 Mbit/s (10h)
+ static void enable_mac(uint8_t ctrl1)
+ {
+-    uint8_t d[3] = { 0xCA, ctrl1, 0x01 };   // all multicast: the host's list is not passed down yet
++    uint8_t d[3] = { (uint8_t)(s_allmulti ? 0xCA : 0xC8), ctrl1, 0x01 };
+     plog("ADM8515: %s, %s duplex", (ctrl1 & 0x10) ? "100 Mbit/s" : "10 Mbit/s",
+          (ctrl1 & 0x20) ? "full" : "half");
+     peg.step = S_ENABLE; set_regs(R_ETHCTRL0, d, 3);
+@@ -418,7 +429,8 @@ enum {
+     A_SETMAC, A_RXCTL, A_MEDIUM, A_MII_SW, A_MII_WAIT, A_MII_READ, A_MII_HW, A_DONE
+ };
+ #define AX_MEDIUM_DEFAULT   0x0306      // 100 Mbit/s, full duplex, RX on
+-#define AX_RX_CTL           0x008A      // receive on, broadcast, all multicast; 2 KB transfers
++#define AX_RX_CTL           0x0088      // receive on, broadcast; 2 KB transfers
++#define AX_RX_CTL_AMALL     0x0002      // all multicast, only when the host asked for one
+ 
+ static void ax_req(uint8_t step, uint8_t type, uint8_t req, uint16_t value, uint16_t index,
+                    uint16_t len, uint32_t delay_ms)
+@@ -516,7 +528,7 @@ static void ax_step_done(tuh_xfer_t *x)
+         memcpy(s_out, s_mac, 6);
+         ax_req(A_SETMAC, 0x40, 0x14, 0, 0, 6, 0);
+         break;
+-    case A_SETMAC: ax_write(A_RXCTL, 0x10, AX_RX_CTL, 0, 0); break;
++    case A_SETMAC: ax_write(A_RXCTL, 0x10, AX_RX_CTL | (s_allmulti ? AX_RX_CTL_AMALL : 0), 0, 0); break;
+     case A_RXCTL:  ax_set_medium(AX_MEDIUM_DEFAULT); break;
+     case A_MEDIUM:
+         if (peg.relink) { peg.relink = false; peg.step = A_DONE; break; }
+-- 
+2.56.0.windows.4
+
