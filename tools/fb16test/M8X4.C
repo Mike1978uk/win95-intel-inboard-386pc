@@ -35,6 +35,29 @@ static void show( const char *what )
              now[1] - last[1], now[2] - last[2], now[3] - last[3] );
 }
 
+/* Asks the driver to refine (escape 4D42h, as M8FINE does) until a whole pass finds nothing left.
+ * It refines only after ~0.4 s without drawing, hence the waits. */
+static void refine( void )
+{
+    DWORD   wake = 0;
+    DWORD   o[4];
+    DWORD   pieces = 0;
+    int     i;
+
+    for( i = 0; i < 400; ++i ) {
+        Sleep( 120 );
+        if( ExtEscape( dc, 0x4D42, sizeof( wake ), (LPCSTR)&wake, sizeof( o ), (LPSTR)o ) <= 0 ) {
+            fprintf( out, "%-22s no fine escape\n", "refine" );
+            return;
+        }
+        pieces += o[1];
+        if( o[3] != 0 ) {
+            break;
+        }
+    }
+    fprintf( out, "%-22s pieces %lu  calls %d\n", "refine", pieces, i + 1 );
+}
+
 static void fill( int l, int t, int r, int b, COLORREF c )
 {
     RECT    rc;
@@ -119,6 +142,30 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show_ )
         FillRgn( dc, rg, br );
         show( "region odd edges" );
         DeleteObject( rg );
+        DeleteObject( br );
+    }
+    /* Polygon and ellipse fills reach the driver as OS_POLYSCANLINE. They need fine pieces under
+     * them to test the edge path, so the screen is refined first rather than left to M8FINE's
+     * timing; the area right of the panels, above the region, is not drawn on before this. */
+    refine();
+    /* Control: the solid-fill edge path, proven on the card, on refined pieces beside the shapes. */
+    mark();
+    fill( 671, 23, 781, 143, RGB( 192, 192, 192 ) );
+    show( "fill  after refine" );
+    {
+        static const POINT  tri[3] = { { 481, 23 }, { 661, 41 }, { 531, 143 } };
+        HBRUSH  br = CreateSolidBrush( RGB( 192, 192, 192 ) );
+        HGDIOBJ op = SelectObject( dc, GetStockObject( NULL_PEN ) );
+        HGDIOBJ ob = SelectObject( dc, br );
+
+        mark();
+        Polygon( dc, tri, 3 );
+        show( "polygon odd edges" );
+        mark();
+        Ellipse( dc, 483, 151, 663, 241 );
+        show( "ellipse odd edges" );
+        SelectObject( dc, ob );
+        SelectObject( dc, op );
         DeleteObject( br );
     }
     ReleaseDC( NULL, dc );

@@ -1,0 +1,111 @@
+M8X4 x52d
+desk  dx 3 dy 1        sends    1  pixels   14012  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+flat  dx 221 dy 0      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+flat  dx 223 dy 1      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+flat  dx 225 dy 7      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+flat  dx 222 dy 2      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+flat  dx 224 dy 4      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+grad  dx 221 dy 0      sends    1  pixels   24240  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+grad  dx 223 dy 1      sends    1  pixels   24240  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+grad  dx 225 dy 7      sends    1  pixels   24240  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+grad  dx 222 dy 2      sends    1  pixels   24000  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+flat  overlap 3,1      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+fill  odd edges        sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+region odd edges       sends    6  pixels     266  copies 80
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+refine                 pieces 10740  calls 48
+fill  after refine     sends    2  pixels    7680  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 0 screen 0
+polygon odd edges      sends    0  pixels       0  copies 0
+   diag poly 6 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 8
+ellipse odd edges      sends    0  pixels       0  copies 0
+   diag poly 4 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 6
+M8X4 x52e
+desk  dx 3 dy 1        sends    6  pixels   10570  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 221 dy 0      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 223 dy 1      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 225 dy 7      sends    1  pixels     840  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 222 dy 2      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 224 dy 4      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 221 dy 0      sends    1  pixels   24080  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 223 dy 1      sends    1  pixels   24080  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 225 dy 7      sends    1  pixels   23760  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 222 dy 2      sends    1  pixels   23680  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  overlap 3,1      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+fill  odd edges        sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+region odd edges       sends    6  pixels     266  copies 80
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+refine                 pieces 2405  calls 5
+fill  after refine     sends    2  pixels    7680  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+polygon odd edges      sends    0  pixels       0  copies 0
+   diag poly 6 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 8
+ellipse odd edges      sends    0  pixels       0  copies 0
+   diag poly 4 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 6
+   check before repaint: 22978 differ in 481,24 - 662,240
+M8X4 x52f
+desk  dx 3 dy 1        sends    6  pixels   11402  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 221 dy 0      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 223 dy 1      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 225 dy 7      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 222 dy 2      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  dx 224 dy 4      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 221 dy 0      sends    1  pixels   24240  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 223 dy 1      sends    1  pixels   24080  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 225 dy 7      sends    1  pixels   23920  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 222 dy 2      sends    1  pixels   23680  copies 0
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+grad  dx 224 dy 4      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+flat  overlap 3,1      sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+fill  odd edges        sends    0  pixels       0  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+region odd edges       sends    6  pixels     266  copies 80
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+refine                 pieces 2771  calls 6
+fill  after refine     sends    2  pixels    7680  copies 1
+   diag poly 0 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 0
+polygon odd edges      sends    0  pixels       0  copies 0
+   diag poly 6 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 8
+ellipse odd edges      sends    0  pixels       0  copies 0
+   diag poly 4 scan 0 spans 0 anyfine 0 edges 0 laststyle 81 screen 6
+   check before repaint: 22978 differ in 481,24 - 662,240
+   check 2 s later: 22978 differ in 481,24 - 662,240
