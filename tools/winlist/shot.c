@@ -5,6 +5,8 @@
  *
  *   SHOT [fg] [file]         default C:\SHOT.BMP; fg = only the foreground window (a dialog),
  *                            far quicker than the whole screen at 16 bpp
+ *   SHOT [fg] time           no file: the exit code is the read-back's milliseconds (a 1.4 MB
+ *                            write to the 5160's disk takes several seconds by itself)
  *
  * No C runtime: retail Win95 has no MSVCRT.DLL. Imports KERNEL32, USER32 and GDI32 only.
  * Build (MSYS2 mingw32):
@@ -40,6 +42,7 @@ void entry( void )
     HANDLE              f;
     DWORD               n;
     UINT                code = 1;
+    DWORD               t0;
 
     /* The argument, if any, follows the program name (quoted or not). */
     if( *c == '"' ) {
@@ -74,8 +77,15 @@ void entry( void )
     bmp = CreateDIBSection( scr, &bi, DIB_RGB_COLORS, &bits, NULL, 0 );
     if( mem != NULL && bmp != NULL ) {
         SelectObject( mem, bmp );
+        t0 = GetTickCount();
         BitBlt( mem, 0, 0, w, h, scr, x, y, SRCCOPY );
         GdiFlush();
+        if( lstrcmpA( name, "time" ) == 0 ) {
+            DeleteObject( bmp );
+            DeleteDC( mem );
+            ReleaseDC( NULL, scr );
+            ExitProcess( GetTickCount() - t0 );
+        }
         zero( &fh, sizeof( fh ) );
         fh.bfType = 0x4D42;
         fh.bfOffBits = sizeof( fh ) + sizeof( bi.bmiHeader );
