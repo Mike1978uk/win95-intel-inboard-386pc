@@ -141,7 +141,7 @@ static inline void wr( DEVEXT *d, ULONG r, UCHAR v )
 
 /* Wait until (register & mask) == want and return the value read, or -1 when time runs out, so
  * the caller needs no second read for the other bits. Bounded in time, not in reads: a read costs
- * 5.5 us on the 5160's bus but far less on a fast one. */
+ * 2.75 us on the 5160's bus but far less on a fast one. */
 static int waitv( DEVEXT *d, ULONG r, UCHAR mask, UCHAR want, ULONG us )
 {
     ULONG i;

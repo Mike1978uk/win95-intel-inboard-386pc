@@ -40,8 +40,8 @@ param(
     [switch] $ClaimRange,
 
     # Pace the status polls instead of spinning flat out. Every poll is a full
-    # 5.70 us I/O access that transfers nothing - 3.75 us of that is the
-    # Inboard synchronising to the 4.77 MHz bus, measured 2026-09-20. The
+    # 2.75 us I/O access that transfers nothing - 1.68 us of that is the
+    # Inboard's fixed cost of reaching the 4.77 MHz bus. The
     # cache is enabled, so a register-only delay between polls costs no bus
     # cycle at all.
     [switch] $PollBackoff,

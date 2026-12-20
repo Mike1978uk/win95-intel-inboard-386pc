@@ -15,7 +15,7 @@
  * was; nothing it leads to reaches the screen. */
 M8_HOT m8_hot;
 
-#define M8_WAIT_LIMIT       60000u      /* polls; ~0.4 s of GP_STAT reads on the 5160 */
+#define M8_WAIT_LIMIT       60000u      /* polls; ~0.23 s of GP_STAT reads on the 5160 */
 
 /* Pixel data by string I/O, as ATIM8 moves it: the C loop costs more per word
  * than the port does. ISA wait states pace the card's FIFO. */

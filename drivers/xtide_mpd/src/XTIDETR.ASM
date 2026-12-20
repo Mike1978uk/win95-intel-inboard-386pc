@@ -109,16 +109,15 @@ XT_TR_LATCH	equ	2		; 16-bit: low at data, high at base+8
 
 XT_SPIN		equ	400000		; status poll limit; no timer at init
 
-;  Poll pacing (XT_POLL_BACKOFF). MEASURED on the real 5160, 2026-09-10, by
-;  timing 1000 and 8000 reads of this very port against PIT channel 0 (both
-;  runs agree to 0.4%):
+;  Poll pacing (XT_POLL_BACKOFF). Costs on the real 5160
+;  (docs/captures/2026-12-20_iochrdy/):
 ;
-;      one 8-bit I/O cycle        5.55 us   <- NOT the ~1 us assumed before
+;      one 8-bit I/O read         2.75 us
 ;      a register-only loop pass  0.10 us (tools/loopcal, cache on)
 ;
-;  So a status poll costs 5.55 us of bus that transfers nothing, and one 512
-;  byte sector costs 2.84 ms - a hard ceiling of about 180 KB/s for 8-bit PIO
-;  on this machine, which no software change can beat. What CAN be reduced is
+;  So a status poll costs 2.75 us of bus that transfers nothing, and one 512
+;  byte sector costs 1.41 ms by bytes - a ceiling of about 360 KB/s for 8-bit
+;  PIO (about 510 KB/s by words), which no software change can beat. What CAN be reduced is
 ;  the NUMBER of cycles, and 96% of a transfer is bus, 4% is our loop.
 ;
 ;  With the Inboard's cache enabled - also measured that day, the value
@@ -128,20 +127,22 @@ XT_SPIN		equ	400000		; status poll limit; no timer at init
 ;  Check BEFORE pacing, so a drive that is already ready pays nothing. The
 ;  fast window covers the streaming case, where DRQ is up by the time we look;
 ;  only a genuine wait reaches the paced loop.
-XT_POLL_FAST	equ	32	; 32 x 5.55us = 178 us flat out, then back off
-XT_POLL_DELAY	equ	256	; 256 x 0.10us = ~26 us: a ready card is seen within ~31 us
-XT_SPIN_SLOW	equ	35000	; x 31.2us = ~1.1 s, near the old real timeout
+XT_POLL_FAST	equ	32	; 32 x 2.75us = 88 us flat out, then back off
+XT_POLL_DELAY	equ	256	; 256 x 0.10us = ~26 us: a ready card is seen within ~29 us
+XT_SPIN_SLOW	equ	35000	; x ~29us = ~1.0 s, near the old real timeout
 
 ;  Wait first, then look (XT_WAIT_FIRST). The card's latencies are known
 ;  (docs/captures/2026-10-10_xtlat/), so the driver stays off the bus for most
 ;  of each one and polls only near its end. Counts are register-only loop
-;  passes at 0.10 us, the same unit as XT_POLL_DELAY; each is set just under
-;  the shortest latency measured, so a ready card is never kept waiting.
-XT_RD_FIRST_WAIT	equ	1000	; ~100 us. Not 220: a one-sector read is ready sooner
-				; than an 8-sector one (232-313 us) and would be held
-XT_WR_FIRST_WAIT	equ	7000	; ~700 us; a write's first DRQ, 0.8-3.3 ms
-XT_COMMIT_WAIT		equ	7000	; ~700 us; the fastest commit seen, 0.8 ms
-;  Paced polls before a commit is handed to the timer: 320 x ~31 us = ~10 ms.
+;  passes at 0.10 us, the same unit as XT_POLL_DELAY; each must stay under
+;  the shortest latency measured, or a ready card is kept waiting. The xtlat
+;  latencies were read at twice the true poll cost, so the true figures are
+;  half those in that capture: the two write waits are now above the shortest
+;  latency (docs/waits_audit_2026_12_20.md), to be re-sized on the card.
+XT_RD_FIRST_WAIT	equ	1000	; ~100 us; an 8-sector read is ready in 116-157 us
+XT_WR_FIRST_WAIT	equ	7000	; ~700 us; a write's first DRQ, 0.4-1.65 ms
+XT_COMMIT_WAIT		equ	7000	; ~700 us; the fastest commit seen, 0.4 ms
+;  Paced polls before a commit is handed to the timer: 320 x ~29 us = ~9 ms.
 ;  A handoff can cost up to one tick (13.7 ms) of latency, so only a commit
 ;  that outlasts this - a flash erase, ~110 ms - is worth handing off.
 XT_COMMIT_POLLS		equ	320
@@ -1296,8 +1297,8 @@ ifdef XT_FAST_XFER
 ;  Different code on each leg, so a width or byte-order fault could not
 ;  cancel the way a same-path round trip would (technique 79).
 ;
-;  Timed the same way: rep outsb 3482 ticks / 5.70 us per byte, rep outsw
-;  2328 ticks / 3.81 us per byte - 33% faster, and within 0.3% of the read
+;  Timed the same way: rep outsb 2.85 us per byte, rep outsw 1.91 us per
+;  byte - 33% faster, and within 0.3% of the read
 ;  side, so the write data phase costs exactly what the read one does.
 	cmp	XTIDE_Stride, 2
 	jne	xwd8_bytewise

@@ -1,5 +1,8 @@
 # XT-CF wait times on the 5160, 2026-10-10
 
+> **Corrected 2026-12-20:** a poll costs 2.75 us, not ~5.8 (the timer read double in BIOS mode 3), so every
+> latency below is half the figure shown; the poll counts stand ([docs/captures/2026-12-20_iochrdy/](../2026-12-20_iochrdy/README.md)).
+
 `tools/xtlat/XTLAT.ASM`, read-only, run from DOS on the boot CF (Transcend, XT-CF rev 3, base 300h,
 stride 2). 64 READ SECTORS of 8 sectors, LBAs 1000 + n x 8191. Polls of alternate status (~5.8 us each)
 until DRQ.
