@@ -34,12 +34,12 @@ each line is the issue's own status block. The detailed plan, in the project's s
 | Issue | Where it stands | Updated |
 |---|---|---|
 | [#57 Apply the Mach8 driver's learnings to our other drivers and VxDs](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/57) | The review is written. Main finding: the storage drivers' data paths are bus-bound; the larger cost is background port access, since each one empties the L1 cache. XT-CF driver: two build switches (taskfile values in registers, drive/head select only on change) are written, off by default, not yet run on the card. Expected gain 0.5-1.5% of a one-sector read. Owed on the card: background I/O cost (three runs per state with the idle-cost program) and the BIOS in the L1 cache. Agent-free captures from the card exist but are not interpreted. Order: graphics first, then storage. | 2026-12-06 |
-| [#43 IOCHRDY: what a held bus costs, and 86Box models none of it](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/43) | Not started beyond the fit in the issue's first post: per bus cycle 1.978 us (XT-CF ROM), 2.901 us (floppy ROM), 3.805 us (Mach8), with the same fixed term. 86Box models no bus stall, so the emulator cannot show this; only a probe on the card can. Remaining: one probe run on the existing I/O width test, with the access count varied. Not measured: the cost per device at a fixed byte count. The work list's Mach8 bus-setting tests (one probe per field, on the card) are related, and may be the same trip - unclear. | 2026-12-06 |
 
 ## Done
 
 | Closed | Issue |
 |---|---|
+| 2026-12-20 | [#43 IOCHRDY: what a held bus costs, and 86Box models none of it](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/43) |
 | 2026-12-20 | [#52 What can xtide_mpd learn from WINDISK's PDR and IDE code?](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/52) |
 | 2026-12-20 | [#61 Own T130B miniport to replace Trantor's T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61) |
 | 2026-12-20 | [#41 Pace the polling in every driver that spins: T130.MPD, HSFLOP.PDR, ELNK3.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/41) |
