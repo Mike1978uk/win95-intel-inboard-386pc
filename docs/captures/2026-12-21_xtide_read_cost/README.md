@@ -65,8 +65,10 @@ request to one 4 KB page. Lifting it is worth an estimated 15-25% on reads
 Shipped options plus `-Stats` (code hash `d593441e`) hangs at start-up:
 wallpaper and cursor, no taskbar, keyboard and mouse dead. Two boots (727 and
 after a power cycle). Rolled back from DOS; the card is on the shipped w35
-again (boot 728, sha256 `b6fbdf70...`). The same build boots on the bed
-(`vm_5160_now`), so the hang needs real-card timing.
+again (boot 728, sha256 `b6fbdf70...`). On the bed (`vm_5160_now`) the same
+build drew the desktop icons but did not answer the scripted shutdown in 600 s;
+the run had no automation socket, so whether it was hung is unknown. Repeat it
+with `-Automation` and a key press before bisecting on the card.
 
 On 2026-09-21 `-PhysBreaks 17` booted on the card with only `-PollBackoff
 -FastXfer` (`docs/captures/xtide_request_merging_result_2026_09_21.md`). Added
