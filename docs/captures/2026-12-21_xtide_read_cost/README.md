@@ -56,29 +56,24 @@ read over ASPI by `tools/xtsect/XTSTATS` via vendor CDB C0h. Boot 726.
 
 ## 5. The cap
 
-`NumberOfPhysicalBreaks = 0` (`build.ps1 -PhysBreaks`, default) limits a
-request to one 4 KB page. Lifting it is worth an estimated 15-25% on reads
-(~42 ms per 64 KB if a 64 KB read became one request).
+Every read SRB is 8 sectors. Lifting the cap is worth an estimated 15-25% on
+reads (~2.8 ms of each 10.8 ms request is fixed, outside the transfer).
 
-## 6. `-PhysBreaks 17` hangs the card
+`NumberOfPhysicalBreaks` is **not** the cap (section 6). SCSIPORT's own code
+is (section 9).
 
-Shipped options plus `-Stats` (code hash `d593441e`) hangs at start-up:
-wallpaper and cursor, no taskbar, keyboard and mouse dead. Two boots (727 and
-after a power cycle). Rolled back from DOS; the card is on the shipped w35
-again (boot 728, sha256 `b6fbdf70...`). On the bed (`vm_5160_now`) the same
-build drew the desktop icons but did not answer the scripted shutdown in 600 s;
-the run had no automation socket, so whether it was hung is unknown. Repeat it
-with `-Automation` and a key press before bisecting on the card.
+## 6. `-PhysBreaks 17`: harmless, and no gain
 
-On 2026-09-21 `-PhysBreaks 17` booted on the card with only `-PollBackoff
--FastXfer` (`docs/captures/xtide_request_merging_result_2026_09_21.md`). Added
-since: `-WaitFirst`, `-YieldCommit`, `-TightTaskfile` (and `-Stats`).
+Correction: the start-up hang on boot 727 was not caused by 17 breaks. Boot
+729 hung the same way on the shipped w35, both after DOS/DOSNET use with the
+network dropping first. Suspects (not tested): startup programs (DNTRAY,
+TIMESYNC) or BlueSCSI state after DOSNET.
 
-Suspect, not tested: `-YieldCommit`, the only option that leaves a request
-open across a timer.
-
-Next: bisect those options on the card, one per boot, with a rollback batch
-file staged on the card first.
+Test 1 on the card, boot 731: shipped options minus `-YieldCommit`, plus
+`-Stats -PhysBreaks 17` (code `44d06c51`). Booted and ran clean. Reads still
+3,533 of 3,533 at 8 sectors; RDTIME 345 KB/s (4 KB) and 394 KB/s (64 KB),
+XTSWEEP 64 sectors 88.7 ms - all the same as w35. The card stays on this
+build until the next swap; rollback `C:\WINDOWS\TEMP\XTBACK.BAT` (w35).
 
 ## 7. Correction to 2026-09-21
 
@@ -99,3 +94,63 @@ requests actually grew. The conclusion is withdrawn.
   costs 1.62 ms per sector against a 0.98 ms word floor. Dword access to the
   53C400 buffer port is unproven (needs base+6/+7 to alias the buffer; test
   build with CRC check).
+
+## 9. The real cap: SCSIPORT's scatter/gather emulation (bed bisect)
+
+DDK `NEW95DOC/FAQ/FAQ1004.DOC` 2.5: without scatter/gather a miniport "will
+only see read requests for one block at a time"; for PIO the fix is
+`BufferAccessScsiPortControlled = TRUE` (BAC), data moved only through
+`ScsiPort{Read,Write}PortBuffer*`. Our comment and
+`docs/scsi_miniport_costing.md` had recorded BAC as "miniport will not touch
+the buffer, so FALSE" - the misreading behind the 09-21 conclusion.
+
+SCSIPORT.PDR (disassembled with `tools/vxddis.py`, from the bed image):
+
+- Port-buffer routines (object 1, 0x100019-0x1002f6): walk the SRB chain
+  (`[0x101324+0x48]`, link `+0x48`), match the pointer against DataBuffer
+  (`+0x18`) / DataTransferLength (`+0x10`); if the request's IOR
+  (`[srb+0x40]`) has flag bit 2 (scatter/gather), walk the descriptors at
+  IOR `+0x80` using the offset; otherwise use the pointer as is. No match:
+  flat. The register variants (`ReadRegisterBufferUchar`, handler 0x10022f)
+  are the same with `rep movsb` from memory - a scatter-safe memcpy.
+- DCB setup (0x201a0b): `DCB_max_sg_elements` (DCB+0x77) is 1 unless an
+  adapter flag in 0x101 AND flag 0x2 are set; then NumberOfPhysicalBreaks,
+  capped at 17. `DCB_max_xfer_len` (DCB+0x50) = MaximumTransferLength.
+- Init (0x20114d-0x2011ca): BAC sets adapter flag 0x100, forces 17 breaks
+  when ScatterGather is off, and sets SCSIPORT's global emulation bit.
+
+So BAC is required to exceed 4 KB.
+
+Driver option `build.ps1 -SpcSg` (uncommitted): SRB data through
+`ScsiPortRead/WritePortBufferUshort` (`XTIDE_SpcBuf` set only while an SRB
+moves), INQUIRY/MODE SENSE/READ CAPACITY/C0h replies through
+`ScsiPortReadRegisterBufferUchar`, ScatterGather and BAC TRUE.
+`-SpcCallsOnly`, `-SpcFlag sg|bac`, `-SpcNoMap` isolate parts. Without
+`-SpcSg` the build is byte-identical to w35 (code `cea9be2f`).
+
+Bed `vm_5160_dbg` (agent on 127.0.0.1:9869), all with `-Stats -PhysBreaks 17`:
+
+| build | code | result |
+|---|---|---|
+| calls only, no flags | 7ce8951c | desktop; reads 8 sectors |
+| ScatterGather only | 96b26586 | desktop; reads 8 sectors, also 64 KB file reads |
+| BAC only | c3f59949 | Windows protection error |
+| both flags, direct reply copies | 9b181c5c | protection error |
+| both, replies via SCSIPORT | 768b3401 | protection error |
+| both, MapBuffers FALSE | e36cd102 | protection error |
+
+Every protection error: BOOTLOG ends at `Init Success t130x.mpd`, before
+`INITCOMPLETE = VMM` - IOS taking over the boot disk through our driver.
+
+Not the cause: our direct buffer copies, MapBuffers. Unproven guess: the
+port routine dereferences `[srb+0x40]` for an SRB SCSIPORT built itself.
+
+Next: log ring-0 faults (vector, CS:EIP, CR2, bytes at EIP) from the
+emulator's exception path (`x86_doabrt`, `src/cpu/x86seg.c`, 86box_auto) and
+match the bytes against XTIDEMP.MPD and SCSIPORT.PDR.
+
+Bed housekeeping: the dbg image's original driver is
+`drivers/xtide_mpd/build/dbg_orig.MPD` (md5 a67fefc4), restored after every
+run; its MSDOS.SYS `BootMenuDelay` was raised from 5 to 30 so the Startup
+Menu after a failed boot can be answered (it falls to Safe Mode, which skips
+HIMEM.SYS).
