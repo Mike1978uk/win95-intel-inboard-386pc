@@ -4,7 +4,7 @@ Lets Windows 95 drive an XT-IDE or Lo-tech XT-CF disk card itself, in 32-bit mod
 through the slow old BIOS.
 
 **Made by:** Ours.
-**Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-11-15. md5 below.
+**Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-12-21. md5 below.
 
 ## Install
 
@@ -27,7 +27,8 @@ compatibility mode". This driver lets Windows drive the card itself, in 32-bit p
 like a disk on any later PC.
 
 It waits for the card at the times measured on the real machine instead of polling it constantly,
-so the bus stays free for everything else while the card works.
+so the bus stays free for everything else while the card works. Windows can ask for up to 64 KB
+in one request, not 4 KB.
 
 ## Requirements
 
@@ -43,15 +44,17 @@ so the bus stays free for everything else while the card works.
 
 | File | Size | md5 |
 |---|---|---|
-| `XTIDEMP.MPD` | 9,216 | `572de3cae31698eb679148acd1a70920` |
+| `XTIDEMP.MPD` | 9,728 | `de0af89a67d9cbbf44a7748a729f3944` |
 | `XTIDEMP.INF` | | `527fd586915ca6db241d4dc15bf5e1ba` |
 
-Byte-identical to the copy on the 5160 (boot 724, 2026-12-21).
+Byte-identical to the copy on the 5160 (boot 734, 2026-12-21).
 
 ## How it was tested
 
 On the real 5160 with a Lo-tech XT-CF at port 300h: boots to the desktop, copies byte-identical,
-shuts down cleanly. The compatibility map was tested in emulation only
+shuts down cleanly. This build: 4.5 MB of system files and a 2 MB written file read back
+byte-exact; 64 KB file reads 394 -> 457 KB/s
+([capture](../../docs/captures/2026-12-21_xtide_read_cost/README.md)). The compatibility map was tested in emulation only
 ([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)).
 
 **Not tested:** any physical XT-IDE card other than this one XT-CF. If you have one on a Windows 95

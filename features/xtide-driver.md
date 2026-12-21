@@ -2,7 +2,9 @@
 
 A Windows 95 disk driver for 8-bit XT-IDE and Lo-tech XT-CF cards, the cards that give an IBM PC/XT a CompactFlash or IDE disk. It lets Windows run the disk in 32-bit protected mode instead of through the old BIOS. It runs the real machine's `C:` drive.
 
-**Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-11-15 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
+**Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-12-21 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
+
+Last checked against the work: 2026-12-21
 
 ## Download and install
 
@@ -49,6 +51,7 @@ Other figures:
 - Copy of 129 files (5,891,104 bytes) byte-identical, checked on the host against the disk image, in 86Box on both register layouts ([FIXES.md](../FIXES.md)). The same 129-file copy was also byte-identical on the real machine for the 2026-10-11 build.
 - First sector of a read ready 232-313 us after the command (median 238 us); a write commit takes about 110 ms ([`docs/xtcf_measured_wait.md`](../docs/xtcf_measured_wait.md), capture `docs/captures/2026-10-10_xtlat/`).
 - Write rate through the file system, 2 MB written through to the disk: 299 -> 314 KB/s with the shorter write waits of 2026-12-21 ([capture](../docs/captures/2026-12-21_xtide_w35/README.md)).
+- Requests up to 64 KB instead of 4 KB (2026-12-21): 64 KB file reads 394 -> 457 KB/s, a 64-sector read 86.5 -> 80.3 ms; 4 KB reads unchanged ([capture](../docs/captures/2026-12-21_xtide_read_cost/README.md)).
 - Per-command overhead 4.17 ms dominates ordinary Windows work, so the transfer gain shows most on large sequential I/O ([FIXES.md](../FIXES.md)). End-to-end copy speed against the earlier revision was not measured.
 
 ## Try it

@@ -154,3 +154,35 @@ Bed housekeeping: the dbg image's original driver is
 run; its MSDOS.SYS `BootMenuDelay` was raised from 5 to 30 so the Startup
 Menu after a failed boot can be answered (it falls to Safe Mode, which skips
 HIMEM.SYS).
+
+## 10. On the 5160: requests up to 64 KB (boots 733-735)
+
+`-SpcSg` on the card, XT-CF stride 2 (`ScsiPortRead/WritePortBufferUshort`).
+
+- Stats build f92bcaea (md5 2c1ffd37), boot 733: read requests at boot
+  reach 64-127 (45) and 128+ (2) sectors. Nine system files (4.5 MB:
+  USER32, KERNEL32, GDI32, SHELL32, COMCTL32, VMM32.VXD, EXPLORER.EXE,
+  MFC42, OLE32) read back SHA-256-equal to the CF image of 2026-12-21.
+- Settled (M8IDLE exit 0). RDTIME: 336/349 KB/s (4 KB), 454 KB/s (64 KB).
+  Requests: 2,205 at 8 sectors, 56 at 128+; writes 28.6 sectors per request
+  (9.6 at boot under test 1). XTSWEEP min: 16 sectors 27.8 ms, 32 44.4,
+  64 80.7; reads 24.8 sectors per request.
+- Ship build 068c72b2 (md5 de0af89a, shipped options + `-PhysBreaks 17
+  -SpcSg`, no `-Stats`; XTSTATS refused, so this driver was loaded), boot
+  734: RDTIME 338/351 KB/s (4 KB), 457 KB/s (64 KB); XTSWEEP min 1: 10.3,
+  8: 19.4, 16: 27.6, 32: 44.2, 64: 80.3 ms.
+- Writes: 2 MB of random data put over the agent, reboot, read back from
+  disk SHA-256-equal (boot 735). Three clean shutdowns on the new code.
+
+| | w35 | 068c72b2 |
+|---|---|---|
+| RDTIME 4 KB | 345 KB/s | 338 / 351 |
+| RDTIME 64 KB | 394 KB/s | 457 (+16%) |
+| XTSWEEP 64 sectors | 86.5 ms | 80.3 (-7%) |
+
+Short reads gain nothing: a 4 KB ReadFile is still one 4 KB request. The
+64-sector sweep saves 6 ms, not the ~20 ms (7 x 2.8) estimated: most of
+the fixed cost is per call, not per request. w35 figures are from boots 725 and
+731, not re-run today. Not tested on the card: the XT-IDE compatibility map
+(bed only); the bed's one shutdown blue screen (section 9 handoff) did not
+recur.

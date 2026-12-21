@@ -170,10 +170,19 @@ side effects, but that install is past Setup, so the fix itself is proven in emu
 
 ### `XTIDEMP.MPD` — 32-bit disk access for the XT-CF / XT-IDE
 
-**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,216 bytes · md5 `572de3cae31698eb679148acd1a70920`
+**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,728 bytes · md5 `de0af89a67d9cbbf44a7748a729f3944`
 · **[⬇ XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF)**
 
-> ### 2026-11-15 revision - the build the 5160 runs
+> ### 2026-12-21 revision - requests up to 64 KB
+>
+> Supersedes md5 `572de3cae31698eb679148acd1a70920`. SCSIPORT held every request to 4 KB; the
+> driver now lets it emulate scatter/gather (`BufferAccessScsiPortControlled`) and moves data only
+> through SCSIPORT's port-buffer calls. On the 5160: 64 KB file reads 394 -> 457 KB/s, a
+> 64-sector read 86.5 -> 80.3 ms; 4.5 MB read and 2 MB written byte-exact. Code `068c72b2`,
+> source commit `7ef2afa9`, byte-identical to the card
+> ([capture](docs/captures/2026-12-21_xtide_read_cost/README.md)).
+
+> ### 2026-11-15 revision
 >
 > Supersedes md5 `a67fefc44d5368c59a9736f93eeb13af`. Same measured waits, status polled every
 > 26 us, and the drive's write cache flushed at shutdown. Published byte-identical to the copy on
