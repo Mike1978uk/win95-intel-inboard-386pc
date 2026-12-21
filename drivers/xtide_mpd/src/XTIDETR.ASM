@@ -234,6 +234,14 @@ XTIDE_LastStatus	dd	0
 public XTIDE_CommitPending
 XTIDE_CommitPending	dd	0
 XTIDE_DeferOk		dd	0
+ifdef XT_SPC_SG
+;  Nonzero while XTIDEMP moves an SRB's data: its DataBuffer is then a range
+;  SCSIPORT resolves through its scatter/gather emulation, so only SCSIPORT's
+;  port-buffer calls may touch it. Our own buffers (IDENTIFY, the partition
+;  sector) stay on the direct path.
+public XTIDE_SpcBuf
+XTIDE_SpcBuf		dd	0
+endif
 ifdef XT_STATS
 ;  Counters read back by XTSTATS.EXE through vendor CDB C0h (XTIDEMP.ASM).
 ;  Dword index: 0 read SRBs, 1 sectors read, 2-9 read SRBs by size
@@ -355,6 +363,12 @@ XTIDE_UnitModel		db	80 dup (32)	; 2 units x 40 bytes, space filled
 
 
 ;============================================================================
+ifdef XT_SPC_SG
+ScsiPortReadPortBufferUshort	PROTO	STDCALL :DWORD, :DWORD, :DWORD
+ScsiPortReadPortBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
+ScsiPortWritePortBufferUshort	PROTO	STDCALL :DWORD, :DWORD, :DWORD
+ScsiPortWritePortBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
+endif
 	.CODE
 
 
@@ -677,6 +691,20 @@ XTIDE_ReadData:
 
 	cmp	XTIDE_TryTransport, XT_TR_LATCH
 	je	xrd_latch
+ifdef XT_SPC_SG
+	cmp	XTIDE_SpcBuf, 0
+	je	xrd_direct
+	cmp	XTIDE_Stride, 2
+	jne	xrd_spc_bytes
+	invoke	ScsiPortReadPortBufferUshort, XTIDE_pData, edi, 256
+	add	edi, 512
+	ret
+xrd_spc_bytes:
+	invoke	ScsiPortReadPortBufferUchar, XTIDE_pData, edi, 512
+	add	edi, 512
+	ret
+xrd_direct:
+endif
 
 	mov	edx, XTIDE_pData
 	mov	ecx, 512		; bytes
@@ -1324,6 +1352,20 @@ XTIDE_WriteData:
 
 	cmp	XTIDE_TryTransport, XT_TR_LATCH
 	je	xwd8_latch
+ifdef XT_SPC_SG
+	cmp	XTIDE_SpcBuf, 0
+	je	xwd8_direct
+	cmp	XTIDE_Stride, 2
+	jne	xwd8_spc_bytes
+	invoke	ScsiPortWritePortBufferUshort, XTIDE_pData, esi, 256
+	add	esi, 512
+	ret
+xwd8_spc_bytes:
+	invoke	ScsiPortWritePortBufferUchar, XTIDE_pData, esi, 512
+	add	esi, 512
+	ret
+xwd8_direct:
+endif
 
 	mov	edx, XTIDE_pData
 	mov	ecx, 512			; bytes

@@ -42,6 +42,9 @@
 ScsiPortInitialize	PROTO	STDCALL :DWORD, :DWORD, :DWORD, :DWORD
 ScsiPortGetDeviceBase	PROTO	STDCALL :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 ScsiPortNotification	PROTO	C	:DWORD, :VARARG
+ifdef XT_SPC_SG
+ScsiPortReadRegisterBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
+endif
 
 ;----------------------------------------------------------------------------
 ;  From the transport (XTIDETR.ASM), carried over from the port driver.
@@ -68,6 +71,9 @@ EXTERNDEF	XTIDE_ReqCount		: DWORD
 EXTERNDEF	XTIDE_ReqBuf		: DWORD
 EXTERNDEF	XTIDE_ReqIsWrite	: DWORD
 EXTERNDEF	XTIDE_UnitModel		: BYTE
+ifdef XT_SPC_SG
+EXTERNDEF	XTIDE_SpcBuf		: DWORD
+endif
 ifdef XT_STATS
 EXTERNDEF	XS_Stats		: DWORD
 endif
@@ -245,7 +251,11 @@ DriverEntry PROC STDCALL PUBLIC DriverObject:DWORD, Argument2:DWORD
 ;  is what wrote ring-0 heap into the volume's root directory on 2026-09-01
 ;  (technique 85). That entire bug class is now somebody else's to get right,
 ;  and they already have.
+ifdef XT_SPC_NOMAP
+	mov	hwInit.MapBuffers, FALSE
+else
 	mov	hwInit.MapBuffers, TRUE
+endif
 	mov	hwInit.NeedPhysicalAddresses, FALSE
 	mov	hwInit.TaggedQueuing, FALSE
 	mov	hwInit.AutoRequestSense, FALSE
@@ -408,12 +418,20 @@ endif
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.BusInterruptVector, 0
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.DmaChannel, 0FFFFFFFFh
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.Master, FALSE
+ifdef XT_SPC_SGF
+	mov	[esi].PORT_CONFIGURATION_INFORMATION.ScatterGather, TRUE
+else
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.ScatterGather, FALSE
+endif
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.Dma32BitAddresses, FALSE
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.DemandMode, FALSE
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.CachesData, FALSE
 
+ifdef XT_SPC_NOMAP
+	mov	[esi].PORT_CONFIGURATION_INFORMATION.MapBuffers, FALSE
+else
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.MapBuffers, TRUE
+endif
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.NeedPhysicalAddresses, FALSE
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.TaggedQueuing, FALSE
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.AutoRequestSense, FALSE
@@ -440,7 +458,14 @@ endif
 ;  buffers directly. We move every byte ourselves with IN and OUT, so it is
 ;  FALSE. An earlier session recorded this field as "makes SCSIPORT emulate
 ;  scatter/gather", which was wrong; that is SCSIPORT_GF_EMUL_SG.
+ifdef XT_SPC_BACF
+;  Without scatter/gather SCSIPORT sends one 4 KB page per request (DDK
+;  FAQ1004 2.5). TRUE makes SCSIPORT emulate scatter/gather for a PIO
+;  adapter, so long as the data moves only through its port-buffer calls.
+	mov	[esi].PORT_CONFIGURATION_INFORMATION.BufferAccessScsiPortControlled, TRUE
+else
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.BufferAccessScsiPortControlled, FALSE
+endif
 
 ;  Fill the INQUIRY product id from the model string IDENTIFY returned, so the
 ;  device shows up in Device Manager as the drive that is actually fitted
@@ -880,7 +905,13 @@ xsi_nobound:
 	jz	xsi_badreq
 	mov	XTIDE_ReqBuf, eax
 
+ifdef XT_SPC_SG
+	mov	XTIDE_SpcBuf, 1
 	call	XTIDE_XferRun
+	mov	XTIDE_SpcBuf, 0		; leaves EFLAGS alone: CF is still the result
+else
+	call	XTIDE_XferRun
+endif
 	jc	xsi_ioerror
 ifdef XT_YIELD_COMMIT
 	cmp	XTIDE_CommitPending, 0
@@ -967,8 +998,17 @@ xsi_copyout:
 	mov	ecx, [ebx].SCSI_REQUEST_BLOCK.DataTransferLength
 xsi_copy_go:
 	mov	eax, ecx
+ifdef XT_SPC_SG
+;  Under SCSIPORT's scatter/gather emulation DataBuffer may stand for a
+;  descriptor list, so a direct copy would overwrite it. This SCSIPORT copies
+;  "register" memory into the SRB's buffer through the same emulation.
+	push	eax
+	invoke	ScsiPortReadRegisterBufferUchar, esi, edi, ecx
+	pop	eax
+else
 	cld
 	rep	movsb
+endif
 	mov	[ebx].SCSI_REQUEST_BLOCK.DataTransferLength, eax
 	jmp	xsi_ok
 

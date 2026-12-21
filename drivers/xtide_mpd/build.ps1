@@ -76,6 +76,19 @@ param(
     # Counters behind vendor CDB C0h, read by tools/xtsect/XTSTATS.EXE.
     [switch] $Stats,
 
+    # Scatter/gather emulated by SCSIPORT (BufferAccessScsiPortControlled), so a
+    # request is not held to one 4 KB page. Use with -PhysBreaks 17.
+    [switch] $SpcSg,
+
+    # With -SpcSg: the port-buffer calls without the two flags, to isolate them.
+    [switch] $SpcCallsOnly,
+
+    # With -SpcSg: MapBuffers FALSE, since emulation hands over a scatter list.
+    [switch] $SpcNoMap,
+
+    # With -SpcSg: 'sg' or 'bac' sets only that flag, to isolate it.
+    [ValidateSet('', 'sg', 'bac')] [string] $SpcFlag = '',
+
     # Build folder, relative to this script. A test build goes in its own
     # folder so it is never mistaken for the build that ships.
     [string] $OutDir = 'build',
@@ -115,6 +128,12 @@ if ($YieldCommit)   { $defs += '-DXT_YIELD_COMMIT' }
 if ($TightTaskfile) { $defs += '-DXT_TIGHT_TASKFILE' }
 if ($SkipDrvHd)     { $defs += '-DXT_SKIP_DRVHD' }
 if ($Stats)         { $defs += '-DXT_STATS' }
+if ($SpcSg) {
+    $defs += '-DXT_SPC_SG'
+    if (-not $SpcCallsOnly -and $SpcFlag -ne 'bac') { $defs += '-DXT_SPC_SGF' }
+    if (-not $SpcCallsOnly -and $SpcFlag -ne 'sg')  { $defs += '-DXT_SPC_BACF' }
+    if ($SpcNoMap) { $defs += '-DXT_SPC_NOMAP' }
+}
 
 # -coff is what makes ML emit objects the PE linker can use at all.
 $aflags = @('-coff', '-DBLD_COFF', '-DIS_32', '-DMASM6', '-nologo', '-W2', '-Zd', '-c', '-Cx') + $defs
