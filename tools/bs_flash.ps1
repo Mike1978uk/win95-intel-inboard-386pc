@@ -45,7 +45,9 @@ if ((Get-RemoteSha 'C:\WINDOWS\TEMP\FWBACK.BIN') -ne $local) {
 }
 "verified: $name, $($bytes.Length) B, SD index $index"
 
-& $c @H shell -Command 'start C:\TBGET.EXE 1 5 -reboot' -Json | Out-Null
+# exec, never shell: a DOS session the agent's shell leaves behind cannot be ended from Win32,
+# holds the CPU and stops Windows shutting down. The restart may cut TBGET off: ignore its result.
+& $c @H exec -Application 'C:\TBGET.EXE' -Arguments '1 5 -reboot' -TimeoutSeconds 30 -Json | Out-Null
 Start-Sleep -Seconds $LogWaitSeconds
 $list = Invoke-Tb '1 5' 60
 $logIndex = (($list -split "`n") | Where-Object { $_ -match '\slog\.txt\s*$' } | Select-Object -First 1).Trim().Split(' ')[0]
