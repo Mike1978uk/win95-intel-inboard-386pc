@@ -9,19 +9,29 @@ stack, which MicroWeb already has.
 
 Boot menu entry **MWEB** (DOS only, no agent, so the keyboard and mouse are the user's). It loads
 `INBRDPC.SYS`, the CPU and refresh set-up, the T130B ASPI driver, the DaynaPORT packet driver and
-CuteMouse, then stops at `C:\MWEB`. `EXIT` restarts into the default menu entry (Windows).
+CuteMouse, runs mTCP's DHCP once, then stops at `C:\MWEB`. `EXIT` restarts into the default menu
+entry (Windows). No batch file: MicroWeb+ is `C:\MWEB\MWEB.EXE`.
 
 ```
-MWEB [url]        browse; the mode chosen last (first time: 800x600, 16 colours, ATI mode 6Ah)
-MWEB SAFE [url]   640x480, 16 colours, and keep it: the way back from a mode the screen cannot show
-MWEB PICK [url]   MicroWeb's mode menu at start-up; the choice is kept
-MWEB STOCK [url]  MicroWeb 2.1 as released, 640x480
-MWEB HELP         prints C:\MWEB\README.TXT (stage/README.TXT), the quick reference
+MWEB [url]          the mode used last (first time: 800x600 on a VGA; 640x480 if the card refuses it)
+MWEB -safe [url]    640x480, 16 colours, and keep it: the way back from a mode the screen cannot show
+MWEB -pick [url]    MicroWeb's mode menu; the choice is kept
+MWEB -help          the options
+MICROWEB [url]      MicroWeb 2.1 as released, the fallback
 ```
 
-In the browser, **F9** opens the display mode page: choosing a mode saves it to `C:\MWEB\MWEB.CFG`
-with the page that was open, and MicroWeb+ exits with code 99, which `MWEB.BAT` answers by starting
-it again with `-resume`. Switching mode in place would mean rebuilding every surface and font.
+In the browser, **F9** opens the display mode page. A mode with the same fonts and colour depth as
+the current one (t, u and i on this card) switches in place and the page comes back at the new size;
+any other is saved and used from the next start. `stage/README.TXT` is the on-card quick reference.
+
+Settings, `MWEB.CFG` beside the program (`stage/MWEB.CFG` is the card's):
+
+```
+video=t                    mode letter, as in the start-up menu
+proxy=172.31.86.1:8080     the BlueSCSI proxy; HTTP_PROXY in the environment overrides it
+```
+
+mTCP's settings come from `MTCP.CFG` beside the program unless `MTCPCFG` is set.
 
 ## What the fork changes (`patches/`)
 
@@ -31,9 +41,11 @@ it again with `-resume`. Switching mode in place would mean rebuilding every sur
   256-colour VESA modes would write 8-12x and need ATI's `VVESA.COM` resident.
 - **A mouse pointer drawn by MicroWeb** in the 16-colour renderer: mouse drivers draw none in
   non-standard modes such as 6Ah (CuteMouse: "all standard graphics and text modes" only).
-- **Display mode page (F9)**, the saved mode (`MWEB.CFG`, `-pick`, `-resume`, exit code 99).
+- **Display mode page (F9)** with an in-place switch between modes that share fonts and colour depth.
+- **Settings in `MWEB.CFG`** (`video=`, `proxy=`), and the options `-safe`, `-pick`, `-help`; the
+  first run picks 800x600 on a VGA.
 - **A refused mode falls back** to 640x480 16 colours instead of stopping with an error. A mode the
-  card accepts but the monitor cannot show cannot be detected; `MWEB SAFE` is the way back.
+  card accepts but the monitor cannot show cannot be detected; `MWEB -safe` is the way back.
 
 Tested 2026-12-21 on the 5160 (ATI Graphics Ultra, serial mouse on COM1): pages load and the pointer
 works at 800x600. MicroWeb itself was not changed for HTTP: it waited for a length the proxy did not

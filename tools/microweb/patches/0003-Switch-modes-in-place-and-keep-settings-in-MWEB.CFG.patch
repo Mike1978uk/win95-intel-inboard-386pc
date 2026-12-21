@@ -1,0 +1,529 @@
+From 56ca75799b226eb1e5bd6ef6058b9fde85aaeafb Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 21 Dec 2026 19:35:54 +0000
+Subject: [PATCH] Switch modes in place and keep settings in MWEB.CFG
+
+F9 now changes between modes that share fonts and colour depth without
+restarting. MWEB.CFG holds video= and proxy=; -safe, -pick and -help
+replace the launcher's options, and MTCPCFG defaults to beside the exe.
+---
+ src/App.cpp          | 40 ++++++++++++++++++++--------
+ src/App.h            |  3 +--
+ src/DOS/BIOSVid.cpp  | 40 ++++++++++++++++++++++++++++
+ src/DOS/BIOSVid.h    |  1 +
+ src/DOS/Platform.cpp | 56 +++++++++++++++++++++++++++++++++++----
+ src/HTTP.cpp         |  6 ++++-
+ src/Interface.cpp    | 31 ++++++++++++++++++++++
+ src/Interface.h      |  1 +
+ src/Microweb.cpp     |  2 +-
+ src/Platform.h       |  3 +++
+ src/VidModes.cpp     | 63 ++++++++++++++++++++++++++------------------
+ src/VidModes.h       | 17 +++++++-----
+ 12 files changed, 210 insertions(+), 53 deletions(-)
+
+diff --git a/src/App.cpp b/src/App.cpp
+index aeea28d..e5b421a 100644
+--- a/src/App.cpp
++++ b/src/App.cpp
+@@ -30,7 +30,6 @@ App::App()
+ {
+ 	app = this;
+ 	requestedNewPage = false;
+-	exitCode = 0;
+ 	returnURL[0] = '\0';
+ 
+ 	memset(pageHistoryBuffer, 0, MAX_PAGE_HISTORY_BUFFER_SIZE);
+@@ -97,11 +96,7 @@ void App::Run(int argc, char* argv[])
+ 			{
+ 				config.useXMS = false;
+ 			}
+-			else if (!stricmp(argv[n], "-resume") && MwebCfg_ReadURL(returnURL, MAX_URL_LENGTH))
+-			{
+-				// After a mode change: the page that was open
+-				targetURL = returnURL;
+-			}
++
+ 		}
+ 	}
+ 
+@@ -522,9 +517,7 @@ void App::OpenURL(HTTPRequest::RequestType requestType, const char* url, HTTPOpt
+ 		int mode = tolower(modeLink[10]) - 'a';
+ 		if (mode >= 0 && mode < GetNumVideoModes() - 1)
+ 		{
+-			MwebCfg_Write(mode, returnURL);
+-			exitCode = EXIT_CODE_RESTART;
+-			Close();
++			SetVideoMode(mode);
+ 		}
+ 		return;
+ 	}
+@@ -600,7 +593,8 @@ void App::ShowDisplayPage()
+ 	parser.Write("<html><h1>Display mode</h1><hr>");
+ 	parser.Write("Now: <b>");
+ 	parser.Write(current->name);
+-	parser.Write("</b><p>Pick a mode: MicroWeb+ restarts in it, on the page you were on, and keeps it next time.</p><ul>");
++	parser.Write("</b><p>Pick a mode: the page you were on comes back in it, and it is kept for next time. ");
++	parser.Write("Modes with other fonts or colours (CGA, Hercules, 256 colours) take effect at the next start.</p><ul>");
+ 	for (int n = 0; VideoModeList[n].name; n++)
+ 	{
+ 		char link[32];
+@@ -614,7 +608,7 @@ void App::ShowDisplayPage()
+ 			parser.Write(" (safe: any VGA)");
+ 	}
+ 	parser.Write("</ul><p>A mode the card refuses starts in 640x480 16 colours instead. ");
+-	parser.Write("A mode the screen cannot show stays blank: press Esc, then type MWEB SAFE.</p>");
++	parser.Write("A mode the screen cannot show stays blank: press Esc, then type MWEB -safe.</p>");
+ 	if (returnURL[0])
+ 	{
+ 		parser.Write("<p><a href=\"");
+@@ -625,6 +619,30 @@ void App::ShowDisplayPage()
+ 	parser.Finish();
+ }
+ 
++void App::SetVideoMode(int mode)
++{
++	VideoModeInfo* newMode = &VideoModeList[mode];
++
++	MwebCfg_SetMode(mode);
++
++	Platform::input->HideMouse();
++	if (!Platform::video->ChangeMode(newMode))
++	{
++		Platform::input->ShowMouse();
++		ui.SetStatusMessage("Saved: MicroWeb+ starts in that mode next time", StatusBarNode::GeneralStatus);
++		return;
++	}
++
++	// New pointer range and cursor kind; leaves the pointer shown
++	Platform::input->Init();
++	ui.Resize();
++
++	if (returnURL[0])
++		RequestNewPage(HTTPRequest::Get, returnURL);
++	else
++		ShowDisplayPage();
++}
++
+ static const char* frogFindURL = "http://frogfind.com/read.php?a=";
+ #define FROG_FIND_URL_LENGTH 31
+ 
+diff --git a/src/App.h b/src/App.h
+index 9c4683b..a3ded2f 100644
+--- a/src/App.h
++++ b/src/App.h
+@@ -98,7 +98,7 @@ public:
+ 	void CancelFileDownload();
+ 	void ShowErrorPage(const char* message);
+ 	void ShowDisplayPage();
+-	int GetExitCode() { return exitCode; }
++	void SetVideoMode(int mode);
+ 
+ 	static App& Get() { return *app; }
+ 
+@@ -125,7 +125,6 @@ private:
+ 	bool requestedNewPage;
+ 	Node* loadTaskTargetNode;
+ 	bool running;
+-	int exitCode;
+ 	char returnURL[MAX_URL_LENGTH];		// the page the display page was opened from
+ 
+ 	char pageHistoryBuffer[MAX_PAGE_HISTORY_BUFFER_SIZE];
+diff --git a/src/DOS/BIOSVid.cpp b/src/DOS/BIOSVid.cpp
+index 5634f0e..770660c 100644
+--- a/src/DOS/BIOSVid.cpp
++++ b/src/DOS/BIOSVid.cpp
+@@ -203,6 +203,46 @@ void BIOSVideoDriver::Init(VideoModeInfo* inVideoModeInfo)
+ 	}
+ }
+ 
++// Only between modes that share the pixel format and the font set: the fonts are loaded once and
++// never freed, and the colour scheme and palette stay as they are.
++bool BIOSVideoDriver::ChangeMode(VideoModeInfo* newMode)
++{
++	VideoModeInfo* oldMode = videoMode;
++	DrawSurface_4BPP* oldSurface = (DrawSurface_4BPP*)drawSurface;
++	DrawSurface_4BPP* newSurface;
++
++	if (newMode == oldMode)
++		return true;
++	if (oldMode->surfaceFormat != DrawSurface::Format_4BPP_EGA || newMode->surfaceFormat != DrawSurface::Format_4BPP_EGA
++		|| newMode->dataPackIndex != oldMode->dataPackIndex || newMode->vramPage2)
++		return false;
++
++	newSurface = new DrawSurface_4BPP(newMode->screenWidth, newMode->screenHeight);
++	if (!newSurface || !newSurface->lines)
++		return false;
++
++	if (!SetScreenMode(newMode->biosVideoMode))
++	{
++		SetScreenMode(oldMode->biosVideoMode);
++		delete[] newSurface->lines;
++		delete newSurface;
++		return false;
++	}
++
++	videoMode = newMode;
++	screenWidth = newMode->screenWidth;
++	screenHeight = newMode->screenHeight;
++	drawSurface = newSurface;
++	for (int y = 0; y < screenHeight; y++)
++	{
++		drawSurface->lines[y] = (uint8_t*)MK_FP(newMode->vramPage1, y * (screenWidth / 8));
++	}
++
++	delete[] oldSurface->lines;
++	delete oldSurface;
++	return true;
++}
++
+ void BIOSVideoDriver::Shutdown()
+ {
+ 	if (startingScreenMode != -1)
+diff --git a/src/DOS/BIOSVid.h b/src/DOS/BIOSVid.h
+index 76a6455..9c63b9c 100644
+--- a/src/DOS/BIOSVid.h
++++ b/src/DOS/BIOSVid.h
+@@ -26,6 +26,7 @@ public:
+ 
+ 	virtual void Init(VideoModeInfo* inVideoModeInfo);
+ 	virtual void Shutdown();
++	virtual bool ChangeMode(VideoModeInfo* newMode);
+ 
+ private:
+ 	int GetScreenMode();
+diff --git a/src/DOS/Platform.cpp b/src/DOS/Platform.cpp
+index 664e46f..713ade1 100644
+--- a/src/DOS/Platform.cpp
++++ b/src/DOS/Platform.cpp
+@@ -14,6 +14,9 @@
+ 
+ #include <i86.h>
+ #include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
+ #include "../Platform.h"
+ #include "Hercules.h"
+ #include "../VidModes.h"
+@@ -179,8 +182,44 @@ static int AutoDetectVideoMode()
+ #include <stdio.h>
+ #include <ctype.h>
+ 
++static const char* helpText =
++	"MicroWeb+ - MicroWeb by James Howard (GPL-2.0), with 800x600 and a display page\n"
++	"\n"
++	"  MWEB [url]        start in the mode used last (first time: 800x600 on a VGA)\n"
++	"  MWEB -safe [url]  640x480 16 colours, and keep it: use this if the screen stays blank\n"
++	"  MWEB -pick [url]  choose the mode from a menu, and keep it\n"
++	"  MWEB -video=X     this mode letter for this run only\n"
++	"  MWEB -noimages    do not load images\n"
++	"\n"
++	"In the browser: F9 display mode, F6 address bar, F5 reload, Backspace back,\n"
++	"F3 hide bars, F2 invert, Esc quit.\n"
++	"Settings: MWEB.CFG beside MWEB.EXE (video=, proxy=). Network: MTCP.CFG beside it,\n"
++	"unless MTCPCFG is set.\n";
++
+ bool Platform::Init(int argc, char* argv[])
+ {
++	static char mtcpcfgEnv[160];
++
++	MwebCfg_SetDir(argv[0]);
++	MwebCfg_Load();
++
++	for (int n = 1; n < argc; n++)
++	{
++		if (!stricmp(argv[n], "-help") || !stricmp(argv[n], "/?"))
++		{
++			printf("%s", helpText);
++			return false;
++		}
++	}
++
++	// mTCP reads its settings from MTCPCFG: default to the file beside the program
++	if (!getenv("MTCPCFG"))
++	{
++		strcpy(mtcpcfgEnv, "MTCPCFG=");
++		strcat(mtcpcfgEnv, MwebCfg_Path("MTCP.CFG"));
++		putenv(mtcpcfgEnv);
++	}
++
+ 	network = new DOSNetworkDriver();
+ 	if (network)
+ 	{
+@@ -191,8 +230,6 @@ bool Platform::Init(int argc, char* argv[])
+ 	VideoModeInfo* videoMode = nullptr;
+ 	bool pick = false;
+ 
+-	MwebCfg_SetDir(argv[0]);
+-
+ 	// Check for video mode argument
+ 	for (int n = 1; n < argc; n++)
+ 	{
+@@ -209,16 +246,25 @@ bool Platform::Init(int argc, char* argv[])
+ 		{
+ 			pick = true;
+ 		}
++		if (!stricmp(argv[n], "-safe"))
++		{
++			MwebCfg_SetMode(VIDEO_MODE_SAFE);
++		}
+ 	}
+ 
+-	// Without -video= or -pick, the mode chosen last time
++	// Without -video= or -pick: the mode chosen last time, else 800x600 on a VGA (a card that
++	// refuses it starts in 640x480), else MicroWeb's menu
+ 	if (!videoMode && !pick)
+ 	{
+-		int savedMode = MwebCfg_ReadMode();
++		int savedMode = MwebCfg_GetMode();
+ 		if (savedMode >= 0)
+ 		{
+ 			videoMode = &VideoModeList[savedMode];
+ 		}
++		else if (AutoDetectVideoMode() == VGA)
++		{
++			videoMode = &VideoModeList[VIDEO_MODE_800x600];
++		}
+ 	}
+ 
+ 	if (!videoMode)
+@@ -227,7 +273,7 @@ bool Platform::Init(int argc, char* argv[])
+ 		videoMode = ShowVideoModePicker(suggestedMode);
+ 		if (videoMode && pick)
+ 		{
+-			MwebCfg_Write((int)(videoMode - VideoModeList), NULL);
++			MwebCfg_SetMode((int)(videoMode - VideoModeList));
+ 		}
+ 	}
+ 
+diff --git a/src/HTTP.cpp b/src/HTTP.cpp
+index b0def33..bb937f9 100644
+--- a/src/HTTP.cpp
++++ b/src/HTTP.cpp
+@@ -2,6 +2,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include "HTTP.h"
++#include "VidModes.h"
+ 
+ HTTPRequest::HTTPRequest() : status(HTTPRequest::Stopped), internalStatus(HTTPRequest::InvalidState), sock(NULL), requestOptions(NULL), requestType(HTTPRequest::Get)
+ {
+@@ -90,7 +91,10 @@ void HTTPRequest::Open(RequestType type, char* inURL, HTTPOptions* options)
+ 		// only have a server name and we should fetch the top
+ 		// level directory.
+ 
+-		char* proxy = getenv("HTTP_PROXY");
++		// HTTP_PROXY wins over the proxy= setting in MWEB.CFG
++		const char* proxy = getenv("HTTP_PROXY");
++		if (proxy == NULL)
++			proxy = MwebCfg_GetProxy();
+ 		//const char* proxy = "127.0.0.1:8080";
+ 		if (proxy == NULL) {
+ 
+diff --git a/src/Interface.cpp b/src/Interface.cpp
+index a714eb5..da7ffc8 100644
+--- a/src/Interface.cpp
++++ b/src/Interface.cpp
+@@ -718,6 +718,37 @@ void AppInterface::OnScrollBarMoved(Node* node)
+ 	ui.ScrollRelative(data->scrollPosition - ui.scrollPositionY);
+ }
+ 
++// The same layout as GenerateInterfaceNodes, on the nodes it made; the bars come back if F3 hid them
++void AppInterface::Resize()
++{
++	int screenWidth = Platform::video->screenWidth;
++	int screenHeight = Platform::video->screenHeight;
++
++	titleNode->anchor.Clear();
++	titleNode->size.x = screenWidth;
++	backButtonNode->anchor.y = titleNode->size.y;
++	forwardButtonNode->anchor.y = titleNode->size.y;
++	addressBarNode->anchor.y = titleNode->size.y;
++	addressBarNode->size.x = screenWidth - addressBarNode->anchor.x - 1;
++	statusBarNode->size.x = screenWidth;
++	statusBarNode->anchor.y = screenHeight - statusBarNode->size.y;
++	scrollBarNode->anchor.y = backButtonNode->anchor.y + backButtonNode->size.y + 2;
++	scrollBarNode->size.y = screenHeight - scrollBarNode->anchor.y - statusBarNode->size.y;
++	scrollBarNode->anchor.x = screenWidth - scrollBarNode->size.x;
++
++	windowRect.x = 0;
++	windowRect.y = backButtonNode->anchor.y + backButtonNode->size.y + 2;
++	windowRect.width = screenWidth - scrollBarNode->size.x;
++	windowRect.height = screenHeight - windowRect.y - statusBarNode->size.y;
++	pageHeightForDimensionScaling = windowRect.height;
++
++	Platform::input->HideMouse();
++	DrawContext context(Platform::video->drawSurface, 0, 0, screenWidth, screenHeight);
++	context.surface->FillRect(context, 0, 0, screenWidth, screenHeight, Platform::video->colourScheme.pageColour);
++	DrawInterfaceNodes(context);
++	Platform::input->ShowMouse();
++}
++
+ void AppInterface::ToggleStatusAndTitleBar()
+ {
+ 	int upperShift = titleNode->size.y;
+diff --git a/src/Interface.h b/src/Interface.h
+index a3b41b9..bf19722 100644
+--- a/src/Interface.h
++++ b/src/Interface.h
+@@ -40,6 +40,7 @@ public:
+ 	void UpdateAddressBar(const URL& url);
+ 
+ 	void SetStatusMessage(const char* message, StatusBarNode::StatusType type);
++	void Resize();		// after a video mode change: lay the bars out for the new screen size
+ 	void ClearStatusMessage(StatusBarNode::StatusType type);
+ 
+ 	void UpdatePageScrollBar();
+diff --git a/src/Microweb.cpp b/src/Microweb.cpp
+index 7909db6..17ac2bf 100644
+--- a/src/Microweb.cpp
++++ b/src/Microweb.cpp
+@@ -37,5 +37,5 @@ int main(int argc, char* argv[])
+ 
+ 	Platform::Shutdown();
+ 
+-	return app->GetExitCode();
++	return 0;
+ }
+diff --git a/src/Platform.h b/src/Platform.h
+index 6988c4b..892c4c9 100644
+--- a/src/Platform.h
++++ b/src/Platform.h
+@@ -32,6 +32,9 @@ public:
+ 
+ 	void InvertVideoOutput();
+ 	VideoModeInfo* GetVideoModeInfo() { return videoMode; }
++	// Switch to another mode while running; false when this driver cannot (the caller then
++	// keeps the choice for the next start)
++	virtual bool ChangeMode(VideoModeInfo* newMode) { return false; }
+ 
+ 	int screenWidth;
+ 	int screenHeight;
+diff --git a/src/VidModes.cpp b/src/VidModes.cpp
+index abe1d45..92f9c2b 100644
+--- a/src/VidModes.cpp
++++ b/src/VidModes.cpp
+@@ -71,6 +71,8 @@ int GetNumVideoModes()
+ 
+ static char mwebDir[128];
+ static char mwebPath[160];
++static int cfgMode = -1;
++static char cfgProxy[64];
+ 
+ void MwebCfg_SetDir(const char* argv0)
+ {
+@@ -90,47 +92,56 @@ const char* MwebCfg_Path(const char* fileName)
+ 	return mwebPath;
+ }
+ 
+-// The saved mode, or -1 when there is none
+-int MwebCfg_ReadMode()
++void MwebCfg_Load()
+ {
+ 	FILE* fs = fopen(MwebCfg_Path("MWEB.CFG"), "r");
+-	int mode = -1;
++	char line[96];
+ 
+-	if (fs)
++	if (!fs)
++		return;
++	while (fgets(line, sizeof(line), fs))
+ 	{
+-		int c = tolower(fgetc(fs)) - 'a';
+-		if (c >= 0 && c < GetNumVideoModes() - 1)
+-			mode = c;
+-		fclose(fs);
++		line[strcspn(line, "\r\n")] = '\0';
++		if (!strnicmp(line, "video=", 6))
++		{
++			int mode = tolower(line[6]) - 'a';
++			if (mode >= 0 && mode < GetNumVideoModes() - 1)
++				cfgMode = mode;
++		}
++		else if (!strnicmp(line, "proxy=", 6))
++		{
++			strncpy(cfgProxy, line + 6, sizeof(cfgProxy) - 1);
++		}
+ 	}
+-	return mode;
++	fclose(fs);
+ }
+ 
+-bool MwebCfg_ReadURL(char* buffer, int size)
++void MwebCfg_Save()
+ {
+-	FILE* fs = fopen(MwebCfg_Path("MWEB.CFG"), "r");
+-	bool found = false;
++	FILE* fs = fopen(MwebCfg_Path("MWEB.CFG"), "w");
+ 
+ 	if (fs)
+ 	{
+-		char line[16];
+-		if (fgets(line, sizeof(line), fs) && fgets(buffer, size, fs))
+-		{
+-			buffer[strcspn(buffer, "\r\n")] = '\0';
+-			found = buffer[0] != '\0';
+-		}
++		if (cfgMode >= 0)
++			fprintf(fs, "video=%c\n", 'a' + cfgMode);
++		if (cfgProxy[0])
++			fprintf(fs, "proxy=%s\n", cfgProxy);
+ 		fclose(fs);
+ 	}
+-	return found;
+ }
+ 
+-void MwebCfg_Write(int mode, const char* url)
++int MwebCfg_GetMode()
+ {
+-	FILE* fs = fopen(MwebCfg_Path("MWEB.CFG"), "w");
++	return cfgMode;
++}
+ 
+-	if (fs)
+-	{
+-		fprintf(fs, "%c\n%s\n", 'a' + mode, url ? url : "");
+-		fclose(fs);
+-	}
++void MwebCfg_SetMode(int mode)
++{
++	cfgMode = mode;
++	MwebCfg_Save();
++}
++
++const char* MwebCfg_GetProxy()
++{
++	return cfgProxy[0] ? cfgProxy : NULL;
+ }
+diff --git a/src/VidModes.h b/src/VidModes.h
+index 7ca4c47..179f567 100644
+--- a/src/VidModes.h
++++ b/src/VidModes.h
+@@ -30,14 +30,17 @@ VideoModeInfo* ShowVideoModePicker(int defaultSelection);
+ extern VideoModeInfo VideoModeList[];
+ int GetNumVideoModes();
+ 
+-// MicroWeb+ settings file, MWEB.CFG beside the program: line 1 the video mode letter, line 2 the
+-// page to reopen after a mode change. The display page (F9) is written beside it as DISPLAY.HTM.
+-#define VIDEO_MODE_SAFE 8		// 640x480 16 colours: what a refused mode falls back to
+-#define EXIT_CODE_RESTART 99	// MWEB.BAT starts the program again with -resume
++// MicroWeb+ settings, MWEB.CFG beside the program, one "key=value" a line:
++//   video=t                   video mode letter, as in the start-up menu
++//   proxy=172.31.86.1:8080    used when HTTP_PROXY is not set
++#define VIDEO_MODE_SAFE 8		// 640x480 16 colours: works on any VGA, and what a refused mode falls back to
++#define VIDEO_MODE_800x600 19	// 800x600 16 colours, ATI mode 6Ah: the first-run choice on a VGA
+ void MwebCfg_SetDir(const char* argv0);
+ const char* MwebCfg_Path(const char* fileName);
+-int MwebCfg_ReadMode();
+-bool MwebCfg_ReadURL(char* buffer, int size);
+-void MwebCfg_Write(int mode, const char* url);
++void MwebCfg_Load();
++void MwebCfg_Save();
++int MwebCfg_GetMode();			// -1 when none is saved
++void MwebCfg_SetMode(int mode);
++const char* MwebCfg_GetProxy();	// NULL when none is saved
+ 
+ #endif
+-- 
+2.56.0.windows.4
+
