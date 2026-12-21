@@ -111,6 +111,11 @@ typedef struct {
     struct { ULONG calls, reads, stalls, max_us; } ws[2][11];
     UCHAR site, cls;
 #endif
+#ifdef T130_PROBE
+    /* Phase-mismatch latch on target T130_PROBE: armed, target already asking, latched,
+     * REQ seen with nothing latched, status reads until the latch. */
+    ULONG pm[5];
+#endif
 } DEVEXT;
 
 #ifdef T130_WAITS
@@ -469,6 +474,35 @@ static UCHAR result( DEVEXT *d, NEXUS *x )
     return( SRB_STATUS_SUCCESS );
 }
 
+#ifdef T130_PROBE
+/* After the CDB: DMA mode, start initiator receive, expected phase COMMAND. The target's next
+ * REQ is then a phase mismatch, which the 53C80 should latch (BAS bit 4) without a port read
+ * having to see REQ first. Only the latch is watched here: the 53C400 gate to IRQ 3 stays shut. */
+static void probe_mismatch( DEVEXT *d, ULONG us )
+{
+    ULONG i;
+    UCHAR bas;
+
+    ++d->pm[0];
+    if( rd( d, R_BUS ) & BUS_REQ ) { ++d->pm[1]; return; }
+    wr( d, R_TCR, PH_COMMAND >> 2 );
+    wr( d, R_MODE, MODE_DMA );
+    wr( d, R_RPI, 0 );
+    for( i = 0; i < us / 10 + 64; ++i ) {
+        bas = rd( d, R_BAS );
+        if( bas & BAS_IRQ ) { ++d->pm[2]; d->pm[4] += i + 1; break; }
+        if( rd( d, R_BUS ) & BUS_REQ ) {
+            if( rd( d, R_BAS ) & BAS_IRQ ) { ++d->pm[2]; d->pm[4] += i + 1; }
+            else ++d->pm[3];
+            break;
+        }
+        if( i >= 64 ) ScsiPortStallExecution( 10 );
+    }
+    wr( d, R_MODE, 0 );
+    rd( d, R_RPI );
+}
+#endif
+
 /* The information-transfer phases of a connected command, until it completes or disconnects.
  * `atn`: ICR_ATN while IDENTIFY is still to be sent (straight after our selection). */
 static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
@@ -516,6 +550,9 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
             break;
         case PH_COMMAND:
             pio( d, phase, srb->Cdb, srb->CdbLength, us, atn, FALSE );
+#ifdef T130_PROBE
+            if( srb->TargetId == T130_PROBE ) probe_mismatch( d, us );
+#endif
             break;
         case PH_DATA_IN:
         case PH_DATA_OUT:
@@ -874,12 +911,22 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     if( srb->Cdb[2] == 1 || srb->Cdb[2] == 2 ) {
         /* "T1XW", then ws[2][11] as calls, reads, stalls, longest wait in us. */
         ULONG n = 4 + sizeof( d->ws );
+#ifdef T130_PROBE
+        ULONG m = sizeof( d->pm );
+#else
+        ULONG m = 0;
+#endif
 
         if( srb->DataTransferLength < n ) return( SRB_STATUS_INVALID_REQUEST );
+        if( srb->DataTransferLength < n + m ) m = 0;
         *(PULONG)srb->DataBuffer = 0x57583154;
         memcpy( (PUCHAR)srb->DataBuffer + 4, d->ws, sizeof( d->ws ) );
+#ifdef T130_PROBE
+        if( m ) memcpy( (PUCHAR)srb->DataBuffer + n, d->pm, m );
+        if( srb->Cdb[2] == 2 ) memset( d->pm, 0, sizeof( d->pm ) );
+#endif
         if( srb->Cdb[2] == 2 ) memset( d->ws, 0, sizeof( d->ws ) );
-        srb->DataTransferLength = n;
+        srb->DataTransferLength = n + m;
         srb->ScsiStatus = 0;
         return( SRB_STATUS_SUCCESS );
     }

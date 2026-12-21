@@ -10,6 +10,8 @@ param(
     [string] $DdkRoot = 'C:\Users\lycet\OneDrive\Desktop\XT_project\Windows95_ddk',
     # Per-site polling counters, read by DNTEST t130w.
     [switch] $Waits,
+    # Watch the phase-mismatch latch after the CDB on this SCSI ID (-1 off). Needs -Waits.
+    [int] $Probe = -1,
     # A test build goes in its own folder so it is never mistaken for the one that ships.
     [string] $OutDir = 'build'
 )
@@ -19,6 +21,7 @@ $src  = Join-Path $here 'src'
 $out  = Join-Path $here $OutDir
 $defs = @()
 if ($Waits) { $defs += '-DT130_WAITS' }
+if ($Probe -ge 0) { if (-not $Waits) { throw '-Probe needs -Waits' }; $defs += "-DT130_PROBE=$Probe" }
 $inc  = Join-Path $DdkRoot 'BLOCK\INC'
 $lib  = Join-Path $DdkRoot 'BLOCK\LIB'
 $link = Join-Path $DdkRoot 'MSVC20\LINK.EXE'

@@ -529,7 +529,7 @@ static void run( int argc, char **argv )
         int c;
 
         c_w[2] = (BYTE)(t130x == 3 ? 2 : 1);
-        n = exec( dcb, c_w, 6, 1, 4 + 2 * 11 * 16, &us );
+        n = exec( dcb, c_w, 6, 1, 4 + 2 * 11 * 16 + 20, &us );
         if( n < 0 ) return;
         status( "T130X waits", us );
         if( w[0] != 0x57583154 ) {
@@ -547,6 +547,11 @@ static void run( int argc, char **argv )
                 say( "    %-15s %7lu %10lu %9lu %11lu\r\n", site[i], s[0], ms,
                      (s[1] * 11 + s[2] * 51) / 4 / s[0], s[3] );
             }
+        }
+        if( *(DWORD *)&obuf[4] >= 4 + 2 * 11 * 16 + 20 ) {
+            s = &w[1 + 2 * 11 * 4];
+            say( "  phase-mismatch probe: armed %lu, target already asking %lu, latched %lu (%lu status reads each), REQ with no latch %lu\r\n",
+                 s[0], s[1], s[2], s[2] ? s[4] / s[2] : 0, s[3] );
         }
         if( t130x == 3 ) say( "  cleared\r\n" );
         return;
