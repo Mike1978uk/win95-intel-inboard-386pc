@@ -550,8 +550,9 @@ static void run( int argc, char **argv )
         }
         if( *(DWORD *)&obuf[4] >= 4 + 2 * 11 * 16 + 20 ) {
             s = &w[1 + 2 * 11 * 4];
-            say( "  phase-mismatch probe: armed %lu, target already asking %lu, latched %lu (%lu status reads each), REQ with no latch %lu\r\n",
-                 s[0], s[1], s[2], s[2] ? s[4] / s[2] : 0, s[3] );
+            /* -Probe build: armed, already asking, latched, no latch, reads to latch.
+             * -Hold build: held, REQ within the poll, resumed inline, by IRQ, by timer. */
+            say( "  probe/hold counters: %lu %lu %lu %lu %lu\r\n", s[0], s[1], s[2], s[3], s[4] );
         }
         if( t130x == 3 ) say( "  cleared\r\n" );
         return;

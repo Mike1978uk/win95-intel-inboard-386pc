@@ -72,6 +72,7 @@
 
 #define TYPE_UNKNOWN    0xFF
 #define PARKED          0xFE    /* internal result, not an SRB status: the target disconnected */
+#define HELD            0xFD    /* internal: the target holds the bus; IRQ 3 resumes the command */
 
 /* One command in progress, per target and LUN. */
 typedef struct {
@@ -115,6 +116,14 @@ typedef struct {
     /* Phase-mismatch latch on target T130_PROBE: armed, target already asking, latched,
      * REQ seen with nothing latched, status reads until the latch. */
     ULONG pm[5];
+#endif
+#ifdef T130_HOLD
+    /* A command on target T130_HOLD whose target is slow to ask for data after the CDB is left
+     * holding the bus, and the 53C80's phase-mismatch interrupt resumes it: the CPU goes back to
+     * Windows meanwhile. Only one can exist, and no other request starts while it does. */
+    NEXUS  *held;
+    BOOLEAN may_hold;                   /* set only around StartIo's execute() */
+    ULONG   hc[5];                      /* holds, REQ within the poll, resumed inline, by IRQ, by timer */
 #endif
 } DEVEXT;
 
@@ -503,6 +512,40 @@ static void probe_mismatch( DEVEXT *d, ULONG us )
 }
 #endif
 
+#ifdef T130_HOLD
+#define HOLD_TICK_US    20000           /* timer check on a held command, in case an edge is lost */
+
+/* After the CDB: if the target has not asked within ~64 reads (~180 us on the 5160's bus), set
+ * the expected phase to COMMAND with DMA mode and start-receive, so its next REQ is a phase
+ * mismatch the 53C80 latches, and open the 53C400 gate to IRQ 3. Start-receive is required: DMA
+ * mode alone latched nothing on the card. TRUE: the command is held. */
+static BOOLEAN hold( DEVEXT *d, NEXUS *x )
+{
+    int i;
+
+    for( i = 0; i < 64; ++i ) {
+        if( rd( d, R_BUS ) & BUS_REQ ) { ++d->hc[1]; return( FALSE ); }
+    }
+    wr( d, R_TCR, PH_COMMAND >> 2 );
+    wr( d, R_MODE, MODE_DMA );
+    wr( d, R_RPI, 0 );
+    /* REQ may have risen before DMA mode was on: then there is no edge left to latch. */
+    if( !(rd( d, R_BAS ) & BAS_IRQ) && !(rd( d, R_BUS ) & BUS_REQ) ) {
+        wr( d, C400_CTL, CSR_53C80_INTR );
+        if( !(rd( d, R_BAS ) & BAS_IRQ) ) {
+            d->held = x;
+            ++d->hc[0];
+            return( TRUE );
+        }
+        wr( d, C400_CTL, 0 );
+    }
+    wr( d, R_MODE, 0 );
+    rd( d, R_RPI );
+    ++d->hc[2];
+    return( FALSE );
+}
+#endif
+
 /* The information-transfer phases of a connected command, until it completes or disconnects.
  * `atn`: ICR_ATN while IDENTIFY is still to be sent (straight after our selection). */
 static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
@@ -552,6 +595,9 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
             pio( d, phase, srb->Cdb, srb->CdbLength, us, atn, FALSE );
 #ifdef T130_PROBE
             if( srb->TargetId == T130_PROBE ) probe_mismatch( d, us );
+#endif
+#ifdef T130_HOLD
+            if( d->may_hold && srb->TargetId == T130_HOLD && hold( d, x ) ) return( HELD );
 #endif
             break;
         case PH_DATA_IN:
@@ -631,6 +677,10 @@ static UCHAR settle( DEVEXT *d, NEXUS *x, UCHAR s )
     if( s == PARKED ) {
         x->waiting = TRUE;
         ++d->parked;
+#ifdef T130_HOLD
+    } else if( s == HELD ) {
+        /* still connected: the nexus stays as it is */
+#endif
     } else {
         x->srb = NULL;
     }
@@ -825,6 +875,28 @@ static void disarm( DEVEXT *d )
     d->armed = FALSE;
 }
 
+#ifdef T130_HOLD
+/* The held target has asked (the latch is set): close the gate, leave DMA mode and finish the
+ * command where it stopped. Other requests may start again afterwards. */
+static void resume_held( DEVEXT *d )
+{
+    NEXUS *x = d->held;
+    PSCSI_REQUEST_BLOCK srb = x->srb;
+    UCHAR s;
+
+    d->held = NULL;
+    wr( d, C400_CTL, 0 );
+    wr( d, R_MODE, 0 );
+    rd( d, R_RPI );
+    s = settle( d, x, run( d, x, 0 ) );
+    if( s != PARKED && s != HELD ) complete( d, srb, s );
+    arm( d );
+    if( d->parked ) ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+    ScsiPortNotification( NextRequest, d, NULL );
+    ScsiPortNotification( NextLuRequest, d, srb->PathId, srb->TargetId, srb->Lun );
+}
+#endif
+
 /* No doorbell in BELL_TIMEOUT_US: hand the empty reply back, so a lost interrupt costs one
  * READ every two seconds rather than a hang. */
 static void bell_timer( PVOID ext )
@@ -836,6 +908,20 @@ static void bell_timer( PVOID ext )
         ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
         return;
     }
+#ifdef T130_HOLD
+    /* One timer per adapter: while a command is held it watches the latch instead. */
+    if( d->held ) {
+        if( rd( d, R_BAS ) & BAS_IRQ ) {
+            d->busy = TRUE;
+            ++d->hc[4];
+            resume_held( d );
+            d->busy = FALSE;
+        } else {
+            ScsiPortNotification( RequestTimerCall, d, bell_timer, HOLD_TICK_US );
+        }
+        return;
+    }
+#endif
     d->busy = TRUE;
     ++d->n_timer;
     if( d->armed && (rd( d, R_BAS ) & BAS_IRQ) ) {
@@ -911,8 +997,10 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     if( srb->Cdb[2] == 1 || srb->Cdb[2] == 2 ) {
         /* "T1XW", then ws[2][11] as calls, reads, stalls, longest wait in us. */
         ULONG n = 4 + sizeof( d->ws );
-#ifdef T130_PROBE
+#if defined( T130_PROBE )
         ULONG m = sizeof( d->pm );
+#elif defined( T130_HOLD )
+        ULONG m = sizeof( d->hc );
 #else
         ULONG m = 0;
 #endif
@@ -921,9 +1009,12 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
         if( srb->DataTransferLength < n + m ) m = 0;
         *(PULONG)srb->DataBuffer = 0x57583154;
         memcpy( (PUCHAR)srb->DataBuffer + 4, d->ws, sizeof( d->ws ) );
-#ifdef T130_PROBE
+#if defined( T130_PROBE )
         if( m ) memcpy( (PUCHAR)srb->DataBuffer + n, d->pm, m );
         if( srb->Cdb[2] == 2 ) memset( d->pm, 0, sizeof( d->pm ) );
+#elif defined( T130_HOLD )
+        if( m ) memcpy( (PUCHAR)srb->DataBuffer + n, d->hc, m );
+        if( srb->Cdb[2] == 2 ) memset( d->hc, 0, sizeof( d->hc ) );
 #endif
         if( srb->Cdb[2] == 2 ) memset( d->ws, 0, sizeof( d->ws ) );
         srb->DataTransferLength = n + m;
@@ -971,6 +1062,14 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
     NEXUS *x = NULL;
     UCHAR s;
 
+#ifdef T130_HOLD
+    if( d->held ) {
+        /* The bus is the held target's: SCSIPORT was not asked for this request. */
+        srb->SrbStatus = SRB_STATUS_BUSY;
+        ScsiPortNotification( RequestComplete, d, srb );
+        return( TRUE );
+    }
+#endif
     d->busy = TRUE;
     disarm( d );
     switch( srb->Function ) {
@@ -994,7 +1093,13 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
                 ++d->n_gave_way;
                 bell_release( d, x );
             }
+#ifdef T130_HOLD
+            d->may_hold = TRUE;
             s = execute( d, srb );
+            d->may_hold = FALSE;
+#else
+            s = execute( d, srb );
+#endif
         }
         break;
     case SRB_FUNCTION_RESET_BUS:
@@ -1018,6 +1123,14 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
         s = SRB_STATUS_INVALID_REQUEST;
         break;
     }
+#ifdef T130_HOLD
+    if( s == HELD ) {
+        /* Gate open, latch armed: the interrupt resumes it. No NextRequest until then. */
+        d->busy = FALSE;
+        ScsiPortNotification( RequestTimerCall, d, bell_timer, HOLD_TICK_US );
+        return( TRUE );
+    }
+#endif
     if( s != PARKED ) complete( d, srb, s );
     arm( d );
     d->busy = FALSE;
@@ -1049,6 +1162,14 @@ static BOOLEAN interrupt( PVOID ext )
     }
     d->busy = TRUE;
     ++d->n_ours;
+#ifdef T130_HOLD
+    if( d->held ) {
+        ++d->hc[3];
+        resume_held( d );
+        d->busy = FALSE;
+        return( TRUE );
+    }
+#endif
     disarm( d );
     if( d->parked && reselection( d ) ) {
         ++d->n_resel;
@@ -1078,6 +1199,9 @@ static BOOLEAN reset_bus( PVOID ext, ULONG path )
         d->nexus[t][l].waiting = d->nexus[t][l].bell = FALSE;
     }
     d->parked = 0;
+#ifdef T130_HOLD
+    d->held = NULL;
+#endif
     ScsiPortCompleteRequest( d, (UCHAR)path, SP_UNTAGGED, SP_UNTAGGED, SRB_STATUS_BUS_RESET );
     return( TRUE );
 }
