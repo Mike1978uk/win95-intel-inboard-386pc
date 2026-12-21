@@ -64,7 +64,10 @@ Write-up: `tools/microweb/README.md`.
 - MicroWeb+ goes out as one release with the firmware, DOS driver and Windows
   front end, not piecemeal: conditions in `docs/browser_design_2026_12_06.md`
   (Release). Nothing to jhhoward, Brutman or Chris until then.
-- #61 (closed) status block: draft given 12-21 - post once the owner approves.
+- Status blocks drafted 12-21, waiting on the owner's wording: #61 (closed;
+  T130X shipped, Zip on IRQ 3) and #50 (proxy 0077, MicroWeb+ in DOS). Post
+  each once approved, then `python tools/progress_page.py` and commit
+  `features/progress.md`.
 - Dock PS/2 keyboard and mouse: untested (already on the work list).
 
 ## Not committed (local only, kept on purpose)
