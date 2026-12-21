@@ -33,10 +33,44 @@ Question (owner): polling has to go now that the T130B has IRQ 3 - which waits a
 - Network sends are not split by SCSIPORT: 173 sends, 5,024 bytes each (817 KB upload).
 - Idle: no commands to disks and other devices in 60 s. A powered, idle drive costs nothing.
 
+## Phase-mismatch latch on the Zip (boot 737)
+
+Build `-Waits -Probe 3` (commit `0c1d4890`, md5 `ADEB062D`): after the Zip's CDB, expected phase
+COMMAND, DMA mode, start initiator receive (a write to 53C80 register 7); the latch (BAS bit 4) is
+watched, the 53C400 gate to IRQ 3 stays shut.
+
+| | armed | Zip already asking | latched | REQ with no latch | status reads to the latch |
+|---|---|---|---|---|---|
+| boot | 9 | 0 | 9 | 0 | 342 |
+| E: sweep 1 | 326 | 0 | 326 | 0 | 495 |
+| E: sweep 2 | 288 | 0 | 288 | 0 | 496 |
+
+623 of 623 latched. The 12-05 probe armed DMA mode without start-receive and saw no latch in 5 of 6
+runs; its one latch (`HOLDTST_4.TXT`, "DMA mode + start receive") was the same arming as here.
+Sweep 2 matches the earlier E: sweep (64 sectors: min 188 ms, was 185); sweep 1's long reads
+(up to 0.8 s) came after the Zip had idled.
+
+## The Zip held on IRQ 3 (boots 738-739)
+
+Build `-Waits -Hold 3` (commit `a28ddaf8`, md5 `E201082A`): after the Zip's CDB, ~64 status reads
+for REQ; if none, the probe's arming plus the 53C400 gate (CSR 0x10), and StartIo returns without
+NextRequest. IRQ 3 (or a 20 ms timer) resumes the command.
+
+- Boot: 5 held, all resumed by IRQ. Two E: sweeps: 315 and 292 held, all resumed by IRQ, none by
+  the timer; 3 answered inside the poll. Sweep minimums unchanged (64 sectors 185 ms).
+- `E:\VIDEO000.AVI` (888,936 bytes) read through this build and through the shipped T130X:
+  SHA-256 equal.
+- SPIN (`tools/winlist/spin.c`), 60 s idle then 60 s under back-to-back `XTSWEEP E 10`, each after
+  M8IDLE exit 0, 4 sweeps in each load run, one run per driver:
+
+| Driver | Idle passes / 10 s | Under Zip sweeps | Kept |
+|---|---|---|---|
+| shipped `T130X.MPD` (boot 739) | 12,257 | 6,827 (6,018-7,964) | 55.7% |
+| hold build (boot 738) | 12,255 | 7,707 (7,402-8,078) | 62.9% |
+
+13% more CPU left to programs while the Zip works. One run each: repeat three times before shipping.
+
 ## Next
 
-Zip: poll ~200 us after the command, then wait for the target's next REQ on IRQ 3 through the
-53C80 phase-mismatch interrupt (DMA mode on, expected phase one the target will not enter).
-Inferred from the datasheet ([docs/t130b_53c400_interrupts.md](../../t130b_53c400_interrupts.md));
-needs a bench probe. The 53C400 buffer interrupt (CSR 0x20) never reached IRQ 3 on this card
-(`docs/captures/2026-12-05_daynanet_card/HOLDTST_3.TXT`).
+Repeat the SPIN comparison three times per driver; then a build without `-Waits` (hold only),
+and decide whether other slow targets (CD-RW, scanner) get the same hold.
