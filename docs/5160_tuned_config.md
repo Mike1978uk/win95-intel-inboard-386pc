@@ -16,7 +16,7 @@ this page in the commit that changes the card. The hardware itself is in
 | Display | `m8x52.drv` (Mach8 at `7da34bc5` + X52, MD5 `C48B30DA`) + `M8DD32.DLL` (`69DB1657`); fallback `m8regs.drv` (12-03 morning's M8EDGE + the ESI/EDI fix that ended the Explorer fault); 800x600x16, painted background: `SYSTEM.INI` `[display] bgpaint=1`, desktop colour RGB 255 0 255, no wallpaper file; `M8FINE.EXE` in the StartUp group refines still areas with the fine dither; `C:\M8D3D.INI` `[feed] on=1`, `[diag] trace=1` | card bench `card_x521` 0.975x vs `card_x45i_1,2`, pixels same in 36/36 (12-03) | Explorer works on the ESI/EDI fix (owner, 12-03) | `regedit /s C:\V9XREMOTE\REG\M8SEG.REG`, `SYSTEM.INI` from `C:\WINDOWS\SYSTEM.X41`, desktop colour back |
 | Memory | `SHADRAM.VXD`, 112 KB of spare shadow RAM | `FIXES.md` | confirmed | remove the `SYSTEM.INI` line |
 | Keyboard | one input locale, the one where the XT keyboard's `\` works; the other removed (Control Panel > Keyboard > Language), so `INTERNAT.EXE` and its hook no longer load (owner, 11-26) | the taskbar language box is gone | done 11-26 (owner) | add the locale back on the same tab |
-| Boot | `WAIT86.COM`, `IVT68FIX.COM` (last before Windows), boot menu FULL/LEAN/OFFLINE/SAFE | required, not tuning | confirmed | - |
+| Boot | `WAIT86.COM`, `IVT68FIX.COM` (last before Windows), boot menu FULL/LEAN/OFFLINE/SAFE, DOSNET (DOS agent), MWEB (12-21: DOS with the DaynaPORT packet driver and no agent, for MicroWeb; picked by hand, default stays LEAN; EXIT restarts; backups `C:\CONFIG.MWB`, `C:\AUTOEXEC.MWB`) | required, not tuning | confirmed | - |
 
 Tried on this card and dropped: the 28800's zero-wait-state bits (no change, 10-10); clock above 2x (3x fails).
 

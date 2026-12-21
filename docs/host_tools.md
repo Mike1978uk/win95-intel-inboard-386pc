@@ -28,3 +28,4 @@ so LZH packs need no hand step.
 
 | USB descriptor read (no install) | PowerShell + C# DeviceIoControl on the USB hub (IOCTL_USB_GET_DESCRIPTOR_FROM_NODE_CONNECTION), run from the session scratchpad; nothing installed 2026-12-07 | read the EMEET C950 descriptors, `docs/video_via_pico_research_2026_12_07.md` | USBView is only in the Windows SDK/WDK (no standalone, not on winget); UsbTreeView is on winget (`UweSieber.UsbTreeView`) if needed. Windows refuses the device-qualifier and other-speed requests |
 | `lz4` Python package 4.4.5 | `pip install lz4` 2026-12-11 | host-side LZ4 block ratio test, `docs/daynaport_compression_ratio_2026_12_11.md` | Scripts were kept in the session scratchpad, not the repo |
+| Open Watcom v2 (snapshot, 2026-12-21) | `C:\WATCOM` | builds MicroWeb+ (`tools/microweb/README.md`); from https://github.com/open-watcom/open-watcom-v2/releases (Current-build `ow-snapshot.tar.xz`) |

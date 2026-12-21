@@ -1,0 +1,216 @@
+From c01a54909cf9a3adfdbcbb7e79e97a7c0190c4c7 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 21 Dec 2026 19:07:57 +0000
+Subject: [PATCH] Add 800x600 16-colour modes and a planar cursor
+
+ATI VGA mode 6Ah and VESA 102h at 800x600 fit one 64 KB window per
+plane, so the 16-colour renderer draws them unchanged. Mouse drivers
+draw no cursor in those modes: the renderer now draws its own.
+---
+ src/DOS/Surf4bpp.cpp | 141 +++++++++++++++++++++++++++++++++++++++++++
+ src/Draw/Surf4bpp.h  |   7 +++
+ src/VidModes.cpp     |   4 ++
+ 3 files changed, 152 insertions(+)
+
+diff --git a/src/DOS/Surf4bpp.cpp b/src/DOS/Surf4bpp.cpp
+index f177ea0..e13033c 100644
+--- a/src/DOS/Surf4bpp.cpp
++++ b/src/DOS/Surf4bpp.cpp
+@@ -6,6 +6,7 @@
+ #include "../Image/Image.h"
+ #include "../Memory/MemBlock.h"
+ #include "../Colour.h"
++#include "../Cursor.h"
+ 
+ #define USE_ASM_ROUTINES 1
+ 
+@@ -48,6 +49,7 @@ DrawSurface_4BPP::DrawSurface_4BPP(int inWidth, int inHeight)
+ {
+ 	lines = new uint8_t * [height];
+ 	format = DrawSurface::Format_4BPP_EGA;
++	cursorBufferX = -1;
+ }
+ 
+ void DrawSurface_4BPP::HLine(DrawContext& context, int x, int y, int count, uint8_t colour)
+@@ -827,6 +829,145 @@ static void memcpy_bytes(void far* dest, void far* src, unsigned int count);
+ 	parm[es di][dx si][cx];
+ 
+ 
++#define GC_ENABLE_SET_RESET 1
++#define GC_READ_MAP 4
++
++// Software cursor, for modes in which the mouse driver draws none. Leaves the graphics controller
++// as every other routine here expects it: write mode 0, bit mask FFh, all planes enabled.
++void DrawSurface_4BPP::DrawCursor(struct MouseCursorData* cursor, int x, int y)
++{
++	int pitch = width >> 3;
++	uint8_t readMap;
++
++	HideCursor();
++
++	x -= cursor->hotSpotX;
++	y -= cursor->hotSpotY;
++
++	cursorBufferX = x < 0 ? 0 : (x >> 3);
++	if (cursorBufferX > pitch - 3)
++		cursorBufferX = pitch - 3;
++	cursorBufferY = y < 0 ? 0 : y;
++	if (cursorBufferY > height - 16)
++		cursorBufferY = height - 16;
++
++	// Save what the cursor covers, one plane at a time
++	outp(GC_INDEX, GC_READ_MAP);
++	readMap = inp(GC_DATA);
++	{
++		uint8_t* bufferPtr = cursorBuffer;
++		for (int plane = 0; plane < 4; plane++)
++		{
++			outp(GC_DATA, plane);
++			for (int j = 0; j < 16; j++)
++			{
++				uint8_t* src = lines[cursorBufferY + j] + cursorBufferX;
++				*bufferPtr++ = src[0];
++				*bufferPtr++ = src[1];
++				*bufferPtr++ = src[2];
++			}
++		}
++	}
++	outp(GC_DATA, readMap);
++
++	// Write mode 2: the low nibble written is the colour of the pixels the bit mask selects
++	outp(GC_INDEX, GC_MODE);
++	outp(GC_DATA, 0x2);
++
++	for (int row = 0; row < 16; row++)
++	{
++		int sy = y + row;
++		uint16_t cursorMask = cursor->data[row];
++		uint16_t cursorColour = cursor->data[16 + row];
++		uint32_t white = 0, black = 0;
++
++		if (sy < 0 || sy >= height)
++			continue;
++
++		for (int i = 0; i < 16; i++)
++		{
++			uint16_t bit = 0x8000 >> i;
++			int sx = x + i;
++			int pos = sx - (cursorBufferX << 3);
++
++			if (sx < 0 || sx >= width || pos < 0 || pos >= 24 || (cursorMask & bit))
++				continue;
++			if (cursorColour & bit)
++				white |= 0x800000UL >> pos;
++			else
++				black |= 0x800000UL >> pos;
++		}
++
++		for (int k = 0; k < 3; k++)
++		{
++			volatile uint8_t* ptr = lines[sy] + cursorBufferX + k;
++			uint8_t w = (uint8_t)(white >> (16 - 8 * k));
++			uint8_t b = (uint8_t)(black >> (16 - 8 * k));
++			uint8_t latch;
++
++			if (w)
++			{
++				outp(GC_INDEX, GC_BITMASK);
++				outp(GC_DATA, w);
++				latch = *ptr;
++				*ptr = 0xf;
++			}
++			if (b)
++			{
++				outp(GC_INDEX, GC_BITMASK);
++				outp(GC_DATA, b);
++				latch = *ptr;
++				*ptr = 0x0;
++			}
++			(void)latch;
++		}
++	}
++
++	outp(GC_INDEX, GC_MODE);
++	outp(GC_DATA, 0x0);
++	outp(GC_INDEX, GC_BITMASK);
++	outp(GC_DATA, 0xff);
++}
++
++void DrawSurface_4BPP::HideCursor()
++{
++	uint8_t enableSetReset, rotate;
++	uint8_t* bufferPtr = cursorBuffer;
++
++	if (cursorBufferX < 0)
++		return;		// already hidden
++
++	// Plain CPU writes, one plane at a time: no set/reset, no logical function
++	outp(GC_INDEX, GC_ENABLE_SET_RESET);
++	enableSetReset = inp(GC_DATA);
++	outp(GC_DATA, 0);
++	outp(GC_INDEX, GC_ROTATE);
++	rotate = inp(GC_DATA);
++	outp(GC_DATA, 0);
++
++	for (int plane = 0; plane < 4; plane++)
++	{
++		outp(SC_INDEX, SC_MAPMASK);
++		outp(SC_INDEX + 1, 1 << plane);
++		for (int j = 0; j < 16; j++)
++		{
++			uint8_t* dest = lines[cursorBufferY + j] + cursorBufferX;
++			dest[0] = *bufferPtr++;
++			dest[1] = *bufferPtr++;
++			dest[2] = *bufferPtr++;
++		}
++	}
++	outp(SC_INDEX, SC_MAPMASK);
++	outp(SC_INDEX + 1, 0xf);
++
++	outp(GC_INDEX, GC_ROTATE);
++	outp(GC_DATA, rotate);
++	outp(GC_INDEX, GC_ENABLE_SET_RESET);
++	outp(GC_DATA, enableSetReset);
++
++	cursorBufferX = -1;
++}
++
+ void DrawSurface_4BPP::ScrollScreen(int top, int bottom, int width, int amount)
+ {
+ 	width >>= 3;
+diff --git a/src/Draw/Surf4bpp.h b/src/Draw/Surf4bpp.h
+index bc9bf9b..917242d 100644
+--- a/src/Draw/Surf4bpp.h
++++ b/src/Draw/Surf4bpp.h
+@@ -18,6 +18,13 @@ public:
+ 	virtual void InvertRect(DrawContext& context, int x, int y, int width, int height);
+ 	virtual void VerticalScrollBar(DrawContext& context, int x, int y, int height, int position, int size);
+ 	virtual void ScrollScreen(int top, int bottom, int width, int amount);
++	virtual void DrawCursor(struct MouseCursorData* cursor, int x, int y);
++	virtual void HideCursor();
++
++private:
++	// What the cursor covers: 3 bytes (24 pixels) a line, 16 lines, 4 planes
++	uint8_t cursorBuffer[4 * 16 * 3];
++	int cursorBufferX, cursorBufferY;		// byte column and line; -1 when hidden
+ };
+ 
+ #endif
+diff --git a/src/VidModes.cpp b/src/VidModes.cpp
+index b10b592..7432ca6 100644
+--- a/src/VidModes.cpp
++++ b/src/VidModes.cpp
+@@ -24,6 +24,10 @@ VideoModeInfo VideoModeList[] =
+ 	{ "640x480 256 colours (VESA SVGA)",				0x0101,			640,		480,		DrawSurface::Format_8BPP_VESA,		100,		100,		DataPack::Default,	false,					0xa000,										 },
+ 	{ "800x600 256 colours (VESA SVGA)",				0x0103,			800,		600,		DrawSurface::Format_8BPP_VESA,		100,		100,		DataPack::Default,	false,					0xa000,										 },
+ 	{ "1024x768 256 colours (VESA SVGA)",				0x0105,			1024,		768,		DrawSurface::Format_8BPP_VESA,		100,		100,		DataPack::Default,	false,					0xa000,										 },
++	// 800x600 planar is 100 bytes a line, 60,000 a plane: one 64 KB window, no banks. Mouse drivers
++	// draw no cursor in these modes, so MicroWeb draws its own.
++	{ "800x600 16 colours (ATI VGA mode 6Ah)",			0x6a,			800,		600,		DrawSurface::Format_4BPP_EGA,		100,		100,		DataPack::Default,	false,					0xa000,										 },
++	{ "800x600 16 colours (VESA SVGA)",					0x0102,			800,		600,		DrawSurface::Format_4BPP_EGA,		100,		100,		DataPack::Default,	false,					0xa000,										 },
+ 	{ nullptr }
+ };
+ 
+-- 
+2.56.0.windows.4
+
