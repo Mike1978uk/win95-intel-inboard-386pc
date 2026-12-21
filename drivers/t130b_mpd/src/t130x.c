@@ -105,7 +105,37 @@ typedef struct {
     ULONG n_held;                       /* timeouts that found a data line or BSY/SEL held */
     UCHAR log[32];                      /* last events, one letter each, oldest first from log_at */
     ULONG log_at;
+#ifdef T130_WAITS
+    /* Time spent polling, per site, for DaynaPORT traffic [1] and all else [0]: read with C7 54
+     * and CDB[2] 1 (2 also clears). Decides which waits are worth IRQ 3. */
+    struct { ULONG calls, reads, stalls, max_us; } ws[2][11];
+    UCHAR site, cls;
+#endif
 } DEVEXT;
+
+#ifdef T130_WAITS
+enum { W_FREE, W_SEL, W_CMD, W_DATA, W_OTHER, W_PIO, W_BLK1, W_BLKN, W_END, W_FLUSH, W_RESEL };
+
+/* A read is ~2.75 us on the 5160's bus; a stall is 10 us plus its read. */
+static void wnote_at( DEVEXT *d, UCHAR site, ULONG reads, ULONG stalls )
+{
+    ULONG us = (reads * 11 + stalls * 51) / 4;
+
+    ++d->ws[d->cls][site].calls;
+    d->ws[d->cls][site].reads += reads;
+    d->ws[d->cls][site].stalls += stalls;
+    if( us > d->ws[d->cls][site].max_us ) d->ws[d->cls][site].max_us = us;
+}
+#define SITE( v )           ( d->site = (v) )
+#define CLS( srb )          ( d->cls = d->type[(srb)->TargetId][(srb)->Lun] == 3 )
+#define WNOTE( r, s )       wnote_at( d, d->site, (r), (s) )
+#define WNOTE_AT( w, r, s ) wnote_at( d, (w), (r), (s) )
+#else
+#define SITE( v )           ((void)0)
+#define CLS( srb )          ((void)0)
+#define WNOTE( r, s )       ((void)0)
+#define WNOTE_AT( w, r, s ) ((void)0)
+#endif
 
 /* -nostdlib: gcc may still emit calls to these for struct copies and clears. */
 void *memset( void *d, int c, unsigned n )
@@ -148,12 +178,13 @@ static int waitv( DEVEXT *d, ULONG r, UCHAR mask, UCHAR want, ULONG us )
     UCHAR v;
 
     for( i = 0; i < 64; ++i ) {
-        if( ((v = rd( d, r )) & mask) == want ) return( v );
+        if( ((v = rd( d, r )) & mask) == want ) { WNOTE( i + 1, 0 ); return( v ); }
     }
     for( i = 0; i < us / 10 + 1; ++i ) {
-        if( ((v = rd( d, r )) & mask) == want ) return( v );
+        if( ((v = rd( d, r )) & mask) == want ) { WNOTE( 65 + i, i ); return( v ); }
         ScsiPortStallExecution( 10 );
     }
+    WNOTE( 64 + i, i );
     return( -1 );
 }
 
@@ -172,10 +203,11 @@ static BOOLEAN block_ready( DEVEXT *d, ULONG us )
     for( i = 0; i < us / 10 + 64; ++i ) {
         s = rd( d, C400_CTL );
         ++d->n_polls;
-        if( !(s & CSR_HOST_BUF_NOT_RDY) ) { ++d->n_blocks; return( TRUE ); }
-        if( s & CSR_53C80_REG ) return( FALSE );
+        if( !(s & CSR_HOST_BUF_NOT_RDY) ) { ++d->n_blocks; WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( TRUE ); }
+        if( s & CSR_53C80_REG ) { WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( FALSE ); }
         if( i >= 64 ) ScsiPortStallExecution( 10 );
     }
+    WNOTE( i, i > 64 ? i - 64 : 0 );
     return( FALSE );
 }
 
@@ -211,6 +243,7 @@ static ULONG pio( DEVEXT *d, UCHAR phase, PUCHAR p, ULONG n, ULONG us, UCHAR atn
     UCHAR out = (phase & BUS_IO) ? 0 : ICR_DATA;    /* data bus driven for the whole phase out */
     int   b;
 
+    SITE( W_PIO );
     wr( d, R_TCR, (UCHAR)(phase >> 2) );
     if( out ) wr( d, R_ICR, (UCHAR)(atn | out) );
     while( done < n ) {
@@ -242,6 +275,7 @@ static ULONG blocks_in( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
     wr( d, R_RPI, 1 );                  /* start DMA initiator receive */
     wr( d, C400_BLK, (UCHAR)blocks );
     while( got < blocks ) {
+        SITE( got ? W_BLKN : W_BLK1 );
         if( !block_ready( d, us ) ) break;
         ScsiPortReadPortBufferUshort( (PUSHORT)(d->base + C400_BUF), (PUSHORT)(p + got * 128), 64 );
         ++got;
@@ -250,6 +284,7 @@ static ULONG blocks_in( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
         wr( d, C400_CTL, CSR_RESET );
         wr( d, C400_CTL, 0 );
     }
+    SITE( W_END );
     wait( d, C400_CTL, CSR_53C80_REG, CSR_53C80_REG, 10000 );
     wr( d, R_MODE, 0 );
     rd( d, R_RPI );
@@ -268,12 +303,14 @@ static ULONG blocks_out( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
     wr( d, R_BAS, 1 );                  /* start DMA send */
     wr( d, C400_BLK, (UCHAR)blocks );
     while( put < blocks ) {
+        SITE( put ? W_BLKN : W_BLK1 );
         if( !block_ready( d, us ) ) break;
         ScsiPortWritePortBufferUshort( (PUSHORT)(d->base + C400_BUF), (PUSHORT)(p + put * 128), 64 );
         ++put;
     }
     /* The chip holds up to two blocks it has taken but not yet sent; only the 53C80 becoming
      * accessible with the count at 0 says they all went out. */
+    SITE( W_FLUSH );
     if( !wait( d, C400_CTL, CSR_53C80_REG, CSR_53C80_REG, us ) || rd( d, C400_BLK ) != 0 ) {
         wr( d, C400_CTL, CSR_RESET );
         wr( d, C400_CTL, 0 );
@@ -321,7 +358,7 @@ static BOOLEAN bus_free( DEVEXT *d )
 
     for( i = 0; i < 25000; ++i ) {
         b = rd( d, R_BUS );
-        if( !(b & (BUS_BSY | BUS_SEL)) ) return( TRUE );
+        if( !(b & (BUS_BSY | BUS_SEL)) ) { WNOTE_AT( W_FREE, i + 1, i ); return( TRUE ); }
         if( d->parked && (b & (BUS_SEL | BUS_IO | BUS_BSY)) == (BUS_SEL | BUS_IO) ) reconnect( d );
         else ScsiPortStallExecution( 10 );
     }
@@ -331,6 +368,7 @@ static BOOLEAN bus_free( DEVEXT *d )
 static BOOLEAN select( DEVEXT *d, UCHAR target )
 {
     if( !bus_free( d ) ) return( FALSE );
+    SITE( W_SEL );
     wr( d, R_DATA, 1 << OUR_ID );
     wr( d, R_MODE, MODE_ARB );
     if( !wait( d, R_ICR, ICR_AIP, ICR_AIP, 1000 ) ) {
@@ -446,8 +484,14 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
     UCHAR  reply = 0;                   /* message-out owed: 0 none, else the byte */
     int    b;
     BOOLEAN in = (srb->SrbFlags & SRB_FLAGS_DATA_IN) != 0;
+#ifdef T130_WAITS
+    UCHAR last = 0xFF;
+#endif
 
     for( ;; ) {
+#ifdef T130_WAITS
+        SITE( last == PH_COMMAND ? W_CMD : (last == PH_DATA_IN || last == PH_DATA_OUT) ? W_DATA : W_OTHER );
+#endif
         b = waitv( d, R_BUS, BUS_REQ | BUS_BSY, BUS_REQ | BUS_BSY, us );
         if( b < 0 ) {
             if( !(rd( d, R_BUS ) & BUS_BSY) ) break;           /* bus free */
@@ -455,6 +499,9 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
             return( SRB_STATUS_TIMEOUT );
         }
         phase = (UCHAR)(b & BUS_PHASE);
+#ifdef T130_WAITS
+        last = phase;
+#endif
         switch( phase ) {
         case PH_MSG_OUT:
             if( atn ) {
@@ -506,6 +553,7 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
             if( pio( d, phase, &msg, 1, us, 0, FALSE ) != 1 ) break;
             switch( msg ) {
             case 0x00:                  /* COMMAND COMPLETE: the target frees the bus next */
+                SITE( W_END );
                 wr( d, R_TCR, 0 );
                 wait( d, R_BUS, BUS_BSY, 0, 250000 );
                 return( result( d, x ) );
@@ -516,6 +564,7 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
                 x->done = x->saved;
                 break;
             case 0x04:                  /* DISCONNECT */
+                SITE( W_END );
                 wr( d, R_TCR, 0 );
                 if( !wait( d, R_BUS, BUS_BSY, 0, 250000 ) ) {
                     hard_reset( d );
@@ -584,6 +633,7 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 
     if( x->srb ) return( SRB_STATUS_BUSY );
     ++d->n_cmds;
+    CLS( srb );
     if( !select( d, srb->TargetId ) ) {
         chip_reset( d );
         return( SRB_STATUS_SELECTION_TIMEOUT );
@@ -674,6 +724,7 @@ static void reconnect( DEVEXT *d )
     ids &= (UCHAR)~(1 << OUR_ID);
     for( t = 0; t < 8 && ids != (1 << t); ++t ) ;
     if( t == 8 ) return;
+    SITE( W_RESEL );
     wr( d, R_ICR, ICR_BSY );            /* answer: BSY until the target drops SEL */
     if( !wait( d, R_BUS, BUS_SEL, 0, 250000 ) ) {
         wr( d, R_ICR, 0 );
@@ -692,6 +743,7 @@ static void reconnect( DEVEXT *d )
         abort_nexus( d );
         return;
     }
+    CLS( x->srb );
     pio( d, PH_MSG_IN, &msg, 1, 250000, 0, FALSE );
     x->waiting = FALSE;
     --d->parked;
@@ -818,6 +870,20 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     int i;
 
     if( !(srb->SrbFlags & SRB_FLAGS_DATA_IN) || srb->DataTransferLength < 48 ) return( SRB_STATUS_INVALID_REQUEST );
+#ifdef T130_WAITS
+    if( srb->Cdb[2] == 1 || srb->Cdb[2] == 2 ) {
+        /* "T1XW", then ws[2][11] as calls, reads, stalls, longest wait in us. */
+        ULONG n = 4 + sizeof( d->ws );
+
+        if( srb->DataTransferLength < n ) return( SRB_STATUS_INVALID_REQUEST );
+        *(PULONG)srb->DataBuffer = 0x57583154;
+        memcpy( (PUCHAR)srb->DataBuffer + 4, d->ws, sizeof( d->ws ) );
+        if( srb->Cdb[2] == 2 ) memset( d->ws, 0, sizeof( d->ws ) );
+        srb->DataTransferLength = n;
+        srb->ScsiStatus = 0;
+        return( SRB_STATUS_SUCCESS );
+    }
+#endif
     w[0] = d->irq;
     w[1] = d->n_isr;
     w[2] = d->n_ours;

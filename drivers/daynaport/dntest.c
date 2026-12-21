@@ -4,6 +4,7 @@
  *
  *   DNTEST [target lun] [-n reads] [-a async-reads]
  *   DNTEST time | time0     where SCSI command time goes, as the BlueSCSI saw it; time0 also starts afresh
+ *   DNTEST t130w | t130w0   T130X polling time per site (build -Waits); t130w0 also clears it
  *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file] [snd] [wav file] [ini] [set|setr Key=Value]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
@@ -404,6 +405,8 @@ static void run( int argc, char **argv )
     for( i = 1; i < argc; i++ ) {
         if( i == 1 && lstrcmpiA( argv[i], "dock" ) == 0 ) { dock = 2; break; }
         if( lstrcmpiA( argv[i], "t130x" ) == 0 ) t130x = 1;
+        else if( lstrcmpiA( argv[i], "t130w" ) == 0 ) t130x = 2;
+        else if( lstrcmpiA( argv[i], "t130w0" ) == 0 ) t130x = 3;
         else if( lstrcmpiA( argv[i], "bell" ) == 0 ) bell = 1;
         else if( lstrcmpiA( argv[i], "time" ) == 0 ) stime = 1;
         else if( lstrcmpiA( argv[i], "time0" ) == 0 ) stime = 2;
@@ -477,6 +480,38 @@ static void run( int argc, char **argv )
 
     if( dock ) {
         dock_run( dcb, argc - dock, argv + dock );
+        return;
+    }
+
+    if( t130x >= 2 ) {
+        static const char *site[11] = { "bus free", "selection", "after command", "after data",
+            "other phase", "PIO bytes", "first block", "later blocks", "end of command", "write flush",
+            "reselection" };
+        BYTE c_w[6] = { 0xC7, 'T', 0, 0, 0, 0 };
+        DWORD *w = (DWORD *)&obuf[HDR], *s, ms;
+        int c;
+
+        c_w[2] = (BYTE)(t130x == 3 ? 2 : 1);
+        n = exec( dcb, c_w, 6, 1, 4 + 2 * 11 * 16, &us );
+        if( n < 0 ) return;
+        status( "T130X waits", us );
+        if( w[0] != 0x57583154 ) {
+            say( "  not a T130X -Waits build\r\n" );
+            return;
+        }
+        /* Estimate: a read 2.75 us on the 5160's bus, a stall 10 us plus its read. */
+        for( c = 0; c < 2; c++ ) {
+            say( "  %s:\r\n    site             calls     ms total   us each   us longest\r\n",
+                 c ? "DaynaPORT" : "disks and other devices" );
+            for( i = 0; i < 11; i++ ) {
+                s = &w[1 + (c * 11 + i) * 4];
+                if( !s[0] ) continue;
+                ms = (s[1] * 11 + s[2] * 51) / 4000;
+                say( "    %-15s %7lu %10lu %9lu %11lu\r\n", site[i], s[0], ms,
+                     (s[1] * 11 + s[2] * 51) / 4 / s[0], s[3] );
+            }
+        }
+        if( t130x == 3 ) say( "  cleared\r\n" );
         return;
     }
 

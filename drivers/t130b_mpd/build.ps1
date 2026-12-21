@@ -6,11 +6,19 @@
     Prints the commit and whether the tree was clean: a binary that cannot be traced to a
     commit is not evidence (technique 89).
 #>
-param([string] $DdkRoot = 'C:\Users\lycet\OneDrive\Desktop\XT_project\Windows95_ddk')
+param(
+    [string] $DdkRoot = 'C:\Users\lycet\OneDrive\Desktop\XT_project\Windows95_ddk',
+    # Per-site polling counters, read by DNTEST t130w.
+    [switch] $Waits,
+    # A test build goes in its own folder so it is never mistaken for the one that ships.
+    [string] $OutDir = 'build'
+)
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $src  = Join-Path $here 'src'
-$out  = Join-Path $here 'build'
+$out  = Join-Path $here $OutDir
+$defs = @()
+if ($Waits) { $defs += '-DT130_WAITS' }
 $inc  = Join-Path $DdkRoot 'BLOCK\INC'
 $lib  = Join-Path $DdkRoot 'BLOCK\LIB'
 $link = Join-Path $DdkRoot 'MSVC20\LINK.EXE'
@@ -21,7 +29,7 @@ $env:PATH = "C:\msys64\mingw32\bin;$env:PATH"
 
 $obj = Join-Path $out 't130x.obj'
 & $gcc -c -Os -Wall -Werror -mrtd -march=i386 -mno-sse -ffreestanding -fno-builtin `
-    -fno-stack-protector -fno-asynchronous-unwind-tables "-I$inc" -o $obj (Join-Path $src 't130x.c')
+    -fno-stack-protector -fno-asynchronous-unwind-tables @defs "-I$inc" -o $obj (Join-Path $src 't130x.c')
 if ($LASTEXITCODE -ne 0) { throw "gcc failed (exit $LASTEXITCODE)" }
 
 $mpd = Join-Path $out 'T130X.MPD'
@@ -32,5 +40,5 @@ if ($LASTEXITCODE -ne 0) { throw "LINK failed (exit $LASTEXITCODE)" }
 $head  = git -C $here rev-parse --short HEAD
 $dirty = if (git -C $here status --porcelain -- .) { 'DIRTY' } else { 'clean' }
 $md5   = (Get-FileHash $mpd -Algorithm MD5).Hash
-Write-Host ("T130X.MPD {0} B md5 {1}  tree {2} {3}" -f (Get-Item $mpd).Length, $md5, $head, $dirty)
-Add-Content (Join-Path $here 'build_ledger.tsv') ("{0}`t{1}`t{2}`t{3}" -f (Get-Date -Format s), $head, $dirty, $md5)
+Write-Host ("T130X.MPD {0} B md5 {1}  tree {2} {3}  {4}" -f (Get-Item $mpd).Length, $md5, $head, $dirty, ($defs -join ' '))
+Add-Content (Join-Path $here 'build_ledger.tsv') ("{0}`t{1}`t{2}`t{3}`t{4}" -f (Get-Date -Format s), $head, $dirty, $md5, ($defs -join ' '))
