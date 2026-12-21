@@ -1,6 +1,6 @@
 # Making Windows 95 fit an XT
 
-Last checked against the work: 2026-12-13
+Last checked against the work: 2026-12-21
 
 Windows 95 was written for AT-class PCs. These are the files that make it run on an IBM PC/XT with an
 Intel Inboard 386/PC: most are a few bytes changed in one of Microsoft's own drivers, a few are small

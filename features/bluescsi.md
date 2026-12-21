@@ -2,7 +2,7 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-Last checked against the work: 2026-12-20
+Last checked against the work: 2026-12-21
 
 **Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0067: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
@@ -147,6 +147,9 @@ no code was taken from it.
 | 0067 | A new Wi-Fi key is kept only once the link has held for 10 s; a wrong one is refused at once and the working network kept |
 | 0068-0070 | A Wi-Fi join from the tray is no longer undone by the network it left; the tray shows signal bars only with the link up; a dock device no driver took counts as not started, so the dock reset covers it |
 | 0071-0072 | The 5160 receives only multicast it asked for and only broadcasts about itself: the idle 5160 on the wired network has about 3.5% more CPU ([capture](../docs/captures/2026-12-20_idle_cost/README.md)) |
+| 0073-0074 | Start-up and rarely used code kept in flash: 23 KB more free RAM (174 KB); the build's name in the log's version line |
+| 0075 | Wired and Wi-Fi each switched on or off from the settings file or the tray; Wi-Fi left on is the fallback when the wire loses link |
+| 0076 | The proxy also takes `GET https://...` from a browser set to use it, so a browser with no encryption of its own gets secure pages |
 
 TinyUSB patches, alongside the firmware patches:
 
