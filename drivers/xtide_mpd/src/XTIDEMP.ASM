@@ -68,6 +68,9 @@ EXTERNDEF	XTIDE_ReqCount		: DWORD
 EXTERNDEF	XTIDE_ReqBuf		: DWORD
 EXTERNDEF	XTIDE_ReqIsWrite	: DWORD
 EXTERNDEF	XTIDE_UnitModel		: BYTE
+ifdef XT_STATS
+EXTERNDEF	XS_Stats		: DWORD
+endif
 
 ;----------------------------------------------------------------------------
 ;  SCSI opcodes we answer. Kept local rather than pulled from SCSI.INC so the
@@ -724,6 +727,10 @@ xsi_target_ok:
 	je	xsi_capacity
 	cmp	al, SCSIOP_MODE_SENSE6
 	je	xsi_modesense
+ifdef XT_STATS
+	cmp	al, 0C0h
+	je	xsi_stats
+endif
 
 ;  Commands with nothing to do on a CF card behind a PIO bridge. Each is a
 ;  deliberate success, not a catch-all: TEST UNIT READY is how a class driver
@@ -809,6 +816,42 @@ xsi_transfer:
 ;  touching the card.
 	cmp	XTIDE_ReqCount, 0
 	je	xsi_ok
+ifdef XT_STATS
+	mov	eax, XTIDE_ReqCount
+	cmp	XTIDE_ReqIsWrite, 0
+	je	xst_read
+	inc	XS_Stats[40]
+	add	XS_Stats[44], eax
+	jmp	xst_done
+xst_read:
+	inc	XS_Stats[0]
+	add	XS_Stats[4], eax
+	xor	ecx, ecx		; size bucket
+	cmp	eax, 1
+	je	xst_bucket
+	inc	ecx
+	cmp	eax, 8
+	jb	xst_bucket
+	inc	ecx
+	cmp	eax, 8
+	je	xst_bucket
+	inc	ecx
+	cmp	eax, 16
+	jb	xst_bucket
+	inc	ecx
+	cmp	eax, 32
+	jb	xst_bucket
+	inc	ecx
+	cmp	eax, 64
+	jb	xst_bucket
+	inc	ecx
+	cmp	eax, 128
+	jb	xst_bucket
+	inc	ecx
+xst_bucket:
+	inc	XS_Stats[8+ecx*4]
+xst_done:
+endif
 
 ;  The buffer must hold what the CDB asks for: a short one would let a read
 ;  write past it in ring 0, or a write send what follows it to the disk.
@@ -858,6 +901,23 @@ xsi_modesense:
 	mov	esi, OFFSET XtModeSense
 	mov	ecx, XT_MODESENSE_LEN
 	jmp	xsi_copyout
+
+ifdef XT_STATS
+;  Vendor CDB C0h: byte 1 bit 0 clear returns the counters, set zeroes them.
+xsi_stats:
+	test	byte ptr [ebx].SCSI_REQUEST_BLOCK.Cdb[1], 1
+	jnz	xsi_stats_zero
+	mov	esi, OFFSET XS_Stats
+	mov	ecx, 128
+	jmp	xsi_copyout
+xsi_stats_zero:
+	mov	edi, OFFSET XS_Stats
+	mov	ecx, 31
+	xor	eax, eax
+	cld
+	rep	stosd
+	jmp	xsi_ok
+endif
 
 xsi_capacity:
 ;  Big-endian last-LBA then block length. A drive with no LBA28 capacity

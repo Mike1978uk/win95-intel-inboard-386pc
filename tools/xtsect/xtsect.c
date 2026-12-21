@@ -20,7 +20,21 @@
 #include <windows.h>
 
 #define VWIN32_DIOC_DOS_INT25 2
+#ifdef SWEEP
+/* XTSWEEP.EXE: one pass per request size; the fit of time against size splits
+ * the cost per request from the cost per sector. */
+#define MAXSEC 64
+static const int sizes[] = { 1, 4, 8, 16, 32, 64 };
+#define NSIZES 6
+#define NPASS  1
+#define OUTNAME "C:\\WINDOWS\\TEMP\\XTSWEEP.TXT"
+#else
 #define MAXSEC 8
+static const int sizes[] = { 1, 8 };
+#define NSIZES 2
+#define NPASS  3
+#define OUTNAME "C:\\XTSECT.TXT"
+#endif
 
 typedef struct {
     DWORD reg_EBX, reg_EDX, reg_ECX, reg_EAX, reg_EDI, reg_ESI, reg_Flags;
@@ -116,7 +130,7 @@ static int split( char *p, char **argv, int max )
 static void run( int argc, char **argv )
 {
     char *label = argc > 1 ? argv[1] : "run";
-    int   drive = 2, count = 500, pass, size;
+    int   drive = 2, count = 500, pass, size, si;
     DWORD start = 20000, stride = 37;
 
     if( argc > 2 ) {
@@ -134,11 +148,13 @@ static void run( int argc, char **argv )
     say( "XTSECT %s, drive %c:, %d reads, start %lu, stride %lu, QPC %lu Hz\r\n", label,
          'A' + drive, count, start, stride, (DWORD)qpf.QuadPart );
     say( "  pass  sectors/read  us/read(mean)  min  max  us/sector\r\n" );
-    for( pass = 0; pass < 3; ++pass ) {
-        for( size = 1; size <= MAXSEC; size += MAXSEC - 1 ) {
+    for( pass = 0; pass < NPASS; ++pass ) {
+        for( si = 0; si < NSIZES; ++si ) {
             DWORD mn = 0xFFFFFFFF, mx = 0, sum_ms = 0, sum_us = 0, us, mean;
             DWORD base = start + (DWORD)pass * (DWORD)count * stride;
             int   i;
+
+            size = sizes[si];
 
             for( i = 0; i < count; ++i ) {
                 LARGE_INTEGER t0;
@@ -168,7 +184,7 @@ void entry( void )
     int   argc;
 
     out_con = GetStdHandle( STD_OUTPUT_HANDLE );
-    out_file = CreateFileA( "C:\\XTSECT.TXT", GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
+    out_file = CreateFileA( OUTNAME, GENERIC_WRITE, 0, NULL, OPEN_ALWAYS,
                             FILE_ATTRIBUTE_NORMAL, NULL );
     SetFilePointer( out_file, 0, NULL, FILE_END );
     QueryPerformanceFrequency( &qpf );

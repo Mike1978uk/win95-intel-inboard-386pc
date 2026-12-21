@@ -73,6 +73,9 @@ param(
     # (docs/driver_review_2026_11_04.md 4b).
     [switch] $SkipDrvHd,
 
+    # Counters behind vendor CDB C0h, read by tools/xtsect/XTSTATS.EXE.
+    [switch] $Stats,
+
     # Build folder, relative to this script. A test build goes in its own
     # folder so it is never mistaken for the build that ships.
     [string] $OutDir = 'build',
@@ -111,6 +114,7 @@ if ($WaitFirst)     { $defs += '-DXT_WAIT_FIRST' }
 if ($YieldCommit)   { $defs += '-DXT_YIELD_COMMIT' }
 if ($TightTaskfile) { $defs += '-DXT_TIGHT_TASKFILE' }
 if ($SkipDrvHd)     { $defs += '-DXT_SKIP_DRVHD' }
+if ($Stats)         { $defs += '-DXT_STATS' }
 
 # -coff is what makes ML emit objects the PE linker can use at all.
 $aflags = @('-coff', '-DBLD_COFF', '-DIS_32', '-DMASM6', '-nologo', '-W2', '-Zd', '-c', '-Cx') + $defs

@@ -234,6 +234,19 @@ XTIDE_LastStatus	dd	0
 public XTIDE_CommitPending
 XTIDE_CommitPending	dd	0
 XTIDE_DeferOk		dd	0
+ifdef XT_STATS
+;  Counters read back by XTSTATS.EXE through vendor CDB C0h (XTIDEMP.ASM).
+;  Dword index: 0 read SRBs, 1 sectors read, 2-9 read SRBs by size
+;  (1, 2-7, 8, 9-15, 16-31, 32-63, 64-127, 128+), 10 write SRBs, 11 sectors
+;  written, then by phase (read first sector, read later, write first, write
+;  later): 12-15 WaitDrq calls, 16-19 fast status reads, 20-23 paced status
+;  reads. 31 holds 'XSTA'.
+public XS_Stats
+public XS_Phase
+XS_Stats		dd	31 dup (0)
+			dd	'XSTA'
+XS_Phase		dd	0
+endif
 
 ;  Set once a unit IDENTIFY validates.
 public XTIDE_MasterPresent
@@ -514,11 +527,19 @@ xwnb_ok:
 ;----------------------------------------------------------------------------
 XTIDE_WaitDrq:
 
+ifdef XT_STATS
+	push	ebx
+	mov	ebx, XS_Phase
+	inc	XS_Stats[48+ebx*4]
+endif
 	mov	edx, XTIDE_pAltStatus
 ifdef XT_POLL_BACKOFF
 	mov	ecx, XT_POLL_FAST
 xwd_fast:
 	in	al, dx
+ifdef XT_STATS
+	inc	XS_Stats[64+ebx*4]
+endif
 	test	al, ST_BSY
 	jnz	xwd_fnext		; still busy, status bits not valid yet
 	test	al, ST_ERR
@@ -532,6 +553,9 @@ xwd_fnext:
 	mov	ecx, XT_SPIN_SLOW
 xwd_loop:
 	in	al, dx
+ifdef XT_STATS
+	inc	XS_Stats[80+ebx*4]
+endif
 	test	al, ST_BSY
 	jnz	xwd_again
 	test	al, ST_ERR
@@ -564,9 +588,15 @@ endif
 xwd_fail:
 	movzx	eax, al
 	mov	XTIDE_LastStatus, eax	; so ERR and timeout are distinguishable
+ifdef XT_STATS
+	pop	ebx
+endif
 	stc
 	ret
 xwd_ok:
+ifdef XT_STATS
+	pop	ebx
+endif
 	clc
 	ret
 
@@ -1148,6 +1178,9 @@ ifdef XT_WAIT_FIRST
 	call	XTIDE_Spin
 endif
 
+ifdef XT_STATS
+	mov	XS_Phase, 0
+endif
 	mov	ecx, XTIDE_ReqCount
 	mov	edi, XTIDE_ReqBuf
 xrd_sector:
@@ -1155,6 +1188,9 @@ xrd_sector:
 	call	XTIDE_WaitDrq		; one DRQ per sector, not one per command
 	jc	xrd_nodrq
 	call	XTIDE_ReadData		; advances EDI by 512
+ifdef XT_STATS
+	mov	XS_Phase, 1
+endif
 	pop	ecx
 	dec	ecx
 	jnz	xrd_sector
@@ -1192,6 +1228,9 @@ ifdef XT_WAIT_FIRST
 	call	XTIDE_Spin
 endif
 
+ifdef XT_STATS
+	mov	XS_Phase, 2
+endif
 	mov	ecx, XTIDE_ReqCount
 	mov	esi, XTIDE_ReqBuf
 xwr_sector:
@@ -1199,6 +1238,9 @@ xwr_sector:
 	call	XTIDE_WaitDrq		; drive asking for the next sector
 	jc	xwr_nodrq
 	call	XTIDE_WriteData		; advances ESI by 512
+ifdef XT_STATS
+	mov	XS_Phase, 3
+endif
 	pop	ecx
 	dec	ecx
 	jnz	xwr_sector
