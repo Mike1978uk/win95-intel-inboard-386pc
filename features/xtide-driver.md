@@ -48,6 +48,7 @@ Other figures:
 - Boot to the desktop, `C:` navigable, clean shutdown with all 7 teardown stages closed, on the real machine, 2026-09-06 ([drivers README](../drivers/xtide_mpd/README.md)).
 - Copy of 129 files (5,891,104 bytes) byte-identical, checked on the host against the disk image, in 86Box on both register layouts ([FIXES.md](../FIXES.md)). The same 129-file copy was also byte-identical on the real machine for the 2026-10-11 build.
 - First sector of a read ready 232-313 us after the command (median 238 us); a write commit takes about 110 ms ([`docs/xtcf_measured_wait.md`](../docs/xtcf_measured_wait.md), capture `docs/captures/2026-10-10_xtlat/`).
+- Write rate through the file system, 2 MB written through to the disk: 299 -> 314 KB/s with the shorter write waits of 2026-12-21 ([capture](../docs/captures/2026-12-21_xtide_w35/README.md)).
 - Per-command overhead 4.17 ms dominates ordinary Windows work, so the transfer gain shows most on large sequential I/O ([FIXES.md](../FIXES.md)). End-to-end copy speed against the earlier revision was not measured.
 
 ## Try it

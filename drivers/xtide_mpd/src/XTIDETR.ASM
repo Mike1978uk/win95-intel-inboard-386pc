@@ -137,11 +137,10 @@ XT_SPIN_SLOW	equ	35000	; x ~29us = ~1.0 s, near the old real timeout
 ;  passes at 0.10 us, the same unit as XT_POLL_DELAY; each must stay under
 ;  the shortest latency measured, or a ready card is kept waiting. The xtlat
 ;  latencies were read at twice the true poll cost, so the true figures are
-;  half those in that capture: the two write waits are now above the shortest
-;  latency (docs/waits_audit_2026_12_20.md), to be re-sized on the card.
+;  half those in that capture.
 XT_RD_FIRST_WAIT	equ	1000	; ~100 us; an 8-sector read is ready in 116-157 us
-XT_WR_FIRST_WAIT	equ	7000	; ~700 us; a write's first DRQ, 0.4-1.65 ms
-XT_COMMIT_WAIT		equ	7000	; ~700 us; the fastest commit seen, 0.4 ms
+XT_WR_FIRST_WAIT	equ	3500	; ~350 us; a write's first DRQ, 0.4-1.65 ms
+XT_COMMIT_WAIT		equ	3500	; ~350 us; the fastest commit seen, 0.4 ms
 ;  Paced polls before a commit is handed to the timer: 320 x ~29 us = ~9 ms.
 ;  A handoff can cost up to one tick (13.7 ms) of latency, so only a commit
 ;  that outlasts this - a flash erase, ~110 ms - is worth handing off.

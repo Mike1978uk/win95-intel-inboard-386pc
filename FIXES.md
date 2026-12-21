@@ -170,7 +170,7 @@ side effects, but that install is past Setup, so the fix itself is proven in emu
 
 ### `XTIDEMP.MPD` — 32-bit disk access for the XT-CF / XT-IDE
 
-**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,216 bytes · md5 `9c64b4d1eb0cf4007c7958aebe11457a`
+**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,216 bytes · md5 `572de3cae31698eb679148acd1a70920`
 · **[⬇ XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF)**
 
 > ### 2026-11-15 revision - the build the 5160 runs

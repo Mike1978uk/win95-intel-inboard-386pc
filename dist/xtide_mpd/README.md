@@ -43,10 +43,10 @@ so the bus stays free for everything else while the card works.
 
 | File | Size | md5 |
 |---|---|---|
-| `XTIDEMP.MPD` | 9,216 | `9c64b4d1eb0cf4007c7958aebe11457a` |
+| `XTIDEMP.MPD` | 9,216 | `572de3cae31698eb679148acd1a70920` |
 | `XTIDEMP.INF` | | `527fd586915ca6db241d4dc15bf5e1ba` |
 
-Byte-identical to the copy on the 5160 (commit `801047fe`).
+Byte-identical to the copy on the 5160 (boot 724, 2026-12-21).
 
 ## How it was tested
 
