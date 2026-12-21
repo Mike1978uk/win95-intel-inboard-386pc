@@ -1,0 +1,208 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 21 2026 11:20:27 build sw3
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+ 
+[8207ms] DBG Writing flash at offset 0x000D5000 data 0x00 0x11 0xE2 0x00 
+[8251ms] DBG Writing flash at offset 0x000D6000 data 0x0B 0x23 0x01 0xBC 
+[8295ms] DBG Writing flash at offset 0x000D7000 data 0xA1 0x01 0x84 0x5E 
+[8339ms] DBG Writing flash at offset 0x000D8000 data 0x01 0xBC 0x60 0x03 
+[8384ms] DBG Writing flash at offset 0x000D9000 data 0x4D 0x54 0x00 0x01 
+[8427ms] DBG Writing flash at offset 0x000DA000 data 0x05 0x02 0xAD 0x02 
+[8469ms] DBG Writing flash at offset 0x000DB000 data 0x8B 0x22 0x82 0x72 
+[8515ms] DBG Writing flash at offset 0x000DC000 data 0x06 0x23 0xC0 0xAA 
+[8559ms] DBG Writing flash at offset 0x000DD000 data 0x01 0x6B 0x1B 0x05 
+[8603ms] DBG Writing flash at offset 0x000DE000 data 0xFF 0xFF 0xFF 0xFF 
+[8647ms] DBG Writing flash at offset 0x000DF000 data 0x00 0x00 0x00 0x00 
+[8691ms] DBG Writing flash at offset 0x000E0000 data 0xD4 0x74 0xF1 0x73 
+[8735ms] DBG Writing flash at offset 0x000E1000 data 0x8A 0x86 0xC4 0x4F 
+[8779ms] DBG Writing flash at offset 0x000E2000 data 0xC4 0x7B 0xC6 0x91 
+[8823ms] DBG Writing flash at offset 0x000E3000 data 0x0B 0x81 0x09 0x00 
+[8867ms] DBG Writing flash at offset 0x000E4000 data 0x00 0x00 0x19 0x8A 
+[8912ms] DBG Writing flash at offset 0x000E5000 data 0x0A 0x01 0x02 0x00 
+[8956ms] DBG Writing flash at offset 0x000E6000 data 0xC8 0xDA 0xEC 0xFE 
+[9000ms] DBG Writing flash at offset 0x000E7000 data 0x02 0x22 0xC4 0xF8 
+[9047ms] DBG Writing flash at offset 0x000E8000 data 0x28 0x49 0x32 0x60 
+[9090ms] DBG Writing flash at offset 0x000E9000 data 0x18 0x46 0x13 0x44 
+[9134ms] DBG Writing flash at offset 0x000EA000 data 0x1E 0x46 0x90 0xF8 
+[9176ms] DBG Writing flash at offset 0x000EB000 data 0x3C 0xD1 0xD4 0xF8 
+[9221ms] DBG Writing flash at offset 0x000EC000 data 0x05 0x51 0xE6 0xE7 
+[9263ms] DBG Writing flash at offset 0x000ED000 data 0x00 0x00 0x00 0x00 
+[9307ms] DBG Writing flash at offset 0x000EE000 data 0xC0 0x81 0x00 0x20 
+[9347ms] Firmware update successful!
+[9360ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[12ms] Reclock Pico 2/2W based boards to standardized speed
+[12ms] Initial Clock set to 150MHz
+[12ms] Reclocking the MCU to 155MHz
+[12ms] Setting the SDIO clock to 26MHz
+[12ms] After reclocking, system reports clock set to 155MHz
+[569ms]  
+[569ms] === SD Card Info ===
+[569ms] SD card detected, exFAT volume size: 7446 MB
+[569ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[616ms] -- Quirks = 0
+[616ms] -- EnableLUNs = Yes
+[620ms] 
+[620ms] === Global Config ===
+[621ms] Reading configuration from bluescsi.ini
+[668ms] -- Quirks = 0
+[668ms] -- EnableLUNs = Yes
+[670ms] -- WiFiSSID = PLUSNET-FNC9QZ
+[672ms] -- WiFiPassword = [set]
+[673ms] 
+[673ms] === Finding images ===
+[947ms] === Finding images in / ===
+[973ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[975ms] ---- Configuring as disk drive
+[987ms] === Finding hosted LUN images in / ===
+[1035ms] == Opening /TLS52.hda for ID:0 LUN:0
+[1037ms] ---- Configuring as TLS based on image name
+[1037ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[1085ms] == Opening /NE51.hda for ID:1 LUN:0
+[1088ms] ---- Configuring as network based on image name
+[1088ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[1098ms] 
+[1098ms] == Platform supports ROM drive up to 2848 kB
+[1098ms]  
+[1098ms] === Configured SCSI Devices ===
+[1098ms] Slot 0 is ID 5 LUN 2:
+[1098ms] ID: 0, Type: TLS
+[1098ms] Slot 1 is ID 5 LUN 1:
+[1098ms] ID: 1, Type: Network
+[1098ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1301ms]  
+[1301ms] === Network Initialization ===
+[2021ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[2021ms] Connecting to Wi-Fi SSID "PLUSNET-FNC9QZ" with WPA/WPA2 PSK
+[2179ms] Free memory before Bluetooth: 172952 bytes
+[2756ms] TLS: loaded 33 root certificates from cacerts.pem
+[2756ms] 
+[2871ms] Clock set to: 155MHz
+[2871ms] Initialization complete!
+[2883ms] Disabling status LED
+[2883ms] USB host: running
+[2883ms] USB: 1 interrupts in 2883 ms
+[2884ms] USB port: device connected, full speed
+[3354ms] INFO: Pico Voltage: 3.280V.
+[3883ms] USB: 76 interrupts in 1000 ms
+[4579ms] AX88772: chip code 10, PHY at 10
+[4883ms] USB: 144 interrupts in 1000 ms
+[4964ms] AX88772: 100 Mbit/s, full duplex
+[4965ms] AX88772: MAC 00:80:19:8B:9E:8F, receiving
+[4965ms] USB 1: attached 0B95:772A
+[4968ms] USB 1: manufacturer "ASIX Elec. Corp."
+[4970ms] USB 1: product "AX88772 "
+[4975ms] USB 1: config 1, 1 interface(s), 250 mA
+[4975ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4975ms] USB 1:     ep 81 interrupt, 8 bytes
+[4975ms] USB 1:     ep 82 bulk, 64 bytes
+[4975ms] USB 1:     ep 03 bulk, 64 bytes
+[5057ms] AX88772: first status A1 00 08 00 00 00 00 00
+[5155ms] USB: took back 1 buffer(s) left busy in 5155 ms
+[5248ms] Wi-Fi key refused once by "PLUSNET-FNC9QZ", trying it again in 3 s
+[5516ms] USB 3: attached 067B:2305
+[5517ms] USB 3: manufacturer "Prolific Technology Inc."
+[5518ms] USB 3: product "IEEE-1284 Controller"
+[5518ms] USB 3: config 1, 1 interface(s), 100 mA
+[5518ms] USB 3:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[5518ms] USB 3:     ep 01 bulk, 64 bytes
+[5519ms] USB 3:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[5519ms] USB 3:     ep 01 bulk, 64 bytes
+[5519ms] USB 3:     ep 82 bulk, 64 bytes
+[5519ms] USB 3:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[5519ms] USB 3:     ep 01 bulk, 64 bytes
+[5519ms] USB 3:     ep 82 bulk, 64 bytes
+[5519ms] USB 3:     ep 83 interrupt, 4 bytes
+[5590ms] Wi-Fi connection to PLUSNET-FNC9QZ failed
+[5771ms] USB 4: attached 067B:2303
+[5771ms] USB 4: manufacturer "Prolific Technology Inc. "
+[5772ms] USB 4: product "USB-Serial Controller D"
+[5772ms] USB 4: config 1, 1 interface(s), 100 mA
+[5772ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[5772ms] USB 4:     ep 81 interrupt, 10 bytes
+[5772ms] USB 4:     ep 02 bulk, 64 bytes
+[5772ms] USB 4:     ep 83 bulk, 64 bytes
+[5883ms] USB: 2257 interrupts in 1000 ms
+[6026ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[6026ms] USB 5: attached 0D8C:0105
+[6026ms] USB 5: manufacturer "C-Media Electronics Inc.??????"
+[6027ms] USB 5: product "USB Multimedia Audio Device?????????????????????????????????"
+[6028ms] USB 5: config 1, 4 interface(s), 500 mA
+[6028ms] USB 5:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[6028ms] USB 5:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[6028ms] USB 5:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[6028ms] USB 5:     ep 01 iso, 200 bytes
+[6028ms] USB 5:   if 2 alt 0: class 01/02/00, 0 endpoint(s)
+[6028ms] USB 5:   if 2 alt 1: class 01/02/00, 1 endpoint(s)
+[6028ms] USB 5:     ep 82 iso, 200 bytes
+[6028ms] USB 5:   if 3 alt 0: class 03/00/00, 1 endpoint(s)
+[6028ms] USB 5:     ep 87 interrupt, 16 bytes
+[6155ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[6497ms] AX88772: link up
+[6498ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[6499ms] AX88772: link partner 4DE1
+[6500ms] AX88772: 100 Mbit/s, full duplex
+[6883ms] USB: 2149 interrupts in 1000 ms
+[7155ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[7883ms] USB: 2013 interrupts in 1000 ms
+[8155ms] USB: took back 4 buffer(s) left busy in 1000 ms
+[8516ms] Parallel: printer port up, setting 1, status 80
+[8773ms] Serial: PL2303 up, 9600 baud
+[8883ms] USB: 2206 interrupts in 1000 ms
+[9026ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[9155ms] USB: took back 2 buffer(s) left busy in 1000 ms
+[9883ms] USB: 2170 interrupts in 1000 ms
+[10883ms] USB: 2009 interrupts in 1000 ms
+[11065ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[11883ms] USB: 2045 interrupts in 1000 ms
+[12883ms] USB: 2017 interrupts in 1000 ms
+[13883ms] USB: 2011 interrupts in 1000 ms
+[14883ms] USB: 2013 interrupts in 1000 ms
+[15883ms] USB: 2010 interrupts in 1000 ms
+[16883ms] USB: 2009 interrupts in 1000 ms
+[17883ms] USB: 2022 interrupts in 1000 ms
+[18883ms] USB: 2013 interrupts in 1000 ms
+[19883ms] USB: 2014 interrupts in 1000 ms
+[20883ms] USB: 2009 interrupts in 1000 ms
+[21883ms] USB: 2011 interrupts in 1000 ms
+[22883ms] USB: 2009 interrupts in 1000 ms
+[23883ms] USB: 2010 interrupts in 1000 ms
+[24883ms] USB: 2019 interrupts in 1000 ms
+[25883ms] USB: 2007 interrupts in 1000 ms
+[26883ms] USB: 2019 interrupts in 1000 ms
+[27883ms] USB: 2014 interrupts in 1000 ms
+[28883ms] USB: 2013 interrupts in 1000 ms
+[29883ms] USB: 2016 interrupts in 1000 ms
+[30883ms] USB: 2019 interrupts in 1000 ms
+[31883ms] USB: 2010 interrupts in 1000 ms
+[32883ms] USB: 2009 interrupts in 1000 ms
+[33883ms] USB: 2020 interrupts in 1000 ms
+[34883ms] USB: 2015 interrupts in 1000 ms
+[35883ms] USB: 2006 interrupts in 1000 ms
+[36883ms] USB: 2015 interrupts in 1000 ms
+[37883ms] USB: 2011 interrupts in 1000 ms
+[38883ms] USB: 2013 interrupts in 1000 ms
+[39883ms] USB: 2016 interrupts in 1000 ms
+[40883ms] USB: 2011 interrupts in 1000 ms
+[41883ms] USB: 2007 interrupts in 1000 ms
+[42883ms] USB: 2013 interrupts in 1000 ms
+[43883ms] USB: 2008 interrupts in 1000 ms
+[44883ms] USB: 2013 interrupts in 1000 ms
+[45883ms] USB: 2015 interrupts in 1000 ms
+[46883ms] USB: 2009 interrupts in 1000 ms
+[47883ms] USB: 2011 interrupts in 1000 ms
+[48883ms] USB: 2013 interrupts in 1000 ms
+[49883ms] USB: 2023 interrupts in 1000 ms
+[50883ms] USB: 2011 interrupts in 1000 ms
+[51883ms] USB: 2012 interrupts in 1000 ms
+[52883ms] USB: 2019 interrupts in 1000 ms
+[53883ms] USB: 2009 interrupts in 1000 ms
+[54883ms] USB: 2017 interrupts in 1000 ms
+[55883ms] USB: 2006 interrupts in 1000 ms
+[56883ms] USB: 2013 interrupts in 1000 ms
+[57883ms] USB: 2013 interrupts in 1000 ms
+[58883ms] USB: 2009 interrupts in 1000 ms
+[59883ms] USB: 2014 interrupts in 1000 ms
+[141685ms] Clock set from the internet: 2026-12-21 11:36:00 UTC

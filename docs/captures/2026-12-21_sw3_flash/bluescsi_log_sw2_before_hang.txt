@@ -1,0 +1,243 @@
+[10ms] Platform: BlueSCSI (Pico2/W)
+[10ms] FW Version: 2026.08.18-dev Dec 20 2026 21:41:25 build sw2
+[11ms] Flash chip size: 4096 kB
+[11ms] I2C Supported
+=== Bootloader Log ===
+[0ms] Bootloader version: Dec  7 2026 14:59:00 BlueSCSI
+[0ms] Looking for firmware: BlueSCSI_Pico_2_DaynaPORT*.bin
+[290ms] Bootloader continuing to main firmware
+=== End Bootloader Log ===
+[12ms] Reclock Pico 2/2W based boards to standardized speed
+[12ms] Initial Clock set to 150MHz
+[12ms] Reclocking the MCU to 155MHz
+[12ms] Setting the SDIO clock to 26MHz
+[12ms] After reclocking, system reports clock set to 155MHz
+[569ms]  
+[569ms] === SD Card Info ===
+[569ms] SD card detected, exFAT volume size: 7446 MB
+[569ms] SD Name: USD  , MID: 0x74 (Transcend), OID: "J`" (0x4A 0x60)
+[614ms] -- Quirks = 0
+[614ms] -- EnableLUNs = Yes
+[619ms] 
+[619ms] === Global Config ===
+[620ms] Reading configuration from bluescsi.ini
+[665ms] -- Quirks = 0
+[665ms] -- EnableLUNs = Yes
+[667ms] -- WiFiSSID = PLUSNET-FNC9QZ
+[669ms] -- WiFiPassword = [set]
+[670ms] 
+[670ms] === Finding images ===
+[936ms] === Finding images in / ===
+[961ms] == Opening /HD5_512.hda for ID:5 LUN:0
+[963ms] ---- Configuring as disk drive
+[975ms] === Finding hosted LUN images in / ===
+[1022ms] == Opening /TLS52.hda for ID:0 LUN:0
+[1023ms] ---- Configuring as TLS based on image name
+[1023ms] ---- Hosted as ID 5 LUN 2 in slot 0
+[1071ms] == Opening /NE51.hda for ID:1 LUN:0
+[1073ms] ---- Configuring as network based on image name
+[1073ms] ---- Hosted as ID 5 LUN 1 in slot 1
+[1083ms] 
+[1083ms] == Platform supports ROM drive up to 2848 kB
+[1083ms]  
+[1083ms] === Configured SCSI Devices ===
+[1083ms] Slot 0 is ID 5 LUN 2:
+[1083ms] ID: 0, Type: TLS
+[1083ms] Slot 1 is ID 5 LUN 1:
+[1083ms] ID: 1, Type: Network
+[1083ms] ID: 5, BlockSize: 512, Type: Fixed, Quirks: None, Size: 2097216kB
+[1286ms]  
+[1287ms] === Network Initialization ===
+[2006ms] Wi-Fi MAC: 00:80:19:8B:9E:8F
+[2006ms] Connecting to Wi-Fi SSID "PLUSNET-FNC9QZ" with WPA/WPA2 PSK
+[2164ms] Free memory before Bluetooth: 172952 bytes
+[2741ms] TLS: loaded 33 root certificates from cacerts.pem
+[2741ms] 
+[2858ms] Clock set to: 155MHz
+[2858ms] Initialization complete!
+[2867ms] Disabling status LED
+[2867ms] USB host: running
+[2867ms] USB: 0 interrupts in 2867 ms
+[3341ms] INFO: Pico Voltage: 3.261V.
+[3867ms] USB: 0 interrupts in 1000 ms
+[4367ms] USB port: device connected, full speed
+[4867ms] USB: 38 interrupts in 1000 ms
+[4990ms] Successfully connected to Wi-Fi SSID "PLUSNET-FNC9QZ"
+[5867ms] USB: 50 interrupts in 1000 ms
+[6161ms] AX88772: chip code 10, PHY at 10
+[6546ms] AX88772: 100 Mbit/s, full duplex
+[6546ms] AX88772: MAC 00:80:19:8B:9E:8F, receiving
+[6547ms] USB 1: attached 0B95:772A
+[6550ms] USB 1: manufacturer "ASIX Elec. Corp."
+[6552ms] USB 1: product "AX88772 "
+[6557ms] USB 1: config 1, 1 interface(s), 250 mA
+[6557ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[6557ms] USB 1:     ep 81 interrupt, 8 bytes
+[6557ms] USB 1:     ep 82 bulk, 64 bytes
+[6557ms] USB 1:     ep 03 bulk, 64 bytes
+[6640ms] AX88772: first status A1 00 08 00 00 00 00 00
+[6733ms] USB: took back 1 buffer(s) left busy in 6733 ms
+[6867ms] USB: 851 interrupts in 1000 ms
+[7097ms] USB 3: attached 067B:2305
+[7098ms] USB 3: manufacturer "Prolific Technology Inc."
+[7098ms] USB 3: product "IEEE-1284 Controller"
+[7099ms] USB 3: config 1, 1 interface(s), 100 mA
+[7099ms] USB 3:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[7099ms] USB 3:     ep 01 bulk, 64 bytes
+[7099ms] USB 3:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[7099ms] USB 3:     ep 01 bulk, 64 bytes
+[7099ms] USB 3:     ep 82 bulk, 64 bytes
+[7099ms] USB 3:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[7099ms] USB 3:     ep 01 bulk, 64 bytes
+[7099ms] USB 3:     ep 82 bulk, 64 bytes
+[7099ms] USB 3:     ep 83 interrupt, 4 bytes
+[7351ms] USB 4: attached 067B:2303
+[7352ms] USB 4: manufacturer "Prolific Technology Inc. "
+[7352ms] USB 4: product "USB-Serial Controller D"
+[7352ms] USB 4: config 1, 1 interface(s), 100 mA
+[7352ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[7352ms] USB 4:     ep 81 interrupt, 10 bytes
+[7352ms] USB 4:     ep 02 bulk, 64 bytes
+[7352ms] USB 4:     ep 83 bulk, 64 bytes
+[12493ms] scsi_accel_rp2040_finishRead timeout
+[12493ms] SCSI DMA state: READ
+[12493ms] Current buffer: 0x00000006/0x00000006, next 0x00000000 bytes
+[12493ms] SyncOffset: 0 SyncPeriod 0
+[12493ms] PIO Parity SM: tx_fifo 0, rx_fifo 0, pc 6, instr 0x000060C8
+[12493ms] PIO Data SM: tx_fifo 4, rx_fifo 0, pc 17, instr 0x0000201A
+[12493ms] PIO Sync SM: tx_fifo 0, rx_fifo 0, pc 0, instr 0x00000000
+[12493ms] DMA CH A: ctrl: 0x040AC041 count: 0x00000006
+[12493ms] DMA CH B: ctrl: 0x007F0007 count: 0x00000000
+[12493ms] DMA CH C: ctrl: 0x040D000B count: 0x00000001
+[12493ms] DMA CH D: ctrl: 0x04052009 count: 0x00000001
+[12493ms] GPIO states: 0x17F3FDFF
+[12494ms] USB: 1790 interrupts in 5627 ms
+[12494ms] USB: took back 4 buffer(s) left busy in 5761 ms
+[12523ms] Dock: hub 11 port 4 has a device that never started (status 0101)
+[12523ms] Dock: hub ports (hub.port=status, u started): 9.1=101u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[12523ms] Dock: resetting it, try 1 of 2
+[12523ms] USB 1: detached
+[12523ms] AX88772: detached after 14 frames, 0 errors
+[12523ms] USB 2: detached
+[12523ms] USB 3: detached
+[12523ms] Parallel: printer port detached
+[12523ms] USB 4: detached
+[12523ms] Serial: detached
+[12523ms] Dock: USB control request 01 to device 4 failed
+[12994ms] USB port: nothing enumerated 8 s after connecting, restarting USB host (1 of 3)
+[13494ms] USB: 146 interrupts in 1000 ms
+[13494ms] USB port: device connected, full speed
+[14494ms] USB: 8 interrupts in 1000 ms
+[15494ms] USB: 0 interrupts in 1000 ms
+[16494ms] USB: 0 interrupts in 1000 ms
+[17494ms] USB: 0 interrupts in 1000 ms
+[18494ms] USB: 0 interrupts in 1000 ms
+[19494ms] USB: 0 interrupts in 1000 ms
+[20494ms] USB: 0 interrupts in 1000 ms
+[21494ms] USB: 0 interrupts in 1000 ms
+[21494ms] USB port: nothing enumerated 8 s after connecting, restarting USB host (2 of 3)
+[21994ms] USB port: device connected, full speed
+[22494ms] USB: 77 interrupts in 1000 ms
+[23021ms] AX88772: chip code 10, PHY at 10
+[23406ms] AX88772: 100 Mbit/s, full duplex
+[23407ms] AX88772: MAC 00:80:19:8B:9E:8F, receiving
+[23407ms] USB 1: attached 0B95:772A
+[23410ms] USB 1: manufacturer "ASIX Elec. Corp."
+[23413ms] USB 1: product "AX88772 "
+[23417ms] USB 1: config 1, 1 interface(s), 250 mA
+[23417ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[23417ms] USB 1:     ep 81 interrupt, 8 bytes
+[23417ms] USB 1:     ep 82 bulk, 64 bytes
+[23417ms] USB 1:     ep 03 bulk, 64 bytes
+[23494ms] USB: 348 interrupts in 1000 ms
+[23594ms] USB: took back 1 buffer(s) left busy in 11099 ms
+[23602ms] USB: 1 data-sequence error(s) in 23602 ms, transfer failed and retried by its driver
+[23959ms] USB 3: attached 067B:2305
+[23960ms] USB 3: manufacturer "Prolific Technology Inc."
+[23960ms] USB 3: product "IEEE-1284 Controller"
+[23961ms] USB 3: config 1, 1 interface(s), 100 mA
+[23961ms] USB 3:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[23961ms] USB 3:     ep 01 bulk, 64 bytes
+[23961ms] USB 3:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[23961ms] USB 3:     ep 01 bulk, 64 bytes
+[23961ms] USB 3:     ep 82 bulk, 64 bytes
+[23961ms] USB 3:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[23961ms] USB 3:     ep 01 bulk, 64 bytes
+[23962ms] USB 3:     ep 82 bulk, 64 bytes
+[23962ms] USB 3:     ep 83 interrupt, 4 bytes
+[24208ms] Dock: USB control request 01 to device 4 failed
+[24213ms] USB 4: attached 067B:2303
+[24214ms] USB 4: manufacturer "Prolific Technology Inc. "
+[24214ms] USB 4: product "USB-Serial Controller D"
+[24215ms] USB 4: config 1, 1 interface(s), 100 mA
+[24215ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[24215ms] USB 4:     ep 81 interrupt, 10 bytes
+[24215ms] USB 4:     ep 02 bulk, 64 bytes
+[24215ms] USB 4:     ep 83 bulk, 64 bytes
+[24218ms] Serial: PL2303 up, 9600 baud
+[24219ms] Parallel: printer port up, setting 1, status 80
+[24469ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[24469ms] USB 5: attached 0D8C:0105
+[24469ms] USB 5: manufacturer "C-Media Electronics Inc.??????"
+[24470ms] USB 5: product "USB Multimedia Audio Device?????????????????????????????????"
+[24470ms] USB 5: config 1, 4 interface(s), 500 mA
+[24471ms] USB 5:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[24471ms] USB 5:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[24471ms] USB 5:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[24471ms] USB 5:     ep 01 iso, 200 bytes
+[24471ms] USB 5:   if 2 alt 0: class 01/02/00, 0 endpoint(s)
+[24471ms] USB 5:   if 2 alt 1: class 01/02/00, 1 endpoint(s)
+[24471ms] USB 5:     ep 82 iso, 200 bytes
+[24471ms] USB 5:   if 3 alt 0: class 03/00/00, 1 endpoint(s)
+[24471ms] USB 5:     ep 87 interrupt, 16 bytes
+[24494ms] USB: 2864 interrupts in 1000 ms
+[24593ms] USB: took back 9 buffer(s) left busy in 1000 ms
+[24602ms] USB: 1 data-sequence error(s) in 1000 ms, transfer failed and retried by its driver
+[24940ms] AX88772: link up
+[24940ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[24942ms] AX88772: link partner 4DE1
+[24942ms] AX88772: 100 Mbit/s, full duplex
+[24942ms] Disassociated from Wi-Fi SSID ""
+[24943ms] Disassociated from Wi-Fi SSID ""
+[25494ms] USB: 3039 interrupts in 1000 ms
+[26494ms] USB: 3017 interrupts in 1000 ms
+[26959ms] Parallel: printer port up, setting 1, status 80
+[27216ms] Serial: PL2303 up, 9600 baud
+[27469ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[27494ms] USB: 3078 interrupts in 1000 ms
+[28494ms] USB: 2011 interrupts in 1000 ms
+[29494ms] USB: 2045 interrupts in 1000 ms
+[29507ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[30494ms] USB: 2023 interrupts in 1000 ms
+[31494ms] USB: 2012 interrupts in 1000 ms
+[32494ms] USB: 2022 interrupts in 1000 ms
+[33494ms] USB: 2012 interrupts in 1000 ms
+[34494ms] USB: 2014 interrupts in 1000 ms
+[35494ms] USB: 2016 interrupts in 1000 ms
+[36494ms] USB: 2011 interrupts in 1000 ms
+[37494ms] USB: 2012 interrupts in 1000 ms
+[38494ms] USB: 2012 interrupts in 1000 ms
+[39494ms] USB: 2020 interrupts in 1000 ms
+[40494ms] USB: 2011 interrupts in 1000 ms
+[41494ms] USB: 2021 interrupts in 1000 ms
+[42494ms] USB: 2014 interrupts in 1000 ms
+[43494ms] USB: 2012 interrupts in 1000 ms
+[44494ms] USB: 2015 interrupts in 1000 ms
+[45494ms] USB: 2013 interrupts in 1000 ms
+[46494ms] USB: 2012 interrupts in 1000 ms
+[47494ms] USB: 2017 interrupts in 1000 ms
+[48494ms] USB: 2012 interrupts in 1000 ms
+[49494ms] USB: 2017 interrupts in 1000 ms
+[50494ms] USB: 2014 interrupts in 1000 ms
+[51494ms] USB: 2012 interrupts in 1000 ms
+[52494ms] USB: 2011 interrupts in 1000 ms
+[53494ms] USB: 2016 interrupts in 1000 ms
+[54494ms] USB: 2013 interrupts in 1000 ms
+[55494ms] USB: 2013 interrupts in 1000 ms
+[56494ms] USB: 2014 interrupts in 1000 ms
+[57494ms] USB: 2017 interrupts in 1000 ms
+[58494ms] USB: 2009 interrupts in 1000 ms
+[59494ms] USB: 2024 interrupts in 1000 ms
+[207367ms] Clock set from the internet: 2026-12-21 11:10:31 UTC
+[857469ms] Sound: 9343 packets in 10000 ms (one per ms is full rate), 0 failed
+[876778ms] Toolbox delete 'BlueSCSI_Pico_2_DaynaPORT.bin': refused

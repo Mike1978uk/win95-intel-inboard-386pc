@@ -1,0 +1,32 @@
+From f56cf6576b26987d92852f6e7864e608ecc2136f Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 21 Dec 2026 11:41:54 +0000
+Subject: [PATCH] Take GET https:// from a proxy-aware client
+
+A browser with no TLS of its own can name a secure page in the
+request line; the proxy fetches it over TLS as for the /https:// form.
+---
+ src/proxy/proxy_http.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/proxy/proxy_http.c b/src/proxy/proxy_http.c
+index 7328d7b3..5015a84a 100644
+--- a/src/proxy/proxy_http.c
++++ b/src/proxy/proxy_http.c
+@@ -351,6 +351,13 @@ static void parse_head(struct sess *s, u16_t head_end)
+     }
+     if (sp2 - url > 8 && url[0] == '/' && strncasecmp(url + 1, "http://", 7) == 0)
+         url++;
++    // a proxy-aware browser asks for a secure page as "GET https://host/path"
++    if (sp2 - url > 8 && strncasecmp(url, "https://", 8) == 0)
++    {
++        s->secure = true;
++        url += 8;
++        goto have_host;
++    }
+     if (sp2 - url < 8 || strncasecmp(url, "http://", 7) != 0)
+     {
+         reply_error(s, "400 Bad Request", "only http:// URLs");
+-- 
+2.56.0.windows.4
+
