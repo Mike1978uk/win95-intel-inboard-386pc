@@ -8,78 +8,66 @@
 - **Sonnet agent:** research, write-ups, prescribed chores from a brief. No
   commits, no diagnosis. **No Fable** unless the owner says so.
 - Stage a rollback that needs no agent before any boot or driver change on
-  the card. Tell the owner at once if the agent goes silent; never leave him
-  waiting. Esc never stops the DOS agent. `exec`, never `shell`, on the card.
+  the card. Tell the owner at once if the agent goes silent. Esc never stops
+  the DOS agent. `exec`, never `shell`, on the card.
 - Card agent: `v9xctl.ps1 -Host 192.168.68.71 -ConnectTimeoutSeconds 60`.
-  Settle first: `C:\M8IDLE.EXE 10 10 600`. Card boot menu default: LEAN
-  (`tools/dosagent/bootmode.ps1` now defaults to LEAN, was FULL).
+  Settle first: `C:\M8IDLE.EXE 10 10 600`. Boot menu default: LEAN, 5 s.
 - Every 86Box start via `tools/bed_launch.ps1`; close own beds at session end.
 
-## Order (owner, 2026-12-21)
+## 1. First: MicroWeb+ on the 5160 (owner at the screen)
 
-1. Prove the XT-IDE request-size fix on the 5160.
-2. The same change in the T130B driver (`t130x.c`).
-3. Back to `docs/worklist.md`.
+Built and installed 12-21, not yet run: `C:\MWEB\MWEB.EXE` (fork commit
+`56ca7579`, patch `tools/microweb/patches/0003`). Restart the card; owner picks
+**MWEB** at the boot menu (DHCP now runs at boot). Then:
 
-## 1. XT-IDE on the 5160 - ready
+1. `MWEB http://example.com` - opens at 800x600 with no menu (`MWEB.CFG`: `video=t`).
+2. F9 - display page lists the modes, current one marked; pick **i** - the page
+   returns at 640x480 with no restart. F9, pick **t** - back to 800x600.
+3. Pointer after each switch: no trails, reaches the screen edges.
+4. Esc, `MWEB` again - starts in the last mode. `MWEB -help` prints the options.
+5. If a mode shows nothing: Esc, `MWEB -safe`. Stock fallback: `MICROWEB url`.
 
-Write-up: `docs/captures/2026-12-21_xtide_read_cost/README.md` s. 9.
+Faults to watch: a blank or garbled screen after F9 (the in-place switch,
+`BIOSVideoDriver::ChangeMode`), the pointer range (mouse re-initialised).
+Write-up: `tools/microweb/README.md`.
 
-SCSIPORT holds every request to 4 KB unless BufferAccessScsiPortControlled
-is TRUE. `build.ps1 -SpcSg` sets it and routes all buffer access through
-SCSIPORT (commits abe9ec59, d2af0d7b). Default build = w35 (code cea9be2f).
+## 2. Then the work list (`docs/worklist.md`)
 
-Test build: `drivers/xtide_mpd/build/XTIDEMP_t5latch.MPD`, code f92bcaea,
-md5 2c1ffd37 (shipped options + `-Stats -PhysBreaks 17 -SpcSg`). Rebuild from
-d2af0d7b if missing.
+- Browser next: phase 4, the simplifier on the Pico; MicroWeb sends https:// as
+  http:// (upstream's own "bit of a hack"): send it to the proxy as https.
+- T130X IRQ hold for the CD-RW and scanner: measure their waits first
+  (`DNTEST t130w`, needs media in the CD-RW and a scan).
 
-Proven on the bed (`vm_5160_dbg`, latch transport): boots; requests reach
-64-127 and 128+ sectors; 9 system files (4.5 MB) read back byte-exact; a
-1 MB pattern written and found byte-exact on disk; one clean shutdown.
-One blue screen on an earlier shutdown (fatal exception 0D at 033F:000007EA,
-16-bit app, ring 3) - not reproduced, not explained.
+## Done 12-21
 
-Not proven: the card's XT-CF stride-2 path (`ScsiPortRead/WritePortBufferUshort`)
-under this driver. The T130B already uses those calls on this machine.
+- **XT-IDE**: requests up to 64 KB (`-SpcSg`) shipped, `dist/xtide_mpd`, 457 KB/s (+16%).
+- **T130X**: the Zip held on IRQ 3 while it seeks; programs keep 62.9% of idle
+  CPU during Zip use, was 55.7%. Shipped `dist/daynaport/T130X.MPD` (md5 `e201082a`).
+  `docs/captures/2026-12-21_t130x_waits/README.md`.
+- **BlueSCSI firmware 0077** (`chk1`, on the card): unsized replies chunked for
+  HTTP/1.1 clients, so MicroWeb sees the page end. RAWGET gained a `1.1` option.
+- **MWEB boot entry** (DOS, no agent, keyboard/mouse the user's; CuteMouse `/S1`
+  on COM1). Stock MicroWeb ran on the card, page loaded at once.
+- **MicroWeb+** forked (`C:\mw\src`, branch `microweb-plus`, Open Watcom at
+  `C:\WATCOM`): 800x600 16 colours, own pointer, F9 display page, `MWEB.CFG`.
 
-Safety: CF image taken 2026-12-21,
-`C:\Users\lycet\OneDrive\Desktop\XT_21stdec_95_predisk.img` (2,038,063,104
-bytes, holds test-1 driver md5 916f51e4). Card rollback to w35:
-`C:\WINDOWS\TEMP\XTBACK.BAT` from DOS.
+## Card state at session end
 
-Card run:
-1. Put f92bcaea at `C:\WINDOWS\SYSTEM\IOSUBSYS\XTIDEMP.MPD`, check sha256, reboot.
-2. Agent `hash` the 9 files in `guest_hashes` (USER32, KERNEL32, GDI32,
-   SHELL32, COMCTL32, VMM32.VXD, EXPLORER.EXE, MFC42, OLE32) and compare with
-   the same files read from the CF image on the host (`tools/fatls.py --get`).
-3. M8IDLE, then `XTSTATS zero`, `RDTIME x 4`, `XTSTATS`, `XTSTATS zero`,
-   `XTSWEEP x C 60`, `XTSTATS`. Tools in `C:\WINDOWS\TEMP`.
-   w35 baseline: RDTIME 345 KB/s (4 KB), 394 KB/s (64 KB); XTSWEEP 64
-   sectors 86.5 ms; every request 8 sectors.
-4. If faster: build without `-Stats`, A/B again, ship to `dist/` (md5 vs card),
-   FIXES.md, feature page.
+- Windows, LEAN. T130X = hold build `e201082a`; XT-IDE `068c72b2`; BlueSCSI `chk1` (0077).
+- Backups on the card: `C:\CONFIG.MWB`, `C:\AUTOEXEC.MWB` (before the MWEB entry),
+  `C:\AUTOEXEC.MW2` (before DHCP-at-boot). Firmware recovery: `C:\bs\P2H21_sw3.uf2`.
+- COM1 now carries the serial mouse; the Lantronix (COMrade) is unplugged and can
+  go on the dock's serial port (Windows only).
 
-## 2. T130B
+## Needs the owner
 
-Same cap: `t130x.c` l.1048-1055 (ScatterGather, BAC FALSE). Data already via
-`ScsiPortRead/WritePortBufferUshort`; direct buffer touches at l.419, 443,
-567, 850 need routing through SCSIPORT (`ScsiPortReadRegisterBufferUchar`
-copies memory into an SRB buffer under the emulation). F: sweep 25.0 ms /
-8 sectors, 114.4 ms / 64 shows the same splitting. Test on a bed with the
-T130B first.
+- MicroWeb+ upstream: offer the 800x600 mode, pointer and the close-delimited
+  reply fix to jhhoward/MicroWeb - owner sends; draft on request.
+- #61 (own T130B driver) status block: the IRQ 3 hold shipped - wording to approve.
+- Dock PS/2 keyboard and mouse: untested (already on the work list).
 
-## Bed notes
+## Not committed (local only, kept on purpose)
 
-- `86box_auto` exe has `INBOARD_FAULTLOG=1` (ring-0 faults ->
-  `<vm>\faultlog.txt`), uncommitted in that fork.
-- dbg image original driver: `drivers/xtide_mpd/build/dbg_orig.MPD`
-  (md5 a67fefc4), restored. dbg MSDOS.SYS BootMenuDelay 5 -> 30. A failed
-  boot makes the next fall to Safe Mode ("HIMEM.SYS missing"): press 1.
-
-## Other open items
-
-- MicroWeb: example.com stalls at "parsing"; proxy reply lacks
-  Content-Length - Pico proxy should buffer and add it.
-- Start-up hangs after DOS/DOSNET use (boots 727, 729, also on w35):
-  suspects DNTRAY, TIMESYNC, BlueSCSI state. Not tested.
-- `bs_flash.ps1` uses `exec` (2f1ef50e), not yet run on the card.
+`drivers/xtide_mpd/build_spcsg`, `drivers/t130b_mpd/build_waits`, `build_probe`,
+`build_hold` - build outputs. Fork source `C:\mw\src` and firmware `C:\bs\src` are
+local repos; their patches are in the project.
