@@ -42,9 +42,6 @@
 ScsiPortInitialize	PROTO	STDCALL :DWORD, :DWORD, :DWORD, :DWORD
 ScsiPortGetDeviceBase	PROTO	STDCALL :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD, :DWORD
 ScsiPortNotification	PROTO	C	:DWORD, :VARARG
-ifdef XT_SPC_SG
-ScsiPortReadRegisterBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
-endif
 
 ;----------------------------------------------------------------------------
 ;  From the transport (XTIDETR.ASM), carried over from the port driver.
@@ -73,6 +70,7 @@ EXTERNDEF	XTIDE_ReqIsWrite	: DWORD
 EXTERNDEF	XTIDE_UnitModel		: BYTE
 ifdef XT_SPC_SG
 EXTERNDEF	XTIDE_SpcBuf		: DWORD
+ScsiPortReadRegisterBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
 endif
 ifdef XT_STATS
 EXTERNDEF	XS_Stats		: DWORD

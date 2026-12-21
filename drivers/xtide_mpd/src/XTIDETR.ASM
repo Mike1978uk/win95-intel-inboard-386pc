@@ -241,6 +241,9 @@ ifdef XT_SPC_SG
 ;  sector) stay on the direct path.
 public XTIDE_SpcBuf
 XTIDE_SpcBuf		dd	0
+;  The latch transport moves a word as two byte accesses, which no SCSIPORT
+;  port-buffer call can do: it fills this, and SCSIPORT copies it across.
+XTIDE_SpcBounce		db	512 dup (0)
 endif
 ifdef XT_STATS
 ;  Counters read back by XTSTATS.EXE through vendor CDB C0h (XTIDEMP.ASM).
@@ -368,6 +371,8 @@ ScsiPortReadPortBufferUshort	PROTO	STDCALL :DWORD, :DWORD, :DWORD
 ScsiPortReadPortBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
 ScsiPortWritePortBufferUshort	PROTO	STDCALL :DWORD, :DWORD, :DWORD
 ScsiPortWritePortBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
+ScsiPortReadRegisterBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
+ScsiPortWriteRegisterBufferUchar	PROTO	STDCALL :DWORD, :DWORD, :DWORD
 endif
 	.CODE
 
@@ -754,6 +759,18 @@ endif
 	ret
 
 xrd_latch:
+ifdef XT_SPC_SG
+	cmp	XTIDE_SpcBuf, 0
+	je	xrd_latch_go
+	push	edi
+	mov	edi, OFFSET32 XTIDE_SpcBounce
+	call	xrd_latch_go
+	pop	edi
+	invoke	ScsiPortReadRegisterBufferUchar, OFFSET32 XTIDE_SpcBounce, edi, 512
+	add	edi, 512
+	ret
+xrd_latch_go:
+endif
 	mov	ecx, 256		; words
 xrd_latch_loop:
 	mov	edx, XTIDE_pData
@@ -1401,6 +1418,18 @@ endif
 	ret
 
 xwd8_latch:
+ifdef XT_SPC_SG
+	cmp	XTIDE_SpcBuf, 0
+	je	xwd8_latch_go
+	invoke	ScsiPortWriteRegisterBufferUchar, OFFSET32 XTIDE_SpcBounce, esi, 512
+	push	esi
+	mov	esi, OFFSET32 XTIDE_SpcBounce
+	call	xwd8_latch_go
+	pop	esi
+	add	esi, 512
+	ret
+xwd8_latch_go:
+endif
 	mov	ecx, 256			; words
 xwd8_latch_loop:
 	mov	al, [esi+1]		; high byte STAGES in the latch
