@@ -5,6 +5,8 @@
  *   DNTEST [target lun] [-n reads] [-a async-reads]
  *   DNTEST time | time0     where SCSI command time goes, as the BlueSCSI saw it; time0 also starts afresh
  *   DNTEST t130w | t130w0   T130X polling time per site (build -Waits); t130w0 also clears it
+ *   DNTEST msense VENDOR pp MODE SENSE(6) page pp (hex), current and changeable, to the device whose
+ *                           vendor starts with VENDOR; read only
  *   DNTEST dock [ser baud] [sw text] [sr] [pw reg hex] [pr] [ptest] [pp text] [pf file] [snd] [wav file] [ini] [set|setr Key=Value]
  *
  * Without target/lun it takes the first device whose vendor is "Dayna".
@@ -400,10 +402,13 @@ static void run( int argc, char **argv )
     BYTE  c_read[6] = { 0x08, 0, 0, READ_SIZE >> 8, READ_SIZE & 0xFF, 0xC0 | BLK_FLAG };
     DWORD got = 0, dcb = 0, us, total = 0, worst = 0;
     int   i, n, reads = 20, async = 50, want_t = -1, want_l = -1, t130x = 0, bell = 0, stime = 0, rxon = 0, dock = 0;
+    const char *ms_vendor = NULL;
+    int   ms_page = 0;
     LARGE_INTEGER t0;
 
     for( i = 1; i < argc; i++ ) {
         if( i == 1 && lstrcmpiA( argv[i], "dock" ) == 0 ) { dock = 2; break; }
+        if( i == 1 && lstrcmpiA( argv[i], "msense" ) == 0 && argc == 4 ) { ms_vendor = argv[2]; ms_page = hexnum( argv[3] ) & 0x3F; break; }
         if( lstrcmpiA( argv[i], "t130x" ) == 0 ) t130x = 1;
         else if( lstrcmpiA( argv[i], "t130w" ) == 0 ) t130x = 2;
         else if( lstrcmpiA( argv[i], "t130w0" ) == 0 ) t130x = 3;
@@ -468,6 +473,11 @@ static void run( int argc, char **argv )
         say( "  DCB %08lX bus %u ID %u LUN %u type %02X  %s\r\n",
              *(DWORD *)e, e[4], e[5], e[6], e[7], name );
         if( dcb ) continue;
+        if( ms_vendor ) {
+            for( k = 0; ms_vendor[k] && ms_vendor[k] == e[8 + k]; k++ ) ;
+            if( !ms_vendor[k] ) dcb = *(DWORD *)e;
+            continue;
+        }
         if( want_t >= 0 ? (e[5] == want_t && e[6] == (want_l < 0 ? 0 : want_l))
                         : (e[8] == 'D' && e[9] == 'a' && e[10] == 'y' && e[11] == 'n' && e[12] == 'a') )
             dcb = *(DWORD *)e;
@@ -477,6 +487,33 @@ static void run( int argc, char **argv )
         return;
     }
     say( "using DCB %08lX\r\n", dcb );
+
+    if( ms_vendor ) {
+        /* DBD clear: older drives refuse it (the NEC/Fujitsu MO, sense 05/24). The page starts after
+         * the 4-byte header and the block descriptor it announces. */
+        BYTE c_ms[6] = { 0x1A, 0, 0, 0, 255, 0 };
+        int pc, k;
+
+        for( pc = 0; pc < 2; pc++ ) {
+            BYTE *b = &obuf[HDR];
+
+            c_ms[2] = (BYTE)((pc << 6) | ms_page);
+            memset( obuf, 0, HDR + 255 );
+            n = exec( dcb, c_ms, 6, 1, 255, &us );
+            if( n < 0 ) return;
+            status( pc ? "changeable" : "current", us );
+            n = *(DWORD *)&obuf[4];
+            for( k = 0; k < n && k < 64; k++ ) say( "%s%02X", k % 16 ? " " : "\r\n  ", b[k] );
+            say( "\r\n" );
+            if( ms_page == 2 && n >= 4 + 2 + 12 ) {
+                BYTE *q = b + 4 + b[3];
+                say( "  page %02X len %u: buffer full %u/256, empty %u/256, bus inactivity %u, disconnect time %u, connect time %u, max burst %u x512, flags %02X\r\n",
+                     q[0], q[1], q[2], q[3], (q[4] << 8) | q[5], (q[6] << 8) | q[7], (q[8] << 8) | q[9],
+                     (q[10] << 8) | q[11], q[12] );
+            }
+        }
+        return;
+    }
 
     if( dock ) {
         dock_run( dcb, argc - dock, argv + dock );
