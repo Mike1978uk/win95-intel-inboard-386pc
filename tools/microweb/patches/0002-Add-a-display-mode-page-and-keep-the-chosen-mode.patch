@@ -1,0 +1,344 @@
+From 60ec2151880a7616bc03c4040448ed2362d4c368 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 21 Dec 2026 19:29:39 +0000
+Subject: [PATCH] Add a display mode page and keep the chosen mode
+
+F9 lists the modes; picking one saves it with the open page and exits
+with code 99 so the launcher restarts in it. A mode the card refuses
+now falls back to 640x480 16 colours instead of stopping.
+---
+ src/App.cpp          | 68 ++++++++++++++++++++++++++++++++++++++++++++
+ src/App.h            |  4 +++
+ src/DOS/BIOSVid.cpp  | 11 +++++--
+ src/DOS/Platform.cpp | 21 ++++++++++++++
+ src/Interface.cpp    |  3 ++
+ src/Microweb.cpp     |  2 +-
+ src/VidModes.cpp     | 67 +++++++++++++++++++++++++++++++++++++++++++
+ src/VidModes.h       | 10 +++++++
+ 8 files changed, 183 insertions(+), 3 deletions(-)
+
+diff --git a/src/App.cpp b/src/App.cpp
+index 69ab783..aeea28d 100644
+--- a/src/App.cpp
++++ b/src/App.cpp
+@@ -14,7 +14,10 @@
+ 
+ #include <direct.h>
+ #include <stdio.h>
++#include <string.h>
++#include <ctype.h>
+ #include "App.h"
++#include "VidModes.h"
+ #include "Platform.h"
+ #include "HTTP.h"
+ #include "Image/Decoder.h"
+@@ -27,6 +30,8 @@ App::App()
+ {
+ 	app = this;
+ 	requestedNewPage = false;
++	exitCode = 0;
++	returnURL[0] = '\0';
+ 
+ 	memset(pageHistoryBuffer, 0, MAX_PAGE_HISTORY_BUFFER_SIZE);
+ 	pageHistoryPtr = pageHistoryBuffer;
+@@ -92,6 +97,11 @@ void App::Run(int argc, char* argv[])
+ 			{
+ 				config.useXMS = false;
+ 			}
++			else if (!stricmp(argv[n], "-resume") && MwebCfg_ReadURL(returnURL, MAX_URL_LENGTH))
++			{
++				// After a mode change: the page that was open
++				targetURL = returnURL;
++			}
+ 		}
+ 	}
+ 
+@@ -504,6 +514,21 @@ void App::RequestNewPage(HTTPRequest::RequestType requestType, const char* url,
+ 
+ void App::OpenURL(HTTPRequest::RequestType requestType, const char* url, HTTPOptions* options)
+ {
++	// A mode link on the display page. Searched, not compared: a link is resolved against the
++	// page's address first, which may put a prefix in front of it.
++	const char* modeLink = url ? strstr(url, "mweb:mode=") : NULL;
++	if (modeLink)
++	{
++		int mode = tolower(modeLink[10]) - 'a';
++		if (mode >= 0 && mode < GetNumVideoModes() - 1)
++		{
++			MwebCfg_Write(mode, returnURL);
++			exitCode = EXIT_CODE_RESTART;
++			Close();
++		}
++		return;
++	}
++
+ 	RequestNewPage(requestType, url, options);
+ 
+ 	size_t urlStringLength = strlen(url) + 1;
+@@ -557,6 +582,49 @@ void App::ShowErrorPage(const char* message)
+ 	parser.Finish();
+ }
+ 
++void App::ShowDisplayPage()
++{
++	VideoModeInfo* current = Platform::video->GetVideoModeInfo();
++
++	if (strcmp(page.pageURL.url, "mweb:display"))
++	{
++		strcpy(returnURL, page.pageURL.url);
++	}
++
++	StopLoad();
++	ResetPage();
++	page.SetTitle("Display mode");
++	page.pageURL = "mweb:display";
++	ui.UpdateAddressBar(page.pageURL);
++
++	parser.Write("<html><h1>Display mode</h1><hr>");
++	parser.Write("Now: <b>");
++	parser.Write(current->name);
++	parser.Write("</b><p>Pick a mode: MicroWeb+ restarts in it, on the page you were on, and keeps it next time.</p><ul>");
++	for (int n = 0; VideoModeList[n].name; n++)
++	{
++		char link[32];
++		sprintf(link, "<li><a href=\"mweb:mode=%c\">", 'a' + n);
++		parser.Write(link);
++		parser.Write(VideoModeList[n].name);
++		parser.Write("</a>");
++		if (&VideoModeList[n] == current)
++			parser.Write(" (now)");
++		if (n == VIDEO_MODE_SAFE)
++			parser.Write(" (safe: any VGA)");
++	}
++	parser.Write("</ul><p>A mode the card refuses starts in 640x480 16 colours instead. ");
++	parser.Write("A mode the screen cannot show stays blank: press Esc, then type MWEB SAFE.</p>");
++	if (returnURL[0])
++	{
++		parser.Write("<p><a href=\"");
++		parser.Write(returnURL);
++		parser.Write("\">Back</a></p>");
++	}
++	parser.Write("</html>");
++	parser.Finish();
++}
++
+ static const char* frogFindURL = "http://frogfind.com/read.php?a=";
+ #define FROG_FIND_URL_LENGTH 31
+ 
+diff --git a/src/App.h b/src/App.h
+index 26fc199..9c4683b 100644
+--- a/src/App.h
++++ b/src/App.h
+@@ -97,6 +97,8 @@ public:
+ 	void BeginFileDownload(const char* savePath);
+ 	void CancelFileDownload();
+ 	void ShowErrorPage(const char* message);
++	void ShowDisplayPage();
++	int GetExitCode() { return exitCode; }
+ 
+ 	static App& Get() { return *app; }
+ 
+@@ -123,6 +125,8 @@ private:
+ 	bool requestedNewPage;
+ 	Node* loadTaskTargetNode;
+ 	bool running;
++	int exitCode;
++	char returnURL[MAX_URL_LENGTH];		// the page the display page was opened from
+ 
+ 	char pageHistoryBuffer[MAX_PAGE_HISTORY_BUFFER_SIZE];
+ 	char* pageHistoryPtr;
+diff --git a/src/DOS/BIOSVid.cpp b/src/DOS/BIOSVid.cpp
+index ecabc87..5634f0e 100644
+--- a/src/DOS/BIOSVid.cpp
++++ b/src/DOS/BIOSVid.cpp
+@@ -84,8 +84,15 @@ void BIOSVideoDriver::Init(VideoModeInfo* inVideoModeInfo)
+ 
+ 	if (!SetScreenMode(videoMode->biosVideoMode))
+ 	{
+-		Platform::FatalError("Could not set video mode: %d", videoMode->biosVideoMode);
+-		return;
++		// The card refused the mode: 640x480 16 colours works on any VGA
++		if (videoMode == &VideoModeList[VIDEO_MODE_SAFE] || !SetScreenMode(VideoModeList[VIDEO_MODE_SAFE].biosVideoMode))
++		{
++			Platform::FatalError("Could not set video mode: %d", videoMode->biosVideoMode);
++			return;
++		}
++		videoMode = &VideoModeList[VIDEO_MODE_SAFE];
++		screenWidth = videoMode->screenWidth;
++		screenHeight = videoMode->screenHeight;
+ 	}
+ 
+ 	if (videoMode->biosVideoMode == CGA_COMPOSITE_MODE)
+diff --git a/src/DOS/Platform.cpp b/src/DOS/Platform.cpp
+index acde9bb..664e46f 100644
+--- a/src/DOS/Platform.cpp
++++ b/src/DOS/Platform.cpp
+@@ -189,6 +189,9 @@ bool Platform::Init(int argc, char* argv[])
+ 	else FatalError("Could not create network driver");
+ 
+ 	VideoModeInfo* videoMode = nullptr;
++	bool pick = false;
++
++	MwebCfg_SetDir(argv[0]);
+ 
+ 	// Check for video mode argument
+ 	for (int n = 1; n < argc; n++)
+@@ -202,12 +205,30 @@ bool Platform::Init(int argc, char* argv[])
+ 			}
+ 			break;
+ 		}
++		if (!stricmp(argv[n], "-pick"))
++		{
++			pick = true;
++		}
++	}
++
++	// Without -video= or -pick, the mode chosen last time
++	if (!videoMode && !pick)
++	{
++		int savedMode = MwebCfg_ReadMode();
++		if (savedMode >= 0)
++		{
++			videoMode = &VideoModeList[savedMode];
++		}
+ 	}
+ 
+ 	if (!videoMode)
+ 	{
+ 		int suggestedMode = AutoDetectVideoMode();
+ 		videoMode = ShowVideoModePicker(suggestedMode);
++		if (videoMode && pick)
++		{
++			MwebCfg_Write((int)(videoMode - VideoModeList), NULL);
++		}
+ 	}
+ 
+ 	if (!videoMode)
+diff --git a/src/Interface.cpp b/src/Interface.cpp
+index 0bdad1c..a714eb5 100644
+--- a/src/Interface.cpp
++++ b/src/Interface.cpp
+@@ -252,6 +252,9 @@ void AppInterface::Update()
+ 		case KEYCODE_F3:
+ 			ToggleStatusAndTitleBar();
+ 			break;
++		case KEYCODE_F9:
++			app.ShowDisplayPage();
++			break;
+ 
+ 		case KEYCODE_TAB:
+ 			CycleNodes(1);
+diff --git a/src/Microweb.cpp b/src/Microweb.cpp
+index 17ac2bf..7909db6 100644
+--- a/src/Microweb.cpp
++++ b/src/Microweb.cpp
+@@ -37,5 +37,5 @@ int main(int argc, char* argv[])
+ 
+ 	Platform::Shutdown();
+ 
+-	return 0;
++	return app->GetExitCode();
+ }
+diff --git a/src/VidModes.cpp b/src/VidModes.cpp
+index 7432ca6..abe1d45 100644
+--- a/src/VidModes.cpp
++++ b/src/VidModes.cpp
+@@ -1,5 +1,6 @@
+ #include <stdio.h>
+ #include <ctype.h>
++#include <string.h>
+ #include "VidModes.h"
+ 
+ VideoModeInfo VideoModeList[] =
+@@ -67,3 +68,69 @@ int GetNumVideoModes()
+ {
+ 	return sizeof(VideoModeList) / sizeof(VideoModeInfo);
+ }
++
++static char mwebDir[128];
++static char mwebPath[160];
++
++void MwebCfg_SetDir(const char* argv0)
++{
++	const char* end = strrchr(argv0, '\\');
++	size_t len = end ? (size_t)(end - argv0 + 1) : 0;
++
++	if (len >= sizeof(mwebDir))
++		len = 0;
++	memcpy(mwebDir, argv0, len);
++	mwebDir[len] = '\0';
++}
++
++const char* MwebCfg_Path(const char* fileName)
++{
++	strcpy(mwebPath, mwebDir);
++	strcat(mwebPath, fileName);
++	return mwebPath;
++}
++
++// The saved mode, or -1 when there is none
++int MwebCfg_ReadMode()
++{
++	FILE* fs = fopen(MwebCfg_Path("MWEB.CFG"), "r");
++	int mode = -1;
++
++	if (fs)
++	{
++		int c = tolower(fgetc(fs)) - 'a';
++		if (c >= 0 && c < GetNumVideoModes() - 1)
++			mode = c;
++		fclose(fs);
++	}
++	return mode;
++}
++
++bool MwebCfg_ReadURL(char* buffer, int size)
++{
++	FILE* fs = fopen(MwebCfg_Path("MWEB.CFG"), "r");
++	bool found = false;
++
++	if (fs)
++	{
++		char line[16];
++		if (fgets(line, sizeof(line), fs) && fgets(buffer, size, fs))
++		{
++			buffer[strcspn(buffer, "\r\n")] = '\0';
++			found = buffer[0] != '\0';
++		}
++		fclose(fs);
++	}
++	return found;
++}
++
++void MwebCfg_Write(int mode, const char* url)
++{
++	FILE* fs = fopen(MwebCfg_Path("MWEB.CFG"), "w");
++
++	if (fs)
++	{
++		fprintf(fs, "%c\n%s\n", 'a' + mode, url ? url : "");
++		fclose(fs);
++	}
++}
+diff --git a/src/VidModes.h b/src/VidModes.h
+index 7aac54f..7ca4c47 100644
+--- a/src/VidModes.h
++++ b/src/VidModes.h
+@@ -30,4 +30,14 @@ VideoModeInfo* ShowVideoModePicker(int defaultSelection);
+ extern VideoModeInfo VideoModeList[];
+ int GetNumVideoModes();
+ 
++// MicroWeb+ settings file, MWEB.CFG beside the program: line 1 the video mode letter, line 2 the
++// page to reopen after a mode change. The display page (F9) is written beside it as DISPLAY.HTM.
++#define VIDEO_MODE_SAFE 8		// 640x480 16 colours: what a refused mode falls back to
++#define EXIT_CODE_RESTART 99	// MWEB.BAT starts the program again with -resume
++void MwebCfg_SetDir(const char* argv0);
++const char* MwebCfg_Path(const char* fileName);
++int MwebCfg_ReadMode();
++bool MwebCfg_ReadURL(char* buffer, int size);
++void MwebCfg_Write(int mode, const char* url);
++
+ #endif
+-- 
+2.56.0.windows.4
+

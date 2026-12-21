@@ -12,10 +12,16 @@ Boot menu entry **MWEB** (DOS only, no agent, so the keyboard and mouse are the 
 CuteMouse, then stops at `C:\MWEB`. `EXIT` restarts into the default menu entry (Windows).
 
 ```
-MWEB [url]        MicroWeb+ at 800x600, 16 colours (ATI VGA mode 6Ah)
-MWEB PICK [url]   MicroWeb+ with its video mode menu (t = 800x600 ATI, u = 800x600 VESA)
-MWEB STOCK [url]  MicroWeb 2.1 as released, 640x480, 16 colours
+MWEB [url]        browse; the mode chosen last (first time: 800x600, 16 colours, ATI mode 6Ah)
+MWEB SAFE [url]   640x480, 16 colours, and keep it: the way back from a mode the screen cannot show
+MWEB PICK [url]   MicroWeb's mode menu at start-up; the choice is kept
+MWEB STOCK [url]  MicroWeb 2.1 as released, 640x480
+MWEB HELP         prints C:\MWEB\README.TXT (stage/README.TXT), the quick reference
 ```
+
+In the browser, **F9** opens the display mode page: choosing a mode saves it to `C:\MWEB\MWEB.CFG`
+with the page that was open, and MicroWeb+ exits with code 99, which `MWEB.BAT` answers by starting
+it again with `-resume`. Switching mode in place would mean rebuilding every surface and font.
 
 ## What the fork changes (`patches/`)
 
@@ -25,6 +31,9 @@ MWEB STOCK [url]  MicroWeb 2.1 as released, 640x480, 16 colours
   256-colour VESA modes would write 8-12x and need ATI's `VVESA.COM` resident.
 - **A mouse pointer drawn by MicroWeb** in the 16-colour renderer: mouse drivers draw none in
   non-standard modes such as 6Ah (CuteMouse: "all standard graphics and text modes" only).
+- **Display mode page (F9)**, the saved mode (`MWEB.CFG`, `-pick`, `-resume`, exit code 99).
+- **A refused mode falls back** to 640x480 16 colours instead of stopping with an error. A mode the
+  card accepts but the monitor cannot show cannot be detected; `MWEB SAFE` is the way back.
 
 Tested 2026-12-21 on the 5160 (ATI Graphics Ultra, serial mouse on COM1): pages load and the pointer
 works at 800x600. MicroWeb itself was not changed for HTTP: it waited for a length the proxy did not
