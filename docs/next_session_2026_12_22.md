@@ -61,9 +61,10 @@ Write-up: `tools/microweb/README.md`.
 
 ## Needs the owner
 
-- MicroWeb+ upstream: offer the 800x600 mode, pointer and the close-delimited
-  reply fix to jhhoward/MicroWeb - owner sends; draft on request.
-- #61 (own T130B driver) status block: the IRQ 3 hold shipped - wording to approve.
+- MicroWeb+ goes out as one release with the firmware, DOS driver and Windows
+  front end, not piecemeal: conditions in `docs/browser_design_2026_12_06.md`
+  (Release). Nothing to jhhoward, Brutman or Chris until then.
+- #61 (closed) status block: draft given 12-21 - post once the owner approves.
 - Dock PS/2 keyboard and mouse: untested (already on the work list).
 
 ## Not committed (local only, kept on purpose)

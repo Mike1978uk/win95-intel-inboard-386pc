@@ -92,6 +92,27 @@ jcs's TLS device (#464, opcode 0x1D) as a hosted LUN under ID 5 (`TLS52.hda`, ou
 available: the 5160 does TCP, the Pico does TLS 1.2. It costs three bus crossings per byte and one session at a
 time; use it only if the proxy route fails at phase 1 or 2.
 
+## Release: one set, when it all works (owner, 2026-12-21)
+
+MicroWeb+ is not offered upstream or published on its own. It goes out as one release, with everything a
+stranger needs to use it, each part credited with its URL and what it gave:
+
+- BlueSCSI firmware with the proxy (and the simplifier when done), offered to the BlueSCSI maintainers.
+- The DOS network route: `T130ASPI.SYS`, and the `DP.COM -l` LUN option back to Mike Brutman (mTCP); the
+  DaynaPORT DOS findings back to Chris Lenderman (cml37).
+- MicroWeb+ for DOS and the Windows front end.
+- The browser features in this design that are built and tested by then: save-to-disk downloads, images,
+  possibly simple video playback ([video_via_pico_research_2026_12_07.md](video_via_pico_research_2026_12_07.md)).
+
+Before it goes:
+
+- **Footprint.** As small as it can be, and it must still run on an 8088/8086, MicroWeb's own target: test
+  on an 8088 bed. Compare memory in use, not file size: stock 2.1 is LZEXE-packed (126,428 B on disk), our
+  build is not (248,576 B, 12-21); pack the release the same way.
+- **jhhoward's design decisions understood first**: why fonts and colours come per data pack, the memory
+  manager, the 8088 limits. Write them down; our changes follow them or say why not.
+- Credits: MicroWeb, mTCP, CuteMouse, BearSSL, lwIP, BlueSCSI, jcs's TLS work, and every other source used.
+
 ## Rules that apply
 
 - No new SCSI ID: every BlueSCSI device is a LUN under ID 5 (owner, 2026-12-06).
