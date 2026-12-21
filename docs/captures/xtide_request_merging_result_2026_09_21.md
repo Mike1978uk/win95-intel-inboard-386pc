@@ -1,5 +1,7 @@
 # Request merging buys nothing on XT-IDE — measured 2026-09-21
 
+> **Corrected 2026-12-21:** this result used the old bus table, which was 2x out. With the corrected word figure the bus floor of the 36.7 MB copy is ~70 s against 93 s measured, and this test did not check whether requests actually grew, so the conclusion is withdrawn. See [../2026-12-21_xtide_read_cost/README.md](../2026-12-21_xtide_read_cost/README.md).
+
 **A/B on the real 5160, both arms, same workload, same session. The answer is a clean null.**
 
 ## Result

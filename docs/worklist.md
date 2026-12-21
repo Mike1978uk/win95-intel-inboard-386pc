@@ -141,6 +141,7 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 ### Disks and floppy
 
 - [ ] **#57 xtide_mpd (was #52)** - Write waits halved 12-21 (published): write rate 299 -> 314 KB/s (docs/captures/2026-12-21_xtide_w35/). WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1. Ceiling (12-20, corrected timer): word I/O 1.916 us/B = ~510 KB/s per sector on the bus; measure the driver's read rate against it - the gap is driver overhead.
+- [ ] **XT-IDE request size (#57)** - every read reaches the driver as 4 KB; ~2.8 ms per request outside the driver; `-PhysBreaks 17` hangs the card with today's options. Next: bisect `-YieldCommit`/`-WaitFirst`/`-TightTaskfile` on the card; worth est. 15-25% on reads. -> docs/captures/2026-12-21_xtide_read_cost/README.md
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built; owner 12-20: a bed session later.
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF. Owner 12-20: keep (FAT32 or alternatives; CH376 leads in docs/resources_and_sources.md, dfmcwhir repos).
 
