@@ -2,7 +2,7 @@
 Switch the 5160 between the Windows boot and the DOS agent boot, unattended.
 
   tools\dosagent\bootmode.ps1 dos            # Windows -> DOSNET (packet driver + V9x DOS agent)
-  tools\dosagent\bootmode.ps1 windows        # DOS agent -> Windows (menu entry FULL unless -WindowsEntry)
+  tools\dosagent\bootmode.ps1 windows        # DOS agent -> Windows (menu entry LEAN unless -WindowsEntry)
   tools\dosagent\bootmode.ps1 status         # which agent answers, and CONFIG.SYS menudefault
 
 Both agents listen on 9869 and both move files, so CONFIG.SYS's menudefault is edited through
@@ -18,7 +18,7 @@ param(
     [Parameter(Mandatory = $true, Position = 0)][ValidateSet('dos', 'windows', 'status')][string]$Mode,
     [string]$WindowsHost = '192.168.68.71',     # Windows agent, on the DaynaPORT
     [string]$DosHost = '192.168.68.62',         # DOS agent, on the 3Com
-    [string]$WindowsEntry = 'FULL',             # from Windows to dos: the current default unless given
+    [string]$WindowsEntry = 'LEAN',               # from Windows to dos: the current default unless given
     [int]$WaitSeconds = 600
 )
 $ErrorActionPreference = 'Stop'
