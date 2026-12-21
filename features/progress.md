@@ -33,7 +33,7 @@ each line is the issue's own status block. The detailed plan, in the project's s
 
 | Issue | Where it stands | Updated |
 |---|---|---|
-| [#57 Apply the Mach8 driver's learnings to our other drivers and VxDs](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/57) | The review is written. Main finding: the storage drivers' data paths are bus-bound; the larger cost is background port access, since each one empties the L1 cache. XT-CF driver: two build switches (taskfile values in registers, drive/head select only on change) are written, off by default, not yet run on the card. Expected gain 0.5-1.5% of a one-sector read. Owed on the card: background I/O cost (three runs per state with the idle-cost program) and the BIOS in the L1 cache. Agent-free captures from the card exist but are not interpreted. Order: graphics first, then storage. | 2026-12-06 |
+| [#57 Apply the Mach8 driver's learnings to our other drivers and VxDs](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/57) | Requests up to 64 KB: SCSIPORT held every request to 4 KB until the driver let it emulate scatter/gather. On the 5160, 64 KB file reads 394 -> 457 KB/s, a 64-sector read 86.5 -> 80.3 ms; 4 KB reads unchanged. 4.5 MB read and 2 MB written byte-exact. Published in dist/xtide_mpd (md5 de0af89a...). Capture: docs/captures/2026-12-21_xtide_read_cost/README.md section 10. Next: the same change in the T130B driver (t130x.c). | 2026-12-21 |
 
 ## Done
 
