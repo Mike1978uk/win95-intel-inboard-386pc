@@ -1,0 +1,282 @@
+From a1fb1ab9b43e786169c3e3f0bcc3d80fe845ce73 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Mon, 21 Dec 2026 18:03:57 +0000
+Subject: [PATCH] Chunk an unsized reply for an HTTP/1.1 client
+
+The proxy asks servers in HTTP/1.0, so a reply may end only at the
+close; MicroWeb, asking in 1.1, waits for a length and never finishes.
+Such a reply now goes to a 1.1 client chunked; 1.0 clients are unchanged.
+---
+ src/proxy/proxy_http.c | 166 +++++++++++++++++++++++++++++++++++++----
+ 1 file changed, 153 insertions(+), 13 deletions(-)
+
+diff --git a/src/proxy/proxy_http.c b/src/proxy/proxy_http.c
+index 5015a84a..4c09cc85 100644
+--- a/src/proxy/proxy_http.c
++++ b/src/proxy/proxy_http.c
+@@ -1,7 +1,10 @@
+ // HTTP proxy on the proxy address. A browser on the 5160 sends "GET http://host/path"; the proxy
+-// fetches it as HTTP/1.0 with "Connection: close" and relays the reply unchanged. A URL given as
++// fetches it as HTTP/1.0 with "Connection: close" and relays the reply. A URL given as
+ // "/https://host/path" is fetched over TLS (tls_up.c), so the 5160 never handles ciphertext.
+-// One request per connection keeps the state small: the server's close ends the reply.
++// One request per connection keeps the state small: the server's close ends the reply. A client
++// that asked in HTTP/1.1 may not take a close as the end (MicroWeb waits for a length), so an
++// unsized reply to it is passed on chunked, one chunk per piece, ended with the zero chunk.
++#include <stdlib.h>
+ #include <string.h>
+ #include <strings.h>
+ #include <stdio.h>
+@@ -16,6 +19,7 @@
+ #define IDLE_POLLS 24       // 2 s each: a quiet session is dropped after 48 s
+ 
+ enum { S_FREE, S_HEAD, S_DNS, S_CONNECT, S_RELAY };
++enum { R_HEAD, R_SEND_HEAD, R_BODY, R_DONE };   // the reply, as passed to the client
+ 
+ struct sess {
+     uint8_t state;
+@@ -24,13 +28,17 @@ struct sess {
+     struct pbuf *to_c, *to_u;   // one held pbuf each way, waiting for send space
+     bool c_eof, u_eof;
+     bool secure, got_app;
++    bool c11, no_body;          // the client asked in HTTP/1.1; it asked for HEAD
++    bool chunk;                 // the reply goes to the client chunked
++    uint8_t rph;                // R_*
++    u16_t rlen, roff;           // reply head collected in head[], and sent so far
+     struct tls_up *tls;
+     struct pbuf *tin;           // ciphertext from the server, not yet given to the engine
+     u16_t out_off;              // request bytes given to the engine so far
+     u16_t port;
+     u16_t hlen, olen;
+     char host[128];
+-    char head[HEAD_MAX];        // the request as received
++    char head[HEAD_MAX];        // the request as received; once sent upstream, the reply's head
+     char out[HEAD_MAX];         // the request as sent upstream
+ };
+ 
+@@ -38,6 +46,7 @@ static struct sess sessions[SESSIONS];
+ static uint8_t copybuf[TCP_SND_BUF];
+ 
+ static void sess_end(struct sess *s);
++static bool reply_end(struct sess *s);
+ 
+ static void pcb_detach(struct tcp_pcb *p)
+ {
+@@ -112,7 +121,8 @@ static void maybe_finish(struct sess *s)
+     if (s->u_eof && s->to_c == NULL)
+     {
+         // The reply is complete; close the client after its queued data
+-        sess_end(s);
++        if (reply_end(s))
++            sess_end(s);
+     }
+     else if (s->c_eof && s->to_u == NULL && s->state != S_RELAY)
+     {
+@@ -120,6 +130,136 @@ static void maybe_finish(struct sess *s)
+     }
+ }
+ 
++// The client can take n more bytes without its queue filling
++static bool c_room(struct sess *s, u16_t n)
++{
++    return s->c && tcp_sndbuf(s->c) >= n && tcp_sndqueuelen(s->c) <= TCP_SND_QUEUELEN - 4;
++}
++
++// The reply's head is in head[0..rlen): chunk the body if the client needs an end it can see
++static void reply_head_done(struct sess *s)
++{
++    static const char te[] = "Transfer-Encoding: chunked\r\n\r\n";
++    const char *p, *end = s->head + s->rlen;
++    int code = 0;
++
++    if (s->rlen > 12 && strncmp(s->head, "HTTP/1.", 7) == 0)
++        code = atoi(s->head + 9);
++    s->chunk = s->c11 && !s->no_body && code >= 200 && code != 204 && code != 304
++        && s->rlen + sizeof(te) - 3 <= HEAD_MAX;
++    for (p = memchr(s->head, '\n', s->rlen); s->chunk && p && p + 1 < end; p = memchr(p + 1, '\n', end - p - 1))
++    {
++        if (strncasecmp(p + 1, "content-length:", 15) == 0 || strncasecmp(p + 1, "transfer-encoding:", 18) == 0)
++            s->chunk = false;
++    }
++    if (s->chunk)
++    {
++        s->head[7] = '1';       // chunked is HTTP/1.1: say so whatever the server answered
++        memcpy(s->head + s->rlen - 2, te, sizeof(te) - 1);
++        s->rlen += sizeof(te) - 3;
++    }
++    s->rph = R_SEND_HEAD;
++}
++
++static bool flush_head(struct sess *s)
++{
++    u16_t n = s->rlen - s->roff;
++    if (s->c && n > tcp_sndbuf(s->c))
++        n = tcp_sndbuf(s->c);
++    if (n > 0 && c_room(s, n) && tcp_write(s->c, s->head + s->roff, n, TCP_WRITE_FLAG_COPY) == ERR_OK)
++    {
++        tcp_output(s->c);
++        s->roff += n;
++    }
++    if (s->roff == s->rlen)
++        s->rph = R_BODY;
++    return s->rph == R_BODY;
++}
++
++// Pass up to n reply bytes on to the client; returns how many were taken
++static size_t reply_out(struct sess *s, const uint8_t *buf, size_t n)
++{
++    size_t took = 0;
++    u16_t room, k = 0;
++
++    while (s->rph == R_HEAD && took < n)
++    {
++        s->head[s->rlen++] = (char)buf[took++];
++        if (s->rlen >= 4 && memcmp(s->head + s->rlen - 4, "\r\n\r\n", 4) == 0)
++            reply_head_done(s);
++        else if (s->rlen == HEAD_MAX)
++            s->rph = R_SEND_HEAD;   // too long to change: passed on as it is
++    }
++    if (s->rph == R_SEND_HEAD && !flush_head(s))
++        return took;
++    if (s->rph != R_BODY || took == n || s->c == NULL)
++        return took;
++    buf += took;
++    n -= took;
++    room = tcp_sndbuf(s->c);
++    if (s->chunk)
++    {
++        room = room > 16 ? room - 16 : 0;
++        if (room > sizeof(copybuf) - 16)
++            room = sizeof(copybuf) - 16;
++    }
++    if (n > room)
++        n = room;
++    if (n == 0 || !c_room(s, 0))
++        return took;
++    if (s->chunk)
++    {
++        // one write per chunk, so a refused write leaves the stream as it was
++        k = (u16_t)snprintf((char *)copybuf, 12, "%x\r\n", (unsigned)n);
++        memcpy(copybuf + k, buf, n);
++        memcpy(copybuf + k + n, "\r\n", 2);
++        buf = copybuf;
++        k += 2;
++    }
++    if (tcp_write(s->c, buf, (u16_t)(n + k), TCP_WRITE_FLAG_COPY) != ERR_OK)
++        return took;
++    tcp_output(s->c);
++    return took + n;
++}
++
++// The server has finished: pass on what is still held of the head, then the end of a chunked
++// body. True once the session may close.
++static bool reply_end(struct sess *s)
++{
++    if (s->rph == R_HEAD)
++    {
++        if (s->rlen == 0)
++            return true;
++        s->rph = R_SEND_HEAD;   // cut short: passed on as it is
++    }
++    if (s->rph == R_SEND_HEAD && !flush_head(s))
++        return false;
++    if (s->rph == R_BODY && s->chunk)
++    {
++        if (!c_room(s, 5) || tcp_write(s->c, "0\r\n\r\n", 5, TCP_WRITE_FLAG_COPY) != ERR_OK)
++            return false;
++        tcp_output(s->c);
++    }
++    s->rph = R_DONE;
++    return true;
++}
++
++// Give the held reply pbuf from a plain server to the client. True when nothing is held.
++static bool push_reply(struct sess *s)
++{
++    while (s->to_c)
++    {
++        struct pbuf *p = s->to_c;
++        size_t k = reply_out(s, p->payload, p->len);
++        if (k == 0)
++            return false;
++        if (s->u)
++            tcp_recved(s->u, (u16_t)k);
++        s->to_c = pbuf_free_header(p, (u16_t)k);
++    }
++    return true;
++}
++
+ // Move whatever the TLS engine and the two connections can take, until nothing moves
+ static void tls_pump(struct sess *s)
+ {
+@@ -138,7 +278,7 @@ static void tls_pump(struct sess *s)
+                 snprintf(why, sizeof(why), "the secure connection failed (BearSSL error %d)", e);
+                 reply_error(s, "502 Bad Gateway", why);
+             }
+-            else
++            else if (reply_end(s))
+                 sess_end(s);
+             return;
+         }
+@@ -156,11 +296,9 @@ static void tls_pump(struct sess *s)
+         if ((st & BR_SSL_RECVAPP) && s->c)
+         {
+             buf = tls_up_buf(s->tls, TLS_RECVAPP, &len);
+-            n = LWIP_MIN(len, tcp_sndbuf(s->c));
+-            if (n > 0 && tcp_sndqueuelen(s->c) <= TCP_SND_QUEUELEN - 4
+-                && tcp_write(s->c, buf, (u16_t)n, TCP_WRITE_FLAG_COPY) == ERR_OK)
++            n = reply_out(s, buf, len);
++            if (n > 0)
+             {
+-                tcp_output(s->c);
+                 tls_up_ack(s->tls, TLS_RECVAPP, n);
+                 s->got_app = true;
+                 continue;
+@@ -191,7 +329,7 @@ static void tls_pump(struct sess *s)
+         break;
+     }
+     // The server closed without a TLS close: done once everything it sent has been passed on
+-    if (s->tls && s->u_eof && s->tin == NULL && !(tls_up_state(s->tls) & BR_SSL_RECVAPP))
++    if (s->tls && s->u_eof && s->tin == NULL && !(tls_up_state(s->tls) & BR_SSL_RECVAPP) && reply_end(s))
+         sess_end(s);
+ }
+ 
+@@ -221,7 +359,7 @@ static err_t u_recv(void *arg, struct tcp_pcb *pcb, struct pbuf *p, err_t err)
+     if (s->to_c != NULL)
+         return ERR_MEM;     // lwIP keeps it and offers it again
+     s->to_c = p;
+-    push(s->c, pcb, &s->to_c);
++    push_reply(s);
+     return ERR_OK;
+ }
+ 
+@@ -232,7 +370,7 @@ static err_t c_sent(void *arg, struct tcp_pcb *pcb, u16_t len)
+     if (s == NULL) return ERR_OK;
+     if (s->secure)
+         tls_pump(s);
+-    else if (push(s->c, s->u, &s->to_c))
++    else if (push_reply(s))
+         maybe_finish(s);
+     return ERR_OK;
+ }
+@@ -340,6 +478,8 @@ static void parse_head(struct sess *s, u16_t head_end)
+         reply_error(s, "501 Not Implemented", "https is not supported yet");
+         return;
+     }
++    s->c11 = line_end - sp2 == 9 && strncmp(sp2 + 1, "HTTP/1.1", 8) == 0;
++    s->no_body = sp1 - s->head == 4 && strncmp(s->head, "HEAD", 4) == 0;
+     url = sp1 + 1;
+     // "GET /http://host/path" also works, for clients with no proxy setting; "/https://" fetches
+     // the page over TLS
+@@ -489,7 +629,7 @@ static err_t c_poll(void *arg, struct tcp_pcb *pcb)
+         tls_pump(s);
+     else
+     {
+-        push(s->c, s->u, &s->to_c);
++        push_reply(s);
+         push(s->u, s->c, &s->to_u);
+     }
+     if (s->state == S_FREE)
+-- 
+2.56.0.windows.4
+
