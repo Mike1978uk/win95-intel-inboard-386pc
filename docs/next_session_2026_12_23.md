@@ -83,5 +83,5 @@ MicroWeb+ on screen (owner) is still untested: steps in
 
 ## Needs the owner
 
-- Wording for the #61 and #50 status blocks (drafted 12-21).
+- Nothing to approve: #61 (12-21) and #50 (12-22) status blocks are posted.
 - MicroWeb+ on screen; the headset and dock-unplugged tests above.
