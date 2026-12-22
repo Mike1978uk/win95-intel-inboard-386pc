@@ -265,6 +265,70 @@ DX-tracking disassembly, and the card probe (M8VGA) reads every index directly.
 
 **Card probes this chapter adds to worklist A2:** 16EE (timed out 10-10); the polygon-fill blit; SCAN_TO_X's fill flag; DEST_CMP_FN with WRT_MASK 0Fh on the ATI path. Colour-expand from VRAM and plain SCAN_TO_X are already = card through M8CONF.
 
+### Chapter 9 by register: driver and model (A1, 2026-12-22)
+
+Every Chapter 9 register, with where our driver (`drivers/mach8_display/src`, first use) and the model
+(fork `a44428fbc`, `vid_ati_mach8.c`, line numbers only) touch it. Guide against code; nothing measured
+here. Pages are the printed ones; some rows above quote other numbers. "32" = the guide or the rows above
+mark it Mach32 only. Mach8/Mach32 marks are often lost in the text extraction: not checked unless said.
+
+| register | port | r/w | guide (page) | driver | model | worth trying |
+|---|---|---|---|---|---|---|
+| CLOCK_SEL | 4AEE | R/W | pass-through, clock, divide (9-4) | m8hw.c:388 | 5293, 6819 | no: in use |
+| CRT_OFFSET_LO / HI | 2AEE / 2EEE | W | display start (9-5) | m8hw.c:399-400 | 5195, 5207 | no: in use |
+| CRT_PITCH | 26EE | W | line length / 8 (9-5) | no | 5142 | no: ADVFUNC sets 128 |
+| SHADOW_CTL | 46EE | W | lock CRT registers (9-6) | m8hw.c:371 | 5283, 6809 | no: in use |
+| SHADOW_SET | 5AEE | W | pick CRT set (9-7) | m8hw.c:370 | 5350 | no: in use |
+| FIFO_OPT | 36EE | W | wait-state and 8-bit host options (9-9) | no | partial: low 4 bits cleared, 5238; reads back, 6745 | yes: worklist B3 |
+| MAX_WAITSTATES | 6AEE | R/W | write and ROM waits, I/O read width (9-10) | no | partial: bits 8, 10 only, 5380, 6891 | yes: B3 |
+| DP_CONFIG | CEEE | W | sources, mono source, draw, poly fill (9-15) | m8hw.c:200 | 5770 | no: in use |
+| EXT_FIFO_STATUS | 9AEE | R | 16 FIFO entries (9-16) | m8hw.c:147 | partial: never stays full, 6387 | no: in use |
+| EXT_GE_CONFIG | 7AEE | W | EEPROM lines, monitor alias, pixel and DAC width (9-17..19) | m8hw.c:368 | Mach8: EEPROM only, 5449 | no: fixed value |
+| GE_PITCH | 76EE | W | drawing pitch (9-20) | m8hw.c:79 | 5414 | yes: a narrow off-screen pitch for sprites |
+| GE_OFFSET_LO / HI | 6EEE / 72EE | W | drawing base (9-21) | m8hw.c:80-81 | 5392, 5403 | yes: draw the next page off-screen |
+| LINEDRAW_OPT | A2EE | R/W | poly mode, last pel, direction, bounds reset, clip mode (9-22) | m8hw.c:681 | 5599, 6401 | yes: clip mode |
+| R_EXT_GE_CONFIG | 8EEE | R | read-back of 7AEE (9-24) | no | 6348 | no |
+| LINEDRAW_INDEX | 9AEE | W | which coordinate FEEE takes (9-57) | m8hw.c:691 | 5595 | no: in use |
+| LINEDRAW | FEEE | W | polyline coordinates (9-56) | m8hw.c:693 | 5861 | no: in use |
+| EXT_SHORT_STROKE | C6EE | W | two short strokes (9-55) | m8hw.c:685 | 5680 | no: in use |
+| BRES_COUNT | 96EE | R/W | start a raw Bresenham line (9-49) | no | 5574, 6376 | no: LINEDRAW does it in fewer writes |
+| SCAN_TO_X | CAEE | W | span from CUR_X (9-61) | m8hw.c:873 | 5726 | no: in use |
+| SRC_X_START / END | B2EE / BEEE | W | blit source row ends (9-62) | m8hw.c:1457-1458 | 5648, 5667 | no: in use |
+| SRC_Y_DIR | C2EE | W | source row direction (9-62) | m8hw.c:1459 | 5674 | no: in use |
+| R_SRC_X / Y | DAEE / DEEE | R | source pointer (9-60) | no | missing on Mach8: Mach32 only, 6483, 6499 | no: indeterminate after a blit |
+| DEST_X_START / X_END / Y_END | A6EE / AAEE / AEEE | W | blit rectangle, Y_END starts (9-52) | m8hw.c:883, 884, 891 | 5612, 5617, 5622 | no: in use |
+| EXT_SCISSOR_L / T / R / B | DAEE / DEEE / E2EE / E6EE | W | 12-bit scissors (9-53, 9-54) | m8hw.c:86-89 | 5808-5839 | no: in use |
+| PATT_DATA_INDEX | 82EE | R/W | pattern register pointer (9-59) | m8hw.c:841 | 5527, 6333 | no: in use |
+| PATT_DATA | 8EEE | W | 16 colour, 2 mono words (9-58) | m8hw.c:842 | 5541 | yes: 32-byte colour patterns |
+| PATT_INDEX | D6EE | W | next pattern pixel (9-59) | m8hw.c:849 | 5796, 6338 | no: in use |
+| PATT_LENGTH | D2EE | W | length - 1; bit 7 8x8 mono (32) (9-60) | m8hw.c:808 | 8x8 not gated to Mach32, 5786 | no: 8x8 works in the bed only |
+| ALU_FG_FN / ALU_BG_FN | BAEE / B6EE | W | mix function (9-47) | m8hw.c:806-807 | 5661, 5655 | no: in use |
+| DEST_CMP_FN | EEEE | W | destination compare (9-50) | no | 5849 | yes: colour key for DirectDraw |
+| DEST_COLOR_CMP_MASK | F2EE | R/W | 32: compare mask (9-51) | no | stored, 5855 | no |
+| SRC_CMP_FN | 92EE | W | not in the guide (92EE read is R_MISC_CNTL) | m8hw.c:346 | 5563 | no: in use |
+| SRC_CMP_COLOR | EAEE | W | not in the guide | m8hw.c:2031 | 5569 | no: in use |
+| BOUNDS_L / T / R / B | 72EE / 76EE / 7AEE / 7EEE | R | box of LINEDRAW points (9-48) | no | 6907-6934 | yes: dirty box for vector 3D |
+| CONFIG_STATUS_1 | 12EE | R | straps: bus, memory, ROM (9-64) | no | 6699 | no: fixed |
+| CONFIG_STATUS_2 | 16EE | R | straps: shared clock, write per bit (9-66) | no | 6708 | no: fixed |
+| EXT_GE_STATUS | 62EE | R | 32: clip status, busy, EEPROM in (9-68) | no | 6860, returns clip bits on Mach8 | no: `mach8_guide_rules.md` says it reads 0; the model comment says measured. Settle before use |
+| VERT_LINE_CNTR | CEEE | R | 32: scan line (9-69) | no | not gated: Mach8 gets a count, 6468 | no: card not expected to have it |
+| HORZ / VERT_OVERSCAN | 62EE / 66EE | W | 32: border size (9-71, 9-72) | no | missing | no |
+| OVERSCAN colours | 02EE, 02EF, 06EE, 06EF | W | 32: border colour (9-72, 9-73) | no | not gated, 5042, 5055 | no |
+| MEM_BNDRY | 42EE | R/W | 32: VGA / accelerator split (9-74) | no | not gated, 5272, 6800 | no |
+| MEM_CFG | 5EEE | R/W | 32: memory aperture (9-75) | no | not gated, 5365, 6848 | no |
+| Hardware cursor (8) | 0AEE-1EEE, 3AEE, 3EEE | W | 32: cursor (9-79..82) | no | stored, never drawn on Mach8 (9489), 5069-5124, 5248, 5260 | no |
+| LOCAL_CNTL | 32EE | R/W | 32: local bus, FIFO test (9-83) | no | not gated, 5215, 6736 | no |
+| MISC_CNTL | 7EEE | W | EEPROM, ROM page, DAC timing (9-84) | no | stored, 5517 | no |
+| R_MISC_CNTL | 92EE | R | read-back of 7EEE (9-84) | no | 6361 | no |
+| FIFO_TEST_DATA / TAG | 1AEE / 3AEE | R | 32: FIFO test (9-85) | no | 6717, 6775 | no |
+| R_H_TOTAL&DISP, R_H_SYNC_STRT, R_H_SYNC_WID | B2EE, B6EE, BAEE | R | CRT read-back (9-85, 9-86) | no | 6413-6432 | no |
+| R_V_TOTAL, R_V_DISP, R_V_SYNC_STRT | C2EE, C6EE, CAEE | R | CRT read-back (9-86, 9-87) | no | 6435-6465 | no |
+| R_V_SYNC_WID | D2EE | R | CRT read-back (9-87) | no | missing | no |
+| CHIP_ID | FAEE | R | 32 (68800-6): chip code (9-88) | no | Mach32 only, 6515 | no |
+| SCRATCH_PAD_0 | 52EE | R/W | boot ROM's; ROM segment (9-88) | no | 5327, 6824 | no |
+| SCRATCH_PAD_1 | 56EE | R/W | boot ROM's (9-88) | m8hw.c:2172 (marker) | 5337, 6838; logs each word write | no: in use |
+| PCI_CNTL | 22EE | R/W | 32 PCI (9-89) | no | PCI only, 5134, 6731 | no |
+
 ## The board (owner's photo, 2026-10-11: `XT_project/photos/IMG_0037.jpeg`)
 
 ATI Graphics Ultra, PN 1090011541 (c) 1990, BIOS label "ACCELERATOR 113-11504-002 (C) 1992".
@@ -273,7 +337,7 @@ ATI Graphics Ultra, PN 1090011541 (c) 1990, BIOS label "ACCELERATOR 113-11504-00
 |---|---|---|
 | Accelerator | ATI 38800-1 | Mach8 |
 | VGA | ATI 28800-6 | |
-| RAMDAC | **INMOS IMSG176J-80Z** (U23) | 6-bit VGA DAC family (G178 is the 8-bit one): no 8-bit mode. **86Box models an ATI 68875 here** - fidelity gap to check |
+| RAMDAC | **INMOS IMSG176J-80Z** (U23) | 6-bit VGA DAC family (G178 is the 8-bit one): no 8-bit mode. 86Box gives the Mach8 a plain VGA palette; its ATI 68875 is Mach32 only (`docs/mach8_appendices_2026_12_22.md`) |
 | Clock | ATI18810-2 / ICS1394 (U21) | |
 | Crystals | 33.000 MHz (XTAL1), 45.000 MHz (XTAL2), 14.318 MHz (Y1); XTAL3 empty | |
 | EEPROM | ST 93C46 | the 128-byte dump |
