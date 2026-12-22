@@ -44,6 +44,11 @@ loses nothing. What changes is that the host reaches it only through the firmwar
 |---|---|---|
 | 50h | in | `bluescsi.ini` as text, secret values `[set]` |
 | 51h | out | `Key=Value`, under 64 bytes; CDB[2] bit 0 restarts the BlueSCSI after the reply |
+| 52h | in | Bluetooth state: 8-byte header (flags, last pairing, output, paired, listed, headset volume), 40 bytes per headset; ask for 488 |
+| 53h | out | 7 bytes: 1 search, 2 pair, 3 forget, 4 use; then the headset address |
+
+`Bluetooth`, `SoundOut` (0 dock, else headset; 1 dock; 2 headset) and `HeadsetVolume` (0-100) apply at once.
+`BluetoothPaired1`.. hold the headsets with their keys and are masked like the other secrets.
 
 `DNTEST dock ini`, `DNTEST dock set Key=Value`, `DNTEST dock setr Key=Value`.
 
