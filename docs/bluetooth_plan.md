@@ -269,3 +269,10 @@ Owner's decisions, same day:
 - Taskbar choice: "best sound (network off)" or "sound and network"; the dock's cable gives both.
 - The taskbar item shows printer, serial, sound and other USB devices as unavailable when the dock is out.
 - Think of people with a BlueSCSI alone: no sound card, no dock, perhaps no network.
+
+## Controls in the tray (2026-12-22)
+
+Firmware 0078 (`btui3`) and `DNTRAY.EXE`: search, pair, forget, volume, playback device and a test sound, all from
+the tray icon. Bluetooth switches on without a restart (radio away 1.5 s, wired network lost one ping). The headset
+starts at 50% (-18 dB), never connects above 75%, and fades in over a second. The owner paired from the menu.
+Open: the link is dropped 30 s after the last sound, too soon. -> next_session_2026_12_23.md

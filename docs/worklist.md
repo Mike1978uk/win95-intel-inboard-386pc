@@ -6,6 +6,23 @@ once picked up. Done items move to `docs/worklist_done.md` in the commit that la
 Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for speed (`tools\m8_card_cycle.ps1`).
 Retro: after each batch of releases, one whole-machine retro (Sonnet) carries every new technique to the other parts - do more with less.
 
+## Running order (12-22)
+
+Finish what is started before starting more (owner, 12-22). Items are grouped so that one flash, one restart or one
+trip to the machine serves several. (O) needs the owner at the 5160.
+
+1. **Tray and sound controls** - playback device, pairing, volume and test sound done 12-22; next how long the headset stays
+   connected (short to long, a limit only on Wi-Fi), fall-back to the installed card, then what they touch: CM108 unmute, one run with no
+   dock (O), sound during a print, dock sound status reads.
+2. **BlueSCSI firmware, same flashes** - remove the hub start-up diagnostics, SD guards, shared RAM pools, then "Update BlueSCSI" in the tray (pick a
+   file, check, send, restart, confirm the build); the browser later fetches the file (owner, 12-22). -> docs/bluescsi_inplace_flash_acceptance.md
+3. **SCSI driver T130X** - waits of the CD-RW, scanner and Jaz (O for media), then request size (owner to weigh).
+4. **Network** - first-join and set-up-retry items that only need a cold start (O), receive checks, throughput.
+5. **Browser** - MicroWeb+ on screen (O), then the simplifier, then TLS 1.3.
+6. **Graphics, one card trip** (O) - X45, B2-B5, X50/X51, X18/X31, X30; bed work (A3, X2/X3, #49) before it.
+7. **System** - locked RAM, timer, #51, #18 bed.
+8. **Before release** - measure the finished tray and drivers; assembly only where it shows a saving, drivers first (owner, 12-22).
+
 ## Graphics (Mach8, VGA half, DirectDraw/3D, video model)
 
 ### Mach8 / 8514 half
@@ -46,8 +63,6 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 - [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
 - [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - same doc.
 - [ ] **D6 VGA-half framebuffer driver on VFLATD (owner, 10-16)** - 640x480/800x600 x 256 fallback, base for D5.
-- [ ] **A1 Chapter 9 coverage (desk), after the PR (owner, 10-11)** - ATI extended registers into `docs/mach8_card_coverage.md`.
-- [ ] **A4 Appendices (desk), after the PR (owner, 10-11)** - EEPROM map, BIOS interface, CRT parameters, clocks, RAMDAC vs model.
 - [ ] **A7 follow-up (inside done A7)** - INMOS IMSG176 DAC model.
 - [ ] **C4 Pick the winner for driver and demo**, TXTBENCH-style counts.
 - [ ] **L3 Desk** - left: six EEPROM words with no ROM reader; ROM mode-table entry bytes; B0/B1/B4/B5/BF per mode (code-driven). Map, 72DDh contract, BA/BB/BD done. -> docs/l3_desk_leftovers.md
