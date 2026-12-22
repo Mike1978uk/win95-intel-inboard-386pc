@@ -128,4 +128,5 @@ six clean shutdowns. Boots 626-631 in `docs/captures/2026-12-05_blockwrite_card/
   by PIO and polls, with no doorbell. Block-mode READs, batched WRITEs and the doorbell need patches 0002-0006; the
   padded WRITE also needs 0008, which DAYNANET finds through the `1C 7F` feature bit. Not run on the card.
 - Boards other than the Pico 2 W; any PC other than the 5160.
-- The `DNTEST.EXE` and `DNTRAY.EXE` here are the card's copies, identical to those in `drivers/daynaport/`.
+- The `DNTEST.EXE` and `DNTRAY.EXE` here are the last released pair. The tray in `drivers/daynaport/` is newer: its sound and
+  headset menus need firmware 0078, and both are released together.

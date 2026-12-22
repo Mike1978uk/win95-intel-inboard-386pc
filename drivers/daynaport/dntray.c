@@ -1,7 +1,7 @@
 /* DNTRAY: tray icon for the DaynaPORT (#50). Shows the Wi-Fi network and signal, pauses and
  * resumes the network, scans for networks and joins one. The icon also shows the BlueSCSI's USB
- * dock (a dot: green with every device it has up, amber if one failed to come up) and turns blue
- * while the Bluetooth headset plays. Every bus command costs the 5160, so the tray reads the state
+ * dock (a dot: green with every device it has up, amber if one failed to come up), a blue mark
+ * while the Bluetooth radio is on, and turns blue while a headset is connected. Every bus command costs the 5160, so the tray reads the state
  * only when the BlueSCSI says it changed: DAYNAIOS sets our event on its flag (DeviceIoControl 4).
  * Firmware that reports changes says so in dock status byte 55 bit 0; with older firmware, or an
  * older DAYNAIOS, the tray still looks every REFRESH_MS.
@@ -12,11 +12,16 @@
  *
  * Every SCSI command runs on one worker thread: a command for the DaynaPORT's LU can wait up to
  * two seconds behind the READ parked for the doorbell, and the menu must not freeze meanwhile.
+ * It also picks where Windows plays sound (a sound card, the dock, a Bluetooth headset) and
+ * searches for, pairs and forgets headsets. The BlueSCSI is one wave device to Windows, so the dock
+ * or the headset behind it is chosen by command. WINMM is loaded only while it is needed.
+ *
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
 
 #define _WIN32_IE 0x0300
 #include <windows.h>
 #include <shellapi.h>
+#include <mmsystem.h>
 
 #define IOCTL_LIST      1
 #define IOCTL_EXEC      2
@@ -44,6 +49,20 @@
 #define SETTING_SET     0x51    /* 1Ch 51h: one "Key=Value" into bluescsi.ini; Wired and WiFi apply at once */
 #define DOCK_STATUS     0x40    /* 1Ch 40h: the dock's devices (firmware usb_dock.cpp dock_status) */
 #define DOCK_LEN        64
+#define BT_STATUS       0x52    /* 1Ch 52h: 8 bytes, then 40 a headset (firmware bt_radio.cpp bt_host_status) */
+#define BT_DO           0x53    /* 1Ch 53h: what to do and an address, 7 bytes */
+#define BT_SEARCH       1
+#define BT_PAIR         2
+#define BT_FORGET       3
+#define BT_USE          4
+#define BT_MAX          12
+#define BT_LEN          (8 + 40 * BT_MAX)
+#define BTF_BUILT_IN    0x01
+#define BTF_ON          0x02
+#define BTF_STARTING    0x04
+#define BTF_SEARCHING   0x08
+#define BTF_CONNECTED   0x10
+#define BTF_AWAY        0x40    /* the headset in use did not answer its last call */
 
 #define WM_TRAY         (WM_APP + 1)
 #define WM_DONE         (WM_APP + 2)
@@ -52,9 +71,18 @@
 #define ID_WIRED        102
 #define ID_WIFI         103
 #define ID_NET          200
+#define ID_WAVE         300     /* + device number */
+#define ID_DOCK         330
+#define ID_USE          340     /* + index in bt[], as the next two */
+#define ID_FORGET       360
+#define ID_PAIR         380
+#define ID_BT           400
+#define ID_BTSEARCH     401
+#define ID_BTVOL        410     /* + index in vol_step */
+#define ID_TEST         420
 #define REFRESH_MS      30000
 
-enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH };
+enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH, JOB_BT, JOB_SOUND, JOB_TEST };
 
 typedef struct {
     char ssid[65];
@@ -66,6 +94,8 @@ typedef struct {
 /* A dot before each network in the menu, the same colours as the dock dot */
 enum { MARK_NONE, MARK_REFUSED, MARK_FAILED };
 
+enum { BLUE_OFF, BLUE_ON, BLUE_HEADSET };
+
 /* Outcome of our last join, high nibble of the info reply's last byte (our firmware; 0 = older) */
 enum { JOIN_NONE, JOIN_PENDING, JOIN_OK, JOIN_BADAUTH, JOIN_NONET, JOIN_FAIL };
 
@@ -73,8 +103,8 @@ static HANDLE   ios = INVALID_HANDLE_VALUE, net = INVALID_HANDLE_VALUE, job_even
 static DWORD    dcb;
 static HWND     wnd;
 static NOTIFYICONDATAA nid;
-static HICON    icons[7][2][3];     /* network picture (0-4 bars by signal, 5 paused, 6 wired),
-                                       headset playing, dock dot (none, green, amber); made when first shown */
+static HICON    icons[7][3][3];     /* network picture (0-4 bars by signal, 5 paused, 6 wired),
+                                       Bluetooth (BLUE_*), dock dot (none, green, amber); made when first shown */
 
 /* Shared with the worker: the UI writes job and the join request only while busy is 0. */
 static volatile LONG busy;
@@ -86,10 +116,22 @@ static char     pend_ssid[64];     /* a join waiting for its outcome */
 static NET      cur;
 static int      linked, wired, paused, found = 1, scanned;
 static int      link_off;          /* FLAG_WIRED_OFF | FLAG_WIFI_OFF from the info reply */
-static char     switch_req[16];    /* "Wired=0" etc., written by the UI while busy is 0 */
+static char     switch_req[24];    /* "Wired=0" etc., written by the UI while busy is 0 */
 /* From the dock status: devices up and attached (bit 0 serial, 1 printer, 2 sound), headset playing.
  * Attached is reported by firmware 0064 on; older firmware reports none, and up counts as attached. */
 static int      dock_up, dock_att, headset, fw_events;
+/* Bluetooth: paired headsets first, then the ones a search found */
+typedef struct { BYTE addr[6], in_use; char name[32]; } HEADSET;
+static HEADSET  bt[BT_MAX];
+static int      bt_flags, bt_pair, bt_out, bt_paired, bt_n, bt_vol;
+static const BYTE vol_step[5] = { 100, 75, 50, 35, 20 };
+enum { PAIR_NONE, PAIR_PENDING, PAIR_OK, PAIR_FAILED, PAIR_NO_ANSWER };
+enum { OUT_AUTO, OUT_DOCK, OUT_HEADSET };
+static BYTE     bt_req[7];          /* for JOB_BT and JOB_SOUND; [0] = 0: none */
+static char     play_req[MAXPNAMELEN];  /* for JOB_SOUND: the wave device Windows is to prefer */
+static char     pend_pair[32], pend_use[32];    /* waiting for an outcome to report */
+static BYTE     pend_addr[6];
+static int      pend_search;
 static NET      nets[MAX_NETS];
 static int      nnets;
 static DWORD    scan_tick;
@@ -151,6 +193,31 @@ static void get_entry( NET *n, const BYTE *e )
     n->state = e[73];
 }
 
+static void bt_info( void )
+{
+    BYTE cdb[6] = { WIFI_CMD, BT_STATUS, 0, BT_LEN >> 8, BT_LEN & 0xFF, 0 };
+    const BYTE *b = &obuf[HDR];
+    int  i, n;
+
+    bt_flags = bt_n = bt_paired = 0;
+    n = exec( cdb, 1, BT_LEN, NULL );
+    if( n < 8 || !(b[0] & BTF_BUILT_IN) || b[3] + b[4] > BT_MAX || n < 8 + 40 * (b[3] + b[4]) ) return;
+    bt_pair = b[1];
+    bt_out = b[2];
+    bt_vol = b[5];                      /* 0: firmware without a headset volume */
+    for( i = 0; i < b[3] + b[4]; i++ ) {
+        const BYTE *e = &b[8 + 40 * i];
+        memcpy( bt[i].addr, e, 6 );
+        bt[i].in_use = e[6];
+        memcpy( bt[i].name, e + 8, 31 );
+        bt[i].name[31] = 0;
+        if( !bt[i].name[0] ) wsprintfA( bt[i].name, "%02X:%02X:%02X:%02X:%02X:%02X", e[0], e[1], e[2], e[3], e[4], e[5] );
+    }
+    bt_paired = b[3];
+    bt_n = b[3] + b[4];
+    bt_flags = b[0];
+}
+
 static void do_info( void )
 {
     DWORD st[17], got = 0;
@@ -180,6 +247,7 @@ static void do_info( void )
             fw_events = b[55] & 1;
         }
     }
+    bt_info();
 }
 
 static void do_scan( void )
@@ -235,7 +303,87 @@ static void do_switch( void )
 {
     if( wifi( SETTING_SET, 2, lstrlenA( switch_req ), (const BYTE *)switch_req ) < 0 )
         lstrcpyA( last_error, "The BlueSCSI refused the switch (older firmware?)." );
-    Sleep( 2000 );                      /* a leave or join takes a moment to show */
+    if( switch_req[0] == 'W' ) Sleep( 2000 );   /* a leave or join takes a moment to show */
+    do_info();
+}
+
+static void do_bt( void )
+{
+    if( bt_req[0] && wifi( BT_DO, 2, sizeof( bt_req ), bt_req ) < 0 ) {
+        lstrcpyA( last_error, "The BlueSCSI refused the request." );
+        pend_pair[0] = pend_use[0] = 0;
+        pend_search = 0;
+    }
+    bt_req[0] = 0;
+}
+
+/* "Play test sound": two soft notes on the device Windows prefers, the way most programs play */
+#define TEST_RATE 11025
+#define TEST_LEN  6600
+static void do_test( void )
+{
+    typedef BOOL (WINAPI *PLAY)( LPCSTR, HMODULE, DWORD );
+    BYTE   *w = (BYTE *)GlobalAlloc( GMEM_FIXED, 44 + TEST_LEN );
+    HMODULE mm = LoadLibraryA( "WINMM" );
+    PLAY    play = mm ? (PLAY)GetProcAddress( mm, "PlaySoundA" ) : NULL;
+    int     i, ok = 0;
+
+    if( play && w ) {
+        memcpy( w, "RIFF    WAVEfmt ", 16 );
+        *(DWORD *)&w[4] = 36 + TEST_LEN;
+        *(DWORD *)&w[16] = 16;
+        *(DWORD *)&w[20] = 0x00010001;          /* PCM, one channel */
+        *(DWORD *)&w[24] = *(DWORD *)&w[28] = TEST_RATE;
+        *(DWORD *)&w[32] = 0x00080001;          /* 1 byte a sample, 8-bit */
+        memcpy( &w[36], "data", 4 );
+        *(DWORD *)&w[40] = TEST_LEN;
+        for( i = 0; i < TEST_LEN; i++ ) {      /* triangles at 525 and 689 Hz, each dying away */
+            int n = i % (TEST_LEN / 2), per = i < TEST_LEN / 2 ? 21 : 16;
+            int ph = i % per, amp = 40 * (TEST_LEN / 2 - n) / (TEST_LEN / 2);
+            int t = (ph * 2 < per ? ph * 4 - per : per * 3 - ph * 4);
+            w[44 + i] = (BYTE)(128 + t * amp / per);
+        }
+        ok = play( (LPCSTR)w, NULL, SND_MEMORY | SND_SYNC | SND_NODEFAULT );
+    }
+    if( !ok ) lstrcpyA( last_error, "The test sound did not play: no device, or sound is in use." );
+    if( w ) GlobalFree( w );
+    if( mm ) FreeLibrary( mm );
+}
+
+#define MAPPER_KEY "Software\\Microsoft\\Multimedia\\Sound Mapper"
+
+/* Makes play_req the device the Sound Mapper prefers, as the Multimedia control panel does it: the
+ * registry value, then the mapper is opened and told to read it again. Programs that name a device
+ * themselves are not affected. */
+static void do_sound( void )
+{
+    typedef MMRESULT (WINAPI *OPEN)( LPHWAVEOUT, UINT, LPCWAVEFORMATEX, DWORD, DWORD, DWORD );
+    typedef MMRESULT (WINAPI *MSG)( HWAVEOUT, UINT, DWORD, DWORD );
+    typedef MMRESULT (WINAPI *CLOSE)( HWAVEOUT );
+    WAVEFORMATEX f = { WAVE_FORMAT_PCM, 1, 11025, 11025, 1, 8, 0 };
+    HWAVEOUT w;
+    HKEY     k;
+    DWORD    d;
+    HMODULE  mm;
+
+    if( RegCreateKeyExA( HKEY_CURRENT_USER, MAPPER_KEY, 0, NULL, 0, KEY_ALL_ACCESS, NULL, &k, &d ) == ERROR_SUCCESS ) {
+        RegSetValueExA( k, "Playback", 0, REG_SZ, (const BYTE *)play_req, lstrlenA( play_req ) + 1 );
+        RegCloseKey( k );
+    }
+    if( (mm = LoadLibraryA( "WINMM" )) != NULL ) {
+        OPEN  open = (OPEN)GetProcAddress( mm, "waveOutOpen" );
+        MSG   msg = (MSG)GetProcAddress( mm, "waveOutMessage" );
+        CLOSE close = (CLOSE)GetProcAddress( mm, "waveOutClose" );
+        if( open && msg && close ) {
+            if( open( &w, WAVE_MAPPER, &f, 0, 0, 0 ) == MMSYSERR_NOERROR ) {
+                msg( w, 0x2001, 0, 8 );         /* DRVM_MAPPER_RECONFIGURE (MMDDK.H) */
+                close( w );
+            } else lstrcpyA( last_error, "Sound is in use: the new device applies once it stops." );
+        }
+        FreeLibrary( mm );
+    }
+    if( switch_req[0] ) wifi( SETTING_SET, 2, lstrlenA( switch_req ), (const BYTE *)switch_req );
+    do_bt();
     do_info();
 }
 
@@ -285,6 +433,9 @@ static DWORD WINAPI worker( LPVOID unused )
         case JOB_PAUSE:  do_pause( 1 ); break;
         case JOB_RESUME: do_pause( 0 ); break;
         case JOB_SWITCH: do_switch(); break;
+        case JOB_BT:     do_bt(); do_info(); break;
+        case JOB_SOUND:  do_sound(); break;
+        case JOB_TEST:  do_test(); do_info(); break;
         }
         InterlockedExchange( (LONG *)&busy, 0 );
         PostMessageA( wnd, WM_DONE, job, 0 );
@@ -320,8 +471,9 @@ static void PX( int x, int y )
 }
 
 /* 16x16 in the display's colours: four signal bars, filled up to `level`; hollow when paused
- * (level 5); an Ethernet socket for the wired link (level 6). Blue while the headset plays; a 3x3
- * dock dot top-left, the one corner no network picture uses. */
+ * (level 5); an Ethernet socket for the wired link (level 6). Blue while a headset is
+ * connected; a 3x3 dock dot top-left and a 3x2 blue mark for the radio top-right, where no network
+ * picture draws. */
 static HICON make_icon( int level, int blue, int dot )
 {
     static const COLORREF dots[3] = { 0, RGB( 0, 160, 0 ), RGB( 255, 160, 0 ) };
@@ -337,7 +489,7 @@ static HICON make_icon( int level, int blue, int dot )
     old = SelectObject( ic_dc, colour );
     PatBlt( ic_dc, 0, 0, 16, 16, BLACKNESS );          /* transparent where the mask is set */
     memset( and_m, 0xFF, sizeof( and_m ) );
-    ink = blue ? RGB( 0, 0, 255 ) : RGB( 0, 0, 0 );
+    ink = blue == BLUE_HEADSET ? RGB( 0, 0, 255 ) : RGB( 0, 0, 0 );
     if( level == 6 ) {
         for( x = 2; x <= 13; x++ ) { PX( x, 13 ); if( x <= 5 || x >= 10 ) PX( x, 5 ); }
         for( x = 5; x <= 10; x++ ) PX( x, 3 );
@@ -358,6 +510,10 @@ static HICON make_icon( int level, int blue, int dot )
     if( dot ) {
         ink = dots[dot];
         for( y = 0; y < 3; y++ ) for( x = 0; x < 3; x++ ) PX( x, y );
+    }
+    if( blue == BLUE_ON ) {
+        ink = RGB( 0, 0, 255 );
+        for( y = 0; y < 2; y++ ) for( x = 13; x < 16; x++ ) PX( x, y );
     }
     SelectObject( ic_dc, old );
     DeleteDC( ic_dc );
@@ -382,7 +538,7 @@ static void update_tray( void )
 {
     static const char *const dev[3] = { "serial", "printer", "sound" };
     int  level = paused ? 5 : wired ? 6 : linked ? bars( cur.rssi ) : 0;
-    int  blue = headset && !paused, dot = paused ? 0 : dock_dot(), i, n;
+    int  blue = paused ? BLUE_OFF : headset || (bt_flags & BTF_CONNECTED) ? BLUE_HEADSET : bt_flags & BTF_ON ? BLUE_ON : BLUE_OFF, dot = paused ? 0 : dock_dot(), i, n;
     char extra[40];
 
     if( !icons[level][blue][dot] ) icons[level][blue][dot] = make_icon( level, blue, dot );
@@ -404,7 +560,7 @@ static void update_tray( void )
                 lstrcatA( extra, dev[i] );
             }
     } else if( dot == 1 ) lstrcpyA( extra, ", dock" );
-    if( blue ) lstrcatA( extra, ", headset" );
+    if( blue ) lstrcatA( extra, blue == BLUE_HEADSET ? ", headset" : ", Bluetooth" );
     if( lstrlenA( nid.szTip ) + lstrlenA( extra ) < (int)sizeof( nid.szTip ) ) lstrcatA( nid.szTip, extra );
     /* started before the taskbar existed, or Explorer restarted: the icon is not there to modify */
     if( !Shell_NotifyIconA( NIM_MODIFY, &nid ) ) Shell_NotifyIconA( NIM_ADD, &nid );
@@ -493,6 +649,202 @@ static void start_join( const char *ssid )
     start( JOB_JOIN );
 }
 
+#define OUR_WAVE "BlueSCSI dock sound"  /* DOCKSND.DRV's name to Windows, for the dock and the headset */
+#define MAX_WAVE 8
+static char waves[MAX_WAVE][MAXPNAMELEN];
+static int  nwaves;
+
+/* The wave devices, and the one Windows prefers */
+static void get_waves( char *now )
+{
+    typedef UINT (WINAPI *NUM)( void );
+    typedef MMRESULT (WINAPI *CAPS)( UINT, LPWAVEOUTCAPSA, UINT );
+    HMODULE mm = LoadLibraryA( "WINMM" );
+    WAVEOUTCAPSA c;
+    HKEY    k;
+    DWORD   len = MAXPNAMELEN, type;
+    UINT    i, n;
+
+    nwaves = 0;
+    if( mm ) {
+        NUM  num = (NUM)GetProcAddress( mm, "waveOutGetNumDevs" );
+        CAPS caps = (CAPS)GetProcAddress( mm, "waveOutGetDevCapsA" );
+        n = num && caps ? num() : 0;
+        for( i = 0; i < n && nwaves < MAX_WAVE; i++ )
+            if( caps( i, &c, sizeof( c ) ) == MMSYSERR_NOERROR ) lstrcpynA( waves[nwaves++], c.szPname, MAXPNAMELEN );
+        FreeLibrary( mm );
+    }
+    now[0] = 0;
+    if( RegOpenKeyExA( HKEY_CURRENT_USER, MAPPER_KEY, 0, KEY_READ, &k ) == ERROR_SUCCESS ) {
+        if( RegQueryValueExA( k, "Playback", NULL, &type, (BYTE *)now, &len ) != ERROR_SUCCESS ) now[0] = 0;
+        RegCloseKey( k );
+    }
+    if( !now[0] && nwaves ) lstrcpyA( now, waves[0] );
+}
+
+/* "Play sound on": the sound cards, the dock, each paired headset; only what is there */
+static void sound_menu( HMENU m )
+{
+    HMENU s = CreatePopupMenu();
+    char  now[MAXPNAMELEN], line[96];
+    int   i, items = 0, ours = 0, mine, gray = busy ? MF_GRAYED : 0;
+
+    get_waves( now );
+    mine = !lstrcmpA( now, OUR_WAVE );
+    for( i = 0; i < nwaves; i++ ) {
+        if( !lstrcmpA( waves[i], OUR_WAVE ) ) { ours = 1; continue; }
+        AppendMenuA( s, MF_STRING | gray | (lstrcmpA( waves[i], now ) ? 0 : MF_CHECKED), ID_WAVE + i, waves[i] );
+        items++;
+    }
+    if( ours && (dock_att & 4) ) {
+        AppendMenuA( s, MF_STRING | gray | (mine && bt_out != OUT_HEADSET ? MF_CHECKED : 0), ID_DOCK, "USB dock" );
+        items++;
+    }
+    for( i = 0; ours && i < bt_paired; i++ ) {
+        int on = mine && bt[i].in_use && (bt_out == OUT_HEADSET || (bt_out == OUT_AUTO && !(dock_att & 4)));
+        wsprintfA( line, "Headset: %.31s%s", bt[i].name, !bt[i].in_use || !(bt_flags & BTF_ON) ? ""
+                   : bt_flags & BTF_CONNECTED ? " (connected)" : bt_flags & BTF_AWAY ? " (not answering)" : "" );
+        AppendMenuA( s, MF_STRING | gray | (on ? MF_CHECKED : 0), ID_USE + i, line );
+        items++;
+    }
+    if( items ) {
+        AppendMenuA( s, MF_SEPARATOR, 0, NULL );
+        AppendMenuA( s, MF_STRING | gray, ID_TEST, "Play &test sound" );
+        AppendMenuA( m, MF_POPUP, (UINT_PTR)s, "P&lay sound on" );
+    }
+    else DestroyMenu( s );
+}
+
+static void bt_menu( HMENU m )
+{
+    HMENU s;
+    char  line[96];
+    int   i, on = bt_flags & (BTF_ON | BTF_STARTING), gray = busy || paused ? MF_GRAYED : 0;
+
+    if( !(bt_flags & BTF_BUILT_IN) ) return;
+    s = CreatePopupMenu();
+    AppendMenuA( s, MF_STRING | gray | (on ? MF_CHECKED : 0), ID_BT,
+                 bt_flags & BTF_STARTING ? "Bluetooth (starting)" : "&Bluetooth" );
+    AppendMenuA( s, MF_STRING | gray | (bt_flags & BTF_SEARCHING ? MF_GRAYED : 0), ID_BTSEARCH,
+                 bt_flags & BTF_SEARCHING ? "Searching..." : "&Search for headsets (20 s)" );
+    if( bt_n > bt_paired ) AppendMenuA( s, MF_SEPARATOR, 0, NULL );
+    for( i = bt_paired; i < bt_n; i++ ) {
+        wsprintfA( line, "Pair with %.31s", bt[i].name );
+        AppendMenuA( s, MF_STRING | gray | (pend_pair[0] || (bt_flags & BTF_SEARCHING) ? MF_GRAYED : 0), ID_PAIR + i, line );
+    }
+    if( bt_paired ) AppendMenuA( s, MF_SEPARATOR, 0, NULL );
+    for( i = 0; i < bt_paired; i++ ) {
+        wsprintfA( line, "Forget %.31s", bt[i].name );
+        AppendMenuA( s, MF_STRING | gray, ID_FORGET + i, line );
+    }
+    if( bt_paired && bt_vol ) {
+        HMENU v = CreatePopupMenu();
+        for( i = 0; i < 5; i++ ) {
+            wsprintfA( line, "%d%%", vol_step[i] );
+            AppendMenuA( v, MF_STRING | gray | (bt_vol == vol_step[i] ? MF_CHECKED : 0), ID_BTVOL + i, line );
+        }
+        AppendMenuA( s, MF_SEPARATOR, 0, NULL );
+        AppendMenuA( s, MF_POPUP, (UINT_PTR)v, "&Volume" );
+    }
+    AppendMenuA( m, MF_POPUP, (UINT_PTR)s, "&Bluetooth headset" );
+}
+
+static void ask_bt( BYTE what, const BYTE *addr )
+{
+    memset( bt_req, 0, sizeof( bt_req ) );
+    bt_req[0] = what;
+    if( addr ) memcpy( bt_req + 1, addr, 6 );
+}
+
+static void play_on_headset( const BYTE *addr, const char *name )
+{
+    if( busy ) return;
+    ask_bt( BT_USE, addr );
+    lstrcpyA( play_req, OUR_WAVE );
+    switch_req[0] = 0;
+    lstrcpynA( pend_use, name, sizeof( pend_use ) );
+    start( JOB_SOUND );
+}
+
+/* A choice from the two menus above; 0 if it was not one of theirs */
+static int sound_choice( int cmd )
+{
+    if( cmd < ID_WAVE ) return( 0 );
+    if( busy ) return( 1 );
+    if( cmd < ID_WAVE + nwaves ) {
+        lstrcpyA( play_req, waves[cmd - ID_WAVE] );
+        switch_req[0] = bt_req[0] = 0;
+        start( JOB_SOUND );
+    } else if( cmd == ID_DOCK ) {
+        lstrcpyA( play_req, OUR_WAVE );
+        lstrcpyA( switch_req, "SoundOut=1" );
+        bt_req[0] = 0;
+        start( JOB_SOUND );
+    } else if( cmd >= ID_USE && cmd < ID_USE + bt_paired ) {
+        play_on_headset( bt[cmd - ID_USE].addr, bt[cmd - ID_USE].name );
+    } else if( cmd >= ID_FORGET && cmd < ID_FORGET + bt_paired ) {
+        char note[96];
+        HEADSET h = bt[cmd - ID_FORGET];
+        wsprintfA( note, "Forget %.31s? It has to be paired again to be used.", h.name );
+        if( MessageBoxA( NULL, note, "BlueSCSI", MB_YESNO | MB_TOPMOST | MB_ICONQUESTION ) != IDYES || busy ) return( 1 );
+        ask_bt( BT_FORGET, h.addr );
+        start( JOB_BT );
+    } else if( cmd >= ID_PAIR && cmd < ID_PAIR + bt_n ) {
+        ask_bt( BT_PAIR, bt[cmd - ID_PAIR].addr );
+        memcpy( pend_addr, bt[cmd - ID_PAIR].addr, 6 );
+        lstrcpynA( pend_pair, bt[cmd - ID_PAIR].name, sizeof( pend_pair ) );
+        start( JOB_BT );
+    } else if( cmd == ID_BT ) {
+        lstrcpyA( switch_req, bt_flags & (BTF_ON | BTF_STARTING) ? "Bluetooth=0" : "Bluetooth=3" );
+        start( JOB_SWITCH );
+    } else if( cmd >= ID_BTVOL && cmd < ID_BTVOL + 5 ) {
+        wsprintfA( switch_req, "HeadsetVolume=%d", vol_step[cmd - ID_BTVOL] );
+        start( JOB_SWITCH );
+    } else if( cmd == ID_TEST ) {
+        start( JOB_TEST );
+    } else if( cmd == ID_BTSEARCH ) {
+        ask_bt( BT_SEARCH, NULL );
+        pend_search = 1;
+        start( JOB_BT );
+    }
+    return( 1 );
+}
+
+/* What a search, a pairing or a choice of headset came to, once each */
+static void bt_outcome( void )
+{
+    char note[160], name[32];
+    int  n = bt_n - bt_paired;
+
+    if( pend_search && (bt_flags & BTF_SEARCHING) ) pend_search = 2;        /* it has started */
+    if( pend_search == 2 && !(bt_flags & BTF_SEARCHING) && (bt_flags & BTF_BUILT_IN) ) {
+        pend_search = 0;
+        if( n ) wsprintfA( note, "Found: %d. Pair from the icon's Bluetooth headset menu.", n );
+        else lstrcpyA( note, "No headset found. Put it in pairing mode and search again." );
+        MessageBoxA( NULL, note, "BlueSCSI", MB_OK | MB_TOPMOST | (n ? MB_ICONINFORMATION : MB_ICONWARNING) );
+    }
+    if( pend_pair[0] && bt_pair >= PAIR_OK ) {
+        lstrcpyA( name, pend_pair );
+        pend_pair[0] = 0;
+        if( bt_pair == PAIR_OK ) {
+            wsprintfA( note, "Paired with %.31s. Play sound on it?", name );
+            if( MessageBoxA( NULL, note, "BlueSCSI", MB_YESNO | MB_TOPMOST | MB_ICONQUESTION ) == IDYES )
+                play_on_headset( pend_addr, name );
+        } else {
+            wsprintfA( note, bt_pair == PAIR_NO_ANSWER ? "%.31s did not answer. Put it in pairing mode and try again."
+                       : "Could not pair with %.31s.", name );
+            MessageBoxA( NULL, note, "BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONWARNING );
+        }
+    }
+    if( pend_use[0] && (bt_flags & (BTF_CONNECTED | BTF_AWAY)) && !(bt_flags & BTF_STARTING) ) {
+        lstrcpyA( name, pend_use );
+        pend_use[0] = 0;
+        if( bt_flags & BTF_CONNECTED ) return;
+        wsprintfA( note, "%.31s did not answer. Until it is switched on, sound plays on the dock or the sound card.", name );
+        MessageBoxA( NULL, note, "BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONWARNING );
+    }
+}
+
 static void show_menu( void )
 {
     HMENU m = CreatePopupMenu();
@@ -536,6 +888,11 @@ static void show_menu( void )
                          busy ? "Working..." : "&Scan for networks" );
         }
     }
+    if( found ) {
+        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+        sound_menu( m );
+        bt_menu( m );
+    }
     if( last_error[0] ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, last_error );
 
     GetCursorPos( &p );
@@ -544,7 +901,9 @@ static void show_menu( void )
     PostMessageA( wnd, WM_NULL, 0, 0 );
     DestroyMenu( m );
 
-    if( cmd == ID_PAUSE ) {
+    if( sound_choice( cmd ) ) {
+        return;
+    } else if( cmd == ID_PAUSE ) {
         start( paused ? JOB_RESUME : JOB_PAUSE );
     } else if( (cmd == ID_WIRED || cmd == ID_WIFI) && !busy ) {
         int now_off = link_off & (cmd == ID_WIRED ? FLAG_WIRED_OFF : FLAG_WIFI_OFF);
@@ -713,6 +1072,7 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
                 start_join( cur.ssid );
             memset( key_buf, 0, sizeof( key_buf ) );
         }
+        bt_outcome();
         return( 0 );
     }
     case WM_TIMER:

@@ -5,6 +5,7 @@
  *
  * Lists the wave-out devices, opens the first whose name starts with the prefix in the file's
  * own format, writes the data in 8 KB buffers and waits for each. Writes C:\WINDOWS\TEMP\WAVPLAY.TXT.
+ * MAPPER as the name plays on the device Windows prefers, as most programs do.
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
 
 #include <windows.h>
@@ -71,7 +72,8 @@ static void run( int argc, char **argv )
         say( "  %u: %s, formats %08lX\r\n", i, caps.szPname, caps.dwFormats );
         if( dev == (UINT)-1 && prefix( caps.szPname, want ) ) dev = i;
     }
-    if( dev == (UINT)-1 ) { say( "no device named %s...\r\n", want ); return; }
+    if( prefix( "MAPPER", want ) ) dev = WAVE_MAPPER;
+    else if( dev == (UINT)-1 ) { say( "no device named %s...\r\n", want ); return; }
 
     f = CreateFileA( argv[1], GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL );
     if( f == INVALID_HANDLE_VALUE ) { say( "cannot open %s\r\n", argv[1] ); return; }
