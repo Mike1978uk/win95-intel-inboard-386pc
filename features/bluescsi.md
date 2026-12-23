@@ -90,7 +90,7 @@ The 5160's 8-bit bus has few expansion slots, and every interrupt line is taken.
 | Piece (file) | What it does | Status |
 |---|---|---|
 | Network driver (`DAYNANET.VXD`, `DAYNANET.INF`, `DAYNAIOS.VXD`) | A Windows 95 network adapter (an NDIS 3.0 driver; NDIS is Windows' network driver interface) over SCSI | Preview |
-| T130B SCSI driver (`T130X.MPD`) | Block transfers and a "doorbell" wake-up instead of polling; see [storage-drivers.md](storage-drivers.md) | Preview |
+| T130B SCSI driver (`T130X.MPD`) | Block transfers and a "doorbell" wake-up instead of polling; disk requests of 64 KB since 2026-12-23 (large reads 285 -> 410 KB/s); see [storage-drivers.md](storage-drivers.md) | Preview |
 | Wi-Fi tray icon (`DNTRAY.EXE`) | Shows the Wi-Fi network and signal; pause and resume; scan and join networks; a message after every join, pause and resume; says when a key is refused; one copy runs | Preview; the owner passed four tray checks on the 5160 on 2026-12-07 |
 
 The tray icon follows Joshua Stein's [BlueSCSI Wi-Fi Desk Accessory](https://jcs.org/bluescsi) for the classic
