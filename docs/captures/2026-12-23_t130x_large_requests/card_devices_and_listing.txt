@@ -1,0 +1,188 @@
+== shipped driver, warm restart boot 766 up 102 s driver E201082A
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+
+
+C:\AUTOEXEC.BAT True
+C:\WINDOWS\TEMP\T130TRY.1 True
+C:\WINDOWS\SYSTEM\IOSUBSYS\T130X.MPD True
+== new driver, warm restart boot 767 up 98 s driver DFF6A738
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+
+
+== new driver, idle
+C:\ type 3      14 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     934 ms, again     23 ms  error 0  DISK1
+E:\ type 2     817 ms, again     25 ms  error 0
+F:\ type 2     691 ms, again      0 ms  error 0  JAZ 2GB
+G:\ type 3      29 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5     121 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5      94 ms, again     48 ms  error 21
+J:\ type 5      97 ms, again     67 ms  error 21
+K:\ type 5     113 ms, again     30 ms  error 21
+L:\ type 5     120 ms, again     70 ms  error 21
+M:\ type 5     104 ms, again     61 ms  error 21
+first pass, all drives: 3134 ms
+ [exit 0 timedout False]
+H:\OFF95_BB.DLL: 655360 bytes, 2790 ms, 228 KB/s, worst 337 ms, sum F887009D
+ [exit 0 timedout False]
+8 devices from IOS:
+  DCB C1011664 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND
+  DCB C1010B18 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A
+  DCB C10118CC bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100
+  DCB C1011A04 bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB
+  DCB C1014D6C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE
+  DCB C1014EA4 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link
+  DCB C1014FD4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS
+  DCB C1015104 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S
+using DCB C1014EA4
+T130X waits: IOR 0 SRB 01 SCSI 00 xfer 376, 6965 us, sense 00/00/00
+  disks and other devices:
+    site             calls     ms total   us each   us longest
+    bus free            347          0         2           2
+    selection           694          3         4         118
+    after command       312        136       436       15136
+    after data          260         17        68        9354
+    other phase        1095         59        54       11741
+    PIO bytes         10270         34         3        1279
+    first block         157          2        15          19
+    later blocks       7844         23         2        1914
+    end of command      514          5        11        1480
+    write flush           3          0        29          33
+    reselection          22          0        22          63
+  DaynaPORT:
+    site             calls     ms total   us each   us longest
+    bus free            189          0         2           2
+    selection           378         46       121         721
+    after command       189          2        10          44
+    after data          189          4        23         134
+    other phase         567         25        44         115
+    PIO bytes          3402          9         2          19
+    first block         189          2        13          27
+    later blocks        160          0         2           2
+    end of command      318          0         2          13
+    write flush          60          4        73         101
+    reselection           4          0        17          63
+  probe/hold counters: 35 2 0 35 0
+ [exit 0 timedout False]
+
+
+== shipped driver, first look after start
+C:\ type 3       4 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     938 ms, again     27 ms  error 0  DISK1
+E:\ type 2     809 ms, again     28 ms  error 0
+F:\ type 2     675 ms, again      0 ms  error 0  JAZ 2GB
+G:\ type 3     596 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5    1212 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5      95 ms, again     48 ms  error 21
+J:\ type 5      91 ms, again     74 ms  error 21
+K:\ type 5      99 ms, again     66 ms  error 21
+L:\ type 5      90 ms, again     74 ms  error 21
+M:\ type 5     123 ms, again     44 ms  error 21
+first pass, all drives: 4732 ms
+ [exit 0 timedout False]
+H:\OFF95_BB.DLL: 655360 bytes, 3441 ms, 185 KB/s, worst 172 ms, sum F887009D
+ [exit 0 timedout False]
+8 devices from IOS:
+  DCB C1011664 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND
+  DCB C1010B14 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A
+  DCB C10118CC bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100
+  DCB C1011A04 bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB
+  DCB C1014D6C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE
+  DCB C1014EA4 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link
+  DCB C1014FD4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS
+  DCB C1015104 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S
+using DCB C1014EA4
+T130X waits: IOR 0 SRB 01 SCSI 00 xfer 376, 1187 us, sense 00/00/00
+  disks and other devices:
+    site             calls     ms total   us each   us longest
+    bus free            700          2         2          33
+    selection          1400          7         5         148
+    after command       666        370       555       15260
+    after data          589         25        42       10284
+    other phase        2153         69        32        9757
+    PIO bytes         19683         63         3        1062
+    first block         476          7        16          24
+    later blocks       8636         23         2         134
+    end of command     1186          7         6        1527
+    write flush           3          0        29          33
+    reselection          20          0        21          66
+  DaynaPORT:
+    site             calls     ms total   us each   us longest
+    bus free            177          0         2           2
+    selection           354         44       125         814
+    after command       177          1         9          41
+    after data          177          4        24         110
+    other phase         531         23        44          93
+    PIO bytes          3186          8         2          16
+    first block         177          2        13          27
+    later blocks        147          0         2           2
+    end of command      296          0         2          11
+    write flush          58          4        73          93
+    reselection           6          0        24          68
+  probe/hold counters: 34 3 0 34 0
+ [exit 0 timedout False]
+== shipped boot 768 up 120 s driver E201082A
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+
+
+== new driver, first look after start
+C:\ type 3       8 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     932 ms, again     28 ms  error 0  DISK1
+E:\ type 2     867 ms, again     28 ms  error 0
+F:\ type 2     661 ms, again      0 ms  error 0  JAZ 2GB
+G:\ type 3     606 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5    3340 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5     128 ms, again     50 ms  error 21
+J:\ type 5      97 ms, again     46 ms  error 21
+K:\ type 5     109 ms, again    110 ms  error 21
+L:\ type 5     103 ms, again     72 ms  error 21
+M:\ type 5     100 ms, again     55 ms  error 21
+first pass, all drives: 6951 ms
+ [exit 0 timedout False]
+H:\OFF95_BB.DLL: 655360 bytes, 2384 ms, 267 KB/s, worst 177 ms, sum F887009D
+ [exit 0 timedout False]
+8 devices from IOS:
+  DCB C1011664 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND
+  DCB C1010B18 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A
+  DCB C10118CC bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100
+  DCB C1011A04 bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB
+  DCB C1014D6C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE
+  DCB C1014EA4 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link
+  DCB C1014FD4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS
+  DCB C1015104 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S
+using DCB C1014EA4
+T130X waits: IOR 0 SRB 01 SCSI 00 xfer 376, 1183 us, sense 00/00/00
+  disks and other devices:
+    site             calls     ms total   us each   us longest
+    bus free            402          1         2          49
+    selection           804          5         6         107
+    after command       369        162       440       15167
+    after data          311         20        65        9711
+    other phase        1258         63        50        8300
+    PIO bytes         11927         40         3         566
+    first block         198          3        16          24
+    later blocks       8916         25         2         659
+    end of command      610          5         9        1480
+    write flush           3          0        29          33
+    reselection          20          0        21          66
+  DaynaPORT:
+    site             calls     ms total   us each   us longest
+    bus free            187          0         2           2
+    selection           374         45       121         721
+    after command       187          1        10          38
+    after data          187          4        23         110
+    other phase         561         25        45         115
+    PIO bytes          3366          9         2          16
+    first block         187          2        13          27
+    later blocks        159          0         2           2
+    end of command      313          0         2          13
+    write flush          61          4        72          93
+    reselection           6          0        22          63
+  probe/hold counters: 33 2 2 33 0
+ [exit 0 timedout False]
+== new boot 769 up 100 s driver DFF6A738
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150

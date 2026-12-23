@@ -1,0 +1,34 @@
+
+new-r1 net 1 to G: put 41 KB/s, get 56 KB/s, same True
+new-r1 net 2 to G: put 53 KB/s, get 24 KB/s, same True
+SGTEST G:\SG2.TMP, 4 MB
+  written in 64 KB pieces: 178 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  117 KB/s, worst 839 ms, over 0.5 s 4, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads,  317 KB/s, worst 993 ms, over 0.5 s 2, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads,  327 KB/s, worst 449 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads,  329 KB/s, worst 540 ms, over 0.5 s 1, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads,  258 KB/s, worst 342 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  303 KB/s, worst 589 ms, over 0.5 s 1, wrong 0
+  PASS
+
+== new, restart 1 after load boot 774 up 93 s driver DFF6A738
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+H:\OFF95_BB.DLL: 655360 bytes, 2500 ms, 255 KB/s, worst 287 ms, sum F887009D
+
+new-r2 net 1 to G: put 38 KB/s, get 59 KB/s, same True
+new-r2 net 2 to G: put 56 KB/s, get 44 KB/s, same True
+SGTEST G:\SG2.TMP, 4 MB
+  written in 64 KB pieces: 180 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  112 KB/s, worst 572 ms, over 0.5 s 5, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads,  239 KB/s, worst 808 ms, over 0.5 s 6, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads,  368 KB/s, worst 236 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads,  268 KB/s, worst 509 ms, over 0.5 s 1, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads,  274 KB/s, worst 516 ms, over 0.5 s 1, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  283 KB/s, worst 714 ms, over 0.5 s 1, wrong 0
+  PASS
+
+== new, restart 2 after load boot 775 up 107 s driver DFF6A738
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+H:\OFF95_BB.DLL: 655360 bytes, 2287 ms, 279 KB/s, worst 127 ms, sum F887009D

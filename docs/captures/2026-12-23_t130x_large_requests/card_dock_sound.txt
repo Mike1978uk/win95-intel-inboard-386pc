@@ -1,0 +1,16 @@
+    waiting: 0 to read, 0 to send; received 0, sent 0, overruns 0
+  parallel up: registers B8 00 00 00 00 00 00
+  USB control: 0 queued, in flight FF (FF none), 0 failed
+  print: 0 waiting, 4095 free, state 40, 0 printed
+2 wave-out device(s):
+  0: Sound Blaster Playback (220), formats 00000133
+  1: BlueSCSI dock sound, formats 00000017
+file: 11025 Hz, 8-bit, 1 channel(s), 220500 bytes
+open device 1 in the file's format: 0
+all buffers returned after 20330 ms; position 220500 bytes
+close: 0
+
+  USB control: 0 queued, in flight FF (FF none), 0 failed
+  print: 0 waiting, 4095 free, state 40, 0 printed
+
+SoundOut=2

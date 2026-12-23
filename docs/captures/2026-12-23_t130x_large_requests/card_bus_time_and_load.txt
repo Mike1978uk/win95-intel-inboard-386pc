@@ -1,0 +1,209 @@
+file: SG.TMP
+
+==== new
+-- 2 MB in 64 KB reads from the BlueSCSI, run 1
+G:\SG.TMP: 2097152 bytes, 6905 ms, 295 KB/s, worst 132 ms, sum BBA2118A
+
+T130X waits: IOR 0 SRB 01 SCSI 00 xfer 376, 1180 us, sense 00/00/00
+  disks and other devices:
+    site             calls     ms total   us each   us longest
+    bus free             66          0         2           2
+    selection           132          4        33         240
+    after command        66          1        23         256
+    after data          130          0         2           2
+    other phase         198          8        43          90
+    PIO bytes          1716          4         2          19
+    first block         130          2        16          16
+    later blocks      16318         44         2           2
+    end of command      196          0         2          13
+  DaynaPORT:
+    site             calls     ms total   us each   us longest
+    bus free             94          0         2           2
+    selection           188         22       120         721
+    after command        94          1        11          41
+    after data           94          2        22         101
+    other phase         282         13        46         110
+    PIO bytes          1692          4         2          16
+    first block          94          1        13          24
+    later blocks         95          0         2           2
+    end of command      158          0         2          13
+    write flush          30          2        73          90
+  probe/hold counters: 0 0 0 0 0
+
+-- 2 MB in 64 KB reads from the BlueSCSI, run 2
+G:\SG.TMP: 2097152 bytes, 6915 ms, 295 KB/s, worst 142 ms, sum BBA2118A
+
+T130X waits: IOR 0 SRB 01 SCSI 00 xfer 376, 1183 us, sense 00/00/00
+  disks and other devices:
+    site             calls     ms total   us each   us longest
+    bus free             66          0         2           2
+    selection           132          4        33         194
+    after command        66          1        22         225
+    after data          130          0         2           2
+    other phase         198          8        44          93
+    PIO bytes          1716          4         2          19
+    first block         130          2        16          16
+    later blocks      16318         44         2           2
+    end of command      196          0         2          13
+  DaynaPORT:
+    site             calls     ms total   us each   us longest
+    bus free             92          0         2           2
+    selection           184         21       118         721
+    after command        92          0         9          41
+    after data           92          2        24         121
+    other phase         276         12        44         107
+    PIO bytes          1656          4         2          19
+    first block          92          1        13          41
+    later blocks         85          0         2           2
+    end of command      155          0         2          11
+    write flush          29          2        72          85
+  probe/hold counters: 0 0 0 0 0
+
+-- listing under load
+C:\ type 3      14 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     859 ms, again     26 ms  error 0  DISK1
+E:\ type 2     127 ms, again    239 ms  error 0
+F:\ type 2     383 ms, again      0 ms  error 0  JAZ 2GB
+G:\ type 3      83 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5     318 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5     743 ms, again    522 ms  error 21
+J:\ type 5     102 ms, again    284 ms  error 21
+K:\ type 5     507 ms, again    827 ms  error 21
+L:\ type 5     534 ms, again     78 ms  error 21
+M:\ type 5     309 ms, again     39 ms  error 21
+first pass, all drives: 3979 ms
+
+C:\ type 3       0 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     129 ms, again    305 ms  error 0  DISK1
+E:\ type 2     265 ms, again     34 ms  error 0
+F:\ type 2       4 ms, again      0 ms  error 0  JAZ 2GB
+G:\ type 3     229 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5       0 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5     595 ms, again    504 ms  error 21
+J:\ type 5     551 ms, again    270 ms  error 21
+K:\ type 5     182 ms, again     90 ms  error 21
+L:\ type 5     362 ms, again    473 ms  error 21
+M:\ type 5      43 ms, again    275 ms  error 21
+first pass, all drives: 2360 ms
+
+C:\ type 3     112 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     408 ms, again    176 ms  error 0  DISK1
+E:\ type 2     463 ms, again     32 ms  error 0
+F:\ type 2       0 ms, again    269 ms  error 0  JAZ 2GB
+G:\ type 3       0 ms, again     51 ms  error 0  MS-DOS_6
+H:\ type 5     247 ms, again      5 ms  error 0  OFSTD95B$1
+I:\ type 5     366 ms, again    297 ms  error 21
+J:\ type 5     342 ms, again    258 ms  error 21
+K:\ type 5     290 ms, again     95 ms  error 21
+L:\ type 5     357 ms, again    255 ms  error 21
+M:\ type 5     330 ms, again    324 ms  error 21
+first pass, all drives: 2915 ms
+
+load net 1 to G: put 33 KB/s, get 39 KB/s, same True
+load net 2 to G: put 39 KB/s, get 25 KB/s, same True
+1:1:0 st 01 ha 00 tg 00 qual 0 type 05 rmb 1 ver 02 fmt 02 len 39 'YAMAHA  CRW4416S        1.0f'
+== shipped boot 770 up 100 s driver E201082A
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+==== shipped
+-- 2 MB in 64 KB reads from the BlueSCSI, run 1
+G:\SG.TMP: 2097152 bytes, 8439 ms, 242 KB/s, worst 162 ms, sum BBA2118A
+
+T130X waits: IOR 0 SRB 01 SCSI 00 xfer 376, 1305 us, sense 00/00/00
+  disks and other devices:
+    site             calls     ms total   us each   us longest
+    bus free            521          1         2           2
+    selection          1042         40        38        2488
+    after command       521         38        73         287
+    after data          521          1         2           2
+    other phase        1563         63        40          99
+    PIO bytes         13546         38         2          27
+    first block         521          8        16          16
+    later blocks      16151         44         2           2
+    end of command     1042          2         2          16
+  DaynaPORT:
+    site             calls     ms total   us each   us longest
+    bus free             81          0         2           2
+    selection           162         20       124         752
+    after command        81          0         9          38
+    after data           81          1        23         107
+    other phase         243         10        43         110
+    PIO bytes          1458          4         2          13
+    first block          81          1        13          33
+    later blocks         78          0         2           2
+    end of command      136          0         2           5
+    write flush          26          1        72          77
+  probe/hold counters: 0 0 0 0 0
+
+-- 2 MB in 64 KB reads from the BlueSCSI, run 2
+G:\SG.TMP: 2097152 bytes, 8510 ms, 240 KB/s, worst 165 ms, sum BBA2118A
+
+T130X waits: IOR 0 SRB 01 SCSI 00 xfer 376, 1301 us, sense 00/00/00
+  disks and other devices:
+    site             calls     ms total   us each   us longest
+    bus free            521          1         2           2
+    selection          1042         34        33         271
+    after command       521         38        73         225
+    after data          521          1         2           2
+    other phase        1563         63        40          90
+    PIO bytes         13546         38         2          24
+    first block         521          8        16          16
+    later blocks      16151         44         2           2
+    end of command     1042          2         2          16
+  DaynaPORT:
+    site             calls     ms total   us each   us longest
+    bus free             90          0         2           2
+    selection           180         22       124         767
+    after command        90          0        10          41
+    after data           90          2        24         148
+    other phase         270         11        44         110
+    PIO bytes          1620          4         2          16
+    first block          90          1        13          33
+    later blocks         92          0         2           5
+    end of command      152          0         2          11
+    write flush          28          2        72          85
+  probe/hold counters: 0 0 0 0 0
+
+-- listing under load
+C:\ type 3     984 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2    2035 ms, again    384 ms  error 0  DISK1
+E:\ type 2    1796 ms, again    298 ms  error 0
+F:\ type 2    2247 ms, again     46 ms  error 0  JAZ 2GB
+G:\ type 3      10 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5    4986 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5      30 ms, again    330 ms  error 21
+J:\ type 5      55 ms, again     57 ms  error 21
+K:\ type 5     581 ms, again    720 ms  error 21
+L:\ type 5      70 ms, again    407 ms  error 21
+M:\ type 5      35 ms, again    737 ms  error 21
+first pass, all drives: 12829 ms
+
+C:\ type 3       9 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     210 ms, again     89 ms  error 0  DISK1
+E:\ type 2     210 ms, again     41 ms  error 0
+F:\ type 2       0 ms, again      0 ms  error 0  JAZ 2GB
+G:\ type 3     279 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5     513 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5      68 ms, again     55 ms  error 21
+J:\ type 5      61 ms, again    440 ms  error 21
+K:\ type 5     271 ms, again    332 ms  error 21
+L:\ type 5     285 ms, again    318 ms  error 21
+M:\ type 5     440 ms, again    494 ms  error 21
+first pass, all drives: 2346 ms
+
+C:\ type 3       0 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2     332 ms, again    110 ms  error 0  DISK1
+E:\ type 2     251 ms, again     27 ms  error 0
+F:\ type 2     244 ms, again     25 ms  error 0  JAZ 2GB
+G:\ type 3       2 ms, again      0 ms  error 0  MS-DOS_6
+H:\ type 5       0 ms, again      0 ms  error 0  OFSTD95B$1
+I:\ type 5     347 ms, again    268 ms  error 21
+J:\ type 5     339 ms, again    262 ms  error 21
+K:\ type 5     339 ms, again    263 ms  error 21
+L:\ type 5     383 ms, again    230 ms  error 21
+M:\ type 5     336 ms, again    263 ms  error 21
+first pass, all drives: 2573 ms
+
+load net 1 to G: put 23 KB/s, get 38 KB/s, same True
+load net 2 to G: put 47 KB/s, get 29 KB/s, same True
+1:1:0 st 01 ha 00 tg 00 qual 0 type 05 rmb 1 ver 02 fmt 02 len 39 'YAMAHA  CRW4416S        1.0f'

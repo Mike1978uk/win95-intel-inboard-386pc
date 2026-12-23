@@ -27,7 +27,7 @@ An XT has an 8-bit bus, one interrupt controller with every line taken, and DMA 
 | Piece | What it does | Status |
 |---|---|---|
 | Trantor T130B SCSI card (`drivers/trantor_t130b/`) | Adaptec's own Windows 95 driver (`T130.MPD`), unaltered, with an install file edited for this machine: polling (no interrupt line free), then a variant that uses IRQ 3 | Shipped; real machine |
-| Own T130B driver (`T130X.MPD`, `drivers/t130b_mpd/`) | Replaces Trantor's driver so the BlueSCSI network adapter works; interrupt-driven, no polling. A Zip at ID 3 waits on IRQ 3 while it seeks: 13 % more CPU for programs during Zip use ([capture](../docs/captures/2026-12-21_t130x_waits/README.md)) | Preview; real machine |
+| Own T130B driver (`T130X.MPD`, `drivers/t130b_mpd/`) | Replaces Trantor's driver so the BlueSCSI network adapter works; interrupt-driven, no polling. A Zip at ID 3 waits on IRQ 3 while it seeks: 13 % more CPU for programs during Zip use ([capture](../docs/captures/2026-12-21_t130x_waits/README.md)). Disk requests of 64 KB since 2026-12-23: large reads 285 -> 410 KB/s ([capture](../docs/captures/2026-12-23_t130x_large_requests/README.md)) | Preview; real machine |
 | LS-120 SuperDisk on the parallel port (`dist/ls120_vendor/`) | The vendor's own driver, with its probe switches set in the install file | Shipped; real machine |
 | Parallel-port LS-120 in 86Box | Emulator model of the drive and its parallel-port bridge, merged upstream (86Box PR #8010) | Merged 2026-09-21 |
 | MicroSolutions BackPack CD-ROM (`drivers/microsolutions_backpack/`) | Parallel-port CD-ROM drive; reverse-engineered from its DOS driver and modelled in 86Box (PR #8012) | Emulator only; merged |

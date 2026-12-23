@@ -1,0 +1,68 @@
+== shipped, cache 128-256 /n,/e,C:\WINDOWS\SYSTEM
+window 7471 ms, list 12023 ms, filled 36711 ms: 113 items, 27 a page
+pass 1: 4 pages, 24341 ms, 6085 ms a page, worst 7719 ms, over 1 s 4
+pass 2: 4 pages, 9624 ms, 2406 ms a page, worst 2870 ms, over 1 s 4
+[exit 0]
+
+
+shipped 512-1024 cache: MinFileCache=512 MaxFileCache=1024
+== shipped 512-1024 boot 771 up 104 s driver E201082A
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+== shipped 512-1024 first /n,/e,C:\WINDOWS\SYSTEM
+window 4042 ms, list 12923 ms, filled 50590 ms: 113 items, 27 a page
+pass 1: 4 pages, 35719 ms, 8929 ms a page, worst 14679 ms, over 1 s 4
+pass 2: 4 pages, 7247 ms, 1811 ms a page, worst 2112 ms, over 1 s 4
+[exit 0]
+== shipped 512-1024 second /n,/e,C:\WINDOWS\SYSTEM
+window 5665 ms, list 13528 ms, filled 32723 ms: 113 items, 27 a page
+pass 1: 4 pages, 21149 ms, 5287 ms a page, worst 7165 ms, over 1 s 4
+pass 2: 4 pages, 9125 ms, 2281 ms a page, worst 2856 ms, over 1 s 4
+[exit 0]
+== shipped 512-1024 drives /n,/e,/select,C:\
+window 4148 ms, list 12649 ms, filled 35894 ms: 16 items, 27 a page
+pass 1: 0 pages, 20 ms, 0 ms a page, worst 0 ms, over 1 s 0
+pass 2: 0 pages, 163 ms, 0 ms a page, worst 0 ms, over 1 s 0
+[exit 0]
+
+
+shipped 128-256 cache: MinFileCache=128 MaxFileCache=256
+== shipped 128-256 boot 772 up 100 s driver E201082A
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+== shipped 128-256 first /n,/e,C:\WINDOWS\SYSTEM
+window 4044 ms, list 11728 ms, filled 35878 ms: 113 items, 27 a page
+pass 1: 4 pages, 21175 ms, 5293 ms a page, worst 7747 ms, over 1 s 4
+pass 2: 4 pages, 13971 ms, 3492 ms a page, worst 5418 ms, over 1 s 4
+[exit 0]
+== shipped 128-256 second /n,/e,C:\WINDOWS\SYSTEM
+window 7897 ms, list 11338 ms, filled 23068 ms: 113 items, 27 a page
+pass 1: 4 pages, 19246 ms, 4811 ms a page, worst 5699 ms, over 1 s 4
+pass 2: 4 pages, 8812 ms, 2203 ms a page, worst 2862 ms, over 1 s 4
+[exit 0]
+== shipped 128-256 drives /n,/e,/select,C:\
+window 2929 ms, list 10318 ms, filled 23777 ms: 16 items, 27 a page
+pass 1: 0 pages, 23 ms, 0 ms a page, worst 0 ms, over 1 s 0
+pass 2: 0 pages, 20 ms, 0 ms a page, worst 0 ms, over 1 s 0
+[exit 0]
+
+
+new 128-256 cache: MinFileCache=128 MaxFileCache=256
+== new 128-256 boot 773 up 102 s driver DFF6A738
+letters: A B C D E F G H I J K L M
+scsi: DAYNA___SCSI/LINK_______2:151, YAMAHA__CRW4416S________1:110, NAKAMICHMJ-5.16S________1:120, NAKAMICHMJ-5.16S________1:121, NAKAMICHMJ-5.16S________1:122, NAKAMICHMJ-5.16S________1:123, NAKAMICHMJ-5.16S________1:124, XT-IDE__TRANSCEND_______1:000, NECITSU_M2512A__________1:100, IOMEGA__ZIP_100_________E:130, IOMEGA__JAZ_2GB_________E:140, BLUESCSIHARDDRIVE_______1:150
+== new 128-256 first /n,/e,C:\WINDOWS\SYSTEM
+window 3866 ms, list 11830 ms, filled 37751 ms: 113 items, 27 a page
+pass 1: 4 pages, 27168 ms, 6792 ms a page, worst 8208 ms, over 1 s 4
+pass 2: 4 pages, 8696 ms, 2174 ms a page, worst 2530 ms, over 1 s 4
+[exit 0]
+== new 128-256 second /n,/e,C:\WINDOWS\SYSTEM
+window 6757 ms, list 11981 ms, filled 28229 ms: 113 items, 27 a page
+pass 1: 4 pages, 18542 ms, 4635 ms a page, worst 5258 ms, over 1 s 4
+pass 2: 4 pages, 9039 ms, 2259 ms a page, worst 2858 ms, over 1 s 4
+[exit 0]
+== new 128-256 drives /n,/e,/select,C:\
+window 3577 ms, list 10923 ms, filled 24444 ms: 16 items, 27 a page
+pass 1: 0 pages, 43 ms, 0 ms a page, worst 0 ms, over 1 s 0
+pass 2: 0 pages, 38 ms, 0 ms a page, worst 0 ms, over 1 s 0
+[exit 0]
