@@ -30,7 +30,9 @@
 #define MAX_BYTES_PER_SEC 22050L
 #define VXDLDR_ID         0x0027
 #define ASK_MS            500             /* longest wait for the BlueSCSI's answer on open */
-#define OUT_ANY           (1 | 4)         /* the dock's sound device, or a headset set up */
+#define OUT_DOCK          1               /* outputs, as the BlueSCSI reports them (1Ch 40h byte 54) */
+#define OUT_HEADSET       4               /* a headset is chosen and, as far as is known, there */
+#define OUT_AWAY          0x20            /* a headset is chosen and is not there */
 #define CHUNK             0x4000          /* most handed to the VxD per call */
 
 typedef struct {
@@ -185,7 +187,16 @@ static void reset_queue( void )
     while( h ) { next = h->lpNext; finish( h ); h = next; }
 }
 
-/* FALSE if there is neither a dock nor a headset to play to. The answer comes from the VxD's events,
+/* Whether to take a sound. With the chosen headset away an installed sound card comes before the dock:
+ * declining makes the Sound Mapper use one, and only a PC without any gets the dock. */
+static BOOL output_ok( WORD out )
+{
+    if( out & OUT_HEADSET ) return( TRUE );
+    if( (out & OUT_AWAY) && waveOutGetNumDevs() > 1 ) return( FALSE );
+    return( (out & OUT_DOCK) != 0 );
+}
+
+/* FALSE if there is nothing for this device to play to. The answer comes from the VxD's events,
  * which run while this loop calls into it. No answer (or an older DOCKSND.VXD) counts as TRUE: the
  * BlueSCSI plays to nothing at the right speed, so a wrong guess costs silence, not a stuck program. */
 static BOOL output_there( void )
@@ -200,7 +211,7 @@ static BOOL output_there( void )
     if( !r_dx ) return( FALSE );
     for( t0 = GetTickCount(); GetTickCount() - t0 < ASK_MS; ) {
         vxd_call( 5, 0, 0, NULL );
-        if( r_ax != seq ) return( (r_cx & OUT_ANY) != 0 );
+        if( r_ax != seq ) return( output_ok( r_cx ) );
     }
     return( TRUE );
 }

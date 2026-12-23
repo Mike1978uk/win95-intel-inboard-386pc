@@ -55,6 +55,8 @@
 #define BT_PAIR         2
 #define BT_FORGET       3
 #define BT_USE          4
+#define BT_LET_GO       5       /* disconnect until the next sound */
+#define BT_KEEP         6       /* stay connected although Wi-Fi shares the radio */
 #define BT_MAX          12
 #define BT_LEN          (8 + 40 * BT_MAX)
 #define BTF_BUILT_IN    0x01
@@ -63,6 +65,7 @@
 #define BTF_SEARCHING   0x08
 #define BTF_CONNECTED   0x10
 #define BTF_AWAY        0x40    /* the headset in use did not answer its last call */
+#define BTF_ASK         0x80    /* quiet for 5 minutes and sharing the radio with Wi-Fi: ask what to do */
 
 #define WM_TRAY         (WM_APP + 1)
 #define WM_DONE         (WM_APP + 2)
@@ -80,9 +83,11 @@
 #define ID_BTSEARCH     401
 #define ID_BTVOL        410     /* + index in vol_step */
 #define ID_TEST         420
+#define ID_LETGO        421
+#define ID_ASK          422
 #define REFRESH_MS      30000
 
-enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH, JOB_BT, JOB_SOUND, JOB_TEST };
+enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH, JOB_BT, JOB_SOUND, JOB_TEST, JOB_QUIET };
 
 typedef struct {
     char ssid[65];
@@ -123,7 +128,7 @@ static int      dock_up, dock_att, headset, fw_events;
 /* Bluetooth: paired headsets first, then the ones a search found */
 typedef struct { BYTE addr[6], in_use; char name[32]; } HEADSET;
 static HEADSET  bt[BT_MAX];
-static int      bt_flags, bt_pair, bt_out, bt_paired, bt_n, bt_vol;
+static int      bt_flags, bt_pair, bt_out, bt_paired, bt_n, bt_vol, bt_quiet, bt_shared;
 static const BYTE vol_step[5] = { 100, 75, 50, 35, 20 };
 enum { PAIR_NONE, PAIR_PENDING, PAIR_OK, PAIR_FAILED, PAIR_NO_ANSWER };
 enum { OUT_AUTO, OUT_DOCK, OUT_HEADSET };
@@ -205,6 +210,8 @@ static void bt_info( void )
     bt_pair = b[1];
     bt_out = b[2];
     bt_vol = b[5];                      /* 0: firmware without a headset volume */
+    bt_quiet = b[6];                    /* BluetoothQuiet: 0 ask, 1 stay connected, 2 disconnect */
+    bt_shared = b[7] & 1;
     for( i = 0; i < b[3] + b[4]; i++ ) {
         const BYTE *e = &b[8 + 40 * i];
         memcpy( bt[i].addr, e, 6 );
@@ -435,6 +442,8 @@ static DWORD WINAPI worker( LPVOID unused )
         case JOB_SWITCH: do_switch(); break;
         case JOB_BT:     do_bt(); do_info(); break;
         case JOB_SOUND:  do_sound(); break;
+        case JOB_QUIET:  if( switch_req[0] ) wifi( SETTING_SET, 2, lstrlenA( switch_req ), (const BYTE *)switch_req );
+                         do_bt(); do_info(); break;
         case JOB_TEST:  do_test(); do_info(); break;
         }
         InterlockedExchange( (LONG *)&busy, 0 );
@@ -682,26 +691,31 @@ static void get_waves( char *now )
     if( !now[0] && nwaves ) lstrcpyA( now, waves[0] );
 }
 
-/* "Play sound on": the sound cards, the dock, each paired headset; only what is there */
+/* "Select sound device": the sound cards, the dock, each paired headset; only what is there. The tick
+ * is where sound goes now: while the chosen headset is away that is the first sound card, or the dock
+ * on a PC without one, as DOCKSND.DRV decides it. */
 static void sound_menu( HMENU m )
 {
     HMENU s = CreatePopupMenu();
     char  now[MAXPNAMELEN], line[96];
-    int   i, items = 0, ours = 0, mine, gray = busy ? MF_GRAYED : 0;
+    int   i, items = 0, ours = 0, mine, away, gray = busy ? MF_GRAYED : 0;
 
     get_waves( now );
     mine = !lstrcmpA( now, OUR_WAVE );
+    away = mine && bt_out == OUT_HEADSET && ((bt_flags & BTF_AWAY) || !(bt_flags & (BTF_ON | BTF_STARTING)));
+    for( i = 0; away && i < nwaves; i++ )
+        if( lstrcmpA( waves[i], OUR_WAVE ) ) { lstrcpyA( now, waves[i] ); mine = 0; break; }
     for( i = 0; i < nwaves; i++ ) {
         if( !lstrcmpA( waves[i], OUR_WAVE ) ) { ours = 1; continue; }
         AppendMenuA( s, MF_STRING | gray | (lstrcmpA( waves[i], now ) ? 0 : MF_CHECKED), ID_WAVE + i, waves[i] );
         items++;
     }
     if( ours && (dock_att & 4) ) {
-        AppendMenuA( s, MF_STRING | gray | (mine && bt_out != OUT_HEADSET ? MF_CHECKED : 0), ID_DOCK, "USB dock" );
+        AppendMenuA( s, MF_STRING | gray | (mine && (bt_out != OUT_HEADSET || away) ? MF_CHECKED : 0), ID_DOCK, "USB dock" );
         items++;
     }
     for( i = 0; ours && i < bt_paired; i++ ) {
-        int on = mine && bt[i].in_use && (bt_out == OUT_HEADSET || (bt_out == OUT_AUTO && !(dock_att & 4)));
+        int on = mine && !away && bt[i].in_use && (bt_out == OUT_HEADSET || (bt_out == OUT_AUTO && !(dock_att & 4)));
         wsprintfA( line, "Headset: %.31s%s", bt[i].name, !bt[i].in_use || !(bt_flags & BTF_ON) ? ""
                    : bt_flags & BTF_CONNECTED ? " (connected)" : bt_flags & BTF_AWAY ? " (not answering)" : "" );
         AppendMenuA( s, MF_STRING | gray | (on ? MF_CHECKED : 0), ID_USE + i, line );
@@ -710,7 +724,7 @@ static void sound_menu( HMENU m )
     if( items ) {
         AppendMenuA( s, MF_SEPARATOR, 0, NULL );
         AppendMenuA( s, MF_STRING | gray, ID_TEST, "Play &test sound" );
-        AppendMenuA( m, MF_POPUP, (UINT_PTR)s, "P&lay sound on" );
+        AppendMenuA( m, MF_POPUP, (UINT_PTR)s, "Se&lect sound device" );
     }
     else DestroyMenu( s );
 }
@@ -727,6 +741,11 @@ static void bt_menu( HMENU m )
                  bt_flags & BTF_STARTING ? "Bluetooth (starting)" : "&Bluetooth" );
     AppendMenuA( s, MF_STRING | gray | (bt_flags & BTF_SEARCHING ? MF_GRAYED : 0), ID_BTSEARCH,
                  bt_flags & BTF_SEARCHING ? "Searching..." : "&Search for headsets (20 s)" );
+    if( bt_flags & BTF_CONNECTED )
+        AppendMenuA( s, MF_STRING | gray, ID_LETGO, bt_shared ? "&Disconnect until the next sound (frees Wi-Fi)"
+                                                              : "&Disconnect until the next sound" );
+    if( bt_paired )
+        AppendMenuA( s, MF_STRING | gray | (bt_quiet ? 0 : MF_CHECKED), ID_ASK, "&Ask when a quiet headset slows Wi-Fi" );
     if( bt_n > bt_paired ) AppendMenuA( s, MF_SEPARATOR, 0, NULL );
     for( i = bt_paired; i < bt_n; i++ ) {
         wsprintfA( line, "Pair with %.31s", bt[i].name );
@@ -774,6 +793,7 @@ static int sound_choice( int cmd )
     if( cmd < ID_WAVE + nwaves ) {
         lstrcpyA( play_req, waves[cmd - ID_WAVE] );
         switch_req[0] = bt_req[0] = 0;
+        if( bt_flags & BTF_CONNECTED ) ask_bt( BT_LET_GO, NULL );   /* no sound is coming for it */
         start( JOB_SOUND );
     } else if( cmd == ID_DOCK ) {
         lstrcpyA( play_req, OUR_WAVE );
@@ -800,6 +820,12 @@ static int sound_choice( int cmd )
     } else if( cmd >= ID_BTVOL && cmd < ID_BTVOL + 5 ) {
         wsprintfA( switch_req, "HeadsetVolume=%d", vol_step[cmd - ID_BTVOL] );
         start( JOB_SWITCH );
+    } else if( cmd == ID_LETGO ) {
+        ask_bt( BT_LET_GO, NULL );
+        start( JOB_BT );
+    } else if( cmd == ID_ASK ) {
+        lstrcpyA( switch_req, bt_quiet ? "BluetoothQuiet=0" : "BluetoothQuiet=1" );
+        start( JOB_SWITCH );
     } else if( cmd == ID_TEST ) {
         start( JOB_TEST );
     } else if( cmd == ID_BTSEARCH ) {
@@ -810,12 +836,62 @@ static int sound_choice( int cmd )
     return( 1 );
 }
 
+/* The headset has been quiet for 5 minutes and Wi-Fi shares its radio. It may be the only sound this PC
+ * has, so the choice is the user's. The answer is sent as soon as the worker is free. */
+static HWND ask_wnd;
+
+static LRESULT CALLBACK ask_proc( HWND h, UINT m, WPARAM w, LPARAM l )
+{
+    if( m == WM_CLOSE ) { m = WM_COMMAND; w = IDCANCEL; }
+    if( m == WM_COMMAND && (LOWORD( w ) == IDOK || LOWORD( w ) == IDCANCEL) ) {
+        int go = LOWORD( w ) == IDOK;
+        if( busy ) { MessageBeep( 0 ); return( 0 ); }       /* still reading the BlueSCSI's state */
+        switch_req[0] = 0;
+        if( SendDlgItemMessageA( h, 11, BM_GETCHECK, 0, 0 ) == BST_CHECKED )
+            lstrcpyA( switch_req, go ? "BluetoothQuiet=2" : "BluetoothQuiet=1" );
+        ask_bt( (BYTE)(go ? BT_LET_GO : BT_KEEP), NULL );
+        ask_wnd = NULL;
+        DestroyWindow( h );
+        start( JOB_QUIET );
+        return( 0 );
+    }
+    return( DefWindowProcA( h, m, w, l ) );
+}
+
+static void ask_quiet( void )
+{
+    static const struct { const char *cls, *text; DWORD style; int x, y, w, h, id; } c[] = {
+        { "STATIC", "The Bluetooth headset has been quiet for 5 minutes. It shares the BlueSCSI's radio with Wi-Fi, "
+                    "which can slow the network. Disconnect it until the next sound?", 0, 10, 10, 330, 44, 10 },
+        { "BUTTON", "Don't ask me again", WS_TABSTOP | BS_AUTOCHECKBOX, 10, 64, 130, 20, 11 },
+        { "BUTTON", "Stay connected", WS_TABSTOP | BS_DEFPUSHBUTTON, 145, 62, 100, 24, IDCANCEL },
+        { "BUTTON", "Disconnect", WS_TABSTOP, 252, 62, 88, 24, IDOK } };
+    HWND h;
+    int  i;
+
+    if( ask_wnd ) return;
+    h = ask_wnd = CreateWindowExA( WS_EX_TOPMOST | WS_EX_DLGMODALFRAME, "DNTRAYASK", "Bluetooth and Wi-Fi",
+                                   WS_POPUP | WS_CAPTION | WS_SYSMENU,
+                                   (GetSystemMetrics( SM_CXSCREEN ) - 360) / 2, (GetSystemMetrics( SM_CYSCREEN ) - 125) / 2,
+                                   360, 125, NULL, NULL, GetModuleHandleA( NULL ), NULL );
+    for( i = 0; h && i < 4; i++ )
+        SendMessageA( CreateWindowExA( 0, c[i].cls, c[i].text, WS_CHILD | WS_VISIBLE | c[i].style, c[i].x, c[i].y,
+                                       c[i].w, c[i].h, h, (HMENU)(INT_PTR)c[i].id, NULL, NULL ),
+                      WM_SETFONT, (WPARAM)GetStockObject( DEFAULT_GUI_FONT ), 0 );
+    ShowWindow( h, SW_SHOWNOACTIVATE );     /* no typing of someone's lands on it */
+}
+
 /* What a search, a pairing or a choice of headset came to, once each */
 static void bt_outcome( void )
 {
     char note[160], name[32];
     int  n = bt_n - bt_paired;
 
+    if( bt_flags & BTF_ASK ) ask_quiet();
+    else if( ask_wnd ) {                /* sound played, or the headset or Wi-Fi went */
+        DestroyWindow( ask_wnd );
+        ask_wnd = NULL;
+    }
     if( pend_search && (bt_flags & BTF_SEARCHING) ) pend_search = 2;        /* it has started */
     if( pend_search == 2 && !(bt_flags & BTF_SEARCHING) && (bt_flags & BTF_BUILT_IN) ) {
         pend_search = 0;
@@ -840,7 +916,7 @@ static void bt_outcome( void )
         lstrcpyA( name, pend_use );
         pend_use[0] = 0;
         if( bt_flags & BTF_CONNECTED ) return;
-        wsprintfA( note, "%.31s did not answer. Until it is switched on, sound plays on the dock or the sound card.", name );
+        wsprintfA( note, "%.31s did not answer. Until it is switched on, sound plays on the sound card, or on the dock if there is no card.", name );
         MessageBoxA( NULL, note, "BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONWARNING );
     }
 }
@@ -1134,6 +1210,9 @@ void entry( void )
     c.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
     c.lpszClassName = "DNTRAYKEY";
     RegisterClassA( &c );
+    c.lpfnWndProc = ask_proc;
+    c.lpszClassName = "DNTRAYASK";
+    RegisterClassA( &c );
     wnd = CreateWindowExA( 0, "DNTRAY", "DNTRAY", 0, 0, 0, 0, 0, NULL, NULL, c.hInstance, NULL );
     RegDeleteKeyA( HKEY_CURRENT_USER, KEYS_PATH );
 
@@ -1175,6 +1254,7 @@ void entry( void )
     }
 
     while( GetMessageA( &msg, NULL, 0, 0 ) ) {
+        if( ask_wnd && IsDialogMessageA( ask_wnd, &msg ) ) continue;
         TranslateMessage( &msg );
         DispatchMessageA( &msg );
     }
