@@ -13,7 +13,8 @@ chosen device. Everything below was proven only with the headset **off**.
 2. Switch the headset on. It should connect by itself (icon blue). Play test sound: heard on the headset, tick there.
    This also proves the pairing survives a power cycle.
 3. Leave it quiet for a few minutes, play again: at once, no reconnect. On the wire no question should appear.
-4. Pick **USB dock**, play a longer sound: clean with the new sound driver?
+4. Pick **USB dock**, play a longer sound: clean with the new sound driver? On the wire it plays 12-16 % slow (known, not
+   the driver); compare with the network cable out.
 5. **Bluetooth headset > Disconnect until the next sound**, then play: it reconnects. Is the start of the sound lost?
 6. Pull the dock's network cable (Wi-Fi). After 5 quiet minutes the question appears. Try both buttons, not the tick box first.
 7. Wi-Fi speed with the headset off, quiet and playing (`tools\bluescsi\ab_rates.ps1`, `-Drive G`). If a quiet headset costs
