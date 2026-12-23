@@ -1,0 +1,32 @@
+From 3ae23d4e180eb7a92098cbe0d998736acfc88cfa Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 14:41:20 +0000
+Subject: [PATCH 86/88] Refuse an address too long for the proxy
+
+A URL of nearly 2 KB made the rebuilt request run past its buffer.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/proxy/proxy_http.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/proxy/proxy_http.c b/src/proxy/proxy_http.c
+index 4c09cc85..0ee3623c 100644
+--- a/src/proxy/proxy_http.c
++++ b/src/proxy/proxy_http.c
+@@ -520,6 +520,12 @@ have_host:
+             s->port = (u16_t)(s->port * 10 + (*p - '0'));
+     }
+ 
++    // The rebuilt head must fit out[], with the longest name and port and the closing line
++    if ((sp1 - s->head) + (sp2 - path) + sizeof(s->host) + 64 > sizeof(s->out))
++    {
++        reply_error(s, "414 URI Too Long", "the address is too long");
++        return;
++    }
+     // New request line, then every header but the hop-by-hop ones
+     n = snprintf(s->out, sizeof(s->out), "%.*s %.*s HTTP/1.0\r\n", (int)(sp1 - s->head), s->head,
+         path == sp2 ? 1 : (int)(sp2 - path), path == sp2 ? "/" : path);
+-- 
+2.56.0.windows.4
+

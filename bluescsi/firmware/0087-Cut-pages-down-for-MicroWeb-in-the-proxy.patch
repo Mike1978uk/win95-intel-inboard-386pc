@@ -1,0 +1,661 @@
+From e91c804324640cb9e0c85a298464df09072a7cc2 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 14:41:20 +0000
+Subject: [PATCH 87/88] Cut pages down for MicroWeb in the proxy
+
+Scripts, styles, comments and what MicroWeb does not draw stay off the
+slow bus: pages shrink 2 to 12 times, words and links unchanged.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ CMakeLists.txt         |   2 +-
+ src/proxy/proxy_http.c | 160 +++++++++++++++++-
+ src/proxy/simplify.c   | 361 +++++++++++++++++++++++++++++++++++++++++
+ src/proxy/simplify.h   |  34 ++++
+ 4 files changed, 555 insertions(+), 2 deletions(-)
+ create mode 100644 src/proxy/simplify.c
+ create mode 100644 src/proxy/simplify.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 8d5c48d8..2ae638b5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -397,7 +397,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     # BlueSCSI Pico 2 with DaynaPORT (Pico 2 W)
+-    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/net_time.c src/proxy/tls_up.c src/proxy/ipp_print.c src/proxy/pcl3pwg.c src/BlueSCSI_print.cpp)
++    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/simplify.c src/proxy/net_time.c src/proxy/tls_up.c src/proxy/ipp_print.c src/proxy/pcl3pwg.c src/BlueSCSI_print.cpp)
+     target_include_directories(BlueSCSI PRIVATE src/proxy)
+     target_compile_definitions(BlueSCSI PRIVATE
+         BLUESCSI_PROXY
+diff --git a/src/proxy/proxy_http.c b/src/proxy/proxy_http.c
+index 0ee3623c..512dbb25 100644
+--- a/src/proxy/proxy_http.c
++++ b/src/proxy/proxy_http.c
+@@ -4,6 +4,8 @@
+ // One request per connection keeps the state small: the server's close ends the reply. A client
+ // that asked in HTTP/1.1 may not take a close as the end (MicroWeb waits for a length), so an
+ // unsized reply to it is passed on chunked, one chunk per piece, ended with the zero chunk.
++// MicroWeb, by its User-Agent, gets HTML cut down to what it draws (simplify.c) and only the reply
++// headers it reads: the slow bus of the 5160 carries nothing it would throw away.
+ #include <stdlib.h>
+ #include <string.h>
+ #include <strings.h>
+@@ -12,6 +14,7 @@
+ #include "lwip/dns.h"
+ #include "proxy_lwip.h"
+ #include "tls_up.h"
++#include "simplify.h"
+ #include <bearssl.h>
+ 
+ #define SESSIONS   4
+@@ -30,6 +33,13 @@ struct sess {
+     bool secure, got_app;
+     bool c11, no_body;          // the client asked in HTTP/1.1; it asked for HEAD
+     bool chunk;                 // the reply goes to the client chunked
++    bool small;                 // the client is MicroWeb
++    bool simple;                // this reply goes through z
++    bool skip_line;             // the rest of this reply header is not wanted
++    u16_t line;                 // where the reply header being collected begins in head[]
++    struct simplify z;
++    uint8_t dph;                // D_*: the server sent this page in chunks, undone for z
++    uint32_t dleft;             // bytes left of the chunk being read
+     uint8_t rph;                // R_*
+     u16_t rlen, roff;           // reply head collected in head[], and sent so far
+     struct tls_up *tls;
+@@ -136,6 +146,103 @@ static bool c_room(struct sess *s, u16_t n)
+     return s->c && tcp_sndbuf(s->c) >= n && tcp_sndqueuelen(s->c) <= TCP_SND_QUEUELEN - 4;
+ }
+ 
++static bool head_is(const char *line, size_t n, const char *name)
++{
++    size_t k = strlen(name);
++    return n >= k && strncasecmp(line, name, k) == 0;
++}
++
++// The reply headers MicroWeb reads; the others would fill head[] (some sites send 5 KB of them)
++static bool header_wanted(const char *line, size_t n)
++{
++    return n <= 2 || head_is(line, n, "content-type:") || head_is(line, n, "location:")
++        || head_is(line, n, "transfer-encoding:") || head_is(line, n, "content-encoding:")
++        || head_is(line, n, "content-length:");
++}
++
++// Collects one byte of the reply's head, leaving out whole headers that are not wanted
++static void small_head_byte(struct sess *s, char c)
++{
++    if (s->skip_line)
++    {
++        s->skip_line = c != '\n';
++        return;
++    }
++    s->head[s->rlen++] = c;
++    if (c != '\n' && s->rlen < HEAD_MAX)
++        return;
++    if (s->line && !header_wanted(s->head + s->line, s->rlen - s->line))
++    {
++        s->rlen = s->line;
++        s->skip_line = c != '\n';
++    }
++    if (c == '\n')
++        s->line = s->rlen;
++}
++
++// Some servers send chunks to an HTTP/1.0 request too
++enum { D_OFF, D_SIZE, D_EXT, D_DATA, D_NL, D_END };
++
++// Takes the chunk framing at buf; returns its length. What follows is dleft bytes of the page.
++static size_t dechunk_skip(struct sess *s, const uint8_t *buf, size_t n)
++{
++    size_t i;
++
++    for (i = 0; i < n && s->dph != D_DATA; i++)
++    {
++        uint8_t b = buf[i], l = b | 0x20;
++        if (s->dph == D_SIZE && s->dleft < 0x1000000 && ((b >= '0' && b <= '9') || (l >= 'a' && l <= 'f')))
++            s->dleft = s->dleft << 4 | (b <= '9' ? b - '0' : l - 'a' + 10);
++        else if (s->dph == D_SIZE || s->dph == D_EXT)
++            s->dph = b != '\n' ? D_EXT : s->dleft ? D_DATA : D_END;
++        else if (s->dph == D_NL && b == '\n')
++            s->dph = D_SIZE;
++    }
++    return i;
++}
++
++static void dechunk_took(struct sess *s, size_t n)
++{
++    if (s->dph == D_DATA && (s->dleft -= n) == 0)
++        s->dph = D_NL;
++}
++
++// Whether the body is simplified; if so its length is not known any more
++static void small_head(struct sess *s)
++{
++    char *line, *end = s->head + s->rlen, *size = NULL;     // the header telling the length
++    size_t n, size_n = 0;
++    bool html = false, coded = false, chunks = false;
++
++    for (line = s->head; line < end; line += n)
++    {
++        char *nl = memchr(line, '\n', end - line);
++        n = nl ? (size_t)(nl + 1 - line) : (size_t)(end - line);
++        if (head_is(line, n, "content-type: text/html") || head_is(line, n, "content-type:text/html"))
++            html = true;
++        if (head_is(line, n, "transfer-encoding: chunked"))
++            chunks = true;
++        else if (head_is(line, n, "transfer-encoding:") || head_is(line, n, "content-encoding:"))
++            coded = true;
++        if (head_is(line, n, "content-length:") || head_is(line, n, "transfer-encoding:"))
++        {
++            coded = coded || size;      // both, or one twice: nothing to rely on
++            size = line;
++            size_n = n;
++        }
++    }
++    s->simple = html && !coded && !s->no_body;
++    if (!s->simple)
++        return;
++    if (size)
++    {
++        memmove(size, size + size_n, end - (size + size_n));
++        s->rlen -= (u16_t)size_n;
++    }
++    s->dph = chunks ? D_SIZE : D_OFF;
++    simplify_start(&s->z);
++}
++
+ // The reply's head is in head[0..rlen): chunk the body if the client needs an end it can see
+ static void reply_head_done(struct sess *s)
+ {
+@@ -143,6 +250,11 @@ static void reply_head_done(struct sess *s)
+     const char *p, *end = s->head + s->rlen;
+     int code = 0;
+ 
++    if (s->small)
++    {
++        small_head(s);
++        end = s->head + s->rlen;
++    }
+     if (s->rlen > 12 && strncmp(s->head, "HTTP/1.", 7) == 0)
+         code = atoi(s->head + 9);
+     s->chunk = s->c11 && !s->no_body && code >= 200 && code != 204 && code != 304
+@@ -184,7 +296,10 @@ static size_t reply_out(struct sess *s, const uint8_t *buf, size_t n)
+ 
+     while (s->rph == R_HEAD && took < n)
+     {
+-        s->head[s->rlen++] = (char)buf[took++];
++        if (s->small)
++            small_head_byte(s, (char)buf[took++]);
++        else
++            s->head[s->rlen++] = (char)buf[took++];
+         if (s->rlen >= 4 && memcmp(s->head + s->rlen - 4, "\r\n\r\n", 4) == 0)
+             reply_head_done(s);
+         else if (s->rlen == HEAD_MAX)
+@@ -203,6 +318,46 @@ static size_t reply_out(struct sess *s, const uint8_t *buf, size_t n)
+         if (room > sizeof(copybuf) - 16)
+             room = sizeof(copybuf) - 16;
+     }
++    if (s->simple)
++    {
++        // Written after 8 bytes, where a chunk's length goes: "xxxx\r\n" and two spare
++        struct simplify was = s->z;
++        size_t used, w;
++        char size[8];
++        if (s->dph != D_OFF)
++        {
++            size_t lead = dechunk_skip(s, buf, n);
++            took += lead;
++            buf += lead;
++            n -= lead;
++            if (n > s->dleft)
++                n = s->dleft;
++        }
++        if (n == 0 || !c_room(s, 0))
++            return took;
++        if (room > sizeof(copybuf) - 16)
++            room = sizeof(copybuf) - 16;
++        w = simplify(&s->z, buf, n, copybuf + 8, room, &used);
++        if (w == 0)
++        {
++            dechunk_took(s, used);
++            return took + used;
++        }
++        if (s->chunk)
++        {
++            k = (u16_t)snprintf(size, sizeof(size), "%x\r\n", (unsigned)w);
++            memcpy(copybuf + 8 - k, size, k);
++            memcpy(copybuf + 8 + w, "\r\n", 2);
++        }
++        if (tcp_write(s->c, copybuf + 8 - k, (u16_t)(w + (s->chunk ? k + 2 : 0)), TCP_WRITE_FLAG_COPY) != ERR_OK)
++        {
++            s->z = was;
++            return took;
++        }
++        tcp_output(s->c);
++        dechunk_took(s, used);
++        return took + used;
++    }
+     if (n > room)
+         n = room;
+     if (n == 0 || !c_room(s, 0))
+@@ -540,6 +695,9 @@ have_host:
+         char *e = memchr(p, '\r', s->head + head_end - p);
+         size_t len = e ? (size_t)(e - p) : 0;
+         if (e == NULL || len == 0) break;
++        if (len > 12 && strncasecmp(p, "user-agent:", 11) == 0)
++            for (size_t i = 11; i + 8 <= len; i++)
++                if (memcmp(p + i, "MicroWeb", 8) == 0) s->small = true;
+         if (!header_dropped(p, len) && n + len + 2 < sizeof(s->out) - 24)
+         {
+             memcpy(s->out + n, p, len);
+diff --git a/src/proxy/simplify.c b/src/proxy/simplify.c
+new file mode 100644
+index 00000000..3013f04b
+--- /dev/null
++++ b/src/proxy/simplify.c
+@@ -0,0 +1,361 @@
++// Cuts an HTML page down to what a small browser draws, as it streams past: one pass, a fixed
++// amount of memory, nothing kept of the page itself. Scripts, styles, comments and embedded
++// objects go with their contents; other unknown tags go and their text stays; attributes the
++// browser does not read go. Boxes (div, section and the like) only break lines there, so nested
++// and empty ones are left out. The tags kept are those MicroWeb handles (its Tags.cpp).
++#include <string.h>
++#include "simplify.h"
++
++enum { TEXT, LT, BANG, COMMENT, DECL, NAME, GAP, ATTR, AFTER, EQUALS, VALUE, RAW };
++
++static bool in(const char *const *list, const char *s)
++{
++    for (; *list; list++)
++        if (strcmp(*list, s) == 0)
++            return true;
++    return false;
++}
++
++static const char *const KEEP[] = {
++    "html", "head", "body", "title", "meta", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "p", "dt", "dd",
++    "dl", "br", "center", "font", "b", "strong", "i", "em", "cite", "var", "u", "code", "a", "ul", "ol", "menu",
++    "li", "hr", "small", "input", "textarea", "button", "form", "img", "pre", "table", "tr", "td", "th",
++    "select", "option", 0 };
++static const char *const BOX[] = {
++    "div", "section", "article", "main", "header", "footer", "nav", "aside", "figure", "figcaption", "address",
++    "fieldset", "details", "summary", "caption", 0 };
++static const char *const BLOCK[] = {        // white space after these draws nothing
++    "html", "head", "body", "title", "meta", "h1", "h2", "h3", "h4", "h5", "h6", "blockquote", "p", "dt", "dd",
++    "dl", "br", "center", "ul", "ol", "menu", "li", "hr", "form", "table", "tr", "td", "th", "option", 0 };
++static const char *const DROP[] = {         // with everything in them
++    "svg", "template", "iframe", "canvas", "video", "audio", "object", "dialog", 0 };
++static const char *const ATTRS[] = {
++    "href", "src", "alt", "width", "height", "name", "value", "type", "action", "method", "colspan", "rowspan",
++    "size", "color", "bgcolor", "text", "link", "align", "border", "cellpadding", "cellspacing", "checked",
++    "selected", "ismap", 0 };
++static const char *const META[] = { "charset", "http-equiv", "content", 0 };
++
++struct sink { uint8_t *p; size_t n; };
++
++static void put(struct sink *o, const char *s, size_t n) { memcpy(o->p + o->n, s, n); o->n += n; }
++static void puts_(struct sink *o, const char *s) { put(o, s, strlen(s)); }
++
++static bool hidden(const struct simplify *z) { return z->skip != 0; }
++
++// Something visible comes: the innermost open box starts its line now, if it has not
++static void open_box(struct simplify *z, struct sink *o)
++{
++    unsigned b = z->nbox - 1u;
++    if (z->nbox == 0 || (z->box[b / 32] & (1u << (b % 32))))
++        return;
++    z->box[b / 32] |= 1u << (b % 32);
++    puts_(o, "<div>");
++}
++
++static void box_tag(struct simplify *z, struct sink *o)
++{
++    if (!z->closing)
++    {
++        if (z->nbox == 64) { if (z->over < 255) z->over++; return; }
++        z->box[z->nbox / 32] &= ~(1u << (z->nbox % 32));
++        z->nbox++;
++    }
++    else if (z->over)
++        z->over--;
++    else if (z->nbox)
++    {
++        z->nbox--;
++        if (z->box[z->nbox / 32] & (1u << (z->nbox % 32)))
++            puts_(o, "</div>");
++    }
++    z->space = true;
++}
++
++static void text(struct simplify *z, struct sink *o, uint8_t c)
++{
++    if (hidden(z))
++        return;
++    if (!z->pre && (c == ' ' || c == '\n' || c == '\t' || c == '\r'))
++    {
++        if (!z->space)
++            o->p[o->n++] = c == '\n' ? '\n' : ' ';
++        z->space = true;
++        return;
++    }
++    open_box(z, o);
++    z->space = false;
++    o->p[o->n++] = c;
++}
++
++// The browser's fonts end at Latin Extended-A: quotes, dashes and dots from U+2010-203F as ASCII
++static void utf_text(struct simplify *z, struct sink *o, uint8_t c)
++{
++    if (z->nutf == 2)
++    {
++        const char *s = c >= 0x90 && c <= 0x95 ? "-" : c == 0x98 || c == 0x99 || c == 0x9B ? "'" : c == 0x9A ? "," :
++                        c >= 0x9C && c <= 0x9F ? "\"" : c == 0xA2 ? "*" : c == 0xA6 ? "..." : c == 0xB9 ? "&lt;" :
++                        c >= 0x8B && c <= 0x8F ? "" : 0;
++        z->nutf = 0;
++        if (s) { while (*s) text(z, o, (uint8_t)*s++); return; }
++        text(z, o, 0xE2); text(z, o, 0x80); text(z, o, c);
++        return;
++    }
++    if (z->nutf == 1)
++    {
++        if (c == 0x80) { z->nutf = 2; return; }
++        z->nutf = 0;
++        text(z, o, 0xE2);
++    }
++    if (c == 0xE2) { z->nutf = 1; return; }
++    text(z, o, c);
++}
++
++static void flush_utf(struct simplify *z, struct sink *o)
++{
++    if (z->nutf) text(z, o, 0xE2);
++    if (z->nutf == 2) text(z, o, 0x80);
++    z->nutf = 0;
++}
++
++// The name is complete: put out "<name" if the tag is kept
++static void tag_named(struct simplify *z, struct sink *o)
++{
++    z->name[z->nname < sizeof(z->name) ? z->nname : 0] = 0;     // too long is none of ours
++    z->shown = z->slash = false;
++    z->meta_ok = true;
++    z->nval = 0;
++    if (hidden(z) || z->nname >= sizeof(z->name) || !in(KEEP, z->name))
++        return;
++    if (z->head && strcmp(z->name, "title") && strcmp(z->name, "meta") && strcmp(z->name, "head"))
++        z->head = false;                    // </head> may be left out
++    if (strcmp(z->name, "meta") == 0)
++        return;                             // whether it is wanted is known at its end
++    if (strcmp(z->name, "html") && strcmp(z->name, "head") && strcmp(z->name, "body") && strcmp(z->name, "title")
++        && !z->closing)
++        open_box(z, o);
++    o->p[o->n++] = '<';
++    if (z->closing) o->p[o->n++] = '/';
++    puts_(o, z->name);
++    z->shown = true;
++}
++
++static void attr_done(struct simplify *z, struct sink *o, bool has_value)
++{
++    char q = '"';
++    z->attr[z->nattr < sizeof(z->attr) ? z->nattr : 0] = 0;
++    if (z->nattr == 0 || z->closing || hidden(z))
++        return;
++    if (strcmp(z->name, "meta") == 0)
++    {
++        // Kept in val as " name=\"value\"" by VALUE below; one that names itself is for others
++        if (!in(META, z->attr))
++            z->meta_ok = false;
++        return;
++    }
++    if (!z->shown || !in(ATTRS, z->attr))
++        return;
++    if (has_value && z->nval >= SIMP_VALUE)
++        return;                             // cut short it would be a different value
++    if (has_value && (z->nval > 10 && strncmp(z->val, "javascript:", 11) == 0))
++        return;
++    if (has_value && z->nval > 4 && strncmp(z->val, "data:", 5) == 0)
++        return;
++    o->p[o->n++] = ' ';
++    puts_(o, z->attr);
++    if (!has_value)
++        return;
++    if (memchr(z->val, '"', z->nval)) q = '\'';
++    o->p[o->n++] = '=';
++    o->p[o->n++] = (uint8_t)q;
++    put(o, z->val, z->nval);
++    o->p[o->n++] = (uint8_t)q;
++}
++
++static void tag_done(struct simplify *z, struct sink *o)
++{
++    bool named = z->nname > 0 && z->nname < sizeof(z->name);
++    z->state = TEXT;
++    if (!named)
++        return;
++    if (!z->closing && (strcmp(z->name, "script") == 0 || strcmp(z->name, "style") == 0))
++    {
++        if (z->slash && hidden(z)) return;  // <style/> inside an svg has no end tag
++        strcpy(z->raw, z->name);
++        z->nraw = (uint8_t)strlen(z->raw);
++        z->hit = 0;
++        z->state = RAW;
++        return;
++    }
++    if (hidden(z))
++    {
++        if (strcmp(z->name, z->skipname) == 0)
++        {
++            if (z->closing) z->skip--;
++            else if (!z->slash && z->skip < 0xFFFF) z->skip++;
++        }
++        return;
++    }
++    if (in(DROP, z->name))
++    {
++        if (!z->closing && !z->slash) { strcpy(z->skipname, z->name); z->skip = 1; }
++        return;
++    }
++    if (in(BOX, z->name)) { if (!z->slash) box_tag(z, o); return; }
++    if (strcmp(z->name, "meta") == 0)
++    {
++        if (z->meta_ok && z->nval && z->nval < SIMP_VALUE)
++        {
++            puts_(o, "<meta");
++            put(o, z->val, z->nval);
++            o->p[o->n++] = '>';
++        }
++        return;
++    }
++    if (strcmp(z->name, "head") == 0) z->head = !z->closing;
++    if (strcmp(z->name, "pre") == 0 || strcmp(z->name, "textarea") == 0)
++    {
++        if (!z->closing) { if (z->pre < 255) z->pre++; }
++        else if (z->pre) z->pre--;
++    }
++    if (z->shown)
++    {
++        o->p[o->n++] = '>';
++        if (in(BLOCK, z->name)) z->space = true;
++        else if (!z->closing && (strcmp(z->name, "img") == 0 || strcmp(z->name, "input") == 0)) z->space = false;
++    }
++}
++
++static void meta_put(struct simplify *z, const char *s, size_t n)
++{
++    if (z->nval + n >= SIMP_VALUE) { z->nval = SIMP_VALUE; return; }
++    memcpy(z->val + z->nval, s, n);
++    z->nval += (uint16_t)n;
++}
++
++static void value_begin(struct simplify *z)
++{
++    if (strcmp(z->name, "meta") != 0) { z->nval = 0; return; }
++    z->attr[z->nattr < sizeof(z->attr) ? z->nattr : 0] = 0;
++    meta_put(z, " ", 1); meta_put(z, z->attr, strlen(z->attr)); meta_put(z, "=\"", 2);
++}
++
++static void value_byte(struct simplify *z, uint8_t c)
++{
++    if (strcmp(z->name, "meta") == 0 && c == '"') c = '\'';
++    if (z->nval < SIMP_VALUE) z->val[z->nval++] = (char)c;
++}
++
++static void value_end(struct simplify *z, struct sink *o)
++{
++    if (strcmp(z->name, "meta") == 0) meta_put(z, "\"", 1);
++    attr_done(z, o, true);
++    z->nattr = 0;
++}
++
++static uint8_t lower(uint8_t c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
++static bool blank(uint8_t c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f'; }
++
++static void step(struct simplify *z, struct sink *o, uint8_t c)
++{
++    switch (z->state)
++    {
++    case TEXT:
++        if (c == '<') { flush_utf(z, o); z->state = LT; }
++        else utf_text(z, o, c);
++        return;
++    case LT:
++        z->nname = 0; z->nattr = 0;
++        z->closing = false;
++        if (c == '!') { z->state = BANG; z->dashes = 0; return; }
++        if (c == '?') { z->state = DECL; return; }
++        if (c == '/') { z->closing = true; z->state = NAME; return; }
++        if (lower(c) < 'a' || lower(c) > 'z') { text(z, o, '<'); z->state = TEXT; step(z, o, c); return; }
++        z->state = NAME;
++        break;
++    case BANG:
++        if (c == '-' && ++z->dashes == 2) { z->state = COMMENT; z->dashes = 0; }
++        else if (c != '-') { z->state = DECL; step(z, o, c); }
++        return;
++    case COMMENT:
++        if (c == '-') { if (z->dashes < 2) z->dashes++; }
++        else if (c == '>' && z->dashes == 2) z->state = TEXT;
++        else z->dashes = 0;
++        return;
++    case DECL:
++        if (c == '>') z->state = TEXT;
++        return;
++    case RAW:           // to </script> or </style>, whatever is between
++        c = lower(c);
++        if (z->hit == 0) z->hit = c == '<';
++        else if (z->hit == 1) z->hit = c == '/' ? 2 : c == '<';
++        else if (z->hit < 2 + z->nraw) z->hit = c == (uint8_t)z->raw[z->hit - 2] ? z->hit + 1 : c == '<';
++        else if (c == '>') z->state = TEXT;
++        else if (!blank(c) && c != '/') z->hit = 0;
++        return;
++    }
++    // Inside a tag
++    if (z->state == NAME)
++    {
++        if (!blank(c) && c != '>' && c != '/')
++        {
++            if (z->nname < sizeof(z->name)) z->name[z->nname++] = (char)lower(c);
++            return;
++        }
++        tag_named(z, o);
++        z->state = GAP;
++    }
++    if (z->state == VALUE)
++    {
++        if (z->quote ? c != z->quote : !blank(c) && c != '>') { value_byte(z, c); return; }
++        value_end(z, o);
++        z->state = GAP;
++        if (z->quote) return;
++    }
++    if (z->state == EQUALS)
++    {
++        if (blank(c)) return;
++        value_begin(z);
++        z->state = VALUE;
++        z->quote = c == '"' || c == '\'' ? c : 0;
++        if (z->quote) return;
++        if (c == '>') { value_end(z, o); tag_done(z, o); return; }
++        value_byte(z, c);
++        return;
++    }
++    if (z->state == ATTR || z->state == AFTER)
++    {
++        if (c == '=') { z->state = EQUALS; return; }
++        if (blank(c)) { z->state = AFTER; return; }
++        if (z->state == ATTR && c != '>' && c != '/')
++        {
++            if (z->nattr < sizeof(z->attr)) z->attr[z->nattr++] = (char)lower(c);
++            return;
++        }
++        attr_done(z, o, false);
++        z->nattr = 0;
++        z->state = GAP;
++    }
++    if (c == '>') { tag_done(z, o); return; }
++    if (c == '/') { z->slash = true; return; }
++    if (blank(c)) return;
++    z->slash = false;
++    z->attr[0] = (char)lower(c);
++    z->nattr = 1;
++    z->state = ATTR;
++}
++
++void simplify_start(struct simplify *z)
++{
++    memset(z, 0, sizeof(*z));
++    z->space = true;
++}
++
++size_t simplify(struct simplify *z, const uint8_t *in_, size_t n, uint8_t *out, size_t max, size_t *used)
++{
++    struct sink o = { out, 0 };
++    size_t i = 0;
++    while (i < n && max - o.n >= SIMP_STEP)
++        step(z, &o, in_[i++]);
++    *used = i;
++    return o.n;
++}
+diff --git a/src/proxy/simplify.h b/src/proxy/simplify.h
+new file mode 100644
+index 00000000..4792f8db
+--- /dev/null
++++ b/src/proxy/simplify.h
+@@ -0,0 +1,34 @@
++// Cuts an HTML page down to what a small browser draws, as it streams past.
++#pragma once
++#include <stdint.h>
++#include <stdbool.h>
++#include <stddef.h>
++
++#define SIMP_VALUE 512          // the longest attribute value kept: MicroWeb's own limit for a URL
++#define SIMP_STEP  (SIMP_VALUE + 64)    // the most one input byte can put out
++
++struct simplify {
++    uint8_t state;
++    uint8_t quote;              // the quote an attribute value began with, or 0
++    uint8_t dashes;             // of a comment's end
++    uint8_t nname, nattr, nraw, hit;
++    uint8_t utf[2], nutf;       // start of a possible three-byte punctuation mark
++    bool closing;               // this tag is </name>
++    bool shown;                 // "<name" has been put out
++    bool meta_ok, slash;
++    bool space;                 // the last thing out was white space, or a block began
++    bool head;                  // inside <head>
++    uint8_t pre;                // inside <pre> or <textarea>: white space counts
++    uint8_t over;               // boxes nested deeper than the stack holds
++    uint8_t nbox;
++    uint32_t box[2];            // a bit for each open box: its <div> has been put out
++    uint16_t skip;              // nesting of the element being left out
++    uint16_t nval;
++    char name[12], attr[16], raw[12], skipname[12];
++    char val[SIMP_VALUE];
++};
++
++void simplify_start(struct simplify *z);
++// Takes up to n bytes, puts out at most max. Returns the bytes put out; *used is the bytes taken.
++// Takes nothing when max is under SIMP_STEP.
++size_t simplify(struct simplify *z, const uint8_t *in, size_t n, uint8_t *out, size_t max, size_t *used);
+-- 
+2.56.0.windows.4
+

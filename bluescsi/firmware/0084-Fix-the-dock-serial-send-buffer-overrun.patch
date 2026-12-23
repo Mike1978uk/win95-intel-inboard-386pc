@@ -1,0 +1,33 @@
+From 9b71ae24b5842db30320b1546b21346bc7a519cb Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 14:41:20 +0000
+Subject: [PATCH 84/88] Fix the dock serial send buffer overrun
+
+The 1 KB buffer was indexed with the sound buffer's size, so sending
+more than 1 KB wrote over the memory after it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index bff56175..f2300b66 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1637,10 +1637,10 @@ extern "C" int dock_serial_write(uint8_t unit, const uint8_t *b, int len)
+     sport *p = sp_unit(unit);
+     if (!p || !p->up) return -1;
+     int n = 0;
+-    while (n < len && sp_tused(p) < 8192 - 1)
++    while (n < len && sp_tused(p) < sizeof(p->tring) - 1)
+     {
+         p->tring[p->tr_head] = b[n++];
+-        p->tr_head = (p->tr_head + 1) & (8192 - 1);
++        p->tr_head = (p->tr_head + 1) & (sizeof(p->tring) - 1);
+     }
+     sp_tx_kick(p);
+     return n;
+-- 
+2.56.0.windows.4
+

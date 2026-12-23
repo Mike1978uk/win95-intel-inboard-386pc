@@ -1,0 +1,204 @@
+From 2d6714841658c1699b7fa029335dc718e3bd5013 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 14:41:19 +0000
+Subject: [PATCH 83/88] Hold 3 s of sound and add a pause
+
+Starting a program on the host stops it sending for 2-3 s: a 32 KB
+buffer, taken at the first sound, covers that. 1Ch 48h with one byte
+pauses, as seconds may be queued. Logs a sound that plays slowly.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 75 +++++++++++++++++++----
+ 1 file changed, 63 insertions(+), 12 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index fcb1b67a..bff56175 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -19,6 +19,8 @@
+ #include <pico/time.h>
+ #include <pico/mutex.h>
+ #include <string.h>
++#include <malloc.h>
++#include <unistd.h>
+ #include <stddef.h>
+ #include <stdio.h>
+ #include <stdarg.h>
+@@ -1025,24 +1027,30 @@ static int16_t s_snd_pkt[SND_PKT / 2] __attribute__((aligned(4)));
+ // Sound from the 5160 (vendor commands 1Ch 47h data, 48h format), kept as sent and converted to
+ // 48 kHz 16-bit stereo one packet at a time from the USB interrupt. One writer (the SCSI command,
+ // main loop) and one reader (the interrupt), so the two indices need no lock.
+-#define SNDRING 8192    // sets the delay: 0.74 s at 11 kHz 8-bit mono, before the VxD's own 8 KB
+-static uint8_t s_sring[SNDRING];
++// Its size is how long the 5160 may be too busy to send: starting a program there takes 2-3 s, and
++// 32 KB is 3 s at 11 kHz 8-bit mono. Taken at the first sound; a smaller one if memory is short.
++#define SNDRING_BIG 32768u
++#define SNDRING_SMALL 8192u
++static uint8_t *s_sring;
++static uint32_t s_ssize;                        // bytes, a power of two; 0 before the first sound
++static volatile bool s_spaused;                 // the 5160 paused the sound: kept, not played
+ static volatile uint32_t s_shead, s_stail;      // free-running byte counts
+ static struct { uint16_t rate; uint8_t bits, ch; } s_sfmt = { 11025, 8, 1 };
+ static uint32_t s_sstep, s_sphase;              // source frames per output frame, 16.16
+ static volatile uint32_t s_splayed, s_sunder;   // source frames played; packets short of data
++static volatile uint32_t s_spackets, s_staken, s_sempty;    // packets with sound, source frames in them, packets without
+ static volatile uint32_t s_sfed_at;             // ms of the last sound data
+ static volatile uint16_t s_svol[2] = { 256, 256 };      // left, right; 256 is full
+ 
+ // A format change moves the tail while the headset's reader, on the other core, may be moving it
+ // too: a tail past the head reads as empty.
+-static inline uint32_t snd_used() { uint32_t n = s_shead - s_stail; return n > SNDRING ? 0 : n; }
++static inline uint32_t snd_used() { uint32_t n = s_shead - s_stail; return n > s_ssize ? 0 : n; }
+ 
+ static inline int32_t snd_sample(uint32_t at, int c)
+ {
+     uint32_t o = at + (s_sfmt.ch == 2 ? (uint32_t)c : 0u) * (s_sfmt.bits / 8u);
+-    if (s_sfmt.bits == 8) return ((int32_t)s_sring[o % SNDRING] - 128) << 8;
+-    return (int16_t)(s_sring[o % SNDRING] | (s_sring[(o + 1) % SNDRING] << 8));
++    if (s_sfmt.bits == 8) return ((int32_t)s_sring[o & (s_ssize - 1)] - 128) << 8;
++    return (int16_t)(s_sring[o & (s_ssize - 1)] | (s_sring[(o + 1) & (s_ssize - 1)] << 8));
+ }
+ 
+ // Set while the Bluetooth headset plays: it takes the sound and the dock gets silence.
+@@ -1056,6 +1064,7 @@ static bool snd_render(int16_t *out, uint32_t frames, uint32_t step, uint32_t *p
+ {
+     uint32_t fb = (s_sfmt.bits / 8u) * s_sfmt.ch;
+     bool played = false, ran_dry = false;
++    if (s_spaused) { memset(out, 0, frames * 4); return false; }
+     for (uint32_t n = 0; n < frames; n++)
+     {
+         if (snd_used() < fb) { out[2 * n] = out[2 * n + 1] = 0; ran_dry |= played; continue; }
+@@ -1084,8 +1093,12 @@ extern "C" void hcd_iso_refill(uint8_t *buf, uint16_t len)
+ {
+     if (s_snd_enabled != 2) return;
+     if (g_bt_audio || g_bt_target) { memset(buf, 0, len); return; }
++    uint32_t before = s_splayed;
++    bool queued = snd_used() != 0 && !s_spaused;
+     // Counts packets where the sound stopped part-way: the 5160 fell behind, or the end of a sound
+     if (snd_render((int16_t *)buf, len / 4u, s_sstep, &s_sphase)) s_sunder++;
++    if (queued) { s_spackets++; s_staken += s_splayed - before; }
++    else s_sempty++;
+ }
+ 
+ // The headset's share: frames of 16-bit stereo at out_rate; silence when nothing is queued.
+@@ -1097,6 +1110,9 @@ extern "C" void dock_sound_pull(int16_t *out, uint32_t frames, uint32_t out_rate
+     if (snd_render(out, frames, step, &phase)) s_sunder++;
+ }
+ 
++// Times a sound ran out part-way since power-on: the 5160 was late, or the sound ended
++extern "C" uint32_t dock_sound_dry() { return s_sunder; }
++
+ // ms since the 5160 last sent sound; UINT32_MAX before the first
+ extern "C" uint32_t dock_sound_idle_ms()
+ {
+@@ -1122,7 +1138,7 @@ static void snd_drain(uint32_t now)
+ {
+     static uint32_t last;
+     uint32_t used = snd_used(), fb = (s_sfmt.bits / 8u) * s_sfmt.ch;
+-    if (s_snd_enabled != 2 || (snd.up && !g_bt_target) || g_bt_audio || used < fb) { last = now; return; }
++    if (s_snd_enabled != 2 || (snd.up && !g_bt_target) || g_bt_audio || used < fb || s_spaused) { last = now; return; }
+     if (bt_headset_set())
+     {
+         s_sfed_at = now;        // keeps the headset being called while sound waits for it
+@@ -1136,8 +1152,21 @@ static void snd_drain(uint32_t now)
+     s_splayed = s_splayed + n;
+ }
+ 
++static bool snd_ring_take()
++{
++    extern char __HeapLimit;
++    if (s_ssize) return true;
++    uint32_t left = (uint32_t)(&__HeapLimit - (char *)sbrk(0));     // malloc stops the board when it fails
++    uint32_t want = left > 96u * 1024u ? SNDRING_BIG : left > 24u * 1024u ? SNDRING_SMALL : 0;
++    if (want) s_sring = (uint8_t *)malloc(want);
++    if (!s_sring) { dlog("Sound: no memory for its buffer"); return false; }
++    __dmb();
++    s_ssize = want;
++    return true;
++}
++
+ // 4 bytes: rate (little-endian), bits (8 or 16), channels (1 or 2). Clears what is queued.
+-// 2 bytes: volume, left and right, 0-255.
++// 2 bytes: volume, left and right, 0-255. 1 byte: 1 pause, 0 go on.
+ extern "C" int dock_sound_format(const uint8_t *b, int len)
+ {
+     if (s_snd_enabled == 2 && len == 2)
+@@ -1145,11 +1174,19 @@ extern "C" int dock_sound_format(const uint8_t *b, int len)
+         for (int c = 0; c < 2; c++) s_svol[c] = (uint16_t)(b[c] + (b[c] >> 7));
+         return 0;
+     }
++    if (s_snd_enabled == 2 && len == 1)
++    {
++        s_spaused = b[0] != 0;
++        if (!s_spaused) s_sfed_at = to_ms_since_boot(get_absolute_time());  // a headset at rest plays again
++        return 0;
++    }
+     if (s_snd_enabled != 2 || len < 4) return -1;
+     uint16_t rate = (uint16_t)(b[0] | (b[1] << 8));
+     if (rate < 4000 || rate > 48000 || (b[2] != 8 && b[2] != 16) || (b[3] != 1 && b[3] != 2)) return -1;
++    if (!snd_ring_take()) return -1;
+     s_sfed_at = s_sopened_at = to_ms_since_boot(get_absolute_time());   // opening the device calls the headset
+     s_stail = s_shead;
++    s_spaused = false;
+     s_sfmt.rate = rate; s_sfmt.bits = b[2]; s_sfmt.ch = b[3];
+     s_sstep = (uint32_t)(((uint64_t)rate << 16) / SND_RATE);
+     s_sphase = 0;
+@@ -1162,9 +1199,9 @@ extern "C" int dock_sound_format(const uint8_t *b, int len)
+ extern "C" int dock_sound_write(const uint8_t *b, int len)
+ {
+     if (s_snd_enabled != 2) return -1;
+-    if (SNDRING - snd_used() < (uint32_t)len) return -1;
++    if (s_ssize - snd_used() < (uint32_t)len) return -1;
+     uint32_t h = s_shead;
+-    for (int i = 0; i < len; i++) s_sring[(h + i) % SNDRING] = b[i];
++    for (int i = 0; i < len; i++) s_sring[(h + i) & (s_ssize - 1)] = b[i];
+     __dmb();
+     s_shead = h + (uint32_t)len;
+ #ifdef BLUESCSI_RAM_PEAKS
+@@ -1391,6 +1428,20 @@ static void snd_poll(uint32_t now)
+         snd_setup();
+     }
+     snd_start();
++    // A packet is due every ms, with sound in it or not: missing ones, or ones carrying less sound than
++    // their share, make a sound play slowly. Said at most once a minute.
++    static uint32_t rate_at, rate_said, packets, taken, empty;
++    if (now - rate_at >= 5000)
++    {
++        uint32_t ms = now - rate_at, p = s_spackets - packets, t = s_staken - taken, e = s_sempty - empty;
++        if (p > ms / 2 && (p + e < ms * 97u / 100u || t < p * s_sfmt.rate / 1000u * 97u / 100u) && (!rate_said || now - rate_said > 60000))
++        {
++            rate_said = now;
++            dlog("Sound: slow, %lu ms, %lu packets with %lu samples, %lu empty", (unsigned long)ms,
++                 (unsigned long)p, (unsigned long)t, (unsigned long)e);
++        }
++        rate_at = now; packets += p; taken += t; empty += e;
++    }
+     if (snd.up && now - snd.last_log >= 10000)
+     {
+         if (snd.repeat) snd.sent = g_iso_repeat_sent;
+@@ -1551,7 +1602,7 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing,
+     // 10h a usable sound chip attached, 20h a headset is chosen and is not there), features (1: state changes are reported, DAYNAPORT_STATE_EVENT),
+     // source frames played, short packets
+-    uint16_t sf = (uint16_t)(SNDRING - 1 - (snd_used() < SNDRING ? snd_used() : SNDRING - 1));
++    uint16_t sf = (uint16_t)(snd_used() < s_ssize ? s_ssize - 1 - snd_used() : 0);
+     memcpy(s + 52, &sf, 2);
+     s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
+                       | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0)
+@@ -1586,10 +1637,10 @@ extern "C" int dock_serial_write(uint8_t unit, const uint8_t *b, int len)
+     sport *p = sp_unit(unit);
+     if (!p || !p->up) return -1;
+     int n = 0;
+-    while (n < len && sp_tused(p) < SNDRING - 1)
++    while (n < len && sp_tused(p) < 8192 - 1)
+     {
+         p->tring[p->tr_head] = b[n++];
+-        p->tr_head = (p->tr_head + 1) & (SNDRING - 1);
++        p->tr_head = (p->tr_head + 1) & (8192 - 1);
+     }
+     sp_tx_kick(p);
+     return n;
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,131 @@
+From 77e28b4a02627c6778be751e71c4881d974cc0ed Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 14:41:20 +0000
+Subject: [PATCH 88/88] Check an uploaded update before flashing it
+
+DBh VERS names the board and version. DBh INST checks the file's CRC,
+size and board, then gives it the name the bootloader looks for, so a
+transfer that breaks off is never flashed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/BlueSCSI_Toolbox.cpp | 82 +++++++++++++++++++++++++++++++++++++++-
+ src/BlueSCSI_Toolbox.h   |  2 +
+ 2 files changed, 83 insertions(+), 1 deletion(-)
+
+diff --git a/src/BlueSCSI_Toolbox.cpp b/src/BlueSCSI_Toolbox.cpp
+index dadd0eea..8f659431 100644
+--- a/src/BlueSCSI_Toolbox.cpp
++++ b/src/BlueSCSI_Toolbox.cpp
+@@ -665,6 +665,77 @@ static int getToolBoxSharedDir(char * dir_name)
+   return ini_gets("SCSI", "ToolBoxSharedDir", "/shared", dir_name, MAX_FILE_PATH, CONFIGFILE);
+ }
+ 
++// DBh "VERS": the board name a firmware file must carry (32 bytes) and the running version (64)
++static void onUpdateVersion()
++{
++    memset(scsiDev.data, 0, 96);
++    strncpy((char *)scsiDev.data, FIRMWARE_NAME_PREFIX, 31);
++    strncpy((char *)scsiDev.data + 32, g_log_firmwareversion, 63);
++    scsiDev.dataLen = 96;
++    scsiDev.phase = DATA_IN;
++}
++
++// DBh "INST": takes the uploaded UPDATE_UPLOAD_NAME as new firmware if it is whole (DATA OUT is
++// its CRC-32, high byte first) and for this board. Only then does it get the name the bootloader looks for, so an
++// upload that was cut short is never flashed, whatever happens to the power.
++static bool onUpdateInstall()
++{
++    static const uint32_t nibble[16] = {
++        0x00000000, 0x1DB71064, 0x3B6E20C8, 0x26D930AC, 0x76DC4190, 0x6B6B51F4, 0x4DB26158, 0x5005713C,
++        0xEDB88320, 0xF00F9344, 0xD6D6A3E8, 0xCB61B38C, 0x9B64C2B0, 0x86D3D2D4, 0xA00AE278, 0xBDBDF21C };
++    const char board[] = FIRMWARE_NAME_PREFIX;      // compared with its end, as one name begins another
++    const char target[] = FIRMWARE_NAME_PREFIX ".bin";
++    uint8_t sent[4] = {0};
++    scsiEnterPhase(DATA_OUT);
++    scsiRead(sent, 4, NULL);
++    const uint32_t want = (uint32_t)sent[0] << 24 | (uint32_t)sent[1] << 16 | (uint32_t)sent[2] << 8 | sent[3];
++    char path[MAX_FILE_PATH + sizeof(UPDATE_UPLOAD_NAME) + 2];
++    uint32_t crc = 0xFFFFFFFF, size, done = 0;
++    size_t match = 0;
++    bool for_us = false;
++
++    if (gFile.isOpen())
++        gFile.close();
++    char dir[MAX_FILE_PATH];
++    getEffectiveDir(dir);
++    snprintf(path, sizeof(path), "%s/%s", strcmp(dir, "/") == 0 ? "" : dir, UPDATE_UPLOAD_NAME);
++    FsFile file = SD.open(path, O_RDONLY);
++    size = file.isOpen() ? file.size() : 0;
++    while (done < size)
++    {
++        int n = file.read(scsiDev.data, 32768);
++        if (n <= 0)
++            break;
++        for (int i = 0; i < n; i++)
++        {
++            uint8_t b = scsiDev.data[i];
++            crc ^= b;
++            crc = crc >> 4 ^ nibble[crc & 15];
++            crc = crc >> 4 ^ nibble[crc & 15];
++            if (!for_us)
++            {
++                match = b == (uint8_t)board[match] ? match + 1 : b == (uint8_t)board[0] ? 1 : 0;
++                for_us = match == sizeof(board);
++            }
++        }
++        done += n;
++        platform_reset_watchdog();
++    }
++    file.close();
++    bool ok = done == size && size > PLATFORM_BOOTLOADER_SIZE && size <= PLATFORM_FLASH_TOTAL_SIZE
++        && ~crc == want && for_us;
++    if (ok)
++    {
++        SD.remove(target);      // one put there and not flashed yet: this file takes its place
++        ok = SD.rename(path, target);
++    }
++    logmsg("Firmware update: ", (int)size, " bytes, ", ok ? "ready, flashed at the next start"
++        : ~crc != want ? "refused, not received whole" : !for_us ? "refused, not for this board" : "refused");
++    if (!ok)
++        SD.remove(path);
++    return ok;
++}
++
+ extern "C" int scsiToolboxCommand()
+ {
+     int commandHandled = 1;
+@@ -775,7 +846,16 @@ extern "C" int scsiToolboxCommand()
+     }
+     else if (unlikely(command == BLUESCSI_TOOLBOX_REBOOT))
+     {
+-        if (memcmp(&scsiDev.cdb[1], "BOOT", 4) == 0)
++        if (memcmp(&scsiDev.cdb[1], "VERS", 4) == 0)
++        {
++            onUpdateVersion();
++        }
++        else if (memcmp(&scsiDev.cdb[1], "INST", 4) == 0 && onUpdateInstall())
++        {
++            scsiDev.status = GOOD;
++            scsiDev.phase = STATUS;
++        }
++        else if (memcmp(&scsiDev.cdb[1], "BOOT", 4) == 0)
+         {
+             // The reset fires 2 s later, after STATUS and MESSAGE IN have gone out, so
+             // the host sees GOOD. Through the bootloader, a firmware .bin put on the
+diff --git a/src/BlueSCSI_Toolbox.h b/src/BlueSCSI_Toolbox.h
+index c07fed3d..6ab98f26 100644
+--- a/src/BlueSCSI_Toolbox.h
++++ b/src/BlueSCSI_Toolbox.h
+@@ -45,6 +45,8 @@
+ // Wall-clock time, for hosts with no battery clock: CDB[1..4] "TIME"; DATA IN 16 bytes,
+ // 0-7 Unix seconds UTC (big-endian), 8 bit 0 set once the time is known, 12-15 seconds
+ // since it was last fetched (big-endian). Firmware without network time leaves byte 8 clear.
++// The name firmware is uploaded under; DBh "INST" checks it and gives it its real one
++#define UPDATE_UPLOAD_NAME              "update.tmp"
+ #define BLUESCSI_TOOLBOX_TIME           0xDD
+ #define OPEN_RETRO_SCSI_TOO_MANY_FILES 0x0001
+ 
+-- 
+2.56.0.windows.4
+
