@@ -224,14 +224,19 @@ Windows 95 sound played on a Bluetooth headset through the Pico 2 W's own radio,
 scales, heard clean. The card, the disk and the wired network stayed up. It uses the same Windows sound device as
 the dock ([`dist/docksnd/`](../dist/docksnd/)).
 
-Set by hand in `bluescsi.ini` for now: `Bluetooth = 3` and `BluetoothDevice = <address>`. Off by default.
+Off by default; the tray switches it on, searches, pairs and picks the headset.
 
 No dock is needed (2026-12-17): the headset played 100 s a floor away from the 5160, over the same radio as Wi-Fi, with
 0.9 s lost and no gaps heard. Wi-Fi gives way while sound plays (pings 329 ms typical, 2 of 106 lost) and is back to
 normal afterwards. With the dock's wired network, or no Wi-Fi, the headset gets its full rate.
 [Results](../docs/captures/2026-12-17_no_dock/README.md).
 
-Known limits: the headset pairs again after each BlueSCSI restart. Not tested: stereo material, no Wi-Fi configured, any SCSI
+With no wired network the headset and Wi-Fi share one radio: sound may skip during downloads, and downloads run at about
+half speed while it plays (measured 2026-12-23: 44-86 KB/s against 92-122). The tray's Bluetooth menu says so while it applies.
+A headset plays nothing for its first 8-9 s after connecting (the one tried); an installed sound card plays meanwhile.
+[Listening tests](../docs/captures/2026-12-23_headset/README.md).
+
+Known limits. Not tested: stereo material, no Wi-Fi configured, any SCSI
 card but the T130B. Details: [`docs/bluetooth_plan.md`](../docs/bluetooth_plan.md).
 
 ## The dock's ports from DOS and Windows (2026-12-13)
@@ -242,7 +247,7 @@ card but the T130B. Details: [`docs/bluetooth_plan.md`](../docs/bluetooth_plan.m
 | `DOCKCOM.VXD` | Windows 95 serial port COM2 (a VCOMM port driver); install with `DOCKCOM.INF` | [drivers/daynaport](../drivers/daynaport/); not yet in `dist/` |
 | `COMTEST.EXE` | Serial port tester | [dist/comtest](../dist/comtest/) |
 
-Bursts over about 1 KB lose bytes between the dock's serial chip and the Pico; rates other than 115200 are untested (the PC end, a UDS10 serial server, stays at its configured rate). [Capture](../docs/captures/2026-12-13_dockcom_card/).
+Bursts over about 1 KB lost bytes between the dock's serial chip and the Pico; firmware 0084 fixes a send buffer overrun that begins at 1 KB, not retested yet; rates other than 115200 are untested (the PC end, a UDS10 serial server, stays at its configured rate). [Capture](../docs/captures/2026-12-13_dockcom_card/).
 
 ## Printing from Windows 95 (2026-12-10, 2026-12-11)
 

@@ -300,3 +300,22 @@ another wave device exists. Windows 95's Sound Mapper then uses that one ("use p
 | Question window, tick box and "Stay connected" | `BluetoothQuiet=1` saved (window shown by a test build) |
 
 Not tested: anything with the headset on; a PC with no sound card. A sound already playing does not move.
+
+## After the listening tests: the build of 2026-12-23 afternoon (`btui11`)
+
+Firmware 0083-0087, `DOCKSND.DRV`, `DOCKSND.VXD` and `DNTRAY.EXE` of the same afternoon. Owner's decisions, 12-23:
+
+- **The installed sound card plays until the headset can.** A headset plays nothing for 8-9 s after connecting, so it
+  counts as away until 9 s have passed; a sound that went elsewhere has it called for the next one. On a PC with no
+  sound card everything still goes to the headset.
+- **No question after 5 minutes, no `BluetoothQuiet`.** A connected headset stays connected; "Disconnect until the
+  next sound" stays in the menu.
+- **Shared radio said plainly.** While Wi-Fi and the headset share it, the Bluetooth menu shows "Sharing the radio
+  with Wi-Fi: sound may skip during downloads".
+- **Signal** in the menu and the hover text (good, weak, very weak), sent only on a change. The words' limits (-70, -80)
+  are not calibrated: a floor away the chip reported -16 to -28, so its scale may not be dBm.
+- **A search does not leave the radio on.** If only the search switched it on, it goes off when nothing was found, or
+  60 s after devices were found and none was paired.
+
+A radio stall is caught up for 200 ms, was 60 ms: what was thrown away was never made up, so each stall ate into the
+headset's own reserve (0.2 s lost in the 13 s start-up sound, heard as tiny gaps). To be heard again.

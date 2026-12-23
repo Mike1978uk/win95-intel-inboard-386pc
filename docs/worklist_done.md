@@ -4,6 +4,12 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 
 - [x] **Dock sound and printer data in block mode, fewer status reads (owner, 12-17; closed 12-23)** *local* - `DOCKSND.VXD` asks for room once per 2 KB played, not ~48 times a second: 73 -> 32 commands/s, free CPU during sound 40 % -> 75 % of idle. -> docs/captures/2026-12-23_dock_sound_cost/README.md
 
+- [x] **"Update BlueSCSI" in the tray (owner, 12-14; closed 12-23)** - pick a file, see both versions, send, restart, new build confirmed; the BlueSCSI flashes only a file that arrived whole and is for its board (firmware 0088). Left open: a DOS command. -> docs/bluescsi_inplace_flash_acceptance.md
+
+- [x] **Pages cut down for MicroWeb on the BlueSCSI (12-23; closed 12-23)** *local* - firmware 0087: Wikipedia 344 -> 73 KB, BBC News 1,141 -> 99 KB, GitHub 261 -> 23 KB on the 5160. On screen in MicroWeb+: with the browser item. -> docs/captures/2026-12-23_page_simplifier/README.md
+
+- [x] **Gaps in dock sound (12-23; closed 12-23)** *local* - not the network or USB: starting a program on the 5160 stops it handing over sound for longer than was queued. 32 KB on the BlueSCSI (firmware 0083) and a last buffer returned only once heard: 2.3-3.3 s of gaps -> none; pause stops at once. -> docs/captures/2026-12-23_dock_sound_cost/README.md
+
 - [x] **Dock sound chip unmuted when it starts (CM108; closed 12-23)** *local* - firmware 0080, accepted by the chip on the card. Its volume is left alone: the BlueSCSI scales the sound.
 
 - [x] **BlueSCSI SD guards (owner, 12-14; closed 12-23)** - firmware 0081: logs and disk images refused for delete, mounted images and logs for overwrite, a missing `bluescsi.ini` restored from a backup kept at start-up. Tested on a PC with scratch files, not on the card.

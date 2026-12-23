@@ -11,14 +11,14 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 Finish what is started before starting more (owner, 12-22). Items are grouped so that one flash, one restart or one
 trip to the machine serves several. (O) needs the owner at the 5160.
 
-1. **Tray and sound controls** - headset tested by ear 12-23 (docs/captures/2026-12-23_headset/README.md). Next build: sound card
-   plays while a headset gets ready, no 5-minute question, signal quality in the hover text, radio off after an empty search. Then
-   dock by ear and unplugged (O), publish together; sound during a print (O, paper).
-2. **BlueSCSI firmware, same flashes** - shared RAM pools, then "Update BlueSCSI" in the tray (pick a
-   file, check, send, restart, confirm the build); the browser later fetches the file (owner, 12-22). -> docs/bluescsi_inplace_flash_acceptance.md
+1. **Tray and sound controls** - headset tested by ear 12-23 (docs/captures/2026-12-23_headset/README.md); the build that followed (firmware 0083-0088)
+   is on the card and published. Left (O): signal words near and far, dock unplugged, Forget and Bluetooth off while
+   connected; sound during a print (paper).
+2. **BlueSCSI firmware, same flashes** - shared RAM pools; a DOS way to update; the browser later fetches the file
+   (owner, 12-22). -> docs/bluescsi_inplace_flash_acceptance.md
 3. **SCSI driver T130X** - waits of the CD-RW, scanner and Jaz (O for media), then request size (owner to weigh).
 4. **Network** - first-join and set-up-retry items that only need a cold start (O), receive checks, throughput.
-5. **Browser** - MicroWeb+ on screen (O), then the simplifier, then TLS 1.3.
+5. **Browser** - simplifier in the firmware (0087); next MicroWeb+ with it on screen (O), JPEG to small GIF, then TLS 1.3.
 6. **Graphics, one card trip** (O) - X45, B2-B5, X50/X51, X18/X31, X30; bed work (A3, X2/X3, #49) before it.
 7. **System** - locked RAM, timer, #51, #18 bed.
 8. **Before release** - measure the finished tray and drivers; assembly only where it shows a saving, drivers first (owner, 12-22).
@@ -107,7 +107,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - get back ~160 KB for TLS, browser, Bluetooth. 12-20 (0073, `cold1`): upstream TLS-in-flash rule fixed for Windows builds (+5.5 KB, upstreamable), start-up and rare-command code kept in flash behind `BLUESCSI_COLD_IN_FLASH` (off upstream): heap 151 -> 174 KB, on the card with network and disk rates unchanged (docs/captures/2026-12-20_cold1/). Next: shared pools for things that never run together (dock devices ~16 KB, browser buffers ~48 KB). -> docs/bluescsi_ram_plan.md
 - [ ] **Flashing the BlueSCSI from Windows and from DOS (owner, 12-14)** *local* - Windows: pause DAYNAIOS.VXD, DOCKCOM.VXD and BSMON, restart, resume, done on the 5160; DOS: a 16-bit `TBGET` through the DOS ASPI driver. `card_flash.ps1` DOS route cannot work (TBGET is Win32). -> docs/next_session_2026_12_14.md
-- [ ] **Dock sound plays 12-16 % slow with the network on the wire (12-23)** *local* - full speed on Wi-Fi; the 5160 keeps the buffer filled, the BlueSCSI plays it slowly, and its packet log shows no shortfall. Next: packet and sample counters in the next firmware build. -> docs/captures/2026-12-23_dock_sound_cost/README.md
 - [ ] **Dock set-up retried at power-up (12-18)** *local* - the printer port's set-up was lost among USB errors at start-up ("not connected" until a restart). Firmware 0062 (`dock1`, on the card) sets printer, serial and sound up again; the recovery has not yet been needed on the card: close when a log shows it. 12-20 (`join1`): the printer chip was configured but no driver took it, which neither 0062 nor 0065 saw; 0070 resets the dock for that (on the card, `join2`, not yet needed). -> docs/captures/2026-12-18_dock_back/README.md, docs/captures/2026-12-20_wifi_join/
 - [ ] **Dock sound starves while a page prints (12-17)** *local* - about 9 % of its packets go out; likely the held print packet on the shared USB endpoint, not looked into. -> docs/captures/2026-12-17_no_dock/README.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
@@ -123,7 +122,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Dock (USB dock ports, PA075, dock sound, parallel through the Pico)
 
-- [ ] **#50 Targus dock, what is left (owner, 12-03/12-05)** - COM2 bursts: corruption fixed (firmware 0043); bursts over ~1 KB lose bytes between the USB adapter and the Pico - cause open (no U232 overrun reported; slower baud untested: the PC end is the UDS10, fixed at its configured 115200, so the 12-13 '57600 fails' result was the rig, not the dock) (docs/captures/2026-12-13_dockcom_card/); INF done (`DOCKCOM.INF`), COMTEST in dist/ -> docs/dock_ports_dos_and_com2_plan.md; USB storage and HID - every USB device we can (owner 12-05) -> bluescsi/DESIGN.md s4
+- [ ] **#50 Targus dock, what is left (owner, 12-03/12-05)** - COM2 bursts: corruption fixed (firmware 0043); bursts over ~1 KB lose bytes between the USB adapter and the Pico - retest first: sending more than 1 KB overran the send buffer until firmware 0084 (12-23), cause otherwise open (no U232 overrun reported; slower baud untested: the PC end is the UDS10, fixed at its configured 115200, so the 12-13 '57600 fails' result was the rig, not the dock) (docs/captures/2026-12-13_dockcom_card/); INF done (`DOCKCOM.INF`), COMTEST in dist/ -> docs/dock_ports_dos_and_com2_plan.md; USB storage and HID - every USB device we can (owner 12-05) -> bluescsi/DESIGN.md s4
 - [ ] **Windows restart around a BlueSCSI Toolbox restart (local, 12-13)** - likely cause: the BlueSCSI's devices leave the SCSI bus under running Windows (owner, 12-13; 12-13 flash crawled the same way). Fix: flash from the DOS boot. 12-21: the sw3 flash's `TBGET -reboot` hung the 5160 (DOS box open, keyboard dead); the image flashed only at the power cycle (docs/captures/2026-12-21_sw3_flash/). -> docs/next_session_2026_12_14.md
 - [ ] **Targus ACP45EUZ drivers (owner, 12-14)** *local* - Ethernet (AX88772, in test), sound (C-Media 0105), serial (PL2303), parallel (PL2305: first page 12-17; prints since firmware `usbfix4`, no-paper and no-dock cases pass; next: cold starts; docs/captures/2026-12-17_print_freeze). -> docs/dock_hubs_2026_12_14.md
 - [ ] **PS/2 keyboard/mouse behind dock hubs (owner, 12-14)** *local* - low-speed device behind a hub; the Targus one never enumerates. -> docs/dock_hubs_2026_12_14.md
@@ -135,6 +134,9 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **#50 Print status back to the print dialog (owner, 12-06)** - printing works (done list, 12-10); next: "printed/failed" reported to the print dialog, over the typed-record channel. -> drivers/bsmon/README.md
 
 ### Remote access and files
+
+- [ ] **Network security (owner, 12-23)** *local* - the 5160 must not be usable against the network. Reviewed 12-23, choices waiting on the
+  owner. Anything new that listens needs a password and is off by default.
 
 - [ ] **#50 Light 5160 agent over SCSI; phone as keyboard, mouse and gamepad (owner, 12-13)** - the Pico carries TCP and the protocol; a small 5160 service/TSR takes typed records: command prompt, shutdown/restart from any screen, key/mouse injection, macros. Done when the agent's CPU cost is measured below the V9x agent's. Phone as keyboard, mouse and gamepad: a page on the Pico, no app; feeds the injection. After the doorbell bit. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 LRDP, lightweight remote desktop (owner, 12-13)** - window structure (~1 KB, on change) drawn in a browser, clicks as control presses; screenshot on request, RLE over SCSI, Pico makes the JPEG. -> docs/bluescsi_remote_ideas_2026_12_13.md
