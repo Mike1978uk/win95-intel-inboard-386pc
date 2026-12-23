@@ -135,9 +135,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Remote access and files
 
-- [ ] **Network security (owner, 12-23)** *local* - the 5160 must not be usable against the network. Reviewed 12-23, choices waiting on the
-  owner. Anything new that listens needs a password and is off by default.
-
 - [ ] **#50 Light 5160 agent over SCSI; phone as keyboard, mouse and gamepad (owner, 12-13)** - the Pico carries TCP and the protocol; a small 5160 service/TSR takes typed records: command prompt, shutdown/restart from any screen, key/mouse injection, macros. Done when the agent's CPU cost is measured below the V9x agent's. Phone as keyboard, mouse and gamepad: a page on the Pico, no app; feeds the injection. After the doorbell bit. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 LRDP, lightweight remote desktop (owner, 12-13)** - window structure (~1 KB, on change) drawn in a browser, clicks as control presses; screenshot on request, RLE over SCSI, Pico makes the JPEG. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 Files to and from the 5160 over the network (owner, 12-13)** - BlueSCSI disk reachable from the network, a network LUN from a PC image, mTCP NetDrive under DOS, raw images of SCSI media for archiving. NetDrive works on the card 12-13 over the DaynaPORT (DOSNET, `DPL.COM` 0x61): a file each way, md5 equal (docs/captures/2026-12-13_netdrive_card/); next: timing, then the network LUN. Disk images from the network (owner, 12-13): the Pico fetches a CD/floppy image from a LAN share or URL and swaps it in; streaming CD images later. -> docs/bluescsi_remote_ideas_2026_12_13.md

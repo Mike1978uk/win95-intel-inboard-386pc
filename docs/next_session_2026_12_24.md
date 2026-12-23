@@ -12,7 +12,6 @@ On the 5160: firmware `btui16` (patches 0083-0088), `DNTRAY.EXE`, `DOCKSND.VXD/.
    while connected.
 2. Dock unplugged: boot, a sound, a print to `DOCK:`; volume steps; the clock's speaker icon.
 3. MicroWeb+ on screen with the simplified pages.
-4. Security review: choices in the local page (`docs/network_security.md`, not committed; owner to say whether to publish it).
 
 ## 2. Done 12-23
 
