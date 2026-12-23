@@ -29,8 +29,9 @@ At the 5160:
 
 Decisions, none urgent:
 
-- [ ] T130X larger disk requests: about 3-8 % on large reads, but touches every BlueSCSI device
-- [ ] Screenshots sent in strips by the remote agent instead of a 1.4 MB file (X54)
+- [x] T130X larger disk requests: yes (owner 12-23). Bed first; stage a roll-back that needs no agent
+- [x] Screenshots sent in strips by the remote agent (X54): yes (owner 12-23). The text-like remote desktop (LRDP) stays on the list
+- [ ] SIV: reply drafted (local, `XT_project\correspondence`); VOGONS does not load from the owner's connection
 - [ ] Wording of the BlueSCSI upstream offer (LUN patch first)
 
 ## 2. Done 12-23
