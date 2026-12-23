@@ -2,6 +2,8 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Dock sound and printer data in block mode, fewer status reads (owner, 12-17; closed 12-23)** *local* - `DOCKSND.VXD` asks for room once per 2 KB played, not ~48 times a second: 73 -> 32 commands/s, free CPU during sound 40 % -> 75 % of idle. -> docs/captures/2026-12-23_dock_sound_cost/README.md
+
 - [x] **Dock sound chip unmuted when it starts (CM108; closed 12-23)** *local* - firmware 0080, accepted by the chip on the card. Its volume is left alone: the BlueSCSI scales the sound.
 
 - [x] **BlueSCSI SD guards (owner, 12-14; closed 12-23)** - firmware 0081: logs and disk images refused for delete, mounted images and logs for overwrite, a missing `bluescsi.ini` restored from a backup kept at start-up. Tested on a PC with scratch files, not on the card.
