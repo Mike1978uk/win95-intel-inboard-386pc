@@ -39,3 +39,16 @@ sound after them; 1.1 s held up in 105 s.
 - Remove the 5-minute question and its menu item; the headset stays connected. "Disconnect until the next sound" stays.
 - Signal quality in the tray's hover text and Bluetooth menu, sent on change; no bars in the icon.
 - The radio goes off again after a search that paired nothing, if it was off before.
+
+## Firmware `btui16`, owner at the desk upstairs
+
+The headset connected by itself when switched on. Menu: "Headset signal: good (-27)".
+
+| Played | Heard | BlueSCSI log |
+|---|---|---|
+| 12 groups of pips, 13.0 s, nothing else running | 12 | nothing skipped, longest wait to send 10 ms |
+| Groups of 1 to 6 pips, then two single tones, 17.0 s, two programs started meanwhile | "I think" 1 to 5, then the two tones | radio held up once for 222 ms, 0.28 s skipped; signal -31 to -24 |
+
+The 5160 fed the sound without a gap either time (`5160 late 1` is the end of the file). In the second the radio could not
+send for 222 ms with a good signal; the cause is not known, and one run does not tie it to the programs. Whether the group of 6
+was lost is not certain.
