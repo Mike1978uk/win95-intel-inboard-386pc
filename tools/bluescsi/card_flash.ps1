@@ -80,7 +80,7 @@ if (-not $li) { throw "log.txt not listed: $list" }
 Invoke-Tb "1 5 $li C:\WINDOWS\TEMP\BSLOG.TXT" 120 | Out-Null
 $log = Join-Path $env:TEMP 'card_flash_log.txt'
 & $ctl -EndpointHost $WindowsHost get -Source 'C:\WINDOWS\TEMP\BSLOG.TXT' -Destination $log -Json | Out-Null
-Get-Content $log | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' }
+Get-Content $log | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' -replace '(WiFiSSID = |connection to ).*?(\s*failed)?$', '$1[ssid]$2' }
 if ($list -match [regex]::Escape($sdName)) { Write-Warning 'the staged file is still on the SD card: the bootloader did not take it' }
 # The log's FW Version time is a few seconds later than the string found in the image, so the two
 # are compared as times, within a minute.

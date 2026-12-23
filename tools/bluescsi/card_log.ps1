@@ -18,4 +18,4 @@ Invoke-Tb "1 5 $li C:\WINDOWS\TEMP\BSLOG.TXT" | Out-Null
 $lines = Get-Content $Out
 $start = 0
 for ($i = $lines.Count - 1; $i -ge 0; $i--) { if ($lines[$i] -match 'FW Version:') { $start = $i; break } }
-$lines[$start..($lines.Count - 1)] | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' }
+$lines[$start..($lines.Count - 1)] | Select-String $Pattern | ForEach-Object { $_ -replace 'SSID "[^"]*"', 'SSID "[ssid]"' -replace '(WiFiSSID = |connection to ).*?(\s*failed)?$', '$1[ssid]$2' }
