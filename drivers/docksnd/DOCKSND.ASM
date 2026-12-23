@@ -11,8 +11,9 @@
 ;
 ;   One command is in flight at a time. A completion only schedules a global
 ;   event; the next command starts from that event. After a status, blocks go
-;   out back to back while the BlueSCSI has room for them; with no room, a
-;   50 ms time-out asks again. The timer runs only while sound is waiting or
+;   out back to back while the BlueSCSI has room for them; with no room, it is
+;   asked again after the time WAIT_BYTES take to play, since each status costs
+;   the 5160 a SCSI command. The timer runs only while sound is waiting or
 ;   the BlueSCSI is still playing, never when idle.
 ;
 ;   Loaded by DOCKSND.DRV through VXDLDR, found with INT 2Fh AX=1684h by name.
@@ -64,7 +65,8 @@ DNREQ   ends
 
 RING            equ     8192            ; power of two
 BLK             equ     512             ; the most 1C 47 takes
-WAIT_MS         equ     50              ; BlueSCSI full: ask again after this
+WAIT_MS         equ     50              ; refused or failed: ask again after this
+WAIT_BYTES      equ     2048            ; BlueSCSI full (16 KB): ask again once this much has played
 DRAIN_MS        equ     200             ; ring empty, BlueSCSI still playing
 DRAIN_N         equ     10              ; ... for this many status reads
 
@@ -90,6 +92,7 @@ ds_ask          db      0               ; a status asked for by function 5
 ds_vol_due      db      0               ; 1C 48 with the volume owed
 ds_out          db      0               ; outputs, last status: 1 dock, 4 headset set up, 8 playing
 ds_vol          db      255, 255        ; left, right
+ds_full         db      0               ; sound waits for room: no status before the timer
                 align   4
 ds_seq          dd      0               ; statuses read
 ds_th           dd      0               ; time-out handle
@@ -100,6 +103,9 @@ ds_flush_seq    dd      0               ; counts resets
 ds_sent_seq     dd      0               ; ds_flush_seq when the block went out
 ds_room         dd      0               ; BlueSCSI free bytes, last status
 ds_played       dd      0               ; frames, last status
+ds_wait         dd      WAIT_MS         ; ms WAIT_BYTES take at the present format
+ds_stat_at      dd      0               ; system time of the last status
+ds_shown        dd      0               ; the highest position given out: it never goes back
 ds_fmt          db      4 dup (0)
 ds_req          DNREQ   <>
 ds_buf          db      BLK dup (0)
@@ -248,6 +254,22 @@ dpa_open:
         mov     word ptr ds_fmt, ax
         mov     ax, [ebp].Client_DX
         mov     word ptr ds_fmt+2, ax
+        movzx   ecx, al                         ; bits
+        shr     ecx, 3
+        movzx   eax, ah                         ; channels
+        imul    ecx, eax
+        movzx   eax, word ptr ds_fmt
+        imul    ecx, eax                        ; bytes a second
+        mov     eax, WAIT_BYTES * 1000
+        jecxz   dpa_slow
+        xor     edx, edx
+        div     ecx
+        cmp     eax, 250
+        jbe     dpa_wait
+dpa_slow:
+        mov     eax, 250
+dpa_wait:
+        mov     ds_wait, eax
         mov     [ebp].Client_AX, 0
         jmp     dpa_flush
 dpa_reset:
@@ -257,6 +279,8 @@ dpa_flush:
         mov     eax, ds_head
         mov     ds_tail, eax
         mov     ds_played, 0
+        mov     ds_shown, 0
+        mov     ds_full, 0
         mov     ds_fmt_due, 1
         call    ds_schedule
 dpa_out:
@@ -293,8 +317,29 @@ dpa_copy:
         mov     ds_drain, DRAIN_N
         call    ds_schedule
         ret
+; Between statuses the position is carried on at the sound's own rate: programs that keep time by it
+; ask many times a second.
 dpa_status:
         mov     eax, ds_played
+        cmp     ds_full, 0
+        je      dpa_pos
+        VMMCall Get_System_Time
+        sub     eax, ds_stat_at
+        cmp     eax, 300
+        jbe     dpa_since
+        mov     eax, 300
+dpa_since:
+        movzx   edx, word ptr ds_fmt
+        mul     edx
+        mov     ecx, 1000
+        div     ecx
+        add     eax, ds_played
+dpa_pos:
+        cmp     eax, ds_shown
+        jae     dpa_shown
+        mov     eax, ds_shown
+dpa_shown:
+        mov     ds_shown, eax
         mov     [ebp].Client_AX, ax
         shr     eax, 16
         mov     [ebp].Client_DX, ax
@@ -360,6 +405,7 @@ EndProc ds_untimer
 ; Time-out.  Event time.
 BeginProc ds_tick
         mov     ds_th, 0
+        mov     ds_full, 0
         pushad
         cmp     ds_state, ST_IDLE
         jne     dtk_out
@@ -461,7 +507,13 @@ dnx_ask:
         jne     ds_send_status
         mov     eax, ds_head
         cmp     eax, ds_tail
-        jne     ds_send_status
+        je      dnx_empty
+        cmp     ds_full, 0
+        je      ds_send_status
+        cmp     ds_th, 0
+        je      ds_send_status
+        ret
+dnx_empty:
         cmp     ds_drain, 0
         je      dnx_out
         dec     ds_drain
@@ -552,6 +604,9 @@ dev_sent:
         sub     ds_room, eax
         call    ds_send_block
         jnc     dev_out
+        mov     eax, ds_head
+        cmp     eax, ds_tail
+        jne     dev_wait
 dev_flushed:
         call    ds_next
         jmp     dev_out
@@ -563,12 +618,16 @@ dev_status:
         mov     ds_room, eax
         mov     eax, dword ptr ds_buf+56
         mov     ds_played, eax
+        VMMCall Get_System_Time
+        mov     ds_stat_at, eax
         call    ds_send_block
         jnc     dev_out
         mov     eax, ds_head
         cmp     eax, ds_tail
         je      dev_empty
-        mov     eax, WAIT_MS                    ; no room yet
+dev_wait:
+        mov     ds_full, 1                      ; no room yet
+        mov     eax, ds_wait
         call    ds_timer
         jmp     dev_out
 dev_empty:
