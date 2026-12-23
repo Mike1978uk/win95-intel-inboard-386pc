@@ -26,3 +26,18 @@ i686-w64-mingw32-gcc -Os -Wall -Wextra -march=i386 -mno-sse -ffreestanding -fno-
 ```
 
 `-march=i386` matters: MinGW's default i686 code uses CMOV, which the 486BL3 does not have.
+
+# SGTEST.EXE - are large disk requests correct, and how fast (#57)
+
+For a driver built with scatter/gather (`-SpcSg`). Writes a file whose every word depends on its
+position, then reads it back direct (`FILE_FLAG_NO_BUFFERING`) in 4 KB and 64 KB requests and into
+buffers 1, 512 and 2047 bytes off a page, and once through the cache, checking every byte. Prints
+KB/s, the slowest read and how many took over half a second.
+
+```
+SGTEST <file> [MB] [keep|check]
+```
+
+`keep` leaves the file; `check` only reads one left by `keep`, so a restart can come between them.
+Exit 0 pass, 1 wrong bytes, 2 could not run. Appends to `C:\WINDOWS\TEMP\SGTEST.TXT`. Built as above,
+from `sgtest.c`.

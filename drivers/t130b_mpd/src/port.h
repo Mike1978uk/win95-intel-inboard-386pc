@@ -13,6 +13,8 @@
 #define ScsiPortWritePortUchar      ddk_ScsiPortWritePortUchar
 #define ScsiPortReadPortBufferUshort  ddk_ScsiPortReadPortBufferUshort
 #define ScsiPortWritePortBufferUshort ddk_ScsiPortWritePortBufferUshort
+#define ScsiPortReadRegisterBufferUchar  ddk_ScsiPortReadRegisterBufferUchar
+#define ScsiPortWriteRegisterBufferUchar ddk_ScsiPortWriteRegisterBufferUchar
 #define ScsiPortStallExecution      ddk_ScsiPortStallExecution
 #define ScsiPortNotification        ddk_ScsiPortNotification
 #define ScsiPortCompleteRequest     ddk_ScsiPortCompleteRequest
@@ -25,6 +27,8 @@
 #undef ScsiPortWritePortUchar
 #undef ScsiPortReadPortBufferUshort
 #undef ScsiPortWritePortBufferUshort
+#undef ScsiPortReadRegisterBufferUchar
+#undef ScsiPortWriteRegisterBufferUchar
 #undef ScsiPortStallExecution
 #undef ScsiPortNotification
 #undef ScsiPortCompleteRequest
@@ -37,6 +41,10 @@ VOID  ScsiPortReadPortBufferUshort( PUSHORT, PUSHORT, ULONG )
     __asm__( "_ScsiPortReadPortBufferUshort@12" );
 VOID  ScsiPortWritePortBufferUshort( PUSHORT, PUSHORT, ULONG )
     __asm__( "_ScsiPortWritePortBufferUshort@12" );
+VOID  ScsiPortReadRegisterBufferUchar( PUCHAR, PUCHAR, ULONG )
+    __asm__( "_ScsiPortReadRegisterBufferUchar@12" );
+VOID  ScsiPortWriteRegisterBufferUchar( PUCHAR, PUCHAR, ULONG )
+    __asm__( "_ScsiPortWriteRegisterBufferUchar@12" );
 VOID  ScsiPortStallExecution( ULONG ) __asm__( "_ScsiPortStallExecution@4" );
 VOID  ScsiPortCompleteRequest( PVOID, UCHAR, UCHAR, UCHAR, UCHAR )
     __asm__( "_ScsiPortCompleteRequest@20" );

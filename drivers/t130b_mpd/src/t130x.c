@@ -106,6 +106,9 @@ typedef struct {
     ULONG n_held;                       /* timeouts that found a data line or BSY/SEL held */
     UCHAR log[32];                      /* last events, one letter each, oldest first from log_at */
     ULONG log_at;
+#ifdef T130_SPC_SG
+    PSCSI_REQUEST_BLOCK own;            /* our REQUEST SENSE while it runs; its buffer is flat */
+#endif
 #ifdef T130_WAITS
     /* Time spent polling, per site, for DaynaPORT traffic [1] and all else [0]: read with C7 54
      * and CDB[2] 1 (2 also clears). Decides which waits are worth IRQ 3. */
@@ -236,6 +239,19 @@ static void chip_reset( DEVEXT *d )
     rd( d, R_RPI );
     d->armed = FALSE;
 }
+
+/* Copies between our memory and an SRB's data. With T130_SPC_SG a request may be scattered: its
+ * DataBuffer is then only the first piece's address, and the rest is reached through SCSIPORT's
+ * buffer calls, which find the piece from the pointer. They match a pointer against every active
+ * request's address range, so a buffer that is not an SRB's data must never be passed to them. */
+#ifdef T130_SPC_SG
+#define SRB_PUT( srb, at, from, n ) \
+    ScsiPortReadRegisterBufferUchar( (PUCHAR)(from), (PUCHAR)(srb)->DataBuffer + (at), n )
+#define SRB_GET( to, srb, at, n ) \
+    ScsiPortWriteRegisterBufferUchar( (PUCHAR)(to), (PUCHAR)(srb)->DataBuffer + (at), n )
+#else
+#define SRB_PUT( srb, at, from, n ) memcpy( (PUCHAR)(srb)->DataBuffer + (at), from, n )
+#endif
 
 static void bus_reset( DEVEXT *d )
 {
@@ -435,7 +451,18 @@ static UCHAR sense( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, UCHAR status )
     r.DataTransferLength = srb->SenseInfoBufferLength;
     r.SrbFlags = SRB_FLAGS_DATA_IN | SRB_FLAGS_DISABLE_DISCONNECT;
     r.TimeOutValue = 2;
+#ifdef T130_SPC_SG
+    {
+        /* execute() may finish another command that needs sense of its own. */
+        PSCSI_REQUEST_BLOCK outer = d->own;
+
+        d->own = &r;
+        s = execute( d, &r );
+        d->own = outer;
+    }
+#else
     s = execute( d, &r );
+#endif
     if( s != SRB_STATUS_SUCCESS && s != SRB_STATUS_DATA_OVERRUN ) return( status );
     srb->SenseInfoBufferLength = (UCHAR)r.DataTransferLength;
     return( status | SRB_STATUS_AUTOSENSE_VALID );
@@ -468,10 +495,17 @@ static void hard_reset( DEVEXT *d )
 static UCHAR result( DEVEXT *d, NEXUS *x )
 {
     PSCSI_REQUEST_BLOCK srb = x->srb;
+#ifdef T130_SPC_SG
+    UCHAR buf[1];
+#else
     PUCHAR buf = (PUCHAR)srb->DataBuffer;
+#endif
 
     srb->ScsiStatus = x->status;
     if( srb->Cdb[0] == 0x12 && x->done > 0 ) {
+#ifdef T130_SPC_SG
+        SRB_GET( buf, srb, 0, 1 );
+#endif
         d->type[srb->TargetId][srb->Lun] = (buf[0] & 0xE0) ? TYPE_UNKNOWN : (buf[0] & 0x1F);
     }
     if( x->status == 0xFF ) return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
@@ -624,7 +658,21 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
                     wr( d, C400_CTL, 0 );
                 }
             } else {
+#ifdef T130_SPC_SG
+                n = len - x->done;
+                if( srb == d->own ) {
+                    n = pio( d, phase, buf + x->done, n, us, atn, FALSE );
+                } else {
+                    /* PIO touches each byte itself, so scattered data goes through junk; what is
+                     * left goes on the next pass, while the target stays in this phase. */
+                    if( n > sizeof( junk ) ) n = sizeof( junk );
+                    if( !in ) SRB_GET( junk, srb, x->done, n );
+                    n = pio( d, phase, junk, n, us, atn, FALSE );
+                    if( in && n ) SRB_PUT( srb, x->done, junk, n );
+                }
+#else
                 n = pio( d, phase, buf + x->done, len - x->done, us, atn, FALSE );
+#endif
                 x->done += n;
                 if( d->type[srb->TargetId][srb->Lun] == 3 ) d->dp_bytes[in ? 1 : 0][1] += n;
             }
@@ -700,7 +748,14 @@ static BOOLEAN bell_read( PSCSI_REQUEST_BLOCK srb )
 
 static BOOLEAN bell_armed( NEXUS *x )
 {
+#ifdef T130_SPC_SG
+    UCHAR b[3];
+
+    if( x->status != 0x00 || x->done < 6 ) return( FALSE );
+    SRB_GET( b, x->srb, 0, 3 );
+#else
     PUCHAR b = (PUCHAR)x->srb->DataBuffer;
+#endif
 
     return( x->status == 0x00 && x->done >= 6 && b[0] == 0 && b[1] == 0 && (b[2] & 0x80) );
 }
@@ -1007,13 +1062,14 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 
         if( srb->DataTransferLength < n ) return( SRB_STATUS_INVALID_REQUEST );
         if( srb->DataTransferLength < n + m ) m = 0;
-        *(PULONG)srb->DataBuffer = 0x57583154;
-        memcpy( (PUCHAR)srb->DataBuffer + 4, d->ws, sizeof( d->ws ) );
+        w[0] = 0x57583154;
+        SRB_PUT( srb, 0, w, 4 );
+        SRB_PUT( srb, 4, d->ws, sizeof( d->ws ) );
 #if defined( T130_PROBE )
-        if( m ) memcpy( (PUCHAR)srb->DataBuffer + n, d->pm, m );
+        if( m ) SRB_PUT( srb, n, d->pm, m );
         if( srb->Cdb[2] == 2 ) memset( d->pm, 0, sizeof( d->pm ) );
 #elif defined( T130_HOLD )
-        if( m ) memcpy( (PUCHAR)srb->DataBuffer + n, d->hc, m );
+        if( m ) SRB_PUT( srb, n, d->hc, m );
         if( srb->Cdb[2] == 2 ) memset( d->hc, 0, sizeof( d->hc ) );
 #endif
         if( srb->Cdb[2] == 2 ) memset( d->ws, 0, sizeof( d->ws ) );
@@ -1051,7 +1107,7 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     w[30] = d->n_blocks;
     w[31] = d->n_polls;
     if( srb->DataTransferLength > sizeof( w ) ) srb->DataTransferLength = sizeof( w );
-    memcpy( srb->DataBuffer, w, srb->DataTransferLength );
+    SRB_PUT( srb, 0, w, srb->DataTransferLength );
     srb->ScsiStatus = 0;
     return( SRB_STATUS_SUCCESS );
 }
@@ -1276,20 +1332,31 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
     ci->NumberOfBuses = 1;
     ci->InitiatorBusId[0] = OUR_ID;
     ci->MaximumTransferLength = 0x10000;
+#ifdef T130_SPC_SG
+    ci->NumberOfPhysicalBreaks = 17;    /* 64 KB that starts part-way into a page */
+#else
     ci->NumberOfPhysicalBreaks = 16;
+#endif
     if( ci->BusInterruptLevel == 0 ) ci->BusInterruptLevel = DEFAULT_IRQ;
     ci->BusInterruptVector = ci->BusInterruptLevel;
     d->irq = ci->BusInterruptLevel;
     ci->InterruptMode = Latched;
     ci->DmaChannel = 0xFFFFFFFF;
+#ifdef T130_SPC_SG
+    /* Both are needed, or SCSIPORT sends disk reads one 4 KB page at a time (DDK FAQ1004 2.5):
+     * scattered requests are accepted because all SRB data moves through SCSIPORT's calls. */
+    ci->ScatterGather = TRUE;
+    ci->BufferAccessScsiPortControlled = TRUE;
+#else
     ci->ScatterGather = FALSE;
+    ci->BufferAccessScsiPortControlled = FALSE;
+#endif
     ci->Master = FALSE;
     ci->MapBuffers = TRUE;
     ci->NeedPhysicalAddresses = FALSE;
     ci->TaggedQueuing = FALSE;
     ci->AutoRequestSense = TRUE;
     ci->MultipleRequestPerLu = TRUE;
-    ci->BufferAccessScsiPortControlled = FALSE;
     return( SP_RETURN_FOUND );
 }
 
