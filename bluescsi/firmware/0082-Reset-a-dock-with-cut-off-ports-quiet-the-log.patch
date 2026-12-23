@@ -1,0 +1,106 @@
+From 29a339929cc28be26cdc741caf4011f90139d8cf Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 11:29:46 +0000
+Subject: [PATCH 82/82] Reset a dock with cut-off ports; quiet the log
+
+After a restart the hub can disable a started device's port, which the
+dock check counted as healthy. The start-up interrupt counts and idle
+log saves are gone, and USB error counts are a line a minute.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     |  7 ++++---
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp | 18 +++++-------------
+ src/BlueSCSI.cpp                              |  5 +----
+ 3 files changed, 10 insertions(+), 20 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index c385887f..fcb1b67a 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1685,7 +1685,8 @@ static void state_watch(uint32_t now)
+ // A hub can report a device on a port that never starts: the change that announces it is lost among
+ // the start-up USB errors, and nothing asks again, which leaves the dock with its network chip alone.
+ // Once the bus has been quiet for HUB_QUIET_MS, with a hub and at least one device behind it started,
+-// each started hub's ports are read; a full-speed device on a port with nothing started on it resets
++// each started hub's ports are read; a full-speed device on a port with nothing started on it, or on
++// one the hub has since disabled after errors (nothing on it answers any more), resets
+ // the dock: the host is told it was unplugged and plugged back in, the path a real pull takes.
+ // Low-speed ports are skipped: a low-speed device behind a hub never starts on this host (the dock's
+ // PS/2 adapter), so it would reset the dock every round. HUB_TRIES resets, then one line and no more,
+@@ -1759,10 +1760,10 @@ static void hk_status_done(tuh_xfer_t *x)
+                                     x->result == XFER_RESULT_SUCCESS && hk_port_used(hk.hub, hk.port) ? "u" : "");
+     if (x->result != XFER_RESULT_SUCCESS) hk.port = HUB_PORTS;     // past the hub's last port
+     else if (hk_st.status.connection && !(hk_st.status.value & HUB_LOW_SPEED)
+-             && !hk_port_used(hk.hub, hk.port) && !hk.stuck)
++             && (!hk_port_used(hk.hub, hk.port) || !hk_st.status.port_enable) && !hk.stuck)
+     {
+         hk.stuck = 1;
+-        dlog("Dock: hub %u port %u has a device that never started (status %04X)", hk.hub, hk.port, hk_st.status.value);
++        dlog("Dock: hub %u port %u has a device that never started or was cut off (status %04X)", hk.hub, hk.port, hk_st.status.value);
+     }
+     hk_next();
+ }
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 752f20a7..9dd3e9c3 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -202,7 +202,7 @@ static void probe_port(uint8_t port)
+ }
+ #endif
+ 
+-extern "C" volatile uint32_t g_hcd_irqs, g_bufctrl_reclaimed, g_hcd_seq_errs, g_hcd_int_full, g_hcd_stop_stuck;
++extern "C" volatile uint32_t g_bufctrl_reclaimed, g_hcd_seq_errs, g_hcd_int_full, g_hcd_stop_stuck;
+ extern "C" uint8_t hcd_ctl_watchdog(uint32_t max_us);
+ 
+ extern "C" void usb_host_log_poll()
+@@ -224,18 +224,10 @@ extern "C" void usb_host_log_poll()
+         started = true;
+         ulog("USB host: %s", tuh_inited() ? "running" : "not initialised");
+     }
+-    // Start-up diagnostic: a device that floods the host with interrupts starves the main loop
+     {
+-        static uint32_t irq_at, irq_last, reclaimed_last, reclaimed_at;
+-        if (now < 60000 && now - irq_at >= 1000)
+-        {
+-            ulog("USB: %lu interrupts in %lu ms", (unsigned long)(g_hcd_irqs - irq_last),
+-                 (unsigned long)(now - irq_at));
+-            irq_at = now;
+-            irq_last = g_hcd_irqs;
+-        }
+-        // At most one line a second, so a device that keeps doing it cannot fill the log
+-        if (g_bufctrl_reclaimed != reclaimed_last && now - reclaimed_at >= 1000)
++        // The first at once, then a line a minute: a dock in a bad state does these many times a second
++        static uint32_t reclaimed_last, reclaimed_at;
++        if (g_bufctrl_reclaimed != reclaimed_last && (!reclaimed_at || now - reclaimed_at >= 60000))
+         {
+             ulog("USB: took back %lu buffer(s) left busy in %lu ms",
+                  (unsigned long)(g_bufctrl_reclaimed - reclaimed_last), (unsigned long)(now - reclaimed_at));
+@@ -243,7 +235,7 @@ extern "C" void usb_host_log_poll()
+             reclaimed_at = now;
+         }
+         static uint32_t seq_last, seq_at;
+-        if (g_hcd_seq_errs != seq_last && now - seq_at >= 1000)
++        if (g_hcd_seq_errs != seq_last && (!seq_at || now - seq_at >= 60000))
+         {
+             ulog("USB: %lu data-sequence error(s) in %lu ms, transfer failed and retried by its driver",
+                  (unsigned long)(g_hcd_seq_errs - seq_last), (unsigned long)(now - seq_at));
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index c20e8d08..b876829a 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -1814,10 +1814,7 @@ extern "C" void bluescsi_main_loop(void)
+     // SCSI requests, so normally we only want to save during a phase where
+     // the host is waiting for us. But for debugging issues where no requests
+     // come through or a request hangs, it's useful to force saving of log.
+-    // Start-up diagnostic: for the first minute the log is saved while the bus is idle too, so a
+-    // start-up that never sees a SCSI command still leaves its log
+-    if (scsiDev.phase == STATUS || (g_log_debug && (uint32_t)(platform_millis() - last_request_time) > 2000)
+-        || (platform_millis() < 60000 && scsiDev.phase == BUS_FREE))
++    if (scsiDev.phase == STATUS || (g_log_debug && (uint32_t)(platform_millis() - last_request_time) > 2000))
+     {
+       poll_start = timing_now();
+       save_logfile();
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,161 @@
+From bc83498168d66bc5046e56bb386fff91eaefea5c Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 11:29:46 +0000
+Subject: [PATCH 81/82] Guard logs, images and settings on the SD card
+
+A slip in a host script deleted bluescsi.ini and left the card with no
+network. The Toolbox refuses to delete a log or a disk image or to
+overwrite a mounted one, and a missing bluescsi.ini is restored from a
+backup kept at start-up, which the host cannot reach either.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../settings_host.cpp                         | 60 ++++++++++++++++++-
+ src/BlueSCSI.cpp                              |  2 +
+ src/BlueSCSI_Toolbox.cpp                      | 25 +++++++-
+ 3 files changed, 84 insertions(+), 3 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+index c8e6d12f..104eb7ba 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+@@ -31,7 +31,65 @@ extern "C" __attribute__((weak)) void bt_quiet_rule(int v) { (void)v; }
+ extern "C" bool settings_name_protected(const char *name)
+ {
+     const char *b = strrchr(name, '/');
+-    return strcasecmp(b ? b + 1 : name, CONFIGFILE) == 0;
++    b = b ? b + 1 : name;
++    // with its backup, and the copy a write leaves behind if the power goes ("bluescsi.in~")
++    return strncasecmp(b, CONFIGFILE, sizeof(CONFIGFILE) - 2) == 0;
++}
++
++#define SETTINGS_BACKUP CONFIGFILE ".bak"
++
++static bool copy_file(const char *from, const char *to)
++{
++    FsFile in = SD.open(from, O_RDONLY), out = SD.open(to, O_WRONLY | O_CREAT | O_TRUNC);
++    char b[256];
++    int n = 0;
++    bool ok = in.isOpen() && out.isOpen();
++    while (ok && (n = in.read(b, sizeof(b))) > 0) ok = (int)out.write(b, n) == n;
++    ok = ok && n == 0 && out.sync();
++    in.close();
++    out.close();
++    return ok;
++}
++
++static bool same_file(const char *x, const char *y)
++{
++    FsFile a = SD.open(x, O_RDONLY), b = SD.open(y, O_RDONLY);
++    bool same = a.isOpen() && b.isOpen() && a.size() == b.size();
++    char p[128], q[128];
++    int n;
++    while (same && (n = a.read(p, sizeof(p))) > 0) same = b.read(q, sizeof(q)) == n && memcmp(p, q, n) == 0;
++    a.close();
++    b.close();
++    return same;
++}
++
++// By way of a temporary file: a half-written settings file would become the next backup
++static bool restore()
++{
++    static const char tmp[] = CONFIGFILE ".new";
++    SD.remove(CONFIGFILE);
++    return copy_file(SETTINGS_BACKUP, tmp) && SD.rename(tmp, CONFIGFILE);
++}
++
++// At start-up, before the settings are read. Without them the card has no network and so no way in
++// from the host, so a missing or empty file is put back from the copy kept at an earlier start.
++extern "C" void settings_keep_backup()
++{
++    FsFile f = SD.open(CONFIGFILE, O_RDONLY);
++    bool there = f.isOpen() && f.size() > 0;
++    f.close();
++    if (there)
++    {
++        if (!same_file(CONFIGFILE, SETTINGS_BACKUP) && !copy_file(CONFIGFILE, SETTINGS_BACKUP))
++        {
++            SD.remove(SETTINGS_BACKUP);     // half a copy must never be put back
++            logmsg("Settings: " SETTINGS_BACKUP " could not be written");
++        }
++    }
++    else if (SD.exists(SETTINGS_BACKUP))
++        logmsg("Settings: " CONFIGFILE " was missing or empty, ",
++               restore() ? "restored from " : "and could not be restored from ",
++               SETTINGS_BACKUP " (delete both to start without settings)");
+ }
+ 
+ // bluescsi.ini as text, secret values replaced; returns the bytes written
+diff --git a/src/BlueSCSI.cpp b/src/BlueSCSI.cpp
+index dc0e7361..c20e8d08 100644
+--- a/src/BlueSCSI.cpp
++++ b/src/BlueSCSI.cpp
+@@ -68,6 +68,7 @@
+ #include "BlueSCSI_msc.h"
+ #include "BlueSCSI_blink.h"
+ #include "ROMDrive.h"
++extern "C" __attribute__((weak)) void settings_keep_backup() {}
+ #ifdef BLUESCSI_BT
+ void bt_radio_init();
+ void bt_lane_init();
+@@ -1047,6 +1048,7 @@ STATIC_TESTABLE bool mountSDCard()
+     }
+ #endif
+ 
++    settings_keep_backup();
+     reload_ini_cache(CONFIGFILE);
+     return true;
+   }
+diff --git a/src/BlueSCSI_Toolbox.cpp b/src/BlueSCSI_Toolbox.cpp
+index fba9a785..dadd0eea 100644
+--- a/src/BlueSCSI_Toolbox.cpp
++++ b/src/BlueSCSI_Toolbox.cpp
+@@ -478,6 +478,25 @@ void onGetFile10(char * dir_name) {
+     scsiDev.phase = DATA_IN;
+ }
+ 
++// A disk image or a log, which a slip in a host's script must not destroy
++static bool keepFromHost(const char *name, bool logs_only)
++{
++    if (strcasecmp(name, LOGFILE) == 0 || strcasecmp(name, LOG_OLDFILE) == 0 || strcasecmp(name, CRASHFILE) == 0)
++        return true;
++    const char *ext = strrchr(name, '.');
++    return !logs_only && ext && (strcasecmp(ext, ".hda") == 0 || strcasecmp(ext, ".img") == 0);
++}
++
++static bool isMounted(const char *name)
++{
++    for (int i = 0; i < S2S_MAX_TARGETS; i++)
++    {
++        image_config_t &img = scsiDiskGetImageConfig(i);
++        if (img.file.isOpen() && strcasecmp(img.current_image, name) == 0) return true;
++    }
++    return false;
++}
++
+ /*
+   Prepares a file for receiving. The file name is null terminated in the scsi data.
+ */
+@@ -490,7 +509,8 @@ static void onSendFilePrep(char * dir_name)
+     file_name[32] = '\0';
+ 
+     dbgmsg("TOOLBOX OPEN FILE FOR WRITE: '", file_name, "'");
+-    if (!toolboxFilenameValid(file_name) || strchr(file_name, '\\') != NULL)
++    if (!toolboxFilenameValid(file_name) || strchr(file_name, '\\') != NULL
++        || keepFromHost(file_name, true) || isMounted(file_name))
+     {
+         logmsg("Toolbox write '", file_name, "': refused");
+         scsiDev.status = CHECK_CONDITION;
+@@ -536,7 +556,8 @@ static void onDeleteFile(const char *dir_name)
+     file_name[32] = '\0';
+ 
+     bool ok = memcmp(&scsiDev.cdb[1], "DEL", 3) == 0 && toolboxFilenameValid(file_name)
+-        && strchr(file_name, '/') == NULL;
++        && strchr(file_name, '/') == NULL
++        && !keepFromHost(file_name, scsiDev.cdb[4] & 1);    // bit 0: the host means this image
+     for (int i = 0; ok && i < S2S_MAX_TARGETS; i++)
+     {
+         image_config_t &img = scsiDiskGetImageConfig(i);
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,422 @@
+From 82d93bbb6ae6af2a9e0f85751f333159652e0297 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 11:29:46 +0000
+Subject: [PATCH 79/82] Keep a connected headset connected
+
+Only Wi-Fi shares the radio with it, so only then is the host asked,
+after 5 quiet minutes, whether to let it go (BluetoothQuiet). A quiet
+link rests in sniff mode. The headset is called once at power-up, and
+its absence is reported so the host can use its own sound card first.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp     | 152 +++++++++++++++---
+ .../settings_host.cpp                         |   7 +-
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     |   6 +-
+ 3 files changed, 141 insertions(+), 24 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+index e02a700a..bbad08f3 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -4,9 +4,10 @@
+ // goes (SoundOut = 0 the dock if it is there, else the headset; 1 dock; 2 headset). BluetoothDevice
+ // is the headset in use; BluetoothPaired1.. hold the paired ones with their keys, which the host
+ // never sees. BluetoothTone = 1 plays a 441 Hz tone instead of the host's sound.
+-// The headset is called when the host opens the sound device and let go HOLD_MS after the last
+-// sound. One that does not answer is not called again until it calls us or the host picks it: until
+-// then sound goes to the dock, or the host's driver reports no device and Windows uses another.
++// The headset is called once after the radio is up and whenever the host opens the sound device, and
++// then stays connected (QUIET_MS below for the one exception). One that does not answer is not called
++// again until it calls us or the host picks it: until then the host's driver declines to open, so that
++// Windows uses an installed sound card, or, on a PC with none, plays to the dock.
+ //
+ // With Bluetooth on, core 1 services the radio from its lowest interrupt: BTstack, the SBC encoder
+ // and Wi-Fi's receive side all run there, so neither a busy radio nor a stuck one holds up SCSI or
+@@ -244,14 +245,26 @@ extern "C" void dock_sound_pull(int16_t *out, uint32_t frames, uint32_t out_rate
+ #define AUDIO_MS 10
+ #define BACKLOG_MS 60           // sound owed beyond this is dropped, or a stall becomes lasting delay
+ #define PLAY_MS 5000            // silence after which the stream is suspended: no encoding, no traffic
+-#define HOLD_MS 30000           // silence after which the link is dropped too
++#define HOLD_MS 30000           // a call has this long to end in a connection
++#define QUIET_MS 300000         // silence after which a link that shares the radio with Wi-Fi is in question
++#define FIRST_CALL_MS 10000     // from the radio being up to the first call, so Wi-Fi joins undisturbed
++#define REST_MS 3000            // silence after the last exchange before the link is put in sniff mode
+ #define RETRY_MS 1000           // the radio is not up yet, or the headset is calling us
+ #define PAGE_TIMEOUT 0x2000     // 5 s, in 0.625 ms: how long a headset has to answer
+ static bd_addr_t s_dev, s_dev_before;
+ static volatile bool s_dev_set;
+ static bool s_dev_before_set, s_pairing;
+ static bool s_call_next;            // another headset is being let go first
+-static volatile uint32_t s_hold_until;      // the link is kept for this long without sound
++static volatile uint32_t s_hold_until;      // the link is kept this long whatever else holds
++// A connected headset stays connected. Only Wi-Fi shares the radio with it, so only then, after
++// QUIET_MS, is the host asked whether to let it go until the next sound (BluetoothQuiet=0), or is it
++// kept (1) or let go (2) without asking.
++enum { QUIET_ASK, QUIET_KEEP, QUIET_LET_GO };
++static volatile uint8_t s_quiet_rule;
++static volatile bool s_ask, s_kept, s_let_go;
++static volatile uint32_t s_connected_at;
++static uint32_t s_radio_at;
++static bool s_first_call;
+ static bool s_tone;
+ static uint8_t s_sbc_caps[] = {
+     (AVDTP_SBC_44100 << 4) | (AVDTP_SBC_48000 << 4) | AVDTP_SBC_STEREO, 0xFF, 2, 53 };
+@@ -283,9 +296,15 @@ static void log_stats(const char *when)
+           (unsigned long)st.enc_max_us, (unsigned long)st.dropped, st.loudest);
+ }
+ 
++// The network is on Wi-Fi, which has the same radio
++static bool sharing_radio()
++{
++    return !usb_eth_active() && cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) == CYW43_LINK_JOIN;
++}
++
+ static void set_encoder()
+ {
+-    bool sharing = !usb_eth_active() && cyw43_wifi_link_status(&cyw43_state, CYW43_ITF_STA) == CYW43_LINK_JOIN;
++    bool sharing = sharing_radio();
+     int pool = !sharing ? s_sbc.bitpool : btstack_min(s_sbc.bitpool, BITPOOL_WIFI);
+     s_enc = btstack_sbc_encoder_bluedroid_init_instance(&s_enc_state);
+     s_enc->configure(&s_enc_state, SBC_MODE_STANDARD, s_sbc.blocks, s_sbc.bands, s_sbc.alloc, m.rate, pool, s_sbc.mode);
+@@ -403,7 +422,32 @@ enum { WANT_NOTHING, WANT_LINK, WANT_PLAY };
+ static volatile uint8_t s_want;
+ static bool s_calling;
+ static uint32_t s_call_at;
+-static btstack_timer_source_t s_retry;
++static btstack_timer_source_t s_retry, s_rest;
++static bool s_resting;
++
++static hci_con_handle_t link_handle()
++{
++    hci_connection_t *c = hci_connection_for_bd_addr_and_type(s_dev, BD_ADDR_TYPE_ACL);
++    return c ? c->con_handle : HCI_CON_HANDLE_INVALID;
++}
++
++// Sniff mode: the two ends meet every 250-500 ms instead of all the time, which leaves the radio to
++// Wi-Fi and spares the headset's battery. Sound needs the link awake.
++static void wake_link()
++{
++    btstack_run_loop_remove_timer(&s_rest);
++    if (s_resting) gap_sniff_mode_exit(link_handle());
++}
++static void rest_link()
++{
++    btstack_run_loop_remove_timer(&s_rest);
++    btstack_run_loop_set_timer_handler(&s_rest, [](btstack_timer_source_t *) {
++        if (m.cid && !s_calling && !g_bt_audio && !s_resting && s_want != WANT_PLAY)
++            gap_sniff_mode_enter(link_handle(), 400, 800, 4, 1);
++    });
++    btstack_run_loop_set_timer(&s_rest, REST_MS);
++    btstack_run_loop_add_timer(&s_rest);
++}
+ 
+ static void call_or_drop();
+ static void call_again_later()
+@@ -437,8 +481,10 @@ static void call_or_drop()
+     }
+     if (m.cid)
+     {
++        if (s_want == WANT_PLAY) wake_link();
+         if (s_want == WANT_PLAY && !g_bt_audio) a2dp_source_start_stream(m.cid, m.seid);
+         if (s_want == WANT_LINK && g_bt_audio) a2dp_source_pause_stream(m.cid, m.seid);
++        if (s_want == WANT_LINK && !g_bt_audio) rest_link();
+         return;
+     }
+     if (s_want == WANT_PLAY && s_dev_set && !call_headset()) call_again_later();
+@@ -469,6 +515,7 @@ static void call_done()
+ {
+     s_calling = false;
+     s_away = false;
++    s_connected_at = btstack_run_loop_get_time_ms();
+     s_connected = true;
+     if (s_vol > VOL_START) s_vol = VOL_START;
+     if (s_new.used && memcmp(s_new.a, s_dev, sizeof(s_dev)) == 0)
+@@ -549,6 +596,7 @@ static void a2dp_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size
+             s_dev_set = s_calling = true;
+             s_call_at = btstack_run_loop_get_time_ms();
+             s_hold_until = s_call_at + HOLD_MS;
++            s_let_go = false;
+         }
+         m.cid = a2dp_subevent_signaling_connection_established_get_a2dp_cid(p);
+         btlog("Bluetooth: headset connected");
+@@ -597,7 +645,8 @@ static void a2dp_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size
+     case A2DP_SUBEVENT_SIGNALING_CONNECTION_RELEASED:
+         btlog("Bluetooth: headset disconnected");
+         audio_stop();
+-        s_connected = false;
++        btstack_run_loop_remove_timer(&s_rest);
++        s_connected = s_resting = false;
+         m.cid = 0;
+         if (s_call_next)
+         {
+@@ -617,6 +666,7 @@ static void headset_init()
+     gap_ssp_set_io_capability(SSP_IO_CAPABILITY_NO_INPUT_NO_OUTPUT);
+     gap_ssp_set_auto_accept(0);         // bt_event accepts the one the host asked to pair, no other
+     gap_set_page_timeout(PAGE_TIMEOUT);
++    gap_set_default_link_policy_settings(LM_LINK_POLICY_ENABLE_SNIFF_MODE);
+     gap_connectable_control(1);         // a paired headset switched on later calls us
+     hci_set_inquiry_mode(INQUIRY_MODE_RSSI_AND_EIR);
+     l2cap_init();
+@@ -671,6 +721,8 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+             bd_addr_t a;
+             gap_local_bd_addr(a);
+             btlog("Bluetooth: radio up, address %s", bd_addr_to_str(a));
++            s_radio_at = btstack_run_loop_get_time_ms();
++            s_first_call = true;
+             s_radio = RADIO_ON;
+             changed();
+         }
+@@ -679,7 +731,7 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+             btlog("Bluetooth: radio off");
+             audio_stop();
+             s_radio = RADIO_OFF;
+-            s_connected = s_calling = s_searching = false;
++            s_connected = s_calling = s_searching = s_resting = false;
+             m.cid = s_rc = 0;
+             changed();
+         }
+@@ -730,6 +782,13 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+     case HCI_EVENT_SIMPLE_PAIRING_COMPLETE:
+         btlog("Bluetooth: pairing %s", hci_event_simple_pairing_complete_get_status(p) ? "failed" : "done");
+         break;
++    case HCI_EVENT_MODE_CHANGE:             // by either end
++        if (hci_event_mode_change_get_handle(p) != link_handle()) break;
++        s_resting = hci_event_mode_change_get_mode(p) == 2;
++        btlog("Bluetooth: link %s, interval %d, status %d", s_resting ? "resting" : "awake",
++              hci_event_mode_change_get_interval(p), hci_event_mode_change_get_status(p));
++        if (s_resting && s_want == WANT_PLAY) wake_link();
++        break;
+     case GAP_EVENT_INQUIRY_COMPLETE:
+         next_name();
+         break;
+@@ -747,7 +806,7 @@ static void bt_event(uint8_t type, uint16_t channel, uint8_t *p, uint16_t size)
+ }
+ 
+ // --- the host's requests: taken by the SCSI command on core 0, done on core 1
+-enum { DO_NOTHING, DO_SEARCH, DO_PAIR, DO_FORGET, DO_USE, DO_OFF };
++enum { DO_NOTHING, DO_SEARCH, DO_PAIR, DO_FORGET, DO_USE, DO_LET_GO, DO_KEEP, DO_OFF, DO_CALL };
+ static struct { volatile uint8_t op; bd_addr_t a; } s_do;       // from the host, waiting for the radio
+ static struct { volatile uint8_t op; bd_addr_t a; } s_now;      // handed to core 1
+ 
+@@ -792,6 +851,11 @@ static void do_now()
+             s_dev_set = false;
+         }
+         break;
++    case DO_CALL:
++        if (m.cid || s_calling || !s_dev_set) break;
++        s_hold_until = btstack_run_loop_get_time_ms() + HOLD_MS;
++        if (!call_headset()) s_away = true;
++        break;
+     case DO_OFF:
+         btstack_run_loop_remove_timer(&s_retry);
+         hci_power_control(HCI_POWER_OFF);
+@@ -889,6 +953,20 @@ extern "C" void bt_volume(int v)
+     changed();
+ }
+ 
++// BluetoothQuiet=. Setting it again also takes back an earlier "stay connected".
++extern "C" void bt_quiet_rule(int v)
++{
++    s_quiet_rule = (uint8_t)(v < 0 || v > QUIET_LET_GO ? QUIET_ASK : v);
++    s_kept = false;
++    changed();
++}
++
++static void let_go()
++{
++    s_hold_until = to_ms_since_boot(get_absolute_time());
++    s_let_go = true;
++}
++
+ // After the network is up (cyw43_arch_init has run) and the SD card is mounted.
+ extern "C" void dock_sound_allow();
+ void bt_radio_init()
+@@ -900,6 +978,7 @@ void bt_radio_init()
+     s_out = (uint8_t)ini_getl("SCSI", "SoundOut", OUT_AUTO, CONFIGFILE);
+     s_tone = ini_getbool("SCSI", "BluetoothTone", 0, CONFIGFILE);
+     bt_volume(ini_getl("SCSI", "HeadsetVolume", VOL_DEFAULT, CONFIGFILE));
++    bt_quiet_rule(ini_getl("SCSI", "BluetoothQuiet", QUIET_ASK, CONFIGFILE));
+     if (s_mode <= 0) return;
+     logmsg("Bluetooth: starting the radio, free memory ", heap_free(), " bytes");
+     dock_sound_allow();
+@@ -913,20 +992,26 @@ static volatile int8_t s_power_due = -1;
+ extern "C" void bt_setting(bool power, int v)
+ {
+     if (power) s_power_due = v != 0;
+-    else { s_out = (uint8_t)(v > OUT_HEADSET ? OUT_AUTO : v); s_away = false; }
++    else { s_out = (uint8_t)(v > OUT_HEADSET ? OUT_AUTO : v); s_away = false; s_first_call = s_out == OUT_HEADSET; }
+     changed();
+ }
+ 
+-// 1Ch 53h: 7 bytes, what to do (1 search, 2 pair, 3 forget, 4 play sound on it) and the address.
++// 1Ch 53h: 7 bytes, what to do (1 search, 2 pair, 3 forget, 4 play sound on it, 5 let it go until the
++// next sound, 6 keep it connected) and the address, which 1, 5 and 6 do not use.
+ // Search and 4 switch Bluetooth on if it is off; only 4 and a pairing are remembered as "on".
+ extern "C" int bt_host_do(const uint8_t *b, int len)
+ {
++    if (len >= 7 && (b[0] == DO_LET_GO || b[0] == DO_KEEP))
++    {
++        if (b[0] == DO_KEEP) s_kept = true; else let_go();
++        return 0;
++    }
+     if (len < 7 || b[0] < DO_SEARCH || b[0] > DO_USE || s_do.op) return -1;
+     if (b[0] == DO_PAIR && find_seen(b + 1) < 0) return -1;
+     if ((b[0] == DO_USE || b[0] == DO_FORGET) && find_paired(b + 1) < 0) return -1;
+     memcpy(s_do.a, b + 1, sizeof(bd_addr_t));
+     if (b[0] == DO_PAIR) s_pair_result = PAIR_PENDING;
+-    if (b[0] == DO_USE) s_out = OUT_HEADSET;
++    if (b[0] == DO_USE) { s_out = OUT_HEADSET; s_let_go = false; }
+     __dmb();
+     s_do.op = b[0];
+     changed();
+@@ -935,8 +1020,9 @@ extern "C" int bt_host_do(const uint8_t *b, int len)
+ 
+ // 1Ch 52h: 8 bytes then 40 for each paired headset and each device found.
+ // 0: 1 Bluetooth is built in, 2 radio on, 4 starting, 8 searching, 10h headset connected,
+-//    20h playing, 40h the headset in use did not answer; 1: outcome of the last pairing (PAIR_*);
+-// 2: SoundOut; 3: paired headsets; 4: devices found; 5: headset volume, 0-100; 6-7: 0.
++//    20h playing, 40h the headset in use did not answer, 80h ask whether to let it go; 1: outcome of the last pairing (PAIR_*);
++// 2: SoundOut; 3: paired headsets; 4: devices found; 5: headset volume, 0-100;
++// 6: BluetoothQuiet; 7: 1 a connected headset shares the radio with Wi-Fi.
+ // Entry: address 6, flags (1 the headset in use), 0, name 32 with its ending zero.
+ extern "C" int bt_host_status(uint8_t *out, int max)
+ {
+@@ -959,11 +1045,14 @@ extern "C" int bt_host_status(uint8_t *out, int max)
+         e += 40; n++;
+     }
+     out[0] = (uint8_t)(1 | (s_radio == RADIO_ON ? 2 : 0) | (s_radio == RADIO_STARTING || s_power_due == 1 || s_do.op ? 4 : 0)
+-                       | (s_searching ? 8 : 0) | (s_connected ? 0x10 : 0) | (g_bt_audio ? 0x20 : 0) | (s_away ? 0x40 : 0));
++                       | (s_searching ? 8 : 0) | (s_connected ? 0x10 : 0) | (g_bt_audio ? 0x20 : 0) | (s_away ? 0x40 : 0) | (s_ask ? 0x80 : 0));
+     out[1] = s_pair_result; out[2] = s_out; out[3] = (uint8_t)np; out[4] = (uint8_t)n; out[5] = s_vol;
++    out[6] = s_quiet_rule; out[7] = s_connected && sharing_radio();
+     return (int)(e - out);
+ }
+ 
++extern "C" bool bt_headset_set();
++
+ // Core 0, main loop, no SCSI command running
+ static void host_poll()
+ {
+@@ -978,6 +1067,16 @@ static void host_poll()
+         return;
+     }
+     uint8_t op = s_do.op;
++    // Called once when the radio is up or the host picks the headset, so whether the headset is there is known before the host's
++    // first sound rather than 5 s into it
++    if (!op && s_first_call && s_radio == RADIO_ON && now - s_radio_at > FIRST_CALL_MS && !s_now.op)
++    {
++        s_first_call = false;
++        if (s_out != OUT_HEADSET || !bt_headset_set()) return;
++        s_now.op = DO_CALL;
++        async_context_set_work_pending(&s_ctx.core, &s_do_worker);
++        return;
++    }
+     if (op == DO_FORGET)
+     {
+         int i = find_paired(s_do.a);
+@@ -1047,6 +1146,10 @@ static void wifi_give_way()
+ // (or a dock), so that Windows takes another sound device
+ extern "C" bool bt_headset_set() { return s_radio != RADIO_OFF && s_dev_set && !s_away && s_out != OUT_DOCK; }
+ 
++// The headset is the host's choice and is not there. Another sound card comes before the dock then,
++// and only the host's driver knows whether it has one.
++extern "C" bool bt_headset_away() { return s_out == OUT_HEADSET && !bt_headset_set() && !s_do.op && s_power_due != 1; }
++
+ // Core 0, every pass of the main loop
+ extern "C" void bt_lane_poll(void)
+ {
+@@ -1066,10 +1169,10 @@ extern "C" void bt_lane_poll(void)
+         s_lq_tail = s_lq_tail + 1;
+     }
+     static bool marked = true;
+-    bool busy = g_bt_audio || s_want || s_radio == RADIO_STARTING || to_ms_since_boot(get_absolute_time()) < SETTLED_MS;
++    bool busy = g_bt_audio || s_want == WANT_PLAY || s_radio == RADIO_STARTING || to_ms_since_boot(get_absolute_time()) < SETTLED_MS;
+     if (busy != marked) { marked = busy; mark(busy); }
+     wifi_give_way();
+-    if (s_radio != RADIO_ON) { g_bt_target = false; s_want = WANT_NOTHING; return; }
++    if (s_radio != RADIO_ON) { g_bt_target = s_ask = false; s_want = WANT_NOTHING; return; }
+ 
+     // The longest gap between main-loop passes while the headset plays: what the lane is to keep short
+     static uint32_t last_us, gap_us;
+@@ -1088,8 +1191,17 @@ extern "C" void bt_lane_poll(void)
+     bool target = bt_headset_set() && (s_out == OUT_HEADSET || !dock_sound_up());
+     g_bt_target = target;
+     uint32_t idle = target ? dock_sound_idle_ms() : UINT32_MAX;
+-    bool hold = (int32_t)(s_hold_until - to_ms_since_boot(get_absolute_time())) > 0;
+-    uint8_t want = idle < PLAY_MS ? WANT_PLAY : (idle < HOLD_MS && s_want) || hold ? WANT_LINK : WANT_NOTHING;
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    bool hold = (int32_t)(s_hold_until - now) > 0;
++    if (idle < PLAY_MS) s_let_go = false;
++
++    uint32_t linked = now - s_connected_at;
++    bool shared = target && s_connected && idle > QUIET_MS && (int32_t)linked > QUIET_MS && sharing_radio();
++    if (shared && s_quiet_rule == QUIET_LET_GO && !s_let_go) let_go();
++    bool ask = shared && s_quiet_rule == QUIET_ASK && !s_kept && !s_let_go;
++    if (ask != s_ask) { s_ask = ask; changed(); }
++
++    uint8_t want = idle < PLAY_MS ? WANT_PLAY : hold || (target && s_connected && !s_let_go) ? WANT_LINK : WANT_NOTHING;
+     if (want != s_want)
+     {
+         s_want = want;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+index b60b7c6d..c8e6d12f 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+@@ -22,10 +22,11 @@ static bool key_secret(const char *k, int n)
+ }
+ 
+ // Settings the host may set: switches and the headset's address, never anything that moves a disk
+-static const char *const s_settable[] = { "Bluetooth", "BluetoothTone", "BluetoothDevice", "DockSound", "SoundOut", "HeadsetVolume", "Debug", "Wired", "WiFi" };
++static const char *const s_settable[] = { "Bluetooth", "BluetoothTone", "BluetoothDevice", "DockSound", "SoundOut", "HeadsetVolume", "BluetoothQuiet", "Debug", "Wired", "WiFi" };
+ extern bool g_net_wired_off, g_net_wifi_off;
+ extern "C" __attribute__((weak)) void bt_setting(bool power, int v) { (void)power; (void)v; }
+ extern "C" __attribute__((weak)) void bt_volume(int v) { (void)v; }
++extern "C" __attribute__((weak)) void bt_quiet_rule(int v) { (void)v; }
+ 
+ extern "C" bool settings_name_protected(const char *name)
+ {
+@@ -89,9 +90,11 @@ extern "C" int settings_set(const uint8_t *in, int len)
+     bool net = strcasecmp(buf, "Wired") == 0 || strcasecmp(buf, "WiFi") == 0;
+     bool bt = strcasecmp(buf, "Bluetooth") == 0 || strcasecmp(buf, "SoundOut") == 0;
+     bool vol = strcasecmp(buf, "HeadsetVolume") == 0;
+-    bool live = net || bt || vol;
++    bool quiet = strcasecmp(buf, "BluetoothQuiet") == 0;
++    bool live = net || bt || vol || quiet;
+     if (ok && net) *(strcasecmp(buf, "Wired") == 0 ? &g_net_wired_off : &g_net_wifi_off) = (val[0] == '0');
+     if (ok && vol) bt_volume(atoi(val));
++    if (ok && quiet) bt_quiet_rule(atoi(val));
+     if (ok && bt) bt_setting(strcasecmp(buf, "Bluetooth") == 0, atoi(val));
+     logmsg("Settings: ", buf, " = ", val, !ok ? " from the host, write failed" : live ? " from the host, applied" : " from the host, applies at the next start");
+     return ok ? 0 : -1;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index f9b0963b..e542bef0 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1109,6 +1109,7 @@ extern "C" void dock_sound_allow() { if (s_snd_enabled <= 0) s_snd_enabled = 2;
+ 
+ // A headset is set up, so sound may have somewhere to go without the dock (bt_radio.cpp)
+ extern "C" __attribute__((weak)) bool bt_headset_set() { return false; }
++extern "C" __attribute__((weak)) bool bt_headset_away() { return false; }
+ 
+ // With neither dock nor headset the sound is played into nothing at its own speed: a program waits
+ // for its buffers to be played and would wait for ever. A headset gets time to connect first.
+@@ -1519,12 +1520,13 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+                       | (pr_stuck ? 0x80 : 0));
+     memcpy(s + 46, &pr_total, 4);
+     // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing,
+-    // 10h a usable sound chip attached), features (1: state changes are reported, DAYNAPORT_STATE_EVENT),
++    // 10h a usable sound chip attached, 20h a headset is chosen and is not there), features (1: state changes are reported, DAYNAPORT_STATE_EVENT),
+     // source frames played, short packets
+     uint16_t sf = (uint16_t)(SNDRING - 1 - (snd_used() < SNDRING ? snd_used() : SNDRING - 1));
+     memcpy(s + 52, &sf, 2);
+     s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
+-                      | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0));
++                      | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0)
++                      | (bt_headset_away() ? 0x20 : 0));
+     s[55] = 1;
+     uint32_t pl = s_splayed, un = s_sunder;
+     memcpy(s + 56, &pl, 4);
+-- 
+2.56.0.windows.4
+

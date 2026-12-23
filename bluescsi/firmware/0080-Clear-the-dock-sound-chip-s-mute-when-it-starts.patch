@@ -1,0 +1,74 @@
+From 5436160e5ed0672dd0bf8ce95f04c5c4ef1823cb Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Wed, 23 Dec 2026 11:29:46 +0000
+Subject: [PATCH 80/82] Clear the dock sound chip's mute when it starts
+
+Its mute state at power-up is not documented.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 29 +++++++++++++++++++++++
+ 1 file changed, 29 insertions(+)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index e542bef0..c385887f 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1010,6 +1010,8 @@ static struct {
+     uint8_t channels, subframe, bits, nfreq;
+     bool freq_48k, freq_ctl;    // 48 kHz offered; the endpoint takes a sampling-rate request
+     bool usable, up, busy, repeat;
++    uint8_t unit;               // the speaker's volume and mute unit, 0 if it has none
++    bool mute_ctl;
+     uint32_t setup_at;
+     uint32_t seen_at;           // ms since boot the main loop first saw it attached
+     uint8_t tries;              // set-ups started
+@@ -1218,11 +1220,26 @@ static void snd_setup_done(bool ok, const uint8_t *d, uint16_t len)
+     snd_start();
+ }
+ 
++// The chip's state at power-up is not documented (docs/dock_chips_research_2026_12_18.md in the
++// project repository), so mute is always cleared. A refusal changes nothing.
++static void snd_unmute_done(bool ok, const uint8_t *d, uint16_t len)
++{
++    (void)d; (void)len;
++    dlog("Sound: unit %u unmute %s", snd.unit, ok ? "done" : "refused");
++}
++static void snd_unmute(void)
++{
++    static const uint8_t off = 0;
++    if (snd.unit && snd.mute_ctl)
++        cq_add(snd.daddr, 0x21, 0x01, 0x0100, (uint16_t)(snd.unit << 8 | snd.itf_ac), &off, 1, snd_unmute_done);
++}
++
+ // Select the streaming alternate setting, then the rate if the endpoint takes one. A device that
+ // offers 48 kHz alone is not asked: a refused request is avoided where it is not needed.
+ static void snd_setup(void)
+ {
+     static const uint8_t rate[3] = { SND_RATE & 0xFF, (SND_RATE >> 8) & 0xFF, SND_RATE >> 16 };
++    snd_unmute();
+     bool ok = snd.nfreq > 1 && snd.freq_ctl
+         ? cq_add(snd.daddr, 0x01, TUSB_REQ_SET_INTERFACE, snd.alt, snd.itf_as, NULL, 0, NULL)
+           && cq_add(snd.daddr, 0x22, 0x01, 0x0100, snd.ep_out, rate, 3, snd_setup_done)
+@@ -1257,6 +1274,18 @@ static uint16_t snd_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t co
+     uint8_t const *p = (uint8_t const *)itf, *end = p + max_len, *claimed_end = p;
+     uint8_t cur_itf = 0, cur_alt = 0, cur_sub = 0;
+     bool found = false, in_candidate = false;
++    uint8_t speaker_from = 0;   // the unit that feeds the speaker: its volume control, if it has one
++    for (uint8_t const *q = p; q < end && q[0] >= 2 && q + q[0] <= end; q = tu_desc_next(q))
++        if (q[1] == 0x24 && q[0] >= 9 && q[2] == 0x03 && q[5] == 0x03) speaker_from = q[7];
++    for (uint8_t const *q = p; q < end && q[0] >= 2 && q + q[0] <= end; q = tu_desc_next(q))
++    {
++        if (q[1] == TUSB_DESC_INTERFACE && ((tusb_desc_interface_t const *)q)->bInterfaceSubClass != 1) break;
++        if (q[1] == 0x24 && q[0] >= 7 && q[2] == 0x06 && speaker_from && q[3] == speaker_from)
++        {
++            snd.unit = q[3];
++            snd.mute_ctl = q[6] & 1;
++        }
++    }
+     for (; p < end && p[0] >= 2 && p + p[0] <= end; p = tu_desc_next(p))
+     {
+         uint8_t type = tu_desc_type(p);
+-- 
+2.56.0.windows.4
+
