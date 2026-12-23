@@ -6,13 +6,32 @@ Card agent: `v9xctl.ps1 -Host 192.168.68.71 -ConnectTimeoutSeconds 60`; settle f
 
 On the 5160: firmware `btui16` (patches 0083-0088), `DNTRAY.EXE`, `DOCKSND.VXD/.DRV` of 12-23, all as published in `dist/`.
 
-## 1. First, with the owner at the machine
+## 1. Owner's checks
 
-1. Headset on (all can be driven from the desk; Forget needs pairing mode by hand): play `COUNT2.WAV` again, alone and then with
-   programs starting - on 12-23 the radio held up once for 222 ms (docs/captures/2026-12-23_headset/README.md). Then the Windows
-   start-up sound (tiny gaps before), signal far away, Bluetooth off while connected, Forget.
-2. Dock unplugged: boot, a sound, a print to `DOCK:`; volume steps; the clock's speaker icon.
-3. MicroWeb+ on screen with the simplified pages.
+From the desk, Claude driving:
+
+- [ ] Headset: `COUNT2.WAV` alone, then with programs starting (groups of 1 to 6, then two single tones). On 12-23 the radio held
+  up once for 222 ms; the owner may have miscounted (docs/captures/2026-12-23_headset/README.md)
+- [ ] Headset: Windows start-up sound, tiny gaps gone?
+- [ ] Headset: signal far away; Bluetooth off while connected; Forget, then pair again (pairing mode by hand)
+- [ ] Router: port forwarding page, nothing to the 5160
+
+At the 5160:
+
+- [ ] Dock unplugged: boot, a sound, a print to `DOCK:`; each gives an error, none hangs
+- [ ] Volume steps and the clock's speaker icon
+- [ ] MicroWeb+ on screen with the simplified pages; the same in IE
+- [ ] Sound while a page prints (one sheet)
+- [ ] Tray: one Wi-Fi join with the key; bars with Wi-Fi not connected
+- [ ] Cold start (power off): Wi-Fi joins first time, dock ports all up
+- [ ] SIV: File > Save Local
+- [ ] Graphics trip, eyes on the monitor: X45, B2-B5, X50/X51, X18/X31, X30
+
+Decisions, none urgent:
+
+- [ ] T130X larger disk requests: about 3-8 % on large reads, but touches every BlueSCSI device
+- [ ] Screenshots sent in strips by the remote agent instead of a 1.4 MB file (X54)
+- [ ] Wording of the BlueSCSI upstream offer (LUN patch first)
 
 ## 2. Done 12-23
 
@@ -37,3 +56,15 @@ On the 5160: firmware `btui16` (patches 0083-0088), `DNTRAY.EXE`, `DOCKSND.VXD/.
 ## 5. Then
 
 Retro for the 12-23 batch (Sonnet) is owed. Then the running order in `docs/worklist.md`: shared RAM pools, T130X waits, a DOS way to update.
+
+## 6. Work list count, 12-23
+
+96 open: 8 now (running order 1-3), 49 next, 39 later. 122 done since the list was rebuilt on 12-02. 8 GitHub issues open.
+
+| Date | Open | Done |
+|---|---|---|
+| 12-06 | 77 | 86 |
+| 12-13 | 94 | 96 |
+| 12-18 | 109 | 102 |
+| 12-20 | 100 | 112 |
+| 12-23 | 96 | 122 |
