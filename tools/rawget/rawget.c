@@ -2,7 +2,7 @@
  * BlueSCSI proxy's request forms from the 5160 (a browser that does no TLS of its own asks
  * the proxy for "GET https://host/path").
  *
- *   RAWGET <ip> <port> <request-target> <outfile>
+ *   RAWGET <ip> <port> <request-target> <outfile> [1.1 [user-agent]]
  *
  * Prints the status line and the byte count. Winsock 1.1, so it runs on Windows 95 as shipped. */
 
@@ -26,7 +26,7 @@ static void out( const char *s )
 
 void entry( void )
 {
-    char               *cmd = GetCommandLineA(), *argv[6], line[600];
+    char               *cmd = GetCommandLineA(), *argv[7], line[600];
     int                 argc = 0, n, total = 0, i;
     WSADATA             wsa;
     SOCKET              s;
@@ -35,7 +35,7 @@ void entry( void )
     DWORD               w;
 
     /* Program name may be quoted; split the rest on spaces. */
-    while( *cmd && argc < 6 )
+    while( *cmd && argc < 7 )
     {
         while( *cmd == ' ' ) cmd++;
         if( !*cmd ) break;
@@ -44,7 +44,7 @@ void entry( void )
         else while( *cmd && *cmd != ' ' ) cmd++;
         if( *cmd ) *cmd++ = 0;
     }
-    if( argc < 5 ) { out( "usage: RAWGET <ip> <port> <request-target> <outfile> [1.1]\r\n" ); ExitProcess( 2 ); }
+    if( argc < 5 ) { out( "usage: RAWGET <ip> <port> <request-target> <outfile> [1.1 [user-agent]]\r\n" ); ExitProcess( 2 ); }
     if( WSAStartup( MAKEWORD( 1, 1 ), &wsa ) != 0 ) { out( "no winsock\r\n" ); ExitProcess( 3 ); }
 
     s = socket( AF_INET, SOCK_STREAM, 0 );
@@ -54,8 +54,8 @@ void entry( void )
     if( connect( s, (struct sockaddr *)&a, sizeof( a ) ) != 0 ) { out( "connect failed\r\n" ); ExitProcess( 4 ); }
 
     /* 1.1 asks as MicroWeb does: the proxy must then mark the reply's end itself */
-    n = wsprintfA( line, "GET %s HTTP/%s\r\nUser-Agent: RAWGET\r\nConnection: close\r\n\r\n", argv[3],
-                   argc > 5 ? argv[5] : "1.0" );
+    n = wsprintfA( line, "GET %s HTTP/%s\r\nUser-Agent: %s\r\nConnection: close\r\n\r\n", argv[3],
+                   argc > 5 ? argv[5] : "1.0", argc > 6 ? argv[6] : "RAWGET" );
     send( s, line, n, 0 );
 
     f = CreateFileA( argv[4], GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL );

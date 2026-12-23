@@ -5,7 +5,7 @@ the status line and byte count. It tests the BlueSCSI proxy's request forms from
 agent's own `download` cannot, because it only fetches directly.
 
 ```
-RAWGET <ip> <port> <request-target> <outfile> [1.1]
+RAWGET <ip> <port> <request-target> <outfile> [1.1 [user-agent]]
 RAWGET 172.31.86.1 8080 https://example.com/ C:\WINDOWS\TEMP\R1.TXT
 ```
 

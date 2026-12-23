@@ -16,11 +16,15 @@
  * searches for, pairs and forgets headsets. The BlueSCSI is one wave device to Windows, so the dock
  * or the headset behind it is chosen by command. WINMM is loaded only while it is needed.
  *
+ * "Update BlueSCSI" sends a firmware file to the SD card. The BlueSCSI checks what arrived and only
+ * then gives it the name its bootloader flashes, so a transfer that breaks off changes nothing.
+ *
  * No C runtime: Windows 95 has no MSVCRT.DLL. */
 
 #define _WIN32_IE 0x0300
 #include <windows.h>
 #include <shellapi.h>
+#include <commdlg.h>
 #include <mmsystem.h>
 
 #define IOCTL_LIST      1
@@ -55,8 +59,9 @@
 #define BT_PAIR         2
 #define BT_FORGET       3
 #define BT_USE          4
+#define SIGNAL_WEAK     -70     /* below this the headset's signal is called weak, */
+#define SIGNAL_POOR     -80     /* and below this very weak */
 #define BT_LET_GO       5       /* disconnect until the next sound */
-#define BT_KEEP         6       /* stay connected although Wi-Fi shares the radio */
 #define BT_MAX          12
 #define BT_LEN          (8 + 40 * BT_MAX)
 #define BTF_BUILT_IN    0x01
@@ -65,7 +70,6 @@
 #define BTF_SEARCHING   0x08
 #define BTF_CONNECTED   0x10
 #define BTF_AWAY        0x40    /* the headset in use did not answer its last call */
-#define BTF_ASK         0x80    /* quiet for 5 minutes and sharing the radio with Wi-Fi: ask what to do */
 
 #define WM_TRAY         (WM_APP + 1)
 #define WM_DONE         (WM_APP + 2)
@@ -73,8 +77,9 @@
 #define ID_SCAN         101
 #define ID_WIRED        102
 #define ID_WIFI         103
+#define ID_UPDATE       104
 #define ID_NET          200
-#define ID_WAVE         300     /* + device number */
+#define ID_WAVE         300     /* + device number; from here up all are sound_choice()'s */
 #define ID_DOCK         330
 #define ID_USE          340     /* + index in bt[], as the next two */
 #define ID_FORGET       360
@@ -84,10 +89,14 @@
 #define ID_BTVOL        410     /* + index in vol_step */
 #define ID_TEST         420
 #define ID_LETGO        421
-#define ID_ASK          422
+#define UPD_CHUNK       8192    /* sent in one command, a multiple of 512, 16 KB at most for DAYNAIOS */
+#define UPD_MIN         (128 * 1024)    /* the bootloader's part alone */
+#define UPD_MAX         (1024 * 1024)
+#define UPD_NAME        "update.tmp"    /* the name the firmware's "INST" command looks for */
 #define REFRESH_MS      30000
 
-enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH, JOB_BT, JOB_SOUND, JOB_TEST, JOB_QUIET };
+enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH, JOB_BT, JOB_SOUND, JOB_TEST,
+       JOB_VERSION, JOB_SEND, JOB_RESTART };
 
 typedef struct {
     char ssid[65];
@@ -106,6 +115,9 @@ enum { JOIN_NONE, JOIN_PENDING, JOIN_OK, JOIN_BADAUTH, JOIN_NONET, JOIN_FAIL };
 
 static HANDLE   ios = INVALID_HANDLE_VALUE, net = INVALID_HANDLE_VALUE, job_event, state_event;
 static DWORD    dcb;
+static DWORD    dcb_alt;            /* that other LU, 0: none */
+static DWORD    dcb_file;           /* where files are sent: another LU of the BlueSCSI's ID if there is one,
+                                     * as commands to the DaynaPORT's own LU wait behind its parked READ */
 static HWND     wnd;
 static NOTIFYICONDATAA nid;
 static HICON    icons[7][3][3];     /* network picture (0-4 bars by signal, 5 paused, 6 wired),
@@ -128,7 +140,7 @@ static int      dock_up, dock_att, headset, fw_events;
 /* Bluetooth: paired headsets first, then the ones a search found */
 typedef struct { BYTE addr[6], in_use; char name[32]; } HEADSET;
 static HEADSET  bt[BT_MAX];
-static int      bt_flags, bt_pair, bt_out, bt_paired, bt_n, bt_vol, bt_quiet, bt_shared;
+static int      bt_flags, bt_pair, bt_out, bt_paired, bt_n, bt_vol, bt_signal, bt_shared, bt_held;
 static const BYTE vol_step[5] = { 100, 75, 50, 35, 20 };
 enum { PAIR_NONE, PAIR_PENDING, PAIR_OK, PAIR_FAILED, PAIR_NO_ANSWER };
 enum { OUT_AUTO, OUT_DOCK, OUT_HEADSET };
@@ -143,6 +155,13 @@ static DWORD    scan_tick;
 static char     last_error[96];
 
 static BYTE     ibuf[HDR + 1024], obuf[HDR + 1024];
+
+/* Updating the BlueSCSI */
+static char     upd_file[MAX_PATH];
+static char     upd_board[32], upd_now[64], upd_new[64];    /* its board, its version, the file's */
+static DWORD    upd_size, upd_crc;
+static int      upd_pct = -1;       /* sent so far, -1: no update going on */
+static int      upd_ok;             /* the last update job's outcome */
 
 void *memset( void *d, int c, unsigned n )
 {
@@ -188,6 +207,117 @@ static int wifi( BYTE sub, int dir, DWORD len, const BYTE *out )
     return( exec( cdb, dir, len, out ) );
 }
 
+/* One BlueSCSI Toolbox command with `buf` = header + data; data bytes or -1. The firmware takes
+ * 10-byte CDBs up to DAh, 6 above. */
+static int toolbox( const BYTE *cdb, int dir, DWORD len, BYTE *buf, DWORD secs )
+{
+    DWORD got = 0;
+
+    memset( buf, 0, HDR );
+    *(DWORD *)&buf[0] = dcb_file;
+    buf[4] = cdb[0] > 0xDA ? 6 : 10;
+    buf[5] = (BYTE)dir;
+    *(DWORD *)&buf[8] = len;
+    *(DWORD *)&buf[12] = secs;
+    memcpy( &buf[16], cdb, 10 );
+    if( !DeviceIoControl( ios, IOCTL_EXEC, buf, HDR + (dir == 2 ? len : 0), obuf,
+                          HDR + (dir == 1 ? len : 0), &got, NULL ) ) return( -1 );
+    if( obuf[2] != 0x01 && obuf[2] != 0x12 ) return( -1 );     /* SRB status */
+    return( (int)got - HDR );
+}
+
+/* The board name and the running version; 0 from firmware that cannot be updated from here */
+static int get_version( char *now )
+{
+    static const BYTE cdb[10] = { 0xDB, 'V', 'E', 'R', 'S' };
+
+    dcb_file = dcb_alt;
+    if( !dcb_file || toolbox( cdb, 1, 96, ibuf, 5 ) < 96 ) {
+        dcb_file = dcb;
+        if( toolbox( cdb, 1, 96, ibuf, 5 ) < 96 ) return( 0 );
+    }
+    memcpy( upd_board, &obuf[HDR], 31 );
+    memcpy( now, &obuf[HDR + 32], 63 );
+    upd_board[31] = now[63] = 0;
+    return( upd_board[0] != 0 );
+}
+
+static DWORD crc32( DWORD crc, const BYTE *p, DWORD n )
+{
+    int i;
+
+    while( n-- ) {
+        crc ^= *p++;
+        for( i = 0; i < 8; i++ ) crc = crc & 1 ? crc >> 1 ^ 0xEDB88320 : crc >> 1;
+    }
+    return( crc );
+}
+
+/* Sends upd_file and has the BlueSCSI check it. The menu keeps working meanwhile. */
+static void do_send( void )
+{
+    static const BYTE prep[10] = { 0xD3 }, end[10] = { 0xD5 };
+    BYTE  *b = (BYTE *)GlobalAlloc( GMEM_FIXED, HDR + UPD_CHUNK );
+    HANDLE f = CreateFileA( upd_file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL );
+    DWORD  at = 0, n, crc = 0xFFFFFFFF;
+    const char *why = NULL;
+
+    upd_ok = 0;
+    if( !b || f == INVALID_HANDLE_VALUE ) why = "The file could not be opened again.";
+    if( !why ) {
+        memset( &b[HDR], 0, 33 );
+        lstrcpyA( (char *)&b[HDR], UPD_NAME );
+        if( toolbox( prep, 2, 33, b, 10 ) < 0 ) why = "The BlueSCSI's SD card cannot be written.";
+    }
+    while( !why && at < upd_size ) {
+        BYTE cdb[10] = { 0xD4, 0, 0, (BYTE)(at >> 25), (BYTE)(at >> 17), (BYTE)(at >> 9), 0, 0, 0, 0 };
+
+        if( !ReadFile( f, &b[HDR], UPD_CHUNK, &n, NULL ) || !n ) {
+            why = "The file could not be read to its end.";
+            break;
+        }
+        crc = crc32( crc, &b[HDR], n );
+        cdb[1] = (BYTE)(n >> 8);
+        cdb[2] = (BYTE)n;
+        if( toolbox( cdb, 2, n, b, 10 ) < 0 ) why = "The transfer to the BlueSCSI broke off.";
+        at += n;
+        if( upd_pct != (int)(at / (upd_size / 100)) && at < upd_size ) {
+            upd_pct = at / (upd_size / 100);
+            if( upd_pct % 5 == 0 ) PostMessageA( wnd, WM_DONE, JOB_NONE, 0 );   /* shows it in the tip */
+        }
+    }
+    if( b ) toolbox( end, 0, 0, b, 10 );
+    if( !why && ~crc != upd_crc ) why = "The file changed while it was sent.";
+    if( !why ) {
+        static const BYTE inst[10] = { 0xDB, 'I', 'N', 'S', 'T' };
+        for( n = 0; n < 4; n++ ) b[HDR + n] = (BYTE)(upd_crc >> (24 - 8 * n));
+        if( toolbox( inst, 2, 4, b, 30 ) < 0 ) why = "The BlueSCSI refused the file: damaged on the way, or not for this board.";
+    }
+    if( f != INVALID_HANDLE_VALUE ) CloseHandle( f );
+    if( b ) GlobalFree( b );
+    upd_pct = -1;
+    upd_ok = !why;
+    if( why ) lstrcpyA( last_error, why );
+}
+
+static void do_info( void );
+
+/* Restarts the BlueSCSI, which flashes the file, and waits until it answers again */
+static void do_restart( void )
+{
+    static const BYTE cdb[10] = { 0xDB, 'B', 'O', 'O', 'T' };
+    int i;
+
+    upd_ok = 0;
+    if( toolbox( cdb, 0, 0, ibuf, 5 ) < 0 ) return;
+    Sleep( 20000 );
+    for( i = 0; i < 25 && !upd_ok; i++ ) {
+        Sleep( 4000 );
+        upd_ok = get_version( upd_now );
+    }
+    do_info();
+}
+
 static void get_entry( NET *n, const BYTE *e )
 {
     memcpy( n->ssid, e, 64 );
@@ -196,6 +326,14 @@ static void get_entry( NET *n, const BYTE *e )
     n->channel = e[71];
     n->flags = e[72];
     n->state = e[73];
+}
+
+/* NULL: not known. Sound that is being held up counts for more than the figure. */
+static const char *signal_name( void )
+{
+    if( !(bt_flags & BTF_CONNECTED) || bt_signal == 127 ) return( NULL );
+    if( bt_signal < SIGNAL_POOR ) return( "very weak" );
+    return( bt_held || bt_signal < SIGNAL_WEAK ? "weak" : "good" );
 }
 
 static void bt_info( void )
@@ -210,8 +348,9 @@ static void bt_info( void )
     bt_pair = b[1];
     bt_out = b[2];
     bt_vol = b[5];                      /* 0: firmware without a headset volume */
-    bt_quiet = b[6];                    /* BluetoothQuiet: 0 ask, 1 stay connected, 2 disconnect */
+    bt_signal = (signed char)b[6];      /* as the radio reports it; 127: not known */
     bt_shared = b[7] & 1;
+    bt_held = b[7] & 2;                 /* sound was held up in the last 30 s */
     for( i = 0; i < b[3] + b[4]; i++ ) {
         const BYTE *e = &b[8 + 40 * i];
         memcpy( bt[i].addr, e, 6 );
@@ -442,9 +581,10 @@ static DWORD WINAPI worker( LPVOID unused )
         case JOB_SWITCH: do_switch(); break;
         case JOB_BT:     do_bt(); do_info(); break;
         case JOB_SOUND:  do_sound(); break;
-        case JOB_QUIET:  if( switch_req[0] ) wifi( SETTING_SET, 2, lstrlenA( switch_req ), (const BYTE *)switch_req );
-                         do_bt(); do_info(); break;
         case JOB_TEST:  do_test(); do_info(); break;
+        case JOB_VERSION: upd_ok = get_version( upd_now ); break;
+        case JOB_SEND:  do_send(); break;
+        case JOB_RESTART: do_restart(); break;
         }
         InterlockedExchange( (LONG *)&busy, 0 );
         PostMessageA( wnd, WM_DONE, job, 0 );
@@ -548,7 +688,7 @@ static void update_tray( void )
     static const char *const dev[3] = { "serial", "printer", "sound" };
     int  level = paused ? 5 : wired ? 6 : linked ? bars( cur.rssi ) : 0;
     int  blue = paused ? BLUE_OFF : headset || (bt_flags & BTF_CONNECTED) ? BLUE_HEADSET : bt_flags & BTF_ON ? BLUE_ON : BLUE_OFF, dot = paused ? 0 : dock_dot(), i, n;
-    char extra[40];
+    char extra[56];
 
     if( !icons[level][blue][dot] ) icons[level][blue][dot] = make_icon( level, blue, dot );
     nid.hIcon = icons[level][blue][dot];
@@ -561,7 +701,9 @@ static void update_tray( void )
     else wsprintfA( nid.szTip, "DaynaPORT: no network" );
     /* The tip holds 63 characters: the dock's devices that are down, else just "dock" */
     extra[0] = 0;
-    if( dot == 2 ) {
+    if( upd_pct >= 0 ) {
+        wsprintfA( nid.szTip, "Updating BlueSCSI: %d%% sent", upd_pct );
+    } else if( dot == 2 ) {
         lstrcpyA( extra, ", dock: no" );
         for( i = n = 0; i < 3; i++ )
             if( (dock_att & ~dock_up) & (1 << i) ) {
@@ -569,7 +711,8 @@ static void update_tray( void )
                 lstrcatA( extra, dev[i] );
             }
     } else if( dot == 1 ) lstrcpyA( extra, ", dock" );
-    if( blue ) lstrcatA( extra, blue == BLUE_HEADSET ? ", headset" : ", Bluetooth" );
+    if( blue && upd_pct < 0 ) lstrcatA( extra, blue == BLUE_HEADSET ? ", headset" : ", Bluetooth" );
+    if( blue == BLUE_HEADSET && signal_name() && upd_pct < 0 ) wsprintfA( extra + lstrlenA( extra ), " %s", signal_name() );
     if( lstrlenA( nid.szTip ) + lstrlenA( extra ) < (int)sizeof( nid.szTip ) ) lstrcatA( nid.szTip, extra );
     /* started before the taskbar existed, or Explorer restarted: the icon is not there to modify */
     if( !Shell_NotifyIconA( NIM_MODIFY, &nid ) ) Shell_NotifyIconA( NIM_ADD, &nid );
@@ -741,11 +884,16 @@ static void bt_menu( HMENU m )
                  bt_flags & BTF_STARTING ? "Bluetooth (starting)" : "&Bluetooth" );
     AppendMenuA( s, MF_STRING | gray | (bt_flags & BTF_SEARCHING ? MF_GRAYED : 0), ID_BTSEARCH,
                  bt_flags & BTF_SEARCHING ? "Searching..." : "&Search for headsets (20 s)" );
-    if( bt_flags & BTF_CONNECTED )
-        AppendMenuA( s, MF_STRING | gray, ID_LETGO, bt_shared ? "&Disconnect until the next sound (frees Wi-Fi)"
-                                                              : "&Disconnect until the next sound" );
-    if( bt_paired )
-        AppendMenuA( s, MF_STRING | gray | (bt_quiet ? 0 : MF_CHECKED), ID_ASK, "&Ask when a quiet headset slows Wi-Fi" );
+    if( bt_flags & BTF_CONNECTED ) {
+        AppendMenuA( s, MF_STRING | gray, ID_LETGO, "&Disconnect until the next sound" );
+        AppendMenuA( s, MF_SEPARATOR, 0, NULL );
+        if( signal_name() ) {
+            wsprintfA( line, "Headset signal: %s (%d)", signal_name(), bt_signal );
+            AppendMenuA( s, MF_STRING | MF_GRAYED, 0, line );
+        }
+        if( bt_shared )
+            AppendMenuA( s, MF_STRING | MF_GRAYED, 0, "Sharing the radio with Wi-Fi: sound may skip during downloads" );
+    }
     if( bt_n > bt_paired ) AppendMenuA( s, MF_SEPARATOR, 0, NULL );
     for( i = bt_paired; i < bt_n; i++ ) {
         wsprintfA( line, "Pair with %.31s", bt[i].name );
@@ -823,9 +971,6 @@ static int sound_choice( int cmd )
     } else if( cmd == ID_LETGO ) {
         ask_bt( BT_LET_GO, NULL );
         start( JOB_BT );
-    } else if( cmd == ID_ASK ) {
-        lstrcpyA( switch_req, bt_quiet ? "BluetoothQuiet=0" : "BluetoothQuiet=1" );
-        start( JOB_SWITCH );
     } else if( cmd == ID_TEST ) {
         start( JOB_TEST );
     } else if( cmd == ID_BTSEARCH ) {
@@ -836,62 +981,12 @@ static int sound_choice( int cmd )
     return( 1 );
 }
 
-/* The headset has been quiet for 5 minutes and Wi-Fi shares its radio. It may be the only sound this PC
- * has, so the choice is the user's. The answer is sent as soon as the worker is free. */
-static HWND ask_wnd;
-
-static LRESULT CALLBACK ask_proc( HWND h, UINT m, WPARAM w, LPARAM l )
-{
-    if( m == WM_CLOSE ) { m = WM_COMMAND; w = IDCANCEL; }
-    if( m == WM_COMMAND && (LOWORD( w ) == IDOK || LOWORD( w ) == IDCANCEL) ) {
-        int go = LOWORD( w ) == IDOK;
-        if( busy ) { MessageBeep( 0 ); return( 0 ); }       /* still reading the BlueSCSI's state */
-        switch_req[0] = 0;
-        if( SendDlgItemMessageA( h, 11, BM_GETCHECK, 0, 0 ) == BST_CHECKED )
-            lstrcpyA( switch_req, go ? "BluetoothQuiet=2" : "BluetoothQuiet=1" );
-        ask_bt( (BYTE)(go ? BT_LET_GO : BT_KEEP), NULL );
-        ask_wnd = NULL;
-        DestroyWindow( h );
-        start( JOB_QUIET );
-        return( 0 );
-    }
-    return( DefWindowProcA( h, m, w, l ) );
-}
-
-static void ask_quiet( void )
-{
-    static const struct { const char *cls, *text; DWORD style; int x, y, w, h, id; } c[] = {
-        { "STATIC", "The Bluetooth headset has been quiet for 5 minutes. It shares the BlueSCSI's radio with Wi-Fi, "
-                    "which can slow the network. Disconnect it until the next sound?", 0, 10, 10, 330, 44, 10 },
-        { "BUTTON", "Don't ask me again", WS_TABSTOP | BS_AUTOCHECKBOX, 10, 64, 130, 20, 11 },
-        { "BUTTON", "Stay connected", WS_TABSTOP | BS_DEFPUSHBUTTON, 145, 62, 100, 24, IDCANCEL },
-        { "BUTTON", "Disconnect", WS_TABSTOP, 252, 62, 88, 24, IDOK } };
-    HWND h;
-    int  i;
-
-    if( ask_wnd ) return;
-    h = ask_wnd = CreateWindowExA( WS_EX_TOPMOST | WS_EX_DLGMODALFRAME, "DNTRAYASK", "Bluetooth and Wi-Fi",
-                                   WS_POPUP | WS_CAPTION | WS_SYSMENU,
-                                   (GetSystemMetrics( SM_CXSCREEN ) - 360) / 2, (GetSystemMetrics( SM_CYSCREEN ) - 125) / 2,
-                                   360, 125, NULL, NULL, GetModuleHandleA( NULL ), NULL );
-    for( i = 0; h && i < 4; i++ )
-        SendMessageA( CreateWindowExA( 0, c[i].cls, c[i].text, WS_CHILD | WS_VISIBLE | c[i].style, c[i].x, c[i].y,
-                                       c[i].w, c[i].h, h, (HMENU)(INT_PTR)c[i].id, NULL, NULL ),
-                      WM_SETFONT, (WPARAM)GetStockObject( DEFAULT_GUI_FONT ), 0 );
-    ShowWindow( h, SW_SHOWNOACTIVATE );     /* no typing of someone's lands on it */
-}
-
 /* What a search, a pairing or a choice of headset came to, once each */
 static void bt_outcome( void )
 {
     char note[160], name[32];
     int  n = bt_n - bt_paired;
 
-    if( bt_flags & BTF_ASK ) ask_quiet();
-    else if( ask_wnd ) {                /* sound played, or the headset or Wi-Fi went */
-        DestroyWindow( ask_wnd );
-        ask_wnd = NULL;
-    }
     if( pend_search && (bt_flags & BTF_SEARCHING) ) pend_search = 2;        /* it has started */
     if( pend_search == 2 && !(bt_flags & BTF_SEARCHING) && (bt_flags & BTF_BUILT_IN) ) {
         pend_search = 0;
@@ -918,6 +1013,174 @@ static void bt_outcome( void )
         if( bt_flags & BTF_CONNECTED ) return;
         wsprintfA( note, "%.31s did not answer. Until it is switched on, sound plays on the sound card, or on the dock if there is no card.", name );
         MessageBoxA( NULL, note, "BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONWARNING );
+    }
+}
+
+/*------------------------------------------------------------------------------
+ * Updating the BlueSCSI: version, file, question, send, question, restart, result */
+
+/* "2026.08.18-dev Dec 23 2026 14:01:56 build x" as numbers that sort; 0 if it is something else */
+static void version_key( const char *v, DWORD *key )
+{
+    static const char months[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
+    const char *p = v;
+    int  n[8], i, k;
+
+    key[0] = key[1] = key[2] = 0;
+    for( i = 0; i < 3; i++, p++ ) {
+        for( n[i] = 0; *p >= '0' && *p <= '9'; p++ ) n[i] = n[i] * 10 + *p - '0';
+        if( *p != (i < 2 ? '.' : '-') ) return;
+    }
+    key[0] = n[0] * 10000 + n[1] * 100 + n[2];
+    while( *p && *p != ' ' ) p++;
+    if( !*p ) return;
+    for( k = 0, p++; k < 12; k++ )
+        if( p[0] == months[k * 3] && p[1] == months[k * 3 + 1] && p[2] == months[k * 3 + 2] ) break;
+    if( k == 12 ) return;
+    for( p += 3, i = 0; i < 5; i++ ) {      /* day, year, hour, minute, second */
+        while( *p == ' ' || *p == ':' ) p++;
+        for( n[i] = 0; *p >= '0' && *p <= '9'; p++ ) n[i] = n[i] * 10 + *p - '0';
+    }
+    key[1] = n[1] * 10000 + (k + 1) * 100 + n[0];
+    key[2] = n[2] * 10000 + n[3] * 100 + n[4];
+}
+
+static int ours( const char *v )            /* this project's builds carry a build name */
+{
+    for( ; *v; v++ )
+        if( v[0] == ' ' && v[1] == 'b' && v[2] == 'u' && v[3] == 'i' && v[4] == 'l' && v[5] == 'd' ) return( 1 );
+    return( 0 );
+}
+
+/* Size, board and version of upd_file, and its checksum. NULL, or what is wrong with it. */
+static const char *check_file( void )
+{
+    HANDLE f = CreateFileA( upd_file, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL );
+    DWORD  n = 0, i, end = 0;
+    int    match = 0, board = 0, len = lstrlenA( upd_board ), k;
+    BYTE  *b;
+
+    upd_new[0] = 0;
+    if( f == INVALID_HANDLE_VALUE ) return( "The file cannot be opened." );
+    upd_size = GetFileSize( f, NULL );
+    b = upd_size > UPD_MIN && upd_size <= UPD_MAX ? (BYTE *)GlobalAlloc( GMEM_FIXED, upd_size ) : NULL;
+    if( b && (!ReadFile( f, b, upd_size, &n, NULL ) || n != upd_size) ) {
+        GlobalFree( b );
+        CloseHandle( f );
+        return( "The file cannot be read." );
+    }
+    CloseHandle( f );
+    if( !b ) return( upd_size > UPD_MIN && upd_size <= UPD_MAX ? "Not enough memory to check the file."
+                                                              : "This is not BlueSCSI firmware: its size is wrong." );
+    upd_crc = ~crc32( 0xFFFFFFFF, b, upd_size );
+    for( i = 0; i < upd_size; i++ ) {
+        if( !board ) {      /* the name with its ending 0: "..._2" also begins "..._2_DaynaPORT" */
+            match = b[i] == (BYTE)upd_board[match] ? match + 1 : b[i] == (BYTE)upd_board[0];
+            board = match == len + 1;
+        }
+        /* the Pico tools record where the program ends, once for the bootloader and once for the rest */
+        if( i + 12 <= upd_size && b[i] == 5 && *(DWORD *)&b[i] == 0x50520005 && *(DWORD *)&b[i + 4] == 0x68F465DE )
+            end = *(DWORD *)&b[i + 8] - 0x10000000;
+        /* the last one counts: the first is the bootloader's, compiled a moment apart */
+        if( i + 80 < upd_size && b[i] == '2' && b[i + 1] == '0' && b[i + 4] == '.'
+            && b[i + 7] == '.' && b[i + 10] == '-' ) {
+            for( k = 0; k < 63 && b[i + k] >= ' ' && b[i + k] < 127; k++ ) upd_new[k] = b[i + k];
+            upd_new[k] = 0;
+        }
+    }
+    GlobalFree( b );
+    if( !board ) return( "This file is not firmware for this BlueSCSI board." );
+    return( end == upd_size ? NULL : "This file is not complete. Copy or download it again." );
+}
+
+static int pick_file( void )
+{
+    typedef BOOL (WINAPI *PICK)( LPOPENFILENAMEA );
+    HMODULE cd = LoadLibraryA( "COMDLG32" );
+    PICK    pick = cd ? (PICK)GetProcAddress( cd, "GetOpenFileNameA" ) : NULL;
+    OPENFILENAMEA o;
+    int     ok;
+
+    memset( &o, 0, sizeof( o ) );
+    o.lStructSize = 76;                     /* the size Windows 95 knows */
+    o.hwndOwner = wnd;
+    o.lpstrFilter = "BlueSCSI firmware (*.bin)\0*.bin\0All files\0*.*\0";
+    o.lpstrFile = upd_file;
+    o.nMaxFile = sizeof( upd_file );
+    o.lpstrTitle = "Update BlueSCSI: pick the firmware file";
+    o.Flags = OFN_FILEMUSTEXIST | OFN_HIDEREADONLY | OFN_NOCHANGEDIR | OFN_EXPLORER;
+    upd_file[0] = 0;
+    ok = pick && pick( &o );
+    if( !ok ) {
+        typedef DWORD (WINAPI *WHY)( void );
+        WHY   why = cd ? (WHY)GetProcAddress( cd, "CommDlgExtendedError" ) : NULL;
+        DWORD e = why ? why() : 0xFFFF;     /* 0: the user pressed Cancel */
+        char  text[64];
+
+        wsprintfA( text, "The file window did not open (error %lX).", e );
+        if( e ) MessageBoxA( NULL, text, "Update BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONWARNING );
+    }
+    if( cd ) FreeLibrary( cd );
+    return( ok );
+}
+
+static int  upd_asking;             /* a question of ours is on the screen */
+
+/* What follows each finished step */
+static void update_step( int done )
+{
+    char  text[640];
+    DWORD a[3], b[3];
+    int   i, older, icon;
+    const char *bad;
+
+    if( done == JOB_VERSION ) {
+        if( !upd_ok ) {
+            MessageBoxA( NULL, "This BlueSCSI's firmware cannot be updated from here yet.\n\n"
+                         "Copy the firmware file onto its SD card once; later updates work from this menu.",
+                         "Update BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONINFORMATION );
+            return;
+        }
+        if( !pick_file() ) return;
+        bad = check_file();
+        if( bad ) {
+            MessageBoxA( NULL, bad, "Update BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONWARNING );
+            return;
+        }
+        version_key( upd_now, a );
+        version_key( upd_new, b );
+        for( i = 0; i < 2 && a[i] == b[i]; i++ ) ;
+        older = b[i] < a[i];
+        wsprintfA( text, "On the BlueSCSI now:\n    %s\nIn the file:\n    %s\n\n%s%s"
+                   "Send it to the BlueSCSI? Nothing changes until you confirm once more.",
+                   upd_now, upd_new[0] ? upd_new : "(no version found)",
+                   b[i] == a[i] ? "This is the version it has now.\n\n"
+                       : older ? "The file is OLDER than what it has now.\n\n" : "",
+                   ours( upd_new ) ? "" : "It is not one of the DaynaPORT+ builds: the USB dock, Bluetooth and "
+                       "this menu's features may stop working.\n\n" );
+        icon = older || !ours( upd_new ) ? MB_ICONWARNING | MB_DEFBUTTON2 : MB_ICONQUESTION;
+        if( MessageBoxA( NULL, text, "Update BlueSCSI", MB_YESNO | MB_TOPMOST | icon ) == IDYES ) {
+            upd_pct = 0;
+            if( !start( JOB_SEND ) ) upd_pct = -1;
+        }
+    } else if( done == JOB_SEND ) {
+        if( !upd_ok ) {
+            wsprintfA( text, "%s\n\nNothing was changed.", last_error );
+            MessageBoxA( NULL, text, "Update BlueSCSI", MB_OK | MB_TOPMOST | MB_ICONWARNING );
+            return;
+        }
+        if( MessageBoxA( NULL, "The BlueSCSI has the file and checked it. It is installed when the BlueSCSI "
+                         "next starts.\n\nRestart the BlueSCSI now? Its drives and network go away for about "
+                         "half a minute.\n\nChoose No if Windows runs from a BlueSCSI drive or a file on one is "
+                         "open: shut down, switch the PC off and on, and it is installed then.",
+                         "Update BlueSCSI", MB_YESNO | MB_TOPMOST | MB_ICONQUESTION | MB_DEFBUTTON2 ) == IDYES )
+            start( JOB_RESTART );
+    } else if( done == JOB_RESTART ) {
+        i = upd_ok && !lstrcmpA( upd_now, upd_new );
+        wsprintfA( text, i ? "Updated. The BlueSCSI now runs\n    %s"
+                   : upd_ok ? "The BlueSCSI is back but still runs\n    %s"
+                   : "The BlueSCSI has not answered yet. If it stays away, switch the PC off and on.", upd_now );
+        MessageBoxA( NULL, text, "Update BlueSCSI", MB_OK | MB_TOPMOST | (i ? MB_ICONINFORMATION : MB_ICONWARNING) );
     }
 }
 
@@ -969,6 +1232,11 @@ static void show_menu( void )
         sound_menu( m );
         bt_menu( m );
     }
+    if( found ) {
+        if( upd_pct >= 0 ) wsprintfA( line, "Updating BlueSCSI: %d%% sent", upd_pct );
+        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+        AppendMenuA( m, MF_STRING | (busy || upd_asking ? MF_GRAYED : 0), ID_UPDATE, upd_pct >= 0 ? line : "&Update BlueSCSI..." );
+    }
     if( last_error[0] ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, last_error );
 
     GetCursorPos( &p );
@@ -985,6 +1253,8 @@ static void show_menu( void )
         int now_off = link_off & (cmd == ID_WIRED ? FLAG_WIRED_OFF : FLAG_WIFI_OFF);
         wsprintfA( switch_req, "%s=%d", cmd == ID_WIRED ? "Wired" : "WiFi", now_off ? 1 : 0 );
         start( JOB_SWITCH );
+    } else if( cmd == ID_UPDATE ) {
+        start( JOB_VERSION );       /* the rest follows in update_step() */
     } else if( cmd == ID_SCAN ) {
         start( JOB_SCAN );
     } else if( cmd >= ID_NET && cmd < ID_NET + nnets && !busy ) {
@@ -1149,6 +1419,11 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
             memset( key_buf, 0, sizeof( key_buf ) );
         }
         bt_outcome();
+        if( w == JOB_VERSION || w == JOB_SEND || w == JOB_RESTART ) {
+            upd_asking = 1;
+            update_step( w );
+            upd_asking = 0;
+        }
         return( 0 );
     }
     case WM_TIMER:
@@ -1173,18 +1448,21 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
     return( DefWindowProcA( h, m, w, l ) );
 }
 
-/* The first device whose INQUIRY vendor is "Dayna". */
+/* The first device whose INQUIRY vendor is "Dayna"; notes another LU of its ID in dcb_alt. */
 static DWORD find_dayna( void )
 {
     static BYTE list[HDR * 32];
-    DWORD got = 0, i;
+    DWORD got = 0, i, d = 0;
 
     if( !DeviceIoControl( ios, IOCTL_LIST, NULL, 0, list, sizeof( list ), &got, NULL ) ) return( 0 );
     for( i = 0; i + HDR <= got; i += HDR ) {
         if( list[i + 8] == 'D' && list[i + 9] == 'a' && list[i + 10] == 'y' && list[i + 11] == 'n'
-            && list[i + 12] == 'a' ) return( *(DWORD *)&list[i] );
+            && list[i + 12] == 'a' ) break;
     }
-    return( 0 );
+    if( i + HDR > got ) return( 0 );
+    for( ; d + HDR <= got && !dcb_alt; d += HDR )
+        if( list[d + 5] == list[i + 5] && list[d + 6] != list[i + 6] ) dcb_alt = *(DWORD *)&list[d];
+    return( *(DWORD *)&list[i] );
 }
 
 void entry( void )
@@ -1209,9 +1487,6 @@ void entry( void )
     c.lpfnWndProc = key_proc;
     c.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
     c.lpszClassName = "DNTRAYKEY";
-    RegisterClassA( &c );
-    c.lpfnWndProc = ask_proc;
-    c.lpszClassName = "DNTRAYASK";
     RegisterClassA( &c );
     wnd = CreateWindowExA( 0, "DNTRAY", "DNTRAY", 0, 0, 0, 0, 0, NULL, NULL, c.hInstance, NULL );
     RegDeleteKeyA( HKEY_CURRENT_USER, KEYS_PATH );
@@ -1254,7 +1529,6 @@ void entry( void )
     }
 
     while( GetMessageA( &msg, NULL, 0, 0 ) ) {
-        if( ask_wnd && IsDialogMessageA( ask_wnd, &msg ) ) continue;
         TranslateMessage( &msg );
         DispatchMessageA( &msg );
     }
