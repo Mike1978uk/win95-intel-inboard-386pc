@@ -28,6 +28,8 @@
 ;     AX=3 status                           -> DX:AX frames played, CX bytes
 ;                                              not yet at the BlueSCSI
 ;     AX=4 reset: drop what is waiting, empty the BlueSCSI's buffer
+;     AX=8 CX=1 pause, 0 go on
+;     AX=7 a sound was declined: have the BlueSCSI call the headset for the next one
 ;
 ;******************************************************************************
 
@@ -66,15 +68,17 @@ DNREQ   ends
 RING            equ     8192            ; power of two
 BLK             equ     512             ; the most 1C 47 takes
 WAIT_MS         equ     50              ; refused or failed: ask again after this
-WAIT_BYTES      equ     2048            ; BlueSCSI full (16 KB): ask again once this much has played
+WAIT_BYTES      equ     2048            ; BlueSCSI full: ask again once this much has played
 DRAIN_MS        equ     200             ; ring empty, BlueSCSI still playing
-DRAIN_N         equ     10              ; ... for this many status reads
+DRAIN_N         equ     25              ; ... for this many status reads at most
 
 ST_IDLE         equ     0
 ST_FORMAT       equ     1
 ST_STATUS       equ     2
 ST_SEND         equ     3
 ST_VOLUME       equ     4
+ST_CALL         equ     5
+ST_PAUSE        equ     6
 
 ;------------------------------------------------------------------------------
 
@@ -89,6 +93,9 @@ ds_done         db      0               ; command completed, not yet handled
 ds_fmt_due      db      0               ; 1C 48 owed
 ds_drain        db      0               ; status reads left once the ring is empty
 ds_ask          db      0               ; a status asked for by function 5
+ds_call_due     db      0               ; 1C 53 "call the headset" owed
+ds_paused       db      0               ; paused by the program
+ds_pause_due    db      0               ; 1C 48 with ds_paused owed
 ds_vol_due      db      0               ; 1C 48 with the volume owed
 ds_out          db      0               ; outputs, last status: 1 dock, 4 headset set up, 8 playing
 ds_vol          db      255, 255        ; left, right
@@ -216,10 +223,27 @@ BeginProc DS_PM_API
         je      dpa_outputs
         cmp     eax, 6
         je      dpa_volume
+        cmp     eax, 7
+        je      dpa_call
+        cmp     eax, 8
+        je      dpa_pause
         mov     [ebp].Client_AX, -1
         ret
 dpa_version:
         mov     [ebp].Client_AX, 2
+        ret
+dpa_pause:
+        mov     al, byte ptr [ebp].Client_CX
+        cmp     al, ds_paused
+        je      dpa_paused
+        mov     ds_paused, al
+        mov     ds_pause_due, 1
+        call    ds_schedule
+dpa_paused:
+        ret
+dpa_call:
+        mov     ds_call_due, 1
+        call    ds_schedule
         ret
 dpa_outputs:
         cmp     [ebp].Client_CX, 0
@@ -281,6 +305,8 @@ dpa_flush:
         mov     ds_played, 0
         mov     ds_shown, 0
         mov     ds_full, 0
+        mov     ds_paused, 0                    ; the format ends a pause on the BlueSCSI too
+        mov     ds_pause_due, 0
         mov     ds_fmt_due, 1
         call    ds_schedule
 dpa_out:
@@ -323,6 +349,8 @@ dpa_status:
         mov     eax, ds_played
         cmp     ds_full, 0
         je      dpa_pos
+        cmp     ds_paused, 0
+        jne     dpa_pos
         VMMCall Get_System_Time
         sub     eax, ds_stat_at
         cmp     eax, 300
@@ -406,12 +434,15 @@ EndProc ds_untimer
 BeginProc ds_tick
         mov     ds_th, 0
         mov     ds_full, 0
+        cmp     ds_paused, 0
+        jne     dtk_paused                      ; nothing plays, so no room comes: going on asks
         pushad
         cmp     ds_state, ST_IDLE
         jne     dtk_out
         call    ds_send_status
 dtk_out:
         popad
+dtk_paused:
         ret
 EndProc ds_tick
 
@@ -503,8 +534,34 @@ dnx_data:
         call    ds_submit                       ; refused: the next change sends it again
         jnc     dnx_out
 dnx_ask:
+        cmp     ds_pause_due, 0
+        je      dnx_pause_ok
+        mov     ds_pause_due, 0
+        mov     al, ds_paused
+        mov     ds_buf, al
+        mov     ds_state, ST_PAUSE
+        mov     al, 48h
+        mov     ecx, 1
+        mov     bl, 2
+        call    ds_submit
+        jnc     dnx_out
+dnx_pause_ok:
+        cmp     ds_call_due, 0
+        je      dnx_asked
+        mov     ds_call_due, 0
+        mov     dword ptr ds_buf, 6             ; 6, then an address it does not use
+        mov     dword ptr ds_buf+4, 0
+        mov     ds_state, ST_CALL
+        mov     al, 53h
+        mov     ecx, 7
+        mov     bl, 2
+        call    ds_submit                       ; refused: the next declined sound asks again
+        jnc     dnx_out
+dnx_asked:
         cmp     ds_ask, 0
         jne     ds_send_status
+        cmp     ds_paused, 0
+        jne     dnx_out
         mov     eax, ds_head
         cmp     eax, ds_tail
         je      dnx_empty
@@ -602,6 +659,9 @@ dev_sent:
         mov     eax, ds_sent_n
         add     ds_tail, eax
         sub     ds_room, eax
+        mov     al, ds_pause_due                ; not behind a whole buffer of blocks
+        or      al, ds_vol_due
+        jnz     dev_flushed
         call    ds_send_block
         jnc     dev_out
         mov     eax, ds_head
@@ -616,10 +676,28 @@ dev_status:
         inc     ds_seq
         movzx   eax, word ptr ds_buf+52
         mov     ds_room, eax
+        cmp     ds_fmt_due, 0
+        jne     dev_flushed                     ; it counts the sound before the reset
         mov     eax, dword ptr ds_buf+56
+        cmp     eax, ds_played
+        jne     dev_playing
+        or      eax, eax
+        jz      dev_playing                     ; not begun: a headset may still be connecting
+        mov     ecx, ds_head
+        cmp     ecx, ds_tail
+        jne     dev_playing
+        mov     ecx, ds_room
+        lea     edx, [ecx+1]
+        test    edx, ecx                        ; empty: its size, a power of two, less 1
+        jnz     dev_playing
+        mov     ds_drain, 0                     ; all heard
+dev_playing:
         mov     ds_played, eax
         VMMCall Get_System_Time
         mov     ds_stat_at, eax
+        mov     al, ds_pause_due
+        or      al, ds_vol_due
+        jnz     dev_flushed
         call    ds_send_block
         jnc     dev_out
         mov     eax, ds_head

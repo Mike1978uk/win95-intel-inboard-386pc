@@ -1,7 +1,8 @@
 /* WAVPLAY: play a WAV file on a named wave-out device through the Windows sound API, and report
  * each step's result. Tests DOCKSND.DRV the way any program uses it.
  *
- *   WAVPLAY file.wav [device-name-prefix [volume-percent]]     default prefix "BlueSCSI"
+ *   WAVPLAY file.wav [device-name-prefix [volume-percent [P]]]     default prefix "BlueSCSI"
+ *   P pauses for 2 s after the fourth buffer and reports how far the sound went on meanwhile.
  *
  * Lists the wave-out devices, opens the first whose name starts with the prefix in the file's
  * own format, writes the data in 8 KB buffers and waits for each. Writes C:\WINDOWS\TEMP\WAVPLAY.TXT.
@@ -64,6 +65,7 @@ static void run( int argc, char **argv )
     UINT         n, i, dev = (UINT)-1, k;
     DWORD        vol;
     MMRESULT     r;
+    int          paused = 0;
 
     if( argc < 2 ) { say( "usage: WAVPLAY file.wav [device-name-prefix [volume-percent]]\r\n" ); return; }
     n = waveOutGetNumDevs();
@@ -126,6 +128,19 @@ static void run( int argc, char **argv )
         w->lpData = (LPSTR)data[k]; w->dwBufferLength = got; w->dwFlags = 0; w->dwLoops = 0;
         if( (r = waveOutPrepareHeader( wo, w, sizeof( *w ) )) != 0 ) { say( "prepare: %u\r\n", r ); break; }
         if( (r = waveOutWrite( wo, w, sizeof( *w ) )) != 0 ) { say( "write: %u\r\n", r ); break; }
+        if( argc > 4 && k == BUFS - 1 && !paused ) {
+            DWORD p0, p1;
+            paused = 1;
+            Sleep( 1000 );
+            pos.wType = TIME_BYTES;
+            waveOutPause( wo );
+            Sleep( 500 );
+            waveOutGetPosition( wo, &pos, sizeof( pos ) ); p0 = pos.u.cb;
+            Sleep( 1500 );
+            waveOutGetPosition( wo, &pos, sizeof( pos ) ); p1 = pos.u.cb;
+            waveOutRestart( wo );
+            say( "paused at %lu, 1.5 s later %lu\r\n", p0, p1 );
+        }
     }
     for( k = 0; k < BUFS; k++ )
         if( hdr[k].dwFlags & WHDR_PREPARED ) {
@@ -135,7 +150,6 @@ static void run( int argc, char **argv )
     pos.wType = TIME_BYTES;
     waveOutGetPosition( wo, &pos, sizeof( pos ) );
     say( "all buffers returned after %lu ms; position %lu bytes\r\n", GetTickCount() - t0, pos.u.cb );
-    Sleep( 2000 );                                   /* the BlueSCSI holds up to 1.5 s */
     r = waveOutClose( wo );
     say( "close: %u\r\n", r );
 done:

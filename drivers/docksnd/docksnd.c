@@ -32,7 +32,7 @@
 #define ASK_MS            500             /* longest wait for the BlueSCSI's answer on open */
 #define OUT_DOCK          1               /* outputs, as the BlueSCSI reports them (1Ch 40h byte 54) */
 #define OUT_HEADSET       4               /* a headset is chosen and, as far as is known, there */
-#define OUT_AWAY          0x20            /* a headset is chosen and is not there */
+#define OUT_AWAY          0x20            /* a headset is chosen and cannot play yet: not there, or still connecting */
 #define CHUNK             0x4000          /* most handed to the VxD per call */
 
 typedef struct {
@@ -58,6 +58,9 @@ static HWAVE     h_wave;
 static DWORD     cb, cb_inst, cb_flags;
 static LPWAVEHDR q_head, q_tail;
 static DWORD     q_off;              /* bytes of q_head already taken */
+static DWORD     q_sent;             /* bytes handed over since the device was opened or reset */
+static DWORD     hold_until;         /* the last buffer is returned by then, played or not */
+static WORD      block_align = 1, rate = 11025;
 static volatile UINT timer;
 static DWORD     volume = 0xFFFFFFFFL;  /* right, left */
 
@@ -143,26 +146,49 @@ void CALLBACK __loadds wake( UINT id, UINT msg, DWORD user, DWORD r1, DWORD r2 )
     if( task ) mmTaskSignal( task );
 }
 
-/* Hands queued buffers to the VxD until its ring is full, then sleeps 50 ms. */
+/* Bytes handed over and not yet heard. */
+static DWORD unplayed( void )
+{
+    DWORD played;
+    vxd_call( 3, 0, 0, NULL );
+    played = (((DWORD)r_dx << 16) | r_ax) * block_align;
+    return( q_sent > played ? q_sent - played : 0 );
+}
+
+/* 3 s over what is left to play: a BlueSCSI that stopped answering must not hold the program. */
+static void set_hold( void )
+{
+    hold_until = GetTickCount() + unplayed() / block_align * 1000 / rate + 3000;
+}
+
+/* Hands queued buffers to the VxD until its ring is full, then sleeps 50 ms. A buffer goes back to
+ * the program once handed over, so that seconds of sound can be queued ahead; the last one only when
+ * it has been heard, because the program may then open the device again, which drops what is left. */
 void CALLBACK __loadds mover( DWORD inst )
 {
     task = GetCurrentTask();
     while( !quit ) {
         while( q_head && !paused ) {
             LPWAVEHDR h = q_head;
+            if( q_off >= h->dwBufferLength ) {
+                if( !h->lpNext && unplayed() && (long)(GetTickCount() - hold_until) < 0 ) break;
+                q_head = h->lpNext;
+                if( !q_head ) q_tail = NULL;
+                q_off = 0;
+                finish( h );
+                continue;
+            }
+            {
             char __huge *p = (char __huge *)h->lpData + q_off;
             DWORD left = h->dwBufferLength - q_off;
             WORD  n = left > CHUNK ? CHUNK : (WORD)left;
             if( (DWORD)FP_OFF( p ) + n > 0x10000L ) n = (WORD)(0x10000L - FP_OFF( p ));
             vxd_call( 2, n, 0, (void FAR *)p );
             q_off += r_ax;
-            if( q_off >= h->dwBufferLength ) {
-                q_head = h->lpNext;
-                if( !q_head ) q_tail = NULL;
-                q_off = 0;
-                finish( h );
+            q_sent += r_ax;
+            if( r_ax < n ) break;                   /* ring full */
+            if( q_off >= h->dwBufferLength ) set_hold();
             }
-            else if( r_ax < n ) break;              /* ring full */
         }
         /* Marked before it is set: the wake-up can fire before timeSetEvent returns, and a mark
          * made after that would never be cleared, so no other wake-up would be set. */
@@ -184,15 +210,20 @@ static void reset_queue( void )
     LPWAVEHDR h = q_head, next;
     q_head = q_tail = NULL;
     q_off = 0;
+    q_sent = 0;
     while( h ) { next = h->lpNext; finish( h ); h = next; }
 }
 
-/* Whether to take a sound. With the chosen headset away an installed sound card comes before the dock:
- * declining makes the Sound Mapper use one, and only a PC without any gets the dock. */
+/* Whether to take a sound. While the chosen headset cannot play, an installed sound card comes before
+ * the dock: declining makes the Sound Mapper use one, and only a PC without any gets the dock. The
+ * headset is called for the sounds that follow. */
 static BOOL output_ok( WORD out )
 {
+    if( (out & OUT_AWAY) && waveOutGetNumDevs() > 1 ) {
+        vxd_call( 7, 0, 0, NULL );
+        return( FALSE );
+    }
     if( out & OUT_HEADSET ) return( TRUE );
-    if( (out & OUT_AWAY) && waveOutGetNumDevs() > 1 ) return( FALSE );
     return( (out & OUT_DOCK) != 0 );
 }
 
@@ -223,8 +254,6 @@ static BOOL format_ok( const WAVEFORMAT FAR *f, WORD bits )
             && f->nSamplesPerSec >= 8000 && f->nSamplesPerSec <= 44100
             && f->nAvgBytesPerSec <= MAX_BYTES_PER_SEC );
 }
-
-static WORD block_align;
 
 DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DWORD p1, DWORD p2 )
 {
@@ -261,7 +290,8 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
         }
         open_now = TRUE; paused = FALSE;
         h_wave = d->hWave; cb = d->dwCallback; cb_inst = d->dwInstance; cb_flags = p2 & 0x00070000L;
-        block_align = f->nBlockAlign;
+        block_align = f->nBlockAlign; rate = (WORD)f->nSamplesPerSec;
+        q_sent = 0;
         notify( WOM_OPEN, 0 );
         return( MMSYSERR_NOERROR );
     }
@@ -283,9 +313,12 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
     }
     case WODM_PAUSE:
         paused = TRUE;
+        vxd_call( 8, 1, 0, NULL );              /* seconds may be queued on the BlueSCSI */
         return( MMSYSERR_NOERROR );
     case WODM_RESTART:
         paused = FALSE;
+        vxd_call( 8, 0, 0, NULL );
+        set_hold();
         if( task ) mmTaskSignal( task );
         return( MMSYSERR_NOERROR );
     case WODM_RESET:
