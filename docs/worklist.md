@@ -11,9 +11,9 @@ Retro: after each batch of releases, one whole-machine retro (Sonnet) carries ev
 Finish what is started before starting more (owner, 12-22). Items are grouped so that one flash, one restart or one
 trip to the machine serves several. (O) needs the owner at the 5160.
 
-1. **Tray and sound controls** - 12-23: the installed card before the dock when the headset is off, the headset stays connected, a question
-   only when it shares Wi-Fi's radio (docs/bluetooth_plan.md). Left: with the headset on, and one run with no dock (O); then publish
-   firmware, tray and sound driver together; sound during a print (O, paper).
+1. **Tray and sound controls** - headset tested by ear 12-23 (docs/captures/2026-12-23_headset/README.md). Next build: sound card
+   plays while a headset gets ready, no 5-minute question, signal quality in the hover text, radio off after an empty search. Then
+   dock by ear and unplugged (O), publish together; sound during a print (O, paper).
 2. **BlueSCSI firmware, same flashes** - shared RAM pools, then "Update BlueSCSI" in the tray (pick a
    file, check, send, restart, confirm the build); the browser later fetches the file (owner, 12-22). -> docs/bluescsi_inplace_flash_acceptance.md
 3. **SCSI driver T130X** - waits of the CD-RW, scanner and Jaz (O for media), then request size (owner to weigh).
