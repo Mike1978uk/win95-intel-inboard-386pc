@@ -41,3 +41,13 @@ SGTEST <file> [MB] [keep|check]
 `keep` leaves the file; `check` only reads one left by `keep`, so a restart can come between them.
 Exit 0 pass, 1 wrong bytes, 2 could not run. Appends to `C:\WINDOWS\TEMP\SGTEST.TXT`. Built as above,
 from `sgtest.c`.
+
+# DRVTIME.EXE - how long each drive takes to answer, and to read a file
+
+`DRVTIME` looks at every drive from C: twice, as Explorer does. `DRVTIME <file> [KB]` reads it past the
+cache in 32 KB pieces and prints KB/s, the slowest read and a checksum. Built as above, from `drvtime.c`.
+
+# EXPTIME.EXE - how long Explorer takes to open and scroll a folder
+
+`EXPTIME /n,/e,C:\WINDOWS\SYSTEM` opens it, times the window and the list filling, pages to the end twice
+and closes it. The second pass has its files read already. Built as above, from `exptime.c`.

@@ -1,0 +1,146 @@
+/* EXPTIME: how long Explorer takes to open a folder, and to page through its file list.
+ *
+ *   EXPTIME <explorer arguments>     e.g.  EXPTIME /n,/e,C:\WINDOWS\SYSTEM
+ *
+ * Opens Explorer, times the window and the filling of its list, then pages the list to the end
+ * twice, drawing after each page. The first pass fetches icons and file details; the second has
+ * them, so what it still costs is drawing. Closes the window it opened. */
+#include <windows.h>
+
+#define LVM_GETITEMCOUNT    0x1004
+#define LVM_GETTOPINDEX     0x1027
+#define LVM_GETCOUNTPERPAGE 0x1028
+#define LIMIT 240000            /* give up: the agent running us has its own limit */
+
+static HANDLE out;
+static HWND   before[64], found;
+static int    n_before;
+
+static void say( const char *fmt, ... )
+{
+    char    line[256];
+    DWORD   n;
+    va_list ap;
+
+    va_start( ap, fmt );
+    n = wvsprintfA( line, fmt, ap );
+    va_end( ap );
+    WriteFile( out, line, n, &n, NULL );
+}
+
+static BOOL is_folder( HWND w )
+{
+    char name[32];
+
+    name[0] = 0;
+    GetClassNameA( w, name, sizeof( name ) );
+    return( IsWindowVisible( w ) && (!lstrcmpiA( name, "ExploreWClass" ) || !lstrcmpiA( name, "CabinetWClass" )) );
+}
+
+static BOOL CALLBACK remember( HWND w, LPARAM p )
+{
+    (void)p;
+    if( is_folder( w ) && n_before < 64 ) before[n_before++] = w;
+    return( TRUE );
+}
+
+static BOOL CALLBACK look( HWND w, LPARAM p )
+{
+    int i;
+
+    (void)p;
+    if( !is_folder( w ) ) return( TRUE );
+    for( i = 0; i < n_before; ++i ) if( before[i] == w ) return( TRUE );
+    found = w;
+    return( FALSE );
+}
+
+static BOOL CALLBACK list_of( HWND w, LPARAM p )
+{
+    char name[32];
+
+    name[0] = 0;
+    GetClassNameA( w, name, sizeof( name ) );
+    if( lstrcmpiA( name, "SysListView32" ) ) return( TRUE );
+    *(HWND *)p = w;
+    return( FALSE );
+}
+
+static void page_through( HWND list, int pass )
+{
+    DWORD t0, t, worst = 0, slow = 0, pages = 0;
+    LONG  top, was;
+
+    SendMessageA( list, WM_VSCROLL, SB_TOP, 0 );
+    SendMessageA( list, WM_HSCROLL, SB_TOP, 0 );
+    UpdateWindow( list );
+    SendMessageA( list, WM_NULL, 0, 0 );
+    t0 = GetTickCount();
+    top = SendMessageA( list, LVM_GETTOPINDEX, 0, 0 );
+    while( pages < 400 && GetTickCount() - t0 < LIMIT / 3 ) {
+        was = top;
+        t = GetTickCount();
+        /* List view scrolls sideways, the others down. */
+        SendMessageA( list, WM_VSCROLL, SB_PAGEDOWN, 0 );
+        if( (top = SendMessageA( list, LVM_GETTOPINDEX, 0, 0 )) == was ) {
+            SendMessageA( list, WM_HSCROLL, SB_PAGERIGHT, 0 );
+            top = SendMessageA( list, LVM_GETTOPINDEX, 0, 0 );
+        }
+        UpdateWindow( list );
+        SendMessageA( list, WM_NULL, 0, 0 );
+        if( top == was ) break;
+        t = GetTickCount() - t;
+        if( t > worst ) worst = t;
+        if( t > 1000 ) ++slow;
+        ++pages;
+    }
+    t = GetTickCount() - t0;
+    say( "pass %d: %lu pages, %lu ms, %lu ms a page, worst %lu ms, over 1 s %lu\r\n", pass, pages, t,
+         pages ? t / pages : 0, worst, slow );
+}
+
+void entry( void )
+{
+    STARTUPINFOA si;
+    PROCESS_INFORMATION pi;
+    char  cmd[300], *p = GetCommandLineA();
+    HWND  list = NULL;
+    DWORD t0, t_win = 0, t_list = 0, changed = 0, i;
+    LONG  count = -1, now;
+
+    out = GetStdHandle( STD_OUTPUT_HANDLE );
+    if( *p == '"' ) { ++p; while( *p && *p != '"' ) ++p; if( *p ) ++p; }
+    else while( *p && *p != ' ' ) ++p;
+    while( *p == ' ' ) ++p;
+    if( !*p || lstrlenA( p ) > 250 ) { say( "EXPTIME <explorer arguments>\r\n" ); ExitProcess( 2 ); }
+    wsprintfA( cmd, "EXPLORER.EXE %s", p );
+    EnumWindows( remember, 0 );
+    for( i = 0; i < sizeof( si ); ++i ) ((BYTE *)&si)[i] = 0;
+    si.cb = sizeof( si );
+    t0 = GetTickCount();
+    if( !CreateProcessA( NULL, cmd, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi ) ) {
+        say( "cannot start Explorer: error %lu\r\n", GetLastError() );
+        ExitProcess( 2 );
+    }
+    CloseHandle( pi.hThread );
+    CloseHandle( pi.hProcess );
+    while( GetTickCount() - t0 < LIMIT ) {
+        if( !found ) { EnumWindows( look, 0 ); if( found ) t_win = GetTickCount() - t0; }
+        if( found && !list ) { EnumChildWindows( found, list_of, (LPARAM)&list ); if( list ) t_list = GetTickCount() - t0; }
+        if( list ) {
+            /* Answered only when Explorer's thread is free, so a busy Explorer shows here. */
+            now = SendMessageA( list, LVM_GETITEMCOUNT, 0, 0 );
+            if( now != count ) { count = now; changed = GetTickCount() - t0; }
+            else if( count > 0 && GetTickCount() - t0 - changed > 3000 ) break;
+        }
+        Sleep( 50 );
+    }
+    if( !list ) { say( "no Explorer list after %lu ms (window %s)\r\n", GetTickCount() - t0, found ? "yes" : "no" ); ExitProcess( 1 ); }
+    UpdateWindow( list );
+    say( "window %lu ms, list %lu ms, filled %lu ms: %ld items, %ld a page\r\n", t_win, t_list, changed, count,
+         (LONG)SendMessageA( list, LVM_GETCOUNTPERPAGE, 0, 0 ) );
+    page_through( list, 1 );
+    page_through( list, 2 );
+    PostMessageA( found, WM_CLOSE, 0, 0 );
+    ExitProcess( 0 );
+}
