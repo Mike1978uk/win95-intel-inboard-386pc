@@ -4,6 +4,8 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 
 - [x] **Dock sound and printer data in block mode, fewer status reads (owner, 12-17; closed 12-23)** *local* - `DOCKSND.VXD` asks for room once per 2 KB played, not ~48 times a second: 73 -> 32 commands/s, free CPU during sound 40 % -> 75 % of idle. -> docs/captures/2026-12-23_dock_sound_cost/README.md
 
+- [x] **SIV tests for red-ray (closed 12-23)** *local* - V5.88 ran on the 5160 without a crash; the owner sent the reply with both logs and offered no further runs for now. -> docs/captures/2026-12-10_siv/README.md
+
 - [x] **Network security review (owner, 12-23; closed 12-23)** *local* - advice and rules for new features written down; the remote agent stays open to the local network (owner), a password or local-network limit noted as ideas. -> docs/network_security.md
 
 - [x] **"Update BlueSCSI" in the tray (owner, 12-14; closed 12-23)** - pick a file, see both versions, send, restart, new build confirmed; the BlueSCSI flashes only a file that arrived whole and is for its board (firmware 0088). Left open: a DOS command. -> docs/bluescsi_inplace_flash_acceptance.md

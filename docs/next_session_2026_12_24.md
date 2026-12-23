@@ -24,14 +24,12 @@ At the 5160:
 - [ ] Sound while a page prints (one sheet)
 - [ ] Tray: one Wi-Fi join with the key; bars with Wi-Fi not connected
 - [ ] Cold start (power off): Wi-Fi joins first time, dock ports all up
-- [ ] SIV: File > Save Local
 - [ ] Graphics trip, eyes on the monitor: X45, B2-B5, X50/X51, X18/X31, X30
 
 Decisions, none urgent:
 
 - [x] T130X larger disk requests: yes (owner 12-23). Bed first; stage a roll-back that needs no agent
 - [x] Screenshots sent in strips by the remote agent (X54): yes (owner 12-23). The text-like remote desktop (LRDP) stays on the list
-- [ ] SIV: reply drafted (local, `XT_project\correspondence`); VOGONS does not load from the owner's connection
 - [ ] Wording of the BlueSCSI upstream offer (LUN patch first)
 
 ## 2. Done 12-23
@@ -60,7 +58,7 @@ Retro for the 12-23 batch (Sonnet) is owed. Then the running order in `docs/work
 
 ## 6. Work list count, 12-23
 
-96 open: 8 now (running order 1-3), 49 next, 39 later. 122 done since the list was rebuilt on 12-02. 8 GitHub issues open.
+95 open: 8 now (running order 1-3), 48 next, 39 later. 123 done since the list was rebuilt on 12-02. 8 GitHub issues open.
 
 | Date | Open | Done |
 |---|---|---|
@@ -68,4 +66,4 @@ Retro for the 12-23 batch (Sonnet) is owed. Then the running order in `docs/work
 | 12-13 | 94 | 96 |
 | 12-18 | 109 | 102 |
 | 12-20 | 100 | 112 |
-| 12-23 | 96 | 122 |
+| 12-23 | 95 | 123 |

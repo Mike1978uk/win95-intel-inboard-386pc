@@ -174,7 +174,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **Locked RAM** (*local*) - bed 12-03: the four unneeded loads out saved 13 KB, inside the ~135 KB swing between readings (88 KB expected), so not shown; MTRR also needs its registry entry removed or boot stops. Next: find the swing (Deb386), then measure. -> docs/captures/2026-12-03_locked_ram_bed/README.md
 - [ ] **Timer** (*local*) - T2 DOS box and serial at MinTimeSlice; T3 cost per tick; lead: lordofmice TimerRes.
 - [ ] **#57 Mach8 levers to other drivers** - after DirectDraw. -> docs/cross_driver_levers_2026_11_01.md
-- [ ] **SIV tests for red-ray** (*local*) - read the later pages of [the VOGONS thread](https://www.vogons.org/viewtopic.php?t=112093), run his outstanding SIV requests on the card through the agent (skip MCA), owner reads each reply before it is posted. V5.88 release run 12-10 (logs `card_archive/siv_2026_12_10/`); File > Save Local owed at the machine. Next: owner replies to red-ray with that output; Beta-10 on hold until then.
 
 ### Later
 
