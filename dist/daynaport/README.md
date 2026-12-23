@@ -4,7 +4,9 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Preview. The drivers, `DNTRAY.EXE` and `DNTEST.EXE` are the exact files on the project's 5160 (SHA-256 in `SHA256.TXT`). The firmware is the build the tray was tested on; the 5160 has since moved to a later build (patches through 0041: proxy, printing, USB dock), not yet released. What it adds: [`features/bluescsi.md`](../../features/bluescsi.md).
+**Status:** Preview. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-23 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
+and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
+If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 
 ## Install
 
@@ -26,7 +28,10 @@ Notes:
 - The `ConfigFlags` route in step 4 is the one tested on the card; the card's key is in
   `docs/captures/2026-12-05_daynanet_card/reinstall.reg` and the device name differs per machine. Add New
   Hardware or Update Driver were not tried. Details: `docs/captures/2026-12-05_daynanet_card/README.md`.
-- Firmware from the 5160 instead of USB, with the Toolbox enabled:
+- **Next updates from Windows:** the tray icon's "Update BlueSCSI..." picks a firmware file, shows the version you have and the one
+  in the file, sends it (about two minutes), and the BlueSCSI checks it before anything changes. Then it asks to restart the BlueSCSI: about half a
+  minute without its drives and network. If Windows runs from a BlueSCSI drive, choose No, shut down and switch off and on.
+- Older way, with the Toolbox enabled:
   `TBGET 1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_o.bin`, read it back and compare (`FC /B`), then
   `TBGET 1 5 -reboot`. About 109 s to put, 87 s to read back. `log.txt` shows "Firmware update successful!".
   Details: `bluescsi/REMOTE_ACCESS.md`, "Firmware update from the 5160".
@@ -49,14 +54,28 @@ Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md
 
 | File | What it is |
 |---|---|
-| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0015` (`bluescsi/firmware/`). `.bin` CRC32 `042FC075`, 772,356 B |
+| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0088` (`bluescsi/firmware/`), USB host build `btui16`. With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
 | `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %). 2026-12-21 build (md5 `e201082a`, commit `a28ddaf8`): a Zip at SCSI ID 3 that is slow to answer is resumed by IRQ 3 instead of polled, so programs keep 62.9 % of idle CPU during Zip use, was 55.7 % ([capture](../../docs/captures/2026-12-21_t130x_waits/README.md)) |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
-| `DNTRAY.EXE` | tray icon: WiFi network and signal, pause/resume, scan and join; says when a join, pause, resume or key fails; one copy runs. A dot for the USB dock (green up, amber attached but not up), blue while the Bluetooth headset plays; with firmware patch 0064 or later it reads the card only when something changes, otherwise every 30 s. Networks in the menu carry a dot: green connected, amber key refused, red could not join. The tray keeps no keys: firmware 0066 on saves a key on the BlueSCSI once it connects; with the firmware here, put `WiFiPassword` in `bluescsi.ini` |
+| `DNTRAY.EXE` | tray icon: network, sound, headset and updates in one menu (below) |
 | `DNTEST.EXE` | diagnostics; refuses an unknown word |
 
 Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
+
+## The tray icon
+
+- **Icon:** Wi-Fi bars or wired; a dot for the USB dock (green up, amber attached but not up); blue while a headset is connected.
+- **Network:** pause and resume, wired and Wi-Fi switches, scan and join. A dot per network: green connected, amber key refused, red
+  could not join. The key is saved on the BlueSCSI once it connects; the PC keeps none.
+- **Select sound device:** sound card, dock or a paired headset. While a chosen headset is off, or in the first seconds after it connects,
+  sound plays on the sound card.
+- **Bluetooth headset:** on or off, search, pair, forget, volume, signal. **If the headset and the network both use the BlueSCSI's radio
+  (no wired network), sound may skip during downloads and downloads are slower.** The menu says so while it applies.
+- **Update BlueSCSI:** see Install.
+- It reads the BlueSCSI only when something changes. One copy runs.
+
+`Debug = 1` in `bluescsi.ini` writes every command to the SD card and slows everything: only for finding faults.
 
 ## Requirements
 
@@ -128,5 +147,5 @@ six clean shutdowns. Boots 626-631 in `docs/captures/2026-12-05_blockwrite_card/
   by PIO and polls, with no doorbell. Block-mode READs, batched WRITEs and the doorbell need patches 0002-0006; the
   padded WRITE also needs 0008, which DAYNANET finds through the `1C 7F` feature bit. Not run on the card.
 - Boards other than the Pico 2 W; any PC other than the 5160.
-- The `DNTEST.EXE` and `DNTRAY.EXE` here are the last released pair. The tray in `drivers/daynaport/` is newer: its sound and
-  headset menus need firmware 0078, and both are released together.
+- This build with a headset on, by ear (the build before it was heard, with tiny gaps this one should fix); a PC with no sound card.
+- The dock's serial port sending more than 1 KB since the fix.

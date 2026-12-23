@@ -16,8 +16,8 @@ says what was and was not tested.
 | **XT-IDE 32-bit disk driver** - the 8-bit XT-IDE / XT-CF card as a fast protected-mode disk (`XTIDEMP.MPD`) | [`xtide_mpd/`](xtide_mpd/) | Shipped; runs the 5160's `C:` drive |
 | **Mach8 display driver** - ATI Graphics Ultra at 800x600, 256 and 65,536 colours, with DirectDraw and Direct3D (`M8DISP.DRV`) | [`mach8/`](mach8/) | Preview; runs on the 5160 |
 | **DirectSound for the Sound Blaster Pro** - plays DirectSound straight to the card instead of through Windows' emulation (`SBDS.VXD`) | [`directsound/`](directsound/) | Shipped; tested on the 5160 |
-| **Network over SCSI, with a Wi-Fi tray icon** - a BlueSCSI with Wi-Fi as a DaynaPORT network adapter on the T130B, and a taskbar icon showing the Wi-Fi network and signal, with scan and join (`DAYNANET.VXD`, `T130X.MPD`, `DNTRAY.EXE`) | [`daynaport/`](daynaport/) | Shipped; tested on the 5160 |
-| **Print to the BlueSCSI** - Windows 95 print ports for a network printer and for the USB dock's printer (`BSMON.DLL`) | [`bsmon/`](bsmon/) | Preview; tested on the 5160; needs newer firmware than `daynaport/` |
+| **Network over SCSI, with a Wi-Fi tray icon** - a BlueSCSI with Wi-Fi as a DaynaPORT network adapter on the T130B, and a taskbar icon showing the Wi-Fi network and signal, with scan and join, sound device, Bluetooth headset and BlueSCSI updates (`DAYNANET.VXD`, `T130X.MPD`, `DNTRAY.EXE`) | [`daynaport/`](daynaport/) | Shipped; tested on the 5160 |
+| **Print to the BlueSCSI** - Windows 95 print ports for a network printer and for the USB dock's printer (`BSMON.DLL`) | [`bsmon/`](bsmon/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk) | [`havedisk-sbpro/`](havedisk-sbpro/) | Shipped |
 | **LS-120 SuperDisk on the parallel port** - the vendor's driver, set up to install cleanly | [`ls120_vendor/`](ls120_vendor/) | Shipped |
 | **GlidePoint keypad** - the numeric keypad of the ALPS GlidePoint Keypad (`GPKEY.VXD`) | [`gpkey/`](gpkey/) | Shipped; tested on the 5160 |
@@ -41,7 +41,7 @@ says what was and was not tested.
 | **Internet clock sync** - sets the Windows clock from an SNTP server and stores it in a battery clock (`TIMESYNC.EXE`, Windows 95) | [`timesync/`](timesync/) |
 | **BlueSCSI Toolbox for Windows 95** - SD card files, restart, and the BlueSCSI's internet clock as an RTC for PCs without one (`TBGET.EXE`) | [`tbget/`](tbget/) |
 | **Serial port tester** - opens a COM port, sends a line and reports every read, with an optional throughput burst (`COMTEST.EXE`, Windows 95) | [`comtest/`](comtest/) |
-| **Sound through a USB dock, Windows 95** - a second wave-out device (`DOCKSND.DRV`, `DOCKSND.VXD`) | [`docksnd/`](docksnd/) | Preview; tested on the 5160; needs firmware `wav2` |
+| **Sound through a USB dock, Windows 95** - a second wave-out device (`DOCKSND.DRV`, `DOCKSND.VXD`) | [`docksnd/`](docksnd/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Printer and serial port on the USB dock, for DOS** - LPT2 and COM2 through a BlueSCSI's USB dock (`DOCKDOS.COM`) | [`dockdos/`](dockdos/) |
 
 ## Firmware
