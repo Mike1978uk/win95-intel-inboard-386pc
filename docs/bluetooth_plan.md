@@ -275,4 +275,28 @@ Owner's decisions, same day:
 Firmware 0078 (`btui3`) and `DNTRAY.EXE`: search, pair, forget, volume, playback device and a test sound, all from
 the tray icon. Bluetooth switches on without a restart (radio away 1.5 s, wired network lost one ping). The headset
 starts at 50% (-18 dB), never connects above 75%, and fades in over a second. The owner paired from the menu.
-Open: the link is dropped 30 s after the last sound, too soon. -> next_session_2026_12_23.md
+The link was dropped 30 s after the last sound, too soon: next section.
+
+## Staying connected, and where sound goes without the headset (2026-12-23)
+
+Firmware 0079-0082 (`btui7`), `DOCKSND.DRV` and `DNTRAY.EXE` of the same day.
+
+Owner's rules:
+- Headset chosen but off: the installed sound card, then the dock if there is no card. The tick shows the real device.
+- Connected means connected. Only Wi-Fi shares the radio, so only there, after 5 quiet minutes, the tray asks: stay
+  connected, or disconnect until the next sound. "Don't ask me again" keeps that answer; the Bluetooth menu undoes it.
+
+How: dock and headset are one Windows device, so `DOCKSND.DRV` declines to open while the chosen headset is away and
+another wave device exists. Windows 95's Sound Mapper then uses that one ("use preferred devices only" is off).
+
+| Card test, 12-23, headset off | Result |
+|---|---|
+| Start-up of 12-23 on `btui3` | First sound at 161 s called the headset, no answer 5 s later: why it reached the dock |
+| Headset called after power-up | At 13 s, known to be away at 18 s |
+| Open our device directly | Refused, error 6 |
+| Play on the device Windows prefers | Sound Blaster: 11,530 of 11,530 bytes, nothing reached the BlueSCSI |
+| Same with the dock chosen (control, twice) | Reached the BlueSCSI |
+| Tray tick | On the Sound Blaster, headset "(not answering)" |
+| Question window, tick box and "Stay connected" | `BluetoothQuiet=1` saved (window shown by a test build) |
+
+Not tested: anything with the headset on; a PC with no sound card. A sound already playing does not move.

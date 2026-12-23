@@ -2,6 +2,12 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Dock sound chip unmuted when it starts (CM108; closed 12-23)** *local* - firmware 0080, accepted by the chip on the card. Its volume is left alone: the BlueSCSI scales the sound.
+
+- [x] **BlueSCSI SD guards (owner, 12-14; closed 12-23)** - firmware 0081: logs and disk images refused for delete, mounted images and logs for overwrite, a missing `bluescsi.ini` restored from a backup kept at start-up. Tested on a PC with scratch files, not on the card.
+
+- [x] **Hub start-up diagnostics removed (owner, 12-14; closed 12-23)** *local* - firmware 0082; it also resets a dock whose hub has cut off a started device's port (seen once 12-23, the reset has not run yet).
+
 - [x] **A1 + A4 Mach8 guide against the model (desk, closed 12-22)** - Chapter 9's extended registers (20 not listed before) and the appendices compared with the 86Box model and our driver; not measured. The model accepts 8x8 mono patterns and a scan-line read (CEEEh) the guide gives to the Mach32 only, so the bed can pass what the card fails. -> docs/mach8_card_coverage.md, docs/mach8_appendices_2026_12_22.md
 
 - [x] **XT-IDE request size (#57; closed 12-21)** - SCSIPORT held every request to 4 KB without BufferAccessScsiPortControlled; `-SpcSg` lifts it. Card 12-21 (code 068c72b2): requests to 128+ sectors, 64 KB file reads 394 -> 457 KB/s, 64-sector read 86.5 -> 80.3 ms, 4.5 MB read and 2 MB written byte-exact; published `dist/xtide_mpd/`. -> docs/captures/2026-12-21_xtide_read_cost/README.md
