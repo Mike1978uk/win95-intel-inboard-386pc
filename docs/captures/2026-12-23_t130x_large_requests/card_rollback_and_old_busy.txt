@@ -1,0 +1,32 @@
+  direct 24576 bytes, buffer +2047:  170 reads,  213 KB/s, worst 650 ms, over 0.5 s 1, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  372 KB/s, worst 210 ms, over 0.5 s 0, wrong 0
+  PASS
+
+{"Success":true,"RequestId":283290677,"AgentBuild":"v0.19.0","Action":"Reboot","JobId":"t130x-sg-2","PreviousBootCounter":760,"BootCounter":761,"PendingJob":"t130x-sg-2","DesktopReady":false,"ScreenWidth":800,"ScreenHeight":600,"BitsPerPixel":0,"Reconnected":true,"ListenAddress":"0.0.0.0","AllowedClient":"","Endpoint":"192.168.68.71:9869"}
+driver now E201082A1FD5A007B72427F44CC43E2B
+flags: 
+== rollback-check
+SGTEST G:\SG.TMP, 2 MB, kept file
+  direct  4096 bytes, buffer +   0:  512 reads,  258 KB/s, worst 80 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  286 KB/s, worst 265 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  287 KB/s, worst 251 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  285 KB/s, worst 235 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  275 KB/s, worst 110 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  287 KB/s, worst 271 ms, over 0.5 s 0, wrong 0
+  PASS
+
+exit 0; commands +3253, blocks +99965
+old-busy net 1 to G: put 31 KB/s, get 78 KB/s, same True
+old-busy net 2 to G: put 44 KB/s, get 37 KB/s, same True
+SGTEST G:\SG2.TMP, 4 MB
+  written in 64 KB pieces: 130 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  101 KB/s, worst 4459 ms, over 0.5 s 8, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads,  230 KB/s, worst 2492 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads,  284 KB/s, worst 286 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads,  213 KB/s, worst 643 ms, over 0.5 s 5, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads,  225 KB/s, worst 368 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  247 KB/s, worst 491 ms, over 0.5 s 0, wrong 0
+  PASS
+
+
+[exited with code 0]

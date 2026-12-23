@@ -28,8 +28,8 @@ At the 5160:
 
 Decisions, none urgent:
 
-- [x] T130X larger disk requests: yes (owner 12-23). Bed first; stage a roll-back that needs no agent
-- [x] Screenshots sent in strips by the remote agent (X54): yes (owner 12-23). The text-like remote desktop (LRDP) stays on the list
+- [ ] **Yamaha CD-RW (ID 1) went missing during the T130X trial: is it switched on?** Power it off and on, then restart. Decides whether the faster `T130X.MPD` ships. docs/captures/2026-12-23_t130x_large_requests/README.md
+- [x] Screenshots in strips (X54): done, on the 5160. Use `C:\Users\lycet\RiderProjects\V9x-Remote-Agent\scripts\v9xctl.ps1 screenshot`; the installed 0.12.0 script still takes the old route. LRDP stays on the list
 - [ ] Wording of the BlueSCSI upstream offer (LUN patch first)
 
 ## 2. Done 12-23
@@ -51,6 +51,8 @@ Decisions, none urgent:
 
 - Sound drivers and tray: from DOS, `C:\WINDOWS\TEMP\SNDBK23.BAT`.
 - Firmware: `C:\bs\P2H21_btui7.uf2`.
+- Remote agent: `C:\WINDOWS\TEMP\V9XAGNT.OLD` and `V9XSHOT.OLD` (v0.19.0), copied over the `.EXE`s in `C:\V9XREMOTE` from DOS.
+- T130X: the shipped driver is installed; `C:\WINDOWS\TEMP\T130X.OLD` is the same file.
 
 ## 5. Then
 
@@ -58,7 +60,7 @@ Retro for the 12-23 batch (Sonnet) is owed. Then the running order in `docs/work
 
 ## 6. Work list count, 12-23
 
-95 open: 8 now (running order 1-3), 48 next, 39 later. 123 done since the list was rebuilt on 12-02. 8 GitHub issues open.
+94 open: 8 now (running order 1-3), 47 next, 39 later. 124 done since the list was rebuilt on 12-02. 8 GitHub issues open.
 
 | Date | Open | Done |
 |---|---|---|
@@ -66,4 +68,4 @@ Retro for the 12-23 batch (Sonnet) is owed. Then the running order in `docs/work
 | 12-13 | 94 | 96 |
 | 12-18 | 109 | 102 |
 | 12-20 | 100 | 112 |
-| 12-23 | 95 | 123 |
+| 12-23 | 94 | 124 |

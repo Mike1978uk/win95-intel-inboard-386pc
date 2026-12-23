@@ -28,7 +28,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 ### Mach8 / 8514 half
 
 - [ ] **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Glyph cache shipped `29419f9a`, slot counting in the fast paths `a517d007`; their WIP branches deleted 12-02.
-- [ ] **X54 Full-screen read-back at 16 bpp** *local* - 12-20: of SHOT's 16 s, the BitBlt alone is 3-7 s (`SHOT time`) and the same with a 16 bpp DIB (no conversion), falling on repeats: paging of the 1.4 MB DIB; the rest is the BMP write (1.4 MB copy 14.9 s). A driver-side 16->24 path never ran (GDI gives DIB sections to the DIB Engine). Next (owner said yes 12-23): the agent's screenshot helper (`Mike1978uk/V9x-Remote-Agent` fork) reads the screen in strips and sends them without a file. -> docs/captures/2026-12-20_bench_noise/README.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** *card trip* (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor. Same trip: the X49 640x400 letterbox look (86Box ignores V_DISP 400).
 - [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43, owner: next session) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
 
@@ -101,7 +100,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect so a DaynaPORT READ waits at the target and IRQ 3 ends it: no polling), firmware to match, then NDIS. Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card; next: held READ with phase-mismatch IRQ, bed first. Also: padded DAYNAPRB on the card (NE51 staged); bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - Zip (ID 3) held on IRQ 3, published 12-21. BlueSCSI and network stay polled (waits < 100 us). Next: measure the CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
-- [ ] **T130X request size (#57)** - disk reads reach T130X as 4 KB (F: sweep 12-21: 1,445 commands for 360 reads); network sends are not split (5,024 B each). Same fix as XT-IDE (`-SpcSg`), disk only, est. 3-8% on large reads; every BlueSCSI device goes through it, the agent's network included. Owner 12-23: do it; bed first, roll-back staged. -> docs/captures/2026-12-21_xtide_read_cost/README.md
+- [ ] **T130X request size (#57)** - 64 KB requests built (`-SpcSg`, `35a60ebf`): 5160 large reads 285 -> 410 KB/s, all bytes right. Held back: the Yamaha CD-RW stopped answering during the trial, cause open (off, or wedged?). -> docs/captures/2026-12-23_t130x_large_requests/README.md
 
 ### BlueSCSI firmware
 

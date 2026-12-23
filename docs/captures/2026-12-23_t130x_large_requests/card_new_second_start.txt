@@ -1,0 +1,28 @@
+{"Success":true,"RequestId":850270674,"AgentBuild":"v0.19.0","Action":"Reboot","JobId":"t130x-sg-3","PreviousBootCounter":761,"BootCounter":762,"PendingJob":"t130x-sg-3","DesktopReady":false,"ScreenWidth":800,"ScreenHeight":600,"BitsPerPixel":0,"Reconnected":true,"ListenAddress":"0.0.0.0","AllowedClient":"","Endpoint":"192.168.68.71:9869"}
+driver now DFF6A738E7919CFADEEAE67BE5F83EE3
+== second-start
+SGTEST G:\SG.TMP, 2 MB, kept file
+  direct  4096 bytes, buffer +   0:  512 reads,  243 KB/s, worst 281 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  414 KB/s, worst 205 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  417 KB/s, worst 187 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  403 KB/s, worst 213 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  381 KB/s, worst 105 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  380 KB/s, worst 183 ms, over 0.5 s 0, wrong 0
+  PASS
+
+exit 0; commands +866, blocks +90733
+new-busy2 net 1 to G: put 39 KB/s, get 63 KB/s, same True
+new-busy2 net 2 to G: put 52 KB/s, get 52 KB/s, same True
+SGTEST G:\SG2.TMP, 4 MB
+  written in 64 KB pieces: 171 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  111 KB/s, worst 717 ms, over 0.5 s 4, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads,  252 KB/s, worst 713 ms, over 0.5 s 3, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads,  356 KB/s, worst 494 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads,  276 KB/s, worst 608 ms, over 0.5 s 1, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads,  267 KB/s, worst 590 ms, over 0.5 s 1, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  278 KB/s, worst 541 ms, over 0.5 s 2, wrong 0
+  PASS
+
+A B C D E F G H I J K L
+
+[exited with code 0]

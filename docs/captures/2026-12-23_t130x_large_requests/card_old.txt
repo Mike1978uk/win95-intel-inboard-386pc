@@ -1,0 +1,16 @@
+old net 1 to G: put 82 KB/s, get 107 KB/s, same True
+old net 2 to G: put 88 KB/s, get 108 KB/s, same True
+== card-old-keep
+SGTEST G:\SG.TMP, 2 MB
+  written in 64 KB pieces: 224 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  244 KB/s, worst 183 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  285 KB/s, worst 270 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  282 KB/s, worst 304 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  281 KB/s, worst 273 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  273 KB/s, worst 124 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  286 KB/s, worst 243 ms, over 0.5 s 0, wrong 0
+  PASS
+
+exit 0; commands +3892, blocks +117080
+
+[exited with code 0]

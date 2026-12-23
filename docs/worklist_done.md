@@ -2,6 +2,8 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **X54 Full-screen capture at 16 bpp (closed 12-23)** *local* - the remote agent sends screenshots in strips, no file: 4.5-7.6 s on the 5160, was 17 s plus a 12 s download (and past the agent's limit); pixels identical. Agent `strips-780210c`, branch `screenshot-strips` of the `Mike1978uk/V9x-Remote-Agent` fork; needs that branch's `scripts/v9xctl.ps1`.
+
 - [x] **Dock sound and printer data in block mode, fewer status reads (owner, 12-17; closed 12-23)** *local* - `DOCKSND.VXD` asks for room once per 2 KB played, not ~48 times a second: 73 -> 32 commands/s, free CPU during sound 40 % -> 75 % of idle. -> docs/captures/2026-12-23_dock_sound_cost/README.md
 
 - [x] **SIV tests for red-ray (closed 12-23)** *local* - V5.88 ran on the 5160 without a crash; the owner sent the reply with both logs and offered no further runs for now. -> docs/captures/2026-12-10_siv/README.md
