@@ -1,0 +1,92 @@
+DBGINI 2255  Calling  siv_get_memory()
+DBGINI 3442  Finished siv_cmd_init() after  3.330  2.684 delay 5.41MB
+DBGINI 4658  Calling  LoadLibrary()
+DBGINI 17939 Finished sym_ini_pkey() after 17.908  15.224 delay
+DBGINI 18352 Calling  net_chk_wi_fi()
+DBGINI 18529 Calling  ras_chk_modem()
+DBGINI 18983 Calling  pan_add_stc()
+DBGINI 22215 SIV32L V5.88  Released 14-Oct-2026     
+DBGINI 24521 Calling  sen_ini_sys_ipmi()
+DBGINI 24670 Calling  lng_new_language()
+DBGINI 24691 Calling  lng_new_language()
+DBGINI 24699 Calling  lng_load_language()
+DBGINI 25360 Calling  reg_get_win_ver()
+DBGINI 26167 Calling  sys_ini_name()
+DBGINI 26840 Calling  LoadImage( TIC_X )
+DBGINI 26854 Calling  LoadImage( NAME_XXX )
+DBGINI 26865 Calling  LoadImage( CUR_XXX )
+DBGINI 26902 Calling  LoadCursor( IDC_XXX )
+DBGINI 26910 Calling  GetSysColor(      COLOR_WINDOW )
+DBGINI 26918 Calling  GetSysColorBrush( COLOR_WINDOW )
+DBGINI 27051 Finished sys_ini_name()
+DBGINI 27140 Calling  win_chk_acpi_tpm()
+DBGINI 27209 Finished win_chk_acpi() after 27.209  9.301 delay
+DBGINI 27230 Calling  gpu_chk_ndl_info()
+DBGINI 27541 Calling  gpu_chk_smi_info()
+DBGINI 27582 Calling  gpu_chk_adl_info()
+DBGINI 27822 Calling  gpu_chk_zes_info()
+DBGINI 28032 Calling  usb_hcd_setup()
+DBGINI 28108 Calling  qst_ini_setup()
+DBGINI 28141 Calling  lck_mutex_reset()
+DBGINI 28161 Calling  win_ini_asus_atk()
+DBGINI 28180 Calling  reg_get_win_ver()
+DBGINI 28725 Calling  sen_chk_link()
+DBGINI 28885 Calling  cir_chk_ipa()
+DBGINI 29092 Calling  dmi_ini_regbios()
+DBGINI 29250 Calling  dmi_get_machine()
+DBGINI 29335 Finished dmi_get_data() after 29.335  0.077 delay
+DBGINI 29343 Calling  dmi_chk_efi_uefi()
+DBGINI 29375 Calling  dmi_ini_pci_bar( IBM, , BIOS C1.10, 05/09/86 )
+DBGINI 29524 Calling  win_chk_ec_info()
+DBGINI 29584 Finished dmi_set_machine( |X||Generic )
+DBGINI 29592 Calling  cpu_ssa_cpu()
+DBGINI 29781 Calling  cpu_ini_cgbs()
+DBGINI 29833 Started  cpu_ini_cgbs() after 29.811
+DBGINI 32835 Driver   cpu_upd_cgbs() after 32.834  for CPU-0 - |R||R|Use of the SIV Windows 9x VXD V5.88 rejected as it has not been written!
+DBGINI 33320 Finished cpu_upd_cgbs() after 33.319 0.472 delta  CPU-0 -> CPU-0
+DBGINI 34387 Started  gpu_get_info() after 34.387
+DBGINI 34396 Calling  gpu_ini_gpu_d3dk()
+DBGINI 34470 SIV32L V5.88 MIKE::<unknown>  Released 14-Oct-2026  Windows 95A V4.00 Build 950 
+DBGINI 34479 Process  Arch 0 Type 486 Level 0 Revision 0000
+DBGINI 34487 Processor Type 486 (486) Level 4 (0) Revision 0000 (0000)
+DBGCPU Processor Type 486 (486) Level 4 (0) Revision 0000 (0000)
+DBGINI 34518 Processor - No CPUID Instruction
+DBGINI 34631 Calling  gpu_get_gpu_info()
+SIV32L CPU-0   Maker 0000 Family 4 Model 00
+SIV32L CPU-0   Maker 0000 Cyrix AH 97
+SIV32L CPU-0   Maker 0000 U1 -4KB RDMSR EC C0000005
+SIV32L CPU-0   Time 0.029863  Size   4KB  Cycles 0
+SIV32L CPU-0   Time 0.005637  Size   8KB  Cycles 0
+SIV32L CPU-0   Time 0.006286  Size  16KB  Cycles 0
+SIV32L CPU-0   Time 0.187441  Size  32KB  Cycles 0
+SIV32L CPU-0   Maker 1000 U1 16KB
+SIV32L CPU-0   Maker 1000 Family 4 Model 00 Flags EDX 00000001
+DBGCPU CPU-0   [_]cpu_cyx_read() Maker 1000 Family 4 Model 00
+DBGINI 35342 Finished gpu_get_info() after 35.341  0.954 delta
+DBGCPU CPU Speed of   0.000 MHz in 0.000 seconds  1.0E+3 Instructions @ 17 AAM cycles
+DBGINI 35943 Calling  dev_ini_sdms()
+SIV32L V5.88 MIKE::<unknown> with ["C:\SIV588\SIV32L.EXE" -dbgini -dbgcpu -dbgsdm ]
+DBGINI 36440 Finished win_ini_upss() after 36.439  0.486 delta
+DBGINI 37227 Finished dev_ini_sdms() after 37.223  0.000 delta
+DBGINI 37511 Finished cpu_ini_cpus() after 37.510  3.023 delay
+DBGINI 37853 Calling  shq_ini_chip()
+DBGINI 38665 Finished shq_ini_chip() after 38.665  0.803 delay
+DBGINI 38789 Awaiting win_ini_upss() after 38.788
+DBGINI 38841 Calling  win_ini_asus_wmi()
+DBGINI 38863 Calling  sen_get_sensors()
+DBGINI 40363 Finished sen_get_sens() after 40.363  1.501 delay
+DBGINI 40561 Awaiting dev_ini_sdms() after 40.560
+DBGINI 40852 Awaiting gpu_get_info() after 40.840
+DBGINI 41677 Starting fun_get_memory()
+DBGINI 43622 Queuing  siv_ini_proc() after 43.620  1 1 1 0
+DBGINI 48738 Calling  pan_ini_blobs()
+DBGINI 54247 Calling  cpu_tip_setup()
+DBGINI 57722 Started  siv_ini_proc() after 57.658  SIV32L V5.88 MIKE::<unknown>  Released 14-Oct-2026
+DBGINI 62032 Started  pan_ini_main() after 61.962  2.000 + 2.000 + 10.000 timers
+DBGINI 63106 Started  siv_upd_disk() after 63.105
+DBGINI 63063 Started  siv_upd_gpus() after 63.051
+DBGINI 63224 Started  sys_upd_upss() after 63.223
+DBGINI 66475 Started  siv_upd_sens() after 66.453
+DBGINI 70157 Started  siv_upd_cpus() after 70.156
+DBGINI 71341 Started  siv_upd_aios() after 71.268
+DBGINI 72836 Started  net_upd_rapi() after 72.742

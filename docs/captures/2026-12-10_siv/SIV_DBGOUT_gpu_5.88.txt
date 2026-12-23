@@ -1,0 +1,5 @@
+SIV32L [_]ODF 00000000 # 0 ID <null>  after  0.040  [ 256 - 01 - 0 ]
+SIV32L SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+       	Failed to Load CM_Get_Parent() from cfgmgr32.dll
+       	Status 6 The handle is invalid.
+       
