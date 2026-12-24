@@ -16,6 +16,8 @@ param(
     [int] $Hold = -1,
     # Scatter/gather through SCSIPORT's buffer calls: disk requests up to 64 KB, not 4 KB.
     [switch] $SpcSg,
+    # Longest disk request in KB, a multiple of 4 (64 at most). Shorter ones let the network in sooner.
+    [int] $MaxKB = 64,
     # A test build goes in its own folder so it is never mistaken for the one that ships.
     [string] $OutDir = 'build'
 )
@@ -28,6 +30,8 @@ if ($Waits) { $defs += '-DT130_WAITS' }
 if ($Hold -ge 0) { if (-not $Waits -or $Probe -ge 0) { throw '-Hold needs -Waits and no -Probe' }; $defs += "-DT130_HOLD=$Hold" }
 if ($Probe -ge 0) { if (-not $Waits) { throw '-Probe needs -Waits' }; $defs += "-DT130_PROBE=$Probe" }
 if ($SpcSg) { $defs += '-DT130_SPC_SG' }
+if ($MaxKB -lt 4 -or $MaxKB -gt 64 -or $MaxKB % 4) { throw '-MaxKB is 4 to 64, a multiple of 4' }
+$defs += "-DT130_MAX_KB=$MaxKB"
 $inc  = Join-Path $DdkRoot 'BLOCK\INC'
 $lib  = Join-Path $DdkRoot 'BLOCK\LIB'
 $link = Join-Path $DdkRoot 'MSVC20\LINK.EXE'

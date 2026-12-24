@@ -18,6 +18,11 @@
  * The interrupt level must never be 0 with a handler: SCSIPORT would connect IRQ 0, the timer. */
 #include "port.h"
 
+/* The longest disk request, in KB, a multiple of 4: longer is faster alone and slower for everyone else. */
+#ifndef T130_MAX_KB
+#define T130_MAX_KB 64
+#endif
+
 #define DEFAULT_BASE    0x340
 #define DEFAULT_IRQ     3
 #define OUR_ID          7
@@ -1337,7 +1342,9 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
     (*ci->AccessRanges)[0].RangeInMemory = FALSE;
     ci->NumberOfBuses = 1;
     ci->InitiatorBusId[0] = OUR_ID;
-    ci->MaximumTransferLength = 0x10000;
+    /* Nothing else gets the bus during a request, and the card moves about 0.45 MB/s: 64 KB keeps
+     * the network waiting 144 ms. */
+    ci->MaximumTransferLength = T130_MAX_KB * 1024UL;
 #ifdef T130_SPC_SG
     ci->NumberOfPhysicalBreaks = 17;    /* 64 KB that starts part-way into a page */
 #else
