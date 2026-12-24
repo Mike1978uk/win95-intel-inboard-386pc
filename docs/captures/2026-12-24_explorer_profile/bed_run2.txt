@@ -1,0 +1,11 @@
+window 2905 ms, list 9333 ms, filled 27454 ms: 92 items, 27 a page
+pass 1: 3 pages, 23025 ms, 7675 ms a page, worst 7272 ms, over 1 s 3
+pass 2: 3 pages, 7786 ms, 2595 ms a page, worst 3702 ms, over 1 s 3
+same page drawn again: 2038 ms each of 5
+  driver BitBlt: 13 calls, 63 ms a page
+  driver ExtTextOut: 108 calls, 922 ms a page
+  driver DibToDevice: 36 calls, 463 ms a page
+  driver StretchDIBits: 6 calls, 2 ms a page
+  driver in all: 1451 ms a page
+  part 45: 120 calls, 858 ms a page
+drawing off: 3 pages, 918 ms, 306 ms a page, worst 286 ms, over 1 s 0

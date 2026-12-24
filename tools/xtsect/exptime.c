@@ -8,7 +8,7 @@
  * twice, drawing after each page. The first pass fetches icons and file details; the second has
  * them. Then what a page is made of: the same page drawn again (no scrolling, no new items), and
  * the pages passed with drawing switched off (the list's own work, no display driver). Closes the
- * window it opened. */
+ * window it opened. With a profiling build of the Mach8 driver, also the driver's part of a page. */
 #include <windows.h>
 
 #define LVM_GETITEMCOUNT    0x1004
@@ -103,10 +103,61 @@ static void page_through( HWND list, const char *pass )
          pages ? t / pages : 0, worst, slow );
 }
 
+/* The Mach8 driver's own times, from a build with -Prof (m8.h, M8_PF_TAB version 4). */
+#define ESC_PROF 0x4D38
+#pragma pack( push, 1 )
+typedef struct { DWORD calls, ticks, long_calls, long_ticks; } PF_ENT;
+static struct {
+    WORD   version, n, stamp, hits;
+    PF_ENT e[10];
+    WORD   checked, bad, part_calls[64];
+    DWORD  part_ticks[64], stats[20];
+} pf;
+#pragma pack( pop )
+
+static BOOL profile( WORD clear )
+{
+    HDC dc = GetDC( NULL );
+    int fn = ESC_PROF;
+    BOOL ok;
+
+    pf.version = 0;
+    ok = ExtEscape( dc, QUERYESCSUPPORT, sizeof( fn ), (LPCSTR)&fn, 0, NULL ) > 0 &&
+         ExtEscape( dc, ESC_PROF, sizeof( clear ), (LPCSTR)&clear, sizeof( pf ), (LPSTR)&pf ) > 0;
+    ReleaseDC( NULL, dc );
+    return( ok && pf.version == 4 && pf.n == 10 );
+}
+
+/* Timer ticks are 1193 to the millisecond; the timer read itself is taken off each call. */
+static void say_profile( int pages )
+{
+    static const char *name[10] = { "BitBlt", "ExtTextOut", "Output", "Pixel", "StrBlt",
+                                    "DibToDevice", "StretchBlt", "StretchDIBits", "SaveScreenBitmap", "ScanLR" };
+    DWORD all = 0, t, cost;
+    int   i;
+
+    for( i = 0; i < 10; ++i ) {
+        if( !pf.e[i].calls && !pf.e[i].long_calls ) continue;
+        t = pf.e[i].ticks + pf.e[i].long_ticks;
+        cost = (pf.e[i].calls + pf.e[i].long_calls) * pf.stamp;
+        t = t > cost ? t - cost : 0;
+        all += t;
+        say( "  driver %s: %lu calls, %lu ms a page\r\n", name[i],
+             (pf.e[i].calls + pf.e[i].long_calls) / pages, t / 1193 / pages );
+    }
+    say( "  driver in all: %lu ms a page\r\n", all / 1193 / pages );
+    for( i = 0; i < 64; ++i ) {
+        if( pf.part_ticks[i] / 1193 / pages )
+            say( "  part %d: %lu calls, %lu ms a page\r\n", i, (DWORD)pf.part_calls[i] / pages,
+                 pf.part_ticks[i] / 1193 / pages );
+    }
+}
+
 static void same_page( HWND list )
 {
     DWORD t0, t;
     int   i;
+    BOOL  prof = profile( 1 );
 
     t0 = GetTickCount();
     for( i = 0; i < 5; ++i ) {
@@ -116,6 +167,7 @@ static void same_page( HWND list )
     }
     t = GetTickCount() - t0;
     say( "same page drawn again: %lu ms each of 5\r\n", t / 5 );
+    if( prof && profile( 0 ) ) say_profile( 5 );
 }
 
 void entry( void )

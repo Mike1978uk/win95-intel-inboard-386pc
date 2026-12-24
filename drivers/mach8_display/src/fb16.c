@@ -924,10 +924,12 @@ static void m8_fb16_flush( const M8_FB16_RECT *d )
     int     r = d->r > m8_scr_x ? m8_scr_x : d->r;
     int     b = d->b > m8_scr_y ? m8_scr_y : d->b;
     WORD    c;
+    DWORD   pf;
 
     if( r <= l || b <= t ) {
         return;
     }
+    pf = M8_PF_START();
     /* The desktop's fills and its icon labels' boxes start on a magic pixel: one read, not a scan. */
     if( m8_bg_on && !m8_bg_skip ) {
         WORD v;
@@ -943,6 +945,7 @@ static void m8_fb16_flush( const M8_FB16_RECT *d )
     } else {
         m8_fb16_send( l, t, r, b );
     }
+    M8_PF_SLOT( 45, pf );       /* what was drawn, put on the card */
 }
 
 /* A rectangle DirectDraw changed (M8_ESC_FB16SEND), as GDI's are sent;
