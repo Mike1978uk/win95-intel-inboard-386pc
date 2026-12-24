@@ -161,13 +161,24 @@ static void set_hold( void )
     hold_until = GetTickCount() + unplayed() / block_align * 1000 / rate + 3000;
 }
 
-/* Hands queued buffers to the VxD until its ring is full, then sleeps 50 ms. A buffer goes back to
+/* ms until a full ring is worth looking at again. The VxD empties it 2 or 4 KB at a time, so with a
+ * look every 2 KB of playing it never runs dry. */
+static WORD ring_nap( void )
+{
+    DWORD ms = 2048L * 1000 / ((DWORD)rate * block_align);
+    return( ms < 50 ? 50 : ms > 250 ? 250 : (WORD)ms );
+}
+
+/* Hands queued buffers to the VxD until its ring is full, then sleeps while some of it plays. A buffer goes back to
  * the program once handed over, so that seconds of sound can be queued ahead; the last one only when
  * it has been heard, because the program may then open the device again, which drops what is left. */
 void CALLBACK __loadds mover( DWORD inst )
 {
+    WORD nap;
+
     task = GetCurrentTask();
     while( !quit ) {
+        nap = 50;
         while( q_head && !paused ) {
             LPWAVEHDR h = q_head;
             if( q_off >= h->dwBufferLength ) {
@@ -186,7 +197,7 @@ void CALLBACK __loadds mover( DWORD inst )
             vxd_call( 2, n, 0, (void FAR *)p );
             q_off += r_ax;
             q_sent += r_ax;
-            if( r_ax < n ) break;                   /* ring full */
+            if( r_ax < n ) { nap = ring_nap(); break; }     /* ring full */
             if( q_off >= h->dwBufferLength ) set_hold();
             }
         }
@@ -194,7 +205,7 @@ void CALLBACK __loadds mover( DWORD inst )
          * made after that would never be cleared, so no other wake-up would be set. */
         if( q_head && !paused && !timer ) {
             timer = 1;
-            if( !timeSetEvent( 50, 10, (LPTIMECALLBACK)wake, 0, TIME_ONESHOT ) ) {
+            if( !timeSetEvent( nap, 10, (LPTIMECALLBACK)wake, 0, TIME_ONESHOT ) ) {
                 timer = 0;
                 mmTaskSignal( task );           /* no timer to be had: ask again */
                 Yield();

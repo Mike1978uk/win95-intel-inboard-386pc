@@ -7,13 +7,15 @@
 ;   BlueSCSI through DAYNAIOS's ring-0 API, as DOCKCOM.VXD moves COM2: vendor
 ;   commands on the DaynaPORT LUN, 1C 48 format (which also empties the
 ;   BlueSCSI's 16 KB buffer), 1C 40 status (free bytes at 52, frames played at
-;   56), 1C 47 up to 512 bytes, taken whole or refused when the buffer is full.
+;   56), 1C 47 sound, taken whole or refused when the buffer is full: up to
+;   512 bytes, or 4 KB where status byte 55 bit 1 says so. Fewer, larger
+;   commands cost the 5160 less. Sound goes out straight from the ring.
 ;
 ;   One command is in flight at a time. A completion only schedules a global
 ;   event; the next command starts from that event. After a status, blocks go
 ;   out back to back while the BlueSCSI has room for them; with no room, it is
-;   asked again after the time WAIT_BYTES take to play, since each status costs
-;   the 5160 a SCSI command. The timer runs only while sound is waiting or
+;   asked again after the time WAIT_BYTES (or one large block) take to play, since
+;   each status costs the 5160 a SCSI command. The timer runs only while sound is waiting or
 ;   the BlueSCSI is still playing, never when idle.
 ;
 ;   Loaded by DOCKSND.DRV through VXDLDR, found with INT 2Fh AX=1684h by name.
@@ -66,7 +68,8 @@ dr_slot         dd      ?
 DNREQ   ends
 
 RING            equ     8192            ; power of two
-BLK             equ     512             ; the most 1C 47 takes
+BLK             equ     512             ; the most every 1C 47 takes
+BLK_BIG         equ     4096            ; ... with status byte 55 bit 1; RING is a multiple
 WAIT_MS         equ     50              ; refused or failed: ask again after this
 WAIT_BYTES      equ     2048            ; BlueSCSI full: ask again once this much has played
 DRAIN_MS        equ     200             ; ring empty, BlueSCSI still playing
@@ -111,11 +114,13 @@ ds_sent_seq     dd      0               ; ds_flush_seq when the block went out
 ds_room         dd      0               ; BlueSCSI free bytes, last status
 ds_played       dd      0               ; frames, last status
 ds_wait         dd      WAIT_MS         ; ms WAIT_BYTES take at the present format
+ds_blk          dd      BLK             ; the most the BlueSCSI takes at once, last status
+ds_waiting      dd      0               ; ms from the last status to the next, while ds_full
 ds_stat_at      dd      0               ; system time of the last status
 ds_shown        dd      0               ; the highest position given out: it never goes back
 ds_fmt          db      4 dup (0)
 ds_req          DNREQ   <>
-ds_buf          db      BLK dup (0)
+ds_buf          db      64 dup (0)              ; a status, or a setting
 ds_ring         db      RING dup (0)
 
 VxD_LOCKED_DATA_ENDS
@@ -300,8 +305,8 @@ dpa_reset:
         mov     [ebp].Client_AX, 0
 dpa_flush:
         inc     ds_flush_seq                    ; a block in flight is no longer in the ring
-        mov     eax, ds_head
-        mov     ds_tail, eax
+        mov     ds_head, 0                      ; from the ring's start, so that blocks do not wrap
+        mov     ds_tail, 0
         mov     ds_played, 0
         mov     ds_shown, 0
         mov     ds_full, 0
@@ -353,9 +358,9 @@ dpa_status:
         jne     dpa_pos
         VMMCall Get_System_Time
         sub     eax, ds_stat_at
-        cmp     eax, 300
+        cmp     eax, ds_waiting
         jbe     dpa_since
-        mov     eax, 300
+        mov     eax, ds_waiting
 dpa_since:
         movzx   edx, word ptr ds_fmt
         mul     edx
@@ -446,9 +451,14 @@ dtk_paused:
         ret
 EndProc ds_tick
 
-; Fills ds_req for 1C <al>, ecx bytes, direction bl (1 in, 2 out) and submits it.
-; CF set if DAYNAIOS refused.
+; Fills ds_req for 1C <al>, ecx bytes, direction bl (1 in, 2 out) and submits it, with its data
+; in ds_buf (ds_submit) or at edx (ds_submit_at). CF set if DAYNAIOS refused.
 BeginProc ds_submit
+        mov     edx, offset32 ds_buf
+        jmp     ds_submit_at
+EndProc ds_submit
+
+BeginProc ds_submit_at
         push    esi
         push    edi
         mov     edi, offset32 ds_req
@@ -460,6 +470,7 @@ BeginProc ds_submit
         pop     ecx
         pop     eax
         mov     esi, offset32 ds_req
+        mov     [esi].dr_buffer, edx
         mov     edx, ds_dcbp
         mov     [esi].dr_dcb, edx
         mov     [esi].dr_cdblen, 6
@@ -470,7 +481,6 @@ BeginProc ds_submit
         mov     [esi].dr_cdb+1, al
         mov     [esi].dr_cdb+3, ch
         mov     [esi].dr_cdb+4, cl
-        mov     [esi].dr_buffer, offset32 ds_buf
         mov     [esi].dr_callback, offset32 ds_cb
         mov     ds_done, 0
         mov     eax, ds_api
@@ -485,7 +495,7 @@ BeginProc ds_submit
 dsu_ok:
         clc
         ret
-EndProc ds_submit
+EndProc ds_submit_at
 
 BeginProc ds_send_status
         mov     ds_ask, 0                       ; asked once: a failure is not repeated for it
@@ -585,30 +595,30 @@ BeginProc ds_send_block
         mov     ecx, ds_head
         sub     ecx, ds_tail
         jz      dsb_none
-        cmp     ecx, BLK
+        cmp     ecx, ds_blk
         jbe     dsb_len
-        mov     ecx, BLK
+        mov     ecx, ds_blk
 dsb_len:
+        mov     edx, ds_tail
+        and     edx, RING - 1
+        mov     eax, RING
+        sub     eax, edx                        ; bytes before the ring wraps
+        cmp     ecx, eax
+        jbe     dsb_whole
+        mov     ecx, eax
+dsb_whole:
         cmp     ecx, ds_room
         ja      dsb_none
         mov     ds_sent_n, ecx
         mov     eax, ds_flush_seq
         mov     ds_sent_seq, eax
-        mov     edx, ds_tail
-        xor     edi, edi
-dsb_copy:
-        mov     esi, edx
-        and     esi, RING - 1
-        mov     al, ds_ring[esi]
-        mov     ds_buf[edi], al
-        inc     edx
-        inc     edi
-        cmp     edi, ecx
-        jb      dsb_copy
+        ; The bytes stay in the ring until ds_tail passes them. A reset can have the program write
+        ; over them, but the format it sends next empties the BlueSCSI's buffer.
+        lea     edx, ds_ring[edx]
         mov     ds_state, ST_SEND
         mov     al, 47h
         mov     bl, 2
-        call    ds_submit
+        call    ds_submit_at
         ret
 dsb_none:
         stc
@@ -676,6 +686,11 @@ dev_status:
         inc     ds_seq
         movzx   eax, word ptr ds_buf+52
         mov     ds_room, eax
+        mov     ds_blk, BLK
+        test    byte ptr ds_buf+55, 2
+        jz      dev_blk
+        mov     ds_blk, BLK_BIG
+dev_blk:
         cmp     ds_fmt_due, 0
         jne     dev_flushed                     ; it counts the sound before the reset
         mov     eax, dword ptr ds_buf+56
@@ -706,6 +721,12 @@ dev_playing:
 dev_wait:
         mov     ds_full, 1                      ; no room yet
         mov     eax, ds_wait
+        cmp     ds_blk, BLK
+        je      dev_wait_set
+        add     eax, eax                        ; the time BLK_BIG takes: twice WAIT_BYTES
+dev_wait_set:
+        lea     edx, [eax+50]                   ; the timer may be late
+        mov     ds_waiting, edx
         call    ds_timer
         jmp     dev_out
 dev_empty:

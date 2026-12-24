@@ -78,4 +78,5 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 0086: the browser proxy refuses an address too long for its request buffer (a URL of nearly 2 KB ran past it)
 0087: the proxy cuts HTML down for a client calling itself MicroWeb: scripts, styles, comments and what it does not draw are left out, words and links kept, and only the reply headers it reads are passed on. Undoes chunks from servers that send them to HTTP/1.0. Other clients get pages unchanged (`../../docs/captures/2026-12-23_page_simplifier/README.md`)
 0088: firmware update from the host: DBh "VERS" names the board and version, "INST" (DATA OUT: 4-byte CRC-32) checks an uploaded `update.tmp` (whole, size, board name) and only then gives it the name the bootloader flashes, so a broken transfer cannot be flashed. Used by "Update BlueSCSI" in `DNTRAY.EXE`
-Build `btui16` (md5 7e27ab88) has 0083-0088, on the card 2026-12-23, published in `../../dist/daynaport/`
+0089: 1Ch 47h takes up to 4 KB of sound a command, and status byte 55 bit 1 says so, once the 32 KB is held; hosts sending 512 bytes see no change
+Build `btui17` (md5 ae9bad2a) has 0083-0089, on the card 2026-12-24, published in `../../dist/daynaport/`

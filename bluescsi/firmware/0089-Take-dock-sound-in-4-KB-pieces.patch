@@ -1,0 +1,54 @@
+From d8e866a27f45daeab59997f41568da0f36486e15 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 24 Dec 2026 11:59:12 +0000
+Subject: [PATCH] Take dock sound in 4 KB pieces
+
+A command costs a slow host more than the bytes in it. 1Ch 47h takes
+up to 4096 bytes, not 512, and status byte 55 bit 1 says so, once the
+32 KB buffer is there. Hosts sending 512 see no change.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 5 +++--
+ lib/SCSI2SD/src/firmware/network.c        | 3 ++-
+ 2 files changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index f2300b66..b903bdef 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1600,14 +1600,15 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+                       | (pr_stuck ? 0x80 : 0));
+     memcpy(s + 46, &pr_total, 4);
+     // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing,
+-    // 10h a usable sound chip attached, 20h a headset is chosen and is not there), features (1: state changes are reported, DAYNAPORT_STATE_EVENT),
++    // 10h a usable sound chip attached, 20h a headset is chosen and is not there), features (1: state changes are reported, DAYNAPORT_STATE_EVENT;
++    // 2: 1Ch 47h takes 4096 bytes, not 512: not with the small buffer, which that would half empty),
+     // source frames played, short packets
+     uint16_t sf = (uint16_t)(snd_used() < s_ssize ? s_ssize - 1 - snd_used() : 0);
+     memcpy(s + 52, &sf, 2);
+     s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
+                       | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0)
+                       | (bt_headset_away() ? 0x20 : 0));
+-    s[55] = 1;
++    s[55] = (uint8_t)(1 | (s_ssize >= SNDRING_BIG ? 2 : 0));
+     uint32_t pl = s_splayed, un = s_sunder;
+     memcpy(s + 56, &pl, 4);
+     memcpy(s + 60, &un, 4);
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 5a50890c..f2cbce8d 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -639,7 +639,8 @@ int scsiNetworkCommand()
+ 		case 0x48: // dock sound: format, 4 bytes
+ 		{
+ 			int rc = -1;
+-			if (size == 0 || size > 512)
++			// sound in larger pieces, for a host whose cost is per command: dock_status byte 55 bit 1
++			if (size == 0 || size > (scsiDev.cdb[1] == 0x47 ? 4096 : 512))
+ 			{
+ 				scsiDev.status = CHECK_CONDITION;
+ 				scsiDev.phase = STATUS;
+-- 
+2.56.0.windows.4
+
