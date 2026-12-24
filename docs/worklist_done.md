@@ -2,6 +2,8 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Zip, Jaz and MO on the 64 KB requests (12-23; closed 12-24)** *local* - all bytes right; 64 KB reads 370-417 KB/s against 154-257 at 4 KB. Older driver not compared. -> docs/captures/2026-12-24_dock_sound_4k/README.md
+
 - [x] **Dock sound in 4 KB pieces (owner, 12-23; closed 12-24)** *local* - firmware 0089 and `DOCKSND`: 34 -> 13 commands a second, about 9,150 -> 9,980 free loop passes while playing (12,050 at rest). -> docs/captures/2026-12-24_dock_sound_4k/README.md
 
 - [x] **Flashing the BlueSCSI from DOS (owner, 12-14; closed 12-24)** *local* - `TBGETD -flash`, checked by the BlueSCSI; 1 MB in 50 s in DOS, 11 s in Windows (was 98) with the new `T130X.MPD`. -> docs/captures/2026-12-24_dock_sound_4k/README.md

@@ -32,6 +32,17 @@ command matches the request.
   on three starts.
 - `-flash` of a file that is not firmware (`SCALE.WAV`): refused, in Windows and in DOS.
 
+## 64 KB requests on removable disks
+
+`SGTEST` 2 MB with the new `T130X.MPD`, a scratch file on each disk, deleted by the test. No wrong bytes, no read over
+0.5 s. Not compared with the older driver.
+
+| Disk | Write | Read, 4 KB requests | Read, 64 KB requests |
+|---|---|---|---|
+| Magneto-optical, 230 MB | 124 KB/s | 207 KB/s | 384-393 KB/s |
+| Zip 100 | 188 KB/s | 154 KB/s | 370-379 KB/s |
+| Jaz 2 GB | 239 KB/s | 257 KB/s | 414-417 KB/s |
+
 ## Flashing from DOS
 
 DOS start, no Windows: `TBGETD 0 5 -flash BTUI17.BIN`, then `TBGETD 0 5 -reboot`. The BlueSCSI answered again 45 s

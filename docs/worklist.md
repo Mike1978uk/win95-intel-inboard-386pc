@@ -84,6 +84,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
 - [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
 - [ ] **Mach8 driver on a Mach32 (owner, 12-24)** *local* - same drawing engine, but our mode set writes 7AEEh = 0Ah, which picks 4 bits a pixel there. Needs its own mode set and a Mach32 bed; ATI's `atim32.drv` already does true 16-bit, so the gain is only bus traffic. -> docs/draft_simon_2026_12_24.md
+- [ ] **Windows driver for the Future Domain TMC-950 (Simon's SCSI card; owner, 12-24)** *local* - first get Windows' own `fd8xx.mpd` to start on his 5150. Faster one: ours, from the published register layout. 86Box has no such card: model it first or test on his. -> docs/future_domain_tmc950_2026_12_24.md
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
 
 ## Sound
@@ -104,7 +105,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - Zip (ID 3) held on IRQ 3, published 12-21. BlueSCSI and network stay polled (waits < 100 us). Next: measure the CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
 - [ ] **Yamaha CD-RW missing once (12-23)** *local* - gone on one start during the T130X trial, back after a power cycle, not repeated on 10 checked starts. Left (O): a restart with the scanner off; a scan. -> docs/captures/2026-12-23_t130x_large_requests/README.md
-- [ ] **Zip, Jaz and MO on the 64 KB requests (12-23)** *local* - `SGTEST` on scratch media, new and old driver (O for media).
 
 ### BlueSCSI firmware
 

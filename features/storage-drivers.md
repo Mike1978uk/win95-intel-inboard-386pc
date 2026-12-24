@@ -2,7 +2,7 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with six devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
-Last checked against the work: 2026-12-21
+Last checked against the work: 2026-12-24
 
 **Status:** mixed, per item below. The T130B and LS-120 drivers are shipped; our own T130B driver (`T130X.MPD`) is a preview.
 
@@ -56,7 +56,7 @@ The T130B is an 8-bit ISA SCSI card with no DMA, so the machine's DMA limits can
 
 Trantor's driver reads a block the SCSI chip never finished, so short replies arrive as stale bytes; disks never showed it because sectors fill whole blocks. Every network packet from the BlueSCSI was lost. Plan and history: [`docs/t130b_miniport_plan.md`](../docs/t130b_miniport_plan.md).
 
-What `T130X.MPD` does: block transfers only where the length is certain (since 2026-12-17 also the USB dock's sound and printer data), byte transfers otherwise; interrupts on IRQ 3 and reselection (a target reconnecting when it has data) instead of polling.
+What `T130X.MPD` does: block transfers only where the length is certain (since 2026-12-17 also the USB dock's sound and printer data, since 2026-12-24 files sent to the BlueSCSI: 1 MB in 11 s, was 98 s, [capture](../docs/captures/2026-12-24_dock_sound_4k/README.md)), byte transfers otherwise; interrupts on IRQ 3 and reselection (a target reconnecting when it has data) instead of polling.
 
 - On the real machine, 2026-12-03: short reads exact, writes of 1, 3 and 8 sectors read back exact, first clean network frame answered in 28.8 ms; an empty network poll took about 12 ms where Trantor's driver took about 139 ms ([capture](../docs/captures/2026-12-03_t130x_card/README.md)).
 - Frame reads of about 2.9 KB: 10.7-14 ms in block mode against 170-208 ms by byte transfers; about 190 KB/s against about 16 KB/s ([capture](../docs/captures/2026-12-04_blk2_card/README.md)).

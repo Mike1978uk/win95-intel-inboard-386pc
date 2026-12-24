@@ -300,6 +300,10 @@ the directory's own `README.md`.
   master/slave via the DEV read-back. See §1.
   ❌ It does **not** independently confirm 86Box's register map: the emulator and this driver's
   XT-IDE port are by the same author (@OBattler).
+- **Future Domain TMC-950 / Seagate ST01** (Vortex, VOGONS, 2026-12-24): `DDK\SRC\STORAGE\MINIPORT\FD8XX` in the
+  [NT 3.51 DDK](https://archive.org/details/ntddk-351) (Microsoft/Future Domain copyright: read, not copied) and the
+  [TMC-900 design manual](https://archive.org/details/bitsavers_futureDomaDomainTMC900SCSIHostInterfaceICDesignMan_1329921) (not read yet).
+  Notes: [`future_domain_tmc950_2026_12_24.md`](future_domain_tmc950_2026_12_24.md).
 - **MS KB [Q132061](https://jeffpar.github.io/kbarchive/kb/132/Q132061/)** — behind `fd8xx.mpd`,
   the in-box protected-mode miniport for an 8-bit ISA SCSI card. Proof that Microsoft shipped
   32-bit storage for 8-bit cards.
