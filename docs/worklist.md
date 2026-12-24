@@ -104,7 +104,8 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect so a DaynaPORT READ waits at the target and IRQ 3 ends it: no polling), firmware to match, then NDIS. Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card; next: held READ with phase-mismatch IRQ, bed first. Also: padded DAYNAPRB on the card (NE51 staged); bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - Zip (ID 3) held on IRQ 3, published 12-21. BlueSCSI and network stay polled (waits < 100 us). Next: measure the CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
-- [ ] **Yamaha CD-RW missing once (12-23)** *local* - gone on one start during the T130X trial, back after a power cycle, not repeated on 10 checked starts. Left (O): a restart with the scanner off; a scan. -> docs/captures/2026-12-23_t130x_large_requests/README.md
+- [ ] **Yamaha CD-RW missing once (12-23)** *local* - gone on one start during the T130X trial, back after a power cycle, not repeated on 11 checked starts, the last with the scanner off (12-24, start 781). Left (O): a scan. -> docs/captures/2026-12-23_t130x_large_requests/README.md
+- [ ] **Freeze while SIV read the drives (12-24)** *local* - Windows froze in SIV's `[volumes]` section, mouse alive, BlueSCSI network silent. Next: a small test that asks one drive at a time, agreed with the owner first; do not rerun SIV. -> docs/captures/2026-12-24_siv/README.md
 
 ### BlueSCSI firmware
 

@@ -17,3 +17,9 @@ One page, 27 files, drawn again unchanged:
 Part 45 lies inside the calls above it. A first run without part 45 gave 2,029 ms and 1,425 ms.
 The 5160 took 1,735 ms for the same redraw; its split is not measured yet, and the emulator prices port
 writes wrongly, so the split has to be repeated there. Output: `bed_run2.txt`.
+
+The next build of `EXPTIME` also reads the driver's counters: 144 sends and 52,352 pixels to the card for each redraw,
+although the finished page is identical. Likely reading, not proven: the background is drawn and sent, then the
+text or icon over it is drawn and sent, so each piece changes twice and the "nothing changed" check cannot help.
+Idea to test: hold the sends until an item is finished. Cost to settle first: when to let the last one go,
+without a timer polling the bus.

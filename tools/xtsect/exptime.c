@@ -128,6 +128,17 @@ static BOOL profile( WORD clear )
     return( ok && pf.version == 4 && pf.n == 10 );
 }
 
+/* What the driver sent to the card at 16-bit colour (m8.h M8_ESC_FB16STAT): drawing calls,
+ * sends, pixels sent. The driver does not list this escape in QUERYESCSUPPORT. */
+static BOOL sent( DWORD *out )
+{
+    HDC dc = GetDC( NULL );
+    BOOL ok = ExtEscape( dc, 0x4D3A, 0, NULL, 16, (LPSTR)out ) > 0;
+
+    ReleaseDC( NULL, dc );
+    return( ok );
+}
+
 /* Timer ticks are 1193 to the millisecond; the timer read itself is taken off each call. */
 static void say_profile( int pages )
 {
@@ -158,6 +169,8 @@ static void same_page( HWND list )
     DWORD t0, t;
     int   i;
     BOOL  prof = profile( 1 );
+    DWORD s0[4], s1[4];
+    BOOL  st = sent( s0 );
 
     t0 = GetTickCount();
     for( i = 0; i < 5; ++i ) {
@@ -167,6 +180,10 @@ static void same_page( HWND list )
     }
     t = GetTickCount() - t0;
     say( "same page drawn again: %lu ms each of 5\r\n", t / 5 );
+    if( st && sent( s1 ) ) {
+        say( "  to the card: %lu accesses, %lu sends, %lu pixels a page\r\n", (s1[0] - s0[0]) / 5,
+             (s1[1] - s0[1]) / 5, (s1[2] - s0[2]) / 5 );
+    }
     if( prof && profile( 0 ) ) say_profile( 5 );
 }
 

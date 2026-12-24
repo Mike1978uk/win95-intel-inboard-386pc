@@ -1,0 +1,1599 @@
+SIV32L - System Information Viewer V5.88 MIKE::<unknown>  Released 14-Oct-2026  [1252]  Command ["C:\SIV588\SIV32L.EXE"] [] [C:\SIV_MIKE.txt]
+
+
+[overview]  [hardware]
+
+
+SIV32L - System Information Viewer V5.88 MIKE::<unknown>
+
+Windows 95A  V4.00  Build 950    IBM   MIKE::<unknown>  English (0809)  United Kingdom (44)  GMT Standard Time  Base Priority 8  BIOS C1.10 05/09/86
+Workgroup WORKGROUP        00 00:38:38  2026-12-24 12:47:41     [BIOS C1.10 05/09/86]
+
+Resource Usage 100% [1]        Current                 Maximum
+System Physical Memory          5.00MB           0      5.00MB
+System Paging File             21.60MB     10.40MB     32.00MB
+
+
+
+Chips 1  SIMMs
+
+       Processor   FSB      Multiplier Ratios   APIC   Socket 132-PGA          IBM 486BL
+CPU-0                                           0.0.0  Technology 0.80µm  x32  Family 4 Model + Stepping 0
+                                                       CPUs 1                  [_]CPUID  [_]Detected IBM
+                                                       L1 Unified Cache        4-way 16-byte  16KB
+                                                       L2 Unified Cache        Unknown
+                                                       [Cache-0 Latency]       [   FPU   ]
+
+[  OK ]  [ Copy]  [Windows]  [Graphics][Sensors]  [USB Bus] [Network] [ SPD ]  [Volumes]  [Adapters][PCI Bus]  [About]  [ Help]
+
+
+[sgb-ini]  [xxb]
+
+
+Motherboard     Item  CND 2     [  Location  ]  Item  anm                     gnm                       glg  logos
+
+Maker Name      IBM             [ 0 - 00 - 0 ]  MCH   ""                      "" ""                     0 0  0000-0000
+Model Name                      [ 0 - 00 - 0 ]  QPI   ""                      "" ""                     0 0
+Serial Number                   [ 0 - 00 - 0 ]  XMB   "" ""                   "" ""                     0 0
+BIOS Version    BIOS C1.10      ""              GPU   0-bit (64-bit) NA
+BIOS Date       05/09/86        "" NA           DXW    ()
+BIOS ROM Size   0               ""
+BIOS Speed      0 + 0 MHz       [ 0 - 00 - 0 ]  ICH   ""                      ""                        0    0000-0000
+BIOS BCLK       0 MHz           [ 0 - 00 - 0 ]  IIX   ""                      ""                        0
+BIOS RAM                        [ 0 - 00 - 0 ]  ALT   ""                      ""                        0
+BIOS M Clock    0 MHz           Sensor-SEN-%s   NET   ""                      ""                        0
+BIOS PAB 0      GPU             Sensor-HOS-%s   SUB   ""                      ""                        0
+BIOS VAB 0      GPU             Sensor-NAM-%s   STD                           ""                        0
+Board Mode      |X| Generic      (NA)           DSK                           ""                        0
+Maker 8 Type 0  Code 0 of 1022  ACPI 0          LAN                           ""                        0
+                                                      ACPI\PNP0C09 (PNP0C09)  ACPI Embedded Controller
+SIV Driver x32  SIVVXD.vxd                      VXD   ACPI\PNP0C09 (PNP0C09)  ACPI Embedded Controller
+
+ACT Groups        1 (1)                     Area  Base Address       Size        Used       Free     Entries  Hits  Added    Section
+ACT CPUs          1 (1)                     MON   00000000              0           0          0           0  -     0 ms     [mon-info]
+LOG CPUs          1 (1)                     ...   00000000              0           0          0           0  0     0 of 5
+PHY Core          1                         PCI   00000000              0           0          0           0  -     0 ms     [pci-info]
+PHY Chip          1 (1)/1 0000 (1)          ...   00000000              0           0          0           0  0     0 of 24
+GPU API Size      2672 = 2672 - 0           PNP   00000000              0           0          0           0  -     0 ms     [pnp-info]
+CPU + GPU CTX     8956 + 7520               ...   00000000              0           0          0           0  0     0 of 24
+CPU + MSR + I64   244 + 1232 + 808          USB   00000000              0           0          0           0  -     0 ms     [usb-info]
+Core [_]AS [_]AC  [_]PC [_]EC [_]LC         ...   00000000              0           0          0           0  0     0 of 40
+CPUs |_|-  [_]AP  [_]PP [_]EP [_]LP         GDI   02470000         1.00MB     14.51KB     0.99MB     14.51KB  -     W95
+HVM Mask          [_]OC-INI  [_]OC-AVL      SVB   01BCD6B8         6.48KB    Callback  mch  mtu   mcp  ipi    cvt  msk
+VRM CPU           [=]Temp    [=]Watt        SGB   02410000       227.27KB    Function  -    -     -    -      -    3F
+VRM SOC           [_]Temp    [=]Watt        BAR   00000000              0     Context  0  0 0000  0000 0000   [_]Locked
+                                            IGB   02450000            136   Instances  [_]mta 0   [_]mtw 0    [=]mtl 24
+IPI Times 0.0     0.0 0 0.0 0.0             ISB   02460000         8.00KB       2,039
+SIV PID           -249619                   LNG   02C40000         2.39KB                Per CPU  PPC TBS 16  Zones
+SIV Handle        00000011                  BUF   02600000         4.00MB      1.33KB     1.33KB  0.03%       CPUZ  NA
+SIV Token         00000000                  CAM   025F0000        14.00KB         696        696  14.00KB     NA    NA
+SIV Group         0  CPU 0                  CGB   025D0000         5.06KB      5.06KB     5.06KB  1           NA    NA
+SIV Affinity      00000000                  CPU   025E0000         9.95KB      9.95KB     9.95KB  1           NA    NA
+
+WMS CTI 16 ms     WNS CTI 15,625 us         DMI   00000000              0      Active    Per BLK  00000000    00000000
+Timer Object      0B @ 1000 ms              ORB   00000000              0                         00000000    INI  47.747
+SYN-A Synthetic   136 + 114 = 250 @ 384     SYN   02570000        17.06KB     17.06KB     2.13KB    8 of 8    CMD  1.677
+DevPropKeys       Using 1,083, Slots 1,200  SDM   02580000        47.81KB           0     1.99KB    0 of 24   SDM  0.903
+ACPI Role         0 (Unspecified)           TZM   02590000        12.88KB           0        824    0 of 16   ATZ  0.000
+ACPI Timer        0000 @  0.000 MHz         AIO   00000000              0           0    29.27KB    0 of 0    AIO  0.000
+HPET Timer        0000 @  0.000 MHz         BIB   00000000              0           0          1    0 of 0    SEN  0.623
+GPIOs Port        0000                      UPS   00000000              0           0     2.55KB    0 of 0    UPS  0.395
+SMBus Port        0000    0000              GPU   025A0000        79.63KB           0     9.95KB    0 of 8    GPU  1.839
+SMBus DPM 00      [_]PCH4  [_]IMC4          D3D   025C0000         6.31KB           0        808    0 of 8    CGB  1.197
+                  [_]PCH5  [_]IMC5          DSB   06CD0000         2.04KB      2.04KB     2.04KB    1 of 1    CPU  2.414
+                  [_]PCH6  [_]IMC6          AMB   00000000              0           0     2.00KB    0 of 0    DLL  13.275
+Xeon PIRs 0       [_]FBD-00 1_50            USB   00000000              0           0          0    0 of 0    DMI  0.149
+Fan Limit         22                        LCD   00000000              0           0    25.16KB    0 of 0    HAL  7.831
+MCH Data          0 KB  0 MHz               QST   00000000              0           0    28.03KB    0 of 0    MCH  0.069
+PWM Mask          07FF                      NET   00000000              0           0          0    0 of 0    PIR  0.000
+DNS _ of 324      _ of 32.96KB              DNS   00000000        64.00KB          32    24 + 24  ___ of 999  DNS  0.000
+Wine Build        00000000                  ROM   00000000              0                                     ROM  0.000
+Wine Fix          00000000                  SHI   00000000              0           0         16    0 of 0 K  DXW  13.750
+Wine Use          FFFFFFFF                  SOI   00000000              0           0          2    0 of 0 K  SPD  0.000
+                                            TOT                    5.41MB
+
+RAW Command  <["C:\SIV588\SIV32L.EXE"]>
+INI Command  <[<none>]>
+
+
+[sdm]  [xxb]
+
+
+#  Device Name (act 0, vis 0, num 24)  Location (Address)       Size  Current  w78  w79  w82  w83  w84  w85  w86  w87  w91  w94  IDs  Status  Physical Device Name  Class, USB Serial, Swapped Serial and Logical Device Name
+
+
+****** [ Elapsed Time of 14.57 Seconds [sdm] ]
+
+
+[dsb]  [xxb]
+
+
+#  SMB TMP   SMB SPD   SMB LED    Minimum   Current   Maximum   Count   Previous   Size   Retry  Flags     RAW Values  1 - Physical Device Description
+
+0  [ 0_00 ]  [ 0_00 ]  [ 0_00 ]    0.00°C    0.00°C    0.00°C       0     0.00°C      0       0  00000000  0000 0000
+
+                                   0.00°C    0.00°C    0.00°C                         0       0
+
+
+****** [ Elapsed Time of 5.83 Seconds [dsb] ]
+
+
+[bsi]  [xxb]
+
+
+#  Device Name   Current   Average   Minimum   Maximum   Samples  HID ID  Logical Device Name  act 0  num 0
+
+
+[pmb]  [xxb]
+
+
+#    Device    Description      Current   Average   Minimum   Maximum   Samples  Characteristic
+
+0 0  PW0 CPU   [V]CPU Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]CPU Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_60 ]  [V]CPU Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+1 0  PW1 PW1   [V]PW1 Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]PW1 Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_71 ]  [V]PW1 Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+2 0  PW2 PW2   [V]PW2 Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]PW2 Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_72 ]  [V]PW2 Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+3 0  PW3 PW3   [V]PW3 Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]PW3 Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_73 ]  [V]PW3 Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+4 0  PW4 PW4   [V]PW4 Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]PW4 Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_74 ]  [V]PW4 Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+5 0  PW5 PW5   [V]PW5 Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]PW5 Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_75 ]  [V]PW5 Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+6 0  PW6 PW6   [V]PW6 Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]PW6 Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_76 ]  [V]PW6 Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+7 0  PW7 PW7   [V]PW7 Voltage     0.000     0.000     0.000     0.000         0  [_]Unknown
+     [ 0_00 ]  [V]PW7 Current     0.000     0.000     0.000     0.000         0  [_]Model 0000  Drow
+     [ 0_77 ]  [V]PW7 Power       0.000     0.000     0.000     0.000         0  [_]Mode  20    TCE
+
+
+[tzm]  [xxb]
+
+
+#  Device Name (Zone)   Minimum   Current   Maximum   Previous   Passive   Critical  Physical Device Name  Logical Device Name  act 0  vis 0  num 16
+
+
+[cgb]  [xxb]
+
+
+CGN   Num  Affinity  Members  pick      test      flag      mode
+
+[=]0  1    00000001  [CPU-0]  80221008  C0000000  40201000  70400000
+
+
+[cpu]  [xxb]
+
+
+EVT CPU      NN GN GP GB  Affinity  APIC  chip  sk_m  sk_n  sk_0  mx_1  sk_1  mr_1  mr_e  mr_n  mr_m  mr_a  mr_f  mr_t  sk_2  mr_2  sk_3  mr_3  mr_u  mr_q  mr_p  mr_b  [CHA + MEM]  cvt vid div mul upd
+
+[=][_]CPU-0  0  0  0  0   00000001  0000  0 0   0     0     0     0     0     x0    x0    x0    x0    x0    x0    x0    0     x1    0     x1 0  1     1                 [_]CPU-0     nul -   -   -   -
+
+
+[gpu]  [xxb]
+
+
+EVT GPU  NN GN GP GB  Affinity  APIC  chip  sk_m  sk_n  sk_0  mx_1  sk_1  mr_1  mr_e  mr_n  mr_m  mr_a  mr_f  mr_t  sk_2  mr_2  sk_3  mr_3  mr_u  mr_q  mr_p  mr_b  [CHA + MEM]  cvt vid div mul upd
+
+
+[stc]  [xxb]
+
+
+Name 10% @ 1.984            Current    Total CPU     Affinity Ideal    Delay  Load   STC  SVB  Function  Thread Contexts
+
+Main    Thread ID -357819                         |D|00000001 0:0                    02412BE0  siv_main  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0                              0012      4,152
+CPUs    Thread ID -457455                         |D|00000001 0:0     61.196  3060%  02412CF0  upd_cpus  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0      2.000  |R|    01BCD6B8  0018      205
+GPUs    Thread ID -458411                         |D|00000001 0:0                    02412E00  upd_gpus  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0      2.000         01BCD6B8  0025      205
+Sensor  Thread ID -455011                         |D|00000001 0:0      1.193  60%    02412F10  upd_sens  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0      2.000  |G|    01BCD6B8  0022      252
+DIMMs   Thread                                    |D|00000001 0:0                    02413020  upd_dimm  CGN-0:0  CPU-0
+                                                     -        -        2.000
+SMART   Thread ID -457747                         |D|00000001 0:0      0.903  9.0%   02413130  upd_disk  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0     10.000  |G|    01BCD6B8  0027      73
+LCDs    Thread                                    |D|00000001 0:0                    02413240  upd_lcds  CGN-0:0  CPU-0
+                                                     -        -        2.000
+AIOs    Thread ID -456491                         |D|00000001 0:0      0.001  0.1%   02413350  upd_aios  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0      2.000  |G|    01BCD6B8  0023      254
+UPSs    Thread ID -455579                         |D|00000001 0:0      0.395  4.0%   02413460  upd_upss  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0     10.000  |G|    01BCD6B8  0029      72
+Export  Thread                                    |D|00000001 0:0                    02413790  upd_info  CGN-0:0  CPU-0
+                                                     -        -
+Remote  Thread ID -445139                         |D|00000001 0:0      0.002  0.1%   02413570  upd_rapi  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0      2.000  |G|    01BCD6B8  0026      253
+Group 0 Thread ID -456931                         |D|00000001 0:0      0.001  0.1%   025D0030  upd_cgbs  CGN-0:0  CPU-0
+                                                  |D|00000001 0:0      2.000  |G|    01BCD6B8  0017      205
+Lookup  Thread                                    |D|00000001 0:0                    02413680  upd_look  CGN-0:0  CPU-0
+                                                     -        -
+Burner  Thread                                    |D|00000001 0:0                    024138A0            CGN-0:0  CPU-0
+                                                     -        -
+Worker  Thread ID -417907                         |D|00000001 0:0     33.184         024139B0            CGN-0:0  CPU-0
+                                                  |D|00000001 0:0                    01BA2068  0033      11
+Dumper  Thread                                    |D|00000001 0:0                    02413AC0            CGN-0:0  CPU-0
+                                                     -        -
+
+Process SIV32L ID -249619     0.00%     0:00.000  |P|00000000 0:0                    02410000  SIV32L    CGN-0:0  CPU--0
+                              0.00%     0:00.000  [_]% of 1 CPU        0.00%         01BCD6B8  0011      1,530 @ 8
+
+
+[processors]  [hardware]
+
+
+SIV32L - CPUs on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Capabilities                                                                            CPU Item     Active CPU Masks for CPU-0 to CPU-0
+                                                                                          Physical     00000001
+  [_]Multi-processor System    1  |P| physical package                                    Temperature  00000001
+  [_]Hybrid-processor System   1  |e| logical package                                     Voltage      00000001
+  [_]Multi-core Processor      1  |C| processing core     1  processing core per package  Cores        00000001
+  [_]Multi-threading Core      1  |L| logical processor   1  logical processor per core   Logical      00000001
+
+    All CPU Cores and Logical processors present on IBM
+
+    Relationships between the 3-level sub-IDs, APIC and the Windows CPU Group, Number and Affinity Mask
+
+Processors              APIC  APIC  A  G  N  Affinity   Speed  APIC  CID  PID  ACPI  CPU Device Name
+
+            |P|CPU-0   0.0.0  0000  0  0  0  00000001    0MHz
+
+
+[features]  [hardware]
+
+
+Feature    CPUID Feature Description (1 to 31)  Feature     CPUID Feature Description (32 to 62)     Feature          CPUID Feature Description (63 to 93)                     Feature              CPUID Feature Description (94 to 121)
+
+|C|FPU     [=]Floating Point Unit               |C|TM       [_]Thermal Monitor 1 Support             |C|FSGSBAS       [_]RD/WR FSGSBASE Instructions                           |C|CET_SS            [_]Shadow Stack Support
+|C|VME     [_]Virtual 8086 Mode Enhancements    |C|TM2      [_]Thermal Monitor 2 Support             |C|ITA           [_]IA32_TSC_ADJUST MSR                                   |C|GFNI              [_]Galois Field Instruction Support
+|C|DE      [_]Debugging Extension               |C|x64      [_]x86 with 64-Bit Support               |C|BMI1          [_]ANDN BEXTR BLSI BLSMK BLSR TZCNT Instructions         |C|VAES              [_]VEX-256/EVEX Vector AES Instruction Set
+|C|PSE     [_]Page Size Extension               |C|PBE      [_]Pending Break Event                   |C|AVX2          [_]Advanced Vector Extensions 2                          |C|VPCLMULQDQ        [_]VEX-256/EVEX Vector CLMUL Instruction Set
+|C|TSC     [_]Time Stamp Counter                |C|SYSCALL  [_]SYSCALL and SYSRET Instructions       |C|SMEP          [_]Supervisor Mode Execution Prevention                  |C|AVX512-VNNI       [_]AVX-512 Vector Neural Network Instructions
+|C|MSR     [_]Machine Specific Registers        |C|XD       [_]Execute Disable Bit in PAE mode       |C|BMI2          [_]BZHI MULX PDEP PEXT RORX SARX SHLX SHRX Instructions  |C|AVX512-BITALG     [_]AVX-512 BITALG Instructions
+|C|PAE     [_]Physical Address Extension        |C|PCLMUL   [_]PCLMULQDQ Instructions                |C|ERMS          [_]Enhanced REP MOVSB/STOSB Support                      |C|AVX512-VPOPCNTDQ  [_]AVX-512 Vector Population Count Double and Quad
+|C|MCE     [_]Machine Check Exception           |C|MONITOR  [_]MONITOR/MWAIT Support                 |C|INVPCID       [_]INVPCID Instruction                                   |C|RRDPID            [_]RRDPID and IA32_TSC_AUX are Available
+|C|CX8     [_]CMPXCHG8B Instruction             |C|VMX      [_]Virtual Machine Extensions            |C|PQM           [_]Platform Quality of Service Monitoring                |C|MOVDIRI           [_]MOVDIRI Instruction Support
+|C|CX16    [_]CMPXCHG16B Instruction            |C|SMX      [_]Trusted Execution Technology          |C|FPUCSDS       [_]FPU CS and FPU DS Deprecated                          |C|MOVDIR64C         [_]MOVDIR64C Instruction Support
+|C|APIC    [_]On-chip APIC Hardware             |C|EIST     [_]Enhanced SpeedStep Technology         |C|MPX           [_]Memory Protection Extensions                          |C|AVX512-4VNNIW     [_]AVX-512 4-register Neural Network Instructions
+|C|SEP     [_]Fast System Call                  |C|FMA      [_]FMA Instruction Support               |C|PQE           [_]Platform Quality of Service Enforcement               |C|AVX512-4FMAPS     [_]AVX-512 4-register Multiply Accumulation Single
+|C|MTRR    [_]Memory Type Range Registers       |C|xTPR     [_]MISC_ENABLE.ETPRD Support             |C|AVX512-F      [_]Advanced Vector Extensions 512 Foundation             |C|F_S_REPMOV        [_]Fast Short REP MOV Support
+|C|PGE     [_]Page Global Enable                |C|PCID     [_]Processor Context ID                  |C|AVX512-DQ     [_]AVX-512 Doubleword and Quadword Instructions          |C|AVX512-VP2I       [_]AVX-512 VP2 Intersect Doubleword and Quadword
+|C|MCA     [_]Machine Check Architecture        |C|x2APIC   [_]Processor x2APIC Support              |C|RDSEED        [_]Non-deterministic random bit generator                |C|IBRS              [_]Indirect Branch Restricted Speculation
+|C|CMOV    [_]Conditional Move Instruction      |C|MOVBE    [_]MOVBE Instruction                     |C|ADX           [_]Add-Carry Instruction Extensions                      |C|IBPB              [_]Indirect Branch Prediction Barrier
+|C|PAT     [_]Page Attribute Table              |C|POPCNT   [_]POPCNT Instruction                    |C|SMAP          [_]Supervisor Mode Access Prevention                     |C|STIBP             [_]Single Thread Indirect Branch Predictor
+|C|PSE36   [_]Page Size Extensions (36-bit)     |C|TSC-DL   [_]TSC Deadline Timer                    |C|AVX512-IFMA   [_]AVX-512 Integer Fused Multiply-Add Instructions       |C|L1D_FLUSH         [_]Level 1 Data Cache Flush Support
+|C|CFLUSH  [_]Flush Cache Line Instruction      |C|AES      [_]Advanced Encryption Standard          |C|CLFSH         [_]CLFSH Optimisations                                   |C|IA32_AC           [_]IA32_ARCH_CAPABILITIES MSR Support
+|C|ACPI    [_]Processor Duty Cycle Control      |C|XSAVE    [_]CR4.OSXSAVE Support                   |C|CLWB          [_]Cache Line Write Back                                 |C|IA32_CC           [_]IA32_CORE_CAPABILITIES MSR Support
+|C|MMX     [_]MMX Instructions                  |C|OSXSAVE  [_]CR4.OSXSAVE Read-Only Copy            |C|AVX512-PF     [_]AVX-512 Prefetch Instructions                         |C|SSBD              [_]Speculative Store Bypass Disable
+|C|FXSR    [_]FXSAVE and FXRSTOR Instructions   |C|AVX      [_]Advanced Vector Extensions            |C|AVX512-ER     [_]AVX-512 Exponential and Reciprocal Instructions       |C|AVX512-BF16       [_]BFloat16 Vector Neural Network Instructions
+|C|FFXSR   [_]FXSAVE and FXRSTOR Optimisations  |C|F16C     [_]Half Precision Convert Instructions   |C|AVX512-CD     [_]AVX-512 Conflict Detection Instructions               |C|1GBLPS            [_]1GB Large Page Support
+|C|SSE     [_]Streaming SIMD Extensions         |C|RDRAND   [_]RDRAND Instruction                    |C|SHA           [_]Secure Hash Algorithm Extensions                      |C|RDTSCP            [_]RDTSCP Instruction
+|C|SSE2    [_]Streaming SIMD Extensions 2       |C|HVM      [_]Hypervisor Virtual Machine            |C|AVX512-BW     [_]AVX-512 Byte and Word Instructions                    |C|LAHF              [_]LAHF and SAHF Instructions
+|C|SSE3    [_]Streaming SIMD Extensions 3       |C|EMX      [_]Enumeration MONITOR/MWAIT Extensions  |C|AVX512-VL     [_]AVX-512 Vector Length Extensions                      |C|ABM               [_]Advanced Bit Manipulation, LZCNT + POPCNT
+|C|SSE4.1  [_]Streaming SIMD Extensions 4.1     |C|IBE      [_]MWAIT Interrupts as break-events      |C|PREFETCHWT1   [_]Prefetch with Intent to Write T1 Hint                 |C|PAPW              [_]Prefetch and PrefetchW Instructions
+|C|SSE4.2  [_]Streaming SIMD Extensions 4.2     |C|DTS      [_]Digital Thermal Sensor                |C|AVX512-VBMI   [_]AVX-512 Vector Bit Manipulation Instructions          |C|TSCIV             [_]TSC rate Invariant for all States
+|C|SSSE3   [_]Supplemental SSE3                 |C|DAE      [_]Turbo Boost Technology                |C|UMIP          [_]Usermode Instruction Prevention
+|C|SS      [_]Self Snoop                        |C|OPP      [_]Operating Point Protection            |C|PKU           [_]Protection Keys for Usermode Pages
+|C|HTT     [_]Multi-Threading 1 x 1             |C|PERF     [_]IA32_MPERF and IA32_APERF             |C|AVX512-VBMI2  [_]AVX-512 Vector Bit Manipulation Instructions 2
+
+   0 Processor Architecture Intel     4 Processor Level (0)                                     4KB Page Size  CPUs 1       CPU-0
+ 486 Processor Type Intel 486      0000 Processor Revision                    [_]SLAT Support  64KB Allocation Granularity  Virtual 4MB to 2GB
+
+
+[present]  [hardware]
+
+
+SIV32L - Processor Features Present on \\MIKE - Windows 95A  V4.00  Build 950
+
+  CPU-0  IBM 486BL                              From
+
+  |C|0   [_]PF_FLOATING_POINT_PRECISION_ERRATA
+  |C|1   [_]PF_FLOATING_POINT_EMULATED @ 1 ms
+  |C|2   [_]PF_COMPARE_EXCHANGE_DOUBLE
+  |C|3   [_]PF_MMX_INSTRUCTIONS_AVAILABLE
+  |P|4   [_]PF_PPC_MOVEMEM_64BIT_OK
+  |b|5   [_]PF_ALPHA_BYTE_INSTRUCTIONS
+  |C|6   [_]PF_XMMI_INSTRUCTIONS_AVAILABLE
+  |G|7   [_]PF_3DNOW_INSTRUCTIONS_AVAILABLE
+  |C|8   [_]PF_RDTSC_INSTRUCTION_AVAILABLE
+
+IBM Motherboard BIOS C1.10 05/09/86
+
+
+****** [ Elapsed Time of 8.09 Seconds [present] ]
+
+
+[cpu-bits]  [windows]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Failed to Access HKLM\Hardware\Description\System\CentralProcessor\0
+
+  Status 2 The system cannot find the file specified.
+
+
+[synthetic]  [hardware]
+
+
+SIV32L - Synthetic Setup on \\MIKE - Windows 95A  V4.00  Build 950
+
+Current (2°C)  Delay        SIV Name        [_]Import User Name  Parts        Temperature  Component Temperature Selection  Scaling Formula  Ambient
+
+|L|NC          [>]0[^]0-15  [=]Ambient      [<]Ambient           |>|1|^|1-32               |I|NA                            [>]-20[^]^       |=|50°C
+
+|L|NC          [>]0[^]0-15  [=]Synthetic A  [<]Synthetic A       [>]1[^]1-32               |I|NA                            [>]0[^]^         [_]Base
+
+|L|NC          [>]0[^]0-15  [=]Synthetic B  [<]Synthetic B       [>]1[^]1-32               |I|NA                            [>]0[^]^         [_]Base
+
+|L|NC          [>]0[^]0-15  [=]Synthetic C  [<]Synthetic C       [>]1[^]1-32               |I|NA                            [>]0[^]^         [_]Base
+
+|L|NC          [>]0[^]0-15  [=]Synthetic D  [<]Synthetic D       [>]1[^]1-32               |I|NA                            [>]0[^]^         [_]Base
+
+|L|NC          [>]0[^]0-15  [=]Synthetic E  [<]Synthetic E       [>]1[^]1-32               |I|NA                            [>]0[^]^         [_]Base
+
+|L|NC          [>]0[^]0-15  [=]Synthetic F  [<]Synthetic F       [>]1[^]1-32               |I|NA                            [>]0[^]^         [_]Base
+
+|L|NC          [>]0[^]0-15  [=]Synthetic G  [<]Synthetic G       [>]1[^]1-32               |I|NA                            [>]0[^]^         [_]Base
+
+
+[formula-setup]  [hardware]
+
+
+SIV32L - Formula Setup on \\MIKE - Windows 95A  V4.00  Build 950
+
+SIV Device Name  User Name  Formula  Units  SIV Device ID
+
+
+[sio-dbg]  [hardware]
+
+
+SIV32L Sensor Data not available from SIV Windows 9x VXD Unknown (V5.88)
+
+IBM  Chip ID: 00000000 (0)  LPC: 0000  Port: 0000 0295 0296  Maker: FFFF  Model: 00FF
+     IDs: FFFF 00FF 00FF 00FF 00FF
+
+     If a sensor chip is present on your system and you can tell me the chip model and are happy to test a
+     revised SIV then please e-mail me and I will look into adding support. One common problem is finding
+     the data sheet for the sensor chip, so if you know where I can obtain it please include that information.
+     If the sensors are SMBus then please include a SIV save file that includes the [SMB Bus] page information.
+
+
+
+ Current Sensor Data I/O Port: 0000 0295 0296
+
+0100   0100   00   01   02   03   04   05   06   07   08   09   0A   0B   0C   0D   0E   0F  [.. -> 00 : __ -> FF]
+
+        000   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        010   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        020   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        030   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        040   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        050   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        060   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        070   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        080   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        090   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        0A0   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        0B0   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        0C0   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        0D0   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        0E0   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+        0F0   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __   __
+
+
+
+[hot-keys]  [hardware]
+
+
+SIV32L - Hotkeys on \\MIKE - Windows 95A  V4.00  Build 950
+
+     Profile              |_|Hotkeys Enabled
+
+|K|  [Set LEDs Off     ]  |<|None
+|D|  [Set LEDs Default ]  |<|None
+|N|  [Turn Screens Off ]  |<|None
+|P|  [Reset Positions  ]  |<|None
+|t|  [Highlight Matches]  |<|None
+|i|  [Colour Setup     ]  |<|None
+|1|  [Copy Desktop     ]  |<|None
+
+
+[rgb-debug]  [hardware]
+
+
+SIV32L - Colour RGB Debug on \\MIKE - Windows 95A  V4.00  Build 950
+
+Colour   Minimum                     Current    Maximum  Colour Description               Default    Default Colour           Current Colour  Colour Registry Name        Amount Registry Name
+
+[%%  ]         0                           0          0  |<|CPU @ Lowest Ratio            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ CPU Ratio Lowest   NA
+[%%  ]         0                           0          0  |<|CPU @ Unused P-State          [=]0       [=]RGB( 101, 45, 193 )   ...             Colour @ CPU Ratio Unused   NA
+[%%  ]         0                           0          0  |<|CPU @ Normal Ratio            [=]0       [=]RGB( 26, 179, 133 )   ...             Colour @ CPU Ratio Normal   Amount @ CPU Ratio Normal
+[%%  ]         0                           0          0  |<|CPU @ Turbo Ratio             [=]0       [=]RGB( 255, 40, 0 )     ...             Colour @ CPU Ratio Turbo    Amount @ CPU Ratio Turbo
+[%%  ]         0                         100        100  |<|CPU @ > All Core Ratio        [=]100     [=]RGB( 255, 51, 204 )   ...             Colour @ CPU Ratio Boost    Amount @ CPU Ratio Boost
+[%%  ]         0                           0          0  |<|CPU @ Lowest Core Speed       [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ CPU Speed Lowest   NA
+[%%  ]         0                           0          0  |<|CPU @ Normal Core Speed       [=]0       [=]RGB( 26, 179, 133 )   ...             Colour @ CPU Speed Normal   Amount @ CPU Speed Normal
+[%%  ]         0                           0          0  |<|CPU @ Turbo Core Speed        [=]0       [=]RGB( 255, 40, 0 )     ...             Colour @ CPU Speed Turbo    Amount @ CPU Speed Turbo
+[%%  ]         0                         100        100  |<|CPU @ > All Core Speed        [=]100     [=]RGB( 255, 51, 204 )   ...             Colour @ CPU Speed Boost    Amount @ CPU Speed Boost
+[%%  ]         0                           0          0  |<|GPU @ Lowest Memory Speed     [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ GPU Memory Lowest  NA
+[%%  ]        25                          25      9,500  |<|GPU @ Normal Memory Speed     [=]25      [=]RGB( 26, 179, 133 )   ...             Colour @ GPU Memory Normal  Amount @ GPU Memory Normal
+[%%  ]        25                         900      9,500  |<|GPU @ Higher for Maximum      [=]900     [=]RGB( 255, 153, 51 )   ...             Colour @ GPU Memory Max     Amount @ GPU Memory Max
+[%%  ]        25                         900      9,500  |<|GPU @ Higher Memory Speed     [=]900     [=]RGB( 255, 40, 0 )     ...             Colour @ GPU Memory Higher  Amount @ GPU Memory Higher
+[%%  ]         0                           0          0  |<|GPU @ Lowest Core Speed       [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ GPU Speed Lowest   NA
+[%%  ]        25                          25      3,000  |<|GPU @ Normal Core Speed       [=]25      [=]RGB( 26, 179, 133 )   ...             Colour @ GPU Speed Normal   Amount @ GPU Speed Normal
+[%%  ]        25                         900      3,000  |<|GPU @ Higher for Maximum      [=]900     [=]RGB( 255, 153, 51 )   ...             Colour @ GPU Speed Max      Amount @ GPU Speed Max
+[%%  ]        25                         900      3,000  |<|GPU @ Higher Core Speed       [=]900     [=]RGB( 255, 40, 0 )     ...             Colour @ GPU Speed Higher   Amount @ GPU Speed Higher
+[%%  ]         0                           0          0  |<|GPU @ Lowest Video Speed      [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ GPU Other Lowest   NA
+[%%  ]        25                       1,100      2,000  |<|GPU @ Normal Video Speed      [=]1,100   [=]RGB( 26, 179, 133 )   ...             Colour @ GPU Other Normal   Amount @ GPU Other Normal
+[%%  ]        25                       1,100      2,000  |<|GPU @ Higher for Maximum      [=]1,100   [=]RGB( 255, 153, 51 )   ...             Colour @ GPU Other Max      Amount @ GPU Other Max
+[%%  ]        25                       1,100      2,000  |<|GPU @ Higher Video Speed      [=]1,100   [=]RGB( 255, 40, 0 )     ...             Colour @ GPU Other Higher   Amount @ GPU Other Higher
+[%%  ]         0                           0          0  |<|PKG @ Lowest Link Speed       [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PKG Link Lowest    NA
+[%%  ]       400                       1,200      8,000  |<|PKG @ Normal Link Speed       [=]1,200   [=]RGB( 26, 179, 133 )   ...             Colour @ PKG Link Normal    Amount @ PKG Link Normal
+[%%  ]       400                       2,400      8,000  |<|PKG @ Higher Link Speed       [=]2,400   [=]RGB( 255, 40, 0 )     ...             Colour @ PKG Link Higher    Amount @ PKG Link Higher
+[%%  ]         0                           0          0  |<|PKG @ Lowest Agent Speed      [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PKG Agent Lowest   NA
+[%%  ]       400                       1,200      8,000  |<|PKG @ Normal Agent Speed      [=]1,200   [=]RGB( 26, 179, 133 )   ...             Colour @ PKG Agent Normal   Amount @ PKG Agent Normal
+[%%  ]       400                       2,400      8,000  |<|PKG @ Higher Agent Speed      [=]2,400   [=]RGB( 255, 40, 0 )     ...             Colour @ PKG Agent Higher   Amount @ PKG Agent Higher
+[%%  ]         0                           0          0  |<|SYS @ Lowest Memory Speed     [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYS Memory Lowest  NA
+[%%  ]        60                       1,320     12,000  |<|SYS @ Normal Memory Speed     [=]1,320   [=]RGB( 26, 179, 133 )   ...             Colour @ SYS Memory Normal  Amount @ SYS Memory Normal
+[%%  ]        60                       1,880     12,000  |<|SYS @ Higher Memory Speed     [=]1,880   [=]RGB( 255, 40, 0 )     ...             Colour @ SYS Memory Higher  Amount @ SYS Memory Higher
+[%%  ]         0                           0          0  |<|CPU @ Lowest Voltage          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ CPU Volts Lowest   NA
+[%%  ]       500                         900      5,000  |<|CPU @ Normal Voltage          [=]900     [=]RGB( 26, 179, 133 )   ...             Colour @ CPU Volts Normal   Amount @ CPU Volts Normal
+[%%  ]       500                       1,100      5,000  |<|CPU @ Higher V for Maximum    [=]1,100   [=]RGB( 255, 153, 51 )   ...             Colour @ CPU Volts Max      Amount @ CPU Volts Max
+[%%  ]       500                       1,100      5,000  |<|CPU @ Higher Voltage          [=]1,100   [=]RGB( 255, 40, 0 )     ...             Colour @ CPU Volts Higher   Amount @ CPU Volts Higher
+[%%  ]         0                           0          0  |<|VIN @ Lowest Voltage          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ VIN Volts Lowest   NA
+[%%  ]       400                         850      3,400  |<|VIN @ Normal Voltage          [=]850     [=]RGB( 26, 179, 133 )   ...             Colour @ VIN Volts Normal   Amount @ VIN Volts Normal
+[%%  ]       400                         950      3,400  |<|VIN @ Higher V for Maximum    [=]950     [=]RGB( 255, 153, 51 )   ...             Colour @ VIN Volts Max      Amount @ VIN Volts Max
+[%%  ]       400                         950      3,400  |<|VIN @ Higher Voltage          [=]950     [=]RGB( 255, 40, 0 )     ...             Colour @ VIN Volts Higher   Amount @ VIN Volts Higher
+[%%  ]         0                           0          0  |<|GPU @ Lowest Voltage          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ GPU Volts Lowest   NA
+[%%  ]       500                         870      5,500  |<|GPU @ Normal Voltage          [=]870     [=]RGB( 26, 179, 133 )   ...             Colour @ GPU Volts Normal   Amount @ GPU Volts Normal
+[%%  ]       500                       1,100      5,500  |<|GPU @ Higher V for Maximum    [=]1,100   [=]RGB( 255, 153, 51 )   ...             Colour @ GPU Volts Max      Amount @ GPU Volts Max
+[%%  ]       500                       1,100      5,500  |<|GPU @ Higher Voltage          [=]1,100   [=]RGB( 255, 40, 0 )     ...             Colour @ GPU Volts Higher   Amount @ GPU Volts Higher
+[%%  ]         0                           0          0  |<|PCIe @ Lowest Voltage         [=]0       [=]RGB( 26, 179, 133 )   ...             Colour @ PCI Volts Lowest   NA
+[%%  ]     1,000                      11,600     13,000  |<|PCIe @ Normal Voltage         [=]11,600  [=]RGB( 0, 0, 255 )      ...             Colour @ PCI Volts Normal   Amount @ PCI Volts Normal
+[%%  ]     1,000                      12,400     13,000  |<|PCIe @ Higher V for Maximum   [=]12,400  [=]RGB( 255, 153, 51 )   ...             Colour @ PCI Volts Max      Amount @ PCI Volts Max
+[%%  ]     1,000                      12,400     13,000  |<|PCIe @ Higher Voltage         [=]12,400  [=]RGB( 255, 40, 0 )     ...             Colour @ PCI Volts Higher   Amount @ PCI Volts Higher
+[%%  ]         0                           0          0  |<|CPU @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ CPU Power Lowest   NA
+[%%  ]         0                           0          0  |<|CPU @ Normal Power            [=]0       [=]RGB( 26, 179, 133 )   ...             Colour @ CPU Power Normal   Amount @ CPU Power Normal
+[%%  ]         0                           0          0  |<|CPU @ Turbo Power             [=]0       [=]RGB( 255, 40, 0 )     ...             Colour @ CPU Power Turbo    Amount @ CPU Power Turbo
+[%%  ]         0                         100        100  |<|CPU @ > All Core Power        [=]100     [=]RGB( 255, 51, 204 )   ...             Colour @ CPU Power Boost    Amount @ CPU Power Boost
+[%%  ]         0                           0          0  |<|PKG @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PKG Power Lowest   NA
+[%%  ]         1                         100        250  |<|PKG @ Normal Power            [=]100     [=]RGB( 26, 179, 133 )   ...             Colour @ PKG Power Normal   Amount @ PKG Power Normal
+[%%  ]         1                         250        250  |<|PKG @ Higher W for Maximum    [=]250     [=]RGB( 255, 153, 51 )   ...             Colour @ PKG Power Max      Amount @ PKG Power Max
+[%%  ]         1                         250        250  |<|PKG @ Higher Power            [=]250     [=]RGB( 255, 40, 0 )     ...             Colour @ PKG Power Higher   Amount @ PKG Power Higher
+[%%  ]         0                           0          0  |<|RAM @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ RAM Power Lowest   NA
+[%%  ]         1                          15         50  |<|RAM @ Normal Power            [=]15      [=]RGB( 26, 179, 133 )   ...             Colour @ RAM Power Normal   Amount @ RAM Power Normal
+[%%  ]         1                          30         50  |<|RAM @ Higher W for Maximum    [=]30      [=]RGB( 255, 153, 51 )   ...             Colour @ RAM Power Max      Amount @ RAM Power Max
+[%%  ]         1                          30         50  |<|RAM @ Higher Power            [=]30      [=]RGB( 255, 40, 0 )     ...             Colour @ RAM Power Higher   Amount @ RAM Power Higher
+[%%  ]         0                           0          0  |<|PSA @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PSA Power Lowest   NA
+[%%  ]         1                           2         50  |<|PSA @ Normal Power            [=]2       [=]RGB( 26, 179, 133 )   ...             Colour @ PSA Power Normal   Amount @ PSA Power Normal
+[%%  ]         1                           5         50  |<|PSA @ Higher W for Maximum    [=]5       [=]RGB( 255, 153, 51 )   ...             Colour @ PSA Power Max      Amount @ PSA Power Max
+[%%  ]         1                           5         50  |<|PSA @ Higher Power            [=]5       [=]RGB( 255, 40, 0 )     ...             Colour @ PSA Power Higher   Amount @ PSA Power Higher
+[%%  ]         0                           0          0  |<|GPU @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ GPU Power Lowest   NA
+[%%  ]         1                          10        250  |<|GPU @ Normal Power            [=]10      [=]RGB( 26, 179, 133 )   ...             Colour @ GPU Power Normal   Amount @ GPU Power Normal
+[%%  ]         2                          40        250  |<|GPU @ Higher W for Maximum    [=]40      [=]RGB( 255, 153, 51 )   ...             Colour @ GPU Power Max      Amount @ GPU Power Max
+[%%  ]         2                          40        250  |<|GPU @ Higher Power            [=]40      [=]RGB( 255, 40, 0 )     ...             Colour @ GPU Power Higher   Amount @ GPU Power Higher
+[%%  ]         0                           0          0  |<|SYS @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYS Power Lowest   NA
+[%%  ]         1                          45      2,000  |<|SYS @ Normal Power            [=]45      [=]RGB( 26, 179, 133 )   ...             Colour @ SYS Power Normal   Amount @ SYS Power Normal
+[%%  ]         1                         100      2,000  |<|SYS @ Higher W for Maximum    [=]100     [=]RGB( 255, 153, 51 )   ...             Colour @ SYS Power Max      Amount @ SYS Power Max
+[%%  ]         1                         100      2,000  |<|SYS @ Higher Power            [=]100     [=]RGB( 255, 40, 0 )     ...             Colour @ SYS Power Higher   Amount @ SYS Power Higher
+[%%  ]         0                           0          0  |<|PSU @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PSU Power Lowest   NA
+[%%  ]         1                         200      2,000  |<|PSU @ Normal Power            [=]200     [=]RGB( 26, 179, 133 )   ...             Colour @ PSU Power Normal   Amount @ PSU Power Normal
+[%%  ]         1                         300      2,000  |<|PSU @ Higher W for Maximum    [=]300     [=]RGB( 255, 153, 51 )   ...             Colour @ PSU Power Max      Amount @ PSU Power Max
+[%%  ]         1                         300      2,000  |<|PSU @ Higher Power            [=]300     [=]RGB( 255, 40, 0 )     ...             Colour @ PSU Power Higher   Amount @ PSU Power Higher
+[%%  ]         0                           0          0  |<|UPS @ Lowest Power            [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ UPS Power Lowest   NA
+[%%  ]         1                         300      5,000  |<|UPS @ Normal Power            [=]300     [=]RGB( 26, 179, 133 )   ...             Colour @ UPS Power Normal   Amount @ UPS Power Normal
+[%%  ]         1                         400      5,000  |<|UPS @ Higher W for Maximum    [=]400     [=]RGB( 255, 153, 51 )   ...             Colour @ UPS Power Max      Amount @ UPS Power Max
+[%%  ]         1                         400      5,000  |<|UPS @ Higher Power            [=]400     [=]RGB( 255, 40, 0 )     ...             Colour @ UPS Power Higher   Amount @ UPS Power Higher
+[%%  ]         0                           0          0  |<|CPU Cooler @ Halted Speed     [=]0       [=]RGB( 255, 99, 71 )    ...             Colour @ CPU Cooler Halted  NA
+[%%  ]         0                          10     15,000  |<|CPU Cooler @ Slower Speed     [=]10      [=]RGB( 0, 0, 255 )      ...             Colour @ CPU Cooler Slower  Amount @ CPU Cooler Slower
+[%%  ]         0                       3,000     15,000  |<|CPU Cooler @ Normal Speed     [=]3,000   [=]RGB( 26, 179, 133 )   ...             Colour @ CPU Cooler Normal  Amount @ CPU Cooler Normal
+[%%  ]         0                       3,200     15,000  |<|CPU Cooler High for Maximum   [=]3,200   [=]RGB( 255, 153, 51 )   ...             Colour @ CPU Cooler Max     Amount @ CPU Cooler Max
+[%%  ]         0                       3,200     15,000  |<|CPU Cooler @ Higher Speed     [=]3,200   [=]RGB( 255, 40, 0 )     ...             Colour @ CPU Cooler Higher  Amount @ CPU Cooler Higher
+[%%  ]         0                           0          0  |<|GPU Cooler @ Halted Speed     [=]0       [=]RGB( 255, 99, 71 )    ...             Colour @ GPU Cooler Halted  NA
+[%%  ]         0                          10     15,000  |<|GPU Cooler @ Slower Speed     [=]10      [=]RGB( 0, 0, 255 )      ...             Colour @ GPU Cooler Slower  Amount @ GPU Cooler Slower
+[%%  ]         0                       1,200     15,000  |<|GPU Cooler @ Normal Speed     [=]1,200   [=]RGB( 26, 179, 133 )   ...             Colour @ GPU Cooler Normal  Amount @ GPU Cooler Normal
+[%%  ]         0                       1,400     15,000  |<|GPU Cooler High for Maximum   [=]1,400   [=]RGB( 255, 153, 51 )   ...             Colour @ GPU Cooler Max     Amount @ GPU Cooler Max
+[%%  ]         0                       1,400     15,000  |<|GPU Cooler @ Higher Speed     [=]1,400   [=]RGB( 255, 40, 0 )     ...             Colour @ GPU Cooler Higher  Amount @ GPU Cooler Higher
+[%%  ]         0                           0          0  |<|CPU Core Cool Temperature     [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ CPU Temp Cool      NA
+[%%  ]        20                          55        100  |<|CPU Core Warm Temperature     [=]55      [=]RGB( 26, 179, 133 )   ...             Colour @ CPU Temp Warm      Amount @ CPU Temp Warm
+[%%  ]        20                          70        100  |<|CPU Core Hot for Maximum      [=]70      [=]RGB( 255, 153, 51 )   ...             Colour @ CPU Temp Max       Amount @ CPU Temp Max
+[%%  ]        20                          70        100  |<|CPU Core Hot Temperature      [=]70      [=]RGB( 220, 20, 60 )    ...             Colour @ CPU Temp Hot       Amount @ CPU Temp Hot
+[%%  ]         0                           0          0  |<|Package Cool Temperature      [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ TIN Temp Cool      NA
+[%%  ]        20                          40        100  |<|Package Warm Temperature      [=]40      [=]RGB( 26, 179, 133 )   ...             Colour @ TIN Temp Warm      Amount @ TIN Temp Warm
+[%%  ]        20                          60        100  |<|Package Hot for Maximum       [=]60      [=]RGB( 255, 153, 51 )   ...             Colour @ TIN Temp Max       Amount @ TIN Temp Max
+[%%  ]        20                          60        100  |<|Package Hot Temperature       [=]60      [=]RGB( 220, 20, 60 )    ...             Colour @ TIN Temp Hot       Amount @ TIN Temp Hot
+[%%  ]         0                           0          0  |<|GPU Core Cool Temperature     [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ GPU Temp Cool      NA
+[%%  ]        20                          45        100  |<|GPU Core Warm Temperature     [=]45      [=]RGB( 26, 179, 133 )   ...             Colour @ GPU Temp Warm      Amount @ GPU Temp Warm
+[%%  ]        20                          55        100  |<|GPU Core Hot for Maximum      [=]55      [=]RGB( 255, 153, 51 )   ...             Colour @ GPU Temp Max       Amount @ GPU Temp Max
+[%%  ]        20                          55        100  |<|GPU Core Hot Temperature      [=]55      [=]RGB( 220, 20, 60 )    ...             Colour @ GPU Temp Hot       Amount @ GPU Temp Hot
+[%%  ]         0                           0          0  |<|BUF Cool Temperature          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ BUF Temp Cool      NA
+[%%  ]        20                          40        100  |<|BUF Warm Temperature          [=]40      [=]RGB( 26, 179, 133 )   ...             Colour @ BUF Temp Warm      Amount @ BUF Temp Warm
+[%%  ]        20                          60        100  |<|BUF Hot for Maximum           [=]60      [=]RGB( 255, 153, 51 )   ...             Colour @ BUF Temp Max       Amount @ BUF Temp Max
+[%%  ]        20                          60        100  |<|BUF Hot Temperature           [=]60      [=]RGB( 220, 20, 60 )    ...             Colour @ BUF Temp Hot       Amount @ BUF Temp Hot
+[%%  ]         0                           0          0  |<|MCH Cool Temperature          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ MCH Temp Cool      NA
+[%%  ]        20                          40        100  |<|MCH Warm Temperature          [=]40      [=]RGB( 26, 179, 133 )   ...             Colour @ MCH Temp Warm      Amount @ MCH Temp Warm
+[%%  ]        20                          60        100  |<|MCH Hot for Maximum           [=]60      [=]RGB( 255, 153, 51 )   ...             Colour @ MCH Temp Max       Amount @ MCH Temp Max
+[%%  ]        20                          60        100  |<|MCH Hot Temperature           [=]60      [=]RGB( 220, 20, 60 )    ...             Colour @ MCH Temp Hot       Amount @ MCH Temp Hot
+[%%  ]         0                           0          0  |<|PCH Cool Temperature          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PCH Temp Cool      NA
+[%%  ]        20                          40        100  |<|PCH Warm Temperature          [=]40      [=]RGB( 26, 179, 133 )   ...             Colour @ PCH Temp Warm      Amount @ PCH Temp Warm
+[%%  ]        20                          60        100  |<|PCH Hot for Maximum           [=]60      [=]RGB( 255, 153, 51 )   ...             Colour @ PCH Temp Max       Amount @ PCH Temp Max
+[%%  ]        20                          60        100  |<|PCH Hot Temperature           [=]60      [=]RGB( 220, 20, 60 )    ...             Colour @ PCH Temp Hot       Amount @ PCH Temp Hot
+[%%  ]         0                           0          0  |<|PCIe Cool Temperature         [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ OCH Temp Cool      NA
+[%%  ]        20                          50        100  |<|PCIe Warm Temperature         [=]50      [=]RGB( 26, 179, 133 )   ...             Colour @ OCH Temp Warm      Amount @ OCH Temp Warm
+[%%  ]        20                          70        100  |<|PCIe Hot for Maximum          [=]70      [=]RGB( 255, 153, 51 )   ...             Colour @ OCH Temp Max       Amount @ OCH Temp Max
+[%%  ]        20                          70        100  |<|PCIe Hot Temperature          [=]70      [=]RGB( 220, 20, 60 )    ...             Colour @ OCH Temp Hot       Amount @ OCH Temp Hot
+[%%  ]         0                           0          0  |<|KCS Cool Temperature          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ KCH Temp Cool      NA
+[%%  ]        20                          50        100  |<|KCS Warm Temperature          [=]50      [=]RGB( 26, 179, 133 )   ...             Colour @ KCH Temp Warm      Amount @ KCH Temp Warm
+[%%  ]        20                          60        100  |<|KCS Hot for Maximum           [=]60      [=]RGB( 255, 153, 51 )   ...             Colour @ KCH Temp Max       Amount @ KCH Temp Max
+[%%  ]        20                          60        100  |<|KCS Hot Temperature           [=]60      [=]RGB( 220, 20, 60 )    ...             Colour @ KCH Temp Hot       Amount @ KCH Temp Hot
+[%%  ]         0                           0          0  |<|PWM Cool Temperature          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PWM Temp Cool      NA
+[%%  ]        20                          40        100  |<|PWM Warm Temperature          [=]40      [=]RGB( 26, 179, 133 )   ...             Colour @ PWM Temp Warm      Amount @ PWM Temp Warm
+[%%  ]        20                          60        100  |<|PWM Hot for Maximum           [=]60      [=]RGB( 255, 153, 51 )   ...             Colour @ PWM Temp Max       Amount @ PWM Temp Max
+[%%  ]        20                          60        100  |<|PWM Hot Temperature           [=]60      [=]RGB( 220, 20, 60 )    ...             Colour @ PWM Temp Hot       Amount @ PWM Temp Hot
+[%%  ]         0                           0          0  |<|DIMM Cool Temperature         [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ MEM Temp Cool      NA
+[%%  ]        20                          35         90  |<|DIMM Warm Temperature         [=]35      [=]RGB( 26, 179, 133 )   ...             Colour @ MEM Temp Warm      Amount @ MEM Temp Warm
+[%%  ]        20                          45         90  |<|DIMM Hot for Maximum          [=]45      [=]RGB( 255, 153, 51 )   ...             Colour @ MEM Temp Max       Amount @ MEM Temp Max
+[%%  ]        20                          45         90  |<|DIMM Hot Temperature          [=]45      [=]RGB( 220, 20, 60 )    ...             Colour @ MEM Temp Hot       Amount @ MEM Temp Hot
+[%%  ]         0                           0          0  |<|LED Off Temperature           [=]0       [=]RGB( 16, 0, 0 )       ...             Colour @ LED Temp 0ff       NA
+[%%  ]        20                          20        100  |<|LED Cool Temperature          [=]20      [=]RGB( 0, 0, 255 )      ...             Colour @ LED Temp Cool      Amount @ LED Temp Cool
+[%%  ]        20                          30        100  |<|LED Warm Temperature          [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ LED Temp Warm      Amount @ LED Temp Warm
+[%%  ]        20                          50        100  |<|LED Hot Temperature           [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ LED Temp Hot       Amount @ LED Temp Hot
+[%%  ]         0                           0          0  |<|Drive Cool Temperature        [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ DSK Temp Cool      NA
+[%%  ]        20                          30         60  |<|Drive Warm Temperature        [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ DSK Temp Warm      Amount @ DSK Temp Warm
+[%%  ]        20                          40         60  |<|Drive Hot for Maximum         [=]40      [=]RGB( 255, 153, 51 )   ...             Colour @ DSK Temp Max       Amount @ DSK Temp Max
+[%%  ]        20                          40         60  |<|Drive Hot Temperature         [=]40      [=]RGB( 220, 20, 60 )    ...             Colour @ DSK Temp Hot       Amount @ DSK Temp Hot
+[%%  ]         0                           0          0  |<|PSU Cool Temperature          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ PSU Temp Cool      NA
+[%%  ]        20                          40         60  |<|PSU Warm Temperature          [=]40      [=]RGB( 26, 179, 133 )   ...             Colour @ PSU Temp Warm      Amount @ PSU Temp Warm
+[%%  ]        20                          50         60  |<|PSU Hot for Maximum           [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ PSU Temp Max       Amount @ PSU Temp Max
+[%%  ]        20                          50         60  |<|PSU Hot Temperature           [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ PSU Temp Hot       Amount @ PSU Temp Hot
+[%%  ]         0                           0          0  |<|UPS Cool Temperature          [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ UPS Temp Cool      NA
+[%%  ]        20                          30         70  |<|UPS Warm Temperature          [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ UPS Temp Warm      Amount @ UPS Temp Warm
+[%%  ]        20                          40         70  |<|UPS Hot for Maximum           [=]40      [=]RGB( 255, 153, 51 )   ...             Colour @ UPS Temp Max       Amount @ UPS Temp Max
+[%%  ]        20                          40         70  |<|UPS Hot Temperature           [=]40      [=]RGB( 220, 20, 60 )    ...             Colour @ UPS Temp Hot       Amount @ UPS Temp Hot
+[%%  ]         0                           0          0  |<|Ambient Cool Temperature      [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-@ Cool         NA
+[%%  ]         0                          30        100  |<|Ambient Warm Temperature      [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-@ Warm         Amount @ SYN-@ Warm
+[%%  ]         0                          50        100  |<|Ambient Max Temperature       [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-@ Max          Amount @ SYN-@ Max
+[%%  ]         0                          50        100  |<|Ambient Hot Temperature       [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-@ Hot          Amount @ SYN-@ Hot
+[%%  ]         0                           0          0  |<|Synthetic A Cool Temperature  [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-A Cool         NA
+[%%  ]         0                          30        100  |<|Synthetic A Warm Temperature  [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-A Warm         Amount @ SYN-A Warm
+[%%  ]         0                          50        100  |<|Synthetic A Max Temperature   [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-A Max          Amount @ SYN-A Max
+[%%  ]         0                          50        100  |<|Synthetic A Hot Temperature   [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-A Hot          Amount @ SYN-A Hot
+[%%  ]         0                           0          0  |<|Synthetic B Cool Temperature  [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-B Cool         NA
+[%%  ]         0                          30        100  |<|Synthetic B Warm Temperature  [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-B Warm         Amount @ SYN-B Warm
+[%%  ]         0                          50        100  |<|Synthetic B Max Temperature   [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-B Max          Amount @ SYN-B Max
+[%%  ]         0                          50        100  |<|Synthetic B Hot Temperature   [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-B Hot          Amount @ SYN-B Hot
+[%%  ]         0                           0          0  |<|Synthetic C Cool Temperature  [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-C Cool         NA
+[%%  ]         0                          30        100  |<|Synthetic C Warm Temperature  [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-C Warm         Amount @ SYN-C Warm
+[%%  ]         0                          50        100  |<|Synthetic C Max Temperature   [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-C Max          Amount @ SYN-C Max
+[%%  ]         0                          50        100  |<|Synthetic C Hot Temperature   [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-C Hot          Amount @ SYN-C Hot
+[%%  ]         0                           0          0  |<|Synthetic D Cool Temperature  [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-D Cool         NA
+[%%  ]         0                          30        100  |<|Synthetic D Warm Temperature  [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-D Warm         Amount @ SYN-D Warm
+[%%  ]         0                          50        100  |<|Synthetic D Max Temperature   [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-D Max          Amount @ SYN-D Max
+[%%  ]         0                          50        100  |<|Synthetic D Hot Temperature   [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-D Hot          Amount @ SYN-D Hot
+[%%  ]         0                           0          0  |<|Synthetic E Cool Temperature  [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-E Cool         NA
+[%%  ]         0                          30        100  |<|Synthetic E Warm Temperature  [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-E Warm         Amount @ SYN-E Warm
+[%%  ]         0                          50        100  |<|Synthetic E Max Temperature   [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-E Max          Amount @ SYN-E Max
+[%%  ]         0                          50        100  |<|Synthetic E Hot Temperature   [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-E Hot          Amount @ SYN-E Hot
+[%%  ]         0                           0          0  |<|Synthetic F Cool Temperature  [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-F Cool         NA
+[%%  ]         0                          30        100  |<|Synthetic F Warm Temperature  [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-F Warm         Amount @ SYN-F Warm
+[%%  ]         0                          50        100  |<|Synthetic F Max Temperature   [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-F Max          Amount @ SYN-F Max
+[%%  ]         0                          50        100  |<|Synthetic F Hot Temperature   [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-F Hot          Amount @ SYN-F Hot
+[%%  ]         0                           0          0  |<|Synthetic G Cool Temperature  [=]0       [=]RGB( 0, 0, 255 )      ...             Colour @ SYN-G Cool         NA
+[%%  ]         0                          30        100  |<|Synthetic G Warm Temperature  [=]30      [=]RGB( 26, 179, 133 )   ...             Colour @ SYN-G Warm         Amount @ SYN-G Warm
+[%%  ]         0                          50        100  |<|Synthetic G Max Temperature   [=]50      [=]RGB( 255, 153, 51 )   ...             Colour @ SYN-G Max          Amount @ SYN-G Max
+[%%  ]         0                          50        100  |<|Synthetic G Hot Temperature   [=]50      [=]RGB( 220, 20, 60 )    ...             Colour @ SYN-G Hot          Amount @ SYN-G Hot
+
+Colour                                                   Colour Description                          Default Colour           Current Colour  Colour Registry Name        SIV32L Colour Name
+
+[%%  ]                                                   |<|CPU % User Mode Time                     [=]RGB( 57, 231, 0 )     ...             Colour @ % User             Vivid Harlequin
+[%%  ]                                                   |<|CPU % Kernel Time                        [=]RGB( 255, 0, 0 )      ...             Colour @ % Krnl             Red
+[%%  ]                                                   |<|CPU % Dispatch Time                      [=]RGB( 30, 144, 255 )   ...             Colour @ % Disp             Dodger Blue
+[%%  ]                                                   |<|CPU % Interrupt Time                     [=]RGB( 148, 0, 211 )    ...             Colour @ % Intr             Dark Violet
+[%%  ]                                                   |<|GPU % Busy Time                          [=]RGB( 0, 20, 168 )     ...             Colour @ % GPUs             Zaffre
+[%%  ]                                                   |<|Graphics Grid                            [=]RGB( 159, 159, 156 )  ...             Colour Plot Grid            Star Dust
+[%%  ]                                                   |<|Core Temperature                         [=]RGB( 255, 153, 51 )   ...             Colour Temp Core            Deep Saffron
+[%%  ]                                                   |<|Sink Temperature                         [=]RGB( 78, 127, 158 )   ...             Colour Temp Sink            Wedgewood
+[%%  ]                                                   |<|Panel Font Text                          [=]RGB( 0, 0, 128 )      ...             Colour Font Text            Navy
+[%%  ]                                                   |<|Panel Edit Text                          [=]RGB( 255, 96, 55 )    ...             Colour Edit Text            Outrageous Orange
+[%%  ]                                                   |<|Panel Grey Text                          [=]RGB( 211, 211, 211 )  ...             Colour Grey Text            Light GrEy
+[%%  ]                                                   |<|Push Button Text                         [=]RGB( 0, 0, 128 )      ...             Colour Push Text            Navy
+[%%  ]                                                   |<|Name Item Text                           [=]RGB( 255, 96, 55 )    ...             Colour Name Text            Outrageous Orange
+[%%  ]                                                   |<|Description Text                         [=]RGB( 30, 144, 255 )   ...             Colour Desc Text            Dodger Blue
+[%%  ]                                                   |<|CPUs in CPUDEVS Text                     [=]RGB( 255, 51, 204 )   ...             Colour Have Text            Razzle Dazzle Rose
+[%%  ]                                                   |<|Off-Line Description                     [=]RGB( 200, 162, 200 )  ...             Colour OffD Text            Lilac
+[%%  ]                                                   |<|Summary Text                             [=]RGB( 0, 139, 139 )    ...             Colour Summ Text            Dark Cyan
+[%%  ]                                                   |<|Memory Controller Text                   [=]RGB( 255, 0, 255 )    ...             Colour MCtl Text            Magenta
+[%%  ]                                                   |<|Memory Channel Text                      [=]RGB( 0, 139, 139 )    ...             Colour Chan Text            Dark Cyan
+[%%  ]                                                   |<|Class Item Text                          [=]RGB( 0, 192, 0 )      ...             Colour Clas Text            Dark Green
+[%%  ]                                                   |<|Disk Controller Text                     [=]RGB( 156, 2, 52 )     ...             Colour DCtl Text            Burgundy
+[%%  ]                                                   |<|Service Name Text                        [=]RGB( 112, 0, 153 )    ...             Colour Serv Text            Vulcan Violet
+[%%  ]                                                   |<|State Item Text                          [=]RGB( 186, 127, 3 )    ...             Colour Stat Text            Pirate Gold
+[%%  ]                                                   |<|Item Name Text                           [=]RGB( 112, 0, 153 )    ...             Colour Item Text            Vulcan Violet
+[%%  ]                                                   |<|Type Item Text                           [=]RGB( 255, 140, 0 )    ...             Colour Type Text            Dark Orange
+[%%  ]                                                   |<|Unit Item Text                           [=]RGB( 255, 153, 51 )   ...             Colour Unit Text            Deep Saffron
+[%%  ]                                                   |<|Enumerator Text                          [=]RGB( 255, 132, 0 )    ...             Colour Enum Text            Ferengi Orange
+[%%  ]                                                   |<|Ambient Base Text                        [=]RGB( 252, 128, 165 )  ...             Colour Base Text            Tickle me Pink
+[%%  ]                                                   |<|Domain Name Text                         [=]RGB( 112, 0, 153 )    ...             Colour Snow Text            Vulcan Violet
+[%%  ]                                                   |<|Node Name Text                           [=]RGB( 99, 132, 233 )   ...             Colour Node Text            Starfleet Lite Blue
+[%%  ]                                                   |<|Bus Address Text                         [=]RGB( 148, 0, 211 )    ...             Colour BAdd Text            Dark Violet
+[%%  ]                                                   |<|Gateway Address Text                     [=]RGB( 100, 149, 237 )  ...             Colour Gate Text            Cornflower Blue
+[%%  ]                                                   |<|Local Address Text                       [=]RGB( 30, 144, 255 )   ...             Colour LAdd Text            Dodger Blue
+[%%  ]                                                   |<|MAC Address Text                         [=]RGB( 255, 51, 204 )   ...             Colour MAdd Text            Razzle Dazzle Rose
+[%%  ]                                                   |<|Multicast Address Text                   [=]RGB( 51, 128, 0 )     ...             Colour Cast Text            Borg Green
+[%%  ]                                                   |<|Remote Address Text                      [=]RGB( 112, 0, 153 )    ...             Colour RAdd Text            Vulcan Violet
+[%%  ]                                                   |<|Port Item Text                           [=]RGB( 0, 167, 107 )    ...             Colour Port Text            Jade
+[%%  ]                                                   |<|Slot Item Text                           [=]RGB( 51, 204, 153 )   ...             Colour Slot Text            Shamrock
+[%%  ]                                                   |<|DHCP Item Text                           [=]RGB( 51, 128, 0 )     ...             Colour DHCP Text            Borg Green
+[%%  ]                                                   |<|Disk Volume Text                         [=]RGB( 112, 0, 153 )    ...             Colour Disk Text            Vulcan Violet
+[%%  ]                                                   |<|Interface Text                           [=]RGB( 34, 139, 34 )    ...             Colour Face Text            Forest Green
+[%%  ]                                                   |<|Video Mode Text                          [=]RGB( 0, 139, 139 )    ...             Colour CVMT Text            Dark Cyan
+[%%  ]                                                   |<|Scaling Formula Text                     [=]RGB( 0, 167, 107 )    ...             Colour Form Text            Jade
+[%%  ]                                                   |<|Frequency Text                           [=]RGB( 255, 96, 55 )    ...             Colour Freq Text            Outrageous Orange
+[%%  ]                                                   |<|Filename Item Text                       [=]RGB( 112, 0, 153 )    ...             Colour File Text            Vulcan Violet
+[%%  ]                                                   |<|Registry Path Text                       [=]RGB( 255, 132, 0 )    ...             Colour Path Text            Ferengi Orange
+[%%  ]                                                   |<|Event Item Text                          [=]RGB( 115, 134, 120 )  ...             Colour Evnt Text            Xanadu
+[%%  ]                                                   |<|Mutex Item Text                          [=]RGB( 255, 51, 204 )   ...             Colour Nutx Text            Razzle Dazzle Rose
+[%%  ]                                                   |<|Semaphore Item Text                      [=]RGB( 139, 139, 0 )    ...             Colour Smph Text            Dark Yellow
+[%%  ]                                                   |<|Section Item Text                        [=]RGB( 51, 204, 153 )   ...             Colour Sect Text            Shamrock
+[%%  ]                                                   |<|GUID Item Text                           [=]RGB( 50, 205, 50 )    ...             Colour GUID Text            Lime Green
+[%%  ]                                                   |<|PnP ID Item Text                         [=]RGB( 0, 149, 179 )    ...             Colour PNPI Text            Andorian Blue
+[%%  ]                                                   |<|Maker Item Text                          [=]RGB( 123, 130, 101 )  ...             Colour Make Text            Flax Smoke
+[%%  ]                                                   |<|Mask Item Text                           [=]RGB( 103, 95, 166 )   ...             Colour Mask Text            Scampi
+[%%  ]                                                   |<|Unknown Item Text                        [=]RGB( 156, 2, 52 )     ...             Colour Unkn Text            Burgundy
+[%%  ]                                                   |<|Left/Clickable Text                      [=]RGB( 252, 128, 165 )  ...             Colour Left Text            Tickle me Pink
+[%%  ]                                                   |<|Highlighted Text                         [=]RGB( 255, 0, 0 )      ...             Colour High Text            Red
+[%%  ]                                                   |<|Operational Mode Text                    [=]RGB( 255, 20, 147 )   ...             Colour Mode Text            Deep Pink
+[%%  ]                                                   |<|Feedback Item Text                       [=]RGB( 0, 149, 179 )    ...             Colour Feed Text            Andorian Blue
+[%%  ]                                                   |<|Font Name Text                           [=]RGB( 34, 139, 34 )    ...             Colour Font Text            Forest Green
+[%%  ]                                                   |<|Pair Item Text                           [=]RGB( 186, 127, 3 )    ...             Colour Pair Text            Pirate Gold
+[%%  ]                                                   |<|Chosen Item Text                         [=]RGB( 26, 179, 133 )   ...             Colour Pick Text            Mountain Meadow
+[%%  ]                                                   |<|Storage Size Text                        [=]RGB( 0, 0, 255 )      ...             Colour Size Text            Blue
+[%%  ]                                                   |<|Rate Item Text                           [=]RGB( 0, 167, 107 )    ...             Colour Rate Text            Jade
+[%%  ]                                                   |<|Processing Rate                          [=]RGB( 255, 0, 255 )    ...             Colour Pace Text            Magenta
+[%%  ]                                                   |<|Date and Time Text                       [=]RGB( 78, 127, 158 )   ...             Colour Date Text            Wedgewood
+[%%  ]                                                   |<|Delta Time Text                          [=]RGB( 30, 144, 255 )   ...             Colour Time Text            Dodger Blue
+[%%  ]                                                   |<|Data Value Text                          [=]RGB( 0, 0, 255 )      ...             Colour Data Text            Blue
+[%%  ]                                                   |<|Peak Value Text                          [=]RGB( 204, 102, 0 )    ...             Colour Peak Text            Bajoran Orange
+[%%  ]                                                   |<|Free Value Text                          [=]RGB( 50, 205, 50 )    ...             Colour Free Text            Lime Green
+[%%  ]                                                   |<|Average Value Text                       [=]RGB( 0, 192, 0 )      ...             Colour Avge Text            Dark Green
+[%%  ]                                                   |<|Minimum Value Text                       [=]RGB( 0, 149, 179 )    ...             Colour Mini Text            Andorian Blue
+[%%  ]                                                   |<|Maximum Value Text                       [=]RGB( 255, 153, 51 )   ...             Colour Maxi Text            Deep Saffron
+[%%  ]                                                   |<|Samples Count Text                       [=]RGB( 204, 102, 0 )    ...             Colour Samp Text            Bajoran Orange
+[%%  ]                                                   |<|Tranfer Depth Text                       [=]RGB( 112, 0, 153 )    ...             Colour Deep Text            Vulcan Violet
+[%%  ]                                                   |<|Changed Value Text                       [=]RGB( 204, 102, 0 )    ...             Colour Swap Text            Bajoran Orange
+[%%  ]                                                   |<|Delta Value Text                         [=]RGB( 139, 0, 255 )    ...             Colour Diff Text            Electric Violet
+[%%  ]                                                   |<|Percentage Text                          [=]RGB( 51, 128, 0 )     ...             Colour Cent Text            Borg Green
+[%%  ]                                                   |<|Waiting Text                             [=]RGB( 112, 101, 85 )   ...             Colour Wait Text            Coffee
+[%%  ]                                                   |<|Loading Text                             [=]RGB( 148, 0, 211 )    ...             Colour Load Text            Dark Violet
+[%%  ]                                                   |<|Finding Text                             [=]RGB( 186, 127, 3 )    ...             Colour Find Text            Pirate Gold
+[%%  ]                                                   |<|Passed Text                              [=]RGB( 255, 153, 51 )   ...             Colour Pass Text            Deep Saffron
+[%%  ]                                                   |<|Cancelled Text                           [=]RGB( 255, 20, 147 )   ...             Colour Kill Text            Deep Pink
+[%%  ]                                                   |<|A-Core CPUs                              [=]RGB( 0, 104, 181 )    ...             Colour ACPU Text            Intel Blue
+[%%  ]                                                   |<|P-Core CPUs                              [=]RGB( 186, 127, 3 )    ...             Colour PCPU Text            Pirate Gold
+[%%  ]                                                   |<|E-Core CPUs                              [=]RGB( 26, 179, 133 )   ...             Colour ECPU Text            Mountain Meadow
+[%%  ]                                                   |<|LP E-Core CPUs                           [=]RGB( 112, 128, 144 )  ...             Colour LCPU Text            Slate Grey
+[%%  ]                                                   |<|Favoured CPUs                            [=]RGB( 255, 51, 204 )   ...             Colour Fast Text            Razzle Dazzle Rose
+[%%  ]                                                   |<|Graphics GPUs                            [=]RGB( 255, 20, 147 )   ...             Colour GGPU Text            Deep Pink
+[%%  ]                                                   |<|CPU Thermal Throttle                     [=]RGB( 220, 20, 60 )    ...             Colour C-TT Text            Crimson
+[%%  ]                                                   |<|ACPI Information                         [=]RGB( 75, 0, 130 )     ...             Colour ACPI Text            Indigo
+[%%  ]                                                   |<|BIOS Information                         [=]RGB( 38, 108, 176 )   ...             Colour BIOS Text            LNER Garter Blue
+[%%  ]                                                   |<|Borg Designation                         [=]RGB( 51, 128, 0 )     ...             Colour Borg Text            Borg Green
+[%%  ]                                                   |<|CPU Cache Information                    [=]RGB( 133, 187, 101 )  ...             Colour CPUC Text            Dollar Bill
+[%%  ]                                                   |<|DIMM Information                         [=]RGB( 255, 96, 55 )    ...             Colour DIMM Text            Outrageous Orange
+[%%  ]                                                   |<|Missing Description                      [=]RGB( 243, 71, 35 )    ...             Colour Miss Text            Pomegranate
+[%%  ]                                                   |<|No Support Text                          [=]RGB( 105, 105, 105 )  ...             Colour None Text            Dim Grey
+[%%  ]                                                   |<|Probable Fake CPUs + GPUs                [=]RGB( 255, 0, 0 )      ...             Colour Fake Text            Red
+[%%  ]                                                   |<|Save Initial Text                        [=]RGB( 0, 0, 128 )      ...             Colour Save Init            Navy
+[%%  ]                                                   |<|Save Alphabetic Text                     [=]RGB( 0, 167, 107 )    ...             Colour Save Sort            Jade
+[%%  ]                                                   |<|Save Awaiting Text                       [=]RGB( 108, 196, 23 )   ...             Colour Save Save            Alien Green
+[%%  ]                                                   |<|Save Actioned Text                       [=]RGB( 255, 51, 204 )   ...             Colour Save Done            Razzle Dazzle Rose
+[%%  ]                                                   |<|Save Section Slow Text                   [=]RGB( 101, 45, 193 )   ...             Colour Save Slow            Purple Heart
+[%%  ]                                                   |<|Tooltip Font Text                        [=]RGB( 0, 127, 255 )    ...             Colour Tool Text            Azure Radiance
+[%%  ]                                                   |<|Tooltip Background                       [=]RGB( 255, 250, 250 )  ...             Colour Loot Text            Snow
+[%%  ]                                                   |<|Memory Timing LT Default                 [=]RGB( 255, 140, 0 )    ...             Colour MTLT Text            Dark Orange
+[%%  ]                                                   |<|Memory Timing EQ Default                 [=]RGB( 0, 0, 255 )      ...             Colour MTEQ Text            Blue
+[%%  ]                                                   |<|Memory Timing GT Default                 [=]RGB( 26, 179, 133 )   ...             Colour MTGT Text            Mountain Meadow
+[%%  ]                                                   |<|PCIe Generation 0 Speed                  [=]RGB( 0, 0, 0 )        ...             Colour PCIe Gen 0           BlacK
+[%%  ]                                                   |<|PCIe Generation 1 Speed                  [=]RGB( 0, 0, 255 )      ...             Colour PCIe Gen 1           Blue
+[%%  ]                                                   |<|PCIe Generation 2 Speed                  [=]RGB( 130, 115, 225 )  ...             Colour PCIe Gen 2           Alien Purple
+[%%  ]                                                   |<|PCIe Generation 3 Speed                  [=]RGB( 34, 139, 34 )    ...             Colour PCIe Gen 3           Forest Green
+[%%  ]                                                   |<|PCIe Generation 4 Speed                  [=]RGB( 105, 105, 105 )  ...             Colour PCIe Gen 4           Dim Grey
+[%%  ]                                                   |<|PCIe Generation 5 Speed                  [=]RGB( 255, 140, 0 )    ...             Colour PCIe Gen 5           Dark Orange
+[%%  ]                                                   |<|PCIe Generation 6 Speed                  [=]RGB( 139, 0, 255 )    ...             Colour PCIe Gen 6           Electric Violet
+[%%  ]                                                   |<|PCIe Generation 7 Speed                  [=]RGB( 255, 51, 204 )   ...             Colour PCIe Gen 7           Razzle Dazzle Rose
+[%%  ]                                                   |<|PCIe Generation 8 Speed                  [=]RGB( 255, 0, 0 )      ...             Colour PCIe Gen 8           Red
+[%%  ]                                                   |<|AGP Version Information                  [=]RGB( 51, 128, 0 )     ...             Colour AGP Version          Borg Green
+[%%  ]                                                   |<|RAID Status Good                         [=]RGB( 57, 231, 0 )     ...             Colour RAID Good            Vivid Harlequin
+[%%  ]                                                   |<|RAID Status Degraded                     [=]RGB( 255, 0, 255 )    ...             Colour RAID Degr            Magenta
+[%%  ]                                                   |<|RAID Status Rebuilding                   [=]RGB( 255, 165, 0 )    ...             Colour RAID Rebu            Orange
+[%%  ]                                                   |<|RAID Status Failed                       [=]RGB( 255, 0, 0 )      ...             Colour RAID Fail            Red
+[%%  ]                                                   |<|RAID Status Offline                      [=]RGB( 153, 133, 0 )    ...             Colour RAID Offl            Cardassian Gold
+[%%  ]                                                   |<|RAID Status Transforming                 [=]RGB( 255, 99, 71 )    ...             Colour RAID Tran            Tomato
+[%%  ]                                                   |<|RAID Status Queued                       [=]RGB( 102, 205, 170 )  ...             Colour RAID Queu            aQuamarine
+[%%  ]                                                   |<|RAID Status Unknown                      [=]RGB( 139, 0, 255 )    ...             Colour RAID Unkn            Electric Violet
+[%%  ]                                                   |<|Protect Mode Shield                      [=]RGB( 26, 179, 133 )   ...             Colour LPM Shield           Mountain Meadow
+[%%  ]                                                   |<|Protect Mode Monitor                     [=]RGB( 186, 127, 3 )    ...             Colour LPM Monitor          Pirate Gold
+[%%  ]                                                   |<|Protect Mode Release                     [=]RGB( 255, 140, 0 )    ...             Colour LPM Release          Dark Orange
+[%%  ]                                                   |<|Protect Mode Other                       [=]RGB( 75, 0, 130 )     ...             Colour LPM Other            Indigo
+[%%  ]                                                   |<|Protect State Protected                  [=]RGB( 26, 179, 133 )   ...             Colour LPS Protected        Mountain Meadow
+[%%  ]                                                   |<|Protect State Unprotected                [=]RGB( 112, 0, 153 )    ...             Colour LPS Unprotected      Vulcan Violet
+[%%  ]                                                   |<|Protect State Release                    [=]RGB( 255, 140, 0 )    ...             Colour LPS Release          Dark Orange
+[%%  ]                                                   |<|Protect State Other                      [=]RGB( 252, 128, 165 )  ...             Colour LPS Other            Tickle me Pink
+[%%  ]                                                   |<|Protect Off Line                         [=]RGB( 204, 51, 0 )     ...             Colour LP Off Line          Klingon Red
+[%%  ]                                                   |<|UPS Power High                           [=]RGB( 0, 0, 255 )      ...             Colour @ PWR High           Blue
+[%%  ]                                                   |<|UPS Power Medium                         [=]RGB( 26, 179, 133 )   ...             Colour @ PWR Medium         Mountain Meadow
+[%%  ]                                                   |<|UPS Power Low                            [=]RGB( 139, 0, 255 )    ...             Colour @ PWR Low            Electric Violet
+[%%  ]                                                   |<|UPS Power Critical                       [=]RGB( 220, 20, 60 )    ...             Colour @ PWR Critical       Crimson
+[%%  ]                                                   |<|Download Progress                        [=]RGB( 57, 231, 0 )     ...             Colour Download             Vivid Harlequin
+[%%  ]                                                   |<|Exorcise Progress                        [=]RGB( 199, 201, 213 )  ...             Colour Exorcise             Ghost
+[%%  ]                                                   |<|Testing Progress                         [=]RGB( 101, 45, 193 )   ...             Colour Testing              Purple Heart
+[%%  ]                                                   |<|Proportion Unknown                       [=]RGB( 170, 152, 169 )  ...             Colour Prop Unknown         Rose QuartZ
+[%%  ]                                                   |<|Proportion Used                          [=]RGB( 255, 132, 0 )    ...             Colour Prop Used            Ferengi Orange
+[%%  ]                                                   |<|Proportion Chipset                       [=]RGB( 0, 139, 139 )    ...             Colour Prop Chipset         Dark Cyan
+[%%  ]                                                   |<|Proportion PCIEXBAR                      [=]RGB( 153, 133, 0 )    ...             Colour Prop PCIEXBAR        Cardassian Gold
+[%%  ]                                                   |<|Proportion Memory                        [=]RGB( 112, 0, 153 )    ...             Colour Prop Memory          Vulcan Violet
+[%%  ]                                                   |<|Proportion Prefetch                      [=]RGB( 130, 115, 225 )  ...             Colour Prop Prefetch        Alien Purple
+[%%  ]                                                   |<|Proportion Other GPU                     [=]RGB( 57, 231, 0 )     ...             Colour Prop Other GPU       Vivid Harlequin
+[%%  ]                                                   |<|Abit Chelsea Cucumber                    [=]RGB( 125, 169, 89 )   ...             Colour Maker ABT            NA
+[%%  ]                                                   |<|ALi Ocean Green                          [=]RGB( 67, 154, 145 )   ...             Colour Maker ALI            NA
+[%%  ]                                                   |<|Amazon Orange                            [=]RGB( 255, 153, 0 )    ...             Colour Maker AMA            NA
+[%%  ]                                                   |<|AMD Black                                [=]RGB( 0, 0, 0 )        ...             Colour Maker AMD            BlacK
+[%%  ]                                                   |<|AMD Radeon Ruby                          [=]RGB( 221, 0, 49 )     ...             Colour Maker ATI            AMD Radeon Ruby
+[%%  ]                                                   |<|AOpen Orange Roughy                      [=]RGB( 214, 77, 27 )    ...             Colour Maker AOP            NA
+[%%  ]                                                   |<|ARM Blue                                 [=]RGB( 0, 145, 189 )    ...             Colour Maker ARM            NA
+[%%  ]                                                   |<|ASMedia Blue                             [=]RGB( 30, 52, 135 )    ...             Colour Maker ASM            NA
+[%%  ]                                                   |<|ASRock Persian Green                     [=]RGB( 2, 168, 143 )    ...             Colour Maker ASR            Persian Green
+[%%  ]                                                   |<|ASUS Blue                                [=]RGB( 0, 82, 156 )     ...             Colour Maker ASU            ASUS Blue
+[%%  ]                                                   |<|AU Optronics Bahama Blue                 [=]RGB( 0, 104, 144 )    ...             Colour Maker AUO            NA
+[%%  ]                                                   |<|BenQ Purple                              [=]RGB( 80, 46, 145 )    ...             Colour Maker BNQ            NA
+[%%  ]                                                   |<|Broadcom Alizarin Crimson                [=]RGB( 226, 23, 54 )    ...             Colour Maker BRM            NA
+[%%  ]                                                   |<|Brother Endeavour Blue                   [=]RGB( 0, 92, 171 )     ...             Colour Maker BRO            NA
+[%%  ]                                                   |<|Canon Vivid Red                          [=]RGB( 204, 0, 0 )      ...             Colour Maker CAN            NA
+[%%  ]                                                   |<|Cirrus Logic San Marino                  [=]RGB( 65, 87, 16 )     ...             Colour Maker CLG            NA
+[%%  ]                                                   |<|Compaq Shiraz                            [=]RGB( 194, 14, 49 )    ...             Colour Maker CPQ            NA
+[%%  ]                                                   |<|Cyrix Cutty Sark                         [=]RGB( 65, 122, 107 )   ...             Colour Maker CYX            NA
+[%%  ]                                                   |<|Digital Burgundy                         [=]RGB( 156, 2, 52 )     ...             Colour Maker DEC            Burgundy
+[%%  ]                                                   |<|Dell Blue                                [=]RGB( 0, 118, 206 )    ...             Colour Maker DEL            NA
+[%%  ]                                                   |<|DFI Breaker Bay                          [=]RGB( 94, 153, 165 )   ...             Colour Maker DFI            NA
+[%%  ]                                                   |<|EVGA Black                               [=]RGB( 39, 24, 0 )      ...             Colour Maker EGA            NA
+[%%  ]                                                   |<|Fujitsu Persian Red                      [=]RGB( 198, 62, 45 )    ...             Colour Maker FJU            NA
+[%%  ]                                                   |<|Gigabyte Orange                          [=]RGB( 255, 100, 0 )    ...             Colour Maker GBT            Gigabyte Orange
+[%%  ]                                                   |<|Glenfly Monza Red                        [=]RGB( 223, 7, 22 )     ...             Colour Maker GFY            NA
+[%%  ]                                                   |<|G.Skill Lava                             [=]RGB( 196, 22, 28 )    ...             Colour Maker GSK            NA
+[%%  ]                                                   |<|Hitachi Inspire Gray                     [=]RGB( 45, 45, 45 )     ...             Colour Maker HCI            NA
+[%%  ]                                                   |<|HP Blue                                  [=]RGB( 0, 150, 212 )    ...             Colour Maker HPE            NA
+[%%  ]                                                   |<|IBM Blue                                 [=]RGB( 5, 48, 173 )     ...             Colour Maker IBM            NA
+[%%  ]                                                   |<|Infineon Crimson                         [=]RGB( 237, 25, 65 )    ...             Colour Maker INF            NA
+[%%  ]                                                   |<|Intel Blue                               [=]RGB( 0, 104, 181 )    ...             Colour Maker ITL            Intel Blue
+[%%  ]                                                   |<|JMicron Blue                             [=]RGB( 54, 61, 145 )    ...             Colour Maker JMN            NA
+[%%  ]                                                   |<|Kingston Alizarin Crimson                [=]RGB( 226, 29, 56 )    ...             Colour Maker KGN            NA
+[%%  ]                                                   |<|Lenovo Signature Red                     [=]RGB( 225, 37, 27 )    ...             Colour Maker LEN            NA
+[%%  ]                                                   |<|Lexar Red                                [=]RGB( 218, 41, 28 )    ...             Colour Maker LEX            NA
+[%%  ]                                                   |<|LG Electronics Active Red                [=]RGB( 253, 49, 46 )    ...             Colour Maker LGE            NA
+[%%  ]                                                   |<|Logitech Black                           [=]RGB( 0, 0, 0 )        ...             Colour Maker LGT            BlacK
+[%%  ]                                                   |<|Micron Dark Cerulean                     [=]RGB( 15, 64, 118 )    ...             Colour Maker MCN            NA
+[%%  ]                                                   |<|Motorola Cornflower Blue                 [=]RGB( 92, 146, 250 )   ...             Colour Maker MOT            NA
+[%%  ]                                                   |<|MSI Pigment Red                          [=]RGB( 235, 29, 36 )    ...             Colour Maker MSI            NA
+[%%  ]                                                   |<|Matrox Blue                              [=]RGB( 0, 83, 155 )     ...             Colour Maker MTX            NA
+[%%  ]                                                   |<|Marvell Flamingo                         [=]RGB( 241, 94, 47 )    ...             Colour Maker MVL            NA
+[%%  ]                                                   |<|NEC Blue                                 [=]RGB( 20, 20, 160 )    ...             Colour Maker NEC            NA
+[%%  ]                                                   |<|Netgear Windsor Purple                   [=]RGB( 107, 14, 137 )   ...             Colour Maker NGR            NA
+[%%  ]                                                   |<|NVidia Green                             [=]RGB( 118, 185, 0 )    ...             Colour Maker NVA            NVidia Green
+[%%  ]                                                   |<|Philips Science Blue                     [=]RGB( 11, 94, 215 )    ...             Colour Maker PLP            NA
+[%%  ]                                                   |<|Phison Golden Grass                      [=]RGB( 220, 152, 48 )   ...             Colour Maker PSN            NA
+[%%  ]                                                   |<|PowerPC Dark Red                         [=]RGB( 166, 88, 53 )    ...             Colour Maker PPC            NA
+[%%  ]                                                   |<|Qualcomm Blue                            [=]RGB( 50, 83, 220 )    ...             Colour Maker QCM            NA
+[%%  ]                                                   |<|Realtek Blue                             [=]RGB( 3, 83, 166 )     ...             Colour Maker RTK            NA
+[%%  ]                                                   |<|Renesas Sapphire Blue                    [=]RGB( 47, 64, 154 )    ...             Colour Maker RNS            NA
+[%%  ]                                                   |<|Safenet Oil                              [=]RGB( 30, 24, 16 )     ...             Colour Maker SNT            NA
+[%%  ]                                                   |<|Samsung Blue                             [=]RGB( 20, 40, 160 )    ...             Colour Maker SAM            NA
+[%%  ]                                                   |<|Seagate Mantis Green                     [=]RGB( 111, 191, 78 )   ...             Colour Maker SEA            NA
+[%%  ]                                                   |<|SiS Tropical Rain Forest                 [=]RGB( 1, 135, 7 )      ...             Colour Maker SIS            NA
+[%%  ]                                                   |<|SK Hynix Orange                          [=]RGB( 255, 122, 0 )    ...             Colour Maker SKH            NA
+[%%  ]                                                   |<|Texas Mahogany Red                       [=]RGB( 190, 55, 47 )    ...             Colour Maker TEX            NA
+[%%  ]                                                   |<|Thermaltake Liquorice                    [=]RGB( 36, 24, 19 )     ...             Colour Maker TMK            NA
+[%%  ]                                                   |<|VIA Blue                                 [=]RGB( 19, 119, 199 )   ...             Colour Maker VIA            VIA Blue
+[%%  ]                                                   |<|3dfx Bourbon                             [=]RGB( 194, 126, 29 )   ...             Colour Maker DFX            NA
+[%%  ]                                                   |<|Overall RX Information                   [=]RGB( 0, 192, 0 )      ...             Colour RX Overall           Dark Green
+[%%  ]                                                   |<|Current RX Information                   [=]RGB( 128, 192, 0 )    ...             Colour RX Current           Pistachio
+[%%  ]                                                   |<|Overall TX Information                   [=]RGB( 139, 0, 139 )    ...             Colour TX Overall           Dark Magenta
+[%%  ]                                                   |<|Current TX Information                   [=]RGB( 255, 0, 255 )    ...             Colour TX Current           Magenta
+
+Colour            Default Colour Description             Current Colour Description                  Default Colour           Current Colour  Colour Registry Name        Name Registry Name
+
+[%%  ]            [=]Bajoran Orange                      |<|Bajoran Orange                           [=]RGB( 204, 102, 0 )    ...             Colour Mask 0               Colour Name 0
+[%%  ]            [=]Borg Green                          |<|Borg Green                               [=]RGB( 51, 128, 0 )     ...             Colour Mask 1               Colour Name 1
+[%%  ]            [=]Zaffre                              |<|Zaffre                                   [=]RGB( 0, 20, 168 )     ...             Colour Mask 2               Colour Name 2
+[%%  ]            [=]AMD Radeon Ruby                     |<|AMD Radeon Ruby                          [=]RGB( 221, 0, 49 )     ...             Colour Mask 3               Colour Name 3
+[%%  ]            [=]Intel Blue                          |<|Intel Blue                               [=]RGB( 0, 104, 181 )    ...             Colour Mask 4               Colour Name 4
+[%%  ]            [=]Shamrock                            |<|Shamrock                                 [=]RGB( 51, 204, 153 )   ...             Colour Mask 5               Colour Name 5
+[%%  ]            [=]Cornflower Blue                     |<|Cornflower Blue                          [=]RGB( 100, 149, 237 )  ...             Colour Mask 6               Colour Name 6
+[%%  ]            [=]NVidia Green                        |<|NVidia Green                             [=]RGB( 118, 185, 0 )    ...             Colour Mask 7               Colour Name 7
+[%%  ]            [=]Pomegranate                         |<|Pomegranate                              [=]RGB( 243, 71, 35 )    ...             Colour Mask 8               Colour Name 8
+[%%  ]            [=]Pistachio                           |<|Pistachio                                [=]RGB( 128, 192, 0 )    ...             Colour Mask 9               Colour Name 9
+[%%  ]            [=]Atomic Tangerine                    |<|Atomic Tangerine                         [=]RGB( 255, 153, 102 )  ...             Colour Mask A               Colour Name A
+[%%  ]            [=]Snow                                |<|Snow                                     [=]RGB( 255, 250, 250 )  ...             Colour Mask B               Colour Name B
+[%%  ]            [=]Ferrari Red                         |<|Ferrari Red                              [=]RGB( 255, 40, 0 )     ...             Colour Mask C               Colour Name C
+[%%  ]            [=]Scampi                              |<|Scampi                                   [=]RGB( 103, 95, 166 )   ...             Colour Mask D               Colour Name D
+[%%  ]            [=]Coffee                              |<|Coffee                                   [=]RGB( 112, 101, 85 )   ...             Colour Mask E               Colour Name E
+[%%  ]            [=]Comet                               |<|Comet                                    [=]RGB( 102, 102, 120 )  ...             Colour Mask F               Colour Name F
+[%%  ]            [=]Gigabyte Orange                     |<|Gigabyte Orange                          [=]RGB( 255, 100, 0 )    ...             Colour Mask G               Colour Name G
+[%%  ]            [=]Star Dust                           |<|Star Dust                                [=]RGB( 159, 159, 156 )  ...             Colour Mask H               Colour Name H
+[%%  ]            [=]Outer Space                         |<|Outer Space                              [=]RGB( 65, 74, 76 )     ...             Colour Mask I               Colour Name I
+[%%  ]            [=]Flax Smoke                          |<|Flax Smoke                               [=]RGB( 123, 130, 101 )  ...             Colour Mask J               Colour Name J
+[%%  ]            [=]ASUS Blue                           |<|ASUS Blue                                [=]RGB( 0, 82, 156 )     ...             Colour Mask K               Colour Name K
+[%%  ]            [=]VIA Blue                            |<|VIA Blue                                 [=]RGB( 19, 119, 199 )   ...             Colour Mask L               Colour Name L
+[%%  ]            [=]Dollar Bill                         |<|Dollar Bill                              [=]RGB( 133, 187, 101 )  ...             Colour Mask M               Colour Name M
+[%%  ]            [=]Ghost                               |<|Ghost                                    [=]RGB( 199, 201, 213 )  ...             Colour Mask N               Colour Name N
+[%%  ]            [=]Dark Ruby Red                       |<|Dark Ruby Red                            [=]RGB( 139, 10, 48 )    ...             Colour Mask O               Colour Name O
+[%%  ]            [=]Fuzzy Wuzzy Brown                   |<|Fuzzy Wuzzy Brown                        [=]RGB( 196, 86, 85 )    ...             Colour Mask P               Colour Name P
+[%%  ]            [=]Gorn Green                          |<|Gorn Green                               [=]RGB( 109, 139, 1 )    ...             Colour Mask Q               Colour Name Q
+[%%  ]            [=]LNER Garter Blue                    |<|LNER Garter Blue                         [=]RGB( 38, 108, 176 )   ...             Colour Mask R               Colour Name R
+[%%  ]            [=]RFE Colour 5                        |<|RFE Colour 5                             [=]RGB( 0, 0, 0 )        ...             Colour Mask S               Colour Name S
+[%%  ]            [=]RFE Colour 4                        |<|RFE Colour 4                             [=]RGB( 0, 0, 0 )        ...             Colour Mask T               Colour Name T
+[%%  ]            [=]RFE Colour 3                        |<|RFE Colour 3                             [=]RGB( 0, 0, 0 )        ...             Colour Mask U               Colour Name U
+[%%  ]            [=]RFE Colour 2                        |<|RFE Colour 2                             [=]RGB( 0, 0, 0 )        ...             Colour Mask V               Colour Name V
+[%%  ]            [=]RFE Colour 1                        |<|RFE Colour 1                             [=]RGB( 0, 0, 0 )        ...             Colour Mask W               Colour Name W
+[%%  ]            [=]RFE Colour 0                        |<|RFE Colour 0                             [=]RGB( 0, 0, 0 )        ...             Colour Mask X               Colour Name X
+
+
+****** [ Elapsed Time of 5.29 Seconds [rgb-debug] ]
+
+
+[highlight]  [hardware]
+
+
+SIV32L - Highlight Setup on \\MIKE - Windows 95A  V4.00  Build 950
+
+     Colour  CPU Speed Description         > Multiplier            Reported Value
+
+[P]  [%%  ]  CPU @ Lowest Ratio            |>|0|^|0-0              |>|NA
+     [%%  ]  CPU @ Unused P-State          |>|0|^|0-0              |>|NA
+     [%%  ]  CPU @ Normal Ratio            [>]0[^]0-0              |>|NA
+     [%%  ]  CPU @ Turbo Ratio             [>]0[^]0-0              |>|NA
+
+[P]  [%%  ]  CPU @ Lowest Core Speed       |>|0|^|0-0              |>|NA
+     [%%  ]  CPU @ Normal Core Speed       [>]0[^]0-0              |>|NA
+     [%%  ]  CPU @ Turbo Core Speed        [>]0[^]0-0              |>|NA
+
+     Colour  GPU Speed Description         >= MHz                  Reported Value
+
+[G]  [%%  ]  GPU @ Lowest Memory Speed     |>|0|^|0-0 MHz          |>|NA
+     [%%  ]  GPU @ Normal Memory Speed     [>]25[^]25-9500 MHz     |>|25MHz
+     [%%  ]  GPU @ Higher for Maximum      [>]900[^]25-9500 MHz    |>|900MHz
+     [%%  ]  GPU @ Higher Memory Speed     [>]900[^]25-9500 MHz    |>|900MHz
+
+[G]  [%%  ]  GPU @ Lowest Core Speed       |>|0|^|0-0 MHz          |>|NA
+     [%%  ]  GPU @ Normal Core Speed       [>]25[^]25-3000 MHz     |>|25MHz
+     [%%  ]  GPU @ Higher for Maximum      [>]900[^]25-3000 MHz    |>|900MHz
+     [%%  ]  GPU @ Higher Core Speed       [>]900[^]25-3000 MHz    |>|900MHz
+
+     Colour  SYS Speed Description         >= MHz                  Reported Value
+
+[M]  [%%  ]  SYS @ Lowest Memory Speed     |>|0|^|0-0 MHz          |>|NA
+     [%%  ]  SYS @ Normal Memory Speed     [>]1320[^]60-12000 MHz  |>|1.32GHz
+     [%%  ]  SYS @ Higher Memory Speed     [>]1880[^]60-12000 MHz  |>|1.88GHz
+
+     Colour  Temperature Item Description  >= Temperature in °C
+
+[Z]  [%%  ]  DIMM Cool Temperature         |>|0|^|0-0°C            |>|NA
+
+[D]  [%%  ]  Drive Cool Temperature        |>|0|^|0-0°C            |>|NA
+     [%%  ]  Drive Warm Temperature        [>]30[^]20-60°C         |>|30°C
+     [%%  ]  Drive Hot for Maximum         [>]40[^]20-60°C         |>|40°C
+     [%%  ]  Drive Hot Temperature         [>]40[^]20-60°C         |>|40°C
+
+[T]  [%%  ]  Ambient Cool Temperature      |>|0|^|0-0°C            |>|NA
+     [%%  ]  Ambient Warm Temperature      [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Ambient Max Temperature       [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Ambient Hot Temperature       [>]50[^]0-100°C         |>|50°C
+
+[T]  [%%  ]  Synthetic A Cool Temperature  |>|0|^|0-0°C            |>|NA
+     [%%  ]  Synthetic A Warm Temperature  [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Synthetic A Max Temperature   [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Synthetic A Hot Temperature   [>]50[^]0-100°C         |>|50°C
+
+[T]  [%%  ]  Synthetic B Cool Temperature  |>|0|^|0-0°C            |>|NA
+     [%%  ]  Synthetic B Warm Temperature  [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Synthetic B Max Temperature   [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Synthetic B Hot Temperature   [>]50[^]0-100°C         |>|50°C
+
+[T]  [%%  ]  Synthetic C Cool Temperature  |>|0|^|0-0°C            |>|NA
+     [%%  ]  Synthetic C Warm Temperature  [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Synthetic C Max Temperature   [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Synthetic C Hot Temperature   [>]50[^]0-100°C         |>|50°C
+
+[T]  [%%  ]  Synthetic D Cool Temperature  |>|0|^|0-0°C            |>|NA
+     [%%  ]  Synthetic D Warm Temperature  [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Synthetic D Max Temperature   [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Synthetic D Hot Temperature   [>]50[^]0-100°C         |>|50°C
+
+[T]  [%%  ]  Synthetic E Cool Temperature  |>|0|^|0-0°C            |>|NA
+     [%%  ]  Synthetic E Warm Temperature  [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Synthetic E Max Temperature   [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Synthetic E Hot Temperature   [>]50[^]0-100°C         |>|50°C
+
+[T]  [%%  ]  Synthetic F Cool Temperature  |>|0|^|0-0°C            |>|NA
+     [%%  ]  Synthetic F Warm Temperature  [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Synthetic F Max Temperature   [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Synthetic F Hot Temperature   [>]50[^]0-100°C         |>|50°C
+
+[T]  [%%  ]  Synthetic G Cool Temperature  |>|0|^|0-0°C            |>|NA
+     [%%  ]  Synthetic G Warm Temperature  [>]30[^]0-100°C         |>|30°C
+     [%%  ]  Synthetic G Max Temperature   [>]50[^]0-100°C         |>|50°C
+     [%%  ]  Synthetic G Hot Temperature   [>]50[^]0-100°C         |>|50°C
+
+
+[processor]  [hardware]
+
+
+CPU-0  IBM 486BL   Family 4 Model + Stepping 0
+  0.00MHz Processor          Socket 132-PGA
+                                                    L1 Unified Cache            4-way 16-byte  16KB
+  0.00MHz Level 2 Cache      Technology 0.80µm x32  L2 Unified Cache            Unknown
+  Detected IBM               [FPU                ]  [_]CPUID   [_]Detected IBM  [Cache-0 Latency  ]
+
+
+****** [ Elapsed Time of 5.39 Seconds [processor] ]
+
+
+[cpuid]  [hardware]
+
+
+CPU-0 IBM 486BL  STK 0.000MHz  CPU 0.000MHz  FSB 0.000MHz  L2 0.000MHz
+
+  [_]CPUID     EAX       EBX       ECX       EDX    [_]CR0 0000FFF3  [=]Protected Mode  [_]FPU Emulated  [_]UMOV 00000000
+  00000000  00000001  65746544  4D424920  64657463  [=]Generic       [_]"Detected IBM"  [=]Detect        [=]Architecture 0 (0) Type 486 (486) Level 4 (0) Revision 0000 (0000)
+  00000001  00000400  00010000  00000000  00000001  [_]09 APIC 00    [=]16 Count 1      [_]53 x2APIC     [_]15 CMOV  [_]08 CX8   [_]05 MSR   [_]04 TSC   [_]31 HVM
+                                          00000001  Check CMOVxx + CMPXCHG8B + RDMSR + RDTSC             [_]15 CMOV  [_]08 CX8   [_]05 MSR A [_]04 TSC
+
+  [_]MSR       EDX       EAX    Thermal   00000000                                                       [_]20 TSCIV [_]21 SLAT  [_]58 Boost  Flags 0000000000000000
+
+
+[cpu-tweak]  [hardware]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  CPU Tweak is Not Supported for the IBM 486BL CPU
+
+  Status 10 The environment is incorrect.
+
+
+[mem-tweak]  [hardware]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Unable to Tweak Memory Timings
+
+  Status 10 The environment is incorrect.
+
+
+[benchmark-dd]  [hardware]
+
+
+SIV32L - CPU Dhrystone and Whetstone Benchmarks for <unknown> on \\MIKE - Windows 95A  V4.00  Build 950                  
+
+ Processing D+D then W+W on IBM 486BL
+
+Include         Integer     Time       Floating     Time
+
+[=]CPU-0             10     2.75              3    30.79
+
+Elapsed 38.8  Total 10 + 3  Average 10 + 3  Minimum 10 + 3  Maximum 10 + 3  CPU Time 33.54
+
+
+[benchmark-dw]  [hardware]
+
+
+SIV32L - CPU Dhrystone and Whetstone Benchmarks for <unknown> on \\MIKE - Windows 95A  V4.00  Build 950                  
+
+ Processing D+W then W+D on IBM 486BL
+
+Include         Integer     Time       Floating     Time
+
+[=]CPU-0              9     2.09              2    43.06
+
+Elapsed 50.4  Total 9 + 2  Average 9 + 2  Minimum 9 + 2  Maximum 9 + 2  CPU Time 45.15
+
+
+[latency]  [hardware]
+
+
+SIV32L - IBM 486BL L1 16KB on \\MIKE - Windows 95A  V4.00  Build 950
+
+      Stride                                                                                                                   Minimum     Total
+        Size          32          64                        128      0.25KB       0.5KB         1KB         2KB         4KB       Time      Time
+
+         4KB          NA          NA                         NA          NA          NA          NA          NA          NA      0.225     0.225
+         6KB          NA          NA                         NA          NA          NA          NA          NA          NA      0.215     0.215
+         8KB          NA          NA                         NA          NA          NA          NA          NA          NA      0.211     0.211
+        12KB          NA          NA                         NA          NA          NA          NA          NA          NA      0.214     0.214
+        16KB          NA          NA                         NA          NA          NA          NA          NA          NA      0.300     0.300
+
+        24KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.144     7.144
+        32KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.147     7.147
+        48KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.144     7.144
+        64KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.156     7.156
+        96KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.348     7.348
+       128KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.546     7.546
+       192KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.584     7.584
+       256KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.622     7.622
+       384KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.654     7.654
+       512KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.704     7.704
+       768KB          NA          NA                         NA          NA          NA          NA          NA          NA      7.713     7.713
+
+Total 16      [_]Minimum              [_]Log to C:\SIV_MIKE.csv                                                                   Time    82.927
+Description   L1 Cache                                                                                           Memory
+Cache Size    16KB                                                                                               5MB
+Delay Cycles  NA                                                                                                 NA
+Delay Time    0.300                                                                                              7.713       [_]Repeat  # 1
+
+
+****** [ Elapsed Time of 103.50 Seconds [latency] ]
+
+
+[system]  [hardware]
+
+
+                                       Microsoft Windows 95  Windows 95  a
+                                       ID xxxxxxxxxxxxxxxxxxxxxxx
+                                       Owner Mike  SystemRoot C:\WINDOWS
+                                       FirstInstallDateTime  1970-01-26 00:54:25 Monday (2163265)
+
+              Windows Desktop Display  <none>
+                    Windows Directory  C:\WINDOWS
+                     System Directory  C:\WINDOWS\SYSTEM
+
+Power Status Unknown                   Time Zone  GMT Standard Time  (GMT Daylight Time)
+                                       Docking Status Unknown, Default Role Unknown (Function)
+
+Machine Type     IBM PC/XT             System BIOS Name    IBM
+System BIOS Date 05/09/86              System BIOS Version Version C1.10 Copyright IBM Corp 1981   Bus Type   ISA
+
+Monitor names from C:\SIV588\MONDEVS.txt Date 2026-10-12 Version 079 (30,396) <CP_UTF8>
+
+
+****** [ Elapsed Time of 10.25 Seconds [system] ]
+
+
+[monitors]  [windows]
+
+
+Monitor  Showing 1 of 1 for \\MIKE  Device  Serial  EDID     Manufacture  Monitor       Monitor     Vertical  Horizontal
+PnP ID   Device Description         Name    Number  Version  Year - Week  Display Size  Resolution  Rates     Rates
+
+         [_]Super VGA 1024x768
+
+         |G|HKLM\Enum\Monitor
+
+Monitor names from C:\SIV588\MONDEVS.txt Date 2026-10-12 Version 079 (30,396) <CP_UTF8>
+
+
+****** [ Elapsed Time of 11.12 Seconds [monitors] ]
+
+
+[tune]  [tuning]
+
+
+|A|Tune-System - Value Name  Default          Current  Other            |Q|Google Search and Registry Key Name
+
+                    Autorun  [1]              <none>   [0]              |Q||G|HKLM\System\CurrentControlSet\Services\CDRom
+           Max Cached Icons  [0]              <none>   [8192         ]  |Q||G|HKLM\Software\Microsoft\Windows\CurrentVersion\Explorer
+
+|A|Tune-User - Value Name    Default          Current  Other            |Q|Google Search and Registry Key Name
+
+             Shell Icon BPP  [0]              16       [16           ]  |Q||G|HKCU\Control Panel\Desktop\WindowMetrics
+  InitialKeyboardIndicators  [0]              <none>   [2]              |Q||G|HKCU\Control Panel\Keyboard
+            FavIntelliMenus  [YES          ]  <none>   [NO           ]  |Q||G|HKCU\Software\Microsoft\Internet Explorer\Main
+                       Link  [0x19         ]  0x1E     [0x00         ]  |Q||G|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer
+             DontPrettyPath  [0]              <none>   [1]              |Q||G|HKCU\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced
+          EnableBalloonTips  [1]              <none>   [0]              |Q||U|...
+                     Hidden  [2]              <none>   [1]              |Q||U|...
+                HideFileExt  [1]              <none>   [0]              |Q||U|...
+            ShowSuperHidden  [0]              <none>   [1]              |Q||U|...
+               ClassicShell  [0]              <none>   [1]              |Q||G|HKCU\Software\Microsoft\Windows\CurrentVersion\Policies\Explorer
+
+|A|Tune-Layout - Value Name  Default          Current  Other            |Q|Google Search and Registry Key Name
+
+             AIO CoolIT HOS  [-2 (0)       ]  <none>   [+5 (120)     ]  |Q||G|HKCU\Software\SIV
+            AIO Delay Delta  [-1 (0)       ]  <none>   [+1 (10)      ]  |Q||U|...
+               AIO Link HOS  [-2 (20)      ]  <none>   [+5 (60)      ]  |Q||U|...
+            AIO Out-Of-Band  [-200 (200)   ]  <none>   [+200 (3000)  ]  |Q||U|...
+               AIO PSUs HOS  [-2 (20)      ]  <none>   [+5 (60)      ]  |Q||U|...
+             AIO Test Limit  [100000       ]  <none>   [5000000      ]  |Q||U|...
+                AIO Timeout  [-25 (250)    ]  <none>   [+50 (2000)   ]  |Q||U|...
+              AMD Zen Turbo  [-1 (30)      ]  <none>   [+1 (99)      ]  |Q||U|...
+             Benchmark Time  [-250 (250)   ]  <none>   [+ (10000)    ]  |Q||U|...
+     Decimal Digits Current  [-1 (0)       ]  <none>   [+1 (3)       ]  |Q||U|...
+   Decimal Digits Frequency  [-1 (0)       ]  <none>   [+1 (3)       ]  |Q||U|...
+     Decimal Digits Voltage  [-1 (1)       ]  <none>   [+1 (4)       ]  |Q||U|...
+                Delay Async  [-500 (500)   ]  <none>   [+ (10000)    ]  |Q||U|...
+              Delay Machine  [-250 (250)   ]  <none>   [+ (30000)    ]  |Q||U|...
+              Delay Overall  [-250 (250)   ]  <none>   [+ (60000)    ]  |Q||U|...
+             Delay Shutdown  [-1 (0)       ]  <none>   [+5 (60)      ]  |Q||U|...
+                Delay Smart  [-250 (500)   ]  <none>   [+ (30000)    ]  |Q||U|...
+              Delay Tooltip  [-1 (5)       ]  <none>   [+1 (33)      ]  |Q||U|...
+              Delay Volumes  [-250 (500)   ]  <none>   [+ (30000)    ]  |Q||U|...
+          GPU Glenfly Limit  [-50 (0)      ]  <none>   [+50 (500)    ]  |Q||U|...
+                GPU Holdoff  [-2 (10)      ]  <none>   [+5 (60)      ]  |Q||U|...
+              Include Drive  [0x00         ]  <none>   [0x03FFFFFF   ]  |Q||U|...
+              Include Fixed  [0x00         ]  <none>   [0x0155AAED   ]  |Q||U|...
+                   Log Time  [-1 (1)       ]  <none>   [+60 (3600)   ]  |Q||U|...
+                Max Threads  [-4 (4)       ]  <none>   [+8 (64)      ]  |Q||U|...
+              Min Bluetooth  [-1 (2)       ]  <none>   [+4 (32)      ]  |Q||U|...
+              New Bluetooth  [-1 (0)       ]  <none>   [+4 (16)      ]  |Q||U|...
+       Network Port Threads  [-1 (1)       ]  <none>   [+4 (64)      ]  |Q||U|...
+                  Min Wi-Fi  [-1 (2)       ]  <none>   [+4 (32)      ]  |Q||U|...
+                  New Wi-Fi  [-1 (0)       ]  <none>   [+4 (16)      ]  |Q||U|...
+           Mutex Wait First  [20000        ]  <none>   [10000        ]  |Q||U|...
+           Mutex Wait Extra  [10000        ]  <none>   [1000         ]  |Q||U|...
+           Mutex Wait Limit  [70000        ]  <none>   [20000        ]  |Q||U|...
+                 SEQ Status  [CSGMDNNN     ]  <none>   [CSMDGNNN     ]  |Q||U|...
+           Show VCore (Max)  [0]              <none>   [1]              |Q||U|...
+          W9x Cotrols Limit  [-256 (512)   ]  <none>   [+256 (8192)  ]  |Q||U|...
+          WNT Cotrols Limit  [-4096 (16384)]  <none>   [+4096 (32768)]  |Q||U|...
+
+
+****** [ Elapsed Time of 11.33 Seconds [tune] ]
+
+
+[siv-ini]  [tuning]
+
+
+SIV32L - Defaults File (C:\SIV588\SIVDEF.ini) on \\MIKE - Windows 95A  V4.00  Build 950
+
+ Total of 0 Sections and 0 Keys found in  |B|C:\SIV588\SIVDEF.ini
+
+
+****** [ Elapsed Time of 7.99 Seconds [siv-ini] ]
+
+
+[siv-setup]  [tuning]
+
+
+SIV32L - Showing 8 of 8 All Registry Values from HKCU\Software\SIV in 0.692 Seconds on \\MIKE - Windows 95A  V4.00  Build 950
+
+Name             Data                  Hex Data  Name             Data                  Hex Data  Name  Data                  Hex Data
+
+|X|POS_CPUMHZ_X  122                   0x7A      |X|POS_CPUMHZ_Y  129                   0x81
+|X|POS_SAVE_X    115                   0x73      |X|POS_SAVE_Y    138                   0x8A
+|X|POS_TIMERS_X  254                   0xFE      |X|POS_TIMERS_Y  183                   0xB7
+|X|SIV X         99                    0x63      |X|SIV Y         200                   0xC8
+
+
+****** [ Elapsed Time of 7.95 Seconds [siv-setup] ]
+
+
+[siv-usage]  [tuning]
+
+
+Version 1 to 1  Date first used      Date Last Used
+
+   V5.88 [19]   2026-09-09 00:29:17  2026-12-24 12:33:19
+
+Summary - Total [19]
+
+
+[siv-active]  [windows]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Unable to Load GetProcessImageFileName()
+
+  Status 127 The specified procedure could not be found.
+
+  PSAPI.dll not found
+
+
+[metrics]  [windows]
+
+
+SIV32L - Reporing 92 System Metrics on \\MIKE - Windows 95A  V4.00  Build 950
+
+System Metric Description (Y)   Index   System    Theme  System Metric Description (X)   Index   System    Theme
+
+SM_ARRANGE                         56        8
+SM_CARETBLINKINGENABLED          8194        0
+SM_CLEANBOOT                       67        0
+SM_CMETRICS                        90        0           SM_CMONITORS                       80        0
+SM_CMOUSEBUTTONS                   43        2
+SM_CONVERTIBLESLATEMODE          8195        0
+SM_CYBORDER                         6        1           SM_CXBORDER                         5        1
+SM_CYCAPTION                        4       19
+SM_CYCURSOR                        14       32           SM_CXCURSOR                        13       32
+SM_CYDOUBLECLK                     37        4           SM_CXDOUBLECLK                     36        4
+SM_CYDRAG                          69        2           SM_CXDRAG                          68        2
+SM_CYEDGE                          46        2           SM_CXEDGE                          45        2
+SM_CYFIXEDFRAME                     8        3           SM_CXFIXEDFRAME                     7        3
+SM_CYFOCUSBORDER                   84        0           SM_CXFOCUSBORDER                   83        0
+SM_CYFULLSCREEN                    17      553           SM_CXFULLSCREEN                    16      800
+SM_CYHSCROLL                        3       16           SM_CXVSCROLL                        2       16
+SM_CYICON                          12       32           SM_CXICON                          11       32
+SM_CYICONSPACING                   39       75           SM_CXICONSPACING                   38       75
+SM_CYKANJIWINDOW                   18        0
+SM_CYMAXIMIZED                     62      580           SM_CXMAXIMIZED                     61      808
+SM_CYMAXTRACK                      60      612           SM_CXMAXTRACK                      59      812
+SM_CYMENU                          15       19
+SM_CYMENUCHECK                     72       13           SM_CXMENUCHECK                     71       13
+SM_CYMENUSIZE                      55       18           SM_CXMENUSIZE                      54       18
+SM_CYMIN                           29       27           SM_CXMIN                           28      112
+SM_CYMINIMIZED                     58       24           SM_CXMINIMIZED                     57      160
+SM_CYMINSPACING                    48       24           SM_CXMINSPACING                    47      160
+SM_CYMINTRACK                      35       27           SM_CXMINTRACK                      34      112
+                                                         SM_CXPADDEDBORDER                  92        0
+SM_CYSCREEN                         1      600           SM_CXSCREEN                         0      800
+SM_CYSIZE                          31       18           SM_CXSIZE                          30       18
+SM_CYSIZEFRAME                     33        4           SM_CXSIZEFRAME                     32        4
+SM_CYSMCAPTION                     51       16
+SM_CYSMICON                        50       16           SM_CXSMICON                        49       16
+SM_CYSMSIZE                        53       15           SM_CXSMSIZE                        52       13
+SM_CYVIRTUALSCREEN                 79        0           SM_CXVIRTUALSCREEN                 78        0
+SM_CYVSCROLL                       20       16           SM_CXHSCROLL                       21       16
+SM_CYVTHUMB                         9       16           SM_CXHTHUMB                        10       16
+SM_DBCSENABLED                     42        0
+SM_DEBUG                           22        0
+SM_DIGITIZER                       94        0
+SM_IMMENABLED                      82        0
+SM_MAXIMUMTOUCHES                  95        0
+SM_MEDIACENTER                     87        0
+SM_MENUDROPALIGNMENT               40        0
+SM_MIDEASTENABLED                  74        0
+SM_MOUSEPRESENT                    19        1           SM_MOUSEWHEELPRESENT               75        0
+SM_NETWORK                         63        0
+SM_PENWINDOWS                      41        0
+SM_REMOTECONTROL                 8193        0           SM_REMOTESESSION                 4096        0
+SM_SAMEDISPLAYFORMAT               81        0
+SM_SECURE                          44        0
+SM_SERVERR2                        89        0
+SM_SHOWSOUNDS                      70        0
+SM_SHUTTINGDOWN                  8192        0
+SM_SLOWMACHINE                     73        6
+SM_STARTER                         88        0
+SM_SWAPBUTTON                      23        0
+SM_SYSTEMDOCKED                  8196        0
+SM_TABLETPC                        86        0
+SM_YVIRTUALSCREEN                  77        0           SM_XVIRTUALSCREEN                  76        0
+
+
+****** [ Elapsed Time of 5.38 Seconds [metrics] ]
+
+
+[graphics]  [windows]
+
+
+               Display 0
+
+Graphics Card  Unknown
+Monitor        Unknown
+Position       @ 0.0          Rate     4 8 16
+Resolution     800 × 600
+
+               Unique 3 of 6  Rate     4 8 16
+
+Video Modes    1024 ×  768    Default  [_][=][_]
+                800 ×  600    Default  [_][=][=]
+@ Default       640 ×  480    Default  [=][=][=]
+
+Total of 1 Display reported in 2.080 Seconds  Monitor names from C:\SIV588\MONDEVS.txt Date 2026-10-12 Version 079 (30,396) <CP_UTF8>
+
+
+****** [ Elapsed Time of 8.06 Seconds [graphics] ]
+
+
+[gpu-info]  [hardware]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Failed to Load SetupDiGetClassDevsA() from setupapi.dll
+
+  Status 6 The handle is invalid.
+
+
+[gpu-dump]  [hardware]
+
+
+SIV32L -  Register 3C5 Dump [ 67 @ 3CC ] on \\MIKE - Windows 95A  V4.00  Build 950
+
+#   Value   #   Value   #   Value   #   Value   #   Value   #   Value   #   Value   #   Value
+
+00  03  3.  20  03  3.  40  03  3.  60  03  3.  80  03  3.  A0  03  3.  C0  03  3.  E0  03  3.
+01  .. ...  21  .. ...  41  .. ...  61  .. ...  81  .. ...  A1  .. ...  C1  .. ...  E1  .. ...
+02  03  3.  22  03  3.  42  03  3.  62  03  3.  82  03  3.  A2  03  3.  C2  03  3.  E2  03  3.
+03  .. ...  23  .. ...  43  .. ...  63  .. ...  83  .. ...  A3  .. ...  C3  .. ...  E3  .. ...
+04  02  2.  24  02  2.  44  02  2.  64  02  2.  84  02  2.  A4  02  2.  C4  02  2.  E4  02  2.
+05  .. ...  25  .. ...  45  .. ...  65  .. ...  85  .. ...  A5  .. ...  C5  .. ...  E5  .. ...
+06  .. ...  26  .. ...  46  .. ...  66  .. ...  86  .. ...  A6  .. ...  C6  .. ...  E6  .. ...
+07  .. ...  27  .. ...  47  .. ...  67  .. ...  87  .. ...  A7  .. ...  C7  .. ...  E7  .. ...
+08  03  3.  28  03  3.  48  03  3.  68  03  3.  88  03  3.  A8  03  3.  C8  03  3.  E8  03  3.
+09  .. ...  29  .. ...  49  .. ...  69  .. ...  89  .. ...  A9  .. ...  C9  .. ...  E9  .. ...
+0A  03  3.  2A  03  3.  4A  03  3.  6A  03  3.  8A  03  3.  AA  03  3.  CA  03  3.  EA  03  3.
+0B  .. ...  2B  .. ...  4B  .. ...  6B  .. ...  8B  .. ...  AB  .. ...  CB  .. ...  EB  .. ...
+0C  02  2.  2C  02  2.  4C  02  2.  6C  02  2.  8C  02  2.  AC  02  2.  CC  02  2.  EC  02  2.
+0D  .. ...  2D  .. ...  4D  .. ...  6D  .. ...  8D  .. ...  AD  .. ...  CD  .. ...  ED  .. ...
+0E  .. ...  2E  .. ...  4E  .. ...  6E  .. ...  8E  .. ...  AE  .. ...  CE  .. ...  EE  .. ...
+0F  .. ...  2F  .. ...  4F  .. ...  6F  .. ...  8F  .. ...  AF  .. ...  CF  .. ...  EF  .. ...
+10  03  3.  30  03  3.  50  03  3.  70  03  3.  90  03  3.  B0  03  3.  D0  03  3.  F0  03  3.
+11  .. ...  31  .. ...  51  .. ...  71  .. ...  91  .. ...  B1  .. ...  D1  .. ...  F1  .. ...
+12  03  3.  32  03  3.  52  03  3.  72  03  3.  92  03  3.  B2  03  3.  D2  03  3.  F2  03  3.
+13  .. ...  33  .. ...  53  .. ...  73  .. ...  93  .. ...  B3  .. ...  D3  .. ...  F3  .. ...
+14  02  2.  34  02  2.  54  02  2.  74  02  2.  94  02  2.  B4  02  2.  D4  02  2.  F4  02  2.
+15  .. ...  35  .. ...  55  .. ...  75  .. ...  95  .. ...  B5  .. ...  D5  .. ...  F5  .. ...
+16  .. ...  36  .. ...  56  .. ...  76  .. ...  96  .. ...  B6  .. ...  D6  .. ...  F6  .. ...
+17  .. ...  37  .. ...  57  .. ...  77  .. ...  97  .. ...  B7  .. ...  D7  .. ...  F7  .. ...
+18  03  3.  38  03  3.  58  03  3.  78  03  3.  98  03  3.  B8  03  3.  D8  03  3.  F8  03  3.
+19  .. ...  39  .. ...  59  .. ...  79  .. ...  99  .. ...  B9  .. ...  D9  .. ...  F9  .. ...
+1A  03  3.  3A  03  3.  5A  03  3.  7A  03  3.  9A  03  3.  BA  03  3.  DA  03  3.  FA  03  3.
+1B  .. ...  3B  .. ...  5B  .. ...  7B  .. ...  9B  .. ...  BB  .. ...  DB  .. ...  FB  .. ...
+1C  02  2.  3C  02  2.  5C  02  2.  7C  02  2.  9C  02  2.  BC  02  2.  DC  02  2.  FC  02  2.
+1D  .. ...  3D  .. ...  5D  .. ...  7D  .. ...  9D  .. ...  BD  .. ...  DD  .. ...  FD  .. ...
+1E  .. ...  3E  .. ...  5E  .. ...  7E  .. ...  9E  .. ...  BE  .. ...  DE  .. ...  FE  .. ...
+1F  .. ...  3F  .. ...  5F  .. ...  7F  .. ...  9F  .. ...  BF  .. ...  DF  .. ...  FF  .. ...
+
+IBM Motherboard BIOS C1.10 05/09/86
+
+
+****** [ Elapsed Time of 5.25 Seconds [gpu-dump] ]
+
+
+[power-policy]  [windows]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  System Power Capabilitiy Information Not Available
+
+  Status 1157 One of the library files needed to run this application cannot be found.
+
+  Failed to load powrprof()
+
+
+[codepage]  [windows]
+
+
+SIV32L - Code Pages on \\MIKE - Windows 95A  V4.00  Build 950
+
+ Page ID  Description 1 to 1    Page ID  Description 2 to 2           Page ID  Description 3 to 3
+
+     437  OEM - United States       850  OEM - Multilingual Latin I      1252  ANSI - Latin I
+
+
+[mlang]  [windows]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Unable to report MLang Conversions
+
+  Status 6 The handle is invalid.
+
+  Unable to load IsConvertINetStringAvailable()
+
+
+[key-names]  [windows]
+
+
+Scan  Standard   Extended      Scan  Standard     Extended   Scan  Standard     Extended
+Code  Key Name   Key Name      Code  Key Name     Key Name   Code  Key Name     Key Name
+
+0                              32    D            D          64    F6
+1     Esc        Print Screen  33    F            F          65    F7
+2     1          1             34    G            G          66    F8
+3     2          2             35    H            H          67    F9
+4     3          3             36    J            J          68    F10
+5     4          4             37    K            K          69    Pause        Num Lock
+6     5          5             38    L            L          70    Scroll Lock
+7     6          6             39    ;            ;          71    Num 7        Home
+8     7          7             40    '            '          72    Num 8        Up
+9     8          8             41    `            `          73    Num 9        Page Up
+10    9          9             42    Shift                   74    Num -
+11    0          0             43    \            \          75    Num 4        Left
+12    -          -             44    Z            Z          76    Num 5
+13    =          =             45    X            X          77    Num 6        Right
+14    Backspace                46    C            C          78    Num +
+15    Tab                      47    V            V          79    Num 1        End
+16    Q          Q             48    B            B          80    Num 2        Down
+17    W          W             49    N            N          81    Num 3        Page Down
+18    E          E             50    M            M          82    Num 0        Ins
+19    R          R             51    ,            ,          83    Num Del      Del
+20    T          T             52    .            .          84
+21    Y          Y             53    /            Num /      85
+22    U          U             54    Right Shift             86    \            \
+23    I          I             55    Num *                   87    F11
+24    O          O             56    Alt          Right Alt  88    F12
+25    P          P             57    Space                   89
+26    [          [             58    Caps Lock               90
+27    ]          ]             59    F1                      91                 Left Windows
+28    Enter      Num Enter     60    F2                      92                 Right Windows
+29    Ctrl       Right Ctrl    61    F3                      93                 Application
+30    A          A             62    F4
+31    S          S             63    F5
+
+
+[fonts]  [windows]
+
+
+Unique  16  WER Western 11          CRK Cyrillic 1  TRK Turkish 1  HBW Hebrew 1  JAP Japanese  CGB Chinese GB2312  OEM OEM 2   VMN Vietnamese  MAC MAC       DEF Default
+Total   24  CER Central European 1  GRK Greek 1     BTC Baltic 1   ARC Arabic 1  HGL Hangul    CB5 Chinese BIG5    THI Thai 1  JHB Johab       SYM Symbol 3
+
+Face Name        Character Sets 1 to 16
+
+Arial            WER
+Comic Sans MS    WER
+Courier          WER
+Courier New      WER
+Fixedsys         WER
+Marlett                                                                              SYM
+Modern                                                           OEM
+MS Sans Serif    WER
+MS Serif         WER
+Small Fonts      WER
+Symbol                                                                               SYM
+System           WER
+Tahoma           WER CER CRK GRK TRK BTC HBW ARC                     THI
+Terminal                                                         OEM
+Times New Roman  WER
+Wingdings                                                                            SYM
+
+
+[ranges]  [windows]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Font Ranges Support not available, Failed to load GetFontUnicodeRanges()
+
+  Status 127 The specified procedure could not be found.
+
+
+[locales]  [windows]
+
+
+SIV32L - System Locales on \\MIKE - Windows 95A  V4.00  Build 950
+
+Locale Language Description                              -  LCID  Default Code Page  -  Country - Showing 50 of 50
+
+Afrikaans                                                   0436  1252                  South Africa
+Basque                                                      040a  1252                  Spain
+Catalan                                                     040a  1252                  Spain
+Danish                                                      0406  1252                  Denmark
+Dutch (Belgian)                                             0813  1252                  Belgium
+Dutch (Standard)                                            0413  1252                  Netherlands
+English (Australian)                                        0c09  1252                  Australia
+English (British)                                           0809  1252                  United Kingdom
+English (Canadian)                                          1009  1252                  Canada
+English (Caribbean)                                         2c09  1252                  Caribbean
+English (Ireland)                                           1809  1252                  Ireland
+English (Jamaica)                                           2009  1252                  Jamaica
+English (New Zealand)                                       1409  1252                  New Zealand
+English (South Africa)                                      1c09  1252                  South Africa
+English (United States)                                     0409  1252                  United States
+Finnish                                                     040b  1252                  Finland
+French (Belgian)                                            080c  1252                  Belgium
+French (Canadian)                                           0c0c  1252                  Canada
+French (Luxembourg)                                         140c  1252                  Luxembourg
+French (Standard)                                           040c  1252                  France
+French (Swiss)                                              100c  1252                  Switzerland
+German (Austrian)                                           0c07  1252                  Austria
+German (Liechtenstein)                                      1407  1252                  Liechtenstein
+German (Luxembourg)                                         1007  1252                  Luxembourg
+German (Standard)                                           0407  1252                  Germany
+German (Swiss)                                              0807  1252                  Switzerland
+Icelandic                                                   040f  1252                  Iceland
+Indonesian                                                  0421  1252                  Indonesia
+Italian (Standard)                                          0410  1252                  Italy
+Italian (Swiss)                                             0810  1252                  Switzerland
+Norwegian (Bokmal) [Norwegian (Bokmål)]                     0414  1252                  Norway
+Norwegian (Nynorsk)                                         0814  1252                  Norway
+Portuguese (Brazilian)                                      0416  1252                  Brazil
+Portuguese (Standard)                                       0816  1252                  Portugal
+Spanish (Argentina)                                         2c0a  1252                  Argentina
+Spanish (Chile)                                             340a  1252                  Chile
+Spanish (Colombia)                                          240a  1252                  Colombia
+Spanish (Costa Rica)                                        140a  1252                  Costa Rica
+Spanish (Dominican Republic)                                1c0a  1252                  Dominican Republic
+Spanish (Ecuador)                                           300a  1252                  Ecuador
+Spanish (Guatemala)                                         100a  1252                  Guatemala
+Spanish (Mexican)                                           080a  1252                  Mexico
+Spanish (Modern Sort) [Spanish - Modern Sort]               0c0a  1252                  Spain
+Spanish (Panama)                                            180a  1252                  Panama
+Spanish (Paraguay)                                          3c0a  1252                  Paraguay
+Spanish (Peru)                                              280a  1252                  Peru
+Spanish (Traditional Sort) [Spanish - Traditional Sort]     040a  1252                  Spain
+Spanish (Uruguay)                                           380a  1252                  Uruguay
+Spanish (Venezuela)                                         200a  1252                  Venezuela
+Swedish                                                     041d  1252                  Sweden
+
+
+[nls-info]  [windows]
+
+
+SIV32L - NLS Code Pages on \\MIKE - Windows 95A  V4.00  Build 950
+
+Page   Filename       Page  Filename  Page  Filename  Page  Filename        Page  Filename
+
+ACP    |:|1252        852   [_]       869   [_]       1250  [_]             1256  [_]
+OEMCP  |:|850         855   [_]       874   [_]       1251  [_]             1257  [_]
+437    |:|cp_437.nls  857   [_]       932   [_]       1252  |:|cp_1252.nls  1361  [_]
+737    [_]            862   [_]       936   [_]       1253  [_]
+775    [_]            864   [_]       949   [_]       1254  [_]
+850    |:|cp_850.nls  866   [_]       950   [_]       1255  [_]
+
+|G|HKLM\System\CurrentControlSet\Control\Nls\CodePage
+
+
+****** [ Elapsed Time of 9.42 Seconds [nls-info] ]
+
+
+[environment]  [windows]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Unable to Get Environment Strings
+
+  Status 120 This function is only valid in Win32 mode.
+
+
+[folders]  [windows]
+
+
+  SIV32L - running on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Unable to show Windows Folders
+
+  Status 127 The specified procedure could not be found.
+
+  Failed to load SHGetFolderPathA
+
+
+[win-suite]  [windows]
+
+
+SIV32L - Windows Suite Information on \\MIKE - Windows 95A  V4.00  Build 950
+
+  Feature  Description (0000)
+
+  [_]0001  SMALLBUSINESS
+  [_]0002  ENTERPRISE
+  [_]0004  BACKOFFICE
+  [_]0008  COMMUNICATIONS
+  [_]0010  TERMINAL
+  [_]0020  SMALLBUSINESS_RESTRICTED
+  [_]0040  EMBEDDEDNT
+  [_]0080  DATACENTER
+  [_]0100  SINGLEUSERTS
+  [_]0200  PERSONAL
+  [_]0400  BLADE
+  [_]0800  EMBEDDED_RESTRICTED
+  [_]1000  SECURITY_APPLIANCE
+  [_]2000  STORAGE_SERVER
+  [_]4000  COMPUTE_SERVER
+  [_]8000  WH_SERVER
+
+Product Type (0), Platform ID (1), Service Pack V0.00
+
+IBM Motherboard BIOS C1.10 05/09/86
+
+
+****** [ Elapsed Time of 6.35 Seconds [win-suite] ]
+
+
+[volumes]  [windows]
