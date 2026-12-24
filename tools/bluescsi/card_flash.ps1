@@ -1,12 +1,13 @@
-# Flash the 5160's BlueSCSI from Windows: stage the image on its SD card and read it back, restart
-# the BlueSCSI so its bootloader flashes the image, then check its log for the image's FW Version.
+# Flash the 5160's BlueSCSI from Windows: send the image, have the BlueSCSI check it (TBGET -flash),
+# restart the BlueSCSI so its bootloader flashes it, then check its log for the image's FW Version.
 #   pwsh tools\bluescsi\card_flash.ps1 C:\bs\P2H21_snd2.bin
-# TBGET is a Win32 program, so there is no DOS route until a DOS Toolbox client exists.
+# -Plain is for running firmware from before patch 0088, which cannot check: 512-byte blocks under the
+# bootloader's name, then read back and compared here. Slower by minutes.
 # The BlueSCSI's devices, the agent's own network among them, leave the bus for about 15-30 s
 # during the restart; the script waits for the agent to answer again.
 param([Parameter(Mandatory)][string]$Image,
       [string]$Pattern = 'FW Version|Firmware update|attached|Serial|CH340|Sound|Parallel|Wired|failed|timeout',
-      [string]$WindowsHost = '192.168.68.71')
+      [string]$WindowsHost = '192.168.68.71', [switch]$Plain)
 $ErrorActionPreference = 'Stop'
 $ctl = 'C:\Users\lycet\RiderProjects\V9x-Remote-Agent\scripts\v9xctl.ps1'
 $sdName = 'BlueSCSI_Pico_2_DaynaPORT_o.bin'     # TBGET keeps 31 characters of a name: this is 31
@@ -37,6 +38,11 @@ $tag = (Get-FileHash $Image -Algorithm MD5).Hash.Substring(0, 6)
 $fw = "C:\WINDOWS\TEMP\FW$tag.BIN"; $back = "C:\WINDOWS\TEMP\FB$tag.BIN"
 $p = & $ctl -EndpointHost $WindowsHost -ConnectTimeoutSeconds 60 put -Source $Image -Destination $fw -Json | ConvertFrom-Json
 if (-not $p.Success -or $p.Bytes -ne $len) { throw "upload of $Image to $fw failed" }
+$t0 = Get-Date
+if (-not $Plain) {
+    (Invoke-Tb "1 5 -flash $fw" 300).Trim() + " ($([int]((Get-Date) - $t0).TotalSeconds) s)"
+}
+else {
 # A put has sent too few blocks while reporting success, each time straight after the upload
 # above: the SD copy is checked, and a short one is deleted and sent once more.
 $blocks = [math]::Ceiling($len / 512)
@@ -59,6 +65,7 @@ if ($fc -notmatch 'no differences') { Remove-Staged "read-back differs: $fc" }
 "staged in $s s and verified"
 # The 5160's copies are not needed once the SD copy is verified; each is ~1 MB of a small disk.
 & $ctl -EndpointHost $WindowsHost shell -Command "DEL $back" -Json | Out-Null
+}
 
 # 2. Restart the BlueSCSI; its bootloader flashes the staged image
 $rb = Invoke-Tb '1 5 -reboot' 60
