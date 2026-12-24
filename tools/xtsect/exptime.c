@@ -1,10 +1,14 @@
 /* EXPTIME: how long Explorer takes to open a folder, and to page through its file list.
  *
- *   EXPTIME <explorer arguments>     e.g.  EXPTIME /n,/e,C:\WINDOWS\SYSTEM
+ *   EXPTIME [-v <view>] <explorer arguments>     e.g.  EXPTIME /n,/e,C:\WINDOWS\SYSTEM
+ *
+ * Views: s small icons, l list, d details; without -v, the one the folder has.
  *
  * Opens Explorer, times the window and the filling of its list, then pages the list to the end
  * twice, drawing after each page. The first pass fetches icons and file details; the second has
- * them, so what it still costs is drawing. Closes the window it opened. */
+ * them. Then what a page is made of: the same page drawn again (no scrolling, no new items), and
+ * the pages passed with drawing switched off (the list's own work, no display driver). Closes the
+ * window it opened. */
 #include <windows.h>
 
 #define LVM_GETITEMCOUNT    0x1004
@@ -66,7 +70,7 @@ static BOOL CALLBACK list_of( HWND w, LPARAM p )
     return( FALSE );
 }
 
-static void page_through( HWND list, int pass )
+static void page_through( HWND list, const char *pass )
 {
     DWORD t0, t, worst = 0, slow = 0, pages = 0;
     LONG  top, was;
@@ -95,8 +99,23 @@ static void page_through( HWND list, int pass )
         ++pages;
     }
     t = GetTickCount() - t0;
-    say( "pass %d: %lu pages, %lu ms, %lu ms a page, worst %lu ms, over 1 s %lu\r\n", pass, pages, t,
+    say( "%s: %lu pages, %lu ms, %lu ms a page, worst %lu ms, over 1 s %lu\r\n", pass, pages, t,
          pages ? t / pages : 0, worst, slow );
+}
+
+static void same_page( HWND list )
+{
+    DWORD t0, t;
+    int   i;
+
+    t0 = GetTickCount();
+    for( i = 0; i < 5; ++i ) {
+        InvalidateRect( list, NULL, TRUE );
+        UpdateWindow( list );
+        SendMessageA( list, WM_NULL, 0, 0 );
+    }
+    t = GetTickCount() - t0;
+    say( "same page drawn again: %lu ms each of 5\r\n", t / 5 );
 }
 
 void entry( void )
@@ -107,12 +126,19 @@ void entry( void )
     HWND  list = NULL;
     DWORD t0, t_win = 0, t_list = 0, changed = 0, i;
     LONG  count = -1, now;
+    WORD  view = 0;
 
     out = GetStdHandle( STD_OUTPUT_HANDLE );
     if( *p == '"' ) { ++p; while( *p && *p != '"' ) ++p; if( *p ) ++p; }
     else while( *p && *p != ' ' ) ++p;
     while( *p == ' ' ) ++p;
-    if( !*p || lstrlenA( p ) > 250 ) { say( "EXPTIME <explorer arguments>\r\n" ); ExitProcess( 2 ); }
+    if( p[0] == '-' && p[1] == 'v' && p[2] == ' ' ) {
+        /* the View menu's commands in Windows 95's folder window */
+        view = p[3] == 's' ? 0x702A : p[3] == 'l' ? 0x702B : p[3] == 'd' ? 0x702C : 0;
+        p += p[3] ? 4 : 3;
+        while( *p == ' ' ) ++p;
+    }
+    if( !*p || lstrlenA( p ) > 250 ) { say( "EXPTIME [-v s|l|d] <explorer arguments>\r\n" ); ExitProcess( 2 ); }
     wsprintfA( cmd, "EXPLORER.EXE %s", p );
     EnumWindows( remember, 0 );
     for( i = 0; i < sizeof( si ); ++i ) ((BYTE *)&si)[i] = 0;
@@ -139,8 +165,17 @@ void entry( void )
     UpdateWindow( list );
     say( "window %lu ms, list %lu ms, filled %lu ms: %ld items, %ld a page\r\n", t_win, t_list, changed, count,
          (LONG)SendMessageA( list, LVM_GETCOUNTPERPAGE, 0, 0 ) );
-    page_through( list, 1 );
-    page_through( list, 2 );
+    if( view ) {
+        SendMessageA( GetParent( list ), WM_COMMAND, view, 0 );
+        UpdateWindow( list );
+        SendMessageA( list, WM_NULL, 0, 0 );
+    }
+    page_through( list, "pass 1" );
+    page_through( list, "pass 2" );
+    same_page( list );
+    SendMessageA( list, WM_SETREDRAW, FALSE, 0 );
+    page_through( list, "drawing off" );
+    SendMessageA( list, WM_SETREDRAW, TRUE, 0 );
     PostMessageA( found, WM_CLOSE, 0, 0 );
     ExitProcess( 0 );
 }

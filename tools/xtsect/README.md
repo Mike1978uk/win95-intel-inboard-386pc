@@ -50,4 +50,5 @@ cache in 32 KB pieces and prints KB/s, the slowest read and a checksum. Built as
 # EXPTIME.EXE - how long Explorer takes to open and scroll a folder
 
 `EXPTIME /n,/e,C:\WINDOWS\SYSTEM` opens it, times the window and the list filling, pages to the end twice
-and closes it. The second pass has its files read already. Built as above, from `exptime.c`.
+and closes it. The second pass has its files read already. Then it draws one page five times and pages once with
+drawing off, which leaves the list's own work. `-v s|l|d` picks small icons, list or details. Built as above, from `exptime.c`.
