@@ -41,3 +41,18 @@ timed, so compare splits, not totals. Output: `5160_runs.txt`.
 
 The restart into this build ended in a blue screen on the way down: fatal exception 0D at 033F:000004F8, after the agent's own
 `reboot`. The next start with the same driver was normal. Restart the 5160 with `tools/m8cardscripts/card_restart.ps1`.
+
+## Tried and dropped: holding large blank fills (emulator)
+
+A trial build held fills of 32,768 pixels or more until the drawing over them was done, sending what was drawn every 4 ticks.
+
+| Driver, same compiler flags | ms a redraw | Pixels sent |
+|---|---|---|
+| Unchanged | 1,934 | 54,675 |
+| Holding | 2,620 | 138,844 |
+
+Worse. Likely because what goes out every 4 ticks is one box around everything drawn, with blank parts still in it.
+
+Correction to the reading above: ~70,000 pixels are ~70,000 bytes, about 130 ms at the measured 1.9 us a byte, not the
+~850 ms of part 45. The rest is overhead: 262-286 sends a redraw, so about 2.5 ms each. Next: time the
+parts of one small send (one-colour scan, fingerprints, pointer lift, engine set-up). Output: `bed_hold_trial.txt`.

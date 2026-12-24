@@ -1,0 +1,14 @@
+M8HOLD reboot True boot 258
+window 3164 ms, list 9609 ms, filled 27412 ms: 92 items, 27 a page
+pass 1: 3 pages, 25887 ms, 8629 ms a page, worst 8526 ms, over 1 s 3
+pass 2: 3 pages, 8112 ms, 2704 ms a page, worst 3378 ms, over 1 s 3
+same page drawn again: 2620 ms each of 5
+  to the card: 146 accesses, 146 sends, 138844 pixels a page
+drawing off: 3 pages, 1014 ms, 338 ms a page, worst 404 ms, over 1 s 0
+M8BASE reboot True boot 259
+window 3272 ms, list 9724 ms, filled 25979 ms: 92 items, 27 a page
+pass 1: 3 pages, 26851 ms, 8950 ms a page, worst 8191 ms, over 1 s 3
+pass 2: 3 pages, 6925 ms, 2308 ms a page, worst 2548 ms, over 1 s 3
+same page drawn again: 1934 ms each of 5
+  to the card: 145 accesses, 144 sends, 54675 pixels a page
+drawing off: 3 pages, 896 ms, 298 ms a page, worst 297 ms, over 1 s 0

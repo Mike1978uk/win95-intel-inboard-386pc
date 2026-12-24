@@ -48,7 +48,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 - [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
 
-- [ ] **Explorer scrolling is slow (owner, 12-23)** *local* - 12-24: about 70% of a repeat page in `SYSTEM` is drawing (1.7 of 2.4 s), 0.45 s the list's own work. 5160: the driver takes 1.75 of 2.2-2.4 s, 0.85 s of it checking and sending ~70,000 pixels of a page that did not change. Next: hold the sends until an item is drawn (bed first). -> docs/captures/2026-12-24_explorer_profile/README.md
+- [ ] **Explorer scrolling is slow (owner, 12-23)** *local* - 12-24: about 70% of a repeat page in `SYSTEM` is drawing (1.7 of 2.4 s), 0.45 s the list's own work. 5160: the driver takes 1.75 of 2.2-2.4 s, 0.85 s of it checking and sending ~70,000 pixels of a page that did not change. Pixels are only ~130 ms of that; ~270 small sends at ~2.5 ms each are the cost. Holding the blank fills was worse (bed). Next: time the parts of one small send. -> docs/captures/2026-12-24_explorer_profile/README.md
 
 ### Later (owner 12-20: after the drivers are finished)
 
