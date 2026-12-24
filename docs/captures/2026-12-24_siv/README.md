@@ -19,3 +19,9 @@ whether it would have ended is not checked. It does not explain the second freez
 
 During the save a message says its tooltips need a later COMCTL32 than 5.00.2614.3600 ([picture](save.png)).
 V5.89 (14-Dec-2026, `C:\SIV589`) fixes it: tooltips show with the same COMCTL32 ([picture](tooltip_589.png)). Save Local was not run again.
+
+## Empty floppy drives, tried on their own
+
+Start 789, both drives connected and empty, `COMMAND /F /C DIR` from the remote agent: A: "General failure" after 7.5 s, B: after
+7.8 s. The agent answered throughout (longest 3.8 s) and the desktop was unharmed. So the empty drives alone do not freeze
+Windows. SIV asks in another way, which was not tried. Ray's reply was sent by the owner on 12-24.

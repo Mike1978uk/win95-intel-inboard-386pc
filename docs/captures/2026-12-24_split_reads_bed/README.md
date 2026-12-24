@@ -15,7 +15,7 @@ Bed `vm_5160_dbg`, SCSI disk `cuttest.img` (ID 6, 32 MB), modelled DaynaPORT. Te
 
 - 4 MB written by the old driver read back right (the last two passes were cut off by the time limit). 512 KB each way over the
   network during an `SGTEST` run: file identical, PASS.
-- The bed cannot say how much the network gains: it does not price the bus. **Not yet run on the 5160.**
+- The bed cannot say how much the network gains: it does not price the bus. The 5160 run: `../2026-12-24_split_reads_5160/README.md`.
 - One read in 1,024 took about 8 s on both drivers, as on 12-23 (bed only).
 
 ## SCSIPORT ignores a timer request while one is pending
