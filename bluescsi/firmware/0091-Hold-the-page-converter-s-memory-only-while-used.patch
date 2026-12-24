@@ -1,0 +1,92 @@
+From b59a09ece34695d1af7c0f19032c03a56336cf23 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 24 Dec 2026 15:09:34 +0000
+Subject: [PATCH 91/92] Hold the page converter's memory only while used
+
+Its 12 KB was reserved all the time. It is now taken when a page is
+converted and given back after; with no memory the document waits.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/BlueSCSI_print.cpp | 29 ++++++++++++++++++++---------
+ 1 file changed, 20 insertions(+), 9 deletions(-)
+
+diff --git a/src/BlueSCSI_print.cpp b/src/BlueSCSI_print.cpp
+index 6e252f12..4316582b 100644
+--- a/src/BlueSCSI_print.cpp
++++ b/src/BlueSCSI_print.cpp
+@@ -9,6 +9,7 @@
+ #ifdef BLUESCSI_PROXY
+ #include <SdFat.h>
+ #include <minIni.h>
++#include <stdlib.h>
+ #include "BlueSCSI_config.h"
+ #include "BlueSCSI_log.h"
+ #include "BlueSCSI_platform.h"
+@@ -32,9 +33,13 @@ static uint32_t s_seen_size, s_seen_pcl;
+ 
+ static FsFile s_pcl, s_pwg;
+ static bool s_converting;
+-static pcl3pwg s_conv;
+-static uint64_t s_work[8192 / 8];   // pcl3pwg_work_size(360)
+-static uint8_t s_slice[PCL_SLICE];
++// Held only while a page is converted: 12 KB that secure connections can use the rest of the time
++struct conv_job {
++    pcl3pwg conv;
++    uint64_t work[8192 / 8];        // pcl3pwg_work_size(360)
++    uint8_t slice[PCL_SLICE];
++};
++static conv_job *s_job;
+ 
+ static void print_done(const char *name)
+ {
+@@ -52,6 +57,9 @@ static int pwg_out(void *user, const uint8_t *buf, size_t len)
+ 
+ static void convert_done(bool ok)
+ {
++    int err = s_job->conv.err;
++    free(s_job);
++    s_job = NULL;
+     s_pcl.close();
+     s_pwg.close();
+     s_converting = false;
+@@ -68,7 +76,7 @@ static void convert_done(bool ok)
+         SD.remove(PWG_PART);
+         SD.remove("FAILED.PCL");
+         SD.rename(PCL_FILE, "FAILED.PCL");
+-        logmsg("Print: " PCL_FILE " could not be converted, error ", s_conv.err);
++        logmsg("Print: " PCL_FILE " could not be converted, error ", err);
+     }
+ }
+ 
+@@ -87,19 +95,22 @@ static bool file_settled(const char *name, uint32_t *seen)
+ 
+ static void convert_step()
+ {
+-    int n = s_pcl.read(s_slice, sizeof(s_slice));
+-    if (n > 0 && pcl3pwg_feed(&s_conv, s_slice, (size_t)n) == 0)
++    int n = s_pcl.read(s_job->slice, sizeof(s_job->slice));
++    if (n > 0 && pcl3pwg_feed(&s_job->conv, s_job->slice, (size_t)n) == 0)
+         return;
+-    convert_done(n == 0 && pcl3pwg_finish(&s_conv) == 0);
++    convert_done(n == 0 && pcl3pwg_finish(&s_job->conv) == 0);
+ }
+ 
+ static void convert_start()
+ {
+-    if (pcl3pwg_work_size(PCL_DPI) > sizeof(s_work)) { logmsg("Print: converter buffer too small"); return; }
++    if (pcl3pwg_work_size(PCL_DPI) > sizeof(s_job->work)) { logmsg("Print: converter buffer too small"); return; }
++    // No memory now: the document stays where it is and is looked at again in a few seconds
++    s_job = (conv_job *)calloc(1, sizeof(*s_job));
++    if (!s_job) return;
+     s_pcl = SD.open(PCL_FILE, O_RDONLY);
+     s_pwg = SD.open(PWG_PART, O_WRONLY | O_CREAT | O_TRUNC);
+     if (!s_pcl.isOpen() || !s_pwg.isOpen()
+-        || pcl3pwg_init(&s_conv, s_work, sizeof(s_work), PCL_DPI, pwg_out, NULL))
++        || pcl3pwg_init(&s_job->conv, s_job->work, sizeof(s_job->work), PCL_DPI, pwg_out, NULL))
+     {
+         convert_done(false);
+         return;
+-- 
+2.56.0.windows.4
+

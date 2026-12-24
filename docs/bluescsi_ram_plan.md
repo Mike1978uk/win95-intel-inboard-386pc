@@ -90,6 +90,8 @@ Round 1 cut sizes; nothing yet shares. Static buffers on `cold1`, grouped by the
 - **One dock device at a time** (owner's rule): sound ring `s_sring` 8 KB; serial `s_mct_rring` 4 KB (MCT and
   PL2303 already share it) and `s_wch_rring` 4 KB; printer `s_pring` 4 KB + `s_work` 8 KB. One 12 KB pool for the
   active device: ~16 KB. Precondition: the firmware enforces the rule, not only the tray.
+  12-24: dropped as one pool. Sound, printer and serial are used together on the Targus dock (sound during a
+  page). Only `s_work` moved: with the converter's other buffers, 12 KB, held while a page is converted (0091).
 - **Browser only while used**: proxy `sessions` 17 KB, `rx_buf` 12 KB, `copybuf` 5.8 KB, `frame` 1.5 KB, core 1 TLS
   stack 12 KB = ~48 KB taken at first proxy use and given back after an idle minute, as one block (no fragmentation).
 - **One parallel-port mode at a time** (owner, 12-20): printer (SPP), or a device in EPP or ECP (Zip, LS-120,

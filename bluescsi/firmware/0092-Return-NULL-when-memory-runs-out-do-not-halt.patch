@@ -1,0 +1,29 @@
+From a95e39b0bd9f61b4982735402a31eb7c84008dea Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 24 Dec 2026 15:09:34 +0000
+Subject: [PATCH 92/92] Return NULL when memory runs out, do not halt
+
+The Pico SDK halts the board on a failed malloc by default, disks
+included. Every caller here already handles NULL.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ CMakeLists.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 2ae638b5..ebc0bd31 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -409,6 +409,8 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+         BLUESCSI_DAYNAPORT
+         PICO_CYW43_SUPPORTED=1
+         CYW43_PIO_CLOCK_DIV_DYNAMIC=1
++        # A failed malloc returns NULL, as its callers expect: the SDK's default halts the board, disks included
++        PICO_MALLOC_PANIC=0
+     )
+     target_link_libraries(BlueSCSI PRIVATE pico_cyw43_arch_poll pico_async_context_poll bearssl pico_rand pico_lwip pico_lwip_arch)
+     target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_RAM_PEAKS)
+-- 
+2.56.0.windows.4
+
