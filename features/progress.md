@@ -33,7 +33,7 @@ each line is the issue's own status block. The detailed plan, in the project's s
 
 | Issue | Where it stands | Updated |
 |---|---|---|
-| [#57 Apply the Mach8 driver's learnings to our other drivers and VxDs](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/57) | Requests up to 64 KB: SCSIPORT held every request to 4 KB until the driver let it emulate scatter/gather. On the 5160, 64 KB file reads 394 -> 457 KB/s, a 64-sector read 86.5 -> 80.3 ms; 4 KB reads unchanged. 4.5 MB read and 2 MB written byte-exact. Published in dist/xtide_mpd (md5 de0af89a...). Capture: docs/captures/2026-12-21_xtide_read_cost/README.md section 10. Next: the same change in the T130B driver (t130x.c). | 2026-12-21 |
+| [#57 Apply the Mach8 driver's learnings to our other drivers and VxDs](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/57) | The SCSI driver (T130X.MPD) now takes 64 KB disk requests instead of 4 KB, the same change as the XT-IDE driver. On the 5160: large reads 285 -> 410 KB/s, CD reads 185 -> 228-279 KB/s, every byte checked. Most of the saving is processor time per command. Published in dist/daynaport. Open: a CD-RW went missing on one start during the trial; cause unknown, not seen on the next 10 checked starts. Measurements: docs/captures/2026-12-23_t130x_large_requests/README.md | 2026-12-24 |
 
 ## Done
 
