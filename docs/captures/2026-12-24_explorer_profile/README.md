@@ -23,3 +23,21 @@ although the finished page is identical. Likely reading, not proven: the backgro
 text or icon over it is drawn and sent, so each piece changes twice and the "nothing changed" check cannot help.
 Idea to test: hold the sends until an item is finished. Cost to settle first: when to let the last one go,
 without a timer polling the bus.
+
+## On the 5160 (start 782, same driver build, two runs)
+
+| Part of one redraw, page unchanged | Run 1 ms | Run 2 ms |
+|---|---|---|
+| Whole page | 2,448 | 2,180 |
+| Display driver | 1,757 | 1,752 |
+| - text, 108 calls | 1,049 | 1,073 |
+| - icons, 27 calls | 262 | 311 |
+| - BitBlt, 1 call | 445 | 367 |
+| of the driver's time: checking and sending (part 45) | 879 | 834 |
+
+262-286 sends and 65,949-75,626 pixels a redraw. The split matches the emulator's. So about half the driver's time is
+sending and checking, the rest drawing in RAM. The earlier 1,735 ms was the normal driver; this build is compiled for size and
+timed, so compare splits, not totals. Output: `5160_runs.txt`.
+
+The restart into this build ended in a blue screen on the way down: fatal exception 0D at 033F:000004F8, after the agent's own
+`reboot`. The next start with the same driver was normal. Restart the 5160 with `tools/m8cardscripts/card_restart.ps1`.
