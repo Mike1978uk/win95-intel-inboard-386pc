@@ -8696,3 +8696,20 @@ twice the real time, and every ratio still looks right.
 - **Correction:** technique 128 and 128d, `docs/iowidth_measured_2026_09_20.md`, `isa_memory_vs_io_2026_09_20.md`,
   M8BUS, M8FIFO, refresh and ZWS probes were run in mode 3: absolute times halve, ratios stand.
 - Evidence: `docs/captures/2026-12-20_iochrdy/`.
+
+## Technique 162: SCSIPORT drops a timer request while one is pending
+
+`ScsiPortNotification(RequestTimerCall)` returns at once if a timer is already set (`SCSIPORT.PDR` 0x100664): a sooner
+request is lost, and the driver waits out the old one. A time of 0 cancels (0x100693).
+
+- **Cancel, then request**, whenever the new time may be sooner. The sign of the fault is a stall as long as the old timeout.
+- Evidence: `docs/captures/2026-12-24_split_reads_bed/`.
+
+## Technique 163: test the trigger, not only the action
+
+The split-read driver was tested in the bed with splitting always on; on the 5160 the condition that starts it was rarely
+met, so nothing improved.
+
+- **Test the shipped condition too**, and count how often it fires.
+- **Do not trigger on activity from the thing being starved**: a network held off the bus cannot announce itself.
+- Evidence: `docs/captures/2026-12-24_split_reads_5160/` (cause inferred from command times, not traced).
