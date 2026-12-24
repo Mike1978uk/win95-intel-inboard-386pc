@@ -1,6 +1,6 @@
 # BlueSCSI: what can run at once
 
-Work-list item #50. From measurements already in this repo, up to 2026-12-24. Nothing was run for this page.
+Work-list item #50. From measurements already in this repo, up to 2026-12-24.
 All figures are from the 5160 (8-bit bus, Trantor T130B SCSI card).
 
 ## Limits
@@ -30,7 +30,7 @@ together. Dock sound and headset are one output at a time (owner's rule). "Secur
 | Headset + wired network | 7 of 118 pings lost on the BlueSCSI link, none on the 3Com; sound not heard that day | [notes](bluetooth_plan.md#bt5-on-the-card-2026-12-15-the-card-survives-the-headset-no-sound-heard-yet) |
 | Headset + Wi-Fi | Works. Downloads about half speed; 1.1 s of sound held up in 105 s | [capture](captures/2026-12-23_headset/README.md) |
 | Wired network + dock printer | Printer out of paper, page held: networks normal, 15 of 15 pings. Not measured while printing | [capture](captures/2026-12-17_print_freeze/README.md) |
-| Disk + wired network | Not measured (rates were taken one at a time) | |
+| Disk + wired network | Network falls from 85 / 116 KB/s to 15 / 28 during a long disk copy: each 64 KB disk read holds the bus about 140 ms | [capture](captures/2026-12-24_disk_with_network/README.md) |
 | Disk + Wi-Fi | Not measured | |
 | Disk + headset | Not measured (seen working, no rate) | |
 | Disk + dock serial | Not measured | |
@@ -73,6 +73,7 @@ Expectations only, none tested:
 | Allow the headset on Wi-Fi; say downloads run at about half speed (the Bluetooth menu already says sound may skip) | Headset + Wi-Fi |
 | Allow the headset with the wired network | Headset + wired network (one run, weak) |
 | Do not block the printer because the network is in use | Wired network + dock printer (held page only) |
+| Do not block the network during disk use, but say it is slow during long copies | Disk + wired network |
 
 Keep one sound output at a time: the owner's rule, not a measurement. Set no limit on unmeasured pairs from this page.
 
@@ -80,10 +81,9 @@ Keep one sound output at a time: the owner's rule, not a measurement. Set no lim
 
 The order is a judgement of effort.
 
-1. Disk + wired network: two copies at once, no one needed at the machine.
-2. Wi-Fi + dock sound: wired switched off in the tray, then the sound cost script.
-3. Dock sound + dock serial, then wired network + dock serial: needs the serial cable to a PC.
-4. Disk + headset: headset switched on, someone to listen.
-5. Wired network + secure, then dock sound + secure: a fetch through the BlueSCSI's HTTPS proxy during each.
-6. Wi-Fi + dock printer and dock serial + dock printer: one sheet each.
-7. Headset + printer, serial, secure.
+1. Wi-Fi + dock sound: wired switched off in the tray, then the sound cost script.
+2. Dock sound + dock serial, then wired network + dock serial: needs the serial cable to a PC.
+3. Disk + headset: headset switched on, someone to listen.
+4. Wired network + secure, then dock sound + secure: a fetch through the BlueSCSI's HTTPS proxy during each.
+5. Wi-Fi + dock printer and dock serial + dock printer: one sheet each.
+6. Headset + printer, serial, secure.
