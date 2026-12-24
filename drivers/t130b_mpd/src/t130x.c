@@ -23,6 +23,18 @@
 #define T130_MAX_KB 64
 #endif
 
+/* T130_CUT: KB per piece when a long disk request shares the bus with the network. */
+#ifdef T130_CUT
+#define CUT_BYTES       (T130_CUT * 1024UL)
+#define CUT_TICK_US     2000    /* pause between pieces when nothing else is sent */
+#define CUT_PASSES      3       /* other commands let in before the next piece */
+#define XFER_END( x )   ( (x)->end )
+#define CUT_PENDING( d ) ( (d)->cut != NULL )
+#else
+#define XFER_END( x )   ( (x)->srb->DataTransferLength )
+#define CUT_PENDING( d ) ( FALSE )
+#endif
+
 #define DEFAULT_BASE    0x340
 #define DEFAULT_IRQ     3
 #define OUR_ID          7
@@ -78,12 +90,16 @@
 #define TYPE_UNKNOWN    0xFF
 #define PARKED          0xFE    /* internal result, not an SRB status: the target disconnected */
 #define HELD            0xFD    /* internal: the target holds the bus; IRQ 3 resumes the command */
+#define CUTTING         0xFC    /* internal: a piece of a long disk request is done, more to come */
 
 /* One command in progress, per target and LUN. */
 typedef struct {
     PSCSI_REQUEST_BLOCK srb;
     ULONG   done;                       /* data bytes moved */
     ULONG   saved;                      /* the target's saved data pointer */
+#ifdef T130_CUT
+    ULONG   end;                        /* where this command's data stops in the buffer */
+#endif
     UCHAR   status;
     BOOLEAN overrun;
     BOOLEAN waiting;                    /* disconnected, waiting for reselection */
@@ -132,6 +148,21 @@ typedef struct {
     NEXUS  *held;
     BOOLEAN may_hold;                   /* set only around StartIo's execute() */
     ULONG   hc[5];                      /* holds, REQ within the poll, resumed inline, by IRQ, by timer */
+#endif
+#ifdef T130_CUT
+    /* A long disk request sent as several commands, the bus free in between. DataTransferLength
+     * stays whole throughout: SCSIPORT finds scattered pieces by the request's address range. */
+    PSCSI_REQUEST_BLOCK cut;
+    PSCSI_REQUEST_BLOCK cut_next;       /* the same LU's next request, started when the cut one ends */
+    ULONG   cut_at, cut_to;             /* bytes done, end of the current piece */
+    ULONG   cut_lba, cut_bs;
+    UCHAR   cut_cdb[4];                 /* CDB bytes 2-5 as they came */
+    UCHAR   cut_cnt[2];                 /* CDB bytes 7-8 */
+    UCHAR   cut_passes;
+    BOOLEAN reopen;                     /* a request that waited has started: SCSIPORT must be told
+                                         * that its LU can take another */
+    UCHAR   open_path, open_id, open_lun;
+    BOOLEAN net_seen;                   /* a network command ran since the last long disk request */
 #endif
 } DEVEXT;
 
@@ -521,7 +552,7 @@ static UCHAR result( DEVEXT *d, NEXUS *x )
     }
     if( x->status == 0xFF ) return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
     if( x->status != 0x00 ) return( SRB_STATUS_ERROR );
-    if( x->done < srb->DataTransferLength || x->overrun ) {
+    if( x->done < XFER_END( x ) || x->overrun ) {
         srb->DataTransferLength = x->done;
         return( SRB_STATUS_DATA_OVERRUN );
     }
@@ -599,7 +630,7 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
     /* A doorbell READ waits in SCSIPORT's queue for an hour, but a phase on the bus never
      * takes more than seconds. */
     ULONG  us = (srb->TimeOutValue && srb->TimeOutValue < 10 ? srb->TimeOutValue : 10) * 1000000;
-    ULONG  len = srb->DataTransferLength;
+    ULONG  len = XFER_END( x );
     PUCHAR buf = (PUCHAR)srb->DataBuffer;
     ULONG  n;
     UCHAR  msg, phase, junk[128];
@@ -773,6 +804,25 @@ static BOOLEAN bell_armed( NEXUS *x )
 
 static void bell_timer( PVOID ext );
 
+/* SCSIPORT keeps one timer per adapter and ignores a request while one is pending: a sooner
+ * call needs the pending one cancelled, which a time of 0 does. */
+static void tick_soon( DEVEXT *d, ULONG us )
+{
+    ScsiPortNotification( RequestTimerCall, d, bell_timer, 0 );
+    ScsiPortNotification( RequestTimerCall, d, bell_timer, us );
+}
+
+static void bell_tick( DEVEXT *d )
+{
+#ifdef T130_CUT
+    if( d->cut ) {
+        tick_soon( d, CUT_TICK_US );
+        return;
+    }
+#endif
+    ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+}
+
 static void note( DEVEXT *d, UCHAR c )
 {
     d->log[d->log_at++ & 31] = c;
@@ -793,6 +843,14 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     }
     x->srb = srb;
     x->done = x->saved = 0;
+#ifdef T130_CUT
+    x->end = srb->DataTransferLength;
+    if( srb == d->cut ) {
+        x->done = x->saved = d->cut_at;
+        x->end = d->cut_to;
+    }
+    if( d->type[srb->TargetId][srb->Lun] == 3 ) d->net_seen = TRUE;
+#endif
     x->status = 0xFF;
     x->overrun = FALSE;
     x->waiting = FALSE;
@@ -805,7 +863,7 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
         note( d, 'P' );
         x->status = s;                  /* what to complete it with if no frame comes */
         s = PARKED;
-        ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+        bell_tick( d );
     }
     return( settle( d, x, s ) );
 }
@@ -941,6 +999,110 @@ static void disarm( DEVEXT *d )
     d->armed = FALSE;
 }
 
+#ifdef T130_CUT
+/* A READ(10) or WRITE(10) longer than one piece, to a disk, while the network is in use. */
+static BOOLEAN cut_wanted( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+{
+    ULONG blocks = (ULONG)srb->Cdb[7] << 8 | srb->Cdb[8];
+    ULONG len = srb->DataTransferLength;
+    BOOLEAN net;
+
+    if( d->cut || (srb->Cdb[0] != 0x28 && srb->Cdb[0] != 0x2A) || len <= CUT_BYTES || !blocks
+        || d->type[srb->TargetId][srb->Lun] != 0 || d->nexus[srb->TargetId][srb->Lun].srb ) return( FALSE );
+    if( len % blocks || !(len / blocks) || CUT_BYTES % (len / blocks) ) return( FALSE );
+#ifdef T130_CUT_ALWAYS
+    d->net_seen = TRUE;
+#endif
+    net = d->net_seen;
+    d->net_seen = FALSE;
+    return( net );
+}
+
+static void cut_begin( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+{
+    int i;
+
+    for( i = 0; i < 4; ++i ) d->cut_cdb[i] = srb->Cdb[2 + i];
+    d->cut_cnt[0] = srb->Cdb[7];
+    d->cut_cnt[1] = srb->Cdb[8];
+    d->cut_bs = srb->DataTransferLength / ((ULONG)srb->Cdb[7] << 8 | srb->Cdb[8]);
+    d->cut_lba = (ULONG)srb->Cdb[2] << 24 | (ULONG)srb->Cdb[3] << 16 | (ULONG)srb->Cdb[4] << 8 | srb->Cdb[5];
+    d->cut_at = 0;
+    d->cut = srb;
+}
+
+/* Send one piece. CUTTING while more are to come, else the whole request's status; the CDB is
+ * put back each time, because SCSIPORT may send the request again. */
+static UCHAR cut_step( DEVEXT *d )
+{
+    PSCSI_REQUEST_BLOCK srb = d->cut;
+    ULONG flags = srb->SrbFlags, n = srb->DataTransferLength - d->cut_at, lba, blocks;
+    UCHAR s;
+    int   i;
+
+    if( n > CUT_BYTES ) n = CUT_BYTES;
+    d->cut_to = d->cut_at + n;
+    lba = d->cut_lba + d->cut_at / d->cut_bs;
+    blocks = n / d->cut_bs;
+    for( i = 0; i < 4; ++i ) srb->Cdb[2 + i] = (UCHAR)(lba >> (24 - 8 * i));
+    srb->Cdb[7] = (UCHAR)(blocks >> 8);
+    srb->Cdb[8] = (UCHAR)blocks;
+    /* A disconnected piece would be finished by reconnect(), which completes whole requests. */
+    srb->SrbFlags |= SRB_FLAGS_DISABLE_DISCONNECT;
+    d->cut_passes = 0;
+    s = execute( d, srb );
+    srb->SrbFlags = flags;
+    for( i = 0; i < 4; ++i ) srb->Cdb[2 + i] = d->cut_cdb[i];
+    srb->Cdb[7] = d->cut_cnt[0];
+    srb->Cdb[8] = d->cut_cnt[1];
+    d->cut_at = d->cut_to;
+    if( s == SRB_STATUS_SUCCESS && d->cut_at < srb->DataTransferLength ) return( CUTTING );
+    d->cut = NULL;
+    return( s );
+}
+
+/* The next piece; at the end, the LU's request that waited for it. The caller owns the chip. */
+static void cut_go( DEVEXT *d )
+{
+    PSCSI_REQUEST_BLOCK srb = d->cut;
+    UCHAR s = cut_step( d );
+
+    while( s != CUTTING ) {
+        if( s != PARKED ) complete( d, srb, s );
+        srb = d->cut_next;
+        if( !srb ) return;
+        d->cut_next = NULL;
+        d->reopen = TRUE;
+        d->open_path = srb->PathId;
+        d->open_id = srb->TargetId;
+        d->open_lun = srb->Lun;
+        if( cut_wanted( d, srb ) ) {
+            cut_begin( d, srb );
+            s = cut_step( d );
+        } else {
+            s = execute( d, srb );
+        }
+    }
+}
+
+/* After cut_go(), once the chip is free: SCSIPORT may call start_io() from here. */
+static void cut_reopen( DEVEXT *d )
+{
+    if( !d->reopen ) return;
+    d->reopen = FALSE;
+    ScsiPortNotification( NextLuRequest, d, d->open_path, d->open_id, d->open_lun );
+}
+
+/* Another command ran between two pieces: after a few, the disk has its turn. */
+static void cut_pass( DEVEXT *d )
+{
+    if( d->cut && ++d->cut_passes >= CUT_PASSES ) {
+        disarm( d );
+        cut_go( d );
+    }
+}
+#endif
+
 #ifdef T130_HOLD
 /* The held target has asked (the latch is set): close the gate, leave DMA mode and finish the
  * command where it stopped. Other requests may start again afterwards. */
@@ -957,7 +1119,7 @@ static void resume_held( DEVEXT *d )
     s = settle( d, x, run( d, x, 0 ) );
     if( s != PARKED && s != HELD ) complete( d, srb, s );
     arm( d );
-    if( d->parked ) ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+    if( d->parked || CUT_PENDING( d ) ) bell_tick( d );
     ScsiPortNotification( NextRequest, d, NULL );
     ScsiPortNotification( NextLuRequest, d, srb->PathId, srb->TargetId, srb->Lun );
 }
@@ -971,7 +1133,7 @@ static void bell_timer( PVOID ext )
     ULONG t, l;
 
     if( d->busy ) {
-        ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+        bell_tick( d );
         return;
     }
 #ifdef T130_HOLD
@@ -983,8 +1145,21 @@ static void bell_timer( PVOID ext )
             resume_held( d );
             d->busy = FALSE;
         } else {
-            ScsiPortNotification( RequestTimerCall, d, bell_timer, HOLD_TICK_US );
+            tick_soon( d, HOLD_TICK_US );
         }
+        return;
+    }
+#endif
+#ifdef T130_CUT
+    if( d->cut ) {
+        d->busy = TRUE;
+        disarm( d );
+        cut_go( d );
+        arm( d );
+        d->busy = FALSE;
+        if( d->cut || d->parked ) bell_tick( d );
+        ScsiPortNotification( NextRequest, d, NULL );
+        cut_reopen( d );
         return;
     }
 #endif
@@ -998,7 +1173,7 @@ static void bell_timer( PVOID ext )
         bell_ring( d );
         arm( d );
         d->busy = FALSE;
-        if( d->parked ) ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+        if( d->parked ) bell_tick( d );
         return;
     }
     /* The target cannot ring while any data line or BSY/SEL is held. */
@@ -1137,6 +1312,21 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
         return( TRUE );
     }
 #endif
+#ifdef T130_CUT
+    /* The cut request's LU was left open for the network driver, which sends through it (C7 57).
+     * One disk request may arrive that way too: it waits its turn. */
+    if( d->cut && srb->Function == SRB_FUNCTION_EXECUTE_SCSI && srb->Cdb[0] != 0xC7
+        && srb->TargetId == d->cut->TargetId && srb->Lun == d->cut->Lun ) {
+        if( d->cut_next ) {
+            srb->SrbStatus = SRB_STATUS_BUSY;
+            ScsiPortNotification( RequestComplete, d, srb );
+        } else {
+            d->cut_next = srb;
+        }
+        ScsiPortNotification( NextRequest, d, NULL );
+        return( TRUE );
+    }
+#endif
     d->busy = TRUE;
     disarm( d );
     switch( srb->Function ) {
@@ -1160,6 +1350,13 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
                 ++d->n_gave_way;
                 bell_release( d, x );
             }
+#ifdef T130_CUT
+            if( cut_wanted( d, srb ) ) {
+                cut_begin( d, srb );
+                s = cut_step( d );
+                break;
+            }
+#endif
 #ifdef T130_HOLD
             d->may_hold = TRUE;
             s = execute( d, srb );
@@ -1194,13 +1391,27 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
     if( s == HELD ) {
         /* Gate open, latch armed: the interrupt resumes it. No NextRequest until then. */
         d->busy = FALSE;
-        ScsiPortNotification( RequestTimerCall, d, bell_timer, HOLD_TICK_US );
+        tick_soon( d, HOLD_TICK_US );
+        return( TRUE );
+    }
+#endif
+#ifdef T130_CUT
+    if( s == CUTTING ) {
+        arm( d );
+        d->busy = FALSE;
+        bell_tick( d );
+        ScsiPortNotification( NextRequest, d, NULL );
+        ScsiPortNotification( NextLuRequest, d, srb->PathId, srb->TargetId, srb->Lun );
         return( TRUE );
     }
 #endif
     if( s != PARKED ) complete( d, srb, s );
+#ifdef T130_CUT
+    cut_pass( d );
+#endif
     arm( d );
     d->busy = FALSE;
+    if( CUT_PENDING( d ) ) bell_tick( d );
     /* The next request for this LU may come now unless a disconnected command holds it; a
      * parked doorbell READ gives way to it. */
     ScsiPortNotification( NextRequest, d, NULL );
@@ -1209,6 +1420,9 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
          * completes: a forwarded send would wait for the parked READ. */
         ScsiPortNotification( NextLuRequest, d, srb->PathId, srb->TargetId, srb->Lun );
     }
+#ifdef T130_CUT
+    cut_reopen( d );
+#endif
     return( TRUE );
 }
 
@@ -1268,6 +1482,10 @@ static BOOLEAN reset_bus( PVOID ext, ULONG path )
     d->parked = 0;
 #ifdef T130_HOLD
     d->held = NULL;
+#endif
+#ifdef T130_CUT
+    d->cut = d->cut_next = NULL;
+    d->reopen = FALSE;
 #endif
     ScsiPortCompleteRequest( d, (UCHAR)path, SP_UNTAGGED, SP_UNTAGGED, SRB_STATUS_BUS_RESET );
     return( TRUE );

@@ -18,6 +18,10 @@ param(
     [switch] $SpcSg,
     # Longest disk request in KB, a multiple of 4 (64 at most). Shorter ones let the network in sooner.
     [int] $MaxKB = 64,
+    # Send long disk requests in pieces of this many KB while the network is in use (0 off).
+    [int] $Cut = 0,
+    # Test only: cut without waiting for network traffic, for a bed that has none.
+    [switch] $CutAlways,
     # A test build goes in its own folder so it is never mistaken for the one that ships.
     [string] $OutDir = 'build'
 )
@@ -32,6 +36,8 @@ if ($Probe -ge 0) { if (-not $Waits) { throw '-Probe needs -Waits' }; $defs += "
 if ($SpcSg) { $defs += '-DT130_SPC_SG' }
 if ($MaxKB -lt 4 -or $MaxKB -gt 64 -or $MaxKB % 4) { throw '-MaxKB is 4 to 64, a multiple of 4' }
 $defs += "-DT130_MAX_KB=$MaxKB"
+if ($Cut) { $defs += "-DT130_CUT=$Cut" }
+if ($CutAlways) { if (-not $Cut) { throw '-CutAlways needs -Cut' }; $defs += '-DT130_CUT_ALWAYS' }
 $inc  = Join-Path $DdkRoot 'BLOCK\INC'
 $lib  = Join-Path $DdkRoot 'BLOCK\LIB'
 $link = Join-Path $DdkRoot 'MSVC20\LINK.EXE'
