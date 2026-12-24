@@ -4,7 +4,7 @@ A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspber
 
 Last checked against the work: 2026-12-24
 
-**Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0067: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
+**Status:** Preview. The firmware, drivers and tray in `dist/daynaport/` are the files running on the real 5160. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
 ## Download and install
 
@@ -98,7 +98,7 @@ Mac ([source](https://amendhub.com/jcs/wifi_da)), which shows the signal, scans 
 Apple menu without editing the BlueSCSI's config file. `DNTRAY` brings the same to the Windows 95 taskbar;
 no code was taken from it.
 | Diagnostics (`DNTEST.EXE`) | Reports network state, doorbell and byte counters by block and by byte transfer | Preview |
-| BlueSCSI firmware (`.uf2`, `.bin`) | Our patches against BlueSCSI-v2 `5e64e3b`; list below. `dist/daynaport/` holds the build with all of them (0001-0089) | Preview |
+| BlueSCSI firmware (`.uf2`, `.bin`) | Our patches against BlueSCSI-v2 `5e64e3b`; list below. `dist/daynaport/` holds the build with all of them (0001-0092) | Preview |
 | Print ports for Windows 95 (`BSMON.DLL`) | `BLUESCSI:` prints to a network printer; `DOCK:` prints to a printer on the USB dock ([dist](../dist/bsmon/README.md), [source](../drivers/bsmon/README.md)) | Preview |
 | Remote firmware update from the 5160 | Put a new firmware file on the SD card over SCSI, then reboot the board | Shipped in the README; proved twice on the real machine |
 
@@ -150,6 +150,15 @@ no code was taken from it.
 | 0073-0074 | Start-up and rarely used code kept in flash: 23 KB more free RAM (174 KB); the build's name in the log's version line |
 | 0075 | Wired and Wi-Fi each switched on or off from the settings file or the tray; Wi-Fi left on is the fallback when the wire loses link |
 | 0076 | The proxy also takes `GET https://...` from a browser set to use it, so a browser with no encryption of its own gets secure pages |
+| 0077-0080 | Bluetooth headset searched for, paired and chosen from Windows; the dock sound chip unmuted when it starts |
+| 0081-0082 | Logs and the live disk image protected from deletion over the network; settings file restored if it goes missing; a dock port that switches off is started again |
+| 0083, 0089 | 32 KB of sound held on the BlueSCSI and taken 4 KB at a time: a program starting no longer breaks it ([capture](../docs/captures/2026-12-24_dock_sound_4k/README.md)) |
+| 0084 | Fix: more than 1 KB at once to the dock's serial port overwrote memory (in builds from 0051-0082) |
+| 0085 | Sound plays elsewhere while a headset is away, and a short radio stall is caught up |
+| 0086-0087 | The web proxy strips pages down for a small browser ([capture](../docs/captures/2026-12-23_page_simplifier/README.md)) |
+| 0088 | Firmware updated from Windows, checked before it is flashed |
+| 0090 | Dock sound keeps playing while a page prints: 8 % of its packets before, 96.5 % now ([capture](../docs/captures/2026-12-24_print_with_sound/README.md)) |
+| 0091-0092 | 12 KB more free memory; running out of memory no longer halts the BlueSCSI |
 
 TinyUSB patches, alongside the firmware patches:
 

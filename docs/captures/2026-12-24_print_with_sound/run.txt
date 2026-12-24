@@ -1,0 +1,37 @@
+== before: btui17, same page (lastlog.txt)
+[9427ms] Parallel: printer port up, setting 1, status B8
+[3079939ms] Sound: 8640 packets in 10000 ms (one per ms is full rate), 0 failed
+[3081184ms] Parallel: packets not taken within 500 ms, status 98, 2432 bytes waiting
+[3089939ms] Sound: 854 packets in 10000 ms (one per ms is full rate), 0 failed
+[3099939ms] Sound: 750 packets in 10000 ms (one per ms is full rate), 0 failed
+[3109939ms] Sound: 805 packets in 10000 ms (one per ms is full rate), 0 failed
+[3119939ms] Sound: 800 packets in 10000 ms (one per ms is full rate), 0 failed
+[3129939ms] Sound: 749 packets in 10000 ms (one per ms is full rate), 0 failed
+[3136492ms] Parallel: queue empty, 2688 B sent in all; packets held 80, ended late 0, refused 0
+[3139939ms] Sound: 3965 packets in 10000 ms (one per ms is full rate), 0 failed
+
+== after: mem1, sound file playing
+[219518ms] Sound: 9655 packets in 10000 ms (one per ms is full rate), 0 failed
+[229518ms] Sound: 9659 packets in 10000 ms (one per ms is full rate), 0 failed
+[239518ms] Sound: 9649 packets in 10000 ms (one per ms is full rate), 0 failed
+[249518ms] Sound: 9653 packets in 10000 ms (one per ms is full rate), 0 failed
+[259524ms] Sound: 9644 packets in 10006 ms (one per ms is full rate), 0 failed
+[260061ms] Sound: slow, 5000 ms, 4816 packets with 53093 samples, 0 empty
+[263204ms] Parallel: queue empty, 2688 B sent in all; packets held 529, ended late 0, refused 0
+
+15:50:28 before: print: 0 waiting, 4095 free, state 00, 0 printed
+15:50:39 print: 0 waiting, 4095 free, state 00, 0 printed
+15:51:15 print: 0 waiting, 4095 free, state 00, 0 printed
+15:51:42 print: 0 waiting, 4095 free, state 00, 0 printed
+15:52:02 print: 0 waiting, 4095 free, state 00, 0 printed
+15:52:33 print: 0 waiting, 4095 free, state 00, 0 printed
+15:53:11 print: 960 waiting, 3135 free, state 03, 1728 printed
+15:53:15 sound started True
+15:53:33 print: 0 waiting, 4095 free, state 00, 2688 printed
+15:53:48 print: 0 waiting, 4095 free, state 00, 2688 printed
+15:54:02 print: 0 waiting, 4095 free, state 00, 2688 printed
+15:54:15 print: 0 waiting, 4095 free, state 00, 2688 printed
+15:54:28 print: 0 waiting, 4095 free, state 00, 2688 printed
+15:54:41 print: 0 waiting, 4095 free, state 00, 2688 printed
+15:54:55 print: 0 waiting, 4095 free, state 00, 2688 printed
+all buffers returned after 101724 ms; position 1102500 bytes

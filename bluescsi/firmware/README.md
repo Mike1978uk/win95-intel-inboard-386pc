@@ -15,7 +15,7 @@ Through 0015 the result is identical to the tree `BlueSCSI_Pico_2_DaynaPORT_wifi
 phases 1 and 2); 0017 retries the first refused Wi-Fi key. 0019 gives the BlueSCSI internet time and offers it to the host as
 Toolbox DDh "TIME", an RTC for PCs without one (`TBGET ha t -time`, `-settime`). 0020 lets the proxy fetch `https://` pages
 (`http://172.31.86.1:8080/https://host/path`), checked against `cacerts.pem` on the SD root (`cacerts.pem` here). `BlueSCSI_Pico_2_DaynaPORT_proxy.bin` is built
-from 0001-0020. The 5160 now runs a USB host build of 0001-0023 (`P2H_cam1`, logging fix of 0023 not yet flashed).
+from 0001-0020. The 5160 runs the newest build named at the end of this page.
 USB host builds (`-DBLUESCSI_USB_HOST=ON`, 0009) also need `tinyusb-hub-descriptor-wvalue.patch` applied to the
 Pico SDK's `lib/tinyusb` (`patch -p1`): TinyUSB 0.17 asks a hub for its descriptor with wValue 0, and the
 Targus dock's Cypress hub (04B4:6560) refuses it; 0x2900 is the value USB 2.0 11.24.2.5 specifies, so hubs that
@@ -79,7 +79,7 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 0087: the proxy cuts HTML down for a client calling itself MicroWeb: scripts, styles, comments and what it does not draw are left out, words and links kept, and only the reply headers it reads are passed on. Undoes chunks from servers that send them to HTTP/1.0. Other clients get pages unchanged (`../../docs/captures/2026-12-23_page_simplifier/README.md`)
 0088: firmware update from the host: DBh "VERS" names the board and version, "INST" (DATA OUT: 4-byte CRC-32) checks an uploaded `update.tmp` (whole, size, board name) and only then gives it the name the bootloader flashes, so a broken transfer cannot be flashed. Used by "Update BlueSCSI" in `DNTRAY.EXE`
 0089: 1Ch 47h takes up to 4 KB of sound a command, and status byte 55 bit 1 says so, once the 32 KB is held; hosts sending 512 bytes see no change
-Build `btui17` (md5 ae9bad2a) has 0083-0089, on the card 2026-12-24, published in `../../dist/daynaport/`
-0090: a print packet the printer does not take is withdrawn after 4 ms, not 500, and tried again 100 ms later, so a printing page leaves the USB channel to sound and the network. Build `print1` (.bin md5 4fbdfa29) is this source: built, not run yet
+Build `btui17` (md5 ae9bad2a) has 0083-0089, on the card 2026-12-24
+0090: a print packet the printer does not take is withdrawn after 4 ms, not 500, and tried again 100 ms later, so a printing page leaves the USB channel to sound and the network. Build `print1` (.bin md5 4fbdfa29) is this source, never on the card
 0091: the network printer's page converter takes its 12 KB only while it converts; with no memory the document waits
-0092: a failed memory request returns nothing, as every caller expects; the Pico SDK's default halted the whole BlueSCSI, disks included. Build `mem1` (.bin md5 5ee3d504) has 0090-0092: built, not run yet
+0092: a failed memory request returns nothing, as every caller expects; the Pico SDK's default halted the whole BlueSCSI, disks included. Build `mem1` (.bin md5 5ee3d504) has 0090-0092, on the card 2026-12-24, published in `../../dist/daynaport/`: sound while printing 8 % -> 96.5 % (`../../docs/captures/2026-12-24_print_with_sound/README.md`)
