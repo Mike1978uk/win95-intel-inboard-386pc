@@ -56,3 +56,24 @@ Worse. Likely because what goes out every 4 ticks is one box around everything d
 Correction to the reading above: ~70,000 pixels are ~70,000 bytes, about 130 ms at the measured 1.9 us a byte, not the
 ~850 ms of part 45. The rest is overhead: 262-286 sends a redraw, so about 2.5 ms each. Next: time the
 parts of one small send (one-colour scan, fingerprints, pointer lift, engine set-up). Output: `bed_hold_trial.txt`.
+
+## Where a send's time goes (emulator, timing builds, `bed_send_parts.txt`)
+
+- One-colour scan 27 ms a page; storing the background and putting the pointer back ~125 ms; dithering rows ~160 ms
+  (timer included).
+- Text-sized sends (up to 20 rows, 128 pixels wide): 91 a page, 607 of the 856 ms.
+- Most of that is the check for what changed: about 5,000 row checks a page.
+
+| Trial, one run each | ms a redraw | Pixels sent |
+|---|---|---|
+| Timing build for comparison | 2,056 | 54,956 |
+| A line of text sent as one box, not one box per changed width | 2,085 | 55,315 |
+| No check on sends under 2,600 pixels | 1,820 | 226,631 |
+
+- One box: no gain, dropped.
+- No check: 235 ms less here, but 172,000 more pixels are ~330 ms on the 5160's bus, which the emulator prices at about
+  half. Little or nothing left on the 5160, and the bus is busier: dropped.
+- The builds use the compiler's small-code setting to fit the timers, so C code is slower in them than in the shipped driver.
+
+Next: make the check itself cheaper. A text row is four pieces or fewer, so most of the ~150 us a row is likely the
+C code around the hash, not the hash.

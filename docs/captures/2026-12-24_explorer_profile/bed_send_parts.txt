@@ -1,0 +1,71 @@
+== parts of a send
+pass 1: 3 pages, 21053 ms, 7017 ms a page, worst 7464 ms, over 1 s 3
+pass 2: 3 pages, 7289 ms, 2429 ms a page, worst 3171 ms, over 1 s 3
+same page drawn again: 2066 ms each of 5
+  to the card: 145 accesses, 144 sends, 55188 pixels a page
+  driver BitBlt: 13 calls, 74 ms a page
+  driver ExtTextOut: 108 calls, 940 ms a page
+  driver DibToDevice: 36 calls, 466 ms a page
+  driver StretchDIBits: 6 calls, 2 ms a page
+  driver in all: 1483 ms a page
+  part 43: 115 calls, 128 ms a page
+  part 44: 0 calls, 9 ms a page
+  part 45: 120 calls, 850 ms a page
+  part 46: 145 calls, 27 ms a page
+  part 48: 26 calls, 74 ms a page
+  part 49: 27 calls, 6 ms a page
+
+== row checks and row dithering
+pass 1: 3 pages, 21647 ms, 7215 ms a page, worst 7998 ms, over 1 s 3
+pass 2: 3 pages, 7950 ms, 2650 ms a page, worst 3334 ms, over 1 s 3
+same page drawn again: 2496 ms each of 5
+  to the card: 147 accesses, 146 sends, 55212 pixels a page
+  driver BitBlt: 16 calls, 76 ms a page
+  driver ExtTextOut: 108 calls, 1088 ms a page
+  driver DibToDevice: 38 calls, 686 ms a page
+  driver StretchDIBits: 7 calls, 2 ms a page
+  driver in all: 1853 ms a page
+  part 42: 930 calls, 157 ms a page
+  part 43: 114 calls, 122 ms a page
+  part 45: 118 calls, 920 ms a page
+  part 47: 5058 calls, 1090 ms a page
+
+== sends by size
+pass 1: 3 pages, 20212 ms, 6737 ms a page, worst 7090 ms, over 1 s 3
+pass 2: 3 pages, 6795 ms, 2265 ms a page, worst 2796 ms, over 1 s 3
+same page drawn again: 2056 ms each of 5
+  to the card: 146 accesses, 145 sends, 54956 pixels a page
+  driver BitBlt: 14 calls, 76 ms a page
+  driver ExtTextOut: 108 calls, 937 ms a page
+  driver DibToDevice: 37 calls, 479 ms a page
+  driver StretchDIBits: 6 calls, 2 ms a page
+  driver in all: 1497 ms a page
+  part 43: 114 calls, 121 ms a page
+  part 45: 119 calls, 856 ms a page
+  part 52: 91 calls, 607 ms a page
+  part 55: 3 calls, 88 ms a page
+
+== trial, text as one box
+pass 1: 3 pages, 27539 ms, 9179 ms a page, worst 8200 ms, over 1 s 3
+pass 2: 3 pages, 7044 ms, 2348 ms a page, worst 3085 ms, over 1 s 3
+same page drawn again: 2085 ms each of 5
+  to the card: 146 accesses, 145 sends, 55315 pixels a page
+  driver BitBlt: 15 calls, 74 ms a page
+  driver ExtTextOut: 108 calls, 932 ms a page
+  driver DibToDevice: 37 calls, 488 ms a page
+  driver StretchDIBits: 7 calls, 2 ms a page
+  driver in all: 1498 ms a page
+  part 45: 123 calls, 876 ms a page
+
+== trial, no check under 2600 pixels
+pass 1: 3 pages, 20623 ms, 6874 ms a page, worst 7971 ms, over 1 s 3
+pass 2: 3 pages, 6983 ms, 2327 ms a page, worst 2403 ms, over 1 s 3
+same page drawn again: 1820 ms each of 5
+  to the card: 143 accesses, 142 sends, 226631 pixels a page
+  driver BitBlt: 11 calls, 83 ms a page
+  driver ExtTextOut: 108 calls, 709 ms a page
+  driver DibToDevice: 34 calls, 514 ms a page
+  driver StretchDIBits: 5 calls, 1 ms a page
+  driver in all: 1309 ms a page
+  part 45: 122 calls, 666 ms a page
+
