@@ -356,7 +356,9 @@ static ULONG blocks_out( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
  * a DaynaPORT READ with CDB[5] bit 5, which our BlueSCSI firmware answers in whole
  * 128-byte blocks (bluescsi/firmware/0004), and a DaynaPORT WRITE(6), dock printer data
  * (1C 46) or dock sound (1C 47), whose target takes every byte the CDB names: its whole
- * blocks go in block mode, the tail by PIO. */
+ * blocks go in block mode, the tail by PIO. The same for the BlueSCSI Toolbox's SEND FILE
+ * (D4) on its disk; the opcode is a vendor one, so its byte count must match the request.
+ * Not the Toolbox's GET FILE (D1): its last reply is shorter than asked. */
 static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
 {
     UCHAR t = d->type[srb->TargetId][srb->Lun];
@@ -367,6 +369,10 @@ static BOOLEAN block_ok( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, BOOLEAN in )
     if( t == 3 && !in && op == 0x1C && (srb->Cdb[1] == 0x46 || srb->Cdb[1] == 0x47) ) return( TRUE );
     if( t != 0 && t != 4 && t != 5 && t != 7 ) return( FALSE );
     if( in ) return( op == 0x08 || op == 0x28 || op == 0xA8 || op == 0xBE || op == 0xB9 );
+    if( t == 0 && op == 0xD4 ) {
+        return( srb->Cdb[6] == 0
+                && ((ULONG)srb->Cdb[1] << 8 | srb->Cdb[2]) == srb->DataTransferLength );
+    }
     return( op == 0x0A || op == 0x2A || op == 0xAA || op == 0x2E );
 }
 
