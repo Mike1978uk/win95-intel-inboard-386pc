@@ -31,12 +31,15 @@ Copy `WAVPLAY.EXE` and `SCALE.WAV` to the PC and run `WAVPLAY.EXE SCALE.WAV` (11
 
 | File | Bytes | md5 |
 |---|---|---|
-| `DOCKSND.DRV` | 3766 | `81c783caef38cf9b4bac2c7e178ddbb3` |
-| `DOCKSND.VXD` | 15023 | `5c960a044b34e561f5d5fc380abb5c71` |
+| `DOCKSND.DRV` | 3830 | `88b1fab7023d1abfd3930256241f6e44` |
+| `DOCKSND.VXD` | 14651 | `10315171a7a13b998ae84391f6735817` |
 | `WAVPLAY.EXE` | 6144 | `2d0ed4d6cd44a9620f658c8555add43f` |
 | `SCALE.WAV` | 57914 | `d1d46ed446f8f9d3eadf24ba445b49e4` |
 
 Source: [`drivers/docksnd/`](../../drivers/docksnd/). Design and results: [`docs/dock_sound_plan.md`](../../docs/dock_sound_plan.md).
+
+2026-12-24 build: sound goes to the BlueSCSI in 4 KB pieces with firmware `btui17` or later, 512 bytes before that:
+34 -> 13 SCSI commands a second while playing, and more free processor time ([results](../../docs/captures/2026-12-24_dock_sound_4k/README.md)).
 
 ## Limits
 

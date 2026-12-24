@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Preview. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-23 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
+**Status:** Preview. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-24 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
 and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
 If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 
@@ -31,7 +31,9 @@ Notes:
 - **Next updates from Windows:** the tray icon's "Update BlueSCSI..." picks a firmware file, shows the version you have and the one
   in the file, sends it (about two minutes), and the BlueSCSI checks it before anything changes. Then it asks to restart the BlueSCSI: about half a
   minute without its drives and network. If Windows runs from a BlueSCSI drive, choose No, shut down and switch off and on.
-- Older way, with the Toolbox enabled:
+- By command, with the Toolbox enabled: `TBGET 1 5 -flash C:\FW.BIN`, then `TBGET 1 5 -reboot`; from DOS, `TBGETD`
+  ([`dist/tbget/`](../tbget/)).
+- Firmware before `btui16`:
   `TBGET 1 5 -put C:\FW.BIN BlueSCSI_Pico_2_DaynaPORT_o.bin`, read it back and compare (`FC /B`), then
   `TBGET 1 5 -reboot`. About 109 s to put, 87 s to read back. `log.txt` shows "Firmware update successful!".
   Details: `bluescsi/REMOTE_ACCESS.md`, "Firmware update from the 5160".
@@ -54,8 +56,8 @@ Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md
 
 | File | What it is |
 |---|---|
-| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0088` (`bluescsi/firmware/`), USB host build `btui16`. With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
-| `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %). 2026-12-21 build (md5 `e201082a`, commit `a28ddaf8`): a Zip at SCSI ID 3 that is slow to answer is resumed by IRQ 3 instead of polled, so programs keep 62.9 % of idle CPU during Zip use, was 55.7 % ([capture](../../docs/captures/2026-12-21_t130x_waits/README.md)). 2026-12-23 build (md5 `dff6a738`, commit `35a60ebf`): disk requests of 64 KB, was 4 KB; large reads 285 -> 410 KB/s ([capture](../../docs/captures/2026-12-23_t130x_large_requests/README.md)). During its trial a CD-RW went missing on one start, cause unknown, not seen again; if a drive goes missing, power it off and on |
+| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0089` (`bluescsi/firmware/`), USB host build `btui17`. With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
+| `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %). 2026-12-21 build (md5 `e201082a`, commit `a28ddaf8`): a Zip at SCSI ID 3 that is slow to answer is resumed by IRQ 3 instead of polled, so programs keep 62.9 % of idle CPU during Zip use, was 55.7 % ([capture](../../docs/captures/2026-12-21_t130x_waits/README.md)). 2026-12-23 build (md5 `dff6a738`, commit `35a60ebf`): disk requests of 64 KB, was 4 KB; large reads 285 -> 410 KB/s ([capture](../../docs/captures/2026-12-23_t130x_large_requests/README.md)). 2026-12-24 build (md5 `37be00c4`): files sent to the BlueSCSI go in blocks, 1 MB of firmware in 11 s, was 98 s ([capture](../../docs/captures/2026-12-24_dock_sound_4k/README.md)). During its trial a CD-RW went missing on one start, cause unknown, not seen again; if a drive goes missing, power it off and on |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
 | `DNTRAY.EXE` | tray icon: network, sound, headset and updates in one menu (below) |

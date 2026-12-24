@@ -2,6 +2,10 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Dock sound in 4 KB pieces (owner, 12-23; closed 12-24)** *local* - firmware 0089 and `DOCKSND`: 34 -> 13 commands a second, about 9,150 -> 9,980 free loop passes while playing (12,050 at rest). -> docs/captures/2026-12-24_dock_sound_4k/README.md
+
+- [x] **Flashing the BlueSCSI from DOS (owner, 12-14; closed 12-24)** *local* - `TBGETD -flash`, checked by the BlueSCSI; 1 MB in 50 s in DOS, 11 s in Windows (was 98) with the new `T130X.MPD`. -> docs/captures/2026-12-24_dock_sound_4k/README.md
+
 - [x] **T130X request size (#57; closed 12-23)** - 64 KB disk requests (`-SpcSg`, `35a60ebf`): 5160 large reads 285 -> 410 KB/s, CD reads 185 -> 228-279, all bytes right; published `dist/daynaport/`. -> docs/captures/2026-12-23_t130x_large_requests/README.md
 
 - [x] **X54 Full-screen capture at 16 bpp (closed 12-23)** *local* - the remote agent sends screenshots in strips, no file: 4.5-7.6 s on the 5160, was 17 s plus a 12 s download (and past the agent's limit); pixels identical. Agent `strips-780210c`, branch `screenshot-strips` of the `Mike1978uk/V9x-Remote-Agent` fork; needs that branch's `scripts/v9xctl.ps1`.

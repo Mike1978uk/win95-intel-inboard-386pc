@@ -39,7 +39,7 @@ says what was and was not tested.
 | **SCSI cache settings reader** - lists each SCSI device's read and write cache (`SCSICACH.EXE`, Windows 95) | [`scsicache/`](scsicache/) |
 | **Remote control agent for DOS** - run programs and copy files on the machine over the network (`V9XAGNT.EXE`) | [`dos-agent/`](dos-agent/) |
 | **Internet clock sync** - sets the Windows clock from an SNTP server and stores it in a battery clock (`TIMESYNC.EXE`, Windows 95) | [`timesync/`](timesync/) |
-| **BlueSCSI Toolbox for Windows 95** - SD card files, restart, and the BlueSCSI's internet clock as an RTC for PCs without one (`TBGET.EXE`) | [`tbget/`](tbget/) |
+| **BlueSCSI Toolbox for Windows 95 and DOS** - SD card files, firmware update, restart, and the BlueSCSI's internet clock as an RTC for PCs without one (`TBGET.EXE`, `TBGETD.EXE`) | [`tbget/`](tbget/) |
 | **Serial port tester** - opens a COM port, sends a line and reports every read, with an optional throughput burst (`COMTEST.EXE`, Windows 95) | [`comtest/`](comtest/) |
 | **Sound through a USB dock, Windows 95** - a second wave-out device (`DOCKSND.DRV`, `DOCKSND.VXD`) | [`docksnd/`](docksnd/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Printer and serial port on the USB dock, for DOS** - LPT2 and COM2 through a BlueSCSI's USB dock (`DOCKDOS.COM`) | [`dockdos/`](dockdos/) |

@@ -48,7 +48,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 - [ ] **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md
 
-#- [ ] **Explorer scrolling is slow (owner, 12-23)** *local* - over 2 s a page with files already read, almost no disk, processor at 100%. First: split drawing from icon and file-detail work (`EXPTIME` with small icons and in Details, bed and card). -> docs/captures/2026-12-23_t130x_large_requests/README.md
+- [ ] **Explorer scrolling is slow (owner, 12-23)** *local* - 12-24: about 70% of a repeat page in `SYSTEM` is drawing (1.7 of 2.4 s), 0.45 s the list's own work. Next: what the display driver does per item, on the bed. -> docs/captures/2026-12-24_dock_sound_4k/README.md
 
 ### Later (owner 12-20: after the drivers are finished)
 
@@ -83,6 +83,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **X34 P6 in the Windows driver (owner, 11-19: A + C)** - A: 16 bpp fills on pattern registers reproducing `fb16.c` 4x4 Bayer; C: aperiodic P6 dither for D3D shading, never copied.
 - [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
 - [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
+- [ ] **Mach8 driver on a Mach32 (owner, 12-24)** *local* - same drawing engine, but our mode set writes 7AEEh = 0Ah, which picks 4 bits a pixel there. Needs its own mode set and a Mach32 bed; ATI's `atim32.drv` already does true 16-bit, so the gain is only bus traffic. -> docs/draft_simon_2026_12_24.md
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
 
 ## Sound
@@ -108,7 +109,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 ### BlueSCSI firmware
 
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - get back ~160 KB for TLS, browser, Bluetooth. 12-20 (0073, `cold1`): upstream TLS-in-flash rule fixed for Windows builds (+5.5 KB, upstreamable), start-up and rare-command code kept in flash behind `BLUESCSI_COLD_IN_FLASH` (off upstream): heap 151 -> 174 KB, on the card with network and disk rates unchanged (docs/captures/2026-12-20_cold1/). Next: shared pools for things that never run together (dock devices ~16 KB, browser buffers ~48 KB). -> docs/bluescsi_ram_plan.md
-- [ ] **Flashing the BlueSCSI from DOS (owner, 12-14)** *local* - Windows half done 12-23 ("Update BlueSCSI" in the tray). DOS: a 16-bit `TBGET` through the DOS ASPI driver; `card_flash.ps1` DOS route cannot work (TBGET is Win32). -> docs/next_session_2026_12_14.md
 - [ ] **Dock set-up retried at power-up (12-18)** *local* - the printer port's set-up was lost among USB errors at start-up ("not connected" until a restart). Firmware 0062 (`dock1`, on the card) sets printer, serial and sound up again; the recovery has not yet been needed on the card: close when a log shows it. 12-20 (`join1`): the printer chip was configured but no driver took it, which neither 0062 nor 0065 saw; 0070 resets the dock for that (on the card, `join2`, not yet needed). -> docs/captures/2026-12-18_dock_back/README.md, docs/captures/2026-12-20_wifi_join/
 - [ ] **Dock sound starves while a page prints (12-17)** *local* - about 9 % of its packets go out; likely the held print packet on the shared USB endpoint, not looked into. -> docs/captures/2026-12-17_no_dock/README.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
@@ -130,7 +130,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **PS/2 keyboard/mouse behind dock hubs (owner, 12-14)** *local* - low-speed device behind a hub; the Targus one never enumerates. -> docs/dock_hubs_2026_12_14.md
 - [ ] **#50 Targus PA075 dock (owner, 12-11)** - arrived: serial, parallel, PS/2 keyboard and mouse, two USB, no network. First `lsusb`-style enumeration from the BlueSCSI log to name its chips; serial/parallel reuse the 5160-side drivers, chip drivers per chip; PS/2 mouse as a USB HID device could free COM1 (the ACP45EUZ has PS/2 ports too).
 - [ ] **#50 Parallel devices through the Pico (owner, 12-13)** - Zip, LS-120, webcam in EPP/ECP with the Pico doing the protocol. First check: the ACP45EUZ's PL2305 is printer class only (no register access; its EPP/ECP requests are unpublished, 12-18 research: docs/dock_chips_research_2026_12_18.md); read the PA075's parallel chip descriptors, else a USB-parallel adapter with a register mode, or the USB versions of the drives as LUNs. -> same doc
-- [ ] **Dock sound in 2 KB pieces (owner, 12-23)** *local* - now 512 bytes a command, about 21 a second. Firmware (1Ch 47h) and `DOCKSND.VXD` together; might free up to a tenth of the processor while playing (rough estimate). Measure with `tools/bluescsi/snd_cost.ps1`. -> docs/retro_2026_12_23_session.md
 - [ ] **#50 Sound through the dock's C-Media (owner, 12-11)** - Windows 95 driver proven on the 5160 12-14 (`dist/docksnd/`). Next: run `DOCKWAV.COM` from DOS on the card; measure the bus rate, then raise the 22 KB/s cap. -> docs/dock_sound_plan.md
 - [ ] **#50 One run with the dock unplugged (owner, 12-15)** *local* - boot, print to `DOCK:` (the code returns "not ready" at once), play a sound, DOS serial and printer: each should report an error, none should hang.
 - [ ] **#50 What can run at once on the BlueSCSI (owner, 12-13)** - a write-up of USB and bus contention: which dock devices, network and TLS can run together, per machine class (XT less, AT with 16-bit SCSI more); it sets the limits of the tray/Control Panel selector (one dock device at a time, or everything with the limits written down). First measurement done 12-14: network takes the tone's frames, disk does not (docs/dock_sound_plan.md, Results). 12-19: dock sound packets 53-63 % with network traffic, about 9 % during a print; headset and Wi-Fi on one radio: 0.9 s lost of 105 s. -> docs/next_session_2026_12_14.md, docs/retro_2026_12_19_dock_tray.md
@@ -180,7 +179,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Later
 
-- [ ] **Winstone 96 for Simon** (*local*, on ice 12-20, owner) - not ours to prove: a run on a lean card with no real-mode drivers is not like for like with his 5150. First ask his set-up (real-mode drivers, memory manager, cards, disk) and what he wants to learn; the CD (615 MB, `Downloads\Winstone_96.rar`) installs the office programs it times.
+- [ ] **Winstone 96 for Simon** (*local*) - his set-up came 12-24: the Windows SCSI driver fails to start, so his disk runs through DOS. Reply with checks drafted, owner to send; wait for his answer. -> docs/draft_simon_2026_12_24.md
 - [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 - [ ] **#57 Background I/O cost (from #59)** - IDLECOST nolan, noext, tick, three runs each against the 11-06 base. -> docs/captures/2026-11-06_noagent/
 - [ ] **#57 BIOS at F0000 in the L1 (from #59)** - CTCHIP 1001h:1 = &10000011 (back up CPUSET.BAT), IDLECOST f0cache vs base, timed DIR /S.

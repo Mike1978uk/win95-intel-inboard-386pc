@@ -2,7 +2,7 @@
 
 A BlueSCSI v2 (a small board that pretends to be SCSI devices, here on a Raspberry Pi Pico 2 W) answers as a network adapter, a disk and a remote-update channel through a SCSI card the PC already has. The network adapter needs no ISA slot and no interrupt line, which the 5160 does not have to spare.
 
-Last checked against the work: 2026-12-21
+Last checked against the work: 2026-12-24
 
 **Status:** Preview. The drivers and tray in `dist/daynaport/` are the files running on the real 5160. The firmware there (patches 0001-0015) is the build the tray was tested on; the 5160 runs a later build (patches through 0067: proxy, printing, USB dock, sound, Bluetooth) that is not yet published. The BlueSCSI is the 5160's network adapter; the 3Com card stays installed as a fallback with no default gateway ([README](../dist/daynaport/README.md#keeping-another-network-card)).
 
@@ -216,7 +216,7 @@ Both docks' C-Media chips play a 1 kHz test tone at 48 kHz through the same stan
 
 How: sound packets are queued from the USB interrupt, and network transfers are split into 512-byte pieces while sound plays so none crosses a 1 ms frame. [Results](../docs/dock_sound_plan.md).
 
-Test tone proven. Windows 95 sound proven on the 5160 (2026-12-14): a second wave-out device, "BlueSCSI dock sound", played an 11 kHz WAV through the dock's speakers, clean ([`dist/docksnd/`](../dist/docksnd/README.md), [design and results](../docs/dock_sound_plan.md)). It needs firmware `wav2` (patches 0051-0052) and `DockSound = 1`. A buffer is returned up to 2 s before it is heard; 22 KB/s cap until the bus rate is measured. The DOS player `DOCKWAV.COM` is built, not yet run. The Targus dock's microphone input is not used yet.
+Test tone proven. Windows 95 sound proven on the 5160 (2026-12-14): a second wave-out device, "BlueSCSI dock sound", played an 11 kHz WAV through the dock's speakers, clean ([`dist/docksnd/`](../dist/docksnd/README.md), [design and results](../docs/dock_sound_plan.md)). It needs firmware `wav2` (patches 0051-0052) and `DockSound = 1`. A buffer is returned up to 2 s before it is heard; 22 KB/s cap until the bus rate is measured. Since 2026-12-24 sound goes in 4 KB pieces: 34 -> 13 SCSI commands a second ([results](../docs/captures/2026-12-24_dock_sound_4k/README.md)). The DOS player `DOCKWAV.COM` is built, not yet run. The Targus dock's microphone input is not used yet.
 
 ## Bluetooth headset (2026-12-15)
 
