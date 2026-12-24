@@ -294,11 +294,12 @@ static BOOL dock_ask_retry( PORT *p )
     return( FALSE );
 }
 
-/* A block at a time, each once the queue has room for it. */
+/* A block at a time, each once the queue has room for it. Only this fills the queue, so the room it
+ * last reported is spent before it is asked again: each question is a SCSI command. */
 static BOOL dock_write( PORT *p, LPBYTE data, DWORD cb, LPDWORD done )
 {
     DWORD   n, t0;
-    int     room;
+    int     room = 0;
 
     while( *done < cb ) {
         if( p->dropped ) {
@@ -308,7 +309,7 @@ static BOOL dock_write( PORT *p, LPBYTE data, DWORD cb, LPDWORD done )
         n = cb - *done;
         if( n > DOCK_BLOCK )
             n = DOCK_BLOCK;
-        for( t0 = GetTickCount();; ) {
+        for( t0 = GetTickCount(); (DWORD)room < n; ) {
             room = dock_room();
             if( room < 0 ) {        /* one failed command is not a missing dock */
                 Sleep( 500 );
@@ -325,7 +326,7 @@ static BOOL dock_write( PORT *p, LPBYTE data, DWORD cb, LPDWORD done )
                     break;
                 t0 = GetTickCount();
             }
-            Sleep( 100 );
+            Sleep( 250 );           /* a dot matrix printer takes longer than this over a block */
         }
         if( p->dropped )
             continue;
@@ -335,6 +336,7 @@ static BOOL dock_write( PORT *p, LPBYTE data, DWORD cb, LPDWORD done )
         }
         *done += n;
         p->bytes += n;
+        room -= n;
     }
     return( TRUE );
 }
