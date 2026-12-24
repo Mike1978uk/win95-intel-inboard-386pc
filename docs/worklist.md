@@ -111,7 +111,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - get back ~160 KB for TLS, browser, Bluetooth. 12-20 (0073, `cold1`): upstream TLS-in-flash rule fixed for Windows builds (+5.5 KB, upstreamable), start-up and rare-command code kept in flash behind `BLUESCSI_COLD_IN_FLASH` (off upstream): heap 151 -> 174 KB, on the card with network and disk rates unchanged (docs/captures/2026-12-20_cold1/). Next: shared pools for things that never run together (dock devices ~16 KB, browser buffers ~48 KB). -> docs/bluescsi_ram_plan.md
 - [ ] **Dock set-up retried at power-up (12-18)** *local* - the printer port's set-up was lost among USB errors at start-up ("not connected" until a restart). Firmware 0062 (`dock1`, on the card) sets printer, serial and sound up again; the recovery has not yet been needed on the card: close when a log shows it. 12-20 (`join1`): the printer chip was configured but no driver took it, which neither 0062 nor 0065 saw; 0070 resets the dock for that (on the card, `join2`, not yet needed). -> docs/captures/2026-12-18_dock_back/README.md, docs/captures/2026-12-20_wifi_join/
-- [ ] **Dock sound starves while a page prints (12-17)** *local* - about 9 % of its packets go out; likely the held print packet on the shared USB endpoint, not looked into. -> docs/captures/2026-12-17_no_dock/README.md
+- [ ] **Dock sound starves while a page prints (12-17)** *local* - about 9 % of its packets go out. Cause: a busy printer holds the USB channel sound shares for 500 ms of every 550 (91 %). Firmware 0090 (`print1`, built, not on the card) holds it 4 ms of every 104. Next: flash, then a page with sound playing (O: paper, ears). -> docs/captures/2026-12-17_no_dock/README.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
 
 ### Network (DaynaPORT, Wi-Fi, NDIS, DOS networking, throughput)
@@ -180,7 +180,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Later
 
-- [ ] **Winstone 96 for Simon** (*local*) - his set-up came 12-24: the Windows SCSI driver fails to start, so his disk runs through DOS. Reply with checks drafted, owner to send; wait for his answer. -> docs/draft_simon_2026_12_24.md
+- [ ] **Winstone 96 for Simon** (*local*) - his set-up came 12-24: the Windows SCSI driver fails to start, so his disk runs through DOS. Reply with checks sent 12-24; wait for his answer.
 - [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 - [ ] **#57 Background I/O cost (from #59)** - IDLECOST nolan, noext, tick, three runs each against the 11-06 base. -> docs/captures/2026-11-06_noagent/
 - [ ] **#57 BIOS at F0000 in the L1 (from #59)** - CTCHIP 1001h:1 = &10000011 (back up CPUSET.BAT), IDLECOST f0cache vs base, timed DIR /S.

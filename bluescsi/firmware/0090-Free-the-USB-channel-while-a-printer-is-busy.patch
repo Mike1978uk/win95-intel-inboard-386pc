@@ -1,0 +1,63 @@
+From 21d0b4239b7571cace957af53f1dd65744686058 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Thu, 24 Dec 2026 14:57:42 +0000
+Subject: [PATCH] Free the USB channel while a printer is busy
+
+A print packet a busy printer did not take held the channel sound and
+the network share for 500 ms of every 550. It is now withdrawn after
+4 ms and tried again 100 ms later.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp | 17 +++++++++++------
+ 1 file changed, 11 insertions(+), 6 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index b903bdef..e955cef7 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -812,11 +812,16 @@ static void uss_close(uint8_t daddr)
+ // 10h selected, 20h paper out) and takes print data on bulk OUT; there are no registers for the
+ // 5160 to drive. A printer that stops taking data makes the port NAK bulk OUT, which would hold the
+ // USB pipe the network and sound share: so a packet goes only to a printer reported ready, one
+-// packet at a time, and one not taken within 500 ms is withdrawn and sent again later.
++// packet at a time, and one not taken within LP_HOLD_MS is withdrawn and sent again LP_RETRY_MS later.
++// The pipe is blocked for the hold, and sound needs it every millisecond: the hold is only long enough
++// for a packet through a hub, and the wait much longer. A dot matrix printer makes room for a packet
++// about once a second, so the wait costs no printing time.
+ #define LP_PKT 64
++#define LP_HOLD_MS  4
++#define LP_RETRY_MS 100
+ static uint8_t lp_chunk[LP_PKT] __attribute__((aligned(4)));
+ static uint32_t lp_fails;       // packets refused in a row
+-static uint32_t lp_held, lp_refused;    // packets withdrawn after 500 ms, and refused, this job
++static uint32_t lp_held, lp_refused;    // packets withdrawn after LP_HOLD_MS, and refused, this job
+ static uint32_t lp_late;                // packets that ended just as they were being withdrawn
+ extern "C" volatile bool g_hcd_abort_sent, g_hcd_abort_late;
+ 
+@@ -969,10 +974,10 @@ static void lp_poll(uint32_t now)
+ {
+     if (pr_state == PR_IDLE && pr_used() && (int32_t)(now - pr_retry_at) >= 0) lp_check();
+     else if (pr_state == PR_WAIT && (int32_t)(now - pr_wait_until) >= 0) lp_check();
+-    else if (pr_state == PR_SEND && now - par.sent_at > 500)
++    else if (pr_state == PR_SEND && now - par.sent_at > LP_HOLD_MS)
+     {
+-        if (++lp_fails == 5)
+-            dlog("Parallel: packets not taken within 500 ms, status %02X, %u bytes waiting", par.reg[0],
++        if (++lp_fails == 10000 / LP_RETRY_MS)
++            dlog("Parallel: no packet taken for about 10 s, status %02X, %u bytes waiting", par.reg[0],
+                  (unsigned)pr_used());
+         g_hcd_abort_sent = g_hcd_abort_late = false;
+         tuh_edpt_abort_xfer(par.daddr, par.ep_lp);
+@@ -992,7 +997,7 @@ static void lp_poll(uint32_t now)
+             pr_total += pr_n;
+         }
+         pr_state = PR_WAIT;
+-        pr_wait_until = now + 50;
++        pr_wait_until = now + LP_RETRY_MS;
+     }
+ }
+ 
+-- 
+2.56.0.windows.4
+

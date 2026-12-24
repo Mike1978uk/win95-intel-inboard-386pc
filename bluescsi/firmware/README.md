@@ -80,3 +80,4 @@ attaches while a class driver holds the control pipe leaves TinyUSB's enumeratio
 0088: firmware update from the host: DBh "VERS" names the board and version, "INST" (DATA OUT: 4-byte CRC-32) checks an uploaded `update.tmp` (whole, size, board name) and only then gives it the name the bootloader flashes, so a broken transfer cannot be flashed. Used by "Update BlueSCSI" in `DNTRAY.EXE`
 0089: 1Ch 47h takes up to 4 KB of sound a command, and status byte 55 bit 1 says so, once the 32 KB is held; hosts sending 512 bytes see no change
 Build `btui17` (md5 ae9bad2a) has 0083-0089, on the card 2026-12-24, published in `../../dist/daynaport/`
+0090: a print packet the printer does not take is withdrawn after 4 ms, not 500, and tried again 100 ms later, so a printing page leaves the USB channel to sound and the network. Build `print1` (.bin md5 4fbdfa29) is this source: built, not run yet
