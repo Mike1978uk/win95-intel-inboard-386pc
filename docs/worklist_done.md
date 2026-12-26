@@ -156,3 +156,4 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 - [x] **#50 Windows sound on a Bluetooth headset** (owner 12-06, done 12-15) - 100 s heard clean through the Pico's own radio, dock attached. -> docs/bluetooth_plan.md
 - [x] **#50 Card lost when the headset connects** (owner 12-14, done 12-15) - the hang was our dock printer driver looping on a bad USB reply, now bounded; the radio runs on core 1 (firmware 0056). -> docs/bluetooth_plan.md
 - [x] **#50 Dock sound driver stalls part-way** (done 12-15) - a wake-up lost when it fired early; 100 s plays to the end, published in `dist/docksnd/`. -> docs/next_session_2026_12_15c.md
+- [x] **XT-IDE driver: timer asked for twice?** (12-24, done 12-26) - no: `SCSIPORT.PDR` clears its "timer pending" flag (0x1006AA) before it calls the driver (0x1006CD), and no new request starts while a write is open. No change needed.

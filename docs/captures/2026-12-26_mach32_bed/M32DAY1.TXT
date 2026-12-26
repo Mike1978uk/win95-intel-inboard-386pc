@@ -1,0 +1,19 @@
+M32DAY1 - ATI Mach32 first look
+Video BIOS:
+   761295520
+  1992/9/21 10:54
+  GRAPHICS ULTRA PRO, BIOS P/N 112-18900-100
+  GRAPHICS ULTRA+, BIOS P/N 112-19300-100
+  (C) 1988-92, ATI Technologies Inc.ATI VGAWONDER+
+R_SRC_X (DAEE) after 0AAAA: 02aa   CONFIG_STATUS_1 0420   _2 0000
+Mach32. CHIP_ID 22f7  MISC_OPTIONS 0008  EXT_GE_CONFIG 001f  EXT_GE_STATUS 4000
+  bus: ISA_16_ENA 0 (0 = running as an 8-bit card)
+  host data: 16-bit   8514 16-bit I/O cycles: off
+  memory: 2048 KB   MAX_WAITSTATES 0000
+VGA window A0000h, 8000 bytes a pass, best of 5:
+  bytes                   1262 ticks  0.132 us/byte  (slowest pass 1263)
+  words                    643 ticks  0.067 us/byte  (slowest pass 644)
+  dwords                   542 ticks  0.056 us/byte  (slowest pass 543)
+Drawing engine PIX_TRANS E2E8h:
+  words                  34091 ticks  3.571 us/byte  (slowest pass 34093)
+  dwords                 29361 ticks  3.075 us/byte  (slowest pass 29362)
