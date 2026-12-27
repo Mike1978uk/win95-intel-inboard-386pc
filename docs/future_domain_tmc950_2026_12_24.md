@@ -32,7 +32,7 @@ Windows 95a `fd8xx.mpd`, 8,352 bytes, 1995-07-11, disassembled. Nothing run.
 - **The BIOS plays no part in finding the card.** The test is on the card itself: 255 bytes of the data window (base + 1E00h) must
   read the same, then a changed value written there must read back the same at 254 of them. The bus has to be idle.
 - **If Windows has given the card an address, only that address is tested.** Without one it tries C8000, CA000, CE000, DE000,
-  E8000 and EA000. A wrong address in Device Manager is therefore enough to give Simon's "Init Failure".
+  E8000 and EA000. A wrong address stops it finding the card, but does not log "Init Failure" (tried 12-27).
 - **Interrupt:** with an address but no interrupt set, the driver polls. `SCSI.INF` offers both (`FDC8BitIRQ`, `FDC8BitPoll`).
   Its interrupt list is 3, 4, 5, 10, 11, 12, 14, 15; a 5150 has only the first three.
 - `SCSI.INF` also sets `DontLoadIfConflict`: a resource conflict may keep the driver from loading.
@@ -40,8 +40,10 @@ Windows 95a `fd8xx.mpd`, 8,352 bytes, 1995-07-11, disassembled. Nothing run.
 - **Order of drives:** reversed when the first 64 bytes of the BIOS hold `IBM F1 BIOS`. The v8.5 BIOS in
   `roms/machines/pcxtbios_25/IMAGES/TMC850M.BIN` does.
 
-Leads for Simon, in order (none tested): address in Device Manager not DE000; something else using DE000-DFFFF (upper memory);
-an interrupt above 7, or a conflict, both avoided by the configuration without one.
+**Simon's "Init Failure", reproduced 2026-12-27:** `inbrdpc.sys` missing from `[SafeList]` in `C:\WINDOWS\IOS.INI`. Windows then refuses every driver of this
+kind ([how to](ios_safelist_howto.md)). One line added puts C: in 32-bit mode in a copy of their machine
+([capture](captures/2026-12-27_simon_init_failure/README.md)). Our published image lacks the line. The earlier leads (address, interrupt, conflict) were
+not the cause there: a wrong address still logs "Init Success". To be confirmed on Simon's PC.
 
 ## BIOS versions and jumpers (Vortex, VOGONS, 2026-12-27)
 
@@ -64,3 +66,14 @@ His knowledge, not checked here except where stated.
    data window with times, the interrupt.
 4. Our driver, on that bed, then his machine. `fd8xx.mpd` moves all data a byte at a time (`rep movsb` through SCSIPORT), so the gain to be had is
    32-bit moves. His `FDPROBE` report gives both costs: write a driver only if they differ enough. The model shows whether a driver works, not how fast it is on his card.
+
+## Decided 2026-12-27 (owner)
+
+- 86Box gets the card after Simon's `FDPROBE` report, then Vortex is told. It goes without disconnects: those are our own addition and are not in
+  86Box, so there is no stall there to fix. That version is on fork branch `tmc950-pr`: on 86Box master of 12-27, `fd8xx.mpd` and `SGTEST` 1 MB pass, no
+  wrong bytes (run with our interrupt 9 change added for the test network card). Still to do: the BIOS image offered to 86Box's ROM collection, Settings
+  and the owner's hands-on check, the other gates.
+- Our own driver goes ahead, with what the T130B driver does, BlueSCSI network included.
+- Simon's BIOS is **v8.2** (MSD, 2026-09-30).
+- 32-bit moves: Linux's driver for this family has them as a build option (`FAST32`,
+  [seagate.c](https://github.com/torvalds/linux/blob/v2.6.12/drivers/scsi/seagate.c)). It does not say which cards were tried.

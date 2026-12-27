@@ -34,9 +34,9 @@ Windows driver ends its list with EA00 instead.
 
 [`FD8.REG`](FD8.REG) turns an existing SCSI node (`Root\SCSIAdapter\0001`) into this card: `FD8XX.MPD`, memory DE000-DFFFF, IRQ 3. The file goes
 in `WINDOWS\SYSTEM\IOSUBSYS`. So the driver runs on this machine type (Inboard, Windows 95a) once Windows holds the right address: Simon's "Init Failure"
-is not the driver refusing an XT.
+is not the driver refusing an XT. (Cause found later that day: [capture](../2026-12-27_simon_init_failure/README.md).)
 
-## A fault in 86Box's disconnect code
+## A fault in our disconnect code (not in 86Box, which has none)
 
 A target that disconnected let go of the bus only after four more status reads. `fd8xx.mpd` stops reading, so it was never reselected and
 the disk hung. Fixed in the shared code (`ed514bb53`), so the T130B model has it too.

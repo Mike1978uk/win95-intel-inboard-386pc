@@ -1,4 +1,4 @@
-# Draft to Simon - NOT SENT, owner approves
+# Draft to Simon - SENT by the owner 2026-12-27, with the download link in step 1
 
 ```
 Hi Simon,
