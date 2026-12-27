@@ -73,6 +73,8 @@ Plain-English name first; file names in brackets after it.
 ## Remove
 ## Files
 | File | Size | md5 |
+## Compared with the vendor's driver
+<Drivers only: what each does and does not do, and when to stay with the vendor's.>
 ## How it was tested
 <What was tested, on what. What was NOT tested.>
 ## Source and history

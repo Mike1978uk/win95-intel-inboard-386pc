@@ -85,6 +85,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
 - [ ] **Mach32 card: Graphics Ultra+ bought (owner, 12-26)** *local* - an upgrade; the Mach8 gets finished first, starting with items both cards share. Registers compared and a first-day DOS test ready (`tools/m32day1`). Own driver only if that test shows a gain over ATI's `atim32.drv`. Next, in the bed: `atim32.drv` falls back to VGA; pick the Mach32 in Display Properties, then ATI's `INSTALL.EXE`. Bus mouse: owner undecided. -> docs/mach32_groundwork_2026_12_26.md
 - [ ] **Windows driver for the Future Domain TMC-950 (Simon's SCSI card; owner, 12-24)** *local* - Simon's "Init Failure" reproduced 12-27 in a copy of their PC: one line missing from `IOS.INI`; they are to try it. Our own driver agreed 12-27, with what the T130B's does, BlueSCSI network included. Card to 86Box after Simon's `FDPROBE` report (branch `tmc950-pr`), then tell Vortex. -> docs/future_domain_tmc950_2026_12_24.md, docs/simon_5150_bed.md
+- [ ] **Coverage and feedback (owner, 12-27)** *local* - one known user of our Windows 95 besides the owner (Simon, 5150); 23 downloads of the two 08-24 images. YouTube coverage once the current set is stable, tested and upstream.
 - [ ] **Published Windows image lacks the `inbrdpc.sys` safe-list line (12-27)** *local* - every 32-bit disk driver is refused until it is added by hand. Owner to decide: new image, or a line in the release text. -> docs/ios_safelist_howto.md
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
 
@@ -101,6 +102,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 ## Storage and peripherals
 
 ### SCSI card and T130X driver
+- [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen.
 
 - [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect). Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card. NDIS done (done list). Left: bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
 
@@ -136,6 +138,8 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **#50 One run with the dock unplugged (owner, 12-15)** *local* - boot, print to `DOCK:` (the code returns "not ready" at once), play a sound, DOS serial and printer: each should report an error, none should hang.
 - [ ] **#50 What can run at once on the BlueSCSI (owner, 12-13)** - a write-up of USB and bus contention: which dock devices, network and TLS can run together, per machine class (XT less, AT with 16-bit SCSI more); it sets the limits of the tray/Control Panel selector (one dock device at a time, or everything with the limits written down). 7 pairs measured, 19 not (12-24). Next, unattended: Wi-Fi with dock sound. -> docs/bluescsi_what_runs_together.md
 - [ ] **#50 Print status back to the print dialog (owner, 12-06)** - printing works (done list, 12-10); next: "printed/failed" reported to the print dialog, over the typed-record channel. -> drivers/bsmon/README.md
+- [ ] **#50 Printer found by name, failures shown (owner, 12-27)** - pages were lost when the ET-2850 moved from .55 to .67: `Printer=` holds an address and Windows says printed once the BlueSCSI has the page. Firmware: look the printer up by name; monitor: report the result.
+- [ ] **#50 Windows' volume control for dock and headset (owner, 12-27)** - `DOCKSND.DRV` has no mixer, so the slider moves the Sound Blaster only. Mixer written (`drivers/docksnd/mixer.c`); then drop Volume from the tray.
 
 ### Remote access and files
 

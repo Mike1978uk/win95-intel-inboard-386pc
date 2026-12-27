@@ -599,6 +599,9 @@ it.
 2. Its row in `dist/README.md` and, if it patches a Windows file, its entry in `FIXES.md`.
 3. Its tile in the README achievements grid and its `features/` page (or a section of one).
 4. The status block of every issue it touches.
+5. A driver for a card (ours or someone else's; owner, 2026-12-27): its README names the card and chip as an owner would search
+   for them, and has a section "Compared with the vendor's driver": what each does and does not do, measured where we can, and
+   when to stay with the vendor's.
 
 When something is retired, the same session moves it to `dist/retired/`, adds its row, and marks its
 `FIXES.md` entry RETIRED at the top. A build that replaces a published one updates every md5 that

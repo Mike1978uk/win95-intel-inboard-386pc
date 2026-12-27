@@ -1,0 +1,27 @@
+mixer 0: BlueSCSI dock sound
+wave 0: BlueSCSI dock sound
+ok    Windows lists our mixer
+ok    our wave device leads to our mixer
+ok    opens
+ok    has a speakers line
+      "Volume Control" sources 1 controls 2
+ok    lists all controls
+      control 0 "Volume" 0..65535
+      control 1 "Mute" 0..1
+ok    main volume and mute
+ok    has a source line
+      "Wave"
+      control 2 "Volume" 0..65535
+      control 3 "Mute" 0..1
+ok    wave volume and mute
+ok    reads the main level
+      main 65535 65535 mute 0
+ok    sets the main level
+ok    reads the same back, left and right
+ok    one value sets both sides
+ok    mutes
+ok    a program's own volume shows on the Wave slider
+ok    and the slider shows in the program
+ok    refuses a control it does not have
+ok    put back as it was
+PASS

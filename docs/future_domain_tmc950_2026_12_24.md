@@ -77,3 +77,20 @@ His knowledge, not checked here except where stated.
 - Simon's BIOS is **v8.2** (MSD, 2026-09-30).
 - 32-bit moves: Linux's driver for this family has them as a build option (`FAST32`,
   [seagate.c](https://github.com/torvalds/linux/blob/v2.6.12/drivers/scsi/seagate.c)). It does not say which cards were tried.
+
+## Simon's card, FDPROBE report (2026-12-27)
+
+BIOS v8.2 (6,144 bytes, checksum right) at DE00; one disk at ID 1.
+
+| us/byte | Byte | Word | Dword |
+|---|---|---|---|
+| The window alone | 1.415 | 1.171 | 1.073 |
+| Reading the disk | 1.416 | 1.387 | 1.294 |
+
+- Every byte right at all three widths, so 32-bit moves work on a real card: 9 % less time than bytes from the disk.
+- The disk disconnects and its data is right after it. The interrupt test says nothing: request line 5 was already up before it (20 -> 20).
+- Device Manager: DE000-DFFFF, interrupt 5, no conflicts. So the address was not the fault; the safe-list line is the lead. Sent to Simon 2026-12-27.
+- Their Windows 3.11 driver (Future/CAM 1.01.01) finds the card but reports interrupt 00 and does not load.
+
+Left before 86Box: the 1 KB of RAM at 1800h, a run without our interrupt 9 change, a start from the card's BIOS on master, a machine without the
+card unchanged, the BIOS image offered to the ROM collection, the owner's hands-on check.
