@@ -556,6 +556,11 @@ when it is later than the page's last commit. Run it at the end of every session
 paths: re-read the page against the work, fix it, and update the date (a page reviewed with nothing to
 change just gets the new date). Add a new page's source paths to `SOURCES` when the page is created.
 
+**A review reads the page as a first-time visitor, not only its facts** (owner, 2026-12-27: a fact check passed the BlueSCSI and
+wallpaper pages, both out of date in shape, one leading with a picture no longer in use). First screen: what it is, does it work, does it apply
+to me, how do I get it. Dated narrative goes to `docs/<topic>_history.md`. List every page and say read or not read. Pictures come from
+the machine itself (`tools/winlist/SHOT.EXE`), with product numbers left out.
+
 ### Names
 
 - **Plain English first, internal name in brackets.** "Floppy drive-size fix (`FD08FIX.COM`)", never
