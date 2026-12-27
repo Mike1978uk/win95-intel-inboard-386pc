@@ -60,6 +60,26 @@ after three tries it goes on once a minute; a dock whose network is in use is no
 | `replug4`: the move to the wire announced to the LAN | 7 s ([log](dock_reset_replug4.txt)) | 3 s |
 
 The 3Com card kept answering, so the 5160 was running throughout. The quiet spell was the LAN still sending to the Wi-Fi side: a gratuitous ARP ended it.
-**Not yet tested: pulling the plug and putting it back on this firmware,** and the once-a-minute tries.
+Not tested: the once-a-minute tries.
+
+## The owner's five pulls on `replug4`, and three faults
+
+[Log](dock_pulls_replug4.txt). The fourth was followed by the tray's reset; the fifth was made with a sound playing, which stopped and went on after the plug-in.
+
+| Pull | Came back |
+|---|---|
+| 1, 3, 5 | everything |
+| 2 | all but the printer port |
+| 4 | the network chip only, then nothing on the dock answered. The tray showed the wire (it had link), but no frame passed for 85 s, until the reset |
+
+| Fault | Cause | Fix | Proof |
+|---|---|---|---|
+| Silent dock left alone | The dock check read a hub that does not answer as the end of its ports | A hub that fails on port 1 is a silent dock: reset | PC replay: old code fails, new passes ([`dockwatch_test`](../../../tools/bluescsi/dockwatch_test/)). Not seen again on the dock yet |
+| Printer port missing | A transfer error damaged the adapter's configuration descriptor; TinyUSB does not check its length, so no driver took it | Checked and read again; and one reset at start-up or after a plug-in if a device is still missing | "arrived damaged, read again", then the port up, twice ([1](dock_resets_replug6_hang.txt), [2](dock_resets_replug7.txt)) |
+| BlueSCSI dead at the fifth USB restart since power-up | TinyUSB 0.21 claims one of the SDK's eight spin locks at every host start and never frees it. Automatic restarts count too | Claimed once (TinyUSB's master frees it) | `replug6` died at reset 5; `replug7` (.bin md5 `e3c6065b...`) passed 12 of 12, everything back each time |
+
+The dead BlueSCSI answered neither the network nor SCSI, its watchdog did not restart it, and Windows was sluggish. Switching off the dock and the
+BlueSCSI did not clear it, since other supplies fed it; everything off did. No crash was written to `err.txt`; why is not known.
+What silenced the dock in pull 4 is not known either: the dock, or the Pico's USB side.
 
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

@@ -1,0 +1,125 @@
+From 681a66dff062676751de932f53475cb110b984f1 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 27 Dec 2026 23:56:42 +0000
+Subject: [PATCH] Reset a silent dock, reread damaged descriptions
+
+A hub that never answers was taken for one with no more ports. A
+device missing at start-up or after a plug-in gets one dock reset.
+TinyUSB now rereads a configuration descriptor that arrives damaged.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 33 ++++++++++++++++---
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp |  7 ++++
+ 2 files changed, 36 insertions(+), 4 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 2b944d50..181fd5c6 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1761,14 +1761,17 @@ static void state_watch(uint32_t now)
+ // replug; only a disconnect this long is a real pull, which gives the dock its tries back.
+ #define HUB_GONE_MS     3000
+ #define HUB_TRIES       2
++#define HUB_SILENT_MS   2000        // a request that took this long to fail was never answered
+ #define HUB_LOW_SPEED   0x0200      // wPortStatus bit 9
+ static struct
+ {
+     uint32_t quiet_from, down_at;
+     uint16_t started;           // addresses started, one bit each, to see the bus change
+-    uint8_t hub, port, busy, stuck, down, checked;
++    uint32_t asked_at;
++    uint8_t hub, port, busy, stuck, down, checked, redo, dead;
+ } hk;
+ static uint8_t hk_tries;            // outside hk: a round's reset must not clear it
++static bool hk_fresh = true;        // started up or plugged in after a real pull, first round not yet done
+ static uint32_t hk_gone_at;         // when the port first read disconnected, 0 while connected
+ static volatile bool hk_asked;      // the host asked for a reset
+ static hub_port_status_response_t hk_st __attribute__((aligned(4)));
+@@ -1833,6 +1836,23 @@ static void hk_status_done(tuh_xfer_t *x)
+         hk_len += (uint8_t)snprintf(hk_line + hk_len, sizeof(hk_line) - hk_len, x->result == XFER_RESULT_SUCCESS
+                                     ? " %u.%u=%X%s" : " %u.%u=fail", hk.hub, hk.port, hk_st.status.value & 0x3FF,
+                                     x->result == XFER_RESULT_SUCCESS && hk_port_used(hk.hub, hk.port) ? "u" : "");
++    if (x->result == XFER_RESULT_SUCCESS) hk.redo = 0;
++    if (x->result != XFER_RESULT_SUCCESS && hk.port == 1)
++    {
++        // Every hub has a port 1, so this is the hub not answering, not the end of its ports. A quick
++        // failure can be one bad transfer and is asked again once.
++        if (!hk.redo && to_ms_since_boot(get_absolute_time()) - hk.asked_at < HUB_SILENT_MS)
++        {
++            hk.redo = 1;
++            hk.port = 0;
++            hk_next();
++            return;
++        }
++        dlog("Dock: hub %u does not answer", hk.hub);
++        hk.dead = hk.stuck = 1;
++        hk.hub = HUB_LAST + 1;      // ends the round
++        return;
++    }
+     if (x->result != XFER_RESULT_SUCCESS) hk.port = HUB_PORTS;     // past the hub's last port
+     else if (hk_st.status.connection && !(hk_st.status.value & HUB_LOW_SPEED)
+              && (!hk_port_used(hk.hub, hk.port) || !hk_st.status.port_enable) && !hk.stuck)
+@@ -1850,6 +1870,7 @@ static void hk_next(void)
+     {
+         if (++hk.port > HUB_PORTS || !tuh_mounted(hk.hub)) { hk.hub++; hk.port = 0; continue; }
+         hk.busy = 1;
++        hk.asked_at = to_ms_since_boot(get_absolute_time());
+         if (hub_port_get_status(hk.hub, hk.port, &hk_st, hk_status_done, 0)) return;
+         hk.busy = 0; hk.port--;     // control pipe busy: this port again next poll
+         return;
+@@ -1870,7 +1891,7 @@ static void hub_watch(uint32_t now)
+     if (!hcd_port_connect_status(0))
+     {
+         if (!hk_gone_at) hk_gone_at = now | 1;
+-        else if (now - hk_gone_at >= HUB_GONE_MS) { hk_tries = 0; hk_asked = false; s_port_here = false; }
++        else if (now - hk_gone_at >= HUB_GONE_MS) { hk_tries = 0; hk_asked = false; s_port_here = false; hk_fresh = true; }
+         memset(&hk, 0, sizeof(hk));
+         return;
+     }
+@@ -1897,11 +1918,15 @@ static void hub_watch(uint32_t now)
+         hk.hub = 0;
+         hk.checked = 1;
+         logmsg("Dock: hub ports (hub.port=status, u started):", hk_line);
++        bool fresh = hk_fresh, dead = hk.dead;
++        hk_fresh = false;
++        hk.dead = hk.redo = 0;
+         if (!hk.stuck) return;
+         hk.stuck = 0;
+         // A reset takes the network away too: not for one device among several while the host is using the
+-        // wire. With the network chip alone started, the reset is worth it.
+-        if (usb_eth_active() && (m & ((1u << HUB_FIRST) - 2) & ~(1u << usb_eth_daddr())))
++        // wire. With the network chip alone started, the reset is worth it; so it is just after start-up or a plug-in, when
++        // the wire has only just come back, and with a silent hub, when nothing on the dock works.
++        if (!fresh && !dead && usb_eth_active() && (m & ((1u << HUB_FIRST) - 2) & ~(1u << usb_eth_daddr())))
+         {
+             dlog("Dock: its network is in use, not resetting it");
+             return;
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index a99dc512..46066686 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -211,6 +211,7 @@ static void probe_port(uint8_t port)
+ #endif
+ 
+ extern "C" volatile uint32_t g_bufctrl_reclaimed, g_hcd_seq_errs, g_hcd_int_full, g_hcd_stop_stuck;
++extern "C" volatile uint32_t g_usbh_config_bad;
+ extern "C" uint8_t hcd_ctl_watchdog(uint32_t max_us);
+ 
+ // The dock is being reset on request (usb_dock.cpp): all the restarts again, counted from now
+@@ -267,6 +268,12 @@ extern "C" void usb_host_log_poll()
+             seq_last = g_hcd_seq_errs;
+             seq_at = now;
+         }
++        static uint32_t bad_last;
++        if (g_usbh_config_bad != bad_last)
++        {
++            ulog("USB: %lu device description(s) arrived damaged, read again", (unsigned long)(g_usbh_config_bad - bad_last));
++            bad_last = g_usbh_config_bad;
++        }
+         static uint32_t stuck_last;
+         if (g_hcd_stop_stuck != stuck_last)
+         {
+-- 
+2.56.0.windows.4
+

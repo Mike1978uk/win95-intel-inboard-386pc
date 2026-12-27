@@ -1,0 +1,226 @@
+[2274118ms] AX88772: detached after 16463 frames, 0 errors
+[2274118ms] USB 2: detached
+[2274118ms] USB 3: detached
+[2274118ms] Parallel: printer port detached
+[2274118ms] USB 4: detached
+[2274118ms] Serial: detached
+[2274118ms] USB 5: detached
+[2274118ms] Sound: detached after 0 packets, 0 failed
+[2274118ms] Wired Ethernet lost link: back to Wi-Fi
+[2274183ms] USB port: device disconnected
+[2284063ms] USB port: device connected, full speed
+[2285031ms] AX88772: chip code 10, PHY at 10
+[2285417ms] AX88772: 100 Mbit/s, full duplex
+[2285418ms] AX88772: MAC [mac], receiving
+[2285418ms] USB 1: attached 0B95:772A
+[2285418ms] AX88772: received 0 frames, 0 B, 0 errors; sent 0, 0 dropped, 0 waited
+[2285428ms] USB 1: config 1, 1 interface(s), 250 mA
+[2285604ms] USB: took back 1 buffer(s) left busy in 2219916 ms
+[2285969ms] USB 3: attached 067B:2305
+[2285971ms] USB 3: config 1, 1 interface(s), 100 mA
+[2286223ms] USB 4: attached 067B:2303
+[2286225ms] USB 4: config 1, 1 interface(s), 100 mA
+[2286479ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[2286479ms] USB 5: attached 0D8C:0105
+[2286481ms] USB 5: config 1, 4 interface(s), 500 mA
+[2286950ms] AX88772: link up
+[2286951ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[2286954ms] AX88772: link partner 4DE1
+[2286954ms] AX88772: 100 Mbit/s, full duplex
+[2288969ms] Parallel: printer port up, setting 1, status 80
+[2289226ms] Serial: PL2303 up, 9600 baud
+[2289479ms] Sound: unit 9 unmute done
+[2289480ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[2291517ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[2312210ms] USB 1: detached
+[2312210ms] AX88772: detached after 45 frames, 0 errors
+[2312211ms] USB 2: detached
+[2312211ms] USB 3: detached
+[2312211ms] Parallel: printer port detached
+[2312211ms] USB 4: detached
+[2312211ms] Serial: detached
+[2312211ms] USB 5: detached
+[2312211ms] Sound: detached after 22731 packets, 0 failed
+[2312211ms] Wired Ethernet lost link: back to Wi-Fi
+[2312563ms] USB port: device disconnected
+[2322148ms] USB port: device connected, full speed
+[2323205ms] AX88772: chip code 10, PHY at 10
+[2323592ms] AX88772: 100 Mbit/s, full duplex
+[2323592ms] AX88772: MAC [mac], receiving
+[2323592ms] USB 1: attached 0B95:772A
+[2323602ms] USB 1: config 1, 1 interface(s), 250 mA
+[2324142ms] USB: 1 data-sequence error(s) in 2324142 ms, transfer failed and retried by its driver
+[2324143ms] USB 3: attached 067B:2305
+[2324145ms] USB 3: config 1, 1 interface(s), 100 mA
+[2324397ms] USB 4: attached 067B:2303
+[2324407ms] USB 4: config 1, 1 interface(s), 100 mA
+[2324653ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[2324653ms] USB 5: attached 0D8C:0105
+[2324655ms] USB 5: config 1, 4 interface(s), 500 mA
+[2325124ms] AX88772: link up
+[2325125ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[2325128ms] AX88772: link partner 4DE1
+[2325128ms] AX88772: 100 Mbit/s, full duplex
+[2327401ms] Serial: PL2303 up, 9600 baud
+[2327653ms] Sound: unit 9 unmute done
+[2327654ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[2329683ms] Dock: hub 11 port 2 has a device that never started or was cut off (status 0103)
+[2329691ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[2329691ms] Dock: its network is in use, not resetting it
+[2345604ms] USB: took back 32 buffer(s) left busy in 60000 ms
+[2350102ms] USB 1: detached
+[2350102ms] AX88772: detached after 41 frames, 2 errors
+[2350102ms] USB 2: detached
+[2350102ms] USB 3: detached
+[2350102ms] USB 4: detached
+[2350102ms] Serial: detached
+[2350102ms] USB 5: detached
+[2350102ms] Sound: detached after 45179 packets, 0 failed
+[2350102ms] Wired Ethernet lost link: back to Wi-Fi
+[2350148ms] USB port: device disconnected
+[2360042ms] USB port: device connected, full speed
+[2361352ms] AX88772: chip code 10, PHY at 10
+[2361739ms] AX88772: 100 Mbit/s, full duplex
+[2361739ms] AX88772: MAC [mac], receiving
+[2361739ms] USB 1: attached 0B95:772A
+[2361749ms] USB 1: config 1, 1 interface(s), 250 mA
+[2362288ms] USB 3: attached 067B:2305
+[2362291ms] USB 3: config 1, 1 interface(s), 100 mA
+[2362543ms] USB 4: attached 067B:2303
+[2362545ms] USB 4: config 1, 1 interface(s), 100 mA
+[2362823ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[2362823ms] USB 5: attached 0D8C:0105
+[2362832ms] USB 5: config 1, 4 interface(s), 500 mA
+[2363271ms] AX88772: link up
+[2363271ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[2363274ms] AX88772: link partner 4DE1
+[2363274ms] AX88772: 100 Mbit/s, full duplex
+[2365288ms] Parallel: printer port up, setting 1, status 80
+[2365546ms] Serial: PL2303 up, 9600 baud
+[2365826ms] Sound: unit 9 unmute done
+[2365827ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[2367861ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[2384142ms] USB: 2 data-sequence error(s) in 60000 ms, transfer failed and retried by its driver
+[2389324ms] USB 1: detached
+[2389324ms] AX88772: detached after 55 frames, 0 errors
+[2389324ms] USB 2: detached
+[2389324ms] USB 3: detached
+[2389324ms] Parallel: printer port detached
+[2389324ms] USB 4: detached
+[2389324ms] Serial: detached
+[2389324ms] USB 5: detached
+[2389325ms] Sound: detached after 68674 packets, 0 failed
+[2389325ms] Wired Ethernet lost link: back to Wi-Fi
+[2389542ms] USB port: device disconnected
+[2399320ms] USB port: device connected, full speed
+[2400453ms] AX88772: chip code 10, PHY at 10
+[2400839ms] AX88772: 100 Mbit/s, full duplex
+[2400840ms] AX88772: MAC [mac], receiving
+[2400840ms] USB 1: attached 0B95:772A
+[2400850ms] USB 1: config 1, 1 interface(s), 250 mA
+[2402372ms] AX88772: link up
+[2402372ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[2403699ms] USB 11: control request unanswered for 2.5 s, given up
+[2405604ms] USB: took back 21 buffer(s) left busy in 60000 ms
+[2406199ms] USB 11: control request unanswered for 2.5 s, given up
+[2408700ms] USB 11: control request unanswered for 2.5 s, given up
+[2411200ms] USB 11: control request unanswered for 2.5 s, given up
+[2413700ms] USB 10: control request unanswered for 2.5 s, given up
+[2416200ms] USB 10: control request unanswered for 2.5 s, given up
+[2418701ms] USB 10: control request unanswered for 2.5 s, given up
+[2421201ms] USB 10: control request unanswered for 2.5 s, given up
+[2423701ms] USB 11: control request unanswered for 2.5 s, given up
+[2426201ms] USB 11: control request unanswered for 2.5 s, given up
+[2428702ms] USB 11: control request unanswered for 2.5 s, given up
+[2431202ms] USB 11: control request unanswered for 2.5 s, given up
+[2431202ms] Dock: hub ports (hub.port=status, u started): 9.1=fail 10.1=fail 11.1=fail
+[2433702ms] USB 1: control request unanswered for 2.5 s, given up
+[2436203ms] USB 1: control request unanswered for 2.5 s, given up
+[2438703ms] USB 1: control request unanswered for 2.5 s, given up
+[2441203ms] USB 1: control request unanswered for 2.5 s, given up
+[2443703ms] USB 9: control request unanswered for 2.5 s, given up
+[2446204ms] USB 9: control request unanswered for 2.5 s, given up
+[2448704ms] USB 9: control request unanswered for 2.5 s, given up
+[2451204ms] USB 9: control request unanswered for 2.5 s, given up
+[2453704ms] USB 1: control request unanswered for 2.5 s, given up
+[2456205ms] USB 1: control request unanswered for 2.5 s, given up
+[2458705ms] USB 1: control request unanswered for 2.5 s, given up
+[2461205ms] USB 1: control request unanswered for 2.5 s, given up
+[2463715ms] USB 1: control request unanswered for 2.5 s, given up
+[2466215ms] USB 1: control request unanswered for 2.5 s, given up
+[2468715ms] USB 1: control request unanswered for 2.5 s, given up
+[2471215ms] USB 1: control request unanswered for 2.5 s, given up
+[2473726ms] USB 1: control request unanswered for 2.5 s, given up
+[2476226ms] USB 1: control request unanswered for 2.5 s, given up
+[2478726ms] USB 1: control request unanswered for 2.5 s, given up
+[2481226ms] USB 1: control request unanswered for 2.5 s, given up
+[2483737ms] USB 1: control request unanswered for 2.5 s, given up
+[2486237ms] USB 1: control request unanswered for 2.5 s, given up
+[2487060ms] Dock: resetting it, asked by the host
+[2487060ms] USB 1: detached
+[2487060ms] AX88772: detached after 0 frames, 0 errors
+[2487060ms] USB 2: detached
+[2487060ms] Wired Ethernet lost link: back to Wi-Fi
+[2488323ms] USB port: device connected, full speed
+[2489587ms] AX88772: chip code 10, PHY at 10
+[2490502ms] AX88772: 100 Mbit/s, full duplex
+[2490502ms] AX88772: MAC [mac], receiving
+[2490503ms] USB 1: attached 0B95:772A
+[2490516ms] USB 1: config 1, 1 interface(s), 250 mA
+[2490690ms] USB: took back 1 buffer(s) left busy in 85085 ms
+[2490690ms] USB: 1 data-sequence error(s) in 106548 ms, transfer failed and retried by its driver
+[2491826ms] AX88772: link up
+[2491826ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[2493534ms] USB 3: control request unanswered for 2.5 s, given up
+[2493536ms] USB 3: attached 067B:2305
+[2493538ms] USB 3: config 1, 1 interface(s), 100 mA
+[2493539ms] AX88772: link partner 4DE1
+[2493540ms] AX88772: 100 Mbit/s, full duplex
+[2493840ms] USB 4: attached 067B:2303
+[2493842ms] USB 4: config 1, 1 interface(s), 100 mA
+[2494095ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[2494095ms] USB 5: attached 0D8C:0105
+[2494097ms] USB 5: config 1, 4 interface(s), 500 mA
+[2496535ms] Parallel: printer port up, setting 1, status 80
+[2496844ms] Serial: PL2303 up, 9600 baud
+[2497095ms] Sound: unit 9 unmute done
+[2497096ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[2499134ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[2509465ms] Sound: format 22050 Hz, 8-bit, 1 channel(s)
+[2515330ms] USB 1: detached
+[2515330ms] AX88772: detached after 51 frames, 0 errors
+[2515330ms] USB 2: detached
+[2515330ms] USB 3: detached
+[2515330ms] Parallel: printer port detached
+[2515330ms] USB 4: detached
+[2515330ms] Serial: detached
+[2515330ms] USB 5: detached
+[2515330ms] Sound: detached after 86908 packets, 0 failed
+[2515331ms] Wired Ethernet lost link: back to Wi-Fi
+[2515502ms] USB port: device disconnected
+[2517820ms] Sound: slow, 5000 ms, 2511 packets with 55367 samples, 0 empty
+[2524779ms] USB port: device connected, full speed
+[2525846ms] AX88772: chip code 10, PHY at 10
+[2526232ms] AX88772: 100 Mbit/s, full duplex
+[2526233ms] AX88772: MAC [mac], receiving
+[2526233ms] USB 1: attached 0B95:772A
+[2526243ms] USB 1: config 1, 1 interface(s), 250 mA
+[2526802ms] USB 3: attached 067B:2305
+[2526805ms] USB 3: config 1, 1 interface(s), 100 mA
+[2527055ms] USB 4: attached 067B:2303
+[2527057ms] USB 4: config 1, 1 interface(s), 100 mA
+[2527307ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[2527307ms] USB 5: attached 0D8C:0105
+[2527309ms] USB 5: config 1, 4 interface(s), 500 mA
+[2527765ms] AX88772: link up
+[2527765ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[2527768ms] AX88772: link partner 4DE1
+[2527769ms] AX88772: 100 Mbit/s, full duplex
+[2529806ms] Parallel: printer port up, setting 1, status 80
+[2530059ms] Serial: PL2303 up, 9600 baud
+[2530307ms] Sound: unit 9 unmute done
+[2530308ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[2532345ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[2550689ms] USB: took back 29 buffer(s) left busy in 60000 ms
+[2562405ms] Sound: format 22050 Hz, 8-bit, 1 channel(s)
+[2562483ms] Sound: format 22050 Hz, 8-bit, 1 channel(s)

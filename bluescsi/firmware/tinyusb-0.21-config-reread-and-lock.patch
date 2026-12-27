@@ -1,0 +1,71 @@
+diff --git a/src/host/usbh.c b/src/host/usbh.c
+index de53bfd..e649b17 100644
+--- a/src/host/usbh.c
++++ b/src/host/usbh.c
+@@ -1839,6 +1839,25 @@ static void enum_new_device(hcd_event_t *event) {
+   usbh_defer_func_ms_async(ENUM_DEBOUNCING_DELAY_MS, enum_delay_async, ENUM_AFTER_DEBOUNCING_DELAY);
+ }
+ 
++// A transfer error can cut the configuration descriptor short while its transfer reports success. The buffer then
++// ends in bytes of an earlier descriptor, no driver knows the interfaces, and the device is configured but unused.
++#define ENUM_CONFIG_REREAD_MAX 3
++volatile uint32_t g_usbh_config_bad; // configuration descriptors that arrived damaged, logged by usb_host_log.cpp
++static uint8_t _config_reread;
++
++static bool enum_config_desc_whole(const uint8_t *desc, uint32_t got) {
++  const uint32_t total = tu_le16toh(tu_unaligned_read16(desc + offsetof(tusb_desc_configuration_t, wTotalLength)));
++  if (got < total || desc[1] != TUSB_DESC_CONFIGURATION) {
++    return false;
++  }
++  uint32_t pos = desc[0];
++  if (pos < sizeof(tusb_desc_configuration_t) || pos >= total) {
++    return false;
++  }
++  const uint8_t first = desc[pos + 1];
++  return first == TUSB_DESC_INTERFACE || first == TUSB_DESC_INTERFACE_ASSOCIATION;
++}
++
+ // process device enumeration
+ static void process_enumeration(tuh_xfer_t *xfer) {
+   if (XFER_RESULT_FAILED == xfer->result) {
+@@ -2059,6 +2078,7 @@ static void process_enumeration(tuh_xfer_t *xfer) {
+       TU_ASSERT(total_len <= CFG_TUH_ENUMERATION_BUFSIZE,);
+ 
+       // Get full configuration descriptor
++      _config_reread = 0;
+       uint8_t const config_idx = (uint8_t) tu_le16toh(xfer->setup->wIndex);
+       TU_LOG_USBH("Get Configuration[%u] Descriptor\r\n", config_idx);
+       TU_ASSERT(tuh_descriptor_get_configuration(daddr, config_idx, _usbh_epbuf.ctrl, total_len,
+@@ -2068,6 +2088,15 @@ static void process_enumeration(tuh_xfer_t *xfer) {
+ 
+     case ENUM_SET_CONFIG: {
+       uint8_t config_idx = (uint8_t) tu_le16toh(xfer->setup->wIndex);
++      if (!enum_config_desc_whole(_usbh_epbuf.ctrl, xfer->actual_len)) {
++        g_usbh_config_bad++;
++        if (_config_reread < ENUM_CONFIG_REREAD_MAX) {
++          _config_reread++;
++          TU_ASSERT(tuh_descriptor_get_configuration(daddr, config_idx, _usbh_epbuf.ctrl, tu_le16toh(xfer->setup->wLength),
++                                                     process_enumeration, ENUM_SET_CONFIG),);
++          break;
++        }
++      }
+       if (tuh_enum_descriptor_configuration_cb(daddr, config_idx, (const tusb_desc_configuration_t*) _usbh_epbuf.ctrl)) {
+         TU_ASSERT(tuh_configuration_set(daddr, config_idx+1u, process_enumeration, ENUM_CONFIG_DRIVER),);
+       } else {
+diff --git a/src/portable/raspberrypi/rp2040/rp2040_usb.c b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+index 83ac48e..9926d3d 100644
+--- a/src/portable/raspberrypi/rp2040/rp2040_usb.c
++++ b/src/portable/raspberrypi/rp2040/rp2040_usb.c
+@@ -101,7 +101,11 @@ void rp2usb_init(void) {
+ 
+   TU_LOG2_INT(sizeof(hw_endpoint_t));
+ 
+-  critical_section_init(&rp2usb_lock);
++  // Claimed once: every host restart runs this, and a lock claimed each time and never given back uses up the
++  // SDK's eight, which halts the chip.
++  if (!critical_section_is_initialized(&rp2usb_lock)) {
++    critical_section_init(&rp2usb_lock);
++  }
+ }
+ 
+ void __tusb_irq_path_func(rp2usb_reset_transfer)(hw_endpoint_t *ep) {
