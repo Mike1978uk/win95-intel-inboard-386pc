@@ -72,7 +72,7 @@ the DOS driver, so a symmetric error in one path cannot hide itself.
   ECP detection. With the **DOS** driver the same switch set autodetects to
   `ECP Read` / `ECP Write`. What the Windows miniport settles on here is
   unmeasured — do not assume SPP, and do not assume ECP.
-- Throughput is not measured. Working and fast are separate claims.
+- Throughput with the shipped switch line is not measured; for `/fe` see below.
 - Tested on one machine, one bridge (Shuttle EPAT), one drive (Matsushita
   LS-120 COSM 04) at `0x378`.
 

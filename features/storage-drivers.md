@@ -2,15 +2,15 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with six devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
-Last checked against the work: 2026-12-24
+Last checked against the work: 2026-12-27
 
-**Status:** mixed, per item below. The T130B and LS-120 drivers are shipped; our own T130B driver (`T130X.MPD`) is a preview.
+**Status:** mixed, per item below. The T130B and LS-120 drivers are shipped, and so is our own T130B driver (`T130X.MPD`).
 
 ## Download and install
 
 | File | Made by | What it is | How to install |
 |---|---|---|---|
-| [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | Ours | Our own interrupt-driven T130B SCSI driver (preview) | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Card on IRQ 3. Replaces Trantor's driver below; use one or the other |
+| [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | Ours | Our own interrupt-driven T130B SCSI driver (shipped) | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Card on IRQ 3. Replaces Trantor's driver below; use one or the other |
 | [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) | Adaptec's driver, unchanged; install files edited by us | Adaptec's own T130B driver with install files for an XT | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Use `T130-XT-IRQ3.INF` with the card jumpered to IRQ 3, or `T130-XT.INF` if no IRQ is free (slower, polled). Put only one of the two INFs beside `T130.MPD` |
 | [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) | Imation's driver, one byte patched by us so it probes only the master drive; install file edited by us | Imation's LS-120 SuperDisk driver for the parallel port, set up for an XT | Change `PORT=0x378` in the INF if your port differs. Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart, choosing *Imation SuperDisk Drive - Parallel Port* |
 | [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, 3 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
@@ -27,7 +27,7 @@ An XT has an 8-bit bus, one interrupt controller with every line taken, and DMA 
 | Piece | What it does | Status |
 |---|---|---|
 | Trantor T130B SCSI card (`drivers/trantor_t130b/`) | Adaptec's own Windows 95 driver (`T130.MPD`), unaltered, with an install file edited for this machine: polling (no interrupt line free), then a variant that uses IRQ 3 | Shipped; real machine |
-| Own T130B driver (`T130X.MPD`, `drivers/t130b_mpd/`) | Replaces Trantor's driver so the BlueSCSI network adapter works; interrupt-driven, no polling. A Zip at ID 3 waits on IRQ 3 while it seeks: 13 % more CPU for programs during Zip use ([capture](../docs/captures/2026-12-21_t130x_waits/README.md)). Disk requests of 64 KB since 2026-12-23: large reads 285 -> 410 KB/s ([capture](../docs/captures/2026-12-23_t130x_large_requests/README.md)) | Preview; real machine |
+| Own T130B driver (`T130X.MPD`, `drivers/t130b_mpd/`) | Replaces Trantor's driver so the BlueSCSI network adapter works; uses IRQ 3, but BlueSCSI disk and network waits under 100 us are still polled. A Zip at ID 3 waits on IRQ 3 while it seeks: 13 % more CPU for programs during Zip use ([capture](../docs/captures/2026-12-21_t130x_waits/README.md)). Disk requests of 64 KB since 2026-12-23: large reads 285 -> 410 KB/s ([capture](../docs/captures/2026-12-23_t130x_large_requests/README.md)) | Shipped; real machine |
 | LS-120 SuperDisk on the parallel port (`dist/ls120_vendor/`) | The vendor's own driver, with its probe switches set in the install file | Shipped; real machine |
 | Parallel-port LS-120 in 86Box | Emulator model of the drive and its parallel-port bridge, merged upstream (86Box PR #8010) | Merged 2026-09-21 |
 | MicroSolutions BackPack CD-ROM (`drivers/microsolutions_backpack/`) | Parallel-port CD-ROM drive; reverse-engineered from its DOS driver and modelled in 86Box (PR #8012) | Emulator only; merged |
@@ -56,13 +56,13 @@ The T130B is an 8-bit ISA SCSI card with no DMA, so the machine's DMA limits can
 
 Trantor's driver reads a block the SCSI chip never finished, so short replies arrive as stale bytes; disks never showed it because sectors fill whole blocks. Every network packet from the BlueSCSI was lost. Plan and history: [`docs/t130b_miniport_plan.md`](../docs/t130b_miniport_plan.md).
 
-What `T130X.MPD` does: block transfers only where the length is certain (since 2026-12-17 also the USB dock's sound and printer data, since 2026-12-24 files sent to the BlueSCSI: 1 MB in 11 s, was 98 s, [capture](../docs/captures/2026-12-24_dock_sound_4k/README.md)), byte transfers otherwise; interrupts on IRQ 3 and reselection (a target reconnecting when it has data) instead of polling.
+What `T130X.MPD` does: block transfers only where the length is certain (since 2026-12-17 also the USB dock's sound and printer data, since 2026-12-24 files sent to the BlueSCSI: 1 MB in 11 s, was 98 s, [capture](../docs/captures/2026-12-24_dock_sound_4k/README.md)), byte transfers otherwise; interrupts on IRQ 3 and reselection (a target reconnecting when it has data) for long waits; BlueSCSI and network waits under 100 us are still polled.
 
 - On the real machine, 2026-12-03: short reads exact, writes of 1, 3 and 8 sectors read back exact, first clean network frame answered in 28.8 ms; an empty network poll took about 12 ms where Trantor's driver took about 139 ms ([capture](../docs/captures/2026-12-03_t130x_card/README.md)).
 - Frame reads of about 2.9 KB: 10.7-14 ms in block mode against 170-208 ms by byte transfers; about 190 KB/s against about 16 KB/s ([capture](../docs/captures/2026-12-04_blk2_card/README.md)).
 - Interrupt and reselection path: tested in 86Box with a target that disconnects. On the real machine the BlueSCSI never disconnects, so that path behaved as before ([captures](../docs/captures/2026-12-04_t130x_stage2_card/)).
 
-Not tested: a real target that disconnects, Zip, Jaz or CD on the new driver, long soak.
+Since then, on the real machine: the MO disconnects and reselects ([capture](../docs/captures/2026-12-21_t130x_waits/README.md)), and Zip, Jaz, MO and CD reads on 64 KB requests had all bytes right ([done list](../docs/worklist_done.md)). Not tested: long soak.
 
 ### DOS SCSI driver for the T130B (`T130ASPI.SYS`)
 

@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Preview. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-24 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
+**Status:** Shipped; in daily use on the 5160. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-24 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
 and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
 If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 
@@ -57,7 +57,7 @@ Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md
 | File | What it is |
 |---|---|
 | `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0092` (`bluescsi/firmware/`), USB host build `mem1`: dock sound keeps playing while a page prints. With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
-| `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %). 2026-12-21 build (md5 `e201082a`, commit `a28ddaf8`): a Zip at SCSI ID 3 that is slow to answer is resumed by IRQ 3 instead of polled, so programs keep 62.9 % of idle CPU during Zip use, was 55.7 % ([capture](../../docs/captures/2026-12-21_t130x_waits/README.md)). 2026-12-23 build (md5 `dff6a738`, commit `35a60ebf`): disk requests of 64 KB, was 4 KB; large reads 285 -> 410 KB/s ([capture](../../docs/captures/2026-12-23_t130x_large_requests/README.md)). 2026-12-24 build (md5 `37be00c4`): files sent to the BlueSCSI go in blocks, 1 MB of firmware in 11 s, was 98 s ([capture](../../docs/captures/2026-12-24_dock_sound_4k/README.md)). During its trial a CD-RW went missing on one start, cause unknown, not seen again; if a drive goes missing, power it off and on |
+| `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %). 2026-12-21 build (md5 `e201082a`, commit `a28ddaf8`): a Zip at SCSI ID 3 that is slow to answer is resumed by IRQ 3 instead of polled, so programs keep 62.9 % of idle CPU during Zip use, was 55.7 % ([capture](../../docs/captures/2026-12-21_t130x_waits/README.md)). 2026-12-23 build (md5 `dff6a738`, commit `35a60ebf`): disk requests of 64 KB, was 4 KB; large reads 285 -> 410 KB/s ([capture](../../docs/captures/2026-12-23_t130x_large_requests/README.md)). 2026-12-24 build (md5 `37be00c4`): files sent to the BlueSCSI go in blocks, 1 MB of firmware in 11 s, was 98 s ([capture](../../docs/captures/2026-12-24_dock_sound_4k/README.md)). A CD-RW went missing on two starts, both after driver trials with heavy disk use, cause unknown; if a drive goes missing, power it off and on |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
 | `DNTRAY.EXE` | tray icon: network, sound, headset and updates in one menu (below) |

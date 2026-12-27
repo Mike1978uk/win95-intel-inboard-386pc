@@ -14,7 +14,7 @@ so it plays correct sound on this machine.
 4. **Type** the path to this folder. Do not use Browse.
 5. Finish the wizard.
 
-Notes: Browse defaults to `A:\`, this machine has no floppy controller installed, and that read never
+Notes: Browse defaults to `A:\`; on a machine with no floppy controller that read never
 returns (issue #3).
 
 ## Remove
@@ -61,10 +61,12 @@ asks for 1 MB. Root cause and measurement in `FIXES.md` and issue #5.
 
 | file | | md5 |
 |---|---|---|
-| `SBPRO-XT.INF` | generated from OSR1 `WAVE.INF` | `d8f8d1025c9027954dfa3a0a3c1bb67b` |
+| `SBPRO-XT.INF` | generated from OSR1 `WAVE.INF` | `62af4145477e5e503a3d3250c83148dc` (raw download, LF) |
 | `MSSBLST.VXD` | **patched** — `maxPhys` 16 MB → 1 MB | `dcf32b4a7d8dbcc47e659847742417b6` |
 | `MSSBLST.DRV` | stock, unmodified | `832370426db9827742fb13e5aa838697` |
 | `MSOPL.DRV` | stock, unmodified | `628634f75fee940a4ab7ca6b85abbaed` |
+
+A Windows checkout of the repository gives the INF CRLF line endings: md5 `1519173b780a97b2b3f5d49981752979`.
 
 ## How the INF was produced
 

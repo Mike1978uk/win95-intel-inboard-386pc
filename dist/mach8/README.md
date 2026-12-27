@@ -113,7 +113,8 @@ pixels would carry the colour the driver looks for. Magenta (255 0 255) is alway
 
 ## Measured
 
-M8BENCH, 36 drawing tests, on the 5160: the shipped build (`m8x52.drv`, 2026-12-03) against `m8x45.drv`
+M8BENCH, 36 drawing tests, on the 5160. The shipped 2026-12-20 build against the one before it (`M8X59`): pixels identical in every test, 0.976
+times its speed ([worklist_done.md](../../docs/worklist_done.md)). The 2026-12-03 build (`m8x52.drv`) against `m8x45.drv`
 (2026-12-02), pixels identical in all 36, 0.975 times the speed (geometric mean) in one run: five tests faster,
 four slower, `mem_to_mem` 0.29 (its known slow mode), the rest 0.93 to 1.28
 ([bench_vs_x45i.txt](../../docs/captures/2026-12-03_x52_card/bench_vs_x45i.txt)). FB16CHK: 0 pixels differ.

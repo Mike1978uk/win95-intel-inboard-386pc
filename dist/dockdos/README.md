@@ -78,7 +78,7 @@ the same way.
 Windows counterparts:
 
 - Printer: [`../bsmon/`](../bsmon/), the `DOCK:` print port.
-- COM2 for Windows 95: in development.
+- COM2 for Windows 95: `DOCKCOM.VXD`, source in [`drivers/daynaport/`](../../drivers/daynaport/); not yet in `dist/`.
 
 ## Remove
 
