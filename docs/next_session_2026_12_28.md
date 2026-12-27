@@ -39,13 +39,11 @@ Branch `tmc950-pr` (`8c1211a7f`, on master of 12-27, 1 KB RAM added; local: the 
   (`docs/captures/2026-12-27_tmc950_bed/sgtest_master_ram.txt`).
 - Left: start from the card's own BIOS on this build; a machine without the card unchanged, and other video cards (G2, G11); attach from Settings
   (G3) and the owner's hands-on check (G10); BIOS image offered to the ROM collection; wording approved. Then tell Vortex.
-- Wait for Simon's safe-list result first (owner, 12-27). In `vm_tmcpr` start with `menudefault=OFFLINE`: the network warning stops start-up programs.
+- Simon's safe-list result is in: cured on the real 5150 (12-27 evening), so this can go ahead. In `vm_tmcpr` start with `menudefault=OFFLINE`: the network warning stops start-up programs.
 
 ## 3. Waiting on the owner
 
-- [ ] Published Windows image, safe-list line: noted on the front page, the Windows 95 page and the release page (owner, 12-27). Left: the line itself in the next image; Simon (Cimon) to confirm it cures his.
-  When he answers: add the SCSI report and its result to his entry (cimonvg) in `features/contributors.md`, the result to `docs/ios_safelist_howto.md`, and thank him.
-  Public notes name him as Simon (Cimon)
+- [ ] Published Windows image, safe-list line: noted on the front page, the Windows 95 page and the release page (owner, 12-27). Simon (Cimon) confirmed it cures his (12-27). Left: the line itself in the next image; replies to Simon and Ray to send, `docs/draft_replies_2026_12_27b.md`.
 - Brother M-1009 printer entry: **keep it** (owner, 12-27)
 - [ ] Upstream offers and their wording (86Box, BlueSCSI `bluescsi/firmware/upstream/PR_DRAFT.md`): owner reviews once he is happy it works and Simon's latest result is in
 - [ ] MicroWeb+ on screen; graphics trip before the Mach32 arrives (X45, B2-B5, X50/X51, X18/X31, X30)

@@ -1,0 +1,36 @@
+# Replies, 2026-12-27 (evening)
+
+Drafts, not sent. The first three replies of the day are in [draft_replies_2026_12_27.md](draft_replies_2026_12_27.md).
+
+## Simon
+
+```
+Hi Simon,
+
+That is great news, thank you for trying it and for the pictures. Your Performance page now says 32-bit for both the file system and virtual memory, so Windows is using its own driver for your SCSI disk and no longer going through DOS.
+
+Yes, please do write it up on vcfed.org. You found it on a real 5150, and it can catch anyone with an Inboard and a Windows disk driver. The short version is: add inbrdpc.sys under [SafeList] in C:\WINDOWS\IOS.INI and restart. The longer explanation is here if you want to link to it:
+https://github.com/Mike1978uk/win95-intel-inboard-386pc/blob/master/docs/ios_safelist_howto.md
+The line was missing from the Windows image I published, so that one was my fault. It will be in the next image.
+
+One small question: the IOS log you sent still names INBRDPC. I think it is left over from before you changed the file. Could you look at the date on C:\WINDOWS\IOS.LOG and tell me?
+
+You are right about the Adaptec 6260. I looked it up in Adaptec's own data sheet: its DMA is 8-bit only, and it can also do ordinary transfers 8 bits at a time. The address pins are fine too. It uses only the first ten, and they are all on an 8-bit slot. The difficulty is the card around the chip. On the AHA-1520 the DMA jumpers go to the longer 16-bit part of the slot, so a 5150 can't reach them. Of its interrupts (9, 10, 11 and 12) only 9 reaches an 8-bit slot, where it is called 2. So I would try it without DMA, on interrupt 9. I have not checked whether the Windows driver can work 8 bits at a time. Do you have one of these cards, and which model is it?
+
+Good luck with Winstone 96. I would like to know if it gets past 1-2-3 now that the disk is right.
+
+Thanks again for all your help with this,
+Mike
+```
+
+## Ray (SIV)
+
+```
+Hi Ray,
+
+There is no wallpaper to remove. Our own display driver paints the desktop background itself, so Windows is not holding a picture for it. I have not run V5.90 yet.
+
+Mike
+```
+
+Checked on the 5160: Windows' setting still names `DXTWALL.BMP`, but that file is not on the disk, so nothing is loaded.

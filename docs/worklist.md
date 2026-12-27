@@ -85,7 +85,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
 - [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
 - [ ] **Mach32 card: Graphics Ultra+ bought (owner, 12-26)** *local* - an upgrade; the Mach8 gets finished first, starting with items both cards share. Registers compared and a first-day DOS test ready (`tools/m32day1`). Own driver only if that test shows a gain over ATI's `atim32.drv`. Next, in the bed: `atim32.drv` falls back to VGA; pick the Mach32 in Display Properties, then ATI's `INSTALL.EXE`. Bus mouse: owner undecided. -> docs/mach32_groundwork_2026_12_26.md
-- [ ] **Windows driver for the Future Domain TMC-950 (Simon's SCSI card; owner, 12-24)** *local* - Simon's "Init Failure" reproduced 12-27 in a copy of their PC: one line missing from `IOS.INI`; they are to try it. Our own driver agreed 12-27, with what the T130B's does, BlueSCSI network included. Card to 86Box after Simon's `FDPROBE` report (branch `tmc950-pr`), then tell Vortex. -> docs/future_domain_tmc950_2026_12_24.md, docs/simon_5150_bed.md
+- [ ] **Windows driver for the Future Domain TMC-950 (Simon's SCSI card; owner, 12-24)** *local* - Simon's "Init Failure" reproduced 12-27 in a copy of their PC: one line missing from `IOS.INI`; added on the real 5150, their disk now runs 32-bit (12-27). Next: card to 86Box (branch `tmc950-pr`), tell Vortex, then our own driver with what the T130B's does, BlueSCSI network included. -> docs/future_domain_tmc950_2026_12_24.md, docs/simon_5150_bed.md
 - [ ] **Coverage and feedback (owner, 12-27)** *local* - one known user of our Windows 95 besides the owner (Simon, 5150); 23 downloads of the two 08-24 images. YouTube coverage once the current set is stable, tested and upstream.
 - [ ] **Published Windows image lacks the `inbrdpc.sys` safe-list line (12-27)** *local* - every 32-bit disk driver is refused until it is added by hand. Noted beside the downloads on the front page and the Windows 95 page 12-27 (owner); and on the release page; left: the line itself in the next image. -> docs/ios_safelist_howto.md
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
@@ -106,7 +106,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 ## Storage and peripherals
 
 ### SCSI card and T130X driver
-- [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen.
+- [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
 
 - [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect). Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card. NDIS done (done list). Left: bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
 
@@ -191,7 +191,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Later
 
-- [ ] **Winstone 96 for Simon** (*local*) - his set-up came 12-24: the Windows SCSI driver fails to start, so his disk runs through DOS. Reply with checks sent 12-24; wait for his answer.
+- [ ] **Winstone 96 for Simon** (*local*) - the Windows SCSI driver now starts (12-27), so the disk no longer runs through DOS. They will run it again; wait for the result.
 - [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 - [ ] **#57 Background I/O cost (from #59)** - IDLECOST nolan, noext, tick, three runs each against the 11-06 base. -> docs/captures/2026-11-06_noagent/
 - [ ] **#57 BIOS at F0000 in the L1 (from #59)** - CTCHIP 1001h:1 = &10000011 (back up CPUSET.BAT), IDLECOST f0cache vs base, timed DIR /S.

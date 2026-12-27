@@ -22,6 +22,7 @@ He measured it in 86Box before it was ever tried here.
 
 `Init Failure` alone is not proof: the `IOS.LOG` line naming `INBRDPC` is. Reproduced with and without the line, nothing else changed:
 [captures/2026-12-27_simon_init_failure](captures/2026-12-27_simon_init_failure/README.md).
+Confirmed the same day on a real IBM 5150 by Simon (Cimon): with the line added, his Future Domain SCSI disk went from DOS mode to 32-bit.
 
 **Try, in this order:** add the line ([Doing it](#doing-it)) and restart; read `IOS.LOG` again; if it now names another driver, that one is the next cause
 ([the ASPI variant](#the-aspi-variant-which-is-a-different-mechanism)); if it no longer names anything and the driver still fails, check the card's
