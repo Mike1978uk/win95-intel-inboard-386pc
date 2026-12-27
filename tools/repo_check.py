@@ -8,9 +8,10 @@ Run from the repo root:  python tools/repo_check.py [--issues]
 3. Every file under dist/retired/ is retired: no FIXES.md download link
    points into it without a "RETIRED" heading above it.
 4. Each features/ page against the source it describes (SOURCES below): a page
-   whose newest source commit is newer than the page's last
-   commit, or than its "Last checked against the work: YYYY-MM-DD" line,
-   is reported STALE. Review the page, then update that line.
+   whose newest source commit is newer than its "Last checked against the
+   work: YYYY-MM-DD" line (or, without one, than its last commit) is reported
+   STALE, and so is one not checked for MAX_AGE days. An edit to a page is not
+   a review of it. Review the page, then update that line.
 5. --issues: open issues whose first line is not a status block, or whose
    block is older than the newest comment (needs gh).
 """
@@ -76,6 +77,7 @@ for line in fixes.splitlines():
 SOURCES = {
     'bluescsi.md': ['bluescsi', 'drivers/bsmon', 'drivers/daynaport', 'drivers/t130b_aspi',
                     'drivers/t130b_mpd', 'dist/daynaport', 'dist/t130b_aspi', 'dist/tbget',
+                    'dist/bsmon', 'dist/docksnd', 'dist/dockdos', 'dist/comtest',
                     'docs/dock_serial_parallel_2026_12_11.md', 'docs/dock_ports_dos_and_com2_plan.md',
                     'docs/dock_sound_plan.md'],
     'storage-drivers.md': ['drivers/trantor_t130b', 'drivers/t130b_mpd', 'drivers/t130b_aspi',
@@ -84,7 +86,8 @@ SOURCES = {
     'xtide-driver.md': ['drivers/xtide_mpd', 'dist/xtide_mpd'],
     'mach8-driver.md': ['drivers/mach8_display', 'dist/mach8'],
     'directx.md': ['drivers/sbds', 'dist/directsound', 'dist/demos', 'dist/mach8'],
-    'wallpaper.md': ['tools/wallpaper'],
+    'wallpaper.md': ['tools/wallpaper', 'dist/mach8', 'drivers/mach8_display/src/bgpaint.h',
+                     'drivers/mach8_display/src/bglogo.h'],
     'system-fixes.md': ['vxd-patches', 'custom_vkd', 'dist/post-install-fixes', 'dist/shadram',
                         'dist/gpkey', 'FIXES.md'],
     'windows95-on-xt.md': ['FIXES.md', 'dist/havedisk-sbpro'],
@@ -93,6 +96,7 @@ SOURCES = {
     'retired.md': ['dist/retired'],
 }
 STALE_DAYS = 0
+MAX_AGE = 14
 
 
 def git(*args):
@@ -115,7 +119,10 @@ for page, paths in sorted(SOURCES.items()):
     if m:
         # Checked through the end of that day.
         checked = datetime.datetime.strptime(m.group(1), '%Y-%m-%d') + datetime.timedelta(days=1)
-        page_time = max(page_time, int(checked.timestamp()))
+        page_time = int(checked.timestamp())
+        age = (datetime.datetime.now() - checked).days
+        if age > MAX_AGE:
+            problems.append(f'STALE {rel}: not checked for {age} days')
     if int(src) - page_time > STALE_DAYS * 86400:
         since = datetime.datetime.fromtimestamp(page_time).strftime('%Y-%m-%d')
         n = git('rev-list', '--count', f'--since={page_time}', 'HEAD', '--', *paths)
