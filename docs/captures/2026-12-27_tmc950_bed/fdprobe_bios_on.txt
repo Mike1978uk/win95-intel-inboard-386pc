@@ -1,0 +1,21 @@
+FDPROBE 1, Future Domain TMC-950 card test
+CPU: 386 or later
+
+Card at DE00:0000, status register 00
+  first bytes: 55 AA 0C EB 31 46 75 74 75 72 65 20 44 6F 6D 61
+  BIOS 6144 bytes, checksum right
+    "1Future Domain Corp. V1.0008/18/9364/32IBM F1 BIOS"
+    "ATLAS SIM-950 "
+    "FDC ROM/CAM 950"
+    "FDC TMC-950"
+    "(C) 1993, 1994 FUTURE DOMAIN CORP%"
+    "SCSI ROM BIOS for 9C50/950 v8.5"
+
+The window itself, no drive involved:
+    bytes       0.066 us/byte
+    words       0.038 us/byte
+    dwords      0.026 us/byte
+
+Drives:
+
+Done.

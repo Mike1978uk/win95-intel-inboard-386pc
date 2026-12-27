@@ -58,8 +58,8 @@ His knowledge, not checked here except where stated.
 ## Order (owner agreed 2026-12-27)
 
 1. Get Windows' own `fd8xx.mpd` to start on his machine: his Resources page and jumpers, asked for 12-27.
-2. Meanwhile model the card in 86Box, which has none (its `src/scsi` list checked 2026-12-24). Proof of the model: Future Domain's v8.5 BIOS
-   and `fd8xx.mpd` both find a disk on it and read it right. It may be worth offering to 86Box.
-3. One DOS probe for Simon, one text file back, no disk writes: BIOS version, address, the driver's own card test, 8/16/32-bit moves on the
-   data window with times, the interrupt. First on the modelled card, then on the 5160, which has no such card.
+2. **Done 12-27:** the card is modelled in our 86Box fork. The v8.5 BIOS and `fd8xx.mpd` both find a disk on it and the data is right:
+   [captures/2026-12-27_tmc950_bed](captures/2026-12-27_tmc950_bed/README.md). It may be worth offering to 86Box once checked against his card.
+3. **Written 12-27, [`FDPROBE`](../tools/fdprobe/README.md), passes on the modelled card; to send to Simon.** One text file back, no disk writes: BIOS version, address, the driver's own card test, 8/16/32-bit moves on the
+   data window with times, the interrupt.
 4. Our driver, on that bed, then his machine. The model shows whether a driver works, not how fast it is on his card.

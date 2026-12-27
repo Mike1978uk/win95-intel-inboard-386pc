@@ -1,0 +1,22 @@
+FDPROBE 1, Future Domain TMC-950 card test
+CPU: 386 or later
+
+Card at DE00:0000, status register 00
+  first bytes: FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+  no BIOS at this address (off, or not fitted)
+
+The window itself, no drive involved:
+    bytes       0.064 us/byte
+    words       0.038 us/byte
+    dwords      0.026 us/byte
+
+Drives:
+  ID 0: type 00  "86Box   86B_HD01        3.50"
+    last block 0000FBFF, 512 bytes a block
+    read, waiting for every byte: right length
+    bytes       0.065 us/byte  every byte right
+    words       0.039 us/byte  every byte right
+    dwords      0.027 us/byte  every byte right
+    disconnects: yes (1), data right. Interrupt lines raised: IRQ 3   (00 -> 08)
+
+Done.
