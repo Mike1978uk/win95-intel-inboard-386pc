@@ -14,11 +14,12 @@ Test tune: `C:\WINDOWS\MEDIA\DOCKTUNE.WAV`. **On hold (owner): scanning and CD-R
    md5 `ac024c81...` with "Reset USB dock": the reset from the menu brings everything back in 7 s, network in 3 s.
    Test with the owner: pull the dock and plug it in three or four times, once with a sound playing. Then publish both in `dist/daynaport/`
    (still `find1` and the older tray). Way back: `C:\bs\P2H21_find1.uf2`, `C:\DAYNA\DNTRAY.BT1`. docs/captures/2026-12-27_dock_tests/README.md
-   Open: why the dock's printer port sometimes does not start.
+   Open: why the dock's printer port sometimes does not start. Owner: the printer is connected but switched off, which may be why. The port also came up
+   with status 80 in all three resets that evening, so compare several plug-ins with the printer off and on.
    **Then close #50's dock part:** the volume control passes on dock and headset; unplugging while Windows runs passes. Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
 2. **Tray: no Volume menu, and Bluetooth off when another output is chosen** (`DNTRAY.EXE` md5 `3c722007...`): passes, published. Left: default headset level in the firmware
    50 -> 75, as the 5160's `bluescsi.ini` has. A change made in
-   Control Panel is not seen by the tray, so Bluetooth stays on there. One headset call 31 s after a disconnect went unanswered; watch for it.
+   Control Panel is not seen by the tray, so Bluetooth stays on there. One headset call 31 s after a disconnect went unanswered: probably range, the owner was a floor away.
 3. **Split-request SCSI driver**, `drivers/t130b_mpd/build_cut16n/T130X.MPD` (md5 `7DFAB616...`): rollback armed, device list, network with the disk
    busy, every disk, the Jaz several times and once after its motor has stopped. If good, publish.
    docs/captures/2026-12-27_always_split_5160/README.md
@@ -42,9 +43,9 @@ Branch `tmc950-pr` (`8c1211a7f`, on master of 12-27, 1 KB RAM added; local: the 
 
 ## 3. Waiting on the owner
 
-- [ ] Release notes of the published Windows image: add the safe-list line; new image before any video
-- [ ] Is the Brother M-1009 printer entry still wanted?
-- [ ] Other fork fixes to offer 86Box; wording of the BlueSCSI offer (`bluescsi/firmware/upstream/PR_DRAFT.md`)
+- [ ] Published Windows image, safe-list line: owner is open to instructions for the current image or a new image. Draft the instructions first; he approves the wording
+- Brother M-1009 printer entry: **keep it** (owner, 12-27)
+- [ ] Upstream offers and their wording (86Box, BlueSCSI `bluescsi/firmware/upstream/PR_DRAFT.md`): owner reviews once he is happy it works and Simon's latest result is in
 - [ ] MicroWeb+ on screen; graphics trip before the Mach32 arrives (X45, B2-B5, X50/X51, X18/X31, X30)
 
 ## 4. Unmanned, in the owner's order (12-27)
