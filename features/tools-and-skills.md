@@ -2,7 +2,7 @@
 
 The IBM 5160 is a 1983 design; this one carries upgrades from every decade since, up to a BlueSCSI that gives it USB, a standard that arrived over a decade after the machine. Testing on it is still slow: a bad driver hangs it and leaves no log. These are the tools that let the work be done from a modern PC: run programs and copy files on the real machine remotely, read its memory and ports, test changes in emulator test beds first, and keep the method written down.
 
-Last checked against the work: 2026-12-13
+Last checked against the work: 2026-12-27
 
 **Status:** In daily use for this project. The DOS agent binaries are published; the scripts are in the repo and assume this project's folder layout and machines.
 
@@ -27,6 +27,7 @@ Debugging a driver on a real XT means every try costs a floppy or CF-card swap, 
 | Emulator test beds and launcher (`tools/bed_launch.ps1`) | Starts one 86Box VM with pre-flight checks (refuses to launch rather than let Windows raise a dialog, and refuses a bed with leftover start-up fixtures); window scale, log capture, optional automation socket | [`tools/bed_launch.ps1`](../tools/bed_launch.ps1) | Partly: Windows and PowerShell; paths are ours |
 | Driver test cycle (`tools/m8_card_cycle.ps1`) | One call per iteration on the real machine: install a display driver under its own name, reboot unattended, wait for it to go idle, run the benchmark, fetch the log and compare with a reference run | [`tools/m8_card_cycle.ps1`](../tools/m8_card_cycle.ps1) | Method yes, script no |
 | Repo checker (`tools/repo_check.py`) | Read-only: every `dist/` folder has a README and is listed; every md5 in those READMEs matches a file; retired files are not linked as live; with `--issues`, open issues carry a current status | [`tools/repo_check.py`](../tools/repo_check.py) | Yes: `python tools/repo_check.py` from the repo root |
+| Screen grabber and window list (`SHOT.EXE`, `WINLIST.EXE`) | `SHOT` saves the screen or the front window as a BMP, however slow the video card; `WINLIST` lists windows and presses their buttons. They took [the pictures of the 5160](windows95-on-xt.md#on-the-real-machine) | [`tools/winlist/`](../tools/winlist/) | Yes: any Windows 95 PC, no runtime files needed |
 | Boot menu (`tools/bootmenu/`) | `CONFIG.SYS`/`AUTOEXEC.BAT` with FULL, LEAN, OFFLINE and SAFE choices | [`tools/bootmenu/`](../tools/bootmenu/) | Yes: copy the files |
 | Host tools list | Compilers, disassemblers and utilities installed for the work, each with its limits | [`docs/host_tools.md`](../docs/host_tools.md) | Reference |
 

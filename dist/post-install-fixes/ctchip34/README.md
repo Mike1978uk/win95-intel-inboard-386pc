@@ -4,14 +4,14 @@ Sets the Inboard's Blue Lightning CPU to its 2x clock with the cache on, every t
 Without it Windows 95 runs at half clock speed with nothing cached.
 
 **Made by:** `CTCHIP34.EXE` and `IBM486.CFG`: third-party, unchanged. `CPUSET.BAT` and `CPUCHK.COM` are ours.
-**Status:** Confirmed on the real 5160 (closed issue #9, 2026-08-25). `CPUCHK.COM` tested 2026-11-19.
+**Status:** Confirmed on the real 5160 (closed issue #9, 2026-08-25). `CPUSET.BAT` is the file the 5160 runs (2026-12-27). `CPUCHK.COM` tested 2026-11-19.
 
 ## Install
 
 1. Copy `CTCHIP34.EXE`, `IBM486.CFG`, `CPUSET.BAT` and `CPUCHK.COM` into `C:\CTCHIP`.
 2. Add the line `CALL C:\CTCHIP\CPUSET.BAT` to `AUTOEXEC.BAT` (the project's is
    `tools/bootmenu/AUTOEXEC.BAT`).
-3. Restart. The boot prints `CPU OK: 2x, L1 on, 1-16 MB cached`.
+3. Restart, then run `C:\CTCHIP\CPUCHK.COM` from DOS once. It prints `CPU OK: 2x, L1 on, 1-16 MB cached`.
 
 Notes: run it from real-mode DOS, not a Windows DOS box.
 
@@ -30,9 +30,9 @@ costs a file copy, not the CPU configuration.
 |---|---|
 | `CTCHIP34.EXE` | the register editor, 61,762 bytes |
 | `IBM486.CFG` | its register map for this CPU — `486DLC3 (oder 486SLC2) IBMs Blue Lightning`, dated 1993-12-07 |
-| `CPUSET.BAT` | this project's applied set, captured off the live card 2026-09-19 |
-| `CPUCHK.ASM` | source for the boot check |
-| `CPUCHK.COM` | the boot check, 270 bytes |
+| `CPUSET.BAT` | this project's applied set, as on the 5160 2026-12-27, md5 `998e43bc691576a17ebfee23caf335ee` |
+| `CPUCHK.ASM` | source for the check |
+| `CPUCHK.COM` | checks the settings, run by hand, 270 bytes |
 
 ## Provenance
 
@@ -77,18 +77,17 @@ off and nothing cacheable until this executes**, i.e. half clock speed.
 Run it from real-mode DOS, not a Windows DOS box — ports `22h`/`23h` are
 V86-trapped there.
 
-## CPUCHK.COM - the boot check
+## CPUCHK.COM - the check
 
-`CPUSET.BAT` ends by running `C:\CTCHIP\CPUCHK.COM` (270 bytes, source
-`CPUCHK.ASM`). It reads the six register values `CPUSET.BAT` writes (RDMSR,
+Run by hand from real-mode DOS; `CPUSET.BAT` does not call it. It reads the six register values `CPUSET.BAT` writes (RDMSR,
 real mode) and prints one line:
 
 - `CPU OK: 2x, L1 on, 1-16 MB cached`, or
 - `CPU NOT SET: 1000h:0=xx want 92 - run C:\CTCHIP\CPUSET.BAT`, naming the
   first value that differs, with exit code 1.
 
-It replaces the advice to run `CPUSHOW.BAT`, whose full CTCHIP34 listing was
-noisy at boot.
+`CPUSET.BAT` ends by naming `CPUSHOW.BAT`, a full register listing on the 5160 that is
+not in this folder: use `CPUCHK.COM`.
 
 Tested on the 5160 2026-11-19: "CPU OK" on a real boot, and a copy with one
 wanted value changed reported the mismatch with exit code 1.

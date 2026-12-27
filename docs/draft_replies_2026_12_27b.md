@@ -1,6 +1,6 @@
 # Replies, 2026-12-27 (evening)
 
-Simon's sent by the owner 2026-12-27; Ray's is a draft, ready to send. The first three replies of the day are in [draft_replies_2026_12_27.md](draft_replies_2026_12_27.md).
+Simon's sent by the owner 2026-12-27; Ray's too, with `siv590_5160.png` attached; small edits to the wording are not recorded here. The first three replies of the day are in [draft_replies_2026_12_27.md](draft_replies_2026_12_27.md).
 
 ## Simon - SENT
 
@@ -21,7 +21,7 @@ Thanks again for all your help with this,
 Mike
 ```
 
-## Ray (SIV)
+## Ray (SIV) - SENT
 
 ```
 Hi Ray,

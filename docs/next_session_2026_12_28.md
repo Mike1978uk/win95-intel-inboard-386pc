@@ -43,7 +43,7 @@ Branch `tmc950-pr` (`8c1211a7f`, on master of 12-27, 1 KB RAM added; local: the 
 
 ## 3. Waiting on the owner
 
-- [ ] Published Windows image, safe-list line: noted on the front page, the Windows 95 page and the release page (owner, 12-27). Simon (Cimon) confirmed it cures his (12-27). Left: the line itself in the next image; Simon's reply is sent; Ray's waits for one SIV V5.90 run, `docs/draft_replies_2026_12_27b.md`.
+- [ ] Published Windows image, safe-list line: noted on the front page, the Windows 95 page and the release page (owner, 12-27). Simon (Cimon) confirmed it cures his (12-27). Left: the line itself in the next image; Replies to Simon and Ray sent 12-27, `docs/draft_replies_2026_12_27b.md`. SIV is closed: 5.90 shows its logos on the 5160.
 - Brother M-1009 printer entry: **keep it** (owner, 12-27)
 - [ ] Upstream offers and their wording (86Box, BlueSCSI `bluescsi/firmware/upstream/PR_DRAFT.md`): owner reviews once he is happy it works and Simon's latest result is in
 - [ ] MicroWeb+ on screen; graphics trip before the Mach32 arrives (X45, B2-B5, X50/X51, X18/X31, X30)

@@ -76,8 +76,8 @@ Small, but each is free and they add up. Details in `docs/next_session_2026_09_2
 - **`HSFLOP.PDR` and the floppy drives** — `maxPhys` patched to the XT's DMA reach, the same fix
   as the sound driver. The card carries `HSFLOP_XTDMA.PDR` (md5 `8e695d00`) and `BOOTLOG.TXT`
   shows `Init Success hsflop.pdr`; A: (1.44 MB) and B: (1.2 MB) are in use under Windows on the
-  5160. No byte-for-byte test of a Windows floppy read yet, and
-  [#18](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/18)'s garbage reads,
+  5160. 2026-09-09: 121 KB written twice to different sectors, three binary compares clean. Changing
+  disks is not tested, and [#18](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/18)'s garbage reads,
   seen on another machine, do not reproduce here.
 
 ### Methods that generalise
