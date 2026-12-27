@@ -1000,6 +1000,19 @@ static void disarm( DEVEXT *d )
 }
 
 #ifdef T130_CUT
+/* A piece may not disconnect, so cutting a drive that otherwise would keeps the bus through its
+ * seeks. Only the target that also carries the network adapter is cut: it never disconnects. */
+static BOOLEAN shares_net( DEVEXT *d, UCHAR id )
+{
+    int l;
+
+#ifdef T130_CUT_ANY
+    return( TRUE );
+#endif
+    for( l = 0; l < 8; ++l ) if( d->type[id][l] == 3 ) return( TRUE );
+    return( FALSE );
+}
+
 /* A READ(10) or WRITE(10) longer than one piece, to a disk, while the network is in use. */
 static BOOLEAN cut_wanted( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
@@ -1008,7 +1021,7 @@ static BOOLEAN cut_wanted( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     BOOLEAN net;
 
     if( d->cut || (srb->Cdb[0] != 0x28 && srb->Cdb[0] != 0x2A) || len <= CUT_BYTES || !blocks
-        || d->type[srb->TargetId][srb->Lun] != 0 || d->nexus[srb->TargetId][srb->Lun].srb ) return( FALSE );
+        || d->type[srb->TargetId][srb->Lun] != 0 || !shares_net( d, srb->TargetId ) || d->nexus[srb->TargetId][srb->Lun].srb ) return( FALSE );
     if( len % blocks || !(len / blocks) || CUT_BYTES % (len / blocks) ) return( FALSE );
 #ifdef T130_CUT_ALWAYS
     d->net_seen = TRUE;
@@ -1081,6 +1094,9 @@ static void cut_go( DEVEXT *d )
             s = cut_step( d );
         } else {
             s = execute( d, srb );
+            /* Disconnected: the LU stays closed until reconnect() ends the request, or the next
+             * one would take over its nexus. */
+            if( s == PARKED ) d->reopen = FALSE;
         }
     }
 }

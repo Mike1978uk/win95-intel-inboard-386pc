@@ -22,6 +22,8 @@ param(
     [int] $Cut = 0,
     # Test only: cut without waiting for network traffic, for a bed that has none.
     [switch] $CutAlways,
+    # Test only: cut on every target, for a bed that cannot put a disk and the network adapter on one ID.
+    [switch] $CutAny,
     # A test build goes in its own folder so it is never mistaken for the one that ships.
     [string] $OutDir = 'build'
 )
@@ -38,6 +40,7 @@ if ($MaxKB -lt 4 -or $MaxKB -gt 64 -or $MaxKB % 4) { throw '-MaxKB is 4 to 64, a
 $defs += "-DT130_MAX_KB=$MaxKB"
 if ($Cut) { $defs += "-DT130_CUT=$Cut" }
 if ($CutAlways) { if (-not $Cut) { throw '-CutAlways needs -Cut' }; $defs += '-DT130_CUT_ALWAYS' }
+if ($CutAny) { if (-not $Cut) { throw '-CutAny needs -Cut' }; $defs += '-DT130_CUT_ANY' }
 $inc  = Join-Path $DdkRoot 'BLOCK\INC'
 $lib  = Join-Path $DdkRoot 'BLOCK\LIB'
 $link = Join-Path $DdkRoot 'MSVC20\LINK.EXE'
