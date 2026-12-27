@@ -1,6 +1,6 @@
 # Replies, 2026-12-27 (evening)
 
-Simon's sent by the owner 2026-12-27; Ray's is a draft, waiting for the V5.90 run. The first three replies of the day are in [draft_replies_2026_12_27.md](draft_replies_2026_12_27.md).
+Simon's sent by the owner 2026-12-27; Ray's is a draft, ready to send. The first three replies of the day are in [draft_replies_2026_12_27.md](draft_replies_2026_12_27.md).
 
 ## Simon - SENT
 
@@ -26,10 +26,10 @@ Mike
 ```
 Hi Ray,
 
-There is no wallpaper to remove. Our own display driver paints the desktop background itself, so Windows is not holding a picture for it. A normal 800x600 wallpaper cost about 2.3 MB of memory on this machine, which is why we did it. The details and pictures are here if you want a look:
-https://github.com/Mike1978uk/win95-intel-inboard-386pc/blob/master/features/wallpaper.md
+It works: with SIV32L -SIVRES the logos show, the Blue Lightning chip, IBM and Windows 95. Picture attached, taken on the 5160 itself. That is an 8-bit 1983 PC with 5 MB of memory.
 
-I have not run V5.90 yet.
+There was no wallpaper to remove. Our own display driver paints the desktop background itself, so Windows is not holding a picture for it. A normal 800x600 wallpaper cost about 2.3 MB of memory on this machine, which is why we did it. The details and pictures are here if you want a look:
+https://github.com/Mike1978uk/win95-intel-inboard-386pc/blob/master/features/wallpaper.md
 
 Mike
 ```
