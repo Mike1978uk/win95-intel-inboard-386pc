@@ -62,4 +62,5 @@ His knowledge, not checked here except where stated.
    [captures/2026-12-27_tmc950_bed](captures/2026-12-27_tmc950_bed/README.md). It may be worth offering to 86Box once checked against his card.
 3. **Written 12-27, [`FDPROBE`](../tools/fdprobe/README.md), passes on the modelled card; to send to Simon.** One text file back, no disk writes: BIOS version, address, the driver's own card test, 8/16/32-bit moves on the
    data window with times, the interrupt.
-4. Our driver, on that bed, then his machine. The model shows whether a driver works, not how fast it is on his card.
+4. Our driver, on that bed, then his machine. `fd8xx.mpd` moves all data a byte at a time (`rep movsb` through SCSIPORT), so the gain to be had is
+   32-bit moves. His `FDPROBE` report gives both costs: write a driver only if they differ enough. The model shows whether a driver works, not how fast it is on his card.
