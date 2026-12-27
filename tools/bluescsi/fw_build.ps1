@@ -17,3 +17,10 @@ Copy-Item "$Build\BlueSCSI_Pico_2_DaynaPORT.bin" "$out.bin"
 Copy-Item "$Build\BlueSCSI_Pico_2_DaynaPORT.uf2" "$out.uf2"
 $v = [regex]::Match([IO.File]::ReadAllText("$out.bin", [Text.Encoding]::ASCII), '\d{4}\.\d\d\.\d\d-\w+ \w{3} [ \d]\d \d{4} \d\d:\d\d:\d\d( build \w+)?').Value
 "$out.bin  md5 $((Get-FileHash "$out.bin" -Algorithm MD5).Hash.ToLower())  FW Version: $v"
+# RAM taken for good, against the build before: a feature that is not in use should hold none
+$size = (Get-ChildItem C:\Users\lycet\bluescsi-toolchain -Recurse -Filter arm-none-eabi-size.exe | Select-Object -First 1).FullName
+$ram = [int]((& $size "$Build\BlueSCSI_Pico_2_DaynaPORT.elf")[1].Trim() -split '\s+')[2]
+$list = 'C:\bs\ram_by_build.txt'
+$prev = if (Test-Path $list) { [int]((Get-Content $list -Tail 1) -split '\s+')[1] } else { $ram }
+Add-Content $list "$Name $ram"
+"fixed RAM $ram bytes, $('{0:+#;-#;0}' -f ($ram - $prev)) against the build before"

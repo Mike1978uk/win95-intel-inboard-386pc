@@ -99,3 +99,22 @@ Round 1 cut sizes; nothing yet shares. Static buffers on `cold1`, grouped by the
   `s_pring` + `s_work`, chosen by the mode in `bluescsi.ini`, so a faster mode adds code, not RAM.
 - **Headset or dock sound, never both**: the headset should play from `s_sring`, not a buffer of its own; check.
 - Wired or Wi-Fi: little to share; the CYW43 driver's buffers are small, and the wired chip shares the dock with sound.
+
+## Idle means idle for USB (owner, 2026-12-27)
+
+No on/off switch: with nothing on the port the USB code only looks whether something has been plugged in, on the Pico; the 5160 is not asked anything.
+Memory does not follow that rule yet. Build `replug4`: fixed RAM (`.bss`) 300,520 B, of which about 38 KB is dock buffers held with no dock there:
+
+| Buffer | Bytes | Idea |
+|---|---|---|
+| USB Ethernet receive `rx_buf` | 12,112 | take when a wired adapter attaches, give back when it goes |
+| Serial receive `s_mct_rring`, `s_wch_rring` | 4,096 each | one, taken by the chip that is there |
+| Printer `s_pring` | 4,096 | take while a document prints |
+| Wired send and receive `s_tx`, `s_rx`, printer `s_lq`, `s_buf` | 12,448 | with the device |
+| Wired self-test `s_wt` | 1,536 | test only: out of the normal build |
+
+The sound buffer (32 KB) is taken at the first sound but never given back. Watch: buffers taken and freed at each plug must not break the heap into
+pieces, so take the dock's as one block. Same rule for USB storage from its first line: nothing held with no card in.
+
+**Review at every release:** `fw_build.ps1` prints the fixed RAM and the change since the build before (`C:\bs\ram_by_build.txt`); growth needs a reason
+in the patch's README line. A full review of the firmware after each batch of features.
