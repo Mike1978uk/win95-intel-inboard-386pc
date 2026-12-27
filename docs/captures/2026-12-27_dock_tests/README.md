@@ -41,4 +41,12 @@ The tray's own Volume menu is gone. On the 5160 (`DNTRAY.EXE` md5 `3c722007...`)
 wearing the headset: headset to Sound Blaster and headset to dock, disconnected at once each time and the Bluetooth tick gone.
 Called again 31 s after a disconnect the headset did not answer (page timeout, one message); the next call, a minute later, connected in 1.4 s.
 
+**Dock unplugged while Windows runs:** the network moved to Wi-Fi by itself, the dock left the tray's list, a sound sent to it was refused
+(waveOutOpen 6) and nothing hung. A page to the dock printer was tried by the owner earlier, not in this run. No start with the dock unplugged yet.
+
+**Dock plugged back in: failed, it stayed off** ([`dock_replug_fault.txt`](dock_replug_fault.txt)). Wire, serial and sound came up in 5 s; hub 11 port 2
+did not start, so the dock's recovery (`usb_dock.cpp`) reset everything. The "nothing enumerated 8 s after connecting" check
+(`usb_host_log.cpp`) counted from the plug-in, not from that reset, and restarted the USB host in the middle of it. Its three tries and the recovery's two were used up.
+Firmware `replug1` (md5 `5eed89c3...`) counts from when the devices went, and an unplug gives the tries back. Built, not run on the 5160.
+
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

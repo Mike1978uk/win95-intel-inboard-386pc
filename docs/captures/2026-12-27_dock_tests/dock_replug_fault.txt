@@ -1,0 +1,118 @@
+[4281470ms] USB 1: detached
+[4281470ms] AX88772: detached after 17137 frames, 0 errors
+[4281470ms] USB 2: detached
+[4281470ms] USB 3: detached
+[4281470ms] Parallel: printer port detached
+[4281470ms] USB 4: detached
+[4281470ms] Serial: detached
+[4281470ms] USB 5: detached
+[4281470ms] Sound: detached after 4255638 packets, 0 failed
+[4281471ms] Wired Ethernet lost link: back to Wi-Fi
+[4281514ms] USB port: device disconnected
+[4284493ms] Successfully connected to Wi-Fi SSID [masked]
+[4294967ms] No Wi-Fi frames for 60 s, joining [masked] again
+[4294974ms] Disassociated from Wi-Fi SSID [masked]
+[4294976ms] Disassociated from Wi-Fi SSID [masked]
+[4297931ms] Successfully connected to Wi-Fi SSID [masked]
+[4420323ms] USB: took back 1 buffer(s) left busy in 4346187 ms
+[4420404ms] USB port: device connected, full speed
+[4421486ms] AX88772: chip code 10, PHY at 10
+[4421873ms] AX88772: 100 Mbit/s, full duplex
+[4421873ms] AX88772: MAC [mac], receiving
+[4421873ms] USB 1: attached 0B95:772A
+[4421873ms] AX88772: received 0 frames, 0 B, 0 errors; sent 0, 0 dropped, 0 waited
+[4421877ms] USB 1: manufacturer "ASIX Elec. Corp."
+[4421879ms] USB 1: product "AX88772 "
+[4421883ms] USB 1: config 1, 1 interface(s), 250 mA
+[4421884ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4421884ms] USB 1:     ep 81 interrupt, 8 bytes
+[4421884ms] USB 1:     ep 82 bulk, 64 bytes
+[4421884ms] USB 1:     ep 03 bulk, 64 bytes
+[4422421ms] USB: 1 data-sequence error(s) in 4348285 ms, transfer failed and retried by its driver
+[4422423ms] USB 3: attached 067B:2305
+[4422424ms] USB 3: manufacturer "Prolific Technology Inc."
+[4422424ms] USB 3: product "IEEE-1284 Controller"
+[4422425ms] USB 3: config 1, 1 interface(s), 100 mA
+[4422425ms] USB 3:   if 0 alt 0: class 07/01/01, 1 endpoint(s)
+[4422425ms] USB 3:     ep 01 bulk, 64 bytes
+[4422425ms] USB 3:   if 0 alt 1: class 07/01/02, 2 endpoint(s)
+[4422425ms] USB 3:     ep 01 bulk, 64 bytes
+[4422425ms] USB 3:     ep 82 bulk, 64 bytes
+[4422425ms] USB 3:   if 0 alt 2: class FF/00/FF, 3 endpoint(s)
+[4422425ms] USB 3:     ep 01 bulk, 64 bytes
+[4422425ms] USB 3:     ep 82 bulk, 64 bytes
+[4422426ms] USB 3:     ep 83 interrupt, 4 bytes
+[4422677ms] USB 4: attached 067B:2303
+[4422678ms] USB 4: manufacturer "Prolific Technology Inc. "
+[4422678ms] USB 4: product "USB-Serial Controller D"
+[4422679ms] USB 4: config 1, 1 interface(s), 100 mA
+[4422679ms] USB 4:   if 0 alt 0: class FF/00/00, 3 endpoint(s)
+[4422679ms] USB 4:     ep 81 interrupt, 10 bytes
+[4422679ms] USB 4:     ep 02 bulk, 64 bytes
+[4422679ms] USB 4:     ep 83 bulk, 64 bytes
+[4422933ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[4422933ms] USB 5: attached 0D8C:0105
+[4422933ms] USB 5: manufacturer "C-Media Electronics Inc.??????"
+[4422934ms] USB 5: product "USB Multimedia Audio Device?????????????????????????????????"
+[4422935ms] USB 5: config 1, 4 interface(s), 500 mA
+[4422935ms] USB 5:   if 0 alt 0: class 01/01/00, 0 endpoint(s)
+[4422935ms] USB 5:   if 1 alt 0: class 01/02/00, 0 endpoint(s)
+[4422935ms] USB 5:   if 1 alt 1: class 01/02/00, 1 endpoint(s)
+[4422935ms] USB 5:     ep 01 iso, 200 bytes
+[4422935ms] USB 5:   if 2 alt 0: class 01/02/00, 0 endpoint(s)
+[4422935ms] USB 5:   if 2 alt 1: class 01/02/00, 1 endpoint(s)
+[4422935ms] USB 5:     ep 82 iso, 200 bytes
+[4422935ms] USB 5:   if 3 alt 0: class 03/00/00, 1 endpoint(s)
+[4422935ms] USB 5:     ep 87 interrupt, 16 bytes
+[4423564ms] AX88772: link up
+[4423565ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[4423567ms] AX88772: link partner 4DE1
+[4423567ms] AX88772: 100 Mbit/s, full duplex
+[4423589ms] Disassociated from Wi-Fi SSID [masked]
+[4423590ms] Disassociated from Wi-Fi SSID [masked]
+[4425681ms] Serial: PL2303 up, 9600 baud
+[4425933ms] Sound: unit 9 unmute done
+[4425934ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[4427964ms] Dock: hub 11 port 2 has a device that never started or was cut off (status 0103)
+[4427971ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[4427972ms] Dock: resetting it, try 1 of 2
+[4427972ms] USB 1: detached
+[4427972ms] AX88772: detached after 13 frames, 2 errors
+[4427972ms] USB 2: detached
+[4427972ms] USB 3: detached
+[4427972ms] USB 4: detached
+[4427972ms] Serial: detached
+[4427972ms] USB 5: detached
+[4427972ms] Sound: detached after 4257676 packets, 0 failed
+[4427972ms] Wired Ethernet lost link: back to Wi-Fi
+[4428405ms] USB port: nothing enumerated 8 s after connecting, restarting USB host (2 of 3)
+[4428905ms] USB port: device connected, full speed
+[4430951ms] Successfully connected to Wi-Fi SSID [masked]
+[4436937ms] USB port: nothing enumerated 8 s after connecting, restarting USB host (3 of 3)
+[4437437ms] USB port: device connected, full speed
+[4439996ms] AX88772: chip code 10, PHY at 10
+[4440383ms] AX88772: 100 Mbit/s, full duplex
+[4440383ms] AX88772: MAC [mac], receiving
+[4440383ms] USB 1: attached 0B95:772A
+[4440387ms] USB 1: manufacturer "ASIX Elec. Corp."
+[4440389ms] USB 1: product "AX88772 "
+[4440394ms] USB 1: config 1, 1 interface(s), 250 mA
+[4440394ms] USB 1:   if 0 alt 0: class FF/FF/00, 3 endpoint(s)
+[4440394ms] USB 1:     ep 81 interrupt, 8 bytes
+[4440394ms] USB 1:     ep 82 bulk, 64 bytes
+[4440394ms] USB 1:     ep 03 bulk, 64 bytes
+[4441915ms] AX88772: link up
+[4441915ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[4441917ms] AX88772: link partner 4DE1
+[4441917ms] AX88772: 100 Mbit/s, full duplex
+[4441918ms] Disassociated from Wi-Fi SSID [masked]
+[4441918ms] Disassociated from Wi-Fi SSID [masked]
+[4444999ms] Dock: hub 11 port 2 has a device that never started or was cut off (status 0101)
+[4445000ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=301
+[4445000ms] Dock: resetting it, try 2 of 2
+[4445000ms] USB 1: detached
+[4445000ms] AX88772: detached after 3 frames, 0 errors
+[4445001ms] Wired Ethernet lost link: back to Wi-Fi
+[4447989ms] Successfully connected to Wi-Fi SSID [masked]
+[4480323ms] USB: took back 16 buffer(s) left busy in 60000 ms
+[4482421ms] USB: 1 data-sequence error(s) in 60000 ms, transfer failed and retried by its driver

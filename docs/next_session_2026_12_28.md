@@ -10,7 +10,11 @@ Test tune: `C:\WINDOWS\MEDIA\DOCKTUNE.WAV`. **On hold (owner): scanning and CD-R
 
 ## 1. First, with the owner at the machine
 
-1. **Close #50:** the volume control passes on dock and headset. Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
+1. **The dock did not come back after being unplugged and plugged in** (12-27, docs/captures/2026-12-27_dock_tests/README.md). Fix built, not run:
+   `C:\bs\P2H21_replug1.bin`, change uncommitted in `C:\bs\src`; way back `C:\bs\P2H21_find1.uf2`. Test: unplug and plug in several times.
+   Proposed to the owner, not answered: keep trying about once a minute; a "Reset USB dock" tray entry; no automatic reset while the dock's network works.
+   Open: why hub 11 port 2 (the printer port that time) did not start.
+   **Then close #50's dock part:** the volume control passes on dock and headset; unplugging while Windows runs passes. Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
 2. **Tray: no Volume menu, and Bluetooth off when another output is chosen** (`DNTRAY.EXE` md5 `3c722007...`, on the 5160; the old one is
    `C:\DAYNA\DNTRAY.OLD`): passes, published. Left: default headset level in the firmware
    50 -> 75, as the 5160's `bluescsi.ini` has. A change made in
