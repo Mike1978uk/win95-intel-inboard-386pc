@@ -41,4 +41,11 @@ is not the driver refusing an XT. (Cause found later that day: [capture](../2026
 A target that disconnected let go of the bus only after four more status reads. `fd8xx.mpd` stops reading, so it was never reselected and
 the disk hung. Fixed in the shared code (`ed514bb53`), so the T130B model has it too.
 
+## On current 86Box, evening
+
+Branch `tmc950-pr` moved to master of 12-27, 1 KB of RAM added at 1800h (Microsoft's MSD shows it on Simon's card), without our interrupt 9 change.
+Windows 95 starts; [`SGTEST`](sgtest_master_ram.txt) on the card's disk, 1 MB six ways: 0 wrong. The RAM itself was not tested.
+
+## The card's BIOS
+
 With the card's BIOS on, its disk took over as C: ahead of the XT-CF, at CE00 and at DE00; the Windows tests ran with the BIOS off (`boot = 0`).

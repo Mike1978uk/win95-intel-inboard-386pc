@@ -63,6 +63,15 @@ FPU · 5 MB RAM · Lo-tech XT-CF (boot disk) · ATI Graphics Ultra (Mach8) · So
 Trantor T130B SCSI with a BlueSCSI v2, Zip, CD changer, MO, CD-RW and tape · 3Com 3C509B network card (kept as a fallback with no default gateway; the BlueSCSI is the main network) · Targus USB dock on the BlueSCSI (wired Ethernet, printer, serial) · Sergey Kiselev's
 floppy BIOS for 1.44 MB and 1.2 MB drives. Current set-up: [`docs/5160_tuned_config.md`](docs/5160_tuned_config.md).
 
+## What is being worked on
+
+| List | What is in it |
+|---|---|
+| **[Work list](docs/worklist.md)** | Everything still to do, by component |
+| **[Done list](docs/worklist_done.md)** | Everything finished, newest first, with links to the results |
+| **[Issues](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues)** | The larger pieces, each with its current state at the top; comments welcome |
+| **[Progress](features/progress.md)** | The issues on one page: open, and closed with dates |
+
 ## Where things are
 
 | Folder | What is in it |
@@ -76,7 +85,7 @@ floppy BIOS for 1.44 MB and 1.2 MB drives. Current set-up: [`docs/5160_tuned_con
 | [`86box_full/`](86box_full/) | The 86Box fork with the Inboard model |
 | [`roms/`](roms/README.md) | ROMs read from our cards, and the 86Box ROM set |
 | [`tools/`](tools/), [`.claude/skills/`](.claude/skills/) | Test and deployment tools; written methods |
-| [`docs/`](docs/) | Writeups, measurements and plans; [`features/progress.md`](features/progress.md) is what is being worked on |
+| [`docs/`](docs/) | Writeups, measurements and plans |
 | [`hardware/`](hardware/) | The Inboard's own driver and logic analysed |
 
 ## People

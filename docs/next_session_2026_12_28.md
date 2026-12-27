@@ -1,42 +1,55 @@
-# Next session - after 2026-12-27
+# Next session - after 2026-12-27 (evening)
 
 **Opus (main):** driver code, diagnosis, card runs. **Haiku agent:** every commit and push, exact paths,
 PowerShell. **Sonnet agent:** write-ups and chores, no commits, no diagnosis. **No Fable** unless the owner says so.
-Card agent: `v9xctl.ps1 -Host 192.168.68.71 -ConnectTimeoutSeconds 60`; settle first: `C:\M8IDLE.EXE 10 10 600`.
+Card agent: `v9xctl.ps1 -Host 192.168.68.71 -ConnectTimeoutSeconds 60` (3Com fallback .62); settle first: `C:\M8IDLE.EXE 10 10 600`.
 
-On the 5160: firmware `mem1`, `T130X.MPD` md5 `37BE00C4...`, both as published. AUTOEXEC.BAT is the original. All 14 SCSI devices.
-Left in `C:\WINDOWS\TEMP`: T130X.CTA, AUTOEXEC.ORG, COUNT3.WAV, BSCOLD.TXT, DYN.REG; also `C:\SIV589`.
-**On hold (owner): scanning and CD-RW tests.**
+On the 5160: firmware `find1` (0093), `BSMON.DLL` md5 `37ee58ca...`, `DOCKSND.DRV` md5 `bb005d6e...` with `mixer1=docksnd.drv` in SYSTEM.INI,
+`T130X.MPD` md5 `37BE00C4...`. Way back: `BSMON.OLD`, `DOCKSND.OLD`, `SYSTEM.BD` in `C:\WINDOWS\TEMP`; firmware `C:\bs\P2H21_mem1.uf2`.
+Test tune: `C:\WINDOWS\MEDIA\DOCKTUNE.WAV`. **On hold (owner): scanning and CD-RW tests.**
 
-## 1. First, with the owner at the machine (a hang needs the power switch)
+## 1. First, with the owner at the machine
 
-1. **Split-request SCSI driver**, `drivers/t130b_mpd/build_cut16n/T130X.MPD` (md5 `7DFAB616...`): rollback armed, device list, network with the disk
-   busy, then every disk, the Jaz several times and once after its motor has stopped. If good, publish.
+1. **Close #50:** the volume sliders and mutes on the headset (not run by the end of the session), and whether full is loud enough.
+   Then one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
+2. **Tray without Volume** (`drivers/daynaport/dntray.c`, source ready and it builds; not on the 5160, waits for the headset check). Default headset level in the firmware
+   50 -> 75, as the 5160's `bluescsi.ini` has. Then publish `dist/docksnd` (driver, install line, md5) and `dist/daynaport` (tray).
+3. **Split-request SCSI driver**, `drivers/t130b_mpd/build_cut16n/T130X.MPD` (md5 `7DFAB616...`): rollback armed, device list, network with the disk
+   busy, every disk, the Jaz several times and once after its motor has stopped. If good, publish.
    docs/captures/2026-12-27_always_split_5160/README.md
-2. **#50, what is left:** start with the dock unplugged; forget and pair the headset again; Windows start-up sound; the clock's speaker icon.
 
-## 2. Waiting on the owner
+## 2. Simon's card to 86Box
 
-- [ ] Send Simon `tools/fdprobe/FDPROBE.EXE` with the note in `docs/draft_simon_fdprobe_2026_12_27.md`
-- [ ] Offer the Future Domain card and the disconnect fix to 86Box, or wait for Simon's report (recommend: wait)
-- [ ] Wording of the BlueSCSI upstream offer: `bluescsi/firmware/upstream/PR_DRAFT.md`
-- [ ] MicroWeb+ on screen; tray Wi-Fi join with the key; cold start; router page; graphics trip (X45, B2-B5, X50/X51, X18/X31, X30)
+Branch `tmc950-pr` (`8c1211a7f`, on master of 12-27, 1 KB RAM added; local: the pushed copy is the older one).
+- Done: Windows 95 starts on it without our interrupt 9 change; `SGTEST` through `fd8xx.mpd` (card BIOS off), 1 MB six ways, 0 wrong
+  (`docs/captures/2026-12-27_tmc950_bed/sgtest_master_ram.txt`).
+- Left: start from the card's own BIOS on this build; a machine without the card unchanged, and other video cards (G2, G11); attach from Settings
+  (G3) and the owner's hands-on check (G10); BIOS image offered to the ROM collection; wording approved. Then tell Vortex.
+- Wait for Simon's safe-list result first (owner, 12-27). In `vm_tmcpr` start with `menudefault=OFFLINE`: the network warning stops start-up programs.
 
-## 3. Unmanned
+## 3. Waiting on the owner
 
-- Explorer scrolling, X2/X3, A3 on the Mach8 bed; the Mach32 bed (bed_launch refuses it until the `uuid` line goes from its config; use `build`)
-- Pauses of about 8 s in `SGTEST` with a second program on the same disk: seen with the published T130B driver too, bed only, cause not known
-- Retry in `tools/bluescsi/disk_with_net.ps1` when the agent does not answer
+- [ ] Release notes of the published Windows image: add the safe-list line; new image before any video
+- [ ] Is the Brother M-1009 printer entry still wanted?
+- [ ] Other fork fixes to offer 86Box; wording of the BlueSCSI offer (`bluescsi/firmware/upstream/PR_DRAFT.md`)
+- [ ] MicroWeb+ on screen; graphics trip before the Mach32 arrives (X45, B2-B5, X50/X51, X18/X31, X30)
 
-## 4. Done 12-27
+## 4. Unmanned, in the owner's order (12-27)
 
-- Future Domain TMC-850M modelled in the 86Box fork (`8399e1b5d`); v8.5 BIOS and `fd8xx.mpd` work on it. docs/captures/2026-12-27_tmc950_bed/README.md
-- 86Box: a target that disconnects lets go of the bus without being polled (`ed514bb53`); T130B model too
-- `FDPROBE` written and run on the model. `M32DAY1` read from the wrong address: fixed, not run since
-- T130X: a drive stays closed after it disconnects behind a split request; splitting only on the network's SCSI ID
-- #50 headset checks, status posted. SIV files sent to Ray; replies sent to Vortex and Simon
+1. Browser: JPEG to small GIF in the firmware, then TLS 1.3
+2. Mach8: Explorer scrolling (cheaper check for short rows), X2/X3, A3
+3. Printing to any wireless printer (ask the printer; simulated printer on the PC), then the set-up guide
+4. Own TMC-950 driver from `t130x.c`
 
-## 5. For the retro
+## 5. Done 12-27
 
-Check a far-pointer inline in the listing before trusting a timing. Prove the emulator's disconnect before blaming the driver. Read what the vendor driver does
-before planning our own. Test every drive type, not only the one being sped up.
+- Printer that moved is found; a failed page is shown (0093). docs/captures/2026-12-27_dock_tests/README.md
+- Windows' volume control for the dock: sliders and mutes pass on the 5160
+- Simon's driver failure reproduced (safe list); their FDPROBE report in; reply sent
+- Work list, done list and issues linked together on the front page
+
+## 6. For the retro
+
+- A PowerShell helper named `md` is `mkdir`: a check that compares nothing still prints "matches". Name helpers Verb-Noun and prove a check can fail.
+- After the firmware restart the network answered at 20 s, went quiet for some seconds, then recovered: cause not known, watch for it.
+- Simon's card on master has no network in the bed (interrupt 9 fix is ours): run tests from start-up, not over the agent.

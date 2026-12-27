@@ -92,5 +92,5 @@ BIOS v8.2 (6,144 bytes, checksum right) at DE00; one disk at ID 1.
 - Device Manager: DE000-DFFFF, interrupt 5, no conflicts. So the address was not the fault; the safe-list line is the lead. Sent to Simon 2026-12-27.
 - Their Windows 3.11 driver (Future/CAM 1.01.01) finds the card but reports interrupt 00 and does not load.
 
-Left before 86Box: the 1 KB of RAM at 1800h, a run without our interrupt 9 change, a start from the card's BIOS on master, a machine without the
+The 1 KB of RAM and a run without our interrupt 9 change: done 12-27. Left before 86Box: a start from the card's BIOS on master, a machine without the
 card unchanged, the BIOS image offered to the ROM collection, the owner's hands-on check.

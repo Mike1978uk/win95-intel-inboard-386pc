@@ -86,7 +86,6 @@
 #define ID_PAIR         380
 #define ID_BT           400
 #define ID_BTSEARCH     401
-#define ID_BTVOL        410     /* + index in vol_step */
 #define ID_TEST         420
 #define ID_LETGO        421
 #define UPD_CHUNK       8192    /* sent in one command, a multiple of 512, 16 KB at most for DAYNAIOS */
@@ -140,8 +139,7 @@ static int      dock_up, dock_att, headset, fw_events;
 /* Bluetooth: paired headsets first, then the ones a search found */
 typedef struct { BYTE addr[6], in_use; char name[32]; } HEADSET;
 static HEADSET  bt[BT_MAX];
-static int      bt_flags, bt_pair, bt_out, bt_paired, bt_n, bt_vol, bt_signal, bt_shared, bt_held;
-static const BYTE vol_step[5] = { 100, 75, 50, 35, 20 };
+static int      bt_flags, bt_pair, bt_out, bt_paired, bt_n, bt_signal, bt_shared, bt_held;
 enum { PAIR_NONE, PAIR_PENDING, PAIR_OK, PAIR_FAILED, PAIR_NO_ANSWER };
 enum { OUT_AUTO, OUT_DOCK, OUT_HEADSET };
 static BYTE     bt_req[7];          /* for JOB_BT and JOB_SOUND; [0] = 0: none */
@@ -347,7 +345,6 @@ static void bt_info( void )
     if( n < 8 || !(b[0] & BTF_BUILT_IN) || b[3] + b[4] > BT_MAX || n < 8 + 40 * (b[3] + b[4]) ) return;
     bt_pair = b[1];
     bt_out = b[2];
-    bt_vol = b[5];                      /* 0: firmware without a headset volume */
     bt_signal = (signed char)b[6];      /* as the radio reports it; 127: not known */
     bt_shared = b[7] & 1;
     bt_held = b[7] & 2;                 /* sound was held up in the last 30 s */
@@ -904,15 +901,6 @@ static void bt_menu( HMENU m )
         wsprintfA( line, "Forget %.31s", bt[i].name );
         AppendMenuA( s, MF_STRING | gray, ID_FORGET + i, line );
     }
-    if( bt_paired && bt_vol ) {
-        HMENU v = CreatePopupMenu();
-        for( i = 0; i < 5; i++ ) {
-            wsprintfA( line, "%d%%", vol_step[i] );
-            AppendMenuA( v, MF_STRING | gray | (bt_vol == vol_step[i] ? MF_CHECKED : 0), ID_BTVOL + i, line );
-        }
-        AppendMenuA( s, MF_SEPARATOR, 0, NULL );
-        AppendMenuA( s, MF_POPUP, (UINT_PTR)v, "&Volume" );
-    }
     AppendMenuA( m, MF_POPUP, (UINT_PTR)s, "&Bluetooth headset" );
 }
 
@@ -964,9 +952,6 @@ static int sound_choice( int cmd )
         start( JOB_BT );
     } else if( cmd == ID_BT ) {
         lstrcpyA( switch_req, bt_flags & (BTF_ON | BTF_STARTING) ? "Bluetooth=0" : "Bluetooth=3" );
-        start( JOB_SWITCH );
-    } else if( cmd >= ID_BTVOL && cmd < ID_BTVOL + 5 ) {
-        wsprintfA( switch_req, "HeadsetVolume=%d", vol_step[cmd - ID_BTVOL] );
         start( JOB_SWITCH );
     } else if( cmd == ID_LETGO ) {
         ask_bt( BT_LET_GO, NULL );

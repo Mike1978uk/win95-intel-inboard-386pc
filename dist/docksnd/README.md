@@ -1,8 +1,8 @@
 # Sound through a USB dock (`DOCKSND.DRV`, `DOCKSND.VXD`)
 
-**Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-14 to 2026-12-18. Heard on the dock's speakers, clean; volume, dock unplugged and plugged back during a sound, and a Windows restart after sound all pass (`docs/captures/2026-12-18_dock_back/README.md`).
+**Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-14 to 2026-12-27. Heard on the dock's speakers, clean; volume, dock unplugged and plugged back during a sound, and a Windows restart after sound all pass (`docs/captures/2026-12-18_dock_back/README.md`).
 
-Windows 95 lists a second wave-out device, "BlueSCSI dock sound", beside the Sound Blaster. Sound goes over SCSI to the BlueSCSI, which plays it through the dock's USB sound chip.
+Windows 95 lists a second wave-out device, "BlueSCSI dock sound", beside the Sound Blaster. Sound goes over SCSI to the BlueSCSI, which plays it through the dock's USB sound chip. Windows' own Volume Control sets its volume: a main and a wave slider, each with Mute (2026-12-27 build).
 
 ## Requirements
 
@@ -15,23 +15,24 @@ Windows 95 lists a second wave-out device, "BlueSCSI dock sound", beside the Sou
 ## Install
 
 1. Copy `DOCKSND.DRV` and `DOCKSND.VXD` to `C:\WINDOWS\SYSTEM`.
-2. Add `wave1=docksnd.drv` under `[drivers]` in `SYSTEM.INI`.
+2. Add `wave1=docksnd.drv` and `mixer1=docksnd.drv` under `[drivers]` in `SYSTEM.INI`. The second line gives Volume Control its sliders.
 3. Restart Windows.
 
 ## Undo
 
-Remove the `wave1=docksnd.drv` line and restart.
+Remove the `wave1=` and `mixer1=docksnd.drv` lines and restart.
 
 ## Test
 
 Copy `WAVPLAY.EXE` and `SCALE.WAV` to the PC and run `WAVPLAY.EXE SCALE.WAV` (11025 Hz, 8-bit mono, 5.2 s). On the 5160 every buffer returns in about 5.5 s.
 `WAVPLAY.EXE SCALE.WAV BlueSCSI 25` plays it at 25 % volume.
+For the sliders, [`make_tune.py`](../../tools/dock_sound/make_tune.py) makes 90 s of steady music: play it in Media Player and open the speaker by the clock.
 
 ## Files
 
 | File | Bytes | md5 |
 |---|---|---|
-| `DOCKSND.DRV` | 3830 | `88b1fab7023d1abfd3930256241f6e44` |
+| `DOCKSND.DRV` | 6672 | `bb005d6ecdc2f8e080d06123a38f55ee` |
 | `DOCKSND.VXD` | 14651 | `10315171a7a13b998ae84391f6735817` |
 | `WAVPLAY.EXE` | 6144 | `2d0ed4d6cd44a9620f658c8555add43f` |
 | `SCALE.WAV` | 57914 | `d1d46ed446f8f9d3eadf24ba445b49e4` |

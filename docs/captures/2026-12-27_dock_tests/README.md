@@ -31,6 +31,9 @@ cause not known.
 
 **Volume:** `DOCKSND.DRV` offered Windows no mixer. One is written ([`mixer.c`](../../../drivers/docksnd/mixer.c)): main and wave volume, each with mute, scaled by
 the BlueSCSI. In the bed [`MIXTEST`](mixtest_bed.txt) passes and [Volume Control](volume_control_bed.png) opens on it. It needs `mixer1=docksnd.drv` under
-`[drivers]`. The bed has no BlueSCSI, so nothing was heard: not yet tried on the 5160.
+`[drivers]`. The bed has no BlueSCSI, so nothing was heard there.
+
+On the 5160 the same evening, by ear, music from [`make_tune.py`](../../../tools/dock_sound/make_tune.py) on the dock: both sliders and both mutes work.
+Choosing the output in our tray menu also sets the preferred device in Control Panel. Headset: not run yet.
 
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

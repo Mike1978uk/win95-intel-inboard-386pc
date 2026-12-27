@@ -1,4 +1,8 @@
-Done items moved out of worklist.md; search, do not load.
+# Done list
+
+[Work list](worklist.md) · [Issues](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues) · [Progress page](../features/progress.md)
+
+Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
