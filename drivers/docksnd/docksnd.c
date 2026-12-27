@@ -9,23 +9,10 @@
  *
  * Formats up to 22,050 bytes a second; the wave mapper converts anything else. */
 
-#include <windows.h>
-#include <mmsystem.h>
+#include "mixer.h"
 #include <string.h>
 #include <dos.h>
 
-#define WODM_GETNUMDEVS   3
-#define WODM_GETDEVCAPS   4
-#define WODM_OPEN         5
-#define WODM_CLOSE        6
-#define WODM_WRITE        9
-#define WODM_PAUSE        10
-#define WODM_RESTART      11
-#define WODM_RESET        12
-#define WODM_GETPOS       13
-#define WODM_GETVOLUME    16
-#define WODM_SETVOLUME    17
-#define WODM_BREAKLOOP    20
 
 #define MAX_BYTES_PER_SEC 22050L
 #define VXDLDR_ID         0x0027
@@ -43,8 +30,6 @@ typedef struct {
 } OPENDESC;
 
 typedef void (CALLBACK *TASKPROC)( DWORD );
-extern BOOL WINAPI DriverCallback( DWORD dwCallback, UINT uFlags, HANDLE hDevice, UINT uMessage,
-                                   DWORD dwUser, DWORD dwParam1, DWORD dwParam2 );
 extern UINT WINAPI mmTaskCreate( TASKPROC lpfn, HTASK FAR *lph, DWORD dwInst );
 extern UINT WINAPI mmTaskBlock( HTASK h );
 extern BOOL WINAPI mmTaskSignal( HTASK h );
@@ -62,7 +47,6 @@ static DWORD     q_sent;             /* bytes handed over since the device was o
 static DWORD     hold_until;         /* the last buffer is returned by then, played or not */
 static WORD      block_align = 1, rate = 11025;
 static volatile UINT timer;
-static DWORD     volume = 0xFFFFFFFFL;  /* right, left */
 
 /* AX function, CX, DX, ES:BX = data. */
 static void vxd_call( WORD fn, WORD c_in, WORD d_in, void FAR *data )
@@ -126,6 +110,17 @@ static void load_vxd( void )
         mov   fail, ax
     }
     if( !fail ) vxd = vxd_entry( 0, name );
+}
+
+/* The BlueSCSI scales the sound, not this CPU. */
+void set_level( WORD left, WORD right )
+{
+    if( vxd ) vxd_call( 6, left >> 8, right >> 8, NULL );
+}
+
+BOOL sound_there( void )
+{
+    return( vxd != 0 );
 }
 
 static void notify( UINT msg, DWORD p1 )
@@ -276,7 +271,7 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
         static const char nm[] = "BlueSCSI dock sound";
         int i;
         _fmemset( &caps, 0, sizeof( caps ) );
-        caps.wMid = 1; caps.wPid = 1; caps.vDriverVersion = 0x0100;
+        caps.wMid = OUR_MID; caps.wPid = OUR_PID; caps.vDriverVersion = OUR_VERSION;
         for( i = 0; nm[i] && i < MAXPNAMELEN - 1; i++ ) caps.szPname[i] = nm[i];
         caps.dwFormats = WAVE_FORMAT_1M08 | WAVE_FORMAT_1S08 | WAVE_FORMAT_1M16 | WAVE_FORMAT_2M08;
         caps.wChannels = 2;
@@ -295,6 +290,7 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
         if( !output_there() ) return( MMSYSERR_NODRIVER );
         vxd_call( 1, (WORD)f->nSamplesPerSec, (WORD)(bits | (f->nChannels << 8)), NULL );
         if( r_ax ) return( MMSYSERR_NOTENABLED );
+        mixer_apply();                          /* a BlueSCSI that restarted is back at full volume */
         if( !task ) {
             quit = FALSE;
             if( mmTaskCreate( mover, NULL, 0 ) ) return( MMSYSERR_NOMEM );
@@ -338,11 +334,10 @@ DWORD FAR PASCAL __export __loadds wodMessage( UINT id, UINT msg, DWORD user, DW
         paused = FALSE;
         return( MMSYSERR_NOERROR );
     case WODM_GETVOLUME:
-        *(DWORD FAR *)p1 = volume;
+        *(DWORD FAR *)p1 = mixer_wave_get();
         return( MMSYSERR_NOERROR );
-    case WODM_SETVOLUME:                        /* the BlueSCSI scales the sound, not this CPU */
-        volume = p1;
-        vxd_call( 6, LOWORD( p1 ) >> 8, HIWORD( p1 ) >> 8, NULL );
+    case WODM_SETVOLUME:
+        mixer_wave_set( p1 );
         return( MMSYSERR_NOERROR );
     case WODM_BREAKLOOP:
         return( MMSYSERR_NOERROR );
@@ -365,12 +360,14 @@ LRESULT FAR PASCAL __export __loadds DriverProc( DWORD id, HDRVR hdrv, UINT msg,
     switch( msg ) {
     case DRV_LOAD:
         load_vxd();
+        mixer_load();
         return( 1 );
     case DRV_FREE: {
         /* Windows frees this code on return: the mover task and a wake-up still due must both be
          * finished with it first. Bounded, so a stuck task cannot hold up the shutdown. */
         DWORD t0 = GetTickCount();
         quit = TRUE;
+        mixer_save();
         reset_queue();
         if( task ) mmTaskSignal( task );
         while( (task || timer) && GetTickCount() - t0 < 2000 ) Yield();
