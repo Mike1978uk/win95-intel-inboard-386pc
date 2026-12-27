@@ -34,6 +34,9 @@ the BlueSCSI. In the bed [`MIXTEST`](mixtest_bed.txt) passes and [Volume Control
 `[drivers]`. The bed has no BlueSCSI, so nothing was heard there.
 
 On the 5160 the same evening, by ear, music from [`make_tune.py`](../../../tools/dock_sound/make_tune.py) on the dock: both sliders and both mutes work.
-Choosing the output in our tray menu also sets the preferred device in Control Panel. Headset: not run yet.
+Choosing the output in our tray menu also sets the preferred device in Control Panel. On the headset (`HeadsetVolume=75`) the same: sliders and mutes work, no packets dropped in the BlueSCSI's log.
+
+**Bluetooth off with the headset:** choosing any other output in the tray menu now switches the radio off at once, which Wi-Fi shares (owner).
+The tray's own Volume menu is gone. On the 5160 (`DNTRAY.EXE` md5 `3c722007...`); not yet tried there.
 
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

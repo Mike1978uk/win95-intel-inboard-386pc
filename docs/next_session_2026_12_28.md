@@ -10,10 +10,11 @@ Test tune: `C:\WINDOWS\MEDIA\DOCKTUNE.WAV`. **On hold (owner): scanning and CD-R
 
 ## 1. First, with the owner at the machine
 
-1. **Close #50:** the volume sliders and mutes on the headset (not run by the end of the session), and whether full is loud enough.
-   Then one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
-2. **Tray without Volume** (`drivers/daynaport/dntray.c`, source ready and it builds; not on the 5160, waits for the headset check). Default headset level in the firmware
-   50 -> 75, as the 5160's `bluescsi.ini` has. Then publish `dist/docksnd` (driver, install line, md5) and `dist/daynaport` (tray).
+1. **Close #50:** the volume control passes on dock and headset. Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
+2. **Tray: no Volume menu, and Bluetooth off when another output is chosen** (`DNTRAY.EXE` md5 `3c722007...`, on the 5160; the old one is
+   `C:\DAYNA\DNTRAY.OLD`): try headset -> Sound Blaster and headset -> dock. Default headset level in the firmware
+   50 -> 75, as the 5160's `bluescsi.ini` has. Then publish the tray in `dist/daynaport`. A change made in
+   Control Panel is not seen by the tray, so Bluetooth stays on there.
 3. **Split-request SCSI driver**, `drivers/t130b_mpd/build_cut16n/T130X.MPD` (md5 `7DFAB616...`): rollback armed, device list, network with the disk
    busy, every disk, the Jaz several times and once after its motor has stopped. If good, publish.
    docs/captures/2026-12-27_always_split_5160/README.md
@@ -44,7 +45,7 @@ Branch `tmc950-pr` (`8c1211a7f`, on master of 12-27, 1 KB RAM added; local: the 
 ## 5. Done 12-27
 
 - Printer that moved is found; a failed page is shown (0093). docs/captures/2026-12-27_dock_tests/README.md
-- Windows' volume control for the dock: sliders and mutes pass on the 5160
+- Windows' volume control for the dock: sliders and mutes pass on the 5160, on the headset too
 - Simon's driver failure reproduced (safe list); their FDPROBE report in; reply sent
 - Work list, done list and issues linked together on the front page
 

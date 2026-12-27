@@ -132,6 +132,7 @@ static char     pend_ssid[64];     /* a join waiting for its outcome */
 static NET      cur;
 static int      linked, wired, paused, found = 1, scanned;
 static int      link_off;          /* FLAG_WIRED_OFF | FLAG_WIFI_OFF from the info reply */
+static int      radio_off;          /* for JOB_SOUND: the choice leaves the headset */
 static char     switch_req[24];    /* "Wired=0" etc., written by the UI while busy is 0 */
 /* From the dock status: devices up and attached (bit 0 serial, 1 printer, 2 sound), headset playing.
  * Attached is reported by firmware 0064 on; older firmware reports none, and up counts as attached. */
@@ -526,6 +527,8 @@ static void do_sound( void )
         FreeLibrary( mm );
     }
     if( switch_req[0] ) wifi( SETTING_SET, 2, lstrlenA( switch_req ), (const BYTE *)switch_req );
+    if( radio_off && wifi( SETTING_SET, 2, 11, (const BYTE *)"Bluetooth=0" ) < 0 )
+        lstrcpyA( last_error, "Bluetooth could not be switched off." );
     do_bt();
     do_info();
 }
@@ -917,8 +920,17 @@ static void play_on_headset( const BYTE *addr, const char *name )
     ask_bt( BT_USE, addr );
     lstrcpyA( play_req, OUR_WAVE );
     switch_req[0] = 0;
+    radio_off = 0;
     lstrcpynA( pend_use, name, sizeof( pend_use ) );
     start( JOB_SOUND );
+}
+
+/* Sound goes elsewhere: the radio is switched off, as Wi-Fi shares it. Not in the middle of a search or
+ * a pairing, which need it. */
+static void leave_headset( void )
+{
+    pend_use[0] = 0;
+    radio_off = (bt_flags & (BTF_ON | BTF_STARTING)) && !(bt_flags & BTF_SEARCHING) && !pend_search && !pend_pair[0];
 }
 
 /* A choice from the two menus above; 0 if it was not one of theirs */
@@ -929,12 +941,13 @@ static int sound_choice( int cmd )
     if( cmd < ID_WAVE + nwaves ) {
         lstrcpyA( play_req, waves[cmd - ID_WAVE] );
         switch_req[0] = bt_req[0] = 0;
-        if( bt_flags & BTF_CONNECTED ) ask_bt( BT_LET_GO, NULL );   /* no sound is coming for it */
+        leave_headset();
         start( JOB_SOUND );
     } else if( cmd == ID_DOCK ) {
         lstrcpyA( play_req, OUR_WAVE );
         lstrcpyA( switch_req, "SoundOut=1" );
         bt_req[0] = 0;
+        leave_headset();
         start( JOB_SOUND );
     } else if( cmd >= ID_USE && cmd < ID_USE + bt_paired ) {
         play_on_headset( bt[cmd - ID_USE].addr, bt[cmd - ID_USE].name );
