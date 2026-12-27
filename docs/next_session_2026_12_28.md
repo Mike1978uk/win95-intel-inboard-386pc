@@ -12,9 +12,9 @@ Test tune: `C:\WINDOWS\MEDIA\DOCKTUNE.WAV`. **On hold (owner): scanning and CD-R
 
 1. **Close #50:** the volume control passes on dock and headset. Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
 2. **Tray: no Volume menu, and Bluetooth off when another output is chosen** (`DNTRAY.EXE` md5 `3c722007...`, on the 5160; the old one is
-   `C:\DAYNA\DNTRAY.OLD`): try headset -> Sound Blaster and headset -> dock. Default headset level in the firmware
-   50 -> 75, as the 5160's `bluescsi.ini` has. Then publish the tray in `dist/daynaport`. A change made in
-   Control Panel is not seen by the tray, so Bluetooth stays on there.
+   `C:\DAYNA\DNTRAY.OLD`): passes, published. Left: default headset level in the firmware
+   50 -> 75, as the 5160's `bluescsi.ini` has. A change made in
+   Control Panel is not seen by the tray, so Bluetooth stays on there. One headset call 31 s after a disconnect went unanswered; watch for it.
 3. **Split-request SCSI driver**, `drivers/t130b_mpd/build_cut16n/T130X.MPD` (md5 `7DFAB616...`): rollback armed, device list, network with the disk
    busy, every disk, the Jaz several times and once after its motor has stopped. If good, publish.
    docs/captures/2026-12-27_always_split_5160/README.md

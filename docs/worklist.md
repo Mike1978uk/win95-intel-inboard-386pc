@@ -145,7 +145,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **#50 Sound through the dock's C-Media (owner, 12-11)** - Windows 95 driver proven on the 5160 12-14 (`dist/docksnd/`). Next: run `DOCKWAV.COM` from DOS on the card; measure the bus rate, then raise the 22 KB/s cap. -> docs/dock_sound_plan.md
 - [ ] **#50 One run with the dock unplugged (owner, 12-15)** *local* - boot, print to `DOCK:` (the code returns "not ready" at once), play a sound, DOS serial and printer: each should report an error, none should hang.
 - [ ] **#50 What can run at once on the BlueSCSI (owner, 12-13)** - a write-up of USB and bus contention: which dock devices, network and TLS can run together, per machine class (XT less, AT with 16-bit SCSI more); it sets the limits of the tray/Control Panel selector (one dock device at a time, or everything with the limits written down). 7 pairs measured, 19 not (12-24). Next, unattended: Wi-Fi with dock sound. -> docs/bluescsi_what_runs_together.md
-- [ ] **#50 Tray: no Volume menu, Bluetooth off when another output is chosen (owner, 12-27)** - on the 5160; left: owner's try (O), publish.
 
 ### Remote access and files
 

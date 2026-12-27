@@ -37,6 +37,8 @@ On the 5160 the same evening, by ear, music from [`make_tune.py`](../../../tools
 Choosing the output in our tray menu also sets the preferred device in Control Panel. On the headset (`HeadsetVolume=75`) the same: sliders and mutes work, no packets dropped in the BlueSCSI's log.
 
 **Bluetooth off with the headset:** choosing any other output in the tray menu now switches the radio off at once, which Wi-Fi shares (owner).
-The tray's own Volume menu is gone. On the 5160 (`DNTRAY.EXE` md5 `3c722007...`); not yet tried there.
+The tray's own Volume menu is gone. On the 5160 (`DNTRAY.EXE` md5 `3c722007...`), the menu worked over the network with the owner
+wearing the headset: headset to Sound Blaster and headset to dock, disconnected at once each time and the Bluetooth tick gone.
+Called again 31 s after a disconnect the headset did not answer (page timeout, one message); the next call, a minute later, connected in 1.4 s.
 
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

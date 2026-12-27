@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **#50 Tray: no Volume menu, Bluetooth off when another output is chosen (owner, 12-27; closed 12-27)** - passes on the 5160; published `dist/daynaport/`. -> docs/captures/2026-12-27_dock_tests/README.md
+
 - [x] **#50 Windows' volume control for dock and headset (owner, 12-27; closed 12-27)** - sliders and mutes pass on both, by ear; published `dist/docksnd/`. -> docs/captures/2026-12-27_dock_tests/README.md
 
 - [x] **#50 Print status back to Windows (owner, 12-06; closed 12-27)** - `BSMON.DLL` holds the job until the BlueSCSI reports it; a failed page brings one message. -> docs/captures/2026-12-27_dock_tests/README.md

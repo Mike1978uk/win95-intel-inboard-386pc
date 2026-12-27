@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Shipped; in daily use on the 5160. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-24 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
+**Status:** Shipped; in daily use on the 5160. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-27 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
 and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
 If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 
@@ -72,7 +72,7 @@ Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
   could not join. The key is saved on the BlueSCSI once it connects; the PC keeps none.
 - **Select sound device:** sound card, dock or a paired headset. While a chosen headset is off, or in the first seconds after it connects,
   sound plays on the sound card.
-- **Bluetooth headset:** on or off, search, pair, forget, volume, signal. **If the headset and the network both use the BlueSCSI's radio
+- **Bluetooth headset:** on or off, search, pair, forget, signal. Choosing another sound output switches it off. Volume is Windows' own Volume Control ([`../docksnd/`](../docksnd/)). **If the headset and the network both use the BlueSCSI's radio
   (no wired network), sound may skip during downloads and downloads are slower.** The menu says so while it applies.
 - **Update BlueSCSI:** see Install.
 - It reads the BlueSCSI only when something changes. One copy runs.
