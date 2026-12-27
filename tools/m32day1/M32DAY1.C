@@ -28,26 +28,27 @@ typedef unsigned short  WORD;
 typedef unsigned long   DWORD;
 
 static BYTE     buf[NBYTES];
+static BYTE far *src = buf;
 static FILE     *rep;
 
-void outs8( WORD port, const void far *src, WORD n );
+void outs8( WORD port, WORD seg, WORD off, WORD n );
 #pragma aux outs8 = "push ds" "mov ds,bx" "cld" "rep outsb" "pop ds" \
-    parm [dx] [bx si] [cx] modify [si cx];
-void outs16( WORD port, const void far *src, WORD n );
+    parm [dx] [bx] [si] [cx] modify [si cx];
+void outs16( WORD port, WORD seg, WORD off, WORD n );
 #pragma aux outs16 = "push ds" "mov ds,bx" "cld" "rep outsw" "pop ds" \
-    parm [dx] [bx si] [cx] modify [si cx];
-void outs32( WORD port, const void far *src, WORD n );
+    parm [dx] [bx] [si] [cx] modify [si cx];
+void outs32( WORD port, WORD seg, WORD off, WORD n );
 #pragma aux outs32 = "push ds" "mov ds,bx" "cld" "movzx esi,si" "movzx ecx,cx" "rep outsd" "pop ds" \
-    parm [dx] [bx si] [cx] modify [si cx];
-void movs8( void far *dst, const void far *src, WORD n );
+    parm [dx] [bx] [si] [cx] modify [si cx];
+void movs8( void far *dst, WORD seg, WORD off, WORD n );
 #pragma aux movs8 = "push ds" "mov ds,bx" "cld" "rep movsb" "pop ds" \
-    parm [es di] [bx si] [cx] modify [si di cx];
-void movs16( void far *dst, const void far *src, WORD n );
+    parm [es di] [bx] [si] [cx] modify [si di cx];
+void movs16( void far *dst, WORD seg, WORD off, WORD n );
 #pragma aux movs16 = "push ds" "mov ds,bx" "cld" "rep movsw" "pop ds" \
-    parm [es di] [bx si] [cx] modify [si di cx];
-void movs32( void far *dst, const void far *src, WORD n );
+    parm [es di] [bx] [si] [cx] modify [si di cx];
+void movs32( void far *dst, WORD seg, WORD off, WORD n );
 #pragma aux movs32 = "push ds" "mov ds,bx" "cld" "movzx esi,si" "movzx edi,di" "movzx ecx,cx" \
-    "rep movsd" "pop ds" parm [es di] [bx si] [cx] modify [si di cx];
+    "rep movsd" "pop ds" parm [es di] [bx] [si] [cx] modify [si di cx];
 
 static void say( const char *fmt, ... )
 {
@@ -142,9 +143,9 @@ static void window_test( const char *name, int width )
         _disable();
         t = pit();
         switch( width ) {
-        case 1: movs8( win, buf, NBYTES ); break;
-        case 2: movs16( win, buf, NBYTES / 2 ); break;
-        case 4: movs32( win, buf, NBYTES / 4 ); break;
+        case 1: movs8( win, FP_SEG( src ), FP_OFF( src ), NBYTES ); break;
+        case 2: movs16( win, FP_SEG( src ), FP_OFF( src ), NBYTES / 2 ); break;
+        case 4: movs32( win, FP_SEG( src ), FP_OFF( src ), NBYTES / 4 ); break;
         }
         t -= pit();
         _enable();
@@ -166,9 +167,9 @@ static void port_test( const char *name, int width )
         _disable();
         t = pit();
         switch( width ) {
-        case 1: outs8( 0xE2E8, buf, NBYTES ); break;
-        case 2: outs16( 0xE2E8, buf, NBYTES / 2 ); break;
-        case 4: outs32( 0xE2E8, buf, NBYTES / 4 ); break;
+        case 1: outs8( 0xE2E8, FP_SEG( src ), FP_OFF( src ), NBYTES ); break;
+        case 2: outs16( 0xE2E8, FP_SEG( src ), FP_OFF( src ), NBYTES / 2 ); break;
+        case 4: outs32( 0xE2E8, FP_SEG( src ), FP_OFF( src ), NBYTES / 4 ); break;
         }
         t -= pit();
         _enable();
