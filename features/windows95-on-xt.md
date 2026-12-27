@@ -16,6 +16,9 @@ Last checked against the work: 2026-12-27
 
 The image is from 2026-08 and predates the drivers on the other pages; add those from their pages.
 
+**One line to add first:** the image's `C:\WINDOWS\IOS.INI` lacks `inbrdpc.sys` under `[SafeList]`, so Windows refuses every 32-bit disk or SCSI driver.
+Add it on its own line, save and restart ([why, and how to check](../docs/ios_safelist_howto.md)). The next image will include it.
+
 ![The IBM 5160 running the Windows 95 desktop, with the SCSI chain, LS-120 SuperDisk and an ALPS GlidePoint keypad stacked on it](../screenshots/IMG_0735.jpeg)
 
 ![Windows 95 System Properties on the real machine: 80486, 5.0 MB RAM](../screenshots/859107A7-D1BF-4D25-B79F-9600C608573F.JPG)

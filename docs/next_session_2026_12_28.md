@@ -43,7 +43,7 @@ Branch `tmc950-pr` (`8c1211a7f`, on master of 12-27, 1 KB RAM added; local: the 
 
 ## 3. Waiting on the owner
 
-- [ ] Published Windows image, safe-list line: owner is open to instructions for the current image or a new image. Draft the instructions first; he approves the wording
+- [ ] Published Windows image, safe-list line: noted on the front page and the Windows 95 page (owner, 12-27). Left: the same note in the release text (wording with the owner), and the line itself in the next image
 - Brother M-1009 printer entry: **keep it** (owner, 12-27)
 - [ ] Upstream offers and their wording (86Box, BlueSCSI `bluescsi/firmware/upstream/PR_DRAFT.md`): owner reviews once he is happy it works and Simon's latest result is in
 - [ ] MicroWeb+ on screen; graphics trip before the Mach32 arrives (X45, B2-B5, X50/X51, X18/X31, X30)

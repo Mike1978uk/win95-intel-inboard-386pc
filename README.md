@@ -42,6 +42,10 @@ Every number above is measured on the real machine and linked from its page.
 from the [`win95-sound-fixed-v2` release](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/win95-sound-fixed-v2).
 Current [86Box](https://github.com/86Box/86Box) also has the Inboard 386/PC machine.
 
+**Before adding any of our disk or SCSI drivers to the image,** add one line it lacks: open `C:\WINDOWS\IOS.INI`, put
+`inbrdpc.sys` on its own line under `[SafeList]`, save and restart. Without it Windows refuses every 32-bit disk driver
+([why, and how to check](docs/ios_safelist_howto.md)). The image runs without it; the next image will include it.
+
 **On a real XT.** You need an Intel Inboard 386/PC, the
 [4 MB daughterboard](https://forum.vcfed.org/index.php?threads/inboard-386-pc-2mb-expansion-clone.78562/)
 (Windows 95 does not fit without it), and an XT-IDE or XT-CF card. Write the image to a 2 GB CF card.
