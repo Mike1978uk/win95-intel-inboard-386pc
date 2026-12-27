@@ -20,7 +20,7 @@ Notes: run it from real-mode DOS, not a Windows DOS box.
 1. Delete the `CALL C:\CTCHIP\CPUSET.BAT` line from `AUTOEXEC.BAT` and restart. The CPU then runs as at
    power-on, at half clock speed. (Not tested.)
 
-# CTCHIP34 — the CPU register set for the Inboard's Blue Lightning (issue #9)
+## The files
 
 Held here because `CPUSET.BAT` is useless without the tool it calls, and the
 tool lived only in one Downloads folder. Restoring an older card image now

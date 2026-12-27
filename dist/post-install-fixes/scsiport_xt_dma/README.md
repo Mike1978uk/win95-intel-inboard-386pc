@@ -1,4 +1,11 @@
-# SCSIPORT.PDR, DMA buffer constrained to the XT's 20-bit reach
+# SCSI layer's DMA buffer kept within the XT's reach (`SCSIPORT.PDR`)
+
+**Made by:** Microsoft's file, patched by us.
+**Status:** Loads and runs on the real 5160. The fix itself is untested: no SCSI card here uses DMA.
+
+## Install
+
+Copy `SCSIPORT.PDR` to `C:\WINDOWS\SYSTEM\IOSUBSYS\SCSIPORT.PDR`, keeping the original, and restart.
 
 `maxPhys 0x1000 -> 0xff` and `0xfef -> 0xff`, the two `_PageAllocate` ISA-DMA
 ceilings in Microsoft's `SCSIPORT.PDR`. Four bytes, all inside a `push imm32`,

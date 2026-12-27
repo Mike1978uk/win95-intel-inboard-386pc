@@ -1,6 +1,6 @@
 # IDLECOST.EXE - what background I/O costs a running program (#57)
 
-Built, untested on the 5160. Every port access flushes the L1, and the refill is paid by whatever
+Base run on the 5160 ([2026-11-06](../../docs/captures/2026-11-06_noagent/IDLECOST.TXT)); the other states below have not been run. Every port access flushes the L1, and the refill is paid by whatever
 runs next (`docs/captures/io_cache_flush_2026_09_21.md`: 90.7 us an access, 5.7 us of it bus).
 TIMERRES's CPU loop has a tiny working set, so it barely sees that refill; a real program does.
 IDLECOST walks 1, 4, 8 and 12 KB working sets (one read per 16-byte line) and reports passes per

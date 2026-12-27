@@ -3,7 +3,9 @@
 Work done for this machine that is useful to everyone goes back to the project it came from. So far
 that is four projects: the 86Box emulator, the V9x Remote Agent, the Watt-32 TCP/IP stack, and next,
 the BlueSCSI firmware. Each row links the upstream repository and the submission; state checked on
-GitHub on 2026-12-06.
+GitHub on 2026-12-27.
+
+Last checked against the work: 2026-12-27
 
 | Project | Repository | What we contributed | State |
 |---|---|---|---|
@@ -14,18 +16,18 @@ GitHub on 2026-12-06.
 
 Every submission is recorded here the session it is made, with its link and state.
 
-## 86Box
-
-The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card.
-
-**Status:** Shipped and merged. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
-
 ## Download and install
 
 | File | Made by | What it is | How to install |
 |---|---|---|---|
 | [86Box-Inboard-emulator-win64.zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip) | 86Box, with our changes | This project's 86Box build | Unzip and run `86Box.exe`; or use current [86Box](https://github.com/86Box/86Box/releases) |
 | [V9XAGNT.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XAGNT.EXE) · [all files](../dist/dos-agent/README.md) | Michael Dale's V9x Remote Agent; its DOS version is our contribution | The V9x Remote Agent for DOS | See [Tools and skills](tools-and-skills.md#download-and-install) |
+
+## 86Box
+
+The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card.
+
+**Status:** Shipped and merged. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
 ### Why it mattered
 

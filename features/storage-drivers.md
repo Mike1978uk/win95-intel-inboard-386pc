@@ -1,10 +1,10 @@
 # SCSI cards, SuperDisk and CD-ROM drives on an XT
 
-The other storage on the real 5160: a Trantor T130B SCSI card with six devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
+The other storage on the real 5160: a Trantor T130B SCSI card with a chain of devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
 Last checked against the work: 2026-12-27
 
-**Status:** mixed, per item below. The T130B and LS-120 drivers are shipped, and so is our own T130B driver (`T130X.MPD`).
+**Status:** Shipped for the T130B (our own `T130X.MPD`, or Adaptec's `T130.MPD`) and the LS-120; the parallel-port CD-ROM runs in the emulator only. Tested on one IBM 5160 with an Inboard 386/PC.
 
 ## Download and install
 
@@ -111,7 +111,8 @@ Numbers are quoted above beside each piece, each with its source.
 
 ## Not done yet / not tested
 
-- Reads and writes to MO, Zip, CD and CD-RW media under the first T130B driver run (devices enumerated only).
+- CD-RW writing and a long soak under `T130X.MPD`.
+- The CD-RW has gone missing on some starts after heavy disk load with trial builds; a power cycle brought it back ([work list](../docs/worklist.md)).
 - Any SCSI card other than the T130B under `T130X.MPD`.
 - BackPack on the real machine under Windows; the XT-IDE CD-ROM driver on the real machine.
 

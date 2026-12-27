@@ -3,6 +3,10 @@
 Several files here have similar names and **only one of each is the one you want**. Check the md5
 before you copy anything onto a card.
 
+To install, follow [Making Windows fit an XT](../features/system-fixes.md), which links the right file for each
+fix; checksums for all of them are in [`FIXES.md`](../FIXES.md). On an installed system that means the combined
+`VMM32_buffered.VXD` (md5 `ff38c7adc93cd0437f4d9afd6aec6d1a`).
+
 ## Sound Blaster Pro — `MSSBLST.VXD`
 
 | Use | md5 | File |

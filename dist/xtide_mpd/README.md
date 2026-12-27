@@ -1,10 +1,16 @@
 # XT-IDE and XT-CF disk driver for Windows 95 (`XTIDEMP.MPD`)
 
-Lets Windows 95 drive an XT-IDE or Lo-tech XT-CF disk card itself, in 32-bit mode, instead of going
-through the slow old BIOS.
-
 **Made by:** Ours.
 **Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-12-21. md5 below.
+
+The XT-IDE and Lo-tech XT-CF are 8-bit disk cards for IBM PC/XT-class machines. Windows 95 has no
+driver for them, so it falls back to the old BIOS for every disk access, in slow "MS-DOS
+compatibility mode". This driver lets Windows drive the card itself, in 32-bit protected mode,
+like a disk on any later PC.
+
+It waits for the card at the times measured on the real machine instead of polling it constantly,
+so the bus stays free for everything else while the card works. Windows can ask for up to 64 KB
+in one request, not 4 KB.
 
 ## Install
 
@@ -20,15 +26,6 @@ through the slow old BIOS.
 
 1. Remove the controller in Device Manager.
 2. Restart. Windows goes back to the BIOS.
-
-The XT-IDE and Lo-tech XT-CF are 8-bit disk cards for IBM PC/XT-class machines. Windows 95 has no
-driver for them, so it falls back to the old BIOS for every disk access, in slow "MS-DOS
-compatibility mode". This driver lets Windows drive the card itself, in 32-bit protected mode,
-like a disk on any later PC.
-
-It waits for the card at the times measured on the real machine instead of polling it constantly,
-so the bus stays free for everything else while the card works. Windows can ask for up to 64 KB
-in one request, not 4 KB.
 
 ## Requirements
 

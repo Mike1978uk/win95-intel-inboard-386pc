@@ -6,6 +6,13 @@ survives the install.
 **Made by:** Imation's file, patched by us (one byte in `SD120PPD.MPD`, one line in `120PPD95.INF`).
 **Status:** Verified on one real IBM 5160 with an Intel Inboard 386/PC, one drive; see the sections below.
 
+The vendor's own Windows 95 driver for the parallel-port LS-120, with its
+probe suppressors applied **at install** instead of typed afterwards.
+
+On an XT-class bus the driver's EPP and chipset probes poke ports that alias
+onto the 8259, and the keyboard dies. You then cannot type the switches that
+would have prevented it. Putting them in the INF breaks that circle.
+
 ## Install
 
 1. Copy this folder somewhere the machine can read; the root of `C:` is fine.
@@ -19,13 +26,6 @@ survives the install.
 
 1. Remove the drive's controller in Device Manager.
 2. Restart. (Not tested.)
-
-The vendor's own Windows 95 driver for the parallel-port LS-120, with its
-probe suppressors applied **at install** instead of typed afterwards.
-
-On an XT-class bus the driver's EPP and chipset probes poke ports that alias
-onto the 8259, and the keyboard dies. You then cannot type the switches that
-would have prevented it. Putting them in the INF breaks that circle.
 
 ## What is changed from the vendor original
 

@@ -1,9 +1,9 @@
 # BlueSCSI print port for Windows 95 (`BSMON.DLL`)
 
-**Status:** Tested on the project's IBM 5160, Windows 95, Trantor T130B, 2026-12-10: one text page from
-WordPad reached the Epson ET-2850.
+**Status:** Preview, tested on the project's IBM 5160, Windows 95, Trantor T130B, 2026-12-10 to 2026-12-27.
+To install it, use [`dist/bsmon/`](../../dist/bsmon/README.md); this folder is the source.
 
-A port monitor that adds two printer ports, `BLUESCSI:` and `DOCK:`.
+A port monitor that adds two printer ports, `BLUESCSI:` (network printer) and `DOCK:` (printer on the USB dock).
 
 `DOCK:` (tested 2026-12-11) streams each job to a printer on the USB dock's parallel port: the BlueSCSI
 queues it (firmware patch 0041, command `1Ch 46h` on the DaynaPORT LUN) and feeds the printer through the

@@ -1,6 +1,6 @@
 # Making Windows 95 fit an XT
 
-Last checked against the work: 2026-12-21
+Last checked against the work: 2026-12-27
 
 Windows 95 was written for AT-class PCs. These are the files that make it run on an IBM PC/XT with an
 Intel Inboard 386/PC: most are a few bytes changed in one of Microsoft's own drivers, a few are small
@@ -99,7 +99,7 @@ DirectSound for the same card is our own driver: [DirectX page](directx.md).
 
 Not a file to download: one line. Windows refuses its 32-bit disk drivers when the Inboard's driver
 has hooked the disk BIOS. Add `inbrdpc.sys` on its own line under `[SafeList]` in
-`C:\WINDOWS\IOS.INI` and reboot. Every storage driver here depends on it
+`C:\WINDOWS\IOS.INI` and reboot. The published 2026-08 disk image lacks this line. Every storage driver here depends on it
 ([how-to](../docs/ios_safelist_howto.md)). Tested on the real machine.
 
 ### Floppy (`HSFLOP.PDR`)
@@ -165,7 +165,7 @@ Tested on the real machine.
 
 **Made by:** Third-party tool, unchanged; our settings file.
 
-Sets the 486 upgrade chip's double clock and cache from `CONFIG.SYS`/`AUTOEXEC.BAT`, replacing the
+Sets the 486 upgrade chip's double clock and cache from `AUTOEXEC.BAT`, replacing the
 vendor's `revto486.sys`, which halts during Windows 95's start-up. Install steps in its
 [README](../dist/post-install-fixes/ctchip34/README.md). Tested on the real machine.
 

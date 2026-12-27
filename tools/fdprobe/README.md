@@ -9,5 +9,6 @@ It reports the card's address, BIOS and drives, which interrupt it raises, and h
 card's memory window, checking each against a slow read. **It never writes to a drive.** While it works it masks interrupts 2 to 7, and it
 resets the SCSI bus only if a drive stops answering.
 
-Tried in 86Box only (2026-12-27), on our model of the card: it finds the card and the disk, every byte is right at all three widths, and it names the
-interrupt. Its speeds there mean nothing. Built to run on an 8088, but tried only on the 386-class bed. Source: `FDPROBE.C`.
+Run on a real card on 2026-12-27 by Simon (an IBM 5150), whose report is in
+[the TMC-950 notes](../../docs/future_domain_tmc950_2026_12_24.md). Also run in 86Box on our model of the card; speeds there mean nothing.
+Built to run on an 8088. Source: `FDPROBE.C`.

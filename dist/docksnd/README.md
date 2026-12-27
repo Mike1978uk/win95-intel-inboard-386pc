@@ -44,6 +44,7 @@ Source: [`drivers/docksnd/`](../../drivers/docksnd/). Design and results: [`docs
 
 ## Limits
 
+- With the published firmware a dock plugged back in can stay off ([2026-12-27](../../docs/captures/2026-12-27_dock_tests/README.md)); a fix is being tested.
 - Formats up to 22,050 bytes/s; Windows' wave mapper converts others. The cap stays until the bus rate is measured.
 - Up to 40 KB is queued (8 KB in the driver, 32 KB in the BlueSCSI: 3.6 s at 11 kHz, 1.8 s at 22 kHz), so starting a program
   does not break the sound. The last buffer is returned once it has been heard, the others earlier. Pause and stop act at once.

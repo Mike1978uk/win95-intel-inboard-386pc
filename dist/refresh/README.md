@@ -12,6 +12,13 @@ Makes the memory refresh timer fire less often, so the bus is free for other wor
    `tools/bootmenu/AUTOEXEC.BAT`).
 3. Restart.
 
+## Files
+
+| File | md5 |
+|---|---|
+| `REFR64.COM` | `760e4a8b5c96d6d8415abeacf6a6d6a3` |
+| `REFR18.COM` | `4e3e1ea3114e8aa8d1947813a5fee2ac` |
+
 ## Remove
 
 1. Delete the `C:\REFR64.COM` line from `AUTOEXEC.BAT` and restart. (Not tested.)

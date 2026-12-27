@@ -21,6 +21,7 @@ parallel-port bridge, on an IBM 5160 with an Intel Inboard 386/PC.
 | File | |
 |---|---|
 | `LS120MP.MPD` | the miniport, 8,192 bytes, md5 `d8154f1d`, code hash `5084a71c` |
+| `LS120STB.MPD` | a test stub; not a driver |
 | `LS120MP.INF` | installs it as a SCSI adapter, base `0x378` via `AdapterSettings` |
 
 Built from `drivers/imation_ls120_mpd` at commit `28e85f4`, clean tree, with

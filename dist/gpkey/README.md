@@ -1,9 +1,11 @@
 # GlidePoint keypad driver for Windows 95 (`GPKEY.VXD`)
 
-Makes the numeric keypad of the ALPS GlidePoint Keypad type digits in Windows 95.
-
 **Made by:** Ours.
 **Status:** Shipped. Tested on the real 5160, 2026-12-04, all 17 keys. md5 below.
+
+Makes the numeric keypad of the ALPS GlidePoint Keypad (a serial touchpad with a keypad, made by
+Genovation) work in Windows 95, without the vendor's DOS programs or its replacement mouse driver.
+The touchpad keeps using Windows' own serial mouse driver.
 
 ## Install
 
@@ -19,10 +21,6 @@ idle it reads one serial-port status register every 50 ms.
 
 1. Delete the `device=gpkey.vxd` line (and `GPKeyBase`, if you added it) from `SYSTEM.INI`.
 2. Restart.
-
-Makes the numeric keypad of the ALPS GlidePoint Keypad (a serial touchpad with a keypad, made by
-Genovation) work in Windows 95, without the vendor's DOS programs or its replacement mouse driver.
-The touchpad keeps using Windows' own serial mouse driver.
 
 ## Requirements
 

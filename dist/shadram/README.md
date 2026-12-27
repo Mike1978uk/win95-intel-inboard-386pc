@@ -1,10 +1,12 @@
 # Spare shadow RAM for Windows 95 on the Inboard (`SHADRAM.VXD`)
 
-Hands the Inboard's unused 64 KB of shadow RAM, and the BIOS-copy pages Windows does not need, to
-Windows 95 as ordinary memory.
-
 **Made by:** Ours.
 **Status:** Version 4. Measured on the real 5160: 28 pages, 112 KB added to Windows.
+
+The Intel Inboard 386/PC reserves 128 KB of its own RAM for shadowing ROMs: 64 KB holds the copy
+of the system BIOS, the other 64 KB (meant for the EGA BIOS) is never used. On a 5 MB machine that
+is RAM worth having. `SHADRAM.VXD` gives Windows the unused half, plus the pages of the BIOS copy
+it does not need, and keeps the BIOS running from the card's fast RAM.
 
 ## Install
 
@@ -19,11 +21,6 @@ or if anything below does not hold, the driver adds nothing and changes nothing.
 
 1. Delete the line (or put `;` in front of it) in `SYSTEM.INI`.
 2. Restart. Nothing on disk is changed.
-
-The Intel Inboard 386/PC reserves 128 KB of its own RAM for shadowing ROMs: 64 KB holds the copy
-of the system BIOS, the other 64 KB (meant for the EGA BIOS) is never used. On a 5 MB machine that
-is RAM worth having. `SHADRAM.VXD` gives Windows the unused half, plus the pages of the BIOS copy
-it does not need, and keeps the BIOS running from the card's fast RAM.
 
 | file | md5 | bytes |
 |---|---|---|

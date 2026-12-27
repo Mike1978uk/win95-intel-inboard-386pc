@@ -1,10 +1,18 @@
 # Sound Blaster Pro install package for the XT (`MSSBLST.VXD`)
 
 Installs the Sound Blaster Pro in Windows 95 in one step, with the sound driver file already patched
-so it plays correct sound on this machine.
+so it plays correct sound on this machine. **Never installed: the tested route is
+[copy one file over](../post-install-fixes/README.md).**
 
 **Made by:** Microsoft's files, patched by us.
 **Status:** Untested. Built, internally consistent, never installed on hardware or in emulation.
+
+Installs the SB Pro exactly as Windows 95 does, but sources `MSSBLST.VXD` from
+here — the patched build — instead of from the retail CABs.
+
+Suggested by [@andrew-hoffman](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/5),
+who pointed out that rewriting the INF to reference extracted files is simpler and safer than
+repacking the CABs themselves.
 
 ## Install
 
@@ -21,13 +29,6 @@ returns (issue #3).
 
 1. Remove the Sound Blaster Pro in Device Manager.
 2. Restart. (Not tested.)
-
-Installs the SB Pro exactly as Windows 95 does, but sources `MSSBLST.VXD` from
-here — the patched build — instead of from the retail CABs.
-
-Suggested by [@andrew-hoffman](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/5),
-who pointed out that rewriting the INF to reference extracted files is simpler and safer than
-repacking the CABs themselves.
 
 ## This is an alternative, not a replacement
 

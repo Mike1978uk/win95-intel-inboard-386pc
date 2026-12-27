@@ -11,6 +11,12 @@ Shows whether the write cache and read cache are on for every SCSI device Window
 2. Run it.
 3. Open `C:\SCSICACH.TXT`: one line per device.
 
+## Files
+
+| File | md5 |
+|---|---|
+| `SCSICACH.EXE` | `f8a7e2e81b324b5c4c7e931c7261745d` |
+
 ## Remove
 
 1. Delete `SCSICACH.EXE` and `C:\SCSICACH.TXT`. (Not tested.)

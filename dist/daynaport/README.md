@@ -8,6 +8,22 @@ interrupt is used.
 and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
 If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 
+A network card with no ISA slot and no IRQ: a BlueSCSI v2 (Pico 2 W) answering as a DaynaPORT SCSI/Link on
+the Future Domain/Trantor T130B card, with WiFi to the LAN. Written for an IBM 5160 with an Intel Inboard
+386/PC, where the 3C509B it replaces held an ISA slot and IRQ 9.
+
+Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md).
+
+## Requirements
+
+- BlueSCSI v2 on a Pico 2 W. Other boards were not built.
+- `bluescsi.ini`, `[SCSI]`: `EnableLUNs = 1`, `WiFiSSID`, `WiFiPassword`. Template:
+  `bluescsi/sdcard/bluescsi.ini`. `EnableToolbox = 1` and `ToolBoxSharedDir = /` allow the update from the 5160.
+- An empty image on the SD root, named `NE<id><lun>.hda`: the third character is the SCSI ID, the fourth the LUN
+  (`NE51.hda` = ID 5 LUN 1, as on the card). The ID must be free on the chain.
+- A T130B at 0x340, IRQ 3. `INBRDPC.SYS` in `[SafeList]` in `WINDOWS\IOS.INI`, or Windows declines every miniport
+  (issue #17).
+
 ## Install
 
 1. Put the firmware on the BlueSCSI: hold BOOTSEL, connect it over USB and copy
@@ -23,7 +39,7 @@ If you built firmware from our patches 0051-0082, update: sending more than 1 KB
 
 Notes:
 
-- Requirements below apply first (BlueSCSI settings, an empty `NE<id><lun>.hda` image, the T130B at 0x340 on
+- [Requirements](#requirements) apply first (BlueSCSI settings, an empty `NE<id><lun>.hda` image, the T130B at 0x340 on
   IRQ 3, `INBRDPC.SYS` in `[SafeList]`).
 - The `ConfigFlags` route in step 4 is the one tested on the card; the card's key is in
   `docs/captures/2026-12-05_daynanet_card/reinstall.reg` and the device name differs per machine. Add New
@@ -45,49 +61,6 @@ Notes:
    `Net\0000` key.
 3. Re-enable the 3C509B.
 4. A BlueSCSI running stock firmware needs no rollback; BOOTSEL flashes anything back.
-
-A network card with no ISA slot and no IRQ: a BlueSCSI v2 (Pico 2 W) answering as a DaynaPORT SCSI/Link on
-the Future Domain/Trantor T130B card, with WiFi to the LAN. Written for an IBM 5160 with an Intel Inboard
-386/PC, where the 3C509B it replaces held an ISA slot and IRQ 9.
-
-Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md).
-
-## Files
-
-| File | What it is |
-|---|---|
-| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0093` (`bluescsi/firmware/`), USB host build `find1`: finds the network printer when its address changed. With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
-| `T130X.MPD`, `T130X.INF` | our T130B miniport: block-mode transfers, doorbell wake-up (`drivers/t130b_mpd/`). 2026-12-17 build: dock sound and printer data in blocks too (SCSI bus 29 % busy during sound, was 75 %). 2026-12-21 build (md5 `e201082a`, commit `a28ddaf8`): a Zip at SCSI ID 3 that is slow to answer is resumed by IRQ 3 instead of polled, so programs keep 62.9 % of idle CPU during Zip use, was 55.7 % ([capture](../../docs/captures/2026-12-21_t130x_waits/README.md)). 2026-12-23 build (md5 `dff6a738`, commit `35a60ebf`): disk requests of 64 KB, was 4 KB; large reads 285 -> 410 KB/s ([capture](../../docs/captures/2026-12-23_t130x_large_requests/README.md)). 2026-12-24 build (md5 `37be00c4`): files sent to the BlueSCSI go in blocks, 1 MB of firmware in 11 s, was 98 s ([capture](../../docs/captures/2026-12-24_dock_sound_4k/README.md)). A CD-RW went missing on two starts, both after driver trials with heavy disk use, cause unknown; if a drive goes missing, power it off and on |
-| `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
-| `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
-| `DNTRAY.EXE` | tray icon: network, sound, headset and updates in one menu (below) |
-| `DNTEST.EXE` | diagnostics; refuses an unknown word |
-
-Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
-
-## The tray icon
-
-- **Icon:** Wi-Fi bars or wired; a dot for the USB dock (green up, amber attached but not up); blue while a headset is connected.
-- **Network:** pause and resume, wired and Wi-Fi switches, scan and join. A dot per network: green connected, amber key refused, red
-  could not join. The key is saved on the BlueSCSI once it connects; the PC keeps none.
-- **Select sound device:** sound card, dock or a paired headset. While a chosen headset is off, or in the first seconds after it connects,
-  sound plays on the sound card.
-- **Bluetooth headset:** on or off, search, pair, forget, signal. Choosing another sound output switches it off. Volume is Windows' own Volume Control ([`../docksnd/`](../docksnd/)). **If the headset and the network both use the BlueSCSI's radio
-  (no wired network), sound may skip during downloads and downloads are slower.** The menu says so while it applies.
-- **Update BlueSCSI:** see Install.
-- It reads the BlueSCSI only when something changes. One copy runs.
-
-`Debug = 1` in `bluescsi.ini` writes every command to the SD card and slows everything: only for finding faults.
-
-## Requirements
-
-- BlueSCSI v2 on a Pico 2 W. Other boards were not built.
-- `bluescsi.ini`, `[SCSI]`: `EnableLUNs = 1`, `WiFiSSID`, `WiFiPassword`. Template:
-  `bluescsi/sdcard/bluescsi.ini`. `EnableToolbox = 1` and `ToolBoxSharedDir = /` allow the update from the 5160.
-- An empty image on the SD root, named `NE<id><lun>.hda`: the third character is the SCSI ID, the fourth the LUN
-  (`NE51.hda` = ID 5 LUN 1, as on the card). The ID must be free on the chain.
-- A T130B at 0x340, IRQ 3. `INBRDPC.SYS` in `[SafeList]` in `WINDOWS\IOS.INI`, or Windows declines every miniport
-  (issue #17).
 
 ## Keeping another network card
 
@@ -126,6 +99,33 @@ REGEDIT /L:C:\WINDOWS\SYSTEM.DAT /R:C:\WINDOWS\USER.DAT C:\UNDO.REG
 
 Not tested: a separate subnet for the second card; DHCP on both; any card other than the 3C509B; long-running use.
 
+## Files
+
+| File | What it is |
+|---|---|
+| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0093` (`bluescsi/firmware/`), USB host build `find1`: finds the network printer when its address changed. With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
+| `T130X.MPD`, `T130X.INF` | our T130B SCSI driver: block transfers, wake by interrupt, 64 KB disk requests (`drivers/t130b_mpd/`). Published build 2026-12-24, md5 `37be00c4` ([earlier builds](../../docs/t130x_published_builds_history.md)). A CD-RW went missing on two starts, both after driver trials with heavy disk use, cause unknown; if a drive goes missing, power it off and on |
+| `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
+| `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
+| `DNTRAY.EXE` | tray icon: network, sound, headset and updates in one menu (below) |
+| `DNTEST.EXE` | diagnostics; refuses an unknown word |
+
+Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
+
+## The tray icon
+
+- **Icon:** Wi-Fi bars or wired; a dot for the USB dock (green up, amber attached but not up); blue while a headset is connected.
+- **Network:** pause and resume, wired and Wi-Fi switches, scan and join. A dot per network: green connected, amber key refused, red
+  could not join. The key is saved on the BlueSCSI once it connects; the PC keeps none.
+- **Select sound device:** sound card, dock or a paired headset. While a chosen headset is off, or in the first seconds after it connects,
+  sound plays on the sound card.
+- **Bluetooth headset:** on or off, search, pair, forget, signal. Choosing another sound output switches it off. Volume is Windows' own Volume Control ([`../docksnd/`](../docksnd/)). **If the headset and the network both use the BlueSCSI's radio
+  (no wired network), sound may skip during downloads and downloads are slower.** The menu says so while it applies.
+- **Update BlueSCSI:** see Install.
+- It reads the BlueSCSI only when something changes. One copy runs.
+
+`Debug = 1` in `bluescsi.ini` writes every command to the SD card and slows everything: only for finding faults.
+
 ## Check it works
 
 - `DNTEST net`: stage 17, NDIS status 0, block mode 1, and the MAC.
@@ -137,7 +137,7 @@ Not tested: a separate subnet for the second card; DHCP on both; any card other 
 ## Measured
 
 On one 5160 (486 Blue Lightning at 83 MHz, T130B on the 8-bit bus), 3C509B disabled for every DaynaPORT figure:
-1 MB PC to 5160 89-100 KB/s, 5160 to PC 117-127 KB/s, files identical, 0 retransmits; ping 1472 B mean 21 ms;
+1 MB PC to 5160 89-100 KB/s, 5160 to PC 117-127 KB/s (2026-12-05; on 2026-12-23, 92-94 and 119-122, [capture](../../docs/captures/2026-12-23_headset/README.md)), files identical, 0 retransmits; ping 1472 B mean 21 ms;
 six clean shutdowns. Boots 626-631 in `docs/captures/2026-12-05_blockwrite_card/`.
 
 ## What was not tested
@@ -149,5 +149,5 @@ six clean shutdowns. Boots 626-631 in `docs/captures/2026-12-05_blockwrite_card/
   by PIO and polls, with no doorbell. Block-mode READs, batched WRITEs and the doorbell need patches 0002-0006; the
   padded WRITE also needs 0008, which DAYNANET finds through the `1C 7F` feature bit. Not run on the card.
 - Boards other than the Pico 2 W; any PC other than the 5160.
-- This build with a headset on, by ear (the build before it was heard, with tiny gaps this one should fix); a PC with no sound card.
+- A PC with no sound card. (A headset was heard by ear on 2026-12-27: [capture](../../docs/captures/2026-12-27_headset/README.md), [volume sliders](../../docs/captures/2026-12-27_dock_tests/README.md).)
 - The dock's serial port sending more than 1 KB since the fix.

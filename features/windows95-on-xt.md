@@ -21,7 +21,28 @@ Add it on its own line, save and restart ([why, and how to check](../docs/ios_sa
 
 ![The IBM 5160 running the Windows 95 desktop, with the SCSI chain, LS-120 SuperDisk and an ALPS GlidePoint keypad stacked on it](../screenshots/IMG_0735.jpeg)
 
-![Windows 95 System Properties on the real machine: 80486, 5.0 MB RAM](../screenshots/859107A7-D1BF-4D25-B79F-9600C608573F.JPG)
+## On the real machine
+
+Grabbed on the 5160 itself, 2026-12-27.
+
+![The 5160's desktop at 800x600, 16-bit colour](images/desktop_5160.png)
+
+*The desktop. There is no wallpaper file: [the display driver paints it](wallpaper.md).*
+
+![My Computer on the 5160: drives A: to M:](images/my_computer_5160.png)
+
+*Thirteen drives: two floppies, the CF boot disk, three removable drives, the BlueSCSI's disk, a five-disc CD changer and a CD-RW.*
+
+![Device Manager on the 5160, two views](images/device_manager_5160.png)
+
+*The disk card (XT-CF), the SCSI card, the video card and the Dayna network adapter run on our own drivers. The SuperDisk's warning
+sign is expected: its driver was left out of this start.*
+
+![System Properties, Performance: 5.0 MB of RAM, file system 32-bit, virtual memory 32-bit](images/performance_5160.png)
+
+*5 MB of memory, with file system and virtual memory both 32-bit: no drive goes through DOS or the BIOS.*
+
+An earlier photograph of the same screen: [System Properties](../screenshots/859107A7-D1BF-4D25-B79F-9600C608573F.JPG).
 
 ## The problem
 
@@ -45,12 +66,12 @@ Windows 95 assumes the opposite on every point: a keyboard controller at ports 0
 | People and sources | | | [contributors.md](contributors.md) |
 | Work that was replaced | | Retired | [retired.md](retired.md) |
 
-What works, per the [README](../docs/archive/README_2026_12_06.md#what-works): full desktop and Start Menu, keyboard, mouse, 32-bit applications (FreeCell), Sound Blaster Pro audio, a 3Com 3C509B network card, ATI Mach8 video, and no real-mode storage drivers left in `CONFIG.SYS`. The machine now runs a 486BL3 upgrade module at 2x, with `CTCHIP34` setting the clock multiplier and cache from `AUTOEXEC.BAT` ([config](../docs/5160_tuned_config.md)).
+What works: full desktop and Start Menu, keyboard, mouse, 32-bit applications, Sound Blaster Pro audio, networking (a 3Com 3C509B card, or a [BlueSCSI](bluescsi.md)), ATI Mach8 video, and no real-mode storage drivers left in `CONFIG.SYS`. The machine now runs a 486BL3 upgrade module at 2x, with `CTCHIP34` setting the clock multiplier and cache from `AUTOEXEC.BAT` ([config](../docs/5160_tuned_config.md)).
 
 ## Results
 
-- Video, sound and networking run at the same time on the real machine ([README](../docs/archive/README_2026_12_06.md#what-works)).
-- `CONFIG.SYS` carries four `DEVICE` lines and none is storage ([README](../docs/archive/README_2026_12_06.md#what-works)).
+- Video, sound and networking run at the same time on the real machine ([earlier README](../docs/archive/README_2026_12_06.md#what-works)).
+- `CONFIG.SYS` carries four `DEVICE` lines and none is storage ([earlier README](../docs/archive/README_2026_12_06.md#what-works)).
 - Every fix lists its test status and md5: [FIXES.md](../FIXES.md).
 
 ## Try it
@@ -74,5 +95,5 @@ What works, per the [README](../docs/archive/README_2026_12_06.md#what-works): f
 
 ## Links
 
-- [Full writeup](../docs/windows95_on_inboard386pc_writeup.md), [README](../docs/archive/README_2026_12_06.md), [FIXES.md](../FIXES.md), [`dist/`](../dist/README.md)
+- [Full writeup](../docs/windows95_on_inboard386pc_writeup.md), [earlier README](../docs/archive/README_2026_12_06.md), [FIXES.md](../FIXES.md), [`dist/`](../dist/README.md)
 - Photo of the Performance tab with all drives in MS-DOS compatibility mode, the state described in [#17](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/17) (not the current state): [photo](../screenshots/67E4810E-1C2C-4203-AFA8-52FD1A197855.JPG)

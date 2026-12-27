@@ -1,7 +1,19 @@
-# Sound Blaster Pro and DMA driver fixes for the XT (`MSSBLST_INBOARD.VXD`)
+# Fixes to Windows' own files for the XT (`MSSBLST_INBOARD.VXD` and others)
 
-Patched copies of Windows 95's Sound Blaster Pro driver files, so sound plays correctly on a machine whose
-DMA reaches only 1 MB, plus audit scripts that check other drivers for the same fault.
+Patched copies of Windows 95 driver files for a machine whose DMA reaches only 1 MB, plus audit scripts that
+check other drivers for the same fault. The instructions below are for the sound fix; every other file has its
+entry on [Making Windows fit an XT](../../features/system-fixes.md).
+
+| In this folder | For |
+|---|---|
+| `MSSBLST_INBOARD.VXD`, `MSSBLST_stock.VXD` | Sound Blaster Pro sound ([below](#applying-the-sound-fix)) |
+| `MSSBLST_INBOARD.DRV` | Start-up sound stutter ([below](#the-start-up-stutter-fix-mssblstdrv)) |
+| `HSFLOP_XTDMA.PDR`, `HSFLOP_stock.PDR` | Floppy ([how](../../features/system-fixes.md#floppy-hsfloppdr)) |
+| `ELNK3_NOMCAST.VXD` | 3Com 3C509B network card ([how](../../features/system-fixes.md#3com-3c509b-without-every-multicast-frame-elnk3vxd)) |
+| `LPT_INBOARD.VXD`, `QIC117_INBOARD.VXD` | Printer port fast mode, floppy tape; untested |
+| [`ctchip34/`](ctchip34/README.md) | CPU clock and cache at boot |
+| [`scsiport_xt_dma/`](scsiport_xt_dma/README.md) | SCSI layer's DMA buffer |
+| `scripts/` | [Checking any other driver](#checking-any-other-driver) |
 
 **Made by:** Microsoft's files, patched by us. The audit scripts in `scripts/` are ours.
 **Status:** The Sound Blaster Pro fix is confirmed on real hardware (2026-08-24); the start-up stutter fix

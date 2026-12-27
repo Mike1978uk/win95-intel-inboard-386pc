@@ -1,6 +1,9 @@
 # M8GLYPH - one-glyph test for the Mach8 glyph cache (#49)
 
-Answers two questions on the real card before any driver work:
+**Status:** Run on the 5160, 2026-10-05: plane n is `RD_MASK` bit (n+1) mod 8, and the glyph drew
+([result](../../docs/captures/2026-10-05_m8glyph/5160_decoded.txt)). The glyph cache is now in the driver.
+
+It answers two questions on the real card:
 
 1. which `RD_MASK` bit selects which plane for a colour-expand blit
    (expected: plane n is bit (n+1) mod 8 - Richter and Smith, and XFree86);

@@ -19,7 +19,7 @@ says what was and was not tested.
 | **Network over SCSI, with a Wi-Fi tray icon** - a BlueSCSI with Wi-Fi as a DaynaPORT network adapter on the T130B, and a taskbar icon showing the Wi-Fi network and signal, with scan and join, sound device, Bluetooth headset and BlueSCSI updates (`DAYNANET.VXD`, `T130X.MPD`, `DNTRAY.EXE`) | [`daynaport/`](daynaport/) | Shipped; tested on the 5160 |
 | **Print to the BlueSCSI** - Windows 95 print ports for a network printer and for the USB dock's printer (`BSMON.DLL`) | [`bsmon/`](bsmon/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Sound through a USB dock, Windows 95** - a second wave-out device (`DOCKSND.DRV`, `DOCKSND.VXD`) | [`docksnd/`](docksnd/) | Preview; tested on the 5160; firmware in `daynaport/` |
-| **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk) | [`havedisk-sbpro/`](havedisk-sbpro/) | Shipped |
+| **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk). The tested route is to copy the fixed file from `post-install-fixes/` | [`havedisk-sbpro/`](havedisk-sbpro/) | Untested; never installed |
 | **LS-120 SuperDisk on the parallel port** - the vendor's driver, set up to install cleanly | [`ls120_vendor/`](ls120_vendor/) | Shipped |
 | **GlidePoint keypad** - the numeric keypad of the ALPS GlidePoint Keypad (`GPKEY.VXD`) | [`gpkey/`](gpkey/) | Shipped; tested on the 5160 |
 | **Spare shadow RAM for Windows** - the Inboard's unused ROM-shadow RAM given to Windows (`SHADRAM.VXD`) | [`shadram/`](shadram/) | Shipped; Inboard 386/PC only |
@@ -31,7 +31,7 @@ says what was and was not tested.
 |---|---|
 | **3D and DirectX demos for the Mach8** - the DirectXT demo and cube and triangle tests from DOS; Direct3D and DirectDraw tests under Windows, with what each shows and how to start and stop it | [`demos/`](demos/) |
 
-## DOS tools
+## Tools for DOS and Windows 95
 
 | What it does | Folder |
 |---|---|
@@ -48,7 +48,7 @@ says what was and was not tested.
 
 | What it does | Where |
 |---|---|
-| **BlueSCSI v2 firmware with our patches** - several devices behind one SCSI ID, faster network transfers, remote reboot | [`../bluescsi/`](../bluescsi/) |
+| **BlueSCSI v2 firmware with our patches** - network, printing, USB dock, Bluetooth headset, firmware update from the PC ([what it does](../features/bluescsi.md)) | Ready to flash: [`daynaport/`](daynaport/). Patches and notes: [`../bluescsi/`](../bluescsi/) |
 
 ## Retired
 

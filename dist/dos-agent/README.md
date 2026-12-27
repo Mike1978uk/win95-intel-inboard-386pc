@@ -7,6 +7,11 @@ its memory over the network.
 Tenberry's, unchanged.
 **Status:** Tested on the real 5160, 2026-11-30 (version 0.20.1); see "What it was tested on".
 
+The DOS build of Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) with the
+additions this project made to drive a real XT-class machine over the network from a host PC: run a program with
+the agent unloaded, switch the agent off, and read or write memory, I/O ports, the text screen and the keyboard
+buffer, and reboot. These files are byte-identical to the ones that ran on the 5160 on 2026-11-30.
+
 ## Install
 
 1. Copy the files to `C:\V9XREMOT\` and make `C:\V9XREMOT\TEMP`.
@@ -39,11 +44,6 @@ IF ERRORLEVEL 4 COMMAND /K ECHO Agent stopped. V9XLOOP starts it again.
 1. Delete the lines above from `AUTOEXEC.BAT` and restart. (Not tested.)
 2. To keep the agent off without removing it, create a file `C:\V9XREMOT\OFF`.
 3. Delete `C:\V9XREMOT`. (Not tested.)
-
-The DOS build of Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) with the
-additions this project made to drive a real XT-class machine over the network from a host PC: run a program with
-the agent unloaded, switch the agent off, and read or write memory, I/O ports, the text screen and the keyboard
-buffer, and reboot. These files are byte-identical to the ones running on the 5160 (2026-11-30).
 
 Source: the [v0.20.1 release](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.20.1) of
 michaeldale/V9x-Remote-Agent, which carries our work from
@@ -125,9 +125,9 @@ IRQ 2. Two traps worth knowing:
 0.20.1 on the real 5160, 2026-11-30: info, memory reads (BIOS ROM, HMA via DPMI without EMM386), port read, shell,
 and a detached job with the agent coming back. Not tested: the stray-connection case, HMA under EMM386, Esc at the
 keyboard. It prints a harmless Watt-32 `watcom.err` compiler-version warning at start-up. Details in the capture
-README linked above. Earlier builds:
+README linked above.
 
-86Box (MS-DOS 6.22, 3C509B, packet driver) and the real IBM 5160 + Inboard 386/PC (Windows 95's DOS 7, 3C509B at
+Earlier builds were tested in 86Box (MS-DOS 6.22, 3C509B, packet driver) and the real IBM 5160 + Inboard 386/PC (Windows 95's DOS 7, 3C509B at
 320h, IRQ 9 delivered as 2): ping, info, file put/get, exec, the handoff with the agent coming back, the off flag,
 Esc to a prompt, every probe, and reboot. A handed-over `M8DTST16 bench` ran at the same frame rate as by hand.
 Not tested: FreeDOS, other network cards.

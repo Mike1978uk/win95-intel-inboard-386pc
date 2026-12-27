@@ -6,6 +6,10 @@ draws on the card's engine, sends far less over the 8-bit bus, and adds DirectDr
 **Made by:** Ours, built on the vmdisp9x driver frame (MIT licence).
 **Status:** Preview. These are the exact files running on the project's 5160. Read "Known problems" first.
 
+A Windows 95 display driver for the **ATI Graphics Ultra (Mach8, 38800)**, written for an IBM 5160 with an
+Intel Inboard 386/PC, where every byte crosses an 8-bit ISA bus. It draws with the Mach8's 8514/A engine
+and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does not have.
+
 ## Install
 
 1. Copy `M8DISP.DRV` and `M8DD32.DLL` to `C:\WINDOWS\SYSTEM`. Windows' own "ATI Graphics Ultra (mach8)"
@@ -34,10 +38,6 @@ Notes:
 1. From Windows: double-click `ATIM8.REG` (puts ATI's driver back) and restart.
 2. If Windows will not start: boot to the command prompt (F8, "Command prompt only"), copy `ATIM8.REG` to
    `C:\` and run `REGEDIT C:\ATIM8.REG`, then restart.
-
-A Windows 95 display driver for the **ATI Graphics Ultra (Mach8, 38800)**, written for an IBM 5160 with an
-Intel Inboard 386/PC, where every byte crosses an 8-bit ISA bus. It draws with the Mach8's 8514/A engine
-and adds a DirectDraw and Direct3D HAL, which ATI's own Windows 95 driver does not have.
 
 ## Files
 

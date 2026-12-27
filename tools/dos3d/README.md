@@ -1,7 +1,10 @@
-# M8CUBE32 - flat-shaded cubes on the Mach8 from DOS
+# DOS 3D on the Mach8 (`M8SHOW`, `M8CUBE32`, `M8DTEST`)
 
-First DOS-side 3D program for the card (plan items P3.2 / P4.1, `docs/playable_3d_plan.md`).
-Not yet run on the card or in a bed.
+**Status:** `M8SHOW`, `M8CUBE32` and `M8DTEST` run on the 5160. Downloads, what each shows and how to run them:
+[`dist/demos/`](../../dist/demos/README.md). Build with `BUILD.BAT`. The DOS library under them is `m8dos.c`;
+HX DOS extender work is in `hx/`.
+
+The rest of this page is the design of `M8CUBE32`, the first of the three.
 
 ## What it does
 
@@ -26,7 +29,7 @@ and builds the whole frame as a list of port writes; the engine draws every face
 - **Timing:** BIOS tick (55 ms) from the first frame to engine idle after the last. Animation
   advances by frame, not time, so every run draws the same frames.
 
-## Run on the card
+## Options and build notes
 
 1. Copy `M8CUBE32.EXE` to the card. The DOS/32A extender is bound into the EXE (the stub), so
    `DOS32A.EXE` is not needed beside it; copying it does no harm.
@@ -71,9 +74,8 @@ FIFO room is read once per 8 writes at most (`m8d3d_room`), plus the waits while
 - Scene: the fixed-point build of `tools/m8cube/M8CUBE.C` (Windows), at 640x480 with up to 8 cubes on
   a ring in depth.
 
-## Unproven
+## Open when written (not rechecked)
 
-- Nothing here has run. Port I/O from a DOS/32A program on this machine (`memprobe` did none).
 - Whether `CRT_OFFSET_HI` and the 42E8h acknowledge pass through the FIFO or act at once; the
   Windows driver queues them the same way, so a flip may show a frame's last fill finishing.
 - Fills sharing one `DP_CONFIG` write per pass, as `m8d3d_join` does (guide rule 9-41 asks for one

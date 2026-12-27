@@ -1,6 +1,15 @@
-# XTSECT.EXE - per-command cost of the disk driver (#57)
+# Disk and folder timing tools (`XTSECT`, `SGTEST`, `DRVTIME`, `EXPTIME`)
 
-Built, untested on the 5160. Times absolute sector reads through Windows 95's INT 25h service
+| Tool | Measures |
+|---|---|
+| `XTSECT` | cost per disk command, read only |
+| `SGTEST` | large disk requests: bytes right, and KB/s |
+| `DRVTIME` | how long each drive takes to answer |
+| `EXPTIME` | how long Explorer takes to open and scroll a folder |
+
+## XTSECT.EXE - per-command cost of the disk driver (#57)
+
+Used on the 5160 ([example output](../../docs/captures/2026-11-06_noagent/XTSECT.TXT)). Times absolute sector reads through Windows 95's INT 25h service
 (VWIN32), which reaches the disk through IOS and the miniport, so two driver builds can be
 compared by their cost per command. **Read only: it never writes a sector.**
 
@@ -27,7 +36,7 @@ i686-w64-mingw32-gcc -Os -Wall -Wextra -march=i386 -mno-sse -ffreestanding -fno-
 
 `-march=i386` matters: MinGW's default i686 code uses CMOV, which the 486BL3 does not have.
 
-# SGTEST.EXE - are large disk requests correct, and how fast (#57)
+## SGTEST.EXE - are large disk requests correct, and how fast (#57)
 
 For a driver built with scatter/gather (`-SpcSg`). Writes a file whose every word depends on its
 position, then reads it back direct (`FILE_FLAG_NO_BUFFERING`) in 4 KB and 64 KB requests and into
@@ -42,12 +51,12 @@ SGTEST <file> [MB] [keep|check]
 Exit 0 pass, 1 wrong bytes, 2 could not run. Appends to `C:\WINDOWS\TEMP\SGTEST.TXT`. Built as above,
 from `sgtest.c`.
 
-# DRVTIME.EXE - how long each drive takes to answer, and to read a file
+## DRVTIME.EXE - how long each drive takes to answer, and to read a file
 
 `DRVTIME` looks at every drive from C: twice, as Explorer does. `DRVTIME <file> [KB]` reads it past the
 cache in 32 KB pieces and prints KB/s, the slowest read and a checksum. Built as above, from `drvtime.c`.
 
-# EXPTIME.EXE - how long Explorer takes to open and scroll a folder
+## EXPTIME.EXE - how long Explorer takes to open and scroll a folder
 
 `EXPTIME /n,/e,C:\WINDOWS\SYSTEM` opens it, times the window and the list filling, pages to the end twice
 and closes it. The second pass has its files read already. Then it draws one page five times and pages once with

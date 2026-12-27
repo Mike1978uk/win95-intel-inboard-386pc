@@ -1,5 +1,7 @@
 # DOS ASPI manager for the Trantor T130B (`T130ASPI.SYS`)
 
+**Status:** Shipped. To install it, use [`dist/t130b_aspi/`](../../dist/t130b_aspi/README.md); this folder is the source.
+
 A DOS ASPI manager for the Trantor T130B (NCR 53C400), written in 8086 assembly so it runs on
 an 8088 PC/XT. It replaces Trantor's `MA13B.SYS` for one reason above all: LUN support, so several
 devices behind one SCSI ID work (the BlueSCSI's disk on LUN 0, its DaynaPORT on LUN 1). `MA13B.SYS`

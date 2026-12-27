@@ -1,5 +1,10 @@
 # T130X.MPD - our Windows 95 SCSI miniport for the Trantor T130B
 
+**Status:** Shipped; runs on the 5160. To install it, use [`dist/daynaport/`](../../dist/daynaport/README.md)
+(`T130X.MPD`, md5 `37be00c4`); this folder is the source. Since the dates below: 64 KB disk requests, an interrupt for a
+slow Zip, and Zip, Jaz, MO and CD reads checked on the card ([done list](../../docs/worklist_done.md)). Not tested: long
+soak, any other SCSI card.
+
 Issue [#61](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61), for #50 (BlueSCSI DaynaPORT).
 Plan and status: `docs/t130b_miniport_plan.md`.
 
@@ -22,5 +27,4 @@ exact (`WRTEST`), DaynaPORT ARP answered (`docs/captures/2026-12-03_t130x_card/`
 Stage 2 (2026-12-04): IRQ 3, disconnect and reselection. Bed: every disconnect reconnected, data exact
 (`docs/captures/2026-12-04_t130x_stage2_bed/`); card: identical to stage 1, as the BlueSCSI does not disconnect
 (`docs/captures/2026-12-04_t130x_stage2_card/`). Install drops `Polling`; on an existing node `REGDEL` removes it and
-`T130X_S1.REG` puts it back. Not yet: a target on the card that disconnects (BlueSCSI firmware, step d), Zip/Jaz/CD on
-the card, long soak.
+`T130X_S1.REG` puts it back.
