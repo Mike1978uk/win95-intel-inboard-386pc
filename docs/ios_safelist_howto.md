@@ -11,6 +11,22 @@ He measured it in 86Box before it was ever tried here.
 
 ---
 
+## What you will see if the line is missing
+
+| Where | What it says |
+|---|---|
+| Your disk or SCSI driver | installs without an error, but Windows does not use it |
+| `C:\BOOTLOG.TXT` (start with F8, "Logged") | `Initing` your driver, then `Init Failure scsiport.pdr` straight after |
+| `C:\WINDOWS\IOS.LOG` | `UnKnown int 13 hooker INBRDPC`, or `unrecognized hooker of INT 13h` |
+| Control Panel, System, Performance | drives listed as using MS-DOS compatibility mode |
+
+`Init Failure` alone is not proof: the `IOS.LOG` line naming `INBRDPC` is. Reproduced with and without the line, nothing else changed:
+[captures/2026-12-27_simon_init_failure](captures/2026-12-27_simon_init_failure/README.md).
+
+**Try, in this order:** add the line ([Doing it](#doing-it)) and restart; read `IOS.LOG` again; if it now names another driver, that one is the next cause
+([the ASPI variant](#the-aspi-variant-which-is-a-different-mechanism)); if it no longer names anything and the driver still fails, check the card's
+address and interrupt in Device Manager. Still stuck: open an issue with `BOOTLOG.TXT` and `IOS.LOG` attached.
+
 ## The problem it solves
 
 Windows 95's I/O Supervisor will not hand a disk to a 32-bit driver if something it does not
