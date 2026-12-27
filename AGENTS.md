@@ -37,6 +37,9 @@ When something looks wrong in work already committed, pushed or submitted: **say
 wrong and stop.** Do not open an editor. A silent fix destroys the evidence of how it went
 wrong, and the owner decides whether it is fixed, reverted or left.
 
+**Owner's override, 2026-10-10:** a known breakage in work *we* built or modified is fixed fully, and the
+owner is told what was wrong and what was done. Alert-and-stop is for anything not ours or not settled.
+
 This is stronger than "ask before outward-facing actions" — it applies to the local tree too.
 
 ## 3. PRs and replies to people are hand-written
