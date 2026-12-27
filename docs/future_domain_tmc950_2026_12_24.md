@@ -25,6 +25,36 @@ From `FD8XX.C` / `FD8XX.H`, NT 3.51 DDK, `DDK\SRC\STORAGE\MINIPORT\FD8XX`
 Same SCSI logic, different card: no FIFO blocks and no I/O ports. What could carry over is the driver frame, disconnect
 handling, waits by interrupt, and wider moves (not known to work on this chip).
 
+## What makes `fd8xx.mpd` start or not (read from the Windows 95 file, 2026-12-27)
+
+Windows 95a `fd8xx.mpd`, 8,352 bytes, 1995-07-11, disassembled. Nothing run.
+
+- **The BIOS plays no part in finding the card.** The test is on the card itself: 255 bytes of the data window (base + 1E00h) must
+  read the same, then a changed value written there must read back the same at 254 of them. The bus has to be idle.
+- **If Windows has given the card an address, only that address is tested.** Without one it tries C8000, CA000, CE000, DE000,
+  E8000 and EA000. A wrong address in Device Manager is therefore enough to give Simon's "Init Failure".
+- **Interrupt:** with an address but no interrupt set, the driver polls. `SCSI.INF` offers both (`FDC8BitIRQ`, `FDC8BitPoll`).
+  Its interrupt list is 3, 4, 5, 10, 11, 12, 14, 15; a 5150 has only the first three.
+- `SCSI.INF` also sets `DontLoadIfConflict`: a resource conflict may keep the driver from loading.
+- **Host ID 7** unless Windows sets another, so a drive on ID 7 would clash.
+- **Order of drives:** reversed when the first 64 bytes of the BIOS hold `IBM F1 BIOS`. The v8.5 BIOS in
+  `roms/machines/pcxtbios_25/IMAGES/TMC850M.BIN` does.
+
+Leads for Simon, in order (none tested): address in Device Manager not DE000; something else using DE000-DFFFF (upper memory);
+an interrupt above 7, or a conflict, both avoided by the configuration without one.
+
+## BIOS versions and jumpers (Vortex, VOGONS, 2026-12-27)
+
+His knowledge, not checked here except where stated.
+
+- Best BIOS: 8.2, though the error code at 40:74 is never updated. Later ones are an IBM rewrite and take the last KB of
+  conventional memory. Support for BIOS before 8.0 may have been dropped at some point.
+- Host ID by BIOS: to 5.0 none, no arbitration; 6.0-7.0 ID 6; 8.0 and 8.2 ID 7, with a fault finding devices above ID 4;
+  8.4 and 8.5 ID 7, scanning in reverse and starting from ID 6.
+- Card addresses C800, CA00, CE00, DE00; IRQ 5 or 3.
+- **ST01:** the 16 KB BIOS version shows the card twice. Set to C800 it is at C800 and CA00, both scanned, so it is found twice.
+- He does not know whether 16-bit or 32-bit moves work on the data window: still open.
+
 ## Order
 
 1. Get Windows' own `fd8xx.mpd` to start on his machine. It is the same design as the sample, and free.

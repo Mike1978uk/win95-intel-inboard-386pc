@@ -84,7 +84,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
 - [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
 - [ ] **Mach32 card: Graphics Ultra+ bought (owner, 12-26)** *local* - an upgrade; the Mach8 gets finished first, starting with items both cards share. Registers compared and a first-day DOS test ready (`tools/m32day1`). Own driver only if that test shows a gain over ATI's `atim32.drv`. Next, in the bed: `atim32.drv` falls back to VGA; pick the Mach32 in Display Properties, then ATI's `INSTALL.EXE`. Bus mouse: owner undecided. -> docs/mach32_groundwork_2026_12_26.md
-- [ ] **Windows driver for the Future Domain TMC-950 (Simon's SCSI card; owner, 12-24)** *local* - first get Windows' own `fd8xx.mpd` to start on his 5150. Faster one: ours, from the published register layout. 86Box has no such card: model it first or test on his. -> docs/future_domain_tmc950_2026_12_24.md
+- [ ] **Windows driver for the Future Domain TMC-950 (Simon's SCSI card; owner, 12-24)** *local* - first get Windows' own `fd8xx.mpd` to start on his 5150: it tests only the address Windows gives it, so his Resources page comes first (12-27). Faster one: ours, from the published register layout. 86Box has no such card: model it first or test on his. -> docs/future_domain_tmc950_2026_12_24.md
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
 
 ## Sound
