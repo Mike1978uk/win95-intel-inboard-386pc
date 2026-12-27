@@ -1,3 +1,5 @@
+Record of a comment written before the work was tested; since built and in use. Current state: [BlueSCSI page](../features/bluescsi.md).
+
 Posted 2026-10-23 on issue #50 (owner-approved, posted by agent, unchanged):
 https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/50#issuecomment-6371954024
 

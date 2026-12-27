@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Shipped; in daily use on the 5160. The firmware, drivers and tray are the exact files on the project's 5160 on 2026-12-27 (SHA-256 in `SHA256.TXT`). Use the firmware, `DNTRAY.EXE`
+**Status:** Shipped; in daily use on the 5160. The drivers are the files on the project's 5160 on 2026-12-27; its firmware and `DNTRAY.EXE` are newer (a fix for a dock that stays off when plugged back in) and not yet published. SHA-256 in `SHA256.TXT`. Use the firmware, `DNTRAY.EXE`
 and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
 If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 

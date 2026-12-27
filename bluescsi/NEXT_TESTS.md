@@ -1,6 +1,6 @@
 # Next tests on the 5160 - BlueSCSI at ID 5 in an external enclosure (issue #50)
 
-Everything here is built, untested on the 5160. Do the tests in order; each one needs the one
+Planning document from 2026-10-21; since built and in use. Current state: [BlueSCSI page](../features/bluescsi.md). Do the tests in order; each one needs the one
 before it to pass. Background: `REPORT.md` (tests in full), `T130MPD.md` (why the LUN steps),
 `USB_PLAN.md` (what these tests unlock). All paths are on branch
 `claude/bluescsi-5160-firmware-o12wij`.

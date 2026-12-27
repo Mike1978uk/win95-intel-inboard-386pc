@@ -11,7 +11,7 @@ Nothing else was tried: other boards, other SCSI cards, other PCs.
 ## What you need
 
 - A BlueSCSI v2 on a Pico 2 W, Wi-Fi credentials in `bluescsi.ini`.
-- The firmware build `BlueSCSI_Pico_2_DaynaPORT_proxy.bin` (patches 0001-0020), see
+- The firmware in [`dist/daynaport/`](../dist/daynaport/README.md), see
   [Install the firmware](#install-the-firmware).
 - `EnableToolbox = 1` and `ToolBoxSharedDir = /` in `bluescsi.ini` ([template](../bluescsi/sdcard/bluescsi.ini)).
 - On Windows 9x: [`TBGET.EXE`](../dist/tbget/README.md) and `WNASPI32.DLL` in `SYSTEM`.
@@ -103,7 +103,8 @@ Pico, so no ciphertext crosses the SCSI bus. Patches
 - A browser told to use the proxy and typing `https://` sends CONNECT, which returns 501. Use the URL
   prefix form for secure sites.
 - Two secure connections at once (24 KB of RAM each). HTTP/1.0, one request per connection.
-- Pages come back unchanged: no stripping of scripts, no image conversion. Heavy pages are heavy.
+- Pages are cut down only for a client calling itself MicroWeb (patch 0087); others get them unchanged. No image
+  conversion.
 - Do not name a file on the SD root with a prefix the firmware reads as an image type (`hd`, `cd`, `fd`,
   `mo`, `re`, `tp`, `zp`, `pr`, `ne`, `am`, `tls`) unless it is an image. `.pem` files are exempt in this firmware.
 - Tested with `google.com`, `example.com`, `github.com`, `vogons.org`, `bbc.co.uk` (885 KB in 13 s);
@@ -112,17 +113,13 @@ Pico, so no ciphertext crosses the SCSI bus. Patches
 
 ## Install the firmware
 
-Patch order, upstream base and the prebuilt image:
-[`bluescsi/firmware/README.md`](../bluescsi/firmware/README.md). The image is
-[`BlueSCSI_Pico_2_DaynaPORT_proxy.bin`](../bluescsi/firmware/BlueSCSI_Pico_2_DaynaPORT_proxy.bin)
-(patches 0001-0020); its checksum is in
-[`SHA256SUMS`](../bluescsi/firmware/SHA256SUMS). Check it before use.
-
-The `.uf2` and `.bin` in `dist/daynaport/` carry patches 0001-0015 only and have neither feature.
+Flash `BlueSCSI_Pico_2_DaynaPORT.uf2` or `.bin` from [`dist/daynaport/`](../dist/daynaport/README.md)
+(patches 0001-0093, checksums in its `SHA256.TXT`). Patch order and upstream base:
+[`bluescsi/firmware/README.md`](../bluescsi/firmware/README.md).
 
 Two ways to flash:
 
-- **USB (BOOTSEL):** needs a `.uf2`; none is built for 0001-0020. Build one from the patches.
+- **USB (BOOTSEL):** hold BOOTSEL, plug in, copy the `.uf2`.
 - **From the host, over SCSI:** with the Toolbox enabled, put the `.bin` on the SD card, read it back
   and compare, then reboot the board; the bootloader flashes it. Our script
   [`tools/bs_flash.ps1`](../tools/bs_flash.ps1) does this through the V9x remote agent (it assumes our

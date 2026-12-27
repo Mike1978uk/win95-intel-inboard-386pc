@@ -8,7 +8,7 @@ Apply in order to upstream `main` at `14cf3498`:
 1. `git am 0001-*.patch ... 0009-*.patch`
 2. `git merge 22c061d2` - jcs's TLS device, [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464).
    `CMakeLists.txt` and `network.c` conflict; `git apply merge-464-resolution.patch`, then `git add` and commit.
-3. `git am 0010-*.patch ... 0042-*.patch`
+3. `git am 0010-*.patch ... 0094-*.patch`, all in number order (stop at 0093 for the published build)
 
 Through 0015 the result is identical to the tree `BlueSCSI_Pico_2_DaynaPORT_wifi_tls.bin` was built from
 (checked 2026-12-07). 0016 adds the browser proxy's lwIP address and 0018 a plain HTTP proxy on it (`docs/browser_design_2026_12_06.md`,

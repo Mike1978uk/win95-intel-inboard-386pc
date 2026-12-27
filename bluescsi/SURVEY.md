@@ -1,6 +1,6 @@
 # BlueSCSI v2 survey for the 5160 (issue #50)
 
-Status: survey of source only. Nothing here was run on the 5160.
+Planning document from 2026-10-12, a survey of source only; the firmware work since built and in use. Current state: [BlueSCSI page](../features/bluescsi.md).
 
 ## Hardware and firmware in use
 

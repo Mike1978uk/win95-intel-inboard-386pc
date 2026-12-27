@@ -1,6 +1,6 @@
 # Reaching the BlueSCSI SD card from the host PC (issue #50)
 
-Status: research, 2026-12-03. Nothing built. No BlueSCSI source was read this session; the
+Planning document from 2026-12-03; firmware update from the 5160 since built and in use. Current state: [BlueSCSI page](../features/bluescsi.md). No BlueSCSI source was read this session; the
 Toolbox facts come from the project's developer wiki and need checking against
 `BlueSCSI_Toolbox.cpp` before code depends on them.
 

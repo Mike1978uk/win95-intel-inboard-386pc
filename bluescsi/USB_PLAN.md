@@ -1,6 +1,6 @@
 # USB on the 5160 through SCSI - plan (issue #50)
 
-Status: plan. Nothing here is built. Line references are BlueSCSI-v2 `5e64e3b` and the SDK's
+Planning document from 2026-10-21; USB host since built and in use for docks, not yet for storage. Current state: [BlueSCSI page](../features/bluescsi.md). Line references are BlueSCSI-v2 `5e64e3b` and the SDK's
 TinyUSB `86ad6e5`; T130.MPD evidence is in `T130MPD.md`.
 
 ## The idea

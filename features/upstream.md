@@ -107,7 +107,7 @@ Gisle Vanem's [Watt-32](https://github.com/gvanem/Watt-32) is the TCP/IP stack t
 ## BlueSCSI v2
 
 The firmware patches in [`bluescsi/firmware/`](../bluescsi/firmware/) are against
-[BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) `5e64e3b` and are written to be offered
+[BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) `14cf3498` plus [#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464) and are written to be offered
 upstream: each is opt-in and changes nothing when off. They will be offered once they have passed their
 tests on real hardware; nothing has been submitted yet. The order planned: the several-devices patch alone, then the USB host patches, then a note to Mike Brutman about the DOS driver's LUN option. What each does: [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware).
 

@@ -1,6 +1,6 @@
 # BlueSCSI v2 design for the 5160 (issue #50)
 
-Status: design. Built, untested on the 5160. Line numbers refer to BlueSCSI-v2 `5e64e3b`;
+Planning document from 2026-10-23; hosted LUNs and DaynaPORT since built and in use, USB storage not. Current state: [BlueSCSI page](../features/bluescsi.md). Line numbers refer to BlueSCSI-v2 `5e64e3b`;
 evidence for each claim is in `SURVEY.md`.
 
 Goal: one BlueSCSI ID (5) on the T130B carrying several devices as LUNs - disk, removable

@@ -1,6 +1,6 @@
 # BlueSCSI v2 on the 5160 - report and test plan (issue #50)
 
-**Built, untested on the 5160.** Read this first; `SURVEY.md` has the evidence, `DESIGN.md`
+Planning document from 2026-10-21; since built and in use. Current state: [BlueSCSI page](../features/bluescsi.md). Read this first; `SURVEY.md` has the evidence, `DESIGN.md`
 the reasoning.
 
 ## Findings

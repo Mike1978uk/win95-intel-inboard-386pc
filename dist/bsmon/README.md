@@ -78,8 +78,8 @@ Delete the printers, then `BSMINST -remove`.
 
 Not tested: other printers; other SCSI cards; stock BlueSCSI firmware; long jobs.
 
-Limits: a `BLUESCSI:` job counts as printed once it is on the SD card, and a printer fault shows only in the
-card's `log.txt`. There is no bidirectional status.
+Limits: a `BLUESCSI:` job counts as printed once the printer has taken the page; a jam after that is not seen.
+There is no bidirectional status.
 
 ## Source and history
 
