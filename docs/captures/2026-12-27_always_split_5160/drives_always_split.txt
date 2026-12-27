@@ -1,0 +1,45 @@
+[always-split] 12:48:29
+processes: KERNEL32.DLL MSGSRV32.EXE mmtask.tsk MPREXE.EXE V9XAGNT.EXE EXPLORER.EXE SYSTRAY.EXE DNTRAY.EXE M8FINE.EXE REDIR32.EXE WINOA386.MOD
+--- G:
+SGTEST G:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 252 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  249 KB/s, worst 57 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  368 KB/s, worst 399 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  354 KB/s, worst 491 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  374 KB/s, worst 215 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  347 KB/s, worst 295 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  337 KB/s, worst 533 ms, over 0.5 s 1, wrong 0
+  PASS
+
+exit 0, 53 s
+--- D:
+SGTEST D:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 124 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  206 KB/s, worst 102 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  387 KB/s, worst 232 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  391 KB/s, worst 231 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  382 KB/s, worst 233 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  364 KB/s, worst 112 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  351 KB/s, worst 231 ms, over 0.5 s 0, wrong 0
+  PASS
+
+exit 0, 62 s
+--- E:
+SGTEST E:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 170 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  154 KB/s, worst 172 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  266 KB/s, worst 902 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  249 KB/s, worst 526 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  211 KB/s, worst 1009 ms, over 0.5 s 3, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  227 KB/s, worst 246 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  235 KB/s, worst 781 ms, over 0.5 s 2, wrong 0
+  PASS
+
+exit 0, 76 s
+--- F:
+SGTEST F:\SGTEST.TMP, 2 MB
+
+exit 4294967293, 185 s
+end 12:55:51
+
+[exited with code 0]

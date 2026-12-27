@@ -55,9 +55,11 @@ His knowledge, not checked here except where stated.
 - **ST01:** the 16 KB BIOS version shows the card twice. Set to C800 it is at C800 and CA00, both scanned, so it is found twice.
 - He does not know whether 16-bit or 32-bit moves work on the data window: still open.
 
-## Order
+## Order (owner agreed 2026-12-27)
 
-1. Get Windows' own `fd8xx.mpd` to start on his machine. It is the same design as the sample, and free.
-2. Measure it there. Only then is a driver of ours worth starting.
-3. 86Box has no Future Domain or ST01 card (its `src/scsi` list checked 2026-12-24). The chip is small, so a model is possible
-   from the manual, but a model shows whether a driver works, not how fast it is on his card.
+1. Get Windows' own `fd8xx.mpd` to start on his machine: his Resources page and jumpers, asked for 12-27.
+2. Meanwhile model the card in 86Box, which has none (its `src/scsi` list checked 2026-12-24). Proof of the model: Future Domain's v8.5 BIOS
+   and `fd8xx.mpd` both find a disk on it and read it right. It may be worth offering to 86Box.
+3. One DOS probe for Simon, one text file back, no disk writes: BIOS version, address, the driver's own card test, 8/16/32-bit moves on the
+   data window with times, the interrupt. First on the modelled card, then on the 5160, which has no such card.
+4. Our driver, on that bed, then his machine. The model shows whether a driver works, not how fast it is on his card.

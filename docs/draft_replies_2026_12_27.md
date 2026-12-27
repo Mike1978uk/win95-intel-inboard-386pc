@@ -1,8 +1,8 @@
 # Replies, 2026-12-27
 
-Drafts for the owner to edit and send. Nothing posted.
+Drafts. All three sent by the owner 2026-12-27; any edits to the wording are not recorded here.
 
-## Vortex (VOGONS)
+## Vortex (VOGONS) - SENT
 
 ```
 Hi Vortex,
@@ -19,7 +19,7 @@ Thanks again for your continued help,
 Mike
 ```
 
-## Simon (add to the next mail, once his answer is in)
+## Simon - SENT
 
 ```
 Thanks for the video link, and for working on the answers. No rush.
@@ -33,6 +33,16 @@ Thanks again for all your help,
 Mike
 ```
 
-## Ray (SIV)
+## Ray (SIV) - SENT
 
-Wait for the owner's floppy test: result of [Volumes] with disks in, and whether CPU-0 shows a tooltip.
+```
+Hi Ray,
+
+I ran [ Volumes ] in V5.89 with floppies in both drives. It did not freeze this time. The window opened in under a minute and listed all 13 drives, A: to M:. Picture attached. The disk in A: is not reading properly, so its label is nonsense, but SIV carried on past it. I have not repeated the full save.
+
+The tooltip on CPU-0 works, second picture.
+
+Mike
+```
+
+Attach: volumes_1.png and tooltip_cpu0.png from docs/captures/2026-12-27_siv_floppies/
