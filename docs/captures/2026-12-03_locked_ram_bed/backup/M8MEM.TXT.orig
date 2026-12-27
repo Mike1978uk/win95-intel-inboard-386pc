@@ -1,0 +1,522 @@
+== bed_mem-before  00:14:01
+VMM\cpgCommit                13713408
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6029312
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2441
+VMM\cPageOuts                3122
+VMM\cPageIns                 6364
+VMM\cInstanceFaults          1175
+VMM\cPageFaults              11248
+VMM\cpgOther                 4509696
+VMM\cpgSwap                  9203712
+VMM\cpgLocked                1777664
+VMM\cpgFree                  0
+
+== bed_mem-after  00:16:15
+VMM\cpgCommit                13721600
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6103040
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                3176
+VMM\cPageOuts                3521
+VMM\cPageIns                 7562
+VMM\cInstanceFaults          1891
+VMM\cPageFaults              14283
+VMM\cpgOther                 4509696
+VMM\cpgSwap                  9211904
+VMM\cpgLocked                1777664
+VMM\cpgFree                  0
+
+== t0_base  00:05:25
+VMM\cpgCommit                12308480
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             241664
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5435392
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1541
+VMM\cPageOuts                2333
+VMM\cPageIns                 4246
+VMM\cInstanceFaults          0
+VMM\cPageFaults              6003
+VMM\cpgOther                 4476928
+VMM\cpgSwap                  7831552
+VMM\cpgLocked                1736704
+VMM\cpgFree                  4096
+
+== t0_base2  00:06:00
+VMM\cpgCommit                12357632
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             196608
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5332992
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1700
+VMM\cPageOuts                2397
+VMM\cPageIns                 4542
+VMM\cInstanceFaults          331
+VMM\cPageFaults              6970
+VMM\cpgOther                 4427776
+VMM\cpgSwap                  7929856
+VMM\cpgLocked                1687552
+VMM\cpgFree                  0
+
+== t1_off  00:14:44
+VMM\cpgCommit                12263424
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             253952
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5185536
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1486
+VMM\cPageOuts                2277
+VMM\cPageIns                 4110
+VMM\cInstanceFaults          0
+VMM\cPageFaults              5828
+VMM\cpgOther                 4472832
+VMM\cpgSwap                  7790592
+VMM\cpgLocked                1732608
+VMM\cpgFree                  0
+
+== t2_strp  00:08:14
+VMM\cpgCommit                12406784
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5791744
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2203
+VMM\cPageOuts                2603
+VMM\cPageIns                 5368
+VMM\cInstanceFaults          500
+VMM\cPageFaults              8600
+VMM\cpgOther                 4440064
+VMM\cpgSwap                  7966720
+VMM\cpgLocked                1695744
+VMM\cpgFree                  0
+
+== lk_head_desk  00:08:02
+VMM\cpgCommit                12398592
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5455872
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2116
+VMM\cPageOuts                2658
+VMM\cPageIns                 5358
+VMM\cInstanceFaults          140
+VMM\cPageFaults              8484
+VMM\cpgOther                 4431872
+VMM\cpgSwap                  7966720
+VMM\cpgLocked                1687552
+VMM\cpgFree                  0
+
+== lk_new_desk  00:08:10
+VMM\cpgCommit                12439552
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5562368
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2272
+VMM\cPageOuts                2722
+VMM\cPageIns                 5554
+VMM\cInstanceFaults          497
+VMM\cPageFaults              9610
+VMM\cpgOther                 4456448
+VMM\cpgSwap                  7983104
+VMM\cpgLocked                1708032
+VMM\cpgFree                  0
+
+== nw_desk  00:16:08
+VMM\cpgCommit                12513280
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5431296
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2864
+VMM\cPageOuts                3082
+VMM\cPageIns                 6747
+VMM\cInstanceFaults          601
+VMM\cPageFaults              11388
+VMM\cpgOther                 4452352
+VMM\cpgSwap                  8060928
+VMM\cpgLocked                1703936
+VMM\cpgFree                  0
+
+== nw2_desk  00:26:29
+VMM\cpgCommit                14381056
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5976064
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                8112
+VMM\cPageOuts                6829
+VMM\cPageIns                 16214
+VMM\cInstanceFaults          871
+VMM\cPageFaults              26439
+VMM\cpgOther                 5017600
+VMM\cpgSwap                  9363456
+VMM\cpgLocked                1806336
+VMM\cpgFree                  0
+
+== os0_desk  00:28:42
+VMM\cpgCommit                16330752
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             135168
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         7139328
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                11492
+VMM\cPageOuts                8782
+VMM\cPageIns                 21317
+VMM\cInstanceFaults          480
+VMM\cPageFaults              32624
+VMM\cpgOther                 5779456
+VMM\cpgSwap                  10551296
+VMM\cpgLocked                1789952
+VMM\cpgFree                  0
+
+== after_fail  00:38:43
+VMM\cpgCommit                14626816
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             241664
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6987776
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                18823
+VMM\cPageOuts                13370
+VMM\cPageIns                 33772
+VMM\cInstanceFaults          480
+VMM\cPageFaults              48503
+VMM\cpgOther                 5230592
+VMM\cpgSwap                  9396224
+VMM\cpgLocked                1884160
+VMM\cpgFree                  0
+
+== o2_1_desk  00:06:19
+VMM\cpgCommit                12451840
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5849088
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1706
+VMM\cPageOuts                2558
+VMM\cPageIns                 4791
+VMM\cInstanceFaults          533
+VMM\cPageFaults              7310
+VMM\cpgOther                 4460544
+VMM\cpgSwap                  7991296
+VMM\cpgLocked                1712128
+VMM\cpgFree                  0
+
+== o2_1_end  00:31:33
+VMM\cpgCommit                14491648
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6606848
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                14924
+VMM\cPageOuts                10714
+VMM\cPageIns                 27084
+VMM\cInstanceFaults          533
+VMM\cPageFaults              39055
+VMM\cpgOther                 5160960
+VMM\cpgSwap                  9330688
+VMM\cpgLocked                1814528
+VMM\cpgFree                  0
+
+== o2_0_desk  00:06:09
+VMM\cpgCommit                12374016
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5677056
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1669
+VMM\cPageOuts                2472
+VMM\cPageIns                 4676
+VMM\cInstanceFaults          491
+VMM\cPageFaults              7090
+VMM\cpgOther                 4415488
+VMM\cpgSwap                  7958528
+VMM\cpgLocked                1667072
+VMM\cpgFree                  0
+
+== o2_0_end  00:32:32
+VMM\cpgCommit                14458880
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         6967296
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                15612
+VMM\cPageOuts                11254
+VMM\cPageIns                 28261
+VMM\cInstanceFaults          491
+VMM\cPageFaults              40568
+VMM\cpgOther                 5148672
+VMM\cpgSwap                  9310208
+VMM\cpgLocked                1802240
+VMM\cpgFree                  0
+
+== bg_desk  00:07:25
+VMM\cpgCommit                11436032
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             135168
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4706304
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                970
+VMM\cPageOuts                1967
+VMM\cPageIns                 3409
+VMM\cInstanceFaults          421
+VMM\cPageFaults              5827
+VMM\cpgOther                 4415488
+VMM\cpgSwap                  7020544
+VMM\cpgLocked                1667072
+VMM\cpgFree                  0
+
+== bg2_desk  00:07:03
+VMM\cpgCommit                11456512
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             163840
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4698112
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1062
+VMM\cPageOuts                1994
+VMM\cPageIns                 3512
+VMM\cInstanceFaults          426
+VMM\cPageFaults              6039
+VMM\cpgOther                 4440064
+VMM\cpgSwap                  7016448
+VMM\cpgLocked                1691648
+VMM\cpgFree                  0
+
+== bg3_desk  00:06:34
+VMM\cpgCommit                11427840
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             135168
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4612096
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1029
+VMM\cPageOuts                1926
+VMM\cPageIns                 3400
+VMM\cInstanceFaults          466
+VMM\cPageFaults              5898
+VMM\cpgOther                 4411392
+VMM\cpgSwap                  7016448
+VMM\cpgLocked                1662976
+VMM\cpgFree                  0
+
+== os_off0-before  00:06:44
+VMM\cpgCommit                11472896
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             155648
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4788224
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1120
+VMM\cPageOuts                1965
+VMM\cPageIns                 3559
+VMM\cInstanceFaults          425
+VMM\cPageFaults              6140
+VMM\cpgOther                 4440064
+VMM\cpgSwap                  7032832
+VMM\cpgLocked                1691648
+VMM\cpgFree                  0
+
+== os_off512-before  00:08:45
+VMM\cpgCommit                13225984
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             172032
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4538368
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2371
+VMM\cPageOuts                2955
+VMM\cPageIns                 5888
+VMM\cInstanceFaults          425
+VMM\cPageFaults              10031
+VMM\cpgOther                 5021696
+VMM\cpgSwap                  8204288
+VMM\cpgLocked                1814528
+VMM\cpgFree                  0
+
+== o2_off0-before  00:23:41
+VMM\cpgCommit                11489280
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             155648
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4239360
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                899
+VMM\cPageOuts                1588
+VMM\cPageIns                 3006
+VMM\cInstanceFaults          98
+VMM\cPageFaults              5355
+VMM\cpgOther                 4419584
+VMM\cpgSwap                  7069696
+VMM\cpgLocked                1671168
+VMM\cpgFree                  0
+
+== o2_off512-before  00:26:23
+VMM\cpgCommit                13234176
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             135168
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4222976
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                2146
+VMM\cPageOuts                2908
+VMM\cPageIns                 5682
+VMM\cInstanceFaults          98
+VMM\cPageFaults              9516
+VMM\cpgOther                 4972544
+VMM\cpgSwap                  8261632
+VMM\cpgLocked                1765376
+VMM\cpgFree                  0
+
+== o2_on0-before  00:28:57
+VMM\cpgCommit                13299712
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             172032
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4599808
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                3332
+VMM\cPageOuts                4262
+VMM\cPageIns                 8317
+VMM\cInstanceFaults          98
+VMM\cPageFaults              13656
+VMM\cpgOther                 5013504
+VMM\cpgSwap                  8286208
+VMM\cpgLocked                1806336
+VMM\cpgFree                  0
+
+== o2_on512-before  00:31:07
+VMM\cpgCommit                13275136
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             135168
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4325376
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                4438
+VMM\cPageOuts                5127
+VMM\cPageIns                 10430
+VMM\cInstanceFaults          98
+VMM\cPageFaults              16922
+VMM\cpgOther                 4976640
+VMM\cpgSwap                  8298496
+VMM\cpgLocked                1769472
+VMM\cpgFree                  0
+
+== -  00:28:26
+VMM\cpgCommit                14622720
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             262144
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5517312
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                7256
+VMM\cPageOuts                7293
+VMM\cPageIns                 15369
+VMM\cInstanceFaults          0
+VMM\cPageFaults              22510
+VMM\cpgOther                 6033408
+VMM\cpgSwap                  8589312
+VMM\cpgLocked                2002944
+VMM\cpgFree                  0
+
+== -  00:02:08
+VMM\cpgCommit                11259904
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             241664
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         3645440
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                556
+VMM\cPageOuts                1333
+VMM\cPageIns                 2122
+VMM\cInstanceFaults          0
+VMM\cPageFaults              3233
+VMM\cpgOther                 4464640
+VMM\cpgSwap                  6795264
+VMM\cpgLocked                1728512
+VMM\cpgFree                  0
+
+== -  00:03:44
+VMM\cpgCommit                13139968
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             241664
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         5083136
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                1810
+VMM\cPageOuts                2850
+VMM\cPageIns                 5087
+VMM\cInstanceFaults          0
+VMM\cPageFaults              7519
+VMM\cpgOther                 5058560
+VMM\cpgSwap                  8081408
+VMM\cpgLocked                1859584
+VMM\cpgFree                  0
+
+== -  00:04:58
+VMM\cpgCommit                13045760
+VMM\cpgDiskcacheMac          262144
+VMM\cpgDiskcacheMin          131072
+VMM\cpgDiskcache             135168
+VMM\cpgSwapfileDefective     0
+VMM\cpgSwapfileInUse         4575232
+VMM\cpgSwapfile              33554432
+VMM\cDiscards                3139
+VMM\cPageOuts                3677
+VMM\cPageIns                 7336
+VMM\cInstanceFaults          0
+VMM\cPageFaults              10725
+VMM\cpgOther                 4952064
+VMM\cpgSwap                  8093696
+VMM\cpgLocked                1753088
+VMM\cpgFree                  0
+

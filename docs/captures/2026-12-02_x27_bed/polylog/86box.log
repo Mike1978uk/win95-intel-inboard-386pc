@@ -1,0 +1,60 @@
+#
+# 86Box v7.0 logfile, created 2026/12/02 16:10:47
+#
+# Emulator path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_auto/build/src/
+# Global configuration file: C:/Users/lycet/AppData/Local/86Box/86box_global.cfg
+# VM: vm_6695_w2
+#
+# Configuration file: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_6695_w2/86box.cfg
+#
+
+# Userfiles path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_6695_w2/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_6695_w2/roms/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_auto/build/src/roms/
+# ROM path: C:/Users/lycet/AppData/Local/86Box/roms/
+# ROM path: C:/ProgramData/86Box/roms/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_6695_w2/assets/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_auto/build/src/assets/
+# Asset path: C:/Users/lycet/AppData/Local/86Box/assets/
+# Asset path: C:/ProgramData/86Box/assets/
+Automation: listening on tcp:127.0.0.1:9896 (token e3d5cb6b..., in C:\Users\lycet\RiderProjects\86Box-Inboard\vm_6695_w2\automation.token)
+M8POLY dp=2213 cur=20,533 dx=20..77 w=57 h=48 dyend=581 src=640,1 sx=640..697 sw=57 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=20,533 dx=20..77 w=57 h=65 dyend=598 src=640,1 sx=640..697 sw=57 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=69,533 dx=69..138 w=69 h=45 dyend=578 src=640,1 sx=640..709 sw=69 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=69,533 dx=69..138 w=69 h=48 dyend=581 src=640,1 sx=640..709 sw=69 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=125,533 dx=125..207 w=82 h=42 dyend=575 src=640,1 sx=640..722 sw=82 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=125,533 dx=125..207 w=82 h=45 dyend=578 src=640,1 sx=640..722 sw=82 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=200,533 dx=200..251 w=51 h=39 dyend=572 src=640,1 sx=640..691 sw=51 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=200,533 dx=200..251 w=51 h=42 dyend=575 src=640,1 sx=640..691 sw=51 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=248,533 dx=248..334 w=86 h=65 dyend=598 src=640,1 sx=640..726 sw=86 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=248,533 dx=248..309 w=61 h=65 dyend=598 src=640,1 sx=640..701 sw=61 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=333,533 dx=333..387 w=54 h=69 dyend=602 src=640,1 sx=640..694 sw=54 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=308,533 dx=308..387 w=79 h=69 dyend=602 src=640,1 sx=640..719 sw=79 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=375,533 dx=375..434 w=59 h=44 dyend=577 src=640,1 sx=640..699 sw=59 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=375,533 dx=375..430 w=55 h=69 dyend=602 src=640,1 sx=640..695 sw=55 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=433,533 dx=433..507 w=74 h=58 dyend=591 src=640,1 sx=640..714 sw=74 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=429,533 dx=429..501 w=72 h=58 dyend=591 src=640,1 sx=640..712 sw=72 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=506,533 dx=506..570 w=64 h=57 dyend=590 src=640,1 sx=640..704 sw=64 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=500,533 dx=500..560 w=60 h=58 dyend=591 src=640,1 sx=640..700 sw=60 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=569,533 dx=569..621 w=52 h=51 dyend=584 src=640,1 sx=640..692 sw=52 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=559,533 dx=559..621 w=62 h=57 dyend=590 src=640,1 sx=640..702 sw=62 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=20,582 dx=20..84 w=64 h=49 dyend=631 src=640,1 sx=640..704 sw=64 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=20,599 dx=20..84 w=64 h=45 dyend=644 src=640,1 sx=640..704 sw=64 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=76,579 dx=76..140 w=64 h=78 dyend=657 src=640,1 sx=640..704 sw=64 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=76,582 dx=76..140 w=64 h=75 dyend=657 src=640,1 sx=640..704 sw=64 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=137,576 dx=137..211 w=74 h=74 dyend=650 src=640,1 sx=640..714 sw=74 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=137,579 dx=137..211 w=74 h=78 dyend=657 src=640,1 sx=640..714 sw=74 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=206,573 dx=206..267 w=61 h=58 dyend=631 src=640,1 sx=640..701 sw=61 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=206,576 dx=206..267 w=61 h=74 dyend=650 src=640,1 sx=640..701 sw=61 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=250,573 dx=250..313 w=63 h=61 dyend=634 src=640,1 sx=640..703 sw=63 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+*** 1 repeats ***
+M8POLY dp=2213 cur=308,599 dx=308..387 w=79 h=58 dyend=657 src=640,1 sx=640..719 sw=79 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=308,599 dx=308..383 w=75 h=58 dyend=657 src=640,1 sx=640..715 sw=75 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=386,578 dx=386..447 w=61 h=59 dyend=637 src=640,1 sx=640..701 sw=61 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=382,603 dx=382..447 w=65 h=54 dyend=657 src=640,1 sx=640..705 sw=65 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=429,578 dx=429..501 w=72 h=77 dyend=655 src=640,1 sx=640..712 sw=72 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=429,578 dx=429..500 w=71 h=77 dyend=655 src=640,1 sx=640..711 sw=71 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=500,591 dx=500..560 w=60 h=44 dyend=635 src=640,1 sx=640..700 sw=60 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=499,592 dx=499..552 w=53 h=63 dyend=655 src=640,1 sx=640..693 sw=53 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=559,585 dx=559..621 w=62 h=55 dyend=640 src=640,1 sx=640..702 sw=62 sstep=1 rd=02 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
+M8POLY dp=2213 cur=551,591 dx=551..621 w=70 h=49 dyend=640 src=640,1 sx=640..710 sw=70 sstep=1 rd=01 wr=ff spitch=1024 dpitch=1024 sgeo=0 clip=0,1023,0,1023 bpp=0 scratch_hits=0 in 0 rows
