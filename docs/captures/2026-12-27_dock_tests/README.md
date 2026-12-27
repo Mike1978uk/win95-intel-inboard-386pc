@@ -16,7 +16,18 @@ Not run: DOS serial and printer with the dock unplugged; power-up with it unplug
 
 **Lost page:** the BlueSCSI's log has `sending PRINT.PWG ... to 192.168.68.55`, then `lwIP error -14` (connection reset). The router had moved the
 printer to .67; `Printer=` still held the old address. The printer answers a one-shot mDNS question for `_ipps._tcp.local` with its name and address
-([`find_printer.py`](../../../tools/bluescsi/find_printer.py)); 1 of 5 questions went unanswered, so it has to be asked again. Not yet in the firmware.
+([`find_printer.py`](../../../tools/bluescsi/find_printer.py)); 1 of 5 questions went unanswered, so it has to be asked again.
+
+**Fixed the same day** (firmware patch 0093, build `find1`; new `BSMON.DLL`), run on the 5160 with the owner at the printer
+([log](printer_lookup.txt)):
+
+| Test | Result |
+|---|---|
+| `Printer=` still the old address | Found in 0.5 s, page printed, Windows told 16 s after sending |
+| Printer switched off | [One message](printer_off_message.png), 15 s after sending; nothing sent again |
+
+After the restart that loaded the firmware the BlueSCSI's network answered at 20 s, went quiet for some seconds, then recovered by itself;
+cause not known.
 
 **Volume:** `DOCKSND.DRV` offered Windows no mixer. One is written ([`mixer.c`](../../../drivers/docksnd/mixer.c)): main and wave volume, each with mute, scaled by
 the BlueSCSI. In the bed [`MIXTEST`](mixtest_bed.txt) passes and [Volume Control](volume_control_bed.png) opens on it. It needs `mixer1=docksnd.drv` under

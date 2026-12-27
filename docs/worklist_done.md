@@ -2,6 +2,10 @@ Done items moved out of worklist.md; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **#50 Print status back to Windows (owner, 12-06; closed 12-27)** - `BSMON.DLL` holds the job until the BlueSCSI reports it; a failed page brings one message. -> docs/captures/2026-12-27_dock_tests/README.md
+
+- [x] **#50 Printer found by name, failures shown (owner, 12-27; closed 12-27)** - firmware 0093 (`find1`) finds a printer that moved; `BSMON.DLL` waits for the result: page printed, printer off = one message. -> docs/captures/2026-12-27_dock_tests/README.md
+
 - [x] **Dock sound starves while a page prints (12-17; closed 12-24)** *local* - a busy printer held the USB channel it shares with sound 91 % of the time; firmware 0090 (`mem1`) holds it 4 ms in 104: 8 -> 96.5 % of sound packets, page as fast, all 40 lines printed (owner). Not listened to; rare use (owner). -> docs/captures/2026-12-24_print_with_sound/README.md
 
 - [x] **Zip, Jaz and MO on the 64 KB requests (12-23; closed 12-24)** *local* - all bytes right; 64 KB reads 370-417 KB/s against 154-257 at 4 KB. Older driver not compared. -> docs/captures/2026-12-24_dock_sound_4k/README.md

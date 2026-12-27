@@ -15,6 +15,7 @@ def ask(q,t):
     while time.time()<end:
         try: d,a=s.recvfrom(4000)
         except socket.timeout: break
+        if len(sys.argv)>2 and sys.argv[1]=='-save' and t==12: open(sys.argv[2],'wb').write(d)
         h=struct.unpack('>6H',d[:12]); o=12
         for _ in range(h[2]): _,o=name(d,o); o+=4
         for _ in range(h[3]+h[4]+h[5]):

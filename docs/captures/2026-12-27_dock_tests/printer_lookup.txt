@@ -1,0 +1,23 @@
+BlueSCSI log.txt, build find1: printer moved from .55 to .67
+[628763ms] Print: converting PRINT.PCL, 41712 bytes
+[630732ms] Print: PRINT.PCL converted to PRINT.PWG
+[634749ms] Print: sending PRINT.PWG, 337345 bytes, to 192.168.68.55
+[634784ms] Print: connection to the printer failed, lwIP error -14
+[635305ms] Print: found EPSON ET-2850 Series
+[635306ms] Print: sending PRINT.PWG, 337345 bytes, to 192.168.68.67
+[642229ms] Print: printer accepted the job, IPP status 0x0000
+
+Printer switched off
+[1005403ms] Print: converting PRINT.PCL, 41712 bytes
+[1007290ms] Print: PRINT.PCL converted to PRINT.PWG
+[1011382ms] Print: sending PRINT.PWG, 337345 bytes, to 192.168.68.55
+[1011395ms] Print: connection to the printer failed, lwIP error -14
+[1016395ms] Print: printer not found: no printer answered
+
+C:\BSMON.TXT
+18:08:55 job 1 for "ET-2850 via BlueSCSI" started
+18:09:03 job 1: 41712 bytes, 82 blocks to PRINT.PCL, end st 01
+18:09:20 job 1: the printer took it after 16 s
+18:15:11 job 2 for "ET-2850 via BlueSCSI" started
+18:15:18 job 2: 41712 bytes, 82 blocks to PRINT.PCL, end st 01
+18:15:34 job 2: FAILED after 15 s

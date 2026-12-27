@@ -98,7 +98,7 @@ Mac ([source](https://amendhub.com/jcs/wifi_da)), which shows the signal, scans 
 Apple menu without editing the BlueSCSI's config file. `DNTRAY` brings the same to the Windows 95 taskbar;
 no code was taken from it.
 | Diagnostics (`DNTEST.EXE`) | Reports network state, doorbell and byte counters by block and by byte transfer | Preview |
-| BlueSCSI firmware (`.uf2`, `.bin`) | Our patches against BlueSCSI-v2 `5e64e3b`; list below. `dist/daynaport/` holds the build with all of them (0001-0092) | Shipped for the network; dock and Bluetooth parts preview |
+| BlueSCSI firmware (`.uf2`, `.bin`) | Our patches against BlueSCSI-v2 `5e64e3b`; list below. `dist/daynaport/` holds the build with all of them (0001-0093) | Shipped for the network; dock and Bluetooth parts preview |
 | Print ports for Windows 95 (`BSMON.DLL`) | `BLUESCSI:` prints to a network printer; `DOCK:` prints to a printer on the USB dock ([dist](../dist/bsmon/README.md), [source](../drivers/bsmon/README.md)) | Preview |
 | Remote firmware update from the 5160 | Put a new firmware file on the SD card over SCSI, then reboot the board | Shipped in the README; proved twice on the real machine |
 
@@ -159,6 +159,7 @@ no code was taken from it.
 | 0088 | Firmware updated from Windows, checked before it is flashed |
 | 0090 | Dock sound keeps playing while a page prints: 8 % of its packets before, 96.5 % now ([capture](../docs/captures/2026-12-24_print_with_sound/README.md)) |
 | 0091-0092 | 12 KB more free memory; running out of memory no longer halts the BlueSCSI |
+| 0093 | Finds the network printer when its address changed ([capture](../docs/captures/2026-12-27_dock_tests/README.md)) |
 
 TinyUSB patches, alongside the firmware patches:
 

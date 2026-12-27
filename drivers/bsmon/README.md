@@ -46,8 +46,8 @@ in as `BSMON.NEW` and rename it through `WININIT.INI` at the next restart.
 
 ## Limits
 
-- The job counts as printed once it is on the SD card; a printer fault shows only in the card's `log.txt`
-  (`FAILED.PCL`/`FAILED.PWG`), not in the print dialog.
+- The job stays in the queue until the BlueSCSI has sent it or given up (5 minutes at most), read from the files it
+  leaves: `PRINTED.PWG`, `FAILED.PCL` or `FAILED.PWG`. The printer having taken the page is not proof of paper: a jam after that is not seen.
 - No bidirectional status; `ReadPort` is not supported.
 
 Build: see the header of [`BSMON.C`](BSMON.C) and [`BSMINST.C`](BSMINST.C) (Open Watcom).

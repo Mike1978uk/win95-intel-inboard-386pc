@@ -1,7 +1,8 @@
 /* BSMON: Windows 95 port monitor for two print ports on the BlueSCSI.
  *   BLUESCSI:  each job is collected in a temporary file and sent to the BlueSCSI's SD card as
  *              PRINT.PCL with the Toolbox SEND_FILE commands (D3h-D5h, as TBGET -put); the card's
- *              firmware (0032) converts it and prints it over IPP.
+ *              firmware (0032) converts it and prints it over IPP. The file it leaves behind,
+ *              PRINTED.PWG or FAILED.*, says how that went.
  *   DOCK:      the job streams to the printer on the USB dock's parallel port: vendor command
  *              1Ch 46h to the DaynaPORT LUN queues it on the BlueSCSI (firmware 0041), which
  *              feeds the printer; 1Ch 40h reports the room left. Any printer driver.
@@ -31,6 +32,8 @@
 #define DOCK_WAIT   20000       /* ms with no room before the user is asked about the printer */
 #define MON_NAME    "BlueSCSI Port"
 #define CARD_FILE   "PRINT.PCL"
+#define RESULT_WAIT 300000      /* ms for the BlueSCSI to convert and send a job; about a page a minute */
+#define RESULT_LOOK 3000        /* ms between looks: each lists the SD card */
 
 typedef struct _MONITOR {
     BOOL (WINAPI *pfnEnumPorts)( LPSTR, DWORD, LPBYTE, DWORD, LPDWORD, LPDWORD );
@@ -138,14 +141,17 @@ static int cmd10( BYTE *cdb, BYTE flags, BYTE *buf, DWORD len, SRB_EXEC *s )
 
 static BYTE buf[4096];
 
-/* True while the card still holds an earlier job: PRINT.PCL is being converted or
- * PRINT.PWG is being sent. A new SEND_FILE would truncate it. */
-static int card_busy( void )
+#define ON_CARD_JOB     1       /* PRINT.PCL being converted or PRINT.PWG being sent */
+#define ON_CARD_PRINTED 2
+#define ON_CARD_FAILED  4
+
+/* Which print files the SD card holds, or -1. */
+static int card_files( void )
 {
     SRB_EXEC    s;
     BYTE        cdb[10];
     int         cnt;
-    int         i;
+    int         i, found = 0;
 
     memset( cdb, 0, 10 );
     cdb[0] = 0xD2;
@@ -162,9 +168,55 @@ static int card_busy( void )
     for( i = 0; i < cnt; i++ ) {
         char *name = (char *)buf + i * 40 + 2;
         if( stricmp( name, "PRINT.PCL" ) == 0 || stricmp( name, "PRINT.PWG" ) == 0 )
-            return( 1 );
+            found |= ON_CARD_JOB;
+        else if( stricmp( name, "PRINTED.PWG" ) == 0 )
+            found |= ON_CARD_PRINTED;
+        else if( stricmp( name, "FAILED.PWG" ) == 0 || stricmp( name, "FAILED.PCL" ) == 0 )
+            found |= ON_CARD_FAILED;
     }
-    return( 0 );
+    return( found );
+}
+
+/* True while the card still holds an earlier job: a new SEND_FILE would truncate it. */
+static int card_busy( void )
+{
+    int f = card_files();
+    return( f < 0 ? -1 : (f & ON_CARD_JOB) != 0 );
+}
+
+/* Holds the job in the queue until the BlueSCSI has printed it or given up, and says so if it gave up.
+ * Firmware from before the printer lookup leaves old results on the card: with both there, no verdict.
+ * Never called with `lock` held. */
+static void job_result( PORT *p )
+{
+    DWORD   t0 = GetTickCount();
+    int     f, misses = 0;
+
+    for( ;; ) {
+        Sleep( RESULT_LOOK );
+        EnterCriticalSection( &lock );
+        f = card_files();
+        LeaveCriticalSection( &lock );
+        if( f < 0 ) {
+            if( ++misses < 5 )
+                continue;
+            say( "job %lu: no result, the BlueSCSI stopped answering", p->job );
+            return;
+        }
+        misses = 0;
+        if( !(f & ON_CARD_JOB) )
+            break;
+        if( GetTickCount() - t0 > RESULT_WAIT ) {
+            say( "job %lu: no result after %u s", p->job, RESULT_WAIT / 1000 );
+            return;
+        }
+    }
+    say( "job %lu: %s after %lu s", p->job, f == ON_CARD_PRINTED ? "the printer took it" : f == ON_CARD_FAILED ? "FAILED"
+         : "ended, result not known", (GetTickCount() - t0) / 1000 );
+    if( f == ON_CARD_FAILED )
+        MessageBox( NULL, "The BlueSCSI could not print the document.\n\nCheck that the printer is switched on and on the "
+                    "network, then print it again. The BlueSCSI's log.txt says what went wrong.",
+                    "Printer on the network", MB_OK | MB_ICONEXCLAMATION | MB_SETFOREGROUND | MB_TOPMOST );
 }
 
 static BOOL send_job( PORT *p )
@@ -488,6 +540,8 @@ static BOOL WINAPI BsEndDocPort( HANDLE h )
     p->file = INVALID_HANDLE_VALUE;
     ok = p->bytes == 0 || send_job( p );
     DeleteFile( p->path );
+    if( ok && p->bytes )
+        job_result( p );
     return( ok );
 }
 

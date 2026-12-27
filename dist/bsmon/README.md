@@ -1,12 +1,13 @@
 # Print to the BlueSCSI (`BSMON.DLL`)
 
 **Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-10 to
-2026-12-24. md5 of each file below.
+2026-12-27. md5 of each file below.
 
 A Windows 95 print monitor that adds two printer ports through a BlueSCSI on the SCSI card:
 
 - `BLUESCSI:` sends each job to a network printer. The BlueSCSI converts HP DeskJet 500C output and prints
-  it over IPP.
+  it over IPP. If the printer has moved to a new address the BlueSCSI finds it, and a page that cannot be
+  printed brings one message (2026-12-27).
 - `DOCK:` sends each job to a printer on the parallel port of the USB dock attached to the BlueSCSI. Any
   Windows printer driver works.
 
@@ -37,6 +38,20 @@ The installer writes `C:\BSMINST.TXT`; the monitor logs each job to `C:\BSMON.TX
 adapter 1, ID 5 by default: change with DWORD values `Adapter` and `Target` under
 `HKLM\System\CurrentControlSet\Control\Print\Monitors\BlueSCSI Port`; `DOCK:` uses LUN `DockLun` (default 1).
 
+## The network printer
+
+Tested with one printer, an Epson ET-2850. The page is sent as PWG raster at 360 dpi, A4, over IPPS to `/ipp/print`, so a printer
+that wants another resolution or paper will refuse it. In `bluescsi.ini`:
+
+```
+[Print]
+Printer = 192.168.1.50      its address, tried first
+Printer = ET-2850           or part of its name
+```
+
+With no `Printer` line the only printer on the network is used. An address where nothing takes the page is looked up again; that needs
+firmware patch 0093. With older firmware `BSMON.DLL` may be unable to tell how a page ended, and says so only in its log.
+
 ## Remove
 
 Delete the printers, then `BSMINST -remove`.
@@ -45,7 +60,7 @@ Delete the printers, then `BSMINST -remove`.
 
 | File | Size | md5 |
 |---|---|---|
-| `BSMON.DLL` | 35,328 | `2bc742278735cbc936cc2f28bcf513a0` |
+| `BSMON.DLL` | 35,840 | `37ee58cafc639cde7f512bf79afc1c33` |
 | `BSMINST.EXE` | 32,256 | `43b32e6461ec9808f0c6f5af98852519` |
 
 ## How it was tested
@@ -54,6 +69,8 @@ Delete the printers, then `BSMINST -remove`.
 |---|---|---|
 | IBM 5160, Inboard 386/PC, 2026-12-10 | WordPad text page on `BLUESCSI:` to an Epson ET-2850; colour test page | printed |
 | same | printer off | failed job in under 100 s |
+| same, 2026-12-27 | printer moved to a new address since it was set up | found and printed; Windows told 16 s after sending |
+| same, 2026-12-27 | printer off | one message, 15 s after sending ([picture](../../docs/captures/2026-12-27_dock_tests/printer_off_message.png)) |
 | same, 2026-12-11 | WordPad job on `DOCK:` through the Epson FX-80 driver to a Brother M-1009 | reached the printer; the printer's error lamp lit on the driver's opening codes (the printer, not the port) |
 | same, 2026-12-17/18 | WordPad text page on `DOCK:` (Generic / Text Only) through a Targus ACP45EUZ to a Brother M-1109 | clean page, all 2,653 bytes; no paper: waits, resumes when loaded |
 | same, 2026-12-17 | `DOCK:` job with the dock unplugged | one message, job dropped, no retry |

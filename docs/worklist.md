@@ -95,6 +95,9 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Later
 
+- [ ] **Music played by the BlueSCSI itself (owner, 12-27)** *local* - MP3 files on its SD card, then internet radio, to the headset or dock;
+  the 5160 only sends play and stop. In Windows a Media Player device (an MCI driver), not a player of our own. MIDI turned into sound
+  later. Real CDs stay on the drive's cable to the Sound Blaster (owner).
 - [ ] **S5 Demoscene end** - cycle-exact speaker/DAC tricks, later study. PIT tools (12-20, DOS only, Windows owns the PIT): mode 2 = linear 0.84 us clock at the same tick rate; mode 0 one-shot = wake at a point in the frame (raster splits, palette bars as Area 5150) or when a timed Mach8 fill ends, instead of polling. -> docs/captures/2026-12-20_iochrdy/README.md
 - [ ] **SB Pro fixes, untested parts** (*local*) - `MSSBLST.DRV` 250 ms block: sounds other than start-up; Have Disk package `dist/havedisk-sbpro/` never installed.
 - [ ] **dxdiag Music tab fault, card only (owner, 11-24)** - USER.EXE `0004:4E8E` on slider drag; no repro in bed. -> docs/next_session_2026_11_25.md
@@ -128,6 +131,9 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Dock (USB dock ports, PA075, dock sound, parallel through the Pico)
 
+- [ ] **Printing to any wireless printer (owner, 12-27)** *local* - ask the printer for its resolution, paper, format and address
+  (now fixed at 360 dpi, A4, ipps, `/ipp/print`); test on a simulated printer, then other makes; set-up guide with a list of printers
+  known to work; then offer the firmware part to BlueSCSI.
 - [ ] **#50 Targus dock, what is left (owner, 12-03/12-05)** - COM2 bursts: corruption fixed (firmware 0043); bursts over ~1 KB lose bytes between the USB adapter and the Pico - retest first: sending more than 1 KB overran the send buffer until firmware 0084 (12-23), cause otherwise open (no U232 overrun reported; slower baud untested: the PC end is the UDS10, fixed at its configured 115200, so the 12-13 '57600 fails' result was the rig, not the dock) (docs/captures/2026-12-13_dockcom_card/); INF done (`DOCKCOM.INF`), COMTEST in dist/ -> docs/dock_ports_dos_and_com2_plan.md; USB storage and HID - every USB device we can (owner 12-05) -> bluescsi/DESIGN.md s4
 - [ ] **Windows restart around a BlueSCSI Toolbox restart (local, 12-13)** - likely cause: the BlueSCSI's devices leave the SCSI bus under running Windows (owner, 12-13; 12-13 flash crawled the same way). Fix: flash from the DOS boot. 12-21: the sw3 flash's `TBGET -reboot` hung the 5160 (DOS box open, keyboard dead); the image flashed only at the power cycle (docs/captures/2026-12-21_sw3_flash/). -> docs/next_session_2026_12_14.md
 - [ ] **Targus ACP45EUZ drivers (owner, 12-14)** *local* - Ethernet and sound work; left: serial (PL2303), parallel (PL2305: first page 12-17; prints since firmware `usbfix4`, no-paper and no-dock cases pass; next: cold starts; docs/captures/2026-12-17_print_freeze). -> docs/dock_hubs_2026_12_14.md
@@ -137,8 +143,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **#50 Sound through the dock's C-Media (owner, 12-11)** - Windows 95 driver proven on the 5160 12-14 (`dist/docksnd/`). Next: run `DOCKWAV.COM` from DOS on the card; measure the bus rate, then raise the 22 KB/s cap. -> docs/dock_sound_plan.md
 - [ ] **#50 One run with the dock unplugged (owner, 12-15)** *local* - boot, print to `DOCK:` (the code returns "not ready" at once), play a sound, DOS serial and printer: each should report an error, none should hang.
 - [ ] **#50 What can run at once on the BlueSCSI (owner, 12-13)** - a write-up of USB and bus contention: which dock devices, network and TLS can run together, per machine class (XT less, AT with 16-bit SCSI more); it sets the limits of the tray/Control Panel selector (one dock device at a time, or everything with the limits written down). 7 pairs measured, 19 not (12-24). Next, unattended: Wi-Fi with dock sound. -> docs/bluescsi_what_runs_together.md
-- [ ] **#50 Print status back to the print dialog (owner, 12-06)** - printing works (done list, 12-10); next: "printed/failed" reported to the print dialog, over the typed-record channel. -> drivers/bsmon/README.md
-- [ ] **#50 Printer found by name, failures shown (owner, 12-27)** - pages were lost when the ET-2850 moved from .55 to .67: `Printer=` holds an address and Windows says printed once the BlueSCSI has the page. Firmware: look the printer up by name; monitor: report the result.
 - [ ] **#50 Windows' volume control for dock and headset (owner, 12-27)** - `DOCKSND.DRV` has no mixer, so the slider moves the Sound Blaster only. Mixer written (`drivers/docksnd/mixer.c`); then drop Volume from the tray.
 
 ### Remote access and files

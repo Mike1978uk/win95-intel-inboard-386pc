@@ -1,0 +1,482 @@
+From ead508cea572f7e5a97cfc0ffd7bbd51de39e0b1 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 27 Dec 2026 18:33:39 +0000
+Subject: [PATCH] Find the network printer when its address changed
+
+Routers move printers. If nothing at Printer= takes the page, ask
+the network with multicast DNS and send it there. Printer= may also
+be a name, or empty. Old results are cleared before each job, so the
+host can tell how a page ended.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ CMakeLists.txt          |   2 +-
+ src/BlueSCSI_print.cpp  |  74 ++++++++++++++++++-------
+ src/proxy/ipp_find.c    | 118 ++++++++++++++++++++++++++++++++++++++++
+ src/proxy/ipp_find.h    |  11 ++++
+ src/proxy/ipp_print.c   |   1 +
+ src/proxy/ipp_print.h   |   1 +
+ src/proxy/mdns_answer.c |  87 +++++++++++++++++++++++++++++
+ src/proxy/mdns_answer.h |  11 ++++
+ src/proxy/proxy_lwip.c  |  12 +++-
+ src/proxy/proxy_lwip.h  |   2 +
+ 10 files changed, 297 insertions(+), 22 deletions(-)
+ create mode 100644 src/proxy/ipp_find.c
+ create mode 100644 src/proxy/ipp_find.h
+ create mode 100644 src/proxy/mdns_answer.c
+ create mode 100644 src/proxy/mdns_answer.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index ebc0bd31..2cc8521a 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -397,7 +397,7 @@ elseif(BLUESCSI_TARGET STREQUAL "Pico_2")
+ 
+ elseif(BLUESCSI_TARGET STREQUAL "Pico_2_DaynaPORT")
+     # BlueSCSI Pico 2 with DaynaPORT (Pico 2 W)
+-    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/simplify.c src/proxy/net_time.c src/proxy/tls_up.c src/proxy/ipp_print.c src/proxy/pcl3pwg.c src/BlueSCSI_print.cpp)
++    target_sources(BlueSCSI PRIVATE ${TLS_SOURCES} ${NETWORK_SOURCES} src/proxy/proxy_lwip.c src/proxy/proxy_http.c src/proxy/simplify.c src/proxy/net_time.c src/proxy/tls_up.c src/proxy/ipp_print.c src/proxy/ipp_find.c src/proxy/mdns_answer.c src/proxy/pcl3pwg.c src/BlueSCSI_print.cpp)
+     target_include_directories(BlueSCSI PRIVATE src/proxy)
+     target_compile_definitions(BlueSCSI PRIVATE
+         BLUESCSI_PROXY
+diff --git a/src/BlueSCSI_print.cpp b/src/BlueSCSI_print.cpp
+index 4316582b..76b00aaa 100644
+--- a/src/BlueSCSI_print.cpp
++++ b/src/BlueSCSI_print.cpp
+@@ -1,5 +1,6 @@
+-// Print a document left on the SD card, to the printer named by Printer= in [Print] of bluescsi.ini,
+-// over IPPS. PRINT.PCL (HP DeskJet 500C PCL3, as Win95 writes it) is first turned into PWG raster
++// Print a document left on the SD card over IPPS, to the printer in Printer= of [Print] in bluescsi.ini:
++// its address, part of its name, or nothing where there is only one. An address where no printer
++// takes the job is looked up again by asking the network. PRINT.PCL (HP DeskJet 500C PCL3, as Win95 writes it) is first turned into PWG raster
+ // on the card, PRINT.PWG; PRINT.PWG is sent as it is. Afterwards each is renamed PRINTED or FAILED.
+ // bluescsi.ini is cached at boot, so a new Printer= takes effect after a restart.
+ // A job starts only once its file has stopped growing: the host may still be writing it.
+@@ -15,6 +16,7 @@
+ #include "BlueSCSI_platform.h"
+ extern "C" {
+ #include "ipp_print.h"
++#include "ipp_find.h"
+ #include "pcl3pwg.h"
+ }
+ 
+@@ -27,7 +29,7 @@ extern SdFs SD;
+ #define PCL_SLICE  1024             // PCL bytes converted per call
+ 
+ static FsFile s_doc;
+-static bool s_active;
++static bool s_active, s_finding, s_looked;
+ static uint32_t s_last_check;
+ static uint32_t s_seen_size, s_seen_pcl;
+ 
+@@ -115,12 +117,50 @@ static void convert_start()
+         convert_done(false);
+         return;
+     }
++    // The host tells how a job ended by which of these is there afterwards
++    SD.remove("PRINTED.PWG");
++    SD.remove("FAILED.PWG");
++    SD.remove("FAILED.PCL");
+     logmsg("Print: converting " PCL_FILE ", ", (int)s_pcl.size(), " bytes");
+     s_converting = true;
+ }
+ 
++static void job_send(const char *ip)
++{
++    const char *why = "";
++    if (s_doc.isOpen()) s_doc.close();
++    s_doc = SD.open(PRINT_FILE, O_RDONLY);
++    if (!s_doc.isOpen() || !ipp_job_start(ip, "image/pwg-raster", (uint32_t)s_doc.size(), &why))
++    {
++        logmsg("Print: not sent: ", why);
++        print_done("FAILED.PWG");
++        return;
++    }
++    logmsg("Print: sending " PRINT_FILE ", ", (int)s_doc.size(), " bytes, to ", ip);
++    s_active = true;
++}
++
++static void look_for(const char *name)
++{
++    s_looked = true;
++    s_finding = ipp_find_start(name);
++    if (s_finding) return;
++    logmsg("Print: printer not looked for: ", ipp_find_note());
++    print_done("FAILED.PWG");
++}
++
+ extern "C" void print_poll()
+ {
++    if (s_finding)
++    {
++        int f = ipp_find_poll();
++        if (f == FIND_BUSY) return;
++        s_finding = false;
++        logmsg(f == FIND_OK ? "Print: found " : "Print: printer not found: ", ipp_find_note());
++        if (f == FIND_OK) job_send(ipp_find_ip());
++        else print_done("FAILED.PWG");
++        return;
++    }
+     if (s_converting)
+     {
+         convert_step();
+@@ -139,23 +179,10 @@ extern "C" void print_poll()
+ 
+         char ip[40];
+         ini_gets("Print", "Printer", "", ip, sizeof(ip), CONFIGFILE);
+-        if (!ip[0])
+-        {
+-            logmsg("Print: " PRINT_FILE " found, but bluescsi.ini has no Printer= in [Print]");
+-            print_done("FAILED.PWG");
+-            return;
+-        }
+-        s_doc = SD.open(PRINT_FILE, O_RDONLY);
+-        if (!s_doc.isOpen()) return;
+-        const char *why = "";
+-        if (!ipp_job_start(ip, "image/pwg-raster", (uint32_t)s_doc.size(), &why))
+-        {
+-            logmsg("Print: not sent: ", why);
+-            print_done("FAILED.PWG");
+-            return;
+-        }
+-        logmsg("Print: sending " PRINT_FILE ", ", (int)s_doc.size(), " bytes, to ", ip);
+-        s_active = true;
++        // digits and dots are an address, anything else a name
++        s_looked = false;
++        if (ip[0] && strspn(ip, "0123456789.") == strlen(ip)) job_send(ip);
++        else look_for(ip);
+         return;
+     }
+ 
+@@ -177,6 +204,13 @@ extern "C" void print_poll()
+         return;
+     }
+     logmsg(ipp_job_result());
++    if (st == IPP_FAILED && !s_looked && ipp_job_unsent())
++    {
++        ipp_job_reset();
++        s_active = false;
++        look_for("");
++        return;
++    }
+     print_done(st == IPP_OK ? "PRINTED.PWG" : "FAILED.PWG");
+     ipp_job_reset();
+ }
+diff --git a/src/proxy/ipp_find.c b/src/proxy/ipp_find.c
+new file mode 100644
+index 00000000..4144eb8a
+--- /dev/null
++++ b/src/proxy/ipp_find.c
+@@ -0,0 +1,118 @@
++// One question is sent to every device at once; a printer answers with its name, and the answer comes
++// from its address. Asked several times: about one question in five goes unanswered on Wi-Fi.
++#include <string.h>
++#include <strings.h>
++#include <stdio.h>
++#include "lwip/sys.h"
++#include "lwip/udp.h"
++#include "lwip/ip_addr.h"
++#include "ipp_find.h"
++#include "mdns_answer.h"
++#include "proxy_lwip.h"
++
++#define ASKS     5
++#define ASK_MS   1000
++#define SETTLE   500        // after the first match, for a second printer to be heard
++#define PRINTERS 4
++
++static struct {
++    int state;
++    struct udp_pcb *u;
++    char want[40];
++    int asks, n;
++    uint32_t asked, first;
++    struct { ip_addr_t ip; char name[40]; } seen[PRINTERS];
++    char ip[16], note[80];
++} F;
++
++static bool contains(const char *s, const char *part)
++{
++    size_t n = strlen(part);
++    for (; *s; s++) if (strncasecmp(s, part, n) == 0) return true;
++    return n == 0;
++}
++
++static void on_answer(void *arg, struct udp_pcb *pcb, struct pbuf *p, const ip_addr_t *from, u16_t port)
++{
++    char name[40];
++    (void)arg; (void)pcb;
++    // A received frame is one piece here (PBUF_POOL buffers hold a whole one)
++    bool ours = port == 5353 && mdns_answer(p->payload, p->len, 0x5160, name, sizeof(name)) && contains(name, F.want);
++    pbuf_free(p);
++    if (!ours) return;
++    for (int i = 0; i < F.n; i++) if (ip_addr_cmp(&F.seen[i].ip, from)) return;
++    if (F.n == PRINTERS) return;
++    if (F.n == 0) F.first = sys_now();
++    ip_addr_copy(F.seen[F.n].ip, *from);
++    strcpy(F.seen[F.n++].name, name);
++}
++
++static void ask(void)
++{
++    uint8_t q[64];
++    size_t n = mdns_question(q, sizeof(q), 0x5160);
++    struct pbuf *p = pbuf_alloc(PBUF_TRANSPORT, (u16_t)n, PBUF_RAM);
++    ip_addr_t all;
++    if (p == NULL) return;
++    pbuf_take(p, q, (u16_t)n);
++    IP_ADDR4(&all, 224, 0, 0, 251);
++    udp_sendto(F.u, p, &all, 5353);
++    pbuf_free(p);
++}
++
++static int done(int state)
++{
++    if (F.u) udp_remove(F.u);
++    F.u = NULL;
++    return F.state = state;
++}
++
++bool ipp_find_start(const char *want)
++{
++    done(FIND_IDLE);
++    memset(&F, 0, sizeof(F));
++    snprintf(F.want, sizeof(F.want), "%s", want);
++    if (!proxy_uplink_ready()) { strcpy(F.note, "no network yet"); return false; }
++    F.u = udp_new();
++    if (F.u == NULL || udp_bind(F.u, IP_ADDR_ANY, 0) != ERR_OK)
++    {
++        done(FIND_IDLE);
++        strcpy(F.note, "out of connections");
++        return false;
++    }
++    udp_recv(F.u, on_answer, NULL);
++    F.state = FIND_BUSY;
++    F.asked = sys_now() - ASK_MS;
++    return true;
++}
++
++int ipp_find_poll(void)
++{
++    uint32_t now = sys_now();
++    if (F.state != FIND_BUSY) return F.state;
++    if (F.n && now - F.first >= SETTLE)
++    {
++        if (F.n > 1)
++        {
++            snprintf(F.note, sizeof(F.note), "%d printers answered: put part of its name in Printer=", F.n);
++            return done(FIND_FAILED);
++        }
++        snprintf(F.ip, sizeof(F.ip), "%s", ipaddr_ntoa(&F.seen[0].ip));
++        snprintf(F.note, sizeof(F.note), "%s", F.seen[0].name);
++        return done(FIND_OK);
++    }
++    if (now - F.asked >= ASK_MS)
++    {
++        if (F.asks++ == ASKS)
++        {
++            snprintf(F.note, sizeof(F.note), F.want[0] ? "no printer named \"%s\" answered" : "no printer answered", F.want);
++            return done(FIND_FAILED);
++        }
++        F.asked = now;
++        ask();
++    }
++    return FIND_BUSY;
++}
++
++const char *ipp_find_ip(void) { return F.ip; }
++const char *ipp_find_note(void) { return F.note; }
+diff --git a/src/proxy/ipp_find.h b/src/proxy/ipp_find.h
+new file mode 100644
+index 00000000..2b273eb2
+--- /dev/null
++++ b/src/proxy/ipp_find.h
+@@ -0,0 +1,11 @@
++#ifndef IPP_FIND_H
++#define IPP_FIND_H
++#include <stdbool.h>
++// Finds a printer on the 5160's own network by asking for it, since routers move printers to new
++// addresses. want: part of its name, or "" for the only one there.
++enum { FIND_IDLE, FIND_BUSY, FIND_OK, FIND_FAILED };
++bool ipp_find_start(const char *want);
++int ipp_find_poll(void);                // call until it is not FIND_BUSY
++const char *ipp_find_ip(void);          // after FIND_OK
++const char *ipp_find_note(void);        // the printer's name, or why none was chosen
++#endif
+diff --git a/src/proxy/ipp_print.c b/src/proxy/ipp_print.c
+index c414b085..c67bf145 100644
+--- a/src/proxy/ipp_print.c
++++ b/src/proxy/ipp_print.c
+@@ -279,6 +279,7 @@ void ipp_job_fed_end(void)
+ 
+ int ipp_job_state(void) { return J.state; }
+ const char *ipp_job_result(void) { return J.result; }
++bool ipp_job_unsent(void) { return J.state == IPP_FAILED && J.hoff == 0; }
+ 
+ void ipp_job_reset(void)
+ {
+diff --git a/src/proxy/ipp_print.h b/src/proxy/ipp_print.h
+index 5a5367c2..511a7481 100644
+--- a/src/proxy/ipp_print.h
++++ b/src/proxy/ipp_print.h
+@@ -14,5 +14,6 @@ void ipp_job_fed(size_t n);             // n bytes were written at ipp_job_room(
+ void ipp_job_fed_end(void);             // the whole document has been fed
+ int ipp_job_state(void);
+ const char *ipp_job_result(void);       // a line for the log once the job is over
++bool ipp_job_unsent(void);              // it failed before any of it left: safe to send elsewhere
+ void ipp_job_reset(void);
+ #endif
+diff --git a/src/proxy/mdns_answer.c b/src/proxy/mdns_answer.c
+new file mode 100644
+index 00000000..6fbf16ee
+--- /dev/null
++++ b/src/proxy/mdns_answer.c
+@@ -0,0 +1,87 @@
++// Multicast DNS, only as much as finding a printer takes. No lwIP here, so it can be tested on a PC.
++#include <string.h>
++#include "mdns_answer.h"
++
++static const char SERVICE[] = "\x05_ipps\x04_tcp\x05local";    // with its closing 0: a DNS name
++#define TYPE_PTR 12
++
++size_t mdns_question(uint8_t *out, size_t max, uint16_t id)
++{
++    if (max < 12 + sizeof(SERVICE) + 4) return 0;
++    memset(out, 0, 12);
++    out[0] = (uint8_t)(id >> 8);
++    out[1] = (uint8_t)id;
++    out[5] = 1;                         // one question
++    memcpy(out + 12, SERVICE, sizeof(SERVICE));
++    uint8_t *p = out + 12 + sizeof(SERVICE);
++    p[0] = 0; p[1] = TYPE_PTR; p[2] = 0; p[3] = 1;
++    return 12 + sizeof(SERVICE) + 4;
++}
++
++// Past a name, or 0 if it runs off the end
++static size_t skip_name(const uint8_t *d, size_t len, size_t o)
++{
++    while (o < len)
++    {
++        if (d[o] == 0) return o + 1;
++        if ((d[o] & 0xC0) == 0xC0) return o + 2 <= len ? o + 2 : 0;
++        if (d[o] & 0xC0) return 0;
++        o += 1 + d[o];
++    }
++    return 0;
++}
++
++static uint8_t lower(uint8_t c) { return c >= 'A' && c <= 'Z' ? c + 32 : c; }
++
++static bool is_service(const uint8_t *d, size_t len, size_t o)
++{
++    size_t s = 0;
++    for (int hops = 0; o < len; )
++    {
++        if ((d[o] & 0xC0) == 0xC0)
++        {
++            if (o + 2 > len || ++hops > 8) return false;
++            o = (size_t)(d[o] & 0x3F) << 8 | d[o + 1];
++            continue;
++        }
++        size_t n = (size_t)d[o] + 1;
++        if (o + n > len || s + n > sizeof(SERVICE) || d[o] != (uint8_t)SERVICE[s]) return false;
++        for (size_t i = 1; i < n; i++) if (lower(d[o + i]) != (uint8_t)SERVICE[s + i]) return false;
++        o += n;
++        s += n;
++        if (n == 1) return s == sizeof(SERVICE);
++    }
++    return false;
++}
++
++bool mdns_answer(const uint8_t *d, size_t len, uint16_t id, char *name, size_t max)
++{
++    if (len < 12 || max == 0 || !(d[2] & 0x80)) return false;
++    // Answers to an ordinary port repeat the question's ID; some printers send 0
++    uint16_t got = (uint16_t)(d[0] << 8 | d[1]);
++    if (got != id && got != 0) return false;
++    size_t o = 12;
++    for (int q = d[4] << 8 | d[5]; q > 0; q--)
++    {
++        o = skip_name(d, len, o);
++        if (!o || (o += 4) > len) return false;
++    }
++    for (int a = d[6] << 8 | d[7]; a > 0; a--)
++    {
++        size_t at = o;
++        o = skip_name(d, len, o);
++        if (!o || o + 10 > len) return false;
++        size_t n = (size_t)d[o + 8] << 8 | d[o + 9], v = o + 10;
++        if (v + n > len) return false;
++        if ((d[o] << 8 | d[o + 1]) == TYPE_PTR && n > 1 && is_service(d, len, at)
++            && d[v] < 64 && d[v] > 0 && v + 1 + d[v] <= len)
++        {
++            size_t c = d[v] < max - 1 ? d[v] : max - 1;
++            for (size_t i = 0; i < c; i++) name[i] = d[v + 1 + i] >= 32 && d[v + 1 + i] < 127 ? (char)d[v + 1 + i] : '?';
++            name[c] = 0;
++            return true;
++        }
++        o = v + n;
++    }
++    return false;
++}
+diff --git a/src/proxy/mdns_answer.h b/src/proxy/mdns_answer.h
+new file mode 100644
+index 00000000..421cf34f
+--- /dev/null
++++ b/src/proxy/mdns_answer.h
+@@ -0,0 +1,11 @@
++#ifndef MDNS_ANSWER_H
++#define MDNS_ANSWER_H
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++// The question "who offers _ipps._tcp here?" as a one-shot multicast DNS query; returns its length
++size_t mdns_question(uint8_t *out, size_t max, uint16_t id);
++// True if this packet answers it; name gets the printer's own name, cut to fit
++bool mdns_answer(const uint8_t *pkt, size_t len, uint16_t id, char *name, size_t max);
++#endif
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+index f4292904..a4893afb 100644
+--- a/src/proxy/proxy_lwip.c
++++ b/src/proxy/proxy_lwip.c
+@@ -76,7 +76,15 @@ static err_t up_output(struct netif *n, struct pbuf *p, const ip4_addr_t *dst)
+         return ERR_IF;
+     // Everything goes to the gateway, except the one LAN device set by proxy_lan_peer()
+     bool to_peer = peer_mac_known && dst != NULL && memcmp(&dst->addr, peer_ip, 4) == 0;
+-    wrap(to_peer ? peer_mac : gw_mac, host_mac, p);
++    uint8_t group[6] = { 0x01, 0x00, 0x5E };
++    bool multicast = dst != NULL && ip4_addr_ismulticast(dst);
++    if (multicast)
++    {
++        group[3] = ip4_addr2(dst) & 0x7F;
++        group[4] = ip4_addr3(dst);
++        group[5] = ip4_addr4(dst);
++    }
++    wrap(multicast ? group : to_peer ? peer_mac : gw_mac, host_mac, p);
+     return platform_uplink_send(frame, 14 + p->tot_len) == 0 ? ERR_OK : ERR_IF;
+ }
+ 
+@@ -197,6 +205,8 @@ static void snoop_dhcp(const uint8_t *buf, size_t len, unsigned ihl)
+     }
+ }
+ 
++bool proxy_uplink_ready(void) { return up_started; }
++
+ static void send_arp_for(const uint8_t *target)
+ {
+     uint8_t a[42];
+diff --git a/src/proxy/proxy_lwip.h b/src/proxy/proxy_lwip.h
+index 56090f3f..c2b9b8ab 100644
+--- a/src/proxy/proxy_lwip.h
++++ b/src/proxy/proxy_lwip.h
+@@ -27,4 +27,6 @@ void proxy_poll(void);
+ #endif
+ // Reach this LAN address directly (ARP), not through the gateway
+ void proxy_lan_peer(const uint8_t ip[4]);
++// True once the BlueSCSI can make connections of its own
++bool proxy_uplink_ready(void);
+ #endif
+-- 
+2.56.0.windows.4
+
