@@ -78,6 +78,7 @@
 #define ID_WIRED        102
 #define ID_WIFI         103
 #define ID_UPDATE       104
+#define ID_DOCKRESET    105
 #define ID_NET          200
 #define ID_WAVE         300     /* + device number; from here up all are sound_choice()'s */
 #define ID_DOCK         330
@@ -136,7 +137,7 @@ static int      radio_off;          /* for JOB_SOUND: the choice leaves the head
 static char     switch_req[24];    /* "Wired=0" etc., written by the UI while busy is 0 */
 /* From the dock status: devices up and attached (bit 0 serial, 1 printer, 2 sound), headset playing.
  * Attached is reported by firmware 0064 on; older firmware reports none, and up counts as attached. */
-static int      dock_up, dock_att, headset, fw_events;
+static int      dock_up, dock_att, headset, fw_events, dock_port;     /* dock_port: something is on the BlueSCSI's USB port, started or not */
 /* Bluetooth: paired headsets first, then the ones a search found */
 typedef struct { BYTE addr[6], in_use; char name[32]; } HEADSET;
 static HEADSET  bt[BT_MAX];
@@ -383,12 +384,13 @@ static void do_info( void )
         BYTE cdb[6] = { WIFI_CMD, DOCK_STATUS, 0, 0, DOCK_LEN, 0 };
         const BYTE *b = &obuf[HDR];
 
-        dock_up = dock_att = headset = 0;
+        dock_up = dock_att = headset = dock_port = 0;
         if( exec( cdb, 1, DOCK_LEN, NULL ) >= 55 ) {
             dock_up = (b[0] & 3) | ((b[54] & 1) << 2);
             dock_att = ((b[0] >> 2) & 3) | ((b[54] & 0x10) >> 2) | dock_up;
             headset = (b[54] & 8) != 0;
             fw_events = b[55] & 1;
+            dock_port = b[55] & 4;
         }
     }
     bt_info();
@@ -446,7 +448,8 @@ static void do_join( void )
 static void do_switch( void )
 {
     if( wifi( SETTING_SET, 2, lstrlenA( switch_req ), (const BYTE *)switch_req ) < 0 )
-        lstrcpyA( last_error, "The BlueSCSI refused the switch (older firmware?)." );
+        lstrcpyA( last_error, switch_req[0] == 'D' ? "The dock was not reset: nothing is on the BlueSCSI's USB port."
+                              : "The BlueSCSI refused the switch (older firmware?)." );
     if( switch_req[0] == 'W' ) Sleep( 2000 );   /* a leave or join takes a moment to show */
     do_info();
 }
@@ -1233,6 +1236,7 @@ static void show_menu( void )
     if( found ) {
         if( upd_pct >= 0 ) wsprintfA( line, "Updating BlueSCSI: %d%% sent", upd_pct );
         AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+        if( dock_port ) AppendMenuA( m, MF_STRING | (busy || upd_asking ? MF_GRAYED : 0), ID_DOCKRESET, "Reset USB &dock" );
         AppendMenuA( m, MF_STRING | (busy || upd_asking ? MF_GRAYED : 0), ID_UPDATE, upd_pct >= 0 ? line : "&Update BlueSCSI..." );
     }
     if( last_error[0] ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, last_error );
@@ -1250,6 +1254,9 @@ static void show_menu( void )
     } else if( (cmd == ID_WIRED || cmd == ID_WIFI) && !busy ) {
         int now_off = link_off & (cmd == ID_WIRED ? FLAG_WIRED_OFF : FLAG_WIFI_OFF);
         wsprintfA( switch_req, "%s=%d", cmd == ID_WIRED ? "Wired" : "WiFi", now_off ? 1 : 0 );
+        start( JOB_SWITCH );
+    } else if( cmd == ID_DOCKRESET && !busy ) {
+        lstrcpyA( switch_req, "DockReset=1" );
         start( JOB_SWITCH );
     } else if( cmd == ID_UPDATE ) {
         start( JOB_VERSION );       /* the rest follows in update_step() */

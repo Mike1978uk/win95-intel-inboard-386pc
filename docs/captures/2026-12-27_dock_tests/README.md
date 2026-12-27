@@ -47,6 +47,19 @@ Called again 31 s after a disconnect the headset did not answer (page timeout, o
 **Dock plugged back in: failed, it stayed off** ([`dock_replug_fault.txt`](dock_replug_fault.txt)). Wire, serial and sound came up in 5 s; hub 11 port 2
 did not start, so the dock's recovery (`usb_dock.cpp`) reset everything. The "nothing enumerated 8 s after connecting" check
 (`usb_host_log.cpp`) counted from the plug-in, not from that reset, and restarted the USB host in the middle of it. Its three tries and the recovery's two were used up.
-Firmware `replug1` (md5 `5eed89c3...`) counts from when the devices went, and an unplug gives the tries back. Built, not run on the 5160.
+Found because the owner pulled the plug with Windows running; a shutdown first would have hidden it.
+
+**Fix, firmware `replug4` (0094, md5 `d97e2804...`) and a "Reset USB dock" tray entry (`DNTRAY.EXE` md5 `ac024c81...`), both on the 5160:**
+the check counts from when the devices went; recovery restarts the USB host at once, since announcing the port as attached again did not bring this dock back;
+after three tries it goes on once a minute; a dock whose network is in use is not reset for one missing device.
+
+| Dock reset from the tray, three builds | Dock complete after | Network address quiet for |
+|---|---|---|
+| `replug2`: recovery as before | 17 s | about 80 s |
+| `replug3`: USB host restarted at once | 7.5 s | 45 s |
+| `replug4`: the move to the wire announced to the LAN | 7 s ([log](dock_reset_replug4.txt)) | 3 s |
+
+The 3Com card kept answering, so the 5160 was running throughout. The quiet spell was the LAN still sending to the Wi-Fi side: a gratuitous ARP ended it.
+**Not yet tested: pulling the plug and putting it back on this firmware,** and the once-a-minute tries.
 
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

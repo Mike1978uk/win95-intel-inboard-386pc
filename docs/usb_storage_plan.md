@@ -1,0 +1,48 @@
+# USB sticks and cards on the 5160: plan
+
+Owner's design, 2026-12-27. Nothing is built yet.
+
+## What it should be like
+
+- Plug a USB stick or card reader into the BlueSCSI: a drive appears in My Computer under the card's own name.
+- Pull it, or choose Eject in the BlueSCSI tray menu: the drive goes. No restart either way.
+- The same for every size, 512 MB or 32 GB: one route, one set of instructions, less to go wrong.
+
+## Why a network drive
+
+| | Network drive | Removable SCSI disk |
+|---|---|---|
+| Size | any; the BlueSCSI reads FAT16 and FAT32 | 2 GB a letter: the original Windows 95 has FAT16 only |
+| A 32 GB card | one drive | 16 letters |
+| Letter | comes and goes | fixed at start-up, there when empty |
+| Pulled out | a connection is lost | Windows holds a disk that has gone |
+| Plain DOS | needs a DOS network client | works with a DOS SCSI disk driver |
+| Work | file server or driver | little on the Windows side |
+
+The SCSI disk is kept only as a fallback for plain DOS.
+
+## Plain DOS (owner: extend the DOS network driver we have, 8.3 names to keep it simple)
+
+Our DOS side moves packets; a drive letter needs a file client on top. First to try: EtherDFS, a small DOS program that makes a folder on another
+machine a drive letter through a packet driver, with the BlueSCSI as its server (from memory, not checked: size, licence, 8.3 names, protocol).
+`net use` in DOS needs Microsoft's own DOS client, which is larger. mTCP NetDrive already works on the 5160 but serves disk images, not a card's files.
+
+## Decide first, by measuring
+
+1. A small file server on the BlueSCSI for Windows 95's own network client (`net use`): no driver of ours, but the client's memory on the 5160
+   and the server's on the Pico. Check whether the client is installed and what it costs.
+2. Our own small driver (IFS network redirector) talking to the BlueSCSI over SCSI: less protocol, more to write.
+
+Then the letter: who connects and disconnects it when the card changes. The tray already hears of changes without polling.
+
+## Known limits to check
+
+- Free space above 2 GB is probably shown wrongly by Windows 95. ScanDisk and other disk tools do not work on a network drive.
+- A card pulled during a write loses that write: Eject must flush first.
+- Long file names and dates across the two file systems.
+
+## Hot plug is a test for every USB device
+
+Found by the owner pulling the dock out while Windows ran: a shutdown first would have hidden the fault
+([captures/2026-12-27_dock_tests](captures/2026-12-27_dock_tests/README.md)). For each device: plug in while running, pull out idle, pull out while
+in use, plug back in several times, start with it in and without it. The owner has several devices to try.

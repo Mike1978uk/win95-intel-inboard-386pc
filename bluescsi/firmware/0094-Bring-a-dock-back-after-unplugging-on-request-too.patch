@@ -1,0 +1,296 @@
+From c3af1e54653e53239dcfc3275d95963edd761304 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Sun, 27 Dec 2026 19:30:14 +0000
+Subject: [PATCH] Bring a dock back after unplugging, on request too
+
+A dock plugged back in could stay dead: its recovery and the start-up
+check restarted USB over each other. DockReset=1 resets it from the host.
+The LAN is told when the 5160 moves between Wi-Fi and the wire.
+---
+ .../settings_host.cpp                         |  2 +
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     | 49 +++++++++++++--
+ lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp | 59 ++++++++++++++++---
+ src/proxy/proxy_lwip.c                        | 17 ++++++
+ 4 files changed, 113 insertions(+), 14 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+index 1a7bdcab..35f43cc9 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/settings_host.cpp
+@@ -26,6 +26,7 @@ static const char *const s_settable[] = { "Bluetooth", "BluetoothTone", "Bluetoo
+ extern bool g_net_wired_off, g_net_wifi_off;
+ extern "C" __attribute__((weak)) void bt_setting(bool power, int v) { (void)power; (void)v; }
+ extern "C" __attribute__((weak)) void bt_volume(int v) { (void)v; }
++extern "C" __attribute__((weak)) int usb_dock_reset(void) { return -1; }
+ 
+ extern "C" bool settings_name_protected(const char *name)
+ {
+@@ -132,6 +133,7 @@ extern "C" int settings_set(const uint8_t *in, int len)
+     if (!eq) return -1;
+     *eq = 0;
+     const char *val = eq + 1;
++    if (strcasecmp(buf, "DockReset") == 0) return usb_dock_reset();     // an action: nothing goes into the file
+     bool known = false;
+     for (const char *k : s_settable) if (strcasecmp(buf, k) == 0) known = true;
+     // values are digits or an address: nothing that could start a new line or section
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index e955cef7..2b944d50 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1569,6 +1569,8 @@ static void pr_poll(uint32_t now)
+ 
+ // --- the 5160's side, called from the DaynaPORT vendor command (network.c) ---
+ 
++static bool s_port_here;            // something is plugged into the USB port, started or not (hub_watch)
++
+ // 52 bytes for serial unit 0 or 1: flags (bit 0 serial up, bit 1 parallel up, bit 2 serial chip attached,
+ // bit 3 parallel chip attached: attached but not up is a set-up that failed), MSR, LSR, MCR, LCR, CTS
+ // flow, control requests queued, the one in flight (FFh none), baud, bytes waiting to be read, bytes
+@@ -1606,14 +1608,15 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     memcpy(s + 46, &pr_total, 4);
+     // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing,
+     // 10h a usable sound chip attached, 20h a headset is chosen and is not there), features (1: state changes are reported, DAYNAPORT_STATE_EVENT;
+-    // 2: 1Ch 47h takes 4096 bytes, not 512: not with the small buffer, which that would half empty),
++    // 2: 1Ch 47h takes 4096 bytes, not 512: not with the small buffer, which that would half empty;
++    // 4: something is on the USB port, started or not, and "DockReset=1" resets it),
+     // source frames played, short packets
+     uint16_t sf = (uint16_t)(snd_used() < s_ssize ? s_ssize - 1 - snd_used() : 0);
+     memcpy(s + 52, &sf, 2);
+     s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
+                       | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0)
+                       | (bt_headset_away() ? 0x20 : 0));
+-    s[55] = (uint8_t)(1 | (s_ssize >= SNDRING_BIG ? 2 : 0));
++    s[55] = (uint8_t)(1 | (s_ssize >= SNDRING_BIG ? 2 : 0) | (s_port_here ? 4 : 0));
+     uint32_t pl = s_splayed, un = s_sunder;
+     memcpy(s + 56, &pl, 4);
+     memcpy(s + 60, &un, 4);
+@@ -1734,7 +1737,8 @@ static void state_watch(uint32_t now)
+     const sport *p = s_mct.daddr ? &s_mct : s_pl.daddr ? &s_pl : &s_wch;
+     uint32_t sig = platform_network_wifi_state() | ((uint32_t)platform_network_wifi_flags() << 8)
+         | (p->up ? 1u << 16 : 0) | (p->daddr ? 1u << 17 : 0) | (par.up ? 1u << 18 : 0) | (par.daddr ? 1u << 19 : 0)
+-        | (snd.up ? 1u << 20 : 0) | (snd.daddr && snd.usable ? 1u << 21 : 0) | (g_bt_audio ? 1u << 22 : 0);
++        | (snd.up ? 1u << 20 : 0) | (snd.daddr && snd.usable ? 1u << 21 : 0) | (g_bt_audio ? 1u << 22 : 0)
++        | (s_port_here ? 1u << 23 : 0);
+     uint8_t bt = g_bt_seq;
+     if (sig != last || bt != last_bt) { last = sig; last_bt = bt; s_state_event = true; }
+ }
+@@ -1744,7 +1748,7 @@ static void state_watch(uint32_t now)
+ // Once the bus has been quiet for HUB_QUIET_MS, with a hub and at least one device behind it started,
+ // each started hub's ports are read; a full-speed device on a port with nothing started on it, or on
+ // one the hub has since disabled after errors (nothing on it answers any more), resets
+-// the dock: the host is told it was unplugged and plugged back in, the path a real pull takes.
++// the dock: its devices are taken away as in a real pull, and the USB host is restarted.
+ // Low-speed ports are skipped: a low-speed device behind a hub never starts on this host (the dock's
+ // PS/2 adapter), so it would reset the dock every round. HUB_TRIES resets, then one line and no more,
+ // until the dock is really unplugged; with no hub nothing is read, so idle stays idle.
+@@ -1766,6 +1770,7 @@ static struct
+ } hk;
+ static uint8_t hk_tries;            // outside hk: a round's reset must not clear it
+ static uint32_t hk_gone_at;         // when the port first read disconnected, 0 while connected
++static volatile bool hk_asked;      // the host asked for a reset
+ static hub_port_status_response_t hk_st __attribute__((aligned(4)));
+ static char hk_line[96];            // what each port said this round: until the reset is proven
+ static uint8_t hk_len;
+@@ -1782,6 +1787,19 @@ static uint16_t hk_started(void)
+ // port, seen once), and the dock is then reset as for a device that never started. A device we have
+ // no driver for never asks for a reset.
+ extern "C" uint8_t usb_eth_daddr(void);
++extern "C" bool usb_eth_active(void);
++extern "C" void usb_enum_fresh(void);
++extern "C" void usb_host_restart(void);
++
++// "DockReset=1" from the host (settings_host.cpp): the dock gets the same reset at once;
++// its power stays on. -1 with nothing on the port.
++extern "C" int usb_dock_reset(void)
++{
++    if (!s_port_here) return -1;
++    hk_asked = true;
++    return 0;
++}
++
+ static bool hk_unclaimed(uint8_t a)
+ {
+     uint16_t vid, pid;
+@@ -1846,17 +1864,29 @@ static void hub_watch(uint32_t now)
+         hk.down = 0;
+         hk.quiet_from = now;
+         hk_gone_at = 0;
+-        hcd_event_device_attach(0, false);
++        usb_host_restart();
+         return;
+     }
+     if (!hcd_port_connect_status(0))
+     {
+         if (!hk_gone_at) hk_gone_at = now | 1;
+-        else if (now - hk_gone_at >= HUB_GONE_MS) hk_tries = 0;
++        else if (now - hk_gone_at >= HUB_GONE_MS) { hk_tries = 0; hk_asked = false; s_port_here = false; }
+         memset(&hk, 0, sizeof(hk));
+         return;
+     }
+     hk_gone_at = 0;
++    s_port_here = true;
++    if (hk_asked && !hk.busy)
++    {
++        hk_asked = false;
++        hk_tries = 0;
++        memset(&hk, 0, sizeof(hk));
++        dlog("Dock: resetting it, asked by the host");
++        usb_enum_fresh();
++        hk.down = 1; hk.down_at = now;
++        hcd_event_device_remove(0, false);
++        return;
++    }
+     uint16_t m = hk_started();
+     if (m != hk.started) { hk.started = m; hk.quiet_from = now; hk.checked = 0; return; }
+     // A hub alone is not enough: a device that started shows the dock is powered and answering
+@@ -1869,6 +1899,13 @@ static void hub_watch(uint32_t now)
+         logmsg("Dock: hub ports (hub.port=status, u started):", hk_line);
+         if (!hk.stuck) return;
+         hk.stuck = 0;
++        // A reset takes the network away too: not for one device among several while the host is using the
++        // wire. With the network chip alone started, the reset is worth it.
++        if (usb_eth_active() && (m & ((1u << HUB_FIRST) - 2) & ~(1u << usb_eth_daddr())))
++        {
++            dlog("Dock: its network is in use, not resetting it");
++            return;
++        }
+         if (hk_tries >= HUB_TRIES)
+         {
+             if (hk_tries++ == HUB_TRIES) dlog("Dock: devices still not started after %u resets, leaving it", HUB_TRIES);
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+index 9dd3e9c3..a99dc512 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+@@ -27,6 +27,14 @@ static uint8_t s_devices;                                          // mounted, h
+ // enumerates, and TinyUSB does not try again by itself: restart the host stack, a few times at most.
+ #define USB_ENUM_WAIT_MS 8000
+ #define USB_ENUM_RESTARTS 3
++// After those, once a minute while something is connected and not even a hub has started: a dock left
++// alone in that state stays dead until it is unplugged.
++#define USB_ENUM_SLOW_MS 60000
++// The port also reads disconnected while the controller resets the bus: only this long is a real unplug
++#define USB_GONE_MS 3000
++static uint32_t s_connected_at;
++static uint8_t s_restarts;
++static bool s_restart_now;
+ extern mutex_t __usb_mutex;
+ 
+ static void describe_next();
+@@ -205,6 +213,23 @@ static void probe_port(uint8_t port)
+ extern "C" volatile uint32_t g_bufctrl_reclaimed, g_hcd_seq_errs, g_hcd_int_full, g_hcd_stop_stuck;
+ extern "C" uint8_t hcd_ctl_watchdog(uint32_t max_us);
+ 
++// The dock is being reset on request (usb_dock.cpp): all the restarts again, counted from now
++extern "C" void usb_enum_fresh()
++{
++    s_restarts = 0;
++    s_connected_at = to_ms_since_boot(get_absolute_time());
++}
++
++// The dock's recovery has taken its devices away: restart the host at the next poll. Announcing the port
++// as attached again is not enough, the dock does not enumerate from that.
++extern "C" void usb_host_restart(void) { s_restart_now = true; }
++
++static bool hub_started()
++{
++    for (uint8_t a = CFG_TUH_DEVICE_MAX + 1; a <= CFG_TUH_DEVICE_MAX + CFG_TUH_HUB; a++) if (tuh_mounted(a)) return true;
++    return false;
++}
++
+ extern "C" void usb_host_log_poll()
+ {
+     static bool started, connected;
+@@ -264,29 +289,47 @@ extern "C" void usb_host_log_poll()
+         mutex_exit(&__usb_mutex);
+         if (d) ulog("USB %d: control request unanswered for 2.5 s, given up", d == 0xFF ? 0 : d);
+     }
++    if (s_restart_now && mutex_try_enter(&__usb_mutex, NULL))
++    {
++        s_restart_now = false;
++        tuh_deinit(0);
++        tuh_init(0);
++        mutex_exit(&__usb_mutex);
++        connected = false;
++        s_connected_at = now;
++    }
+     if (now - last < 500) return;
+     last = now;
+-    static uint32_t connected_at;
+-    static uint8_t restarts;
++    static uint32_t gone_at;
+     bool c = hcd_port_connect_status(0);
+     if (c != connected)
+     {
+         connected = c;
+-        connected_at = now;
++        s_connected_at = now;
+         if (c) ulog("USB port: device connected, %s speed", hcd_port_speed_get(0) == TUSB_SPEED_LOW ? "low" : "full");
+         else ulog("USB port: device disconnected");
+     }
+-    if (c && s_devices == 0 && restarts < USB_ENUM_RESTARTS && now - connected_at >= USB_ENUM_WAIT_MS
++    if (c) gone_at = 0;
++    else if (!gone_at) gone_at = now | 1;
++    else if (now - gone_at >= USB_GONE_MS) s_restarts = 0;
++    // The dock's own recovery (usb_dock.cpp) takes every device away and brings the dock back with the port
++    // still connected: the wait starts when the devices went, or this would restart the host in the middle of it.
++    if (s_devices) s_connected_at = now;
++    bool slow = s_restarts >= USB_ENUM_RESTARTS;
++    if (c && s_devices == 0 && now - s_connected_at >= (slow ? USB_ENUM_SLOW_MS : USB_ENUM_WAIT_MS) && !(slow && hub_started())
+         && mutex_try_enter(&__usb_mutex, NULL))
+     {
+-        restarts++;
+-        ulog("USB port: nothing enumerated %d s after connecting, restarting USB host (%d of %d)",
+-             USB_ENUM_WAIT_MS / 1000, restarts, USB_ENUM_RESTARTS);
++        if (!slow)
++            ulog("USB port: nothing enumerated %d s after connecting, restarting USB host (%d of %d)",
++                 USB_ENUM_WAIT_MS / 1000, s_restarts + 1, USB_ENUM_RESTARTS);
++        else if (s_restarts == USB_ENUM_RESTARTS)       // one line, not one a minute
++            ulog("USB port: still nothing, restarting USB host every %d s from here", USB_ENUM_SLOW_MS / 1000);
++        if (s_restarts <= USB_ENUM_RESTARTS) s_restarts++;
+         tuh_deinit(0);
+         tuh_init(0);
+         mutex_exit(&__usb_mutex);
+         connected = false;
+-        connected_at = now;
++        s_connected_at = now;
+     }
+ }
+ 
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+index a4893afb..fd5653f2 100644
+--- a/src/proxy/proxy_lwip.c
++++ b/src/proxy/proxy_lwip.c
+@@ -221,6 +221,22 @@ static void send_arp_for(const uint8_t *target)
+     platform_uplink_send(a, sizeof(a));
+ }
+ 
++// The 5160 keeps one MAC on Wi-Fi and on the wire. After a move the LAN's switches go on sending its frames
++// to the old side until they see one from the new: an ARP naming its own address shows them. Repeated,
++// because a switch port that has just come up may not forward for up to 30 s.
++extern bool usb_eth_active(void);
++static void announce_moves(uint32_t now)
++{
++    static const uint8_t at_s[] = { 0, 1, 3, 8, 20, 35 };
++    static uint32_t moved;
++    static uint8_t next = sizeof(at_s);
++    static bool wired;
++    if (usb_eth_active() != wired) { wired = !wired; moved = now; next = 0; }
++    if (next >= sizeof(at_s) || now - moved < at_s[next] * 1000u) return;
++    next++;
++    if (host_known) send_arp_for(host_ip);
++}
++
+ void proxy_lan_peer(const uint8_t ip[4])
+ {
+     if (peer_ip_known && memcmp(peer_ip, ip, 4) == 0)
+@@ -313,6 +329,7 @@ void proxy_poll(void)
+     if (!started)
+         proxy_start();
+ 
++    announce_moves(now);
+     if (host_known && !gw_ip_known)
+     {
+         // No DHCP seen (the BlueSCSI started after the 5160 had its lease): assume x.y.z.1
+-- 
+2.56.0.windows.4
+
