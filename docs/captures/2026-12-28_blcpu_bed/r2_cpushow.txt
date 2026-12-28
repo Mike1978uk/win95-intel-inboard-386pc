@@ -1,0 +1,288 @@
+----- screen 0 -----
+Chipsatz-Konfiguration V3.4 c't 9/96/Andreas Stiller
+Konfigurationsdatei: IBM486
+
+*******************************************************************************
+ Blue Lightning
+*******************************************************************************
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 1 -----
+Chipsatz-Konfiguration V3.4 c't 9/96/Andreas Stiller
+Konfigurationsdatei: IBM486
+
+*******************************************************************************
+ Blue Lightning
+*******************************************************************************
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1000h    00; Processor Operation Register, Byte 2
+*******************************************************************************
+1000h:2      76543 00000; reserved
+1000h:2          2     0;0/1 LPPLA: Low Power PLA: disabled
+1000h:2          1     0;0/1 BUSRD: Bus Read (ignore Cache): disabled
+1000h:2          0     0;0/1 CPGE: Cache Parity Enable Error: disabled
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 2 -----
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1000h    00; Processor Operation Register, Byte 2
+*******************************************************************************
+1000h:2      76543 00000; reserved
+1000h:2          2     0;0/1 LPPLA: Low Power PLA: disabled
+1000h:2          1     0;0/1 BUSRD: Bus Read (ignore Cache): disabled
+1000h:2          0     0;0/1 CPGE: Cache Parity Enable Error: disabled
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1000h    8C; Processor Operation Register, Byte 1
+*******************************************************************************
+1000h:1          7     1;0/1 CNPX: Cachability of NPX Operands: enabled
+1000h:1          6     0; reserved
+1000h:1          5     0;0/1 LPH: Low Power Halt: disabled
+1000h:1          4     0;0/1 XTOUT: Extended Out Instruction: disabled
+1000h:1          3     1;0/1 CRLD: Cache Reload: enabled
+1000h:1          2     1;0/1 IKEN: Internal KEN: enabled
+1000h:1          1     0;0/1 DCLM: Disable CACHE Lock Mode: disabled
+1000h:1          0     0; reserved
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 3 -----
+*******************************************************************************
+1000h:1          7     1;0/1 CNPX: Cachability of NPX Operands: enabled
+1000h:1          6     0; reserved
+1000h:1          5     0;0/1 LPH: Low Power Halt: disabled
+1000h:1          4     0;0/1 XTOUT: Extended Out Instruction: disabled
+1000h:1          3     1;0/1 CRLD: Cache Reload: enabled
+1000h:1          2     1;0/1 IKEN: Internal KEN: enabled
+1000h:1          1     0;0/1 DCLM: Disable CACHE Lock Mode: disabled
+1000h:1          0     0; reserved
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1000h    92; Processor Operation Register, Byte 0
+*******************************************************************************
+1000h:0          7     1;0/1 CE: Internal Cache: enabled
+1000h:0          6     0;0/1 DBCS: Cache Double Byte Character Set: disabled
+1000h:0          5     0;0/1 PMI: Power Management Interrupt: disabled
+1000h:0          4     1;0/1 ASNP: ADS# Snooping: enabled
+1000h:0          3     0;0/1 SNP: Snooping: disabled
+1000h:0          2     0;0/1 A20M: A20_Mask: disabled
+1000h:0          1     1;0/1 CPC: Cache Parity Checking: enabled
+1000h:0          0     0; CPE: Cache Parity Error: not occured
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 4 -----
+1000h:1          1     0;0/1 DCLM: Disable CACHE Lock Mode: disabled
+1000h:1          0     0; reserved
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1000h    92; Processor Operation Register, Byte 0
+*******************************************************************************
+1000h:0          7     1;0/1 CE: Internal Cache: enabled
+1000h:0          6     0;0/1 DBCS: Cache Double Byte Character Set: disabled
+1000h:0          5     0;0/1 PMI: Power Management Interrupt: disabled
+1000h:0          4     1;0/1 ASNP: ADS# Snooping: enabled
+1000h:0          3     0;0/1 SNP: Snooping: disabled
+1000h:0          2     0;0/1 A20M: A20_Mask: disabled
+1000h:0          1     1;0/1 CPC: Cache Parity Checking: enabled
+1000h:0          0     0; CPE: Cache Parity Error: not occured
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 6
+*******************************************************************************
+1001h:6   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 5 -----
+*******************************************************************************
+1000h:0          7     1;0/1 CE: Internal Cache: enabled
+1000h:0          6     0;0/1 DBCS: Cache Double Byte Character Set: disabled
+1000h:0          5     0;0/1 PMI: Power Management Interrupt: disabled
+1000h:0          4     1;0/1 ASNP: ADS# Snooping: enabled
+1000h:0          3     0;0/1 SNP: Snooping: disabled
+1000h:0          2     0;0/1 A20M: A20_Mask: disabled
+1000h:0          1     1;0/1 CPC: Cache Parity Checking: enabled
+1000h:0          0     0; CPE: Cache Parity Error: not occured
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 6
+*******************************************************************************
+1001h:6   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 5
+*******************************************************************************
+1001h:5   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 6 -----
+1000h:0          1     1;0/1 CPC: Cache Parity Checking: enabled
+1000h:0          0     0; CPE: Cache Parity Error: not occured
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 6
+*******************************************************************************
+1001h:6   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 5
+*******************************************************************************
+1001h:5   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    F0; Cache Region Control Register Byte 4
+*******************************************************************************
+1001h:4   76543210 11110000; CMLR 1..16 MB Cache Mem Limit
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 7 -----
+*******************************************************************************
+1001h:6   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 5
+*******************************************************************************
+1001h:5   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    F0; Cache Region Control Register Byte 4
+*******************************************************************************
+1001h:4   76543210 11110000; CMLR 1..16 MB Cache Mem Limit
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 3
+*******************************************************************************
+1001h:3   76543210 00000000; LMROR 1Meg READ Only Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 8 -----
+*******************************************************************************
+1001h:5   76543210 00000000; ECMLR ..4GB Extended Cache Mem Limit Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    F0; Cache Region Control Register Byte 4
+*******************************************************************************
+1001h:4   76543210 11110000; CMLR 1..16 MB Cache Mem Limit
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 3
+*******************************************************************************
+1001h:3   76543210 00000000; LMROR 1Meg READ Only Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 2
+*******************************************************************************
+1001h:2   76543210 00000000; LMROR 1Meg READ Only Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 9 -----
+*******************************************************************************
+1001h:4   76543210 11110000; CMLR 1..16 MB Cache Mem Limit
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 3
+*******************************************************************************
+1001h:3   76543210 00000000; LMROR 1Meg READ Only Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 2
+*******************************************************************************
+1001h:2   76543210 00000000; LMROR 1Meg READ Only Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    03; Cache Region Control Register Byte 1
+*******************************************************************************
+1001h:1   76543210 00000011; LMCR: 1Meg Cacheable hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 10 -----
+*******************************************************************************
+1001h:3   76543210 00000000; LMROR 1Meg READ Only Hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    00; Cache Region Control Register Byte 2
+*******************************************************************************
+1001h:2   76543210 00000000; LMROR 1Meg READ Only Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    03; Cache Region Control Register Byte 1
+*******************************************************************************
+1001h:1   76543210 00000011; LMCR: 1Meg Cacheable hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    FF; Cache Region Control Register Byte 0
+*******************************************************************************
+1001h:0   76543210 11111111; LMCR: 1Meg Cacheable Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+----- screen 11 -----
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    03; Cache Region Control Register Byte 1
+*******************************************************************************
+1001h:1   76543210 00000011; LMCR: 1Meg Cacheable hi-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1001h    FF; Cache Region Control Register Byte 0
+*******************************************************************************
+1001h:0   76543210 11111111; LMCR: 1Meg Cacheable Lo-Byte
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
+
+*******************************************************************************
+INDEX=1002h    03; Clock Control Register Byte 3
+*******************************************************************************
+1002h:3          5     0; 0/1 EDFS: External Dynamic Frequency Shift: disabled
+1002h:3          4     0;0/1 DFSRDY:Dynamic Frequency Shift Ready: disabled
+1002h:3          3     0;0/1 DFSREQ:Dynamic Frequency Shift Request: disabled
+1002h:3        210   011;Clock Mode Selection: 2:1 Clock Mode
+*******************************************************************************
+ >> CR:Cont, ESC:halt, S,M:Display, I:Index, ?:Help, P,%,$:Pattern/Bin/Hex
