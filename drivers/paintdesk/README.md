@@ -6,8 +6,8 @@ It uses ordinary Windows drawing, so it is not tied to one graphics card.
 **State: emulator only.** Run in 86Box with ATI's Mach8 driver at 256 colours and ATI's Mach32 driver at 65,536. Not yet run on a real PC
 or with another maker's driver. The last change (256 colours only) has not been re-run at 65,536.
 
-**Known fault:** the desktop icons disappear while a large area repaints and come back when it is done (owner, 12-28). Probable cause: the
-background is painted whole before Windows draws the icons.
+The icons are drawn into each strip in memory with their background, so they stay in place during a repaint
+([before and after](../../docs/captures/2026-12-28_paintdesk/icons_during_repaint_before_after.png)). Dragging icons was not tested.
 
 ## Use
 

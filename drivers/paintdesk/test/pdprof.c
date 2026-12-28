@@ -51,7 +51,7 @@ void entry( void )
     /* A one-pixel paint sets the screen size, palette and steps. */
     SaveDC( dc );
     IntersectClipRect( dc, 0, 0, 1, 1 );
-    pd_paint( dc, 0, 0 );
+    pd_paint( dc, 0, 0, NULL );
     RestoreDC( dc, -1 );
     if( pal ) { SelectPalette( dc, pal, TRUE ); RealizePalette( dc ); }
     begin(); find_cells(); end( dc, "finding every cell" );

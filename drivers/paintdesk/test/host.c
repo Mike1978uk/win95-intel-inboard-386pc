@@ -38,7 +38,7 @@ int main( int argc, char **argv )
     if( argc > 5 ) pd_set.strip = atoi( argv[5] );
     pa = surface( &a );
     QueryPerformanceFrequency( &fq ); QueryPerformanceCounter( &t0 );
-    pd_paint( a, 0, 0 );
+    pd_paint( a, 0, 0, NULL );
     GdiFlush();
     QueryPerformanceCounter( &t1 );
     for( i = 0; i < w * h; i++ ) if( (pa[i] & 0xFFFFFF) == 0xFF00FF ) holes++;
@@ -51,7 +51,7 @@ int main( int argc, char **argv )
         RECT r = { x, y, x + cx, y + cy };
         SelectClipRgn( b, g );
         FillRect( b, &r, GetStockObject( WHITE_BRUSH ) );
-        pd_paint( b, 0, 0 );
+        pd_paint( b, 0, 0, NULL );
         SelectClipRgn( b, NULL );
         DeleteObject( g );
     }

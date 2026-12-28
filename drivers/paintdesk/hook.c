@@ -1,7 +1,8 @@
 /* PAINTDSK.DLL: paints behind the desktop icons, from inside Explorer.
  *
- * The icons are a list view in Explorer. Explorer asks that window to paint its own background
- * (WM_ERASEBKGND) for exactly the part that needs it, so that is where the picture is drawn. A
+ * The icons are a list view in Explorer. Windows has a window erase its background first and draw
+ * its contents after; a large background takes long enough for the icons to be missed. So both are
+ * drawn in WM_PAINT, a strip at a time in memory, for the part that needs it. A
  * window's procedure can only be replaced from its own process: PAINTDSK.EXE sets a message hook
  * on the desktop's thread, which makes Windows load this DLL there, then posts one message. The
  * DLL then holds a reference to itself, so the hook and the EXE can go. */
@@ -69,13 +70,38 @@ static BOOL detach( void )
     return( TRUE );
 }
 
+/* The list view draws its icons into a DC it is given with WM_PAINT. */
+static BOOL in_paint, drawing_icons;
+
+static void icons( HDC dc )
+{
+    drawing_icons = TRUE;
+    CallWindowProcA( old_list, list, WM_PAINT, (WPARAM)dc, 0 );
+    drawing_icons = FALSE;
+}
+
 static LRESULT CALLBACK list_proc( HWND w, UINT m, WPARAM wp, LPARAM lp )
 {
+    if( m == WM_PAINT && !wp ) {
+        PAINTSTRUCT ps;
+        POINT       p = { 0, 0 };
+        ClientToScreen( w, &p );
+        in_paint = TRUE;
+        BeginPaint( w, &ps );
+        in_paint = FALSE;
+        COUNT( EV_ERASE, 0, ps.hdc );
+        pd_paint( ps.hdc, p.x, p.y, icons );
+        EndPaint( w, &ps );
+        return( 0 );
+    }
     if( m == WM_ERASEBKGND ) {
         POINT p = { 0, 0 };
+        if( in_paint || drawing_icons ) return( 1 );
+        /* A part waiting to be painted gets its background in WM_PAINT, with the icons. */
+        if( GetUpdateRect( w, NULL, FALSE ) ) return( 0 );
         ClientToScreen( w, &p );
         COUNT( EV_ERASE, 0, (HDC)wp );
-        pd_paint( (HDC)wp, p.x, p.y );
+        pd_paint( (HDC)wp, p.x, p.y, NULL );
         return( 1 );
     }
     /* Explorer gives the icons and their labels a solid background whenever there is no wallpaper,

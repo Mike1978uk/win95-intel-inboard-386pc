@@ -525,21 +525,35 @@ static HBITMAP strip_bitmap( HDC dc, int w )
     return( CreateDIBSection( dc, (BITMAPINFO *)bi, DIB_RGB_COLORS, &strip_bits, NULL, 0 ) );
 }
 
+/* over may leave anything selected or clipped in the DC. */
+static void draw_over( HDC dc, int x, int y, PAINT_OVER over )
+{
+    int saved = SaveDC( dc );
+    SetViewportOrgEx( dc, x, y, NULL );
+    /* Icons are combined with what is behind them by colour number, so they need the system's palette. */
+    if( pal ) SelectPalette( dc, GetStockObject( DEFAULT_PALETTE ), TRUE );
+    over( dc );
+    if( pal ) SelectPalette( dc, pal, TRUE );
+    RestoreDC( dc, saved );
+}
+
 /* At 256 colours the DIB goes to the screen by way of a bitmap of the card's own kind. Windows 95
  * works out the colours afresh for that copy. Sent straight to the screen, by BitBlt or
  * SetDIBitsToDevice, they come out wrong once another program has used the palette. */
-static void show_strip( HDC dc, HDC mem, const RECT *r )
+static void show_strip( HDC dc, HDC mem, const RECT *r, int ox, int oy, PAINT_OVER over )
 {
     int     w = r->right - r->left, h = r->bottom - r->top;
     HGDIOBJ old;
 
     if( !pal ) {
+        if( over ) draw_over( mem, ox - r->left, oy - r->top, over );
         BitBlt( dc, r->left, r->top, w, h, mem, r->left, r->top, SRCCOPY );
         return;
     }
     GdiFlush();
     SetDIBits( dc, card_bmp, 0, pd_set.strip, strip_bits, (BITMAPINFO *)strip_info, DIB_RGB_COLORS );
     old = SelectObject( card_dc, card_bmp );
+    if( over ) draw_over( card_dc, ox - r->left, oy - r->top, over );
     BitBlt( dc, r->left, r->top, w, h, card_dc, 0, 0, SRCCOPY );
     SelectObject( card_dc, old );
 }
@@ -547,7 +561,7 @@ static void show_strip( HDC dc, HDC mem, const RECT *r )
 /* The area in strips, each finished in a bitmap that lasts only for this paint, then sent to the
  * card in one copy. A driver that keeps its own copy of the screen sends the area again after
  * every call, and there are about 70 calls. */
-static BOOL by_strips( HDC dc, const RECT *clip )
+static BOOL by_strips( HDC dc, const RECT *clip, int ox, int oy, PAINT_OVER over )
 {
     int     w = clip->right - clip->left, y;
     HDC     mem = CreateCompatibleDC( dc );
@@ -578,7 +592,7 @@ static BOOL by_strips( HDC dc, const RECT *clip )
             in_dib = pal != NULL;
             layers( mem, &r );
             in_dib = FALSE;
-            show_strip( dc, mem, &r );
+            show_strip( dc, mem, &r, ox, oy, over );
         }
         RestoreDC( mem, -1 );
     }
@@ -593,7 +607,7 @@ static BOOL by_strips( HDC dc, const RECT *clip )
     return( ok );
 }
 
-void pd_paint( HDC dc, int ox, int oy )
+void pd_paint( HDC dc, int ox, int oy, PAINT_OVER over )
 {
     RECT clip;
     int  bpp = GetDeviceCaps( dc, BITSPIXEL ) * GetDeviceCaps( dc, PLANES );
@@ -613,7 +627,10 @@ void pd_paint( HDC dc, int ox, int oy )
     saved = SaveDC( dc );
     SetViewportOrgEx( dc, -ox, -oy, NULL );
     if( pal ) { SelectPalette( dc, pal, TRUE ); RealizePalette( dc ); }
-    if( GetClipBox( dc, &clip ) != NULLREGION && (!pd_set.strip || !by_strips( dc, &clip )) ) layers( dc, &clip );
+    if( GetClipBox( dc, &clip ) != NULLREGION && (!pd_set.strip || !by_strips( dc, &clip, ox, oy, over )) ) {
+        layers( dc, &clip );
+        if( over ) draw_over( dc, 0, 0, over );
+    }
     RestoreDC( dc, saved );
     free_brushes();
 }
