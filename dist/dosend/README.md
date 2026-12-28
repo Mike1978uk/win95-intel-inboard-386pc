@@ -2,7 +2,8 @@
 
 **Made by:** Ours. The idea of answering or typing `exit` is the owner's, after a stuck session forced a power-off.
 **Status:** Tested in 86Box (`docs/captures/2026-12-28_dosend_bed/`): two hidden sessions waiting on an empty drive
-and one at a prompt all ended in 17 seconds. Windows 95 retail; any PC, nothing here is for the XT only.
+and one at a prompt all ended in 17 seconds. On the real 5160 (12-28) it ended one visible session at a prompt in 16 seconds;
+a session stuck on an empty drive has not been tried there. Windows 95 retail; any PC, nothing here is for the XT only.
 
 ## Files
 
