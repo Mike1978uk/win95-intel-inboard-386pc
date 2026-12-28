@@ -18,10 +18,12 @@ bytes. **Not tried on a real card.** [Results](../../docs/captures/2026-12-28_st
 `FD8XX.MPD` belongs to Microsoft, so it is not here: take it from your own Windows 95. On the Windows 95 PC, with
 [`ST01MAKE.EXE`](ST01MAKE.EXE) and [`ST01.INF`](ST01.INF) in a folder and the CD in drive D:, type these in that folder:
 
-    EXTRACT /L . D:\WIN95\WIN95_02.CAB FD8XX.MPD
+    EXTRACT /A /L . D:\WIN95\WIN95_02.CAB FD8XX.MPD
     ST01MAKE
 
-It makes `ST01.MPD` next to them. It runs from DOS or a DOS window, on an 8088 or better, and leaves your files alone: any other version of
+`/A` is needed: which `.CAB` holds the driver differs between Windows 95 sets. It looks through all of them, about a minute on our 5160.
+
+`ST01MAKE` puts `ST01.MPD` next to them. It runs from DOS or a DOS window, on an 8088 or better, and leaves your files alone: any other version of
 `FD8XX.MPD` is refused (it wants the 8,352-byte one from the first Windows 95 or OSR1), and nothing is overwritten.
 Without the CD, use the folder that holds the Windows 95 `.CAB` files. [Source](ST01MAKE.C).
 
