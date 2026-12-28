@@ -7,7 +7,7 @@ drivers the same board also prints, plays sound, sets the clock and, with a USB 
 **Status:** Network shipped; the rest mostly preview. Tested on one machine: an IBM 5160 with an Intel Inboard 386/PC,
 Windows 95 and a Trantor T130B SCSI card.
 
-Last checked against the work: 2026-12-27
+Last checked against the work: 2026-12-28
 
 ## What you get
 
@@ -137,6 +137,7 @@ The BlueSCSI's USB port runs laptop docks. "Works" means shown on the 5160.
   [source](../drivers/daynaport/), not yet in `dist/`; [`COMTEST.EXE`](../dist/comtest/README.md) tests it.
 - **Pull the dock or switch it off while Windows runs** and it comes back by itself, 6 to 10 s after it is plugged in: seven of
   seven on the 5160 ([capture](../docs/captures/2026-12-27_dock_tests/README.md)). "Reset USB dock" in the tray does the same by hand.
+- **Started without the dock,** Windows uses Wi-Fi and the sound card, and a page sent to the dock's printer brings one message.
 
 ## Firmware updates
 
@@ -165,7 +166,6 @@ The BlueSCSI's USB port runs laptop docks. "Works" means shown on the 5160.
   under our drivers. On another card the network driver asks instead of being signalled, and runs slower.
 - The network driver was installed by a registry route; Add New Hardware and Update Driver were not tried.
 - Restarting the BlueSCSI under Windows has hung the 5160 once.
-- Starting Windows with the dock unplugged has not been tried (unplugging while it runs passes).
 - Dock serial: bursts over about 1 KB have lost bytes; not retested since the send fix, and speeds other than 115200
   are untested.
 - DOS sound player (`DOCKWAV.COM`): built, not run. Microphone input: unused.

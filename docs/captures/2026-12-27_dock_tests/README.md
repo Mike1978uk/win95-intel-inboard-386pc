@@ -86,4 +86,17 @@ What silenced the dock in pull 4 is not known either: the dock, or the Pico's US
 afterwards. Network, printer, serial and sound were back 6 to 10 s after each plug-in. In the third the damaged descriptor was read again and the printer port
 came up. No silent dock, so that reset is proven in the replay only. Published in `dist/daynaport/` with `DNTRAY.EXE` `ac024c81...`.
 
+## Started without the dock, 12-28: passes
+
+[Log](start_without_dock.txt). Everything switched off, dock unplugged, 5160 started; the dock still chosen as Windows' sound device.
+
+| Check | Result |
+|---|---|
+| Start | normal, no message, all eight devices present |
+| Network | Wi-Fi; the first join failed, the second worked 22 s after power-up |
+| A sound from any program | on the Sound Blaster (heard by the owner) |
+| A sound sent to the dock itself | refused at once (waveOutOpen 6) |
+| WordPad page to `DOCK:` | one message, "The dock's printer port is not connected", within 1 s; no job left, not shown again |
+| Dock plugged in, Windows running | network, printer, serial and sound up in 5.4 s; a sound on the dock heard by the owner |
+
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

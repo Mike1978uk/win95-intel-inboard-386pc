@@ -14,7 +14,7 @@ Finish what is started before starting more (owner, 12-22). Items are grouped so
 trip to the machine serves several. (O) needs the owner at the 5160.
 
 1. **Tray and sound controls** - headset tested by ear 12-23 (docs/captures/2026-12-23_headset/README.md); the build that followed (firmware 0083-0088)
-   is on the card and published. Left (O): signal words near and far, a start without the dock.
+   is on the card and published. Left (O): signal words near and far.
 2. **BlueSCSI firmware, same flashes** - dock and sound buffers held only while in use, then USB sticks and cards (owner, 12-27); the browser later fetches the file
    (owner, 12-22). -> docs/bluescsi_inplace_flash_acceptance.md
 3. **SCSI driver T130X** - 64 KB requests published 12-23; waits of the CD-RW, scanner and Jaz (O for media).

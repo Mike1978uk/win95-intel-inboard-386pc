@@ -1,0 +1,35 @@
+[10ms] FW Version: 2026.08.18-dev Dec 27 2026 23:48:49 build replug7
+[2008ms] Wi-Fi MAC: [mac]
+[2009ms] Connecting to Wi-Fi SSID [masked]
+[2866ms] USB host: running
+[8827ms] Wi-Fi connection to [masked] failed
+[18828ms] Attempting Wi-Fi reconnection to "[masked]" (attempt 1)
+[21811ms] Successfully connected to Wi-Fi SSID [masked]
+[898503ms] USB port: device connected, full speed
+[899484ms] AX88772: chip code 10, PHY at 10
+[899870ms] AX88772: 100 Mbit/s, full duplex
+[899871ms] AX88772: MAC [mac], receiving
+[899871ms] USB 1: attached 0B95:772A
+[899881ms] USB 1: config 1, 1 interface(s), 250 mA
+[899962ms] AX88772: first status A1 00 08 00 00 00 00 00
+[900059ms] USB: took back 1 buffer(s) left busy in 900059 ms
+[900064ms] USB: 1 data-sequence error(s) in 900064 ms, transfer failed and retried by its driver
+[900422ms] USB 3: attached 067B:2305
+[900424ms] USB 3: config 1, 1 interface(s), 100 mA
+[900676ms] USB 4: attached 067B:2303
+[900677ms] USB 4: config 1, 1 interface(s), 100 mA
+[900931ms] Sound: audio device, 2 ch 16-bit, 4 rate(s) incl. 48 kHz, endpoint 01: sound from the 5160
+[900931ms] USB 5: attached 0D8C:0105
+[900933ms] USB 5: config 1, 4 interface(s), 500 mA
+[901402ms] AX88772: link up
+[901403ms] Wired Ethernet has link: using it, leaving Wi-Fi
+[901405ms] Disassociated from Wi-Fi SSID [masked]
+[901405ms] Disassociated from Wi-Fi SSID [masked]
+[901406ms] AX88772: link partner 4DE1
+[901406ms] AX88772: 100 Mbit/s, full duplex
+[903422ms] Parallel: printer port up, setting 1, status 80
+[903679ms] Serial: PL2303 up, 9600 baud
+[903931ms] Sound: unit 9 unmute done
+[903932ms] Sound: ready for the 5160, interface 1 alt 1, endpoint 01
+[905969ms] Dock: hub ports (hub.port=status, u started): 9.1=103u 9.2=100 9.3=100 9.4=100 9.5=fail 10.1=100 10.2=103u 10.3=103u 10.4=fail 11.1=303
+[929871ms] AX88772: received 56 frames, 6960 B, 2 errors; sent 5, 0 dropped, 0 waited

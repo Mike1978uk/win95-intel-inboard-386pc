@@ -13,7 +13,7 @@ Test tune: `C:\WINDOWS\MEDIA\DOCKTUNE.WAV`. **On hold (owner): scanning and CD-R
 1. **Dock pulled and put back: passes, published 12-28.** Firmware `replug7` (0095, .bin md5 `e3c6065b...`) and `DNTRAY.EXE` `ac024c81...`, on the 5160 and in
    `dist/daynaport/`. Seven pulls of seven; the lost printer port and a BlueSCSI that died at its fifth USB restart are found and fixed. docs/captures/2026-12-27_dock_tests/README.md
    Not seen again: the silent dock (its reset passes a PC replay only). Way back: `C:\bs\P2H21_replug4.uf2`, `C:\DAYNA\DNTRAY.BT1`.
-   **Then close #50's dock part.** Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
+   **#50's dock part is done:** a start without the dock passes too (Wi-Fi, sound on the Sound Blaster, one message for a page to `DOCK:`), 12-28.
 2. **Tray: no Volume menu, and Bluetooth off when another output is chosen** (`DNTRAY.EXE` md5 `3c722007...`): passes, published. Left: default headset level in the firmware
    50 -> 75, as the 5160's `bluescsi.ini` has. A change made in
    Control Panel is not seen by the tray, so Bluetooth stays on there. One headset call 31 s after a disconnect went unanswered: probably range, the owner was a floor away.
