@@ -1,0 +1,13 @@
+desktop True
+DOSEND.EXE sent True
+DOSEND.VXD sent True
+== two stuck, hidden, and one at a prompt
+[list] exit 3, 1 s: session 4  status 00008802 | session 3  status 00008802 | session 2  status 00008802 | 3 open | 
+[end all] exit 0, 17 s: session 4: ended | session 3: ended | session 2: ended | 0 open | 
+[list] exit 0, 0 s: 0 open | 
+processes left 0
+== visible, one drive error
+[end all] exit 0, 6 s: session 2: ended | 0 open | 
+== /F switch (fail by itself)
+[list] exit 0, 1 s: 0 open | 
+[end all] exit 0, 0 s: 0 open | 

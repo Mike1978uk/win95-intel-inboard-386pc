@@ -8723,3 +8723,14 @@ Commanded resets passed; pulling the plug found this and two more faults.
 - **Prove each command acted** from the device's own log before counting it: an old tool can ignore a new option and report nothing.
 - **Do it the untidy way too**: pull the plug, cut the power, with sound playing.
 - Evidence: `docs/captures/2026-12-27_dock_tests/`.
+
+## Technique 165: free a stuck DOS session by answering it, never by closing it
+
+A DOS session at `Abort, Retry, Fail?` in a hidden window uses all the CPU, blocks shutdown and spoils every measurement.
+`DOSEND end all` (`dist/dosend/`) types F, then EXIT, into its own keyboard buffer.
+
+- **Never kill `WINOA386.MOD` or call `Close_VM`**: the session is marked closing, never runs again, cannot take the F,
+  and new sessions stop opening. That state needed a power cycle on the 5160.
+- **Sign:** `M8IDLE` at 100% throughout, `WINOA386.MOD` and `REDIR32.EXE` in the process list after a `shell` call timed out.
+- **Prevent it:** no `DIR`, `VOL` or `IF EXIST` on a removable letter that may be empty; open DOS commands in a visible window.
+- Evidence: `docs/captures/2026-12-28_dosend_bed/`.

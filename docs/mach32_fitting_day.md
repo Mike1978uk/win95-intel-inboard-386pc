@@ -145,5 +145,5 @@ Leave `bglogo.h` as it is while the Mach8 driver is the only one that paints.
 | Which of the three driver sets to keep | DirectX first; `M8DDB` on whichever loads |
 | Anything above C7FFF | `DEBUG`, `d c800:0` with the card in |
 | EEPROM monitor settings left by the seller | read them in `INSTALL.EXE` before changing |
-| Background: BMP, tile or none | owner's call once free RAM is read |
+| Background | settled (owner, 12-28): painted as on the Mach8, text "ATI Mach32", least RAM: by the any-card program on the work list (not written yet); until then a plain colour or small tile |
 | Bus mouse | owner's call; not on fitting day |
