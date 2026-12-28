@@ -1,6 +1,8 @@
 # USB sticks and cards on the 5160: plan
 
-Owner's design, 2026-12-27. Nothing is built yet.
+Owner's design, 2026-12-27. Built 12-28, not yet run (`stick1`, firmware file `usb_storage.cpp`): the BlueSCSI mounts a stick read-only and logs its
+name, size and root folder. 812 bytes of fixed RAM; the rest is held only while a stick is in. Known gap: a card reader with no card is asked
+"ready?" without end by TinyUSB. First unit only.
 
 ## What it should be like
 

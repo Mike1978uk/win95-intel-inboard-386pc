@@ -1,0 +1,119 @@
+[000000B8] Loading Device = C:\INBRDPC.SYS
+[000000BE] LoadSuccess    = C:\INBRDPC.SYS
+[000000BE] Loading Device = C:\WINDOWS\HIMEM.SYS
+[000000C0] LoadSuccess    = C:\WINDOWS\HIMEM.SYS
+[000000C1] Loading Device = C:\JEMM\JEMM386.EXE
+[000000C4] LoadFailed     = C:\JEMM\JEMM386.EXE
+[000000C4] Loading Device = C:\WINDOWS\IFSHLP.SYS
+[000000C5] LoadSuccess    = C:\WINDOWS\IFSHLP.SYS
+[000000C5] Loading Device = C:\WINDOWS\SETVER.EXE
+[000000C6] LoadSuccess    = C:\WINDOWS\SETVER.EXE
+[000000D8] C:\CTCHIP\CTCHIP34.EXE[000000D8]  starting
+[000000E1] C:\CTCHIP\CTCHIP34.EXE(Logo disabled)
+[000000E1]  starting
+[000000E7] C:\CTCHIP\CTCHIP34.EXE[000000E7]  starting
+[000000ED] C:\CTCHIP\CTCHIP34.EXE[000000ED]  starting
+[000000F5] C:\CTCHIP\CTCHIP34.EXE[000000F5]  starting
+[000000FA] C:\CTCHIP\CTCHIP34.EXE[000000FA]  starting
+[00000104] C:\WINDOWS\COMMAND\KEYB.COM[00000104]  starting
+[00000108] c:\clock\SMWCLOCK.COM[00000108]  starting
+[0000011A] C:\WAIT86.COM[0000011A]  starting
+[0000011E] C:\IVT68FIX.COM[0000011E]  starting
+[00000157] Loading Vxd = VMM
+[0000015E] LoadSuccess = VMM
+[00000160] Loading Vxd = vnetsup.vxd
+[00000162] LoadSuccess = vnetsup.vxd
+[00000163] Loading Vxd = CONFIGMG
+[00000165] LoadSuccess = CONFIGMG
+[00000165] Loading Vxd = VSHARE
+[00000166] LoadSuccess = VSHARE
+[00000166] Loading Vxd = VWIN32
+[00000168] LoadSuccess = VWIN32
+[00000168] Loading Vxd = VFBACKUP
+[00000169] LoadSuccess = VFBACKUP
+[00000169] Loading Vxd = VCOMM
+[00000169] LoadSuccess = VCOMM
+[0000016A] Loading Vxd = COMBUFF
+[0000016A] LoadSuccess = COMBUFF
+[0000016A] Loading Vxd = IFSMGR
+[00000170] LoadSuccess = IFSMGR
+[00000170] Loading Vxd = IOS
+[00000174] LoadSuccess = IOS
+[00000174] Loading Vxd = SPOOLER
+[00000175] LoadSuccess = SPOOLER
+[00000175] Loading Vxd = VFAT
+[00000177] LoadSuccess = VFAT
+[00000177] Loading Vxd = VCACHE
+[00000178] LoadSuccess = VCACHE
+[00000178] Loading Vxd = VCOND
+[00000179] LoadSuccess = VCOND
+[00000179] Loading Vxd = VCDFSD
+[0000017A] LoadSuccess = VCDFSD
+[0000017A] Loading Vxd = VXDLDR
+[0000017B] LoadSuccess = VXDLDR
+[0000017B] Loading Vxd = VDEF
+[0000017B] LoadSuccess = VDEF
+[0000017B] Loading Vxd = VPICD
+[0000017C] LoadSuccess = VPICD
+[0000017E] Loading Vxd = VTD
+[0000017F] LoadSuccess = VTD
+[0000017F] Loading Vxd = REBOOT
+[00000180] LoadSuccess = REBOOT
+[00000180] Loading Vxd = VDMAD
+[00000180] LoadSuccess = VDMAD
+[00000180] Loading Vxd = VSD
+[00000181] LoadSuccess = VSD
+[00000181] Loading Vxd = V86MMGR
+[00000183] LoadSuccess = V86MMGR
+[00000183] Loading Vxd = PAGESWAP
+[00000183] LoadSuccess = PAGESWAP
+[00000183] Loading Vxd = DOSMGR
+[00000185] LoadSuccess = DOSMGR
+[00000185] Loading Vxd = VMPOLL
+[00000186] LoadSuccess = VMPOLL
+[00000186] Loading Vxd = SHELL
+[00000187] LoadSuccess = SHELL
+[00000187] Loading Vxd = PARITY
+[00000187] LoadSuccess = PARITY
+[00000187] Loading Vxd = BIOSXLAT
+[00000188] LoadSuccess = BIOSXLAT
+[00000188] Loading Vxd = VMCPD
+[00000188] LoadSuccess = VMCPD
+[00000188] Loading Vxd = VTDAPI
+[00000189] LoadSuccess = VTDAPI
+[00000189] Loading Vxd = PERF
+[00000189] LoadSuccess = PERF
+[0000018C] Loading Vxd = ndis.vxd
+[00000190] LoadSuccess = ndis.vxd
+[00000193] Loading Vxd = ndis2sup.vxd
+[00000195] LoadFailed  = ndis2sup.vxd
+[00000198] Loading Vxd = vnetbios.vxd
+[00000199] LoadSuccess = vnetbios.vxd
+[0000019B] Loading Vxd = c:\swapcomp.vxd
+[0000019E] LoadSuccess = c:\swapcomp.vxd
+[0000019E] Loading Vxd = C:\SHADRAM.VXD
+[0000019F] LoadSuccess = C:\SHADRAM.VXD
+[000001A0] Loading Vxd = C:\WINDOWS\UMAXIS11.386
+[000001C0] LoadSuccess = C:\WINDOWS\UMAXIS11.386
+[000001C0] Loading Vxd = ebios
+[000001C1] LoadFailed  = ebios
+[000001C1] Loading Vxd = vshare
+[000001C1] LoadFailed  = vshare
+[000001C1] Loading Vxd = dynapage
+[000001C4] LoadSuccess = dynapage
+[000001C4] Loading Vxd = vcd
+[000001C4] LoadSuccess = vcd
+[000001C5] Loading Vxd = vpd
+[000001C5] LoadSuccess = vpd
+[000001C5] Loading Vxd = int13
+[000001C6] LoadSuccess = int13
+[000001C6] Loading Vxd = vkd
+[000001C6] LoadSuccess = vkd
+[000001C7] Loading Vxd = vdd
+[000001C8] LoadSuccess = vdd
+[000001C8] Loading Vxd = vmouse
+[000001C9] LoadSuccess = vmouse
+[000001CB] Loading Vxd = msmouse.vxd
+[000001CC] LoadSuccess = msmouse.vxd
+[000001D0] Loading Vxd = EBIOS
+[000001D0] LoadFailed  = EBIOS

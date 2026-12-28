@@ -1,8 +1,10 @@
 # Jemm on the Inboard bed, plain DOS (2026-12-28)
 
 Result: JEMM386 and JEMMEX v5.87 load in the emulated 5160 + Inboard 386/PC, after
-`INBRDPC.SYS`, and `JLOAD QPIEMU.DLL` loads. Port trapping itself, sound, Windows with
-Jemm loaded and the real machine were not tested.
+`INBRDPC.SYS`, and `JLOAD QPIEMU.DLL` loads. A DOS program traps ports 388h/389h through
+QPIEMU and passes the AdLib presence test with values it supplies. Windows 95 did not
+reach the desktop in two boots with JEMM386 in `CONFIG.SYS`. Sound and the real machine
+were not tested.
 
 ## Versions
 
@@ -44,14 +46,60 @@ For e only the first line, `JemmEx v5.87 [11/08/26]`, was captured.
 
 No JDEBUG in the binary package, so it was not tried.
 
+## Port trapping (bed, `JEMM386.EXE NOEMS X=C000-DFFF`)
+
+Test program `tools/jemmtrap/jemmtrap.asm` (build line in its header), copied to
+`C:\JEMM\JEMMTRAP.COM`. QPI calls and callback registers taken from Jemm's
+[QPIEMU.ASM](https://github.com/Baron-von-Riedesel/Jemm/blob/master/JLM/QPIEMU/QPIEMU.ASM)
+and `Test/TESTQPI.ASM` (copies in `references/jemm/src/`). Screenshot `f_trap.png`.
+
+| Test | Seen |
+|---|---|
+| Run before `JLOAD QPIEMU.DLL` | `QPI not available (QPIEMU not loaded)` |
+| QPI version | `0703` |
+| 1000 writes, 1000 reads of 388h, trapped | reads 1000, writes 1000, value read `5Ah` (supplied by the program) |
+| Same, trap removed | reads 0, writes 0, value read `00h` |
+| AdLib presence test, no trap (bed's SB Pro) | s1=00 s2=C0 FOUND |
+| AdLib presence test, trap returns 00h then C0h | s1=00 s2=C0 FOUND |
+| AdLib presence test, trap returns 00h then 00h | s1=00 s2=00 NOT FOUND |
+| 10,000 `IN` 388h, untrapped | 32753 PIT ticks, 27450 us, 2.74 us each |
+| 10,000 `IN` 388h, trapped | 527148 ticks, 441802 us, 44.18 us each; handler counted 10000 |
+
+PIT channel 0 in mode 2 while timing, mode 3 restored (technique 161). These are emulator
+times, not the 5160's. The bed misprices port I/O (bed `OUT` about 1 us, card 7.64 us), so
+neither figure nor their ratio carries over. No sound was made or captured.
+
+## Windows 95 with JEMM386 loaded
+
+`[JEMM]` = `JEMM386.EXE NOEMS X=C000-DFFF`; `AUTOEXEC.BAT` then takes its FULL branch.
+
+| Boot | Seen |
+|---|---|
+| Control: same image, no Jemm (first boot of the first session) | Desktop, 800x600, clock dialog (`boot2.png`) |
+| Try 1, startup menu "1. Normal" | `It's now safe to turn off your computer.` by 125 s emulated, no desktop (`g_win_125.png`) |
+| Try 2, fresh image copy, "2. Logged" | The same screen by 75 s emulated (`g2_a.png`). `g2_BOOTLOG.TXT`: `LoadFailed = C:\JEMM\JEMM386.EXE`; ends at static VxD loading (`LoadFailed = EBIOS`) |
+
+The BOOTLOG line was not explained: whether Jemm was resident in that boot is not known.
+The DOS boots showed `Jemm386 loaded` and a working status report, but none of them was a
+logged boot. No banner was captured in either Windows try.
+
+A boot between the tries is not counted: the menu key did not register, the default became
+Safe mode (no `CONFIG.SYS` drivers, so no `INBRDPC.SYS`) and HIMEM stopped with no extended
+memory.
+
+The try 2 bed process ended between two screenshots. I did not close it, and the Windows
+application event log has no crash entry for it.
+
 ## Before a card run
 
 - ROMs in this bed: video at C000, XT-CF at D800. The real machine also has the floppy
   ROM at D0000, inside the range default Jemm used as UMB here. Jemm may detect it; not
   tested. `X=C000-DFFF` excludes all three.
-- `vm_jemm/CONFIG.SYS` in the image is left at case b (`[JEMM]` = `JEMM386.EXE`).
+- `vm_jemm/card.img` is a fresh copy from try 2 plus `C:\JEMM`; `[JEMM]` is left at
+  `JEMM386.EXE NOEMS X=C000-DFFF`.
 
 ## Next step
 
-In the bed: a DOS program that traps a port through QPIEMU (SBEMU or VSBHDA's real-mode
-path), then Windows 95 started with Jemm loaded. The card only after that.
+Find out why Windows stops with Jemm in `CONFIG.SYS`, starting with whether Jemm is
+resident in that boot (step-by-step boot, or the banner) and what `BOOTLOG.TXT` says for
+a Jemm boot that loads. Until then trapping is a DOS-only route, and no card run with Windows.
