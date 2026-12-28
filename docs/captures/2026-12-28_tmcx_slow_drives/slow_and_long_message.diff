@@ -1,0 +1,203 @@
+diff --git a/src/scsi/scsi_device.c b/src/scsi/scsi_device.c
+index e658a6e40..b32bb01dc 100644
+--- a/src/scsi/scsi_device.c
++++ b/src/scsi/scsi_device.c
+@@ -315,6 +315,33 @@ scsi_bus_read(scsi_bus_t *scsi_bus)
+     return scsi_bus->bus_out;
+ }
+ 
++/* TEST ONLY. With SCSI_EXTMSG set, a target sends an extended message (synchronous transfer, offset
++   0) after every command and before its data, and expects MESSAGE REJECT. The log counts the answers. */
++static const uint8_t ext_msg[5] = { 0x01, 0x03, 0x01, 0x32, 0x00 };
++static int           ext_pos, ext_out;
++static int
++ext_on(void)
++{
++    static int on = -1;
++
++    if (on < 0)
++        on = getenv("SCSI_EXTMSG") != NULL;
++    return on;
++}
++
++static void
++ext_answer(int msg)
++{
++    static int good, bad;
++
++    if (msg == 0x07)
++        good++;
++    else
++        bad++;
++    if (bad || ((good % 50) == 1))
++        pclog("EXTMSG answered %d times with REJECT, %d times otherwise (last %02x)\n", good, bad, msg);
++}
++
+ void
+ scsi_bus_update(scsi_bus_t *scsi_bus, int bus)
+ {
+@@ -415,7 +442,14 @@ scsi_bus_update(scsi_bus_t *scsi_bus, int bus)
+                             scsi_device_log("SCSI ID %i: command 0x%02x for p = %lf, update = %lf, len = %i, dmamode = %x\n", scsi_bus->target_id, scsi_bus->command[0], scsi_device_get_callback(dev), scsi_bus->period, dev->buffer_length, scsi_bus->tx_mode);
+                         }
+                     }
+-                    if (scsi_bus->disc_allowed && scsi_bus->disc_priv && (dev->status == SCSI_STATUS_OK) &&
++                    if (ext_on()) {
++                        scsi_bus->saved_phase    = dev->phase;
++                        scsi_bus->msgin          = ext_msg[0];
++                        ext_pos                  = 1;
++                        ext_out                  = 0;
++                        scsi_bus->command_issued = 0;
++                        scsi_bus->bus_phase      = SCSI_PHASE_MESSAGE_IN;
++                    } else if (scsi_bus->disc_allowed && scsi_bus->disc_priv && (dev->status == SCSI_STATUS_OK) &&
+                         ((dev->phase == SCSI_PHASE_DATA_IN) || (dev->phase == SCSI_PHASE_DATA_OUT))) {
+                         /* Disconnect before the data phase; it resumes after reselection. */
+                         scsi_bus->saved_phase = dev->phase;
+@@ -495,6 +529,26 @@ scsi_bus_update(scsi_bus_t *scsi_bus, int bus)
+         case STATE_MESSAGEIN:
+             if ((bus & BUS_ACK) && !(scsi_bus->bus_in & BUS_ACK)) {
+                 scsi_bus->bus_out &= ~BUS_REQ;
++                if (ext_pos) {
++                    scsi_bus->clear_req = 3;
++                    scsi_bus->wait_data = 4;
++                    if (ext_pos < 5) {
++                        scsi_bus->msgin = ext_msg[ext_pos++];
++                    } else {
++                        ext_pos         = 0;
++                        scsi_bus->msgin = 0;
++                        if (bus & BUS_ATN) {
++                            ext_out              = 1;
++                            scsi_bus->msgout_pos = 0;
++                            scsi_bus->bus_phase  = SCSI_PHASE_MESSAGE_OUT;
++                        } else {
++                            ext_answer(-1);
++                            scsi_bus->command_issued = 1;
++                            scsi_bus->bus_phase      = scsi_bus->saved_phase;
++                        }
++                    }
++                    break;
++                }
+                 scsi_bus->msgin    = 0;
+                 if (scsi_bus->resel_stage == 3) {
+                     /* IDENTIFY taken after reselection: resume the saved data phase. */
+@@ -525,6 +579,16 @@ scsi_bus_update(scsi_bus_t *scsi_bus, int bus)
+             break;
+         case STATE_MESSAGEOUT:
+             if ((bus & BUS_ACK) && !(scsi_bus->bus_in & BUS_ACK)) {
++                if (ext_out) {
++                    ext_out = 0;
++                    ext_answer(BUS_GETDATA(bus));
++                    scsi_bus->bus_out       &= ~BUS_REQ;
++                    scsi_bus->command_issued = 1;
++                    scsi_bus->bus_phase      = scsi_bus->saved_phase;
++                    scsi_bus->clear_req      = 3;
++                    scsi_bus->wait_data      = 4;
++                    break;
++                }
+                 scsi_bus->msgout[scsi_bus->msgout_pos++] = BUS_GETDATA(bus);
+                 msglen                         = scsi_device_get_msg(scsi_bus->msgout, scsi_bus->msgout_pos);
+                 if (scsi_bus->msgout_pos >= msglen) {
+diff --git a/src/scsi/scsi_tmc950.c b/src/scsi/scsi_tmc950.c
+index 4271dc17c..b7f7b90c3 100644
+--- a/src/scsi/scsi_tmc950.c
++++ b/src/scsi/scsi_tmc950.c
+@@ -51,6 +51,34 @@
+ #define STAT_SEL        0x20
+ #define STAT_ARB_DONE   0x80
+ 
++/* TEST ONLY. The file named by TMC_FILE holds "stall stallw slowms holdms" and is read again every
++   second. stall / stallw = n: not ready on every n-th data read / write that no status read came
++   before. slowms: a target other than ID 0 reselects after so many ms. holdms: such a target keeps
++   the bus and asks for its data after so many ms. */
++#include <time.h>
++enum { T_STALL, T_STALLW, T_SLOWMS, T_HOLDMS };
++static int
++tmc_test(int which)
++{
++    static int    v[4];
++    static time_t last;
++    time_t        now = time(NULL);
++
++    if (now != last) {
++        const char *name = getenv("TMC_FILE");
++        FILE       *f    = name ? fopen(name, "r") : NULL;
++        int         t[4];
++
++        last = now;
++        if (f) {
++            if (fscanf(f, "%d %d %d %d", &t[0], &t[1], &t[2], &t[3]) == 4)
++                memcpy(v, t, sizeof(v));
++            fclose(f);
++        }
++    }
++    return v[which];
++}
++
+ typedef struct tmc950_t {
+     rom_t         bios_rom;
+     mem_mapping_t mapping;
+@@ -59,6 +87,7 @@ typedef struct tmc950_t {
+     uint8_t ctrl;
+     uint8_t data;
+     uint8_t arb_done;
++    uint8_t stat_seen;
+     uint8_t int_line;
+     int     irq;
+ 
+@@ -185,8 +214,10 @@ tmc950_status(tmc950_t *dev)
+         ret |= STAT_IO;
+     if (bus & BUS_CD)
+         ret |= STAT_CD;
+-    if (bus & BUS_REQ)
++    if (bus & BUS_REQ) {
+         ret |= STAT_REQ;
++        dev->stat_seen = 1;
++    }
+     if ((bus & BUS_SEL) || (dev->ctrl & CTRL_SEL))
+         ret |= STAT_SEL;
+ 
+@@ -221,7 +252,7 @@ tmc950_ack(tmc950_t *dev)
+ 
+     if (scsi_bus->command_issued && !issued && (scsi_bus->period > 1.0) &&
+         ((scsi_bus->bus_phase == SCSI_PHASE_DATA_IN) || (scsi_bus->bus_phase == SCSI_PHASE_DATA_OUT)))
+-        timer_on_auto(&dev->latency_timer, scsi_bus->period);
++        timer_on_auto(&dev->latency_timer, (scsi_bus->target_id && (scsi_bus->command[0] != 0x03) && tmc_test(T_HOLDMS)) ? tmc_test(T_HOLDMS) * 1000.0 : scsi_bus->period);
+ }
+ 
+ static uint8_t
+@@ -231,6 +262,12 @@ tmc950_data_read(tmc950_t *dev)
+     uint8_t     ret;
+ 
+     if ((scsi_bus->bus_out & BUS_IO) && !(scsi_bus->bus_out & BUS_SEL)) {
++        static int c = 0;
++        const int  n = tmc_test(T_STALL);
++
++        if (n && (scsi_bus->bus_phase == SCSI_PHASE_DATA_IN) && !dev->stat_seen && (++c % n == 0))
++            return 0xee;
++        dev->stat_seen = 0;
+         if (tmc950_wait_req(dev)) {
+             ret = BUS_GETDATA(scsi_bus->bus_out);
+             tmc950_ack(dev);
+@@ -252,6 +289,14 @@ tmc950_data_write(tmc950_t *dev, uint8_t val)
+ 
+     dev->data = val;
+ 
++    static int c = 0;
++    const int  n = tmc_test(T_STALLW);
++
++    if (n && (scsi_bus->bus_phase == SCSI_PHASE_DATA_OUT) && !(dev->ctrl & CTRL_SEL) && !dev->stat_seen && (++c % n == 0))
++        return;
++    if (scsi_bus->bus_phase == SCSI_PHASE_DATA_OUT)
++        dev->stat_seen = 0;
++
+     if ((scsi_bus->bus_out & BUS_BSY) && !(scsi_bus->bus_out & BUS_IO) &&
+         !(dev->ctrl & CTRL_SEL) && tmc950_wait_req(dev))
+         tmc950_ack(dev);
+@@ -338,7 +383,7 @@ tmc950_disconnected(void *priv)
+     tmc950_t *dev = (tmc950_t *) priv;
+ 
+     if (!timer_is_enabled(&dev->resel_timer))
+-        timer_on_auto(&dev->resel_timer, 1000.0);
++        timer_on_auto(&dev->resel_timer, (dev->scsibus.target_id && tmc_test(T_SLOWMS)) ? tmc_test(T_SLOWMS) * 1000.0 : 1000.0);
+ }
+ 
+ static void

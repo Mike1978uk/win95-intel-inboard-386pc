@@ -1118,6 +1118,11 @@ xe_mi_5:
   mov   cl, msg_byte
 xe_mi_ext:
   jcxz  xe_mi_reject
+  cmp   cx, 1
+  jne   xe_mi_next
+  mov   al, C_PAR or C_ATN          ; before the last byte is taken, or the target sees it as accepted
+  call  ctl_out
+xe_mi_next:
   push  cx
   mov   di, offset msg_byte
   mov   cx, 1

@@ -1,0 +1,12 @@
+ID 0: nothing (11)
+ID 1: type 0  IBM-ESXSMAP3367NP     FNC101
+ID 2: nothing (11)
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 1: 71096640 blocks of 512
+  read, normal                   582 KB/s
+  read, waiting for every byte   245 KB/s
+  write                          245 KB/s
+PASS

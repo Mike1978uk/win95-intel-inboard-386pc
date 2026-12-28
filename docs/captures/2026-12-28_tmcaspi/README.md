@@ -4,6 +4,9 @@
 86Box with the three merged offers (`86box_tmcmrg`), IBM XT, 8088 at 10 MHz, 256 KB, DOS 6.22; SCSI disk on ID 1, CD-ROM drive on ID 3.
 Each run: `TMCTEST 1 /WRITE`, `ASPITST`, `MEM /C`.
 
+**Newer build, same evening** (3,018 bytes, md5 `e97e7e18da454ed2033ed0cc90367302`; one change, the answer to long messages): PASS on the ST01, on the
+TMC-850M and with long messages. The lost-byte test was not repeated with it.
+
 | Machine | Result |
 |---|---|
 | ST01 at DC00, card BIOS off | [PASS](st01.txt) |

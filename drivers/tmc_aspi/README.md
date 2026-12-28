@@ -40,6 +40,11 @@ For Windows use its own driver (TMC-850) or [ours for the ST01](../st01/README.m
 
 ## Tested
 
+**On a real card:** Simon's IBM 5150 with an Inboard 386/PC, a TMC-950 card and a 36 GB IBM disk, 2026-12-28: reads 582-716 KB/s, writes 245 KB/s, every byte
+right ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)). That was the build before the last change (below).
+
+The last change, 12-28: a device that opens with a long SCSI message gets its answer in time. Tested in 86Box only.
+
 86Box, IBM XT with a 10 MHz 8088, DOS 6.22, one SCSI disk and one CD-ROM drive ([results](../../docs/captures/2026-12-28_tmcaspi/README.md)):
 
 | Card | Read | Read, waiting for every byte | Write | Data |
@@ -50,6 +55,6 @@ For Windows use its own driver (TMC-850) or [ours for the ST01](../st01/README.m
 | TMC-850M made to lose bytes on purpose | 31 KB/s | 32 KB/s | 63 KB/s | right |
 
 The last row is the driver finding lost bytes and reading again. A real card and drive will give other speeds.
-Not tested: a real card, a 4.77 MHz PC, a network adapter, a CD-ROM driver on top, EMM386.
+Not tested: a real ST01 or ST02, a 4.77 MHz PC, a network adapter, a CD-ROM driver on top, EMM386.
 
 Build: [`build.ps1`](build.ps1) (Open Watcom). Source: [driver](TMCASPI.ASM), [test program](TMCTEST.C).
