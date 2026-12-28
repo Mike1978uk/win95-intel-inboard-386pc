@@ -8733,4 +8733,5 @@ A DOS session at `Abort, Retry, Fail?` in a hidden window uses all the CPU, bloc
   and new sessions stop opening. That state needed a power cycle on the 5160.
 - **Sign:** `M8IDLE` at 100% throughout, `WINOA386.MOD` and `REDIR32.EXE` in the process list after a `shell` call timed out.
 - **Prevent it:** no `DIR`, `VOL` or `IF EXIST` on a removable letter that may be empty; open DOS commands in a visible window.
+  `COMMAND.COM /F /C <command>` answers Fail by itself: an empty drive ended in 8 s in the bed instead of waiting for ever.
 - Evidence: `docs/captures/2026-12-28_dosend_bed/`.

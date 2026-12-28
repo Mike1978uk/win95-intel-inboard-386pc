@@ -27,7 +27,7 @@ elseif($Mode -eq 'disk'){
   'disk: 4 MB in {0:n1} s, {1:n0} KB/s, {2}' -f $s,(4096/$s),$o.Trim(); Dn 'time'
 }
 else{
-  if($Mode -eq 'both'){ Sh "ECHO on> $t\DNLOOP.ON" | Out-Null; & $ctl exec @c -Detach -Application 'C:\COMMAND.COM' -Arguments "/C $t\DNLOOP.BAT" | Out-Null; Start-Sleep 3 }
+  if($Mode -eq 'both'){ Sh "ECHO on> $t\DNLOOP.ON" | Out-Null; & $ctl exec @c -Detach -ShowWindow -Application 'C:\COMMAND.COM' -Arguments "/F /C $t\DNLOOP.BAT" | Out-Null; Start-Sleep 3 }
   try {
     Dn 'time0' | Out-Null
     $x=Get-Date; & $ctl put @c -Source $src -Destination "$t\DN512.BIN" | Out-Null; $d=512/((Get-Date)-$x).TotalSeconds
