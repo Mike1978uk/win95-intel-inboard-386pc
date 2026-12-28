@@ -1,6 +1,7 @@
 # SCSI drivers for Future Domain TMC-850 and Seagate ST01/ST02 cards (`TMCX.MPD`, `TMCASPI.SYS`)
 
-**Status:** Preview. DOS driver: works on a real TMC-850 card (Simon's IBM 5150, 2026-12-28, [results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)). Windows driver: 86Box only, both cards.
+**Status:** Preview. Both drivers run on a real TMC-850 card, Simon's, 2026-12-28: DOS with every byte compared ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)),
+Windows 95 with the Winstone 96 benchmark, still running when Simon wrote. All other tests were in 86Box.
 Neither has been tried on a real ST01 or ST02.
 
 Two 8-bit SCSI cards of the 1980s and 90s, one Windows 95 driver and one DOS driver for both. The Windows driver runs disks, CD-ROM drives and other
@@ -18,7 +19,7 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
 - Windows 95 only, on a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for example): that driver's name must be in `IOS.INI`
   ([how to](../../docs/ios_safelist_howto.md)). Without it Windows refuses every 32-bit disk driver.
 
-**Have a backup.** Nobody has run the Windows driver on a real card yet; try it on a disk you can lose.
+**Have a backup.** The Windows driver has run on one real card so far; try it on a disk you can lose.
 **No tape backups with it yet:** tape drives are not tested. A drive that keeps the bus longer than Windows allows is still reset.
 
 **Downloaded on 2026-12-28?** Please take the files again and compare them with the table below; both drivers changed that evening. The new ones also run the
@@ -87,13 +88,15 @@ In 86Box, Windows 95 on an XT with an Inboard 386/PC and a 2 GB disk, 2026-12-28
   froze it for 27.6 s.
 - A drive that keeps the bus longer than Windows allows is reset, and the card works on afterwards.
 - Drives that open with a long SCSI message, as some do: answered, every byte right.
+- **On a real card:** Simon's TMC-950 card under Windows 95, 2026-12-28. Simon calls it fast, and Winstone 96 got past the point where it had stopped
+  before. No speed was measured, and which of that day's versions it was is not known yet.
 - The TMC-840, 841, 880 and 881 report two bus signals in each other's place. The drivers notice by themselves; tested on an ST01 changed to do the same,
   not on one of those cards ([tests](../../docs/captures/2026-12-28_swapped_cards/README.md)). The first versions of 28 December find no drives on them.
 
 **Disks over 1 GB in DOS:** the card's own BIOS runs them, not our driver. Seagate's BIOS 3.2 gives an error past 1 GB (read from its code); Future Domain's 8.5 can go further.
 BIOS details: [notes from @Vortex286](../../docs/future_domain_tmc950_2026_12_24.md).
 
-**Not tested:** the Windows driver on a real card, either driver on a real ST01 or ST02; a tape or removable drive (none in the emulator); two of these cards in one PC; Windows 98; a DOS PC at 4.77 MHz.
+**Not tested:** either driver on a real ST01 or ST02, or on a real TMC-840, 841, 880 or 881; a tape or removable drive (none in the emulator); two of these cards in one PC; Windows 98; a DOS PC at 4.77 MHz.
 
 ## Source and history
 

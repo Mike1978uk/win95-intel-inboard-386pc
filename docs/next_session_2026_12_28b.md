@@ -61,8 +61,8 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 ## Late evening, 12-28
 
 - **DaynaPORT for 86Box:** open as [#10619](https://github.com/86Box/86Box/pull/10619) (12-28).
-- **Simon:** `TMCX.MPD` runs on the real card (12-28, first time); Winstone 96 past its old stopping place, still running. Reply sent. When the result is in:
-  update `dist/tmc850_st01/README.md` and both VOGONS threads, which still say "emulator only".
+- **Simon:** `TMCX.MPD` runs on the real card (12-28, first time); Winstone 96 past its old stopping place, still running. Reply sent. Pages and VOGONS
+  posts updated the same evening; add the version, the Winstone result and any speed when Simon writes.
 - **TMC-840, 841, 880, 881:** third version of both drivers published; reply to Disruptor and Vortex286 posted (https://www.vogons.org/viewtopic.php?p=1465166#p1465166).
 - Do not measure on `vm_tmcslow`: slow with every driver (`docs/captures/2026-12-28_swapped_cards/README.md`).
 - **VOGONS rule 9: say that AI was used.** The owner added it to the drivers thread (t=113592). Our older thread (t=112093) says it in later posts, not on page 1.
