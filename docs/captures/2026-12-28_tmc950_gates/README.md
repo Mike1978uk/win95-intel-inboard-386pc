@@ -122,3 +122,24 @@ How [86Box/roms](https://github.com/86Box/roms) takes additions (README and PR t
 
 G3 (attach from Settings), G4 (working device; see the 12-27 capture for the earlier runs), G5 (comments listed, not
 judged), G6, G7 (no fetch or rebuild on current master), G8, G10 (owner's hands-on check). Windows on the G11 machines.
+
+## Repeated after the bus fix, 12-28
+
+`86box_tmcpr/build/src/86Box.exe`, built 2026-12-28 13:28:23 from `8c1211a7f` plus the uncommitted change to
+`scsi_tmc950.c` (the bus is granted when it becomes free). No difference in any result.
+
+| Run | Bed | Seen |
+|---|---|---|
+| Card BIOS v8.5 lists the disk | `vm_tmcg_bios` | `ID 0 86Box 86B_HD00 Firmware Rev. 3.50` ([shot](r_banner.png)) |
+| Attempt 2, 360 KB floppy | same | DOS starts; CX=1E20, DX=3F01 ([shot](r_attempt2.png)) |
+| Attempt 3, `FDISK /MBR`, `FORMAT C: /S` | same | Format complete, system transferred, same sizes and file list; volume `FAT16`, 32 sectors, 64 heads ([shot](r_attempt3.png)) |
+| AT start from the card's disk | `vm_tmcg_at` | `STARTED FROM THE CARD'S DISK, drive 80` ([frames](r_at_starts.png)) |
+| Windows 95, `fd8xx.mpd`, `SGTEST D:\SGTEST.TMP 1` | `vm_tmcpr` | `PASS`, 0 wrong in all six passes ([output](r_sgtest.txt), [window](r_win_sgtest.png)). The kept file read from the host image: 1,048,576 bytes, 0 wrong dwords |
+
+The DOS disk was made again as before: blank 31.5 MB image, the same partition entry written from the host.
+
+**The Windows run was launched differently from 12-27.** This exe does not deliver IRQ 9 on the XT, so the bed's
+network card and agent do not work: with the default menu entry Windows stopped at "3Com EtherLink III ... is not
+working properly" ([shot](r_win_network_dialog.png)), before `SGTEST` ran. The second boot set
+`menudefault=OFFLINE,2` in `CONFIG.SYS` (the image's own entry with networking off) and started `SGTEST` from
+`WIN.INI` `run=` with a batch file, adding `keep`. Both disk images and the configs were restored afterwards.
