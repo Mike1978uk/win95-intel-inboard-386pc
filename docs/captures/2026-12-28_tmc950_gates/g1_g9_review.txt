@@ -1,0 +1,43 @@
+# G1: git diff 0c28b1649 (files changed by the branch) | grep -nE '^\+.*(define +ENABLE_|_LOG +1|#if [01]|pclog)'
+132:+        pclog_ex(fmt, ap);
+
+# git diff --numstat 0c28b1649..HEAD
+6	0	src/include/86box/scsi_tmc950.h
+1	0	src/scsi/CMakeLists.txt
+2	0	src/scsi/scsi.c
+408	0	src/scsi/scsi_tmc950.c
+
+# comments, src/scsi/scsi_tmc950.c (line: text)
+1: /*
+2:  * 86Box    A hypervisor and IBM PC system emulator that specializes in
+3:  *          running old operating systems and software designed for IBM
+4:  *          PC systems and compatibles from 1981 through fairly recent
+5:  *          system designs based on the PCI bus.
+6:  *
+7:  *          This file is part of the 86Box distribution.
+8:  *
+9:  *          Implementation of the Future Domain TMC-950 8-bit SCSI chip,
+10:  *          as used on the TMC-850M host adapter.
+11:  *
+12:  *          The card is an 8 KB memory window with no I/O ports and no DMA:
+13:  *            0000-17FF  BIOS
+14:  *            1800-1BFF  RAM
+15:  *            1C00-1DFF  control (write) / bus status (read), one register
+16:  *            1E00-1FFF  SCSI data, one register
+17:  *
+18:  *          The card interrupts only when a target reselects it. The SCSI bus
+19:  *          code has no reselection, so no interrupt is modelled.
+20:  */
+47: #define CTRL_DRIVE      0x80 /* put the data register on the bus */
+114: /* REQ is held off while the target is still fetching the data of a command. */
+170: /* An access to the data register acknowledges the byte on the bus by itself. The card
+171:    holds the CPU for a REQ that is on its way, but not for a target that is not ready:
+172:    then the access completes with nothing transferred. */
+298:     /* Nothing to do: the timer no longer running is what lets REQ through. */
+301: /* The bus code reports idle with a period of zero. */
+334:     scsi_bus->tx_mode      = DMA_IN_TX_BUS; /* the bus code paces REQ itself */
+361: // clang-format off
+393: // clang-format on
+
+# comments, src/include/86box/scsi_tmc950.h
+6:#endif /* SCSI_TMC950_H */

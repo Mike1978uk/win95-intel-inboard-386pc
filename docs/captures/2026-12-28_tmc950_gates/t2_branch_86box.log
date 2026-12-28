@@ -1,0 +1,21 @@
+#
+# 86Box v7.0 logfile, created 2026/12/28 12:00:44
+#
+# Emulator path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_tmcpr/build/src/
+# Global configuration file: C:/Users/lycet/AppData/Local/86Box/86box_global.cfg
+# VM: vm_tmcg_g2_pr
+#
+# Configuration file: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_tmcg_g2_pr/86box.cfg
+#
+
+# Userfiles path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_tmcg_g2_pr/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_tmcg_g2_pr/roms/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_tmcpr/build/src/roms/
+# ROM path: C:/Users/lycet/AppData/Local/86Box/roms/
+# ROM path: C:/ProgramData/86Box/roms/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_tmcg_g2_pr/assets/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_tmcpr/build/src/assets/
+# Asset path: C:/Users/lycet/AppData/Local/86Box/assets/
+# Asset path: C:/ProgramData/86Box/assets/
+SLiRP: Forwarded TCP port external:9869 to internal:9869
+[0117:0000B929] Illegal instruction 00008B55 (FF)
