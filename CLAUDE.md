@@ -159,6 +159,9 @@ arguments at load time and will silently corrupt the surrounding command.
   An item done moves to `docs/worklist_done.md` in the commit that lands it; one not worked for a month goes
   under its section's `### Later` or is dropped, the owner's call. Issues stay as short as the list: the opening
   states the goal, comments record results in a line or two with the link.
+- **DOS and Windows keep pace** (owner, 2026-12-28): every feature we build works from both, as far as the hardware
+  allows. The DOS side may be as plain as a `bluescsi.ini` setting plus a small driver. A feature that ships on one
+  side only gets the other side on the work list, or one line saying why not. Table: `docs/dos_windows_driver_pairing.md`.
 - Patch scripts can silently no-op — always confirm `Patched: N` with N > 0.
 - Never propose disabling `INBRDPC.SYS` as a test variable; it is required, not optional.
 - Closing the loop with a contributor whose input was verified, shipped, or disproved is

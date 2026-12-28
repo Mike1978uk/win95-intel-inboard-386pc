@@ -179,6 +179,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 - [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
 - [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates on the card (0023): 320x240 raw/MJPEG, iso up to 956 B/ms. Needs an isochronous USB host on RP2350 (lead: circuitpython PR #11450). -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06/12-07)** - headset plays Win95 sound with the dock (12-15) and without it, sharing the radio with Wi-Fi (12-17, 0.9 s lost of 105 s upstairs). Next: real stereo material, no Wi-Fi configured; then gamepad, tethering, mic. -> docs/bluetooth_plan.md
+- [ ] **#50 Bluetooth headset from DOS alone (owner, 12-28)** - for a PC with a BlueSCSI and no dock or Windows. First run `DOCKWAV.COM` on the card to a headset already paired; then pairing from `bluescsi.ini` with no address needed. -> docs/dos_windows_driver_pairing.md
 - [ ] **#50 Online video through the proxy (owner, 12-07)** - Invidious-style pages to browse, a LAN converter (yt-dlp, ffmpeg) to Video 1/Cinepak; ProtoWeb's WarpStream as the no-helper option. EyeTV W ruled out as USB (lead is power only; Wi-Fi). -> docs/video_via_pico_research_2026_12_07.md
 
 ## System (memory, timing, beds, benches)

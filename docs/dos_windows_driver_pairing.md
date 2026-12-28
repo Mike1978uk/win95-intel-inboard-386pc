@@ -12,10 +12,23 @@ MS-DOS compatibility mode (`docs/ios_safelist_howto.md`).
 |---|---|---|---|
 | SCSI card | ASPI manager (`T130ASPI.SYS`) | T130B miniport (`T130X.MPD`) | both published |
 | Network | packet driver (`DP.COM`, with the LUN option) | DaynaPORT network driver (`DAYNANET.VXD`) | DOS: works on the 5160, LUN option not yet offered to its author; Windows: preview, published |
-| Printer on the dock | `DOCKDOS.COM`, LPT2 | print port monitor (`BSMON.DLL`, `DOCK:`) | DOS: built 12-13, card test pending, not published; Windows: tested 12-11, published |
+| Wi-Fi set-up | `WiFiSSID`, `WiFiPassword` in `bluescsi.ini`; no scan or join from DOS | tray (`DNTRAY.EXE`) | both work |
+| Printer on the dock | `DOCKDOS.COM`, LPT2 | print port monitor (`BSMON.DLL`, `DOCK:`) | both published |
 | Network printer | none | `BSMON.DLL`, `BLUESCSI:` | Windows: tested 12-10, published |
-| Serial on the dock | `DOCKDOS.COM`, COM2 | COM2 port driver (VCOMM VxD) | both planned |
-| Sound | planned | planned | `docs/dock_sound_plan.md`; step 1 is a Pico-only tone |
+| Serial on the dock | `DOCKDOS.COM`, COM2 | `DOCKCOM.VXD` | DOS: published; Windows: works, not in `dist/` |
+| Sound, dock or Bluetooth headset | `DOCKWAV.COM`, plays a WAV file | `DOCKSND.DRV` | DOS: built 12-14, never run; Windows: published |
+| Headset set-up | none; see below | tray: search, pair, forget | DOS: gap |
+
+## Bluetooth headset from DOS (read in the source 2026-12-28, not run)
+
+The firmware sends sound to the dock or the headset itself, so `DOCKWAV.COM` needs no change for a headset. A headset
+paired from Windows is kept on the SD card and is called at power-up when `Bluetooth` is on.
+
+With no Windows: `Bluetooth = 3` and `BluetoothDevice = <address>` in `bluescsi.ini`, with the headset in pairing mode
+at power-up, should pair and save the key. The user must already know the address, and there is one attempt per
+power-up. Missing: a way to find and pair a headset without Windows.
+
+Programs that drive a Sound Blaster directly, which is most DOS games, will not play through it.
 
 ## How the DOS pieces stay out of Windows' way
 
@@ -35,7 +48,9 @@ MS-DOS compatibility mode (`docs/ios_safelist_howto.md`).
 
 ## Rule for anything new
 
-A DOS piece is built only when its Windows counterpart exists or is on `docs/worklist.md`. Its `dist/` README
+Every feature works from both DOS and Windows as far as the hardware allows (owner, 2026-12-28). `bluescsi.ini` plus a
+small driver is enough for DOS. A feature that ships on one side has the other on `docs/worklist.md`, or a line here
+saying why not. A DOS piece's `dist/` README
 carries a dual-boot section: an example `CONFIG.SYS` menu with a DOS entry that loads the drivers and a
 Windows entry that loads none, and "leave the DOS entry by restarting, never by running WIN". Template:
 `drivers/t130b_aspi/README.md`, "Windows".
