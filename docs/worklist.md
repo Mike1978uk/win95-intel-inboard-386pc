@@ -169,6 +169,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 - [ ] **#57 xtide_mpd (was #52)** - Write waits halved 12-21 (published): write rate 299 -> 314 KB/s (docs/captures/2026-12-21_xtide_w35/). WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1. Ceiling (12-20, corrected timer): word I/O 1.916 us/B = ~510 KB/s per sector on the bus; measure the driver's read rate against it - the gap is driver overhead.
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built; owner 12-20: a bed session later.
+- [ ] **CF card upkeep (owner, 12-28)** *local* - defrag: little expected, joining requests over 36.7 MB gained 0.1% (docs/bus_optimisation_plan.md, A1). Trim: does the card take CFA ERASE SECTORS (IDENTIFY), and do writes ever stall. Zip, Jaz and MO have heads: defrag may help there.
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF. Owner 12-20: keep (FAT32 or alternatives; CH376 leads in docs/resources_and_sources.md, dfmcwhir repos).
 
 ### Later

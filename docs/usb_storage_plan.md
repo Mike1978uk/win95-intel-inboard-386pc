@@ -5,7 +5,10 @@ Owner's design, 2026-12-27. Nothing is built yet.
 ## What it should be like
 
 - Plug a USB stick or card reader into the BlueSCSI: a drive appears in My Computer under the card's own name.
-- Pull it, or choose Eject in the BlueSCSI tray menu: the drive goes. No restart either way.
+- Pull it, or right-click the drive in Explorer and choose Windows' own Disconnect: the drive goes. No restart either way.
+  No menu of ours (owner, 12-28: as light on Windows as possible). To prove first: the click reaches our driver, so writes are finished.
+- Pulled without Disconnect (owner, 12-28): the letter goes by itself, on the state change the BlueSCSI already reports. No write is held back:
+  each reaches the stick before Windows is told it is done, so only a pull during a copy loses anything, and that is one error.
 - The same for every size, 512 MB or 32 GB: one route, one set of instructions, less to go wrong.
 
 ## Why a network drive
@@ -28,6 +31,9 @@ machine a drive letter through a packet driver, with the BlueSCSI as its server 
 `net use` in DOS needs Microsoft's own DOS client, which is larger. mTCP NetDrive already works on the 5160 but serves disk images, not a card's files.
 
 ## Decide first, by measuring
+
+Research: [usb_storage_research_2026_12_28.md](usb_storage_research_2026_12_28.md). No small server for Windows 95's client was found; two MIT
+Windows 9x drivers that pass file requests to a host were (NP2kai hostdrv9x, MiSTerFS MFSLFN), which favours route 2.
 
 1. A small file server on the BlueSCSI for Windows 95's own network client (`net use`): no driver of ours, but the client's memory on the 5160
    and the server's on the Pico. Check whether the client is installed and what it costs.

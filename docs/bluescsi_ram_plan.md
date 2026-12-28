@@ -107,14 +107,19 @@ Memory does not follow that rule yet. Build `replug4`: fixed RAM (`.bss`) 300,52
 
 | Buffer | Bytes | Idea |
 |---|---|---|
-| USB Ethernet receive `rx_buf` | 12,112 | take when a wired adapter attaches, give back when it goes |
+| The Pico's own network receive `rx_buf` (`proxy_lwip.c`; not the USB adapter's, as first written here) | 12,112 | with the browser's buffers: take at first use, give back after an idle minute |
 | Serial receive `s_mct_rring`, `s_wch_rring` | 4,096 each | one, taken by the chip that is there |
 | Printer `s_pring` | 4,096 | take while a document prints |
-| Wired send and receive `s_tx`, `s_rx`, printer `s_lq`, `s_buf` | 12,448 | with the device |
+| Wired send and receive `s_tx`, `s_rx` | 8,224 | with the device |
+| `s_lq` (Bluetooth log), `s_buf` (USB host log) | 4,224 | not dock buffers: left |
 | Wired self-test `s_wt` | 1,536 | test only: out of the normal build |
 
 The sound buffer (32 KB) is taken at the first sound but never given back. Watch: buffers taken and freed at each plug must not break the heap into
 pieces, so take the dock's as one block. Same rule for USB storage from its first line: nothing held with no card in.
+
+**Built 12-28, `lean1` (not yet flashed):** wired buffers, both serial rings and the print ring are held only with their device or a job; the sound
+buffer goes back after a minute without sound. Fixed RAM 300,536 -> 275,456 B (-25,080), and 32 KB more while no sound plays. Wired buffers are
+freed from the poll after a detach, because TinyUSB calls a driver's close before it stops the endpoints. The browser's share is the next build.
 
 **Review at every release:** `fw_build.ps1` prints the fixed RAM and the change since the build before (`C:\bs\ram_by_build.txt`); growth needs a reason
 in the patch's README line. A full review of the firmware after each batch of features.
