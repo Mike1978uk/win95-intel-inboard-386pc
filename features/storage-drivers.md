@@ -14,6 +14,8 @@ Last checked against the work: 2026-12-27
 | [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) | Adaptec's driver, unchanged; install files edited by us | Adaptec's own T130B driver with install files for an XT | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Use `T130-XT-IRQ3.INF` with the card jumpered to IRQ 3, or `T130-XT.INF` if no IRQ is free (slower, polled). Put only one of the two INFs beside `T130.MPD` |
 | [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) | Imation's driver, one byte patched by us so it probes only the master drive; install file edited by us | Imation's LS-120 SuperDisk driver for the parallel port, set up for an XT | Change `PORT=0x378` in the INF if your port differs. Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart, choosing *Imation SuperDisk Drive - Parallel Port* |
 | [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, 3 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
+| [TMCX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.MPD) · [TMCX.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.INF) | Ours | Windows 95 driver for Future Domain TMC-850 and Seagate ST01/ST02 SCSI cards (preview: 86Box only so far) | Control Panel, Add New Hardware, **No**, SCSI controllers, Have Disk; pick your card; restart ([README](../dist/tmc850_st01/README.md)) |
+| [TMCASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCASPI.SYS) · [TMCTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCTEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same cards (preview: 86Box only so far) | `DEVICE=C:\TMCASPI.SYS` in a DOS-only boot entry ([README](../dist/tmc850_st01/README.md)) |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
 
 md5 as downloaded (LF), and in a Windows checkout (CRLF):
@@ -82,7 +84,8 @@ Not tested: a real 8088 machine, DOS programs other than the packet driver and t
 Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor asked about for mkarcher. Both are now in 86Box ([upstream list](upstream.md#86box)).
 
 - DOS: `TMCASPI.SYS`, one driver for both, for CD-ROM drives and other devices the card's BIOS does not run ([README](../drivers/tmc_aspi/README.md)).
-- Windows 95: the TMC-850 has Microsoft's own driver. For the ST01, `ST01MAKE.EXE` makes one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
+- Windows 95: `TMCX.MPD`, our own driver for both ([README](../drivers/tmc_mpd/README.md)). In 86Box it writes 916-919 KB/s against 751 for Microsoft's driver, and reads about level ([tests](../docs/captures/2026-12-28_tmcx/README.md)).
+- Microsoft's driver is the other choice: Windows 95 has it for the TMC-850, and `ST01MAKE.EXE` makes an ST01 one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
 
 Tested in 86Box. Neither has run on a real card yet.
 
@@ -114,7 +117,7 @@ Numbers are quoted above beside each piece, each with its source.
 - `T130X.MPD`: [`dist/daynaport/`](../dist/daynaport/README.md).
 - LS-120: [`dist/ls120_vendor/`](../dist/ls120_vendor/README.md).
 - DOS SCSI driver: [`dist/t130b_aspi/`](../dist/t130b_aspi/README.md).
-- TMC-850 and Seagate ST01: [`drivers/tmc_aspi/`](../drivers/tmc_aspi/README.md) (DOS), [`drivers/st01/`](../drivers/st01/README.md) (Windows 95).
+- TMC-850 and Seagate ST01: [`dist/tmc850_st01/`](../dist/tmc850_st01/README.md); source [`drivers/tmc_mpd/`](../drivers/tmc_mpd/README.md) (Windows 95), [`drivers/tmc_aspi/`](../drivers/tmc_aspi/README.md) (DOS); Microsoft's driver for the ST01, [`drivers/st01/`](../drivers/st01/README.md).
 - SCSI cache reader: [`dist/scsicache/`](../dist/scsicache/README.md).
 
 ## How it was done

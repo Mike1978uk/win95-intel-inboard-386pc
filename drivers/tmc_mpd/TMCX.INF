@@ -1,0 +1,52 @@
+; Future Domain TMC-850 family and Seagate ST01/ST02 SCSI cards on Windows 95: TMCX.MPD.
+;
+; The driver tests only the address Windows gives it. A 16 KB ST01 shows its registers a second
+; time 8 KB up. That copy is the one used, at the address an 8 KB card has:
+;
+;   CA000-CBFFF   16 KB card at C800, 8 KB card at CA00
+;   CE000-CFFFF   16 KB card at CC00, 8 KB card at CE00
+;   DE000-DFFFF   16 KB card at DC00, 8 KB card at DE00
+;   C8000-C9FFF   8 KB card at C800
+
+[Version]
+signature="$CHICAGO$"
+Class=SCSIAdapter
+Provider=%Inboard%
+LayoutFile=LAYOUT.INF
+
+[Manufacturer]
+%Inboard%=CARDS
+
+[CARDS]
+%TMC850%=TMCX
+%ST01%=TMCX
+
+[TMCX]
+CopyFiles=@TMCX.MPD
+AddReg=TMCX.Reg
+LogConfig=TMCX.Mem
+
+[TMCX.Reg]
+HKR,,DevLoader,,*IOS
+HKR,,DontLoadIfConflict,,"Y"
+HKR,,PortDriver,,TMCX.MPD
+; The driver uses no interrupt.
+HKR,,Polling,,1
+
+[TMCX.Mem]
+ConfigPriority=HARDRECONFIG
+MemConfig=CA000-CBFFF,CE000-CFFFF,DE000-DFFFF,C8000-C9FFF,E8000-E9FFF,EA000-EBFFF,CC000-CDFFF,DC000-DDFFF
+
+[DestinationDirs]
+DefaultDestDir=12
+
+[SourceDisksFiles]
+TMCX.MPD=1
+
+[SourceDisksNames]
+1="TMCX driver",,
+
+[Strings]
+Inboard="Win95 on Inboard project"
+TMC850="Future Domain TMC-850 family (TMCX)"
+ST01="Seagate ST01/ST02 (TMCX)"

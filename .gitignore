@@ -261,3 +261,4 @@ docs/captures/**/M8DISP.DRV
 
 # Mach8 card build folders: local only (owner, 2026-12-06).
 drivers/mach8_display/src/build_card*/
+vm_tmcw/

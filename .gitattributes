@@ -92,6 +92,8 @@ test-images/** -text
 *.inf  text eol=crlf
 # Stored as CRLF, so a single file downloaded from GitHub has it too.
 drivers/st01/ST01.INF -text
+drivers/tmc_mpd/TMCX.INF -text
+dist/tmc850_st01/TMCX.INF -text
 *.REG  text eol=crlf
 *.reg  text eol=crlf
 
