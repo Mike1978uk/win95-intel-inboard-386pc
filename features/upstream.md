@@ -64,7 +64,14 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 | [#8994](https://github.com/86Box/86Box/pull/8994) | 86Box crashed when a program finished the 8514/ULTRA FIFO test | 2026-11-19 |
 | [#8995](https://github.com/86Box/86Box/pull/8995) | Mach8 8 bpp page flips now show; the second page never appeared | 2026-11-19 |
 
-All 24 show state MERGED on GitHub. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
+Open since 2026-12-28:
+
+| PR | What it does |
+|---|---|
+| [#10603](https://github.com/86Box/86Box/pull/10603) | A network card on IRQ 9 works in a PC or XT |
+| [#10604](https://github.com/86Box/86Box/pull/10604), ROM in [roms #734](https://github.com/86Box/roms/pull/734) | Adds the Future Domain TMC-850M SCSI card |
+
+All 24 in the first table show state MERGED on GitHub. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
 ### Results
 

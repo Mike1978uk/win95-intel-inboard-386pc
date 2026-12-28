@@ -1,13 +1,13 @@
 # VOGONS drafts: the two SCSI cards in 86Box (2026-12-28, for the owner to approve and post)
 
-Post after the 86Box pull request for the TMC-850M is open, and put its link in. One post can hold both.
+The 86Box request is open, so these can go. One post can hold both.
 
 ## To Vortex
 
 ```
 Hi Vortex,
 
-The Future Domain TMC-850M is now offered to 86Box: <link>. An AT starts from the card's own BIOS, and Windows 95 runs a disk on it with its own FD8XX driver.
+The Future Domain TMC-850M is now offered to 86Box: https://github.com/86Box/86Box/pull/10604. An AT starts from the card's own BIOS, and Windows 95 runs a disk on it with its own FD8XX driver.
 
 Your tip that the ST01 is a close relative was right, so we have that one in 86Box too and will offer it next. It shows itself twice at C800 and CA00, just as you said. It also turned out that Microsoft's FD8XX driver runs the ST01 once its register addresses are moved 200h lower, so Windows 95 now has a driver for it:
 https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/drivers/st01

@@ -1,7 +1,7 @@
-# 86Box offers: draft texts for the owner's approval (2026-12-28)
+# 86Box offers (2026-12-28)
 
-Nothing posted. Order: the network fix and the TMC-850M can go at the same time; the ROM after the TMC-850M's
-pull request exists; the ST01 after the TMC-850M is merged. Checks:
+Texts 1 to 3 approved by the owner and posted 12-28: [#10603](https://github.com/86Box/86Box/pull/10603), [#10604](https://github.com/86Box/86Box/pull/10604), [roms #734](https://github.com/86Box/roms/pull/734), under
+86Box's own headings and tick list. The ST01 and its ROM go together after the TMC-850M is merged. Checks:
 [captures/2026-12-28_86box_master_checks](captures/2026-12-28_86box_master_checks/), [tmc950 gates](captures/2026-12-28_tmc950_gates/README.md).
 
 ## 1. Network cards on IRQ 9 in an XT (branch `xt-irq9-pr`)
@@ -32,11 +32,11 @@ Adds the Future Domain TMC-850M, an 8-bit ISA SCSI card built on the TMC-950 chi
 
 The card is an 8 KB memory window: BIOS, 1 KB of RAM, a control/status register and a data register. It uses no I/O ports and no DMA. The BIOS address and BIOS on/off can be set in Settings.
 
-Tested on current master:
+Tested merged with current master (9b2b775f9):
 - The card's BIOS v8.5 lists the disk, and an AT-class machine (ASUS ISA-386C) starts from it.
 - Windows 95 with its own fd8xx.mpd, on an IBM XT with the Inboard 386/PC: 1 MB written and read back in six ways, no wrong bytes.
 
-Tested on the same code before rebasing it onto current master:
+Tested on this branch as it is, on slightly older master (0c28b1649):
 - DOS 5: FDISK /MBR and FORMAT C: /S.
 - Machines without the card start as before.
 
