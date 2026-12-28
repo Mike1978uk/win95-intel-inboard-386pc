@@ -25,10 +25,13 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 - **Seagate ST01:** Windows 95 runs it, 31 MB and 2 GB disks, 0 wrong bytes, 86Box only. Driver, set-up file and page in `drivers/st01/`.
   Model merged (#10608).
 - **Our own drivers for both are out:** `dist/tmc850_st01/`, DOS (`TMCASPI.SYS`) and Windows 95 (`TMCX.MPD`). 86Box only; tests in
-  `docs/captures/2026-12-28_tmcaspi/` and `docs/captures/2026-12-28_tmcx/`. Next: word from a real card; then let slow drives off the bus.
+  `docs/captures/2026-12-28_tmcaspi/` and `docs/captures/2026-12-28_tmcx/`. **Second version out the same evening:** slow
+  drives no longer freeze Windows (`docs/captures/2026-12-28_tmcx_slow_drives/`). DOS driver runs on Simon's real card (`docs/captures/2026-12-28_simon_tmcaspi/`);
+  reply drafted, owner to approve (`docs/draft_simon_2026_12_28b.md`). Next: the Windows driver on a real card.
 - Beds: `vm_st01w` (ST01, agent port 9874, our driver installed, test CD on ID 2), `vm_tmcw` (TMC-850M, port 9876, our driver under the
   name `ST01.MPD`). `vm_tmcfinal` was stopped without a Windows shutdown.
-- To check: `T130ASPI.SYS` may mishandle an extended message from a drive (seen while writing `TMCASPI`, not tested).
+- **T130B drivers, long messages:** fault confirmed and fixed in both (`docs/captures/2026-12-28_t130b_long_message/`), 86Box only. Next: `T130X.MPD`
+  (`drivers/t130b_mpd/build_extmsg/`, md5 `81ac0137`) and `T130ASPI.SYS` on the 5160, rollback armed, then `dist/`.
 - `86box_tmcmrg` holds today's 86Box with all three offers merged and built (`91336fd23`, local).
 
 ## Painted desktop

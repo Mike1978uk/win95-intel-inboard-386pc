@@ -233,6 +233,8 @@ vm_simon/
 86box_st01/
 86box_tmcmrg/
 86box_irq2/
+86box_dayna/
+86box_tmcslow/
 vm_st01/
 vm_tmcfinal/
 vm_irq2/
@@ -263,3 +265,5 @@ docs/captures/**/M8DISP.DRV
 drivers/mach8_display/src/build_card*/
 vm_tmcw/
 vm_dayna/
+vm_tmcslow/
+vm_extmsg_*/
