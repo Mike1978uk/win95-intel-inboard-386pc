@@ -13,6 +13,8 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
 | Runs on | 386 or better | 8088 or better |
 | Cards | Future Domain TMC-850 and others with the TMC-950 chip; TMC-840, 841, 880, 881; Seagate ST01, ST02 | the same |
 
+**Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/scsi-drivers-2026-12-28), `TMC850.ZIP`.
+
 ## Requirements
 
 - The card's memory address, set by its jumpers, clear of other cards.

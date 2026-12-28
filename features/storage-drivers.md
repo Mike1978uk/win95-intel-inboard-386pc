@@ -8,6 +8,8 @@ Last checked against the work: 2026-12-27
 
 ## Download and install
 
+**All our SCSI drivers in two zips:** [`TMC850.ZIP` and `T130B.ZIP`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/scsi-drivers-2026-12-28) (2026-12-28). Or file by file:
+
 | File | Made by | What it is | How to install |
 |---|---|---|---|
 | [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | Ours | Our own interrupt-driven T130B SCSI driver (shipped) | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Card on IRQ 3. Replaces Trantor's driver below; use one or the other |
