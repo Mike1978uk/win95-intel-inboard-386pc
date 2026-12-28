@@ -1,7 +1,7 @@
 # T130X.MPD - our Windows 95 SCSI miniport for the Trantor T130B
 
 **Status:** Shipped; runs on the 5160. To install it, use [`dist/daynaport/`](../../dist/daynaport/README.md)
-(`T130X.MPD`, md5 `7dfab616`); this folder is the source. Since the dates below: 64 KB disk requests, long requests to the BlueSCSI split so the network gets a turn, an interrupt for a
+(`T130X.MPD`, md5 `81ac0137`); this folder is the source. Since the dates below: 64 KB disk requests, long requests to the BlueSCSI split so the network gets a turn, an interrupt for a
 slow Zip, and Zip, Jaz, MO and CD reads checked on the card ([done list](../../docs/worklist_done.md)). Not tested: long
 soak, any other SCSI card.
 

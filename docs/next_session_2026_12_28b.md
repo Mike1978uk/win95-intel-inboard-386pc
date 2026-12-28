@@ -32,7 +32,7 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 - Beds: `vm_st01w` (ST01, agent port 9874, our driver installed, test CD on ID 2), `vm_tmcw` (TMC-850M, port 9876, our driver under the
   name `ST01.MPD`). `vm_tmcfinal` was stopped without a Windows shutdown.
 - **T130B drivers, long messages:** fault confirmed and fixed in both (`docs/captures/2026-12-28_t130b_long_message/`), 86Box only. `T130ASPI.SYS` passed on the 5160 and
-  is published. Next: `T130X.MPD` (`drivers/t130b_mpd/build_extmsg/`, md5 `81ac0137`) on the 5160, rollback armed, then `dist/`.
+  is published. `T130X.MPD` (md5 `81ac0137`) too, on the 5160 since start 811; roll-back lines removed again.
 - `86box_tmcmrg` holds today's 86Box with all three offers merged and built (`91336fd23`, local).
 
 ## Painted desktop
