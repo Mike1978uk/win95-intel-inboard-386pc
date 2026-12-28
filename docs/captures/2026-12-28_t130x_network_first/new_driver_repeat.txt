@@ -1,0 +1,21 @@
+[newdrv] 12:29:15  10 s  cpu   1 %  quiet 10
+disk: 4 MB in 16.8 s, 244 KB/s, 1 file(s) copied
+disk: 4 MB in 17.3 s, 237 KB/s, 1 file(s) copied
+disk: 4 MB in 16.3 s, 252 KB/s, 1 file(s) copied
+disk: 4 MB in 16.7 s, 246 KB/s, 1 file(s) copied
+disk: 4 MB in 16.5 s, 249 KB/s, 1 file(s) copied
+both: to 5160 7 KB/s, from 5160 33 KB/s, same True
+both: to 5160 21 KB/s, from 5160 32 KB/s, same True
+both: to 5160 20 KB/s, from 5160 32 KB/s, same True
+both: to 5160 23 KB/s, from 5160 26 KB/s, same True
+SGTEST G:\SGTEST.TMP, 4 MB
+  written in 64 KB pieces: 270 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  252 KB/s, worst 71 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads,  358 KB/s, worst 535 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads,  364 KB/s, worst 486 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads,  340 KB/s, worst 537 ms, over 0.5 s 2, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads,  344 KB/s, worst 294 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  339 KB/s, worst 534 ms, over 0.5 s 1, wrong 0
+  PASS
+
+end 12:40:18

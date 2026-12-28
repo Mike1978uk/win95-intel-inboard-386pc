@@ -1,0 +1,135 @@
+[baseline] 12:03:28
+idle after 10 s:  10 s  cpu   1 %  quiet 10
+
+
+ Volume in drive G is MS-DOS_6   
+ Volume Serial Number is 5A91-4911
+ Directory of G:\
+
+DNB      BIN     2,097,152  28/12/26  12:04 DNB.BIN
+DN4M     BIN     4,194,304  28/12/26  12:04 DN4M.BIN
+DNA      BIN       524,288  28/12/26  12:03 DNA.BIN
+         3 file(s)      6,815,744 bytes
+         0 dir(s)     361,824,256 bytes free
+
+net: to 5160 88 KB/s, from 5160 116 KB/s, same True
+8 devices from IOS:
+  DCB C1011634 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1010B34 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10118F0 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C1011A7C bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB         
+  DCB C1014D3C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014E74 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014FA4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1015128 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014E74
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 52647 us, sense 00/00/00
+  over 13334 ms
+  answered in 50 us 0, 200 us 461, 1 ms 370, 5 ms 2, 20 ms 0, longer 0
+  longest pass, us: USB 250, network 114, print 4050, log 4956, SD check 47
+  slot 1: 833 commands; mean/longest us: to answer 196/3637 (0A), to act 4/134 (1C), whole 5348/27357 (1C)
+
+both: to 5160 14 KB/s, from 5160 15 KB/s, same True
+8 devices from IOS:
+  DCB C1011634 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1010B34 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10118F0 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C1011A7C bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB         
+  DCB C1014D3C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014E74 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014FA4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1015128 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014E74
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 29518 us, sense 00/00/00
+  over 81280 ms
+  answered in 50 us 0, 200 us 912, 1 ms 399, 5 ms 1, 20 ms 0, longer 0
+  longest pass, us: USB 256, network 152, print 3846, log 4542, SD check 52
+  slot 1: 890 commands; mean/longest us: to answer 189/1531 (08), to act 4/142 (1C), whole 5120/27086 (1C)
+  slot 5: 422 commands; mean/longest us: to answer 119/838 (28), to act 41/183 (28), whole 143759/177952 (28)
+
+copy loop ended
+disk: 4 MB in 15.1 s, 271 KB/s, 1 file(s) copied
+8 devices from IOS:
+  DCB C1011634 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1010B34 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10118F0 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C1011A7C bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB         
+  DCB C1014D3C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014E74 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014FA4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1015128 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014E74
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 52692 us, sense 00/00/00
+  over 18460 ms
+  answered in 50 us 0, 200 us 133, 1 ms 31, 5 ms 0, 20 ms 0, longer 0
+  longest pass, us: USB 131, network 106, print 3829, log 28, SD check 47
+  slot 1: 90 commands; mean/longest us: to answer 163/315 (08), to act 6/146 (1C), whole 2401/27159 (1C)
+  slot 5: 74 commands; mean/longest us: to answer 124/272 (28), to act 44/166 (28), whole 141635/162615 (28)
+
+net: to 5160 92 KB/s, from 5160 118 KB/s, same True
+8 devices from IOS:
+  DCB C1011634 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1010B34 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10118F0 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C1011A7C bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB         
+  DCB C1014D3C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014E74 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014FA4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1015128 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014E74
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 48708 us, sense 00/00/00
+  over 12891 ms
+  answered in 50 us 0, 200 us 440, 1 ms 380, 5 ms 0, 20 ms 0, longer 0
+  longest pass, us: USB 240, network 130, print 3922, log 4601, SD check 48
+  slot 1: 820 commands; mean/longest us: to answer 191/358 (0A), to act 4/210 (1C), whole 5381/27555 (1C)
+
+both: to 5160 17 KB/s, from 5160 29 KB/s, same True
+8 devices from IOS:
+  DCB C1011634 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1010B34 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10118F0 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C1011A7C bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB         
+  DCB C1014D3C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014E74 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014FA4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1015128 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014E74
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 31361 us, sense 00/00/00
+  over 61919 ms
+  answered in 50 us 0, 200 us 810, 1 ms 371, 5 ms 2, 20 ms 0, longer 0
+  longest pass, us: USB 237, network 163, print 3838, log 4535, SD check 49
+  slot 1: 887 commands; mean/longest us: to answer 190/4218 (08), to act 4/135 (1C), whole 5131/27401 (1C)
+  slot 5: 296 commands; mean/longest us: to answer 130/3387 (28), to act 41/216 (28), whole 144403/166378 (28)
+
+copy loop ended
+disk: 4 MB in 14.8 s, 277 KB/s, 1 file(s) copied
+8 devices from IOS:
+  DCB C1011634 bus 1 ID 0 LUN 0 type 00  XT-IDE  TRANSCEND       
+  DCB C1010B34 bus 1 ID 0 LUN 0 type 00  NECITSU M2512A          
+  DCB C10118F0 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C1011A7C bus 1 ID 4 LUN 0 type 00  iomega  jaz 2GB         
+  DCB C1014D3C bus 1 ID 5 LUN 0 type 00  BLUESCSIHARDDRIVE       
+  DCB C1014E74 bus 1 ID 5 LUN 1 type 03  Dayna   SCSI/Link       
+  DCB C1014FA4 bus 1 ID 5 LUN 2 type FF  BlueSCSITLS             
+  DCB C1015128 bus 1 ID 6 LUN 0 type 06  UMAX    Astra 610S      
+using DCB C1014E74
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 49368 us, sense 00/00/00
+  over 18078 ms
+  answered in 50 us 0, 200 us 135, 1 ms 28, 5 ms 0, 20 ms 0, longer 0
+  longest pass, us: USB 157, network 109, print 3804, log 40, SD check 46
+  slot 1: 88 commands; mean/longest us: to answer 162/350 (08), to act 6/141 (1C), whole 2410/27158 (1C)
+  slot 5: 75 commands; mean/longest us: to answer 121/263 (28), to act 45/164 (28), whole 138670/161106 (28)
+
+--- F: 12:10:09
+SGTEST F:\SGTEST.TMP, 4 MB
+  written in 64 KB pieces: 236 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  258 KB/s, worst 55 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads,  398 KB/s, worst 203 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads,  396 KB/s, worst 204 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads,  389 KB/s, worst 205 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads,  367 KB/s, worst 84 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  375 KB/s, worst 197 ms, over 0.5 s 0, wrong 0
+  PASS
+
+exit 0, 97 s
+end 12:11:46

@@ -1,0 +1,13 @@
+13:24:40 exit 0 in 61.4 s
+SGTEST F:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 235 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  260 KB/s, worst 53 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  399 KB/s, worst 185 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  386 KB/s, worst 321 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  389 KB/s, worst 206 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  364 KB/s, worst 101 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  371 KB/s, worst 207 ms, over 0.5 s 0, wrong 0
+  PASS
+
+
+

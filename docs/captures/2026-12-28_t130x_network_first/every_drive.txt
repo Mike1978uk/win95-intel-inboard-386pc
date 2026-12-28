@@ -1,0 +1,82 @@
+  written in 64 KB pieces: 270 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  252 KB/s, worst 71 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads,  358 KB/s, worst 535 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads,  364 KB/s, worst 486 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads,  340 KB/s, worst 537 ms, over 0.5 s 2, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads,  344 KB/s, worst 294 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads,  339 KB/s, worst 534 ms, over 0.5 s 1, wrong 0
+  PASS
+
+end 12:40:18
+C:\ type 3      10 ms, again      0 ms  error 0  MS-DOS_6
+D:\ type 2    3609 ms, again     19 ms  error 0  DISK1
+E:\ type 2    2775 ms, again     27 ms  error 0  
+F:\ type 2     665 ms, again      0 ms  error 0  JAZ 2GB
+G:\ type 3       0 ms, again     49 ms  error 0  MS-DOS_6
+H:\ type 5    5542 ms, again   5522 ms  error 21  
+I:\ type 5    1727 ms, again      0 ms  error 0  Audio CD
+J:\ type 5     103 ms, again     57 ms  error 21  
+K:\ type 5     109 ms, again     58 ms  error 21  
+L:\ type 5     109 ms, again     55 ms  error 21  
+M:\ type 5     111 ms, again     55 ms  error 21  
+first pass, all drives: 14760 ms
+
+--- D: no disk seen, skipped
+--- E: no disk seen, skipped
+--- F: 12:40:45
+SGTEST F:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 228 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  258 KB/s, worst 54 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  422 KB/s, worst 181 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  420 KB/s, worst 203 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  414 KB/s, worst 186 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  385 KB/s, worst 103 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  368 KB/s, worst 220 ms, over 0.5 s 0, wrong 0
+  PASS
+
+--- F: 12:41:35
+SGTEST F:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 228 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  257 KB/s, worst 53 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  419 KB/s, worst 180 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  417 KB/s, worst 207 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  413 KB/s, worst 182 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  388 KB/s, worst 89 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  368 KB/s, worst 208 ms, over 0.5 s 0, wrong 0
+  PASS
+
+--- F: 12:42:25
+SGTEST F:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 226 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  259 KB/s, worst 52 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  421 KB/s, worst 202 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  424 KB/s, worst 191 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  410 KB/s, worst 209 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  388 KB/s, worst 103 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  373 KB/s, worst 208 ms, over 0.5 s 0, wrong 0
+  PASS
+
+done 12:43:15
+--- D: 12:43:16
+SGTEST D:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 124 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  207 KB/s, worst 101 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  396 KB/s, worst 230 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  391 KB/s, worst 234 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  385 KB/s, worst 236 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  359 KB/s, worst 122 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  360 KB/s, worst 220 ms, over 0.5 s 0, wrong 0
+  PASS
+
+--- E: 12:44:17
+SGTEST E:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 186 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  154 KB/s, worst 173 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  373 KB/s, worst 266 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  373 KB/s, worst 252 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  369 KB/s, worst 256 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  308 KB/s, worst 179 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  331 KB/s, worst 313 ms, over 0.5 s 0, wrong 0
+  PASS
+
+done 12:45:18

@@ -1,0 +1,28 @@
+  written in 64 KB pieces: 186 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  154 KB/s, worst 173 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  373 KB/s, worst 266 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  373 KB/s, worst 252 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  369 KB/s, worst 256 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  308 KB/s, worst 179 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  331 KB/s, worst 313 ms, over 0.5 s 0, wrong 0
+  PASS
+
+done 12:45:18
+--- F: with the network busy, run 1 12:45:20
+5 round trips of 512 KB in 129 s (40 KB/s), 0 wrong; SGTEST still there: 0
+file left: False
+--- F: with the network busy, run 2 12:47:29
+5 round trips of 512 KB in 103 s (50 KB/s), 0 wrong; SGTEST still there: 0
+file left: False
+--- F: alone, checked 12:49:13
+SGTEST F:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 221 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  253 KB/s, worst 54 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  394 KB/s, worst 206 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  395 KB/s, worst 186 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  387 KB/s, worst 208 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  358 KB/s, worst 105 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  366 KB/s, worst 207 ms, over 0.5 s 0, wrong 0
+  PASS
+
+done 12:50:06
