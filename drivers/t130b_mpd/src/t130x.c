@@ -745,6 +745,14 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
                 }
                 chip_reset( d );
                 return( PARKED );
+            case 0x01:                  /* extended: its length and bytes belong to it */
+                if( pio( d, phase, junk, 1, us, 0, FALSE ) == 1 ) {
+                    /* ATN goes up before the last byte's ACK, or the target takes it as accepted. */
+                    for( n = junk[0]; n; --n ) {
+                        if( pio( d, phase, &msg, 1, us, 0, n == 1 ) != 1 ) break;
+                    }
+                }
+                /* fall through */
             default:
                 /* Rejected: ATN raised before the ACK of the next message byte. */
                 reply = 0x07;

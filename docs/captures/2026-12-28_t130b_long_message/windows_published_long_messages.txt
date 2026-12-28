@@ -1,0 +1,3 @@
+SGTEST D:\SGTEST.TMP, 1 MB
+  create failed, 3
+END 

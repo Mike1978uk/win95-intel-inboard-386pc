@@ -136,6 +136,7 @@ x_overrun       db 0
 atn_ident       db 0                ; IDENTIFY still to be sent
 msg_reply       db 0                ; message owed at the next MESSAGE OUT, 0 = none
 msg_byte        db 0
+msg_left        db 0                ; bytes left of an extended message
 cur_icr         db 0                ; ATN bit held through a PIO phase
 p_drop          db 0                ; drop ATN before ACKing the last byte out
 tw_ms           dw 0                ; budget of the current wait, ms
@@ -1108,6 +1109,17 @@ block_ok endp
 
 ; ---------------------------------------------------------------- one command
 
+; Next byte of a message, phase in BL, to msg_byte. ZF set when it came.
+msg_more proc near
+  push  cs
+  pop   es
+  mov   di, offset msg_byte
+  mov   cx, 1
+  call  pio
+  cmp   ax, 1
+  ret
+msg_more endp
+
 ; Run the command in x_*: select, then every phase until COMMAND COMPLETE.
 xexec proc near
   push  bp
@@ -1203,12 +1215,7 @@ xe_not_cmd:
 xe_not_status:
   cmp   bl, PH_MSG_IN
   jne   xe_not_msgin
-  push  cs
-  pop   es
-  mov   di, offset msg_byte
-  mov   cx, 1
-  call  pio
-  cmp   ax, 1
+  call  msg_more
   je    xe_mi_got
   jmp   xe_phase
 xe_mi_got:
@@ -1242,6 +1249,22 @@ xe_mi_4:
   mov   x_ha, HA_BUS_FREE
   jmp   xe_out
 xe_mi_reject:
+  cmp   al, 01h                     ; extended: its length and bytes belong to it
+  jne   xe_mi_answer
+  call  msg_more
+  jne   xe_mi_answer
+  mov   al, msg_byte
+  mov   msg_left, al
+xe_mi_ext:
+  cmp   msg_left, 0
+  je    xe_mi_answer
+  dec   msg_left
+  jnz   xe_mi_next
+  mov   cur_icr, ICR_ATN            ; before the last byte's ACK, or the target takes it as accepted
+xe_mi_next:
+  call  msg_more
+  je    xe_mi_ext
+xe_mi_answer:
   mov   msg_reply, 07h              ; MESSAGE REJECT at the MESSAGE OUT that ATN brings
   mov   al, ICR_ATN
   outr  R_ICR
