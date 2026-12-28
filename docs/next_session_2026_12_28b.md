@@ -60,7 +60,7 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 
 ## Late evening, 12-28
 
-- **DaynaPORT for 86Box:** open as [#10619](https://github.com/86Box/86Box/pull/10619) (12-28).
+- **DaynaPORT for 86Box:** open as [#10619](https://github.com/86Box/86Box/pull/10619) (12-28). Its failed checks are 86Box's own errors; the fix is offered as [#10625](https://github.com/86Box/86Box/pull/10625) (branch `ci-fix`, worktree `86box_cifix/`). Rebase #10619 once it is merged.
 - **Simon:** `TMCX.MPD` runs on the real card (12-28, first time); Winstone 96 past its old stopping place, still running. Reply sent. Pages and VOGONS
   posts updated the same evening; add the version, the Winstone result and any speed when Simon writes.
 - **TMC-840, 841, 880, 881:** third version of both drivers published; reply to Disruptor and Vortex286 posted (https://www.vogons.org/viewtopic.php?p=1465166#p1465166).

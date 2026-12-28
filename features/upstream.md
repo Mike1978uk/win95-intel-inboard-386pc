@@ -70,7 +70,7 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 `version/next` is 86Box's branch for its next version; the two cards were not yet in `master` on 2026-12-28. Neither card's model has been checked by us
 against a real card.
 
-**Open:** [#10619](https://github.com/86Box/86Box/pull/10619), the Dayna DaynaPORT SCSI/Link, an Ethernet adapter on the SCSI bus (offered 2026-12-28 to `version/next`; [tests](../docs/captures/2026-12-28_daynaport_upstream/README.md)).
+**Open:** [#10619](https://github.com/86Box/86Box/pull/10619), the Dayna DaynaPORT SCSI/Link, an Ethernet adapter on the SCSI bus (offered 2026-12-28 to `version/next`; [tests](../docs/captures/2026-12-28_daynaport_upstream/README.md)); [#10625](https://github.com/86Box/86Box/pull/10625), four build and test errors that failed every pull request to `version/next` (2026-12-28).
 
 All 27 show state MERGED on GitHub, and so do the two ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
