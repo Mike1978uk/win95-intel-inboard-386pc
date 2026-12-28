@@ -1051,3 +1051,25 @@ Details and comparison table in `docs/browser_tls_options_2026_12_06.md`, "Simpl
 - FrogFind-ng, https://github.com/RayTrunk/FrogFind-ng - Python/FastAPI rewrite of FrogFind (readability-lxml, Pillow, 300x200 JPEG q80). Gave: the extraction and image rules, rate limits. Not in it: a LICENSE file, gzip or MCU notes. (owner, 2026-12-06)
 - retroweb, http://retroweb.bjrno.com (source https://github.com/BjornB2/retroweb, MIT, PHP) - per-browser profiles (incl. 800x600 IE98), custom DOM extractor, GD to GIF images, HTTP-only forwarding proxy. Gave: the nearest portable heuristics. (owner, 2026-12-06)
 - oldbeige, http://oldbeige.net - archive.org download proxy in HTML 2.0, 128x128 GIF screenshots, plain HTTP only. Gave: a use case, not an algorithm; no source published. (owner, 2026-12-06)
+
+## Game sound through the BlueSCSI: code to borrow (owner's leads, read 2026-12-28)
+
+READMEs, file lists and some headers read; nothing built or run.
+
+- **[zikolas/vsbpcmcia](https://github.com/zikolas/vsbpcmcia)** (Nick, GPL-2.0) - the PC side. Emulates a Sound Blaster for
+  DOS games on sound hardware with no DMA. Two backends match our shape: the IBM PCMCIA adapter (a WAV player with a
+  sample ring and no Sound Blaster logic) and `/LPT` (forwards AdLib register writes to an external chip). Lowest machine listed:
+  486SLC/25, where Doom's sound took 43% of the CPU in mono and 62% in stereo. Needs Jemm and HDPMI32i. ❌ No Windows
+  DOS-box support described, no SCSI backend. A fork of [VSBHDA](https://github.com/Baron-von-Riedesel/VSBHDA), from
+  [SBEMU](https://github.com/crazii/SBEMU).
+- **[polpo/picogus](https://github.com/polpo/picogus)** (software GPL-2) - the synth side: AdLib on a Pico, with emu8950 (MIT) plus
+  Pico assembly from [rp2040-doom](https://github.com/kilograham/rp2040-doom), and ymfm as an alternative. ❌ Its bus code does not
+  apply to a SCSI device. ❌ No General MIDI synth: it sends MIDI out of a connector.
+- **[FreddyVRetro/ISA-PicoMEM](https://github.com/FreddyVRetro/ISA-PicoMEM)** (GPL-2.0) - same AdLib code, and General MIDI by
+  [TinySoundFont](https://github.com/schellingb/TinySoundFont) (MIT) on PicoMEM 2. Also a small 16-voice synth (`ardsynth`),
+  its licence not checked.
+- **[PicoPCMCIA](https://www.yyzkevin.com/picopcmcia/)** (Kevin Moonlight) - AdLib and the Sound Blaster core are shared with PicoGUS;
+  General MIDI is a separate chip (SAM2695). Bluetooth "proof of concept". ❌ The GitHub repository is empty, the page
+  links no source or firmware, and only the breakout board is published.
+- **Licences:** BlueSCSI is GPL-3. MIT parts can go in; GPL-2 files need "or any later version", checked file by file.
+- **Risk on the 5160:** Jemm is untried here, and EMM386 halts at `0128:009B` (docs/issue_tiered_action_plan.md).
