@@ -1,0 +1,56 @@
+exe 86box_irq2\build\src\86Box.exe
+machine xt card-irq 9
+driver: C:\NET\NE2000XT.COM 0x60 2 0x320
+
+===== PKT.TXT =====
+Packet driver for NE2000 8-bit mod, version 11.4.3
+Packet driver skeleton copyright 1988-93, Crynwr Software.
+This program is freely copyable; source must be available; NO WARRANTY.
+See the file COPYING.DOC for details; send FAX to +1-315-268-9201 for a copy.
+
+System: 8088/8086 processor, ISA bus
+Packet driver software interrupt is 0x60 (96)
+Interrupt number 0x2 (2)
+I/O port 0x320 (800)
+My Ethernet address is 00:86:B0:6F:10:5E
+
+===== DHCP.TXT =====
+mTCP DHCP Client by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+Timeout per request: 10 seconds, Retry attempts: 3
+Requesting a 28800 second lease
+Sending DHCP requests, Press [ESC] to abort.
+
+DHCP request sent, attempt 1: Offer received, Acknowledged
+
+Good news everyone!
+
+HOSTNAME irqchk
+DOMAIN 
+IPADDR 10.0.2.15
+NETMASK 255.255.255.0
+GATEWAY 10.0.2.2
+NAMESERVER 10.0.2.3
+LEASE_TIME 86400 seconds
+
+Warning: Your DHCP server may not have honored your hostname request.
+Requested hostname: "irqchk", Assigned hostname: "86Box"
+
+Settings written to 'C:\NET\MTCP.CFG'
+
+===== PING.TXT =====
+
+mTCP Ping by M Brutman (mbbrutman@gmail.com) (C)opyright 2009-2026
+Version: Oct 10 2026
+
+Sending ICMP packets to 10.0.2.2
+ICMP Packet payload is 32 bytes.
+
+Packet sequence number 0 received from 10.0.2.2 in 1.3 ms, ttl=255
+Packet sequence number 1 received from 10.0.2.2 in 1.3 ms, ttl=255
+Packet sequence number 2 received from 10.0.2.2 in 1.3 ms, ttl=255
+Packet sequence number 3 received from 10.0.2.2 in 1.3 ms, ttl=255
+
+Packets sent: 4, Replies received: 4, Replies lost: 0
+Round trip time min / avg / max = 1.3 / 1.3 / 1.3

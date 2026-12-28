@@ -1,0 +1,54 @@
+exe 86box_irq2\build\src\86Box.exe
+machine at card-irq 9
+driver: C:\NET\3C5X9PD.COM 0x60
+
+===== PKT.TXT =====
+
+3Com EtherLink III Packet Driver v1.1
+(C) Copyright 1993 3Com Corp.  All rights reserved.
+I/O base:                800 (0x320)
+Interrupt:               2 (0x2)
+Transceiver:             Twisted Pair (10BaseT)
+Ethernet Address:        00:20:AF:6F:10:5E
+Packet Driver Interrupt: 96 (0x60)
+
+===== DHCP.TXT =====
+mTCP DHCP Client by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+Timeout per request: 10 seconds, Retry attempts: 3
+Requesting a 28800 second lease
+Sending DHCP requests, Press [ESC] to abort.
+
+DHCP request sent, attempt 1: Offer received, Acknowledged
+
+Good news everyone!
+
+HOSTNAME irqchk
+DOMAIN 
+IPADDR 10.0.2.15
+NETMASK 255.255.255.0
+GATEWAY 10.0.2.2
+NAMESERVER 10.0.2.3
+LEASE_TIME 86400 seconds
+
+Warning: Your DHCP server may not have honored your hostname request.
+Requested hostname: "irqchk", Assigned hostname: "86Box"
+
+Settings written to 'C:\NET\MTCP.CFG'
+
+===== PING.TXT =====
+
+mTCP Ping by M Brutman (mbbrutman@gmail.com) (C)opyright 2009-2026
+Version: Oct 10 2026
+
+Sending ICMP packets to 10.0.2.2
+ICMP Packet payload is 32 bytes.
+
+Packet sequence number 0 received from 10.0.2.2 in 0.4 ms, ttl=255
+Packet sequence number 1 received from 10.0.2.2 in 0.5 ms, ttl=255
+Packet sequence number 2 received from 10.0.2.2 in 0.4 ms, ttl=255
+Packet sequence number 3 received from 10.0.2.2 in 0.3 ms, ttl=255
+
+Packets sent: 4, Replies received: 4, Replies lost: 0
+Round trip time min / avg / max = 0.3 / 0.4 / 0.5

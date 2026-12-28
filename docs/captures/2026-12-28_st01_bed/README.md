@@ -19,4 +19,17 @@ takes it as it is and DOS hangs at start. Use 62 or fewer (32 here).
 
 **This BIOS takes over the start-up call (interrupt 19h)**, so the card starts a PC whose own BIOS never looks for a hard disk.
 
-Not tested: Windows, the interrupt (the emulated bus has no reselection), the 8 KB ROM version, a real card. Speeds in the emulator mean nothing.
+## Windows 95
+
+| Step | Result |
+|---|---|
+| Microsoft's `FD8XX.MPD`, address given 200h low (C9E00) | fails: Windows only takes addresses in 4 KB steps, and the driver is then looking in the wrong place |
+| The same file with its register addresses changed (`drivers/st01/make_st01.py`) | card found, driver refused: no interrupt and no setting makes it ask for interrupt 5, the sound card's |
+| `AdapterSettings=poll` added | starts, then loops: two reads of status at 1C01h had been missed, and hit the data register |
+| Those two changed as well | [`Init Success`](win95_bootlog_st01.txt), disk is D: |
+| `SGTEST D:\SGTEST.TMP 1 keep` | [PASS, 0 wrong bytes in all six passes](win95_sgtest.txt) |
+
+Add New Hardware proposed CE000 once and DE000 once, not the card's CA000, which had [no other owner](win95_memory_owners.png). The address was set
+in the registry (`ForcedConfig`); on a real PC, use Device Manager's Resources page. Not tried here: that page.
+
+Not tested: the interrupt (the emulated bus has no reselection), the 8 KB ROM version, a real card. Speeds in the emulator mean nothing.

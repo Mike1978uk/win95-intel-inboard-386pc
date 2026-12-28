@@ -1,0 +1,36 @@
+exe 86box_tmcmrg\build\src\86Box.exe
+machine xt card-irq 2
+driver: C:\NET\NE2000XT.COM 0x60 2 0x320
+
+===== PKT.TXT =====
+Packet driver for NE2000 8-bit mod, version 11.4.3
+Packet driver skeleton copyright 1988-93, Crynwr Software.
+This program is freely copyable; source must be available; NO WARRANTY.
+See the file COPYING.DOC for details; send FAX to +1-315-268-9201 for a copy.
+
+System: 8088/8086 processor, ISA bus
+Packet driver software interrupt is 0x60 (96)
+Interrupt number 0x2 (2)
+I/O port 0x320 (800)
+My Ethernet address is 00:86:B0:6F:10:5E
+
+===== DHCP.TXT =====
+mTCP DHCP Client by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2026
+Version: Oct 10 2026
+
+Timeout per request: 10 seconds, Retry attempts: 3
+Requesting a 28800 second lease
+Sending DHCP requests, Press [ESC] to abort.
+
+DHCP request sent, attempt 1: Timeout
+DHCP request sent, attempt 2: Timeout
+DHCP request sent, attempt 3: Timeout
+
+Error: Your DHCP server never responded and no packets were seen on the wire.
+Check your cabling and packet driver settings, including the hardware IRQ.
+
+===== PING.TXT =====
+
+mTCP Ping by M Brutman (mbbrutman@gmail.com) (C)opyright 2009-2026
+Version: Oct 10 2026
+

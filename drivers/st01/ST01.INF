@@ -1,0 +1,53 @@
+; Seagate ST01 and ST02 SCSI cards on Windows 95.
+;
+; ST01.MPD is Windows' own FD8XX.MPD with the register offsets of the Seagate card: make it with
+; make_st01.py and put it beside this file. The 16 KB cards show their registers a second time
+; 8 KB up. That copy is the one used, at the address an 8 KB card has:
+;
+;   CA000-CBFFF   16 KB card at C800, 8 KB card at CA00
+;   CE000-CFFFF   16 KB card at CC00, 8 KB card at CE00
+;   DE000-DFFFF   16 KB card at DC00, 8 KB card at DE00
+;   C8000-C9FFF   8 KB card at C800
+
+[Version]
+signature="$CHICAGO$"
+Class=SCSIAdapter
+Provider=%Inboard%
+LayoutFile=LAYOUT.INF
+
+[Manufacturer]
+%Seagate%=SEAGATE
+
+[SEAGATE]
+%ST01%=ST01
+
+[ST01]
+CopyFiles=@ST01.MPD
+AddReg=ST01.Reg
+LogConfig=ST01.Poll,ST01.Irq
+
+[ST01.Reg]
+HKR,,DevLoader,,*IOS
+HKR,,DontLoadIfConflict,,"Y"
+HKR,,PortDriver,,ST01.MPD
+HKR,,Polling,,1
+; Without a setting here the driver asks for interrupt 5 when none is assigned.
+HKR,,AdapterSettings,,"poll"
+
+; The cards leave the factory with no interrupt set.
+[ST01.Poll]
+ConfigPriority=HARDRECONFIG
+MemConfig=CA000-CBFFF,CE000-CFFFF,DE000-DFFFF,C8000-C9FFF
+
+[ST01.Irq]
+ConfigPriority=HARDRECONFIG
+MemConfig=CA000-CBFFF,CE000-CFFFF,DE000-DFFFF,C8000-C9FFF
+IRQConfig=3,5
+
+[DestinationDirs]
+DefaultDestDir=12
+
+[Strings]
+Inboard="Win95 on Inboard project"
+Seagate="Seagate"
+ST01="Seagate ST01/ST02 SCSI Host Adapter"
