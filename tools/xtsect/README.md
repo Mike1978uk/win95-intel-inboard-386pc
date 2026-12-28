@@ -1,4 +1,4 @@
-# Disk and folder timing tools (`XTSECT`, `SGTEST`, `DRVTIME`, `EXPTIME`)
+# Disk and folder timing tools (`XTSECT`, `SGTEST`, `DRVTIME`, `EXPTIME`, `GAPS`)
 
 | Tool | Measures |
 |---|---|
@@ -6,6 +6,7 @@
 | `SGTEST` | large disk requests: bytes right, and KB/s |
 | `DRVTIME` | how long each drive takes to answer |
 | `EXPTIME` | how long Explorer takes to open and scroll a folder |
+| `GAPS` | how long Windows is frozen while something else runs |
 
 ## XTSECT.EXE - per-command cost of the disk driver (#57)
 
@@ -62,3 +63,13 @@ cache in 32 KB pieces and prints KB/s, the slowest read and a checksum. Built as
 and closes it. The second pass has its files read already. Then it draws one page five times and pages once with
 drawing off, which leaves the list's own work. `-v s|l|d` picks small icons, list or details. Built as above, from `exptime.c`, plus `-lgdi32`.
 With a profiling build of the Mach8 driver (`build.ps1 -Prof`) it also prints the driver's share of a page.
+
+## GAPS.EXE - how long is Windows frozen
+
+```
+GAPS <seconds> <report file>
+```
+
+Reads Windows' clock without pause and notes every gap over 100 ms: time in which no program ran. Start it beside the thing under test. A driver that waits
+inside itself shows as long gaps; a program that waits for a slow drive does not. Some gaps of 100-500 ms are normal while other programs work.
+The build line is at the top of `gaps.c`. Used for the [slow-drive tests](../../docs/captures/2026-12-28_tmcx_slow_drives/README.md).
