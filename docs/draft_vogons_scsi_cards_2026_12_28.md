@@ -5,7 +5,7 @@ BBCode, for Vortex and Disruptor. Thread: https://www.vogons.org/viewtopic.php?p
 ```
 @Vortex @Disruptor - an update on the two SCSI cards you helped us with.
 
-Both are now offered to 86Box:
+Both have been accepted into 86Box and will be in its next version:
 [list]
 [*][url=https://github.com/86Box/86Box/pull/10604]Future Domain TMC-850M[/url]
 [*][url=https://github.com/86Box/86Box/pull/10608]Seagate ST01[/url] (the version with the 16 KB BIOS)
