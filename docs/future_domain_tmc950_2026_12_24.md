@@ -54,6 +54,8 @@ His knowledge, not checked here except where stated.
 - Host ID by BIOS: to 5.0 none, no arbitration; 6.0-7.0 ID 6; 8.0 and 8.2 ID 7, with a fault finding devices above ID 4;
   8.4 and 8.5 ID 7, scanning in reverse and starting from ID 6.
 - Card addresses C800, CA00, CE00, DE00; IRQ 5 or 3.
+- Disk size, from the [TMC-850M User's Guide](https://minuszerodegrees.net/manuals/Future%20Domain/Future%20Domain%20TMC-850M%20-%20User's%20Guide.pdf), 6.1: the BIOS reads
+  the drive's capacity and picks 17, 34 or 63 sectors and enough heads to stay under 1,024 cylinders, "to use the entire drive". It also has a zero wait state jumper.
 - **ST01:** the 16 KB BIOS version shows the card twice. Set to C800 it is at C800 and CA00, both scanned, so it is found twice.
 - He does not know whether 16-bit or 32-bit moves work on the data window: still open.
 

@@ -34,8 +34,10 @@ The card is an 8 KB memory window: BIOS, 1 KB of RAM, a control/status register 
 
 Tested on current master:
 - The card's BIOS v8.5 lists the disk, and an AT-class machine (ASUS ISA-386C) starts from it.
-- DOS 5: FDISK /MBR and FORMAT C: /S.
 - Windows 95 with its own fd8xx.mpd, on an IBM XT with the Inboard 386/PC: 1 MB written and read back in six ways, no wrong bytes.
+
+Tested on the same code before rebasing it onto current master:
+- DOS 5: FDISK /MBR and FORMAT C: /S.
 - Machines without the card start as before.
 
 Not modelled: the interrupt. The card only interrupts when a target reselects it, which the SCSI bus code does not do.

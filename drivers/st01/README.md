@@ -6,6 +6,13 @@ closely related Future Domain TMC-950, with its register addresses moved to wher
 **State (2026-12-28):** works in 86Box, with a model of the card we wrote: 1 MB written and read back six ways, no wrong
 bytes. **Not tried on a real card.** [Results](../../docs/captures/2026-12-28_st01_bed/README.md).
 
+## Disk size
+
+- **Windows 95:** a 2 GB disk, the most the first Windows 95 allows in one partition, passes with the test file placed beyond 1.5 GB.
+- **DOS, and starting the PC from the card:** the card's own BIOS decides. Seagate says boards with BIOS 3.3 handle drives of more than 1,024
+  cylinders and older ones do not, with no upgrade
+  ([installation guide, addendum](https://www.minuszerodegrees.net/manuals/Seagate/Seagate%20ST01_ST02%20Installation%20Guide.txt)). We tried 31 MB.
+
 ## Make the driver
 
 `FD8XX.MPD` belongs to Microsoft, so take it from your own Windows 95 (8,352 bytes, md5 `b396195f89903318d3d832654d00eee2`):

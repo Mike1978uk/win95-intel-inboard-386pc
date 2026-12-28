@@ -28,6 +28,7 @@ takes it as it is and DOS hangs at start. Use 62 or fewer (32 here).
 | `AdapterSettings=poll` added | starts, then loops: two reads of status at 1C01h had been missed, and hit the data register |
 | Those two changed as well | [`Init Success`](win95_bootlog_st01.txt), disk is D: |
 | `SGTEST D:\SGTEST.TMP 1 keep` | [PASS, 0 wrong bytes in all six passes](win95_sgtest.txt) |
+| The same on a 2 GB disk, free space below 1.5 GB blocked so the file lies beyond it; 86Box with all three offers merged (`91336fd23`) | [PASS, 0 wrong](win95_sgtest_2gb.txt) |
 
 Add New Hardware proposed CE000 once and DE000 once, not the card's CA000, which had [no other owner](win95_memory_owners.png). The address was set
 in the registry (`ForcedConfig`); on a real PC, use Device Manager's Resources page. Not tried here: that page.
