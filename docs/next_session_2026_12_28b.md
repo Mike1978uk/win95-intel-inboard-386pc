@@ -6,7 +6,6 @@ Opus (main session): driver code, diagnosis, reading measurements, 5160 runs. Ha
 
 | What | Where |
 |---|---|
-| Post to Vortex and Disruptor on VOGONS | `docs/draft_vogons_scsi_cards_2026_12_28.md` |
 | 5160: start once from a DOS entry of the boot menu, check it comes up and the CPU is at full speed | `CPUSHOW` in DOS, never under Windows |
 | Flash the BlueSCSI firmware `C:\bs\P2H21_stick1`, near the machine, recovery file ready | then USB sticks |
 
@@ -18,13 +17,18 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
   `CPUSET.BAT` is no longer called. Full speed measured in LEAN on two starts: 12,049-12,087 and 11,933-12,150 passes per 10 s.
 - Two clean restarts from the Start menu. The failed shutdown was most likely the DOS session I had left stuck; nothing logged it.
 - To undo: copy `CONFIG.LEA`, `AUTOEXEC.LEA`, `CONFIGWN.OLD` from `C:\BLCPU` over `C:\CONFIG.SYS`, `C:\AUTOEXEC.BAT`, `C:\CONFIG.WIN`.
-- Publish `BLCPU.SYS` to `dist/` after the DOS check.
+- DOS check done 12-28 by `BLCHECK`: one register differs, 1001h byte 4 reads 90, F0 expected. Next DOS visit: `BLCHECK` twice, then `CPUSHOW`, and
+  read BLCPU's start-up message. Publish `BLCPU.SYS` to `dist/` once that is explained.
 
 ## SCSI cards
 - **TMC-850M (Simon's):** every check passes on 86Box of 12-28; the owner picked it in Settings.
 - **Seagate ST01:** Windows 95 runs it, 31 MB and 2 GB disks, 0 wrong bytes, 86Box only. Driver, set-up file and page in `drivers/st01/`.
   Model merged (#10608).
-- Next: our own driver for both, DOS (ASPI) and Windows, with what the T130B's does.
+- **Our own drivers for both are out:** `dist/tmc850_st01/`, DOS (`TMCASPI.SYS`) and Windows 95 (`TMCX.MPD`). 86Box only; tests in
+  `docs/captures/2026-12-28_tmcaspi/` and `docs/captures/2026-12-28_tmcx/`. Next: word from a real card; then let slow drives off the bus.
+- Beds: `vm_st01w` (ST01, agent port 9874, our driver installed, test CD on ID 2), `vm_tmcw` (TMC-850M, port 9876, our driver under the
+  name `ST01.MPD`). `vm_tmcfinal` was stopped without a Windows shutdown.
+- To check: `T130ASPI.SYS` may mishandle an extended message from a drive (seen while writing `TMCASPI`, not tested).
 - `86box_tmcmrg` holds today's 86Box with all three offers merged and built (`91336fd23`, local).
 
 ## Painted desktop
@@ -34,13 +38,17 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 - Icons no longer vanish during a repaint (256 colours tested; 65,536 colours and dragging icons not).
 
 ## Posts, for the owner
-- To Vortex and Disruptor: ready to send, link included.
+- Sent 12-28: VOGONS ([cards](https://www.vogons.org/viewtopic.php?t=112093&start=100), [DOS driver](https://www.vogons.org/viewtopic.php?p=1465113#p1465113), [Windows driver](https://www.vogons.org/viewtopic.php?p=1465123#p1465123)) and Simon (`docs/draft_scsi_win95_driver_2026_12_28.md`). Watch for replies.
 
 ## For the retro
 - Windows Firewall asks once for each new 86Box program path; every fresh build folder is a new path, so the prompts are ours, not a fault.
 - Close a bed's window once it shows "safe to turn off"; check the process is gone before saying it is closed.
 - Drawing to a 256-colour screen: go by way of a bitmap of the card's own kind.
 - Windows does not look at the ST01's jumpers when it proposes an address; with no settings text the driver asks for IRQ 5, the Sound Blaster's.
+
+- 86Box's "moved or copied" question: take the `uuid` line out of a copied machine's `86box.cfg` before its first start.
+- A driver refused by Windows: I checked that the functions' names were in SCSIPORT, not that it exports them. The names are there; the exports are not.
+- I collected a test's report before the test had ended, twice, and called it cut off. Wait for the last line.
 
 ## Later
 - Our 86Box fork is 7,006 commits behind upstream (last caught up 10-18). It works; catch up after the offers are in.

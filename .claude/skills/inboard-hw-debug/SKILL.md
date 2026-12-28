@@ -41,6 +41,7 @@ end to end.** Find what applies, read that, and add back what you learn.
 | Before proposing ANYTHING | **113** - check issue STATE, the newest `docs/next_session_*.md`, and the component's spec index. Three things were re-derived on 2026-09-11 for want of this |
 | A working binary exists for the hardware | **112** - disassemble it IN FULL, FIRST. `tools/pedis.py <file> sections\|imports\|all\|io` |
 | "It does not reproduce in the emulator" | **90** - that is a claim about the emulator. Check what it does not model |
+| `Init Failure` for a miniport, and the card is never touched | **166** - imports against the PDR's export table, then the address it was given |
 | A fix did nothing | **74** prove the driver LOADED; **70** `stat` the binary against `git log`; **89** a binary that cannot be rebuilt is not evidence |
 | Two fix-and-run cycles have failed | **80** - stop fixing, start bisecting. **88** - bisect by REMOVING the component |
 | Two cycles produced no INFORMATION, not just no fix | **123** - build the readback channel before anything else. A bisect needs a signal to bisect on |
@@ -8735,3 +8736,15 @@ A DOS session at `Abort, Retry, Fail?` in a hidden window uses all the CPU, bloc
 - **Prevent it:** no `DIR`, `VOL` or `IF EXIST` on a removable letter that may be empty; open DOS commands in a visible window.
   `COMMAND.COM /F /C <command>` answers Fail by itself: an empty drive ended in 8 s in the bed instead of waiting for ever.
 - Evidence: `docs/captures/2026-12-28_dosend_bed/`.
+
+## Technique 166: `Init Failure` with no card access - check the imports, then the address
+
+A miniport that shows `Init Failure` in `BOOTLOG.TXT` either never ran or gave up. Tell them apart first: a build that writes a mark to a
+register the emulator logs, as the first act of `DriverEntry`.
+
+- **No mark: the loader refused it.** `SCSIPORT.LIB` links names that Windows 95's `SCSIPORT.PDR` does not export, such as
+  `ScsiPortReadRegisterBufferUlong`. Compare the imports with the PDR's **export table** (37 names, listed in `drivers/tmc_mpd/build.ps1`).
+  Searching the file for the name proves nothing: the unexported ones are in it as text.
+- **A mark, then nothing: look at what `HwFindAdapter` was given.** A memory range arrives as 0 unless it is marked as RAM, which one from
+  an install file or Device Manager is not. The driver has to look for its card, as Microsoft's `FD8XX.MPD` does.
+- Evidence: `docs/captures/2026-12-28_tmcx/`, `drivers/tmc_mpd/README.md`.
