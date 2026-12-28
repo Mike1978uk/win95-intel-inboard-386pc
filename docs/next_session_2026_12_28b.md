@@ -56,3 +56,12 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 
 ## Later
 - Our 86Box fork is 7,006 commits behind upstream (last caught up 10-18). It works; catch up after the offers are in.
+
+## Late evening, 12-28
+
+- **DaynaPORT for 86Box:** ready; waits for the owner's yes to `docs/draft_86box_daynaport_2026_12_28.md`, then push `daynaport-pr` and open it.
+- **Simon:** reply waits for the owner (`docs/draft_simon_2026_12_28b.md`, local file).
+- **VOGONS rule 9: say that AI was used.** The owner added it to the drivers thread (t=113592). Our older thread (t=112093) has not been checked for it.
+- **T130B long-message fix:** needs the 5160 with the owner about; then publish both drivers.
+- Plain 86Box stops Windows with `T130X.MPD`; use our fork for T130B work.
+- Test machines `vm_extmsg_*`, `vm_tmcslow`, `vm_dayna` and `86box_tmcslow/` are mine, kept for the T130B publish, then delete (their `roms` are links into `vm_tmcw`).
