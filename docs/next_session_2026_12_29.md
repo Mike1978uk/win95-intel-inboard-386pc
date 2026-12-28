@@ -41,7 +41,7 @@ Windows' sound device is still the dock, with the Sound Blaster taking over when
 
 ## 4. Waiting on others or the owner
 
-- Simon answered 12-28: the 8-bit card is a Zenith Z-Station module, not ISA, so drop it. Owner to send the drafted reply; then wait for pictures of the AHA-1510A. docs/aic6260_8bit_2026_12_27.md
+- Simon answered 12-28: the 8-bit card is a Zenith Z-Station module, not ISA, so drop it. Reply sent 12-28; waiting for pictures of the AHA-1510A and the Compaq card. docs/aic6260_8bit_2026_12_27.md
 - The safe-list line goes in the next published Windows image.
 - Upstream offers and their wording (86Box, BlueSCSI `bluescsi/firmware/upstream/PR_DRAFT.md`): the owner reviews.
 - #18 stays open for Andrew's disk-change report, a different question from the drive-size fix.
