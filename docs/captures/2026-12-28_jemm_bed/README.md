@@ -1,10 +1,13 @@
-# Jemm on the Inboard bed, plain DOS (2026-12-28)
+# Jemm and EMM386 on the Inboard bed (2026-12-28)
 
 Result: JEMM386 and JEMMEX v5.87 load in the emulated 5160 + Inboard 386/PC, after
 `INBRDPC.SYS`, and `JLOAD QPIEMU.DLL` loads. A DOS program traps ports 388h/389h through
 QPIEMU and passes the AdLib presence test with values it supplies. Windows 95 did not
-reach the desktop in two boots with JEMM386 in `CONFIG.SYS`. Sound and the real machine
-were not tested.
+reach the desktop in two boots with JEMM386 in `CONFIG.SYS`.
+
+Windows' own `EMM386.EXE` also runs, traps the same ports through `INT 2Fh AX=4A15h`, and
+Windows 95 reaches the desktop with it. The CPU set-up tool (CTCHIP) fails under EMM386.
+Sound and the real machine were not tested.
 
 ## Versions
 
@@ -87,19 +90,70 @@ A boot between the tries is not counted: the menu key did not register, the defa
 Safe mode (no `CONFIG.SYS` drivers, so no `INBRDPC.SYS`) and HIMEM stopped with no extended
 memory.
 
-The try 2 bed process ended between two screenshots. I did not close it, and the Windows
-application event log has no crash entry for it.
+The try 2 bed window was closed by the owner at the shutdown screen.
+
+## EMM386 instead of Jemm
+
+`[EMM]` (entry 6): `DEVICE=C:\WINDOWS\EMM386.EXE NOEMS X=C000-DFFF`, after `INBRDPC.SYS`
+and `HIMEM.SYS`, same `AUTOEXEC.BAT`, fresh image copy. It did not halt, so the `X=A000-FFFF`
+and `RAM` variants were not run. The August halt (`error #04 ... 0128:009B`) did not occur.
+
+Test program `tools/jemmtrap/emmtrap.asm` (build line in its header). Interface from
+[Ralf Brown's list](https://mirror.cs.msu.ru/oldlinux.org/Linux.old/docs/interrupts/int-html/rb-4852.htm)
+and [SoftMPU](https://github.com/bjt42/softmpu) `SRC/RESIDENT.ASM`, `PORTHAND.ASM` (copies in
+`references/softmpu_src/`, GPL-2; no code copied). The interface has no uninstall call, so
+the program stays resident; "trap removed" is the handler returning carry set.
+
+`MEM /C`: EMM386 4K, conventional free 614K, upper 29K free, no EMS (`h_emm_memc.png`).
+
+| Test | Seen (`h_emm_trap.png`) | Jemm, for comparison |
+|---|---|---|
+| Before install | reads 0, writes 0, value `00h` | |
+| 1000 writes, 1000 reads of 388h | reads 1000, writes 1000, value `5Ah` | same |
+| `ECX` in the handler | `0` on IN, `4` on OUT | |
+| Handler declines | reads 0, writes 0, value `00h` | same |
+| AdLib test, no trap | FOUND | FOUND |
+| AdLib test, trap 00h then C0h / 00h then 00h | FOUND / NOT FOUND | same |
+| 10,000 `IN`, untrapped | 2.74 us each | 2.74 |
+| 10,000 `IN`, trapped | 329092 ticks, 27.58 us each | 44.18 |
+
+Emulator times only. The EMM386 figure was taken with CTCHIP's CPU settings not applied
+(below), the Jemm figure with them applied, so the two are not like for like.
+
+| Windows 95 with the `[EMM]` entry | Seen |
+|---|---|
+| Try 1, "2. Logged" | Desktop, 800x600, clock dialog, by 150 s emulated (`i_emm_win_2.png`). `i_emm_BOOTLOG.TXT`: `LoadSuccess = C:\WINDOWS\EMM386.EXE` |
+
+One try was enough. Port trapping inside Windows or a DOS box was not tested.
+
+## CPU set-up (CTCHIP) under each
+
+`AUTOEXEC.BAT` runs `C:\CTCHIP\CPUSET.BAT`; `CPUSHOW.BAT` reads the registers back.
+
+| Memory manager | CPUSET at boot | CPUSHOW |
+|---|---|---|
+| none (`HIMEM.SYS` only) | 1000h byte 0 = `92`, `ok` (`boot1.png`) | not run |
+| `JEMM386 NOEMS X=C000-DFFF` | `92`, `ok` (`j_jemm_ctchip.png`) | byte 0 = `92`, internal cache enabled (`j_jemm_cpushow.png`) |
+| `EMM386 NOEMS X=C000-DFFF` | `00`, `Unknown Opcode Error aufgetreten, ctchipz abgebrochen` (`k_emm_ctchip.png`) | no error, but 1000h reads `00`, internal cache "disabled" (`k_emm_cpushow3.png`) |
+
+Likely reason, not checked: under EMM386 DOS programs run in V86 mode and it does not
+carry out CTCHIP's register writes; Jemm's Readme section 4.2 says Jemm emulates these
+opcodes. The `00` read-back is probably the real contents: with the registers set before EMM386
+loads, CPUSHOW reads them correctly (`../2026-12-28_blcpu_bed/`).
+
+The bed cannot show what the missing settings cost in speed.
 
 ## Before a card run
 
 - ROMs in this bed: video at C000, XT-CF at D800. The real machine also has the floppy
   ROM at D0000, inside the range default Jemm used as UMB here. Jemm may detect it; not
   tested. `X=C000-DFFF` excludes all three.
-- `vm_jemm/card.img` is a fresh copy from try 2 plus `C:\JEMM`; `[JEMM]` is left at
-  `JEMM386.EXE NOEMS X=C000-DFFF`.
+- `vm_jemm/card.img` is a fresh copy plus `C:\JEMM`; `[JEMM]` and `[EMM]` both use
+  `NOEMS X=C000-DFFF`.
+- With EMM386 the CPU set-up does not happen. On the card that needs solving first.
 
 ## Next step
 
-Find out why Windows stops with Jemm in `CONFIG.SYS`, starting with whether Jemm is
-resident in that boot (step-by-step boot, or the banner) and what `BOOTLOG.TXT` says for
-a Jemm boot that loads. Until then trapping is a DOS-only route, and no card run with Windows.
+EMM386 is the route that boots Windows. Two open points before the card: apply the CPU
+settings with EMM386 loaded, and test whether a trap still works once Windows is up. For
+Jemm, why Windows stops is still unknown.
