@@ -82,4 +82,8 @@ The dead BlueSCSI answered neither the network nor SCSI, its watchdog did not re
 BlueSCSI did not clear it, since other supplies fed it; everything off did. No crash was written to `err.txt`; why is not known.
 What silenced the dock in pull 4 is not known either: the dock, or the Pico's USB side.
 
+**`replug7`, the owner's hands, 12-28: seven of seven** ([log](dock_pulls_replug7.txt)), some by the dock's power, the last few with music, which went on
+afterwards. Network, printer, serial and sound were back 6 to 10 s after each plug-in. In the third the damaged descriptor was read again and the printer port
+came up. No silent dock, so that reset is proven in the replay only. Published in `dist/daynaport/` with `DNTRAY.EXE` `ac024c81...`.
+
 **Printers:** the three that printed to a file were removed and the ET-2850 made the default.

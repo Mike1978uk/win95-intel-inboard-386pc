@@ -86,7 +86,7 @@ The 5160's 8-bit bus has few expansion slots, and every interrupt line is taken.
 | T130B SCSI driver (`T130X.MPD`) | Block transfers and a "doorbell" wake-up, so the PC does not keep asking for packets (waits under 100 us are still polled); disk requests of 64 KB since 2026-12-23 (large reads 285 -> 410 KB/s); see [storage-drivers.md](../features/storage-drivers.md) | Shipped |
 | Wi-Fi tray icon (`DNTRAY.EXE`) | Shows the Wi-Fi network and signal; pause and resume; scan and join networks; a message after every join, pause and resume; says when a key is refused; one copy runs | Shipped; the owner passed four tray checks on the 5160 on 2026-12-07 |
 | Diagnostics (`DNTEST.EXE`) | Reports network state, doorbell and byte counters by block and by byte transfer | Preview |
-| BlueSCSI firmware (`.uf2`, `.bin`) | Our patches against BlueSCSI-v2 `5e64e3b`; list below. `dist/daynaport/` holds the build with all of them (0001-0093) | Shipped for the network; dock and Bluetooth parts preview |
+| BlueSCSI firmware (`.uf2`, `.bin`) | Our patches against BlueSCSI-v2 `5e64e3b`; list below. `dist/daynaport/` holds the build with all of them (0001-0095) | Shipped for the network; dock and Bluetooth parts preview |
 | Print ports for Windows 95 (`BSMON.DLL`) | `BLUESCSI:` prints to a network printer; `DOCK:` prints to a printer on the USB dock ([dist](../dist/bsmon/README.md), [source](../drivers/bsmon/README.md)) | Preview |
 | Remote firmware update from the 5160 | Put a new firmware file on the SD card over SCSI, then reboot the board | Shipped in the README; proved twice on the real machine |
 
@@ -154,6 +154,7 @@ no code was taken from it.
 | 0091-0092 | 12 KB more free memory; running out of memory no longer halts the BlueSCSI |
 | 0093 | Finds the network printer when its address changed ([capture](captures/2026-12-27_dock_tests/README.md)) |
 | 0094 | A dock unplugged and plugged back in comes back; the host can reset it; the LAN is told when the 5160 moves between Wi-Fi and the wire. Build `replug4`, on the 5160 2026-12-27, not published ([capture](captures/2026-12-27_dock_tests/README.md)) |
+| 0095 | Silent dock reset, damaged device descriptions read again ([capture](captures/2026-12-27_dock_tests/README.md)) |
 
 TinyUSB patches, alongside the firmware patches:
 

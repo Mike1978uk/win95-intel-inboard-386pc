@@ -4,19 +4,16 @@
 PowerShell. **Sonnet agent:** write-ups and chores, no commits, no diagnosis. **No Fable** unless the owner says so.
 Card agent: `v9xctl.ps1 -Host 192.168.68.71 -ConnectTimeoutSeconds 60` (3Com fallback .62); settle first: `C:\M8IDLE.EXE 10 10 600`.
 
-On the 5160: firmware `replug4` (0094), `BSMON.DLL` md5 `37ee58ca...`, `DOCKSND.DRV` md5 `bb005d6e...` with `mixer1=docksnd.drv` in SYSTEM.INI,
+On the 5160: firmware `replug7` (0095), `BSMON.DLL` md5 `37ee58ca...`, `DOCKSND.DRV` md5 `bb005d6e...` with `mixer1=docksnd.drv` in SYSTEM.INI,
 `T130X.MPD` md5 `37BE00C4...`. Way back: `BSMON.OLD`, `DOCKSND.OLD`, `SYSTEM.BD` in `C:\WINDOWS\TEMP`; firmware `C:\bs\P2H21_find1.uf2`. The 5160 was shut down for the night.
 Test tune: `C:\WINDOWS\MEDIA\DOCKTUNE.WAV`. **On hold (owner): scanning and CD-RW tests.**
 
 ## 1. First, with the owner at the machine
 
-1. **Dock unplugged and plugged back in: fixed in the firmware, the real plug not tried yet.** On the 5160: firmware `replug4` (0094) and `DNTRAY.EXE`
-   md5 `ac024c81...` with "Reset USB dock": the reset from the menu brings everything back in 7 s, network in 3 s.
-   Test with the owner: pull the dock and plug it in three or four times, once with a sound playing. Then publish both in `dist/daynaport/`
-   (still `find1` and the older tray). Way back: `C:\bs\P2H21_find1.uf2`, `C:\DAYNA\DNTRAY.BT1`. docs/captures/2026-12-27_dock_tests/README.md
-   Open: why the dock's printer port sometimes does not start. Owner: the printer is connected but switched off, which may be why. The port also came up
-   with status 80 in all three resets that evening, so compare several plug-ins with the printer off and on.
-   **Then close #50's dock part:** the volume control passes on dock and headset; unplugging while Windows runs passes. Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
+1. **Dock pulled and put back: passes, published 12-28.** Firmware `replug7` (0095, .bin md5 `e3c6065b...`) and `DNTRAY.EXE` `ac024c81...`, on the 5160 and in
+   `dist/daynaport/`. Seven pulls of seven; the lost printer port and a BlueSCSI that died at its fifth USB restart are found and fixed. docs/captures/2026-12-27_dock_tests/README.md
+   Not seen again: the silent dock (its reset passes a PC replay only). Way back: `C:\bs\P2H21_replug4.uf2`, `C:\DAYNA\DNTRAY.BT1`.
+   **Then close #50's dock part.** Left: one start with the dock unplugged: Windows starts, network over Wi-Fi, a sound and a page to `DOCK:` give an error, none hangs.
 2. **Tray: no Volume menu, and Bluetooth off when another output is chosen** (`DNTRAY.EXE` md5 `3c722007...`): passes, published. Left: default headset level in the firmware
    50 -> 75, as the 5160's `bluescsi.ini` has. A change made in
    Control Panel is not seen by the tray, so Bluetooth stays on there. One headset call 31 s after a disconnect went unanswered: probably range, the owner was a floor away.

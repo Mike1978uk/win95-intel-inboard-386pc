@@ -135,9 +135,8 @@ The BlueSCSI's USB port runs laptop docks. "Works" means shown on the 5160.
 
 - Serial under DOS is `COM2` through `DOCKDOS.COM`. The Windows 95 `COM2` driver (`DOCKCOM.VXD`) is in
   [source](../drivers/daynaport/), not yet in `dist/`; [`COMTEST.EXE`](../dist/comtest/README.md) tests it.
-- **A dock plugged back in while running can stay off** with the published firmware
-  ([capture](../docs/captures/2026-12-27_dock_tests/README.md)). A fix, with "Reset USB dock" in the tray, is under
-  test on the 5160; restarting the BlueSCSI is the other way back.
+- **Pull the dock or switch it off while Windows runs** and it comes back by itself, 6 to 10 s after it is plugged in: seven of
+  seven on the 5160 ([capture](../docs/captures/2026-12-27_dock_tests/README.md)). "Reset USB dock" in the tray does the same by hand.
 
 ## Firmware updates
 
@@ -188,7 +187,7 @@ In [the work list](../docs/worklist.md):
 
 ### Firmware patches ([`bluescsi/firmware/`](../bluescsi/firmware/))
 
-Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published build holds 0001-0093.
+Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published build holds 0001-0095.
 
 | Patches | Cover |
 |---|---|
@@ -197,7 +196,7 @@ Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published bu
 | 0025, 0032-0035, 0090-0093 | Network printing |
 | 0009, 0021-0023, 0026-0031, 0036-0050 | USB host, dock Ethernet, ports and first sound |
 | 0051-0089 | Second dock, Bluetooth headset, sound, tray support, update checks, guards, memory |
-| 0094 | Dock comes back after unplugging (not yet published) |
+| 0094-0095 | Dock comes back after unplugging, a silent dock is reset |
 
 Patch by patch: [history](../docs/bluescsi_history.md#firmware-patches-bluescsifirmware). Apply order and builds:
 [firmware README](../bluescsi/firmware/README.md).

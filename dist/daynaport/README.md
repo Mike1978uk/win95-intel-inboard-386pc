@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Shipped; in daily use on the 5160. The drivers are the files on the project's 5160 on 2026-12-27; its firmware and `DNTRAY.EXE` are newer (a fix for a dock that stays off when plugged back in) and not yet published. SHA-256 in `SHA256.TXT`. Use the firmware, `DNTRAY.EXE`
+**Status:** Shipped; in daily use on the 5160. These are the files on the project's 5160 on 2026-12-28. SHA-256 in `SHA256.TXT`. Use the firmware, `DNTRAY.EXE`
 and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
 If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 
@@ -103,7 +103,7 @@ Not tested: a separate subnet for the second card; DHCP on both; any card other 
 
 | File | What it is |
 |---|---|
-| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0093` (`bluescsi/firmware/`), USB host build `find1`: finds the network printer when its address changed. With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
+| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0095` (`bluescsi/firmware/`), USB host build `replug7`: a dock unplugged or switched off comes back by itself ([seven pulls](../../docs/captures/2026-12-27_dock_tests/README.md)). With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
 | `T130X.MPD`, `T130X.INF` | our T130B SCSI driver: block transfers, wake by interrupt, 64 KB disk requests (`drivers/t130b_mpd/`). Published build 2026-12-24, md5 `37be00c4` ([earlier builds](../../docs/t130x_published_builds_history.md)). A CD-RW went missing on two starts, both after driver trials with heavy disk use, cause unknown; if a drive goes missing, power it off and on |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
@@ -121,6 +121,7 @@ Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.
   sound plays on the sound card.
 - **Bluetooth headset:** on or off, search, pair, forget, signal. Choosing another sound output switches it off. Volume is Windows' own Volume Control ([`../docksnd/`](../docksnd/)). **If the headset and the network both use the BlueSCSI's radio
   (no wired network), sound may skip during downloads and downloads are slower.** The menu says so while it applies.
+- **Reset USB dock:** restarts the dock's devices, about 7 s. Needs firmware 0094 or later.
 - **Update BlueSCSI:** see Install.
 - It reads the BlueSCSI only when something changes. One copy runs.
 

@@ -14,7 +14,7 @@ Finish what is started before starting more (owner, 12-22). Items are grouped so
 trip to the machine serves several. (O) needs the owner at the 5160.
 
 1. **Tray and sound controls** - headset tested by ear 12-23 (docs/captures/2026-12-23_headset/README.md); the build that followed (firmware 0083-0088)
-   is on the card and published. Left (O): signal words near and far, the dock's plug pulled and put back a few times (0094), a start without the dock, Forget.
+   is on the card and published. Left (O): signal words near and far, a start without the dock.
 2. **BlueSCSI firmware, same flashes** - dock and sound buffers held only while in use, then USB sticks and cards (owner, 12-27); the browser later fetches the file
    (owner, 12-22). -> docs/bluescsi_inplace_flash_acceptance.md
 3. **SCSI driver T130X** - 64 KB requests published 12-23; waits of the CD-RW, scanner and Jaz (O for media).
@@ -118,7 +118,6 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 ### BlueSCSI firmware
 
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - get back ~160 KB for TLS, browser, Bluetooth. 12-20 (0073, `cold1`): upstream TLS-in-flash rule fixed for Windows builds (+5.5 KB, upstreamable), start-up and rare-command code kept in flash behind `BLUESCSI_COLD_IN_FLASH` (off upstream): heap 151 -> 174 KB, on the card with network and disk rates unchanged (docs/captures/2026-12-20_cold1/). 12-24 (0091, `mem1`, on the card): the print converter's 12 KB is taken only while it converts. Not pooled: dock sound, printer and serial, which do run together. Next: about 38 KB of dock buffers held with no dock, the 32 KB sound buffer never given back (owner, 12-27: idle means idle; before USB storage is added); then browser buffers (~48 KB) taken at first use. Fixed RAM printed at every build. -> docs/bluescsi_ram_plan.md
-- [ ] **Dock set-up retried at power-up (12-18)** *local* - the printer port's set-up was lost among USB errors at start-up ("not connected" until a restart). Firmware 0062 (`dock1`, on the card) sets printer, serial and sound up again; the recovery has not yet been needed on the card: close when a log shows it. 12-20 (`join1`): the printer chip was configured but no driver took it, which neither 0062 nor 0065 saw; 0070 resets the dock for that (on the card, `join2`, not yet needed). -> docs/captures/2026-12-18_dock_back/README.md, docs/captures/2026-12-20_wifi_join/
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
 
 ### Network (DaynaPORT, Wi-Fi, NDIS, DOS networking, throughput)

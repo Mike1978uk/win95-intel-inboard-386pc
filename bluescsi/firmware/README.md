@@ -8,7 +8,7 @@ Apply in order to upstream `main` at `14cf3498`:
 1. `git am 0001-*.patch ... 0009-*.patch`
 2. `git merge 22c061d2` - jcs's TLS device, [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464).
    `CMakeLists.txt` and `network.c` conflict; `git apply merge-464-resolution.patch`, then `git add` and commit.
-3. `git am 0010-*.patch ... 0094-*.patch`, all in number order (stop at 0093 for the published build)
+3. `git am 0010-*.patch ... 0095-*.patch`, all in number order: the published build
 
 Through 0015 the result is identical to the tree `BlueSCSI_Pico_2_DaynaPORT_wifi_tls.bin` was built from
 (checked 2026-12-07). 0016 adds the browser proxy's lwIP address and 0018 a plain HTTP proxy on it (`docs/browser_design_2026_12_06.md`,
@@ -85,5 +85,5 @@ Build `btui17` (md5 ae9bad2a) has 0083-0089, on the card 2026-12-24
 0092: a failed memory request returns nothing, as every caller expects; the Pico SDK's default halted the whole BlueSCSI, disks included. Build `mem1` (.bin md5 5ee3d504) has 0090-0092, on the card 2026-12-24, published in `../../dist/daynaport/`: sound while printing 8 % -> 96.5 % (`../../docs/captures/2026-12-24_print_with_sound/README.md`)
 0093: finds the network printer by multicast DNS when nothing at `Printer=` takes the page; `Printer=` may also be part of its name, or empty. Build `find1` (.bin md5 22c62f08), on the card 2026-12-27, published in `../../dist/daynaport/` (`../../docs/captures/2026-12-27_dock_tests/README.md`)
 
-0095: a dock that stops answering is reset; a device description damaged on the way is read again; one reset at start-up or after a plug-in when a device is missing. Needs `tinyusb-0.21-config-reread-and-lock.patch` (after the other 0.21 patches), which also stops the BlueSCSI halting at the fifth USB restart. Build `replug7` (.bin md5 e3c6065b), on the card 2026-12-27 (`../../docs/captures/2026-12-27_dock_tests/README.md`)
+0095: a dock that stops answering is reset; a device description damaged on the way is read again; one reset at start-up or after a plug-in when a device is missing. Needs `tinyusb-0.21-config-reread-and-lock.patch` (after the other 0.21 patches), which also stops the BlueSCSI halting at the fifth USB restart. Build `replug7` (.bin md5 e3c6065b), on the card 2026-12-27, published in `../../dist/daynaport/` (`../../docs/captures/2026-12-27_dock_tests/README.md`)
 0094: a dock unplugged and plugged back in comes back; `DockReset=1` resets it from the host; the LAN is told when the 5160 moves between Wi-Fi and the wire.
