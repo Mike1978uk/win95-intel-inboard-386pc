@@ -41,3 +41,5 @@ The first version's figure is from another CD file (196 KB) and a 55 s measureme
   cards, and with long messages.
 
 The speeds in these reports are lower than in the [first tests](../2026-12-28_tmcx/README.md): up to four emulators ran at once.
+Alone, on the ST01, this version [writes 914 KB/s and reads 904-993](st01_alone.txt) in 64 KB pieces, as the first one did; 4 KB reads 549 (one run; first version
+619-654). A run straight after start-up gave 545 for the write: wait until Windows has settled.

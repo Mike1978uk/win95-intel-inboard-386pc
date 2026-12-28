@@ -19,6 +19,7 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
   ([how to](../../docs/ios_safelist_howto.md)). Without it Windows refuses every 32-bit disk driver.
 
 **Have a backup.** Nobody has run the Windows driver on a real card yet; try it on a disk you can lose.
+**No tape backups with it yet:** tape drives are not tested. A drive that keeps the bus longer than Windows allows is still reset.
 
 **Downloaded `TMCX.MPD` on 2026-12-28 and it is 6,656 bytes?** Please take this one. The first version froze Windows while a slow drive worked.
 
