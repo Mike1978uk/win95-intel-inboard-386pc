@@ -57,6 +57,23 @@ His knowledge, not checked here except where stated.
 - **ST01:** the 16 KB BIOS version shows the card twice. Set to C800 it is at C800 and CA00, both scanned, so it is found twice.
 - He does not know whether 16-bit or 32-bit moves work on the data window: still open.
 
+## Seagate ST01 (Disruptor asked for mkarcher's card, VOGONS 2026-09-01; owner 2026-12-28)
+
+One Linux driver runs both families ([seagate.c](https://github.com/torvalds/linux/blob/v2.6.12/drivers/scsi/seagate.c), read for facts):
+
+| | TMC-8xx / 950 | ST01 / ST02 |
+|---|---|---|
+| Control and status | base + 1C00h | base + 1A00h |
+| Data window | base + 1E00h | base + 1C00h |
+| Host ID it uses | 6 | 7 |
+| BIOS signature | several "FUTURE DOMAIN", "IBM F1" | "ST01 v1.7", "SCSI BIOS 2.00", "SEAGATE SCSI BIOS" |
+
+- `fd8xx.mpd` uses the left column, so it cannot drive an ST01: that needs our driver, with the offset and host ID as settings.
+- No DMA (Vortex, 12-24); Disruptor's post says there is.
+- Research, 12-28: [seagate_st01_research_2026_12_28.md](seagate_st01_research_2026_12_28.md). Enough is known for the model and the driver; NetBSD and FreeBSD
+  use 32-bit moves on its data window. The same driver would cover the TMC-840, 841, 880 and 881.
+- mkarcher's PC is a turbo XT, which cannot run Windows 95: a DOS driver is what helps there.
+
 ## Order (owner agreed 2026-12-27)
 
 1. Get Windows' own `fd8xx.mpd` to start on his machine: his Resources page and jumpers, asked for 12-27.
@@ -92,5 +109,5 @@ BIOS v8.2 (6,144 bytes, checksum right) at DE00; one disk at ID 1.
 - Device Manager: DE000-DFFFF, interrupt 5, no conflicts. So the address was not the fault; the safe-list line is the lead. Sent to Simon 2026-12-27.
 - Their Windows 3.11 driver (Future/CAM 1.01.01) finds the card but reports interrupt 00 and does not load.
 
-The 1 KB of RAM and a run without our interrupt 9 change: done 12-27. A start from the card's BIOS works on an AT-class PC 12-28; on an XT neither BIOS looks for the disk (docs/captures/2026-12-28_tmc950_gates/README.md). Left before 86Box: a machine without the
+The 1 KB of RAM and a run without our interrupt 9 change: done 12-27. A start from the card's BIOS works on an AT-class PC 12-28; on an XT it needs a system BIOS that looks for a hard disk, as Simon's Super PC BIOS does; IBM's 1986 one does not (docs/captures/2026-12-28_tmc950_gates/README.md). Left before 86Box: a machine without the
 card unchanged, the BIOS image offered to the ROM collection, the owner's hands-on check.
