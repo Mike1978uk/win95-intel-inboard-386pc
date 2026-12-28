@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Set the CPU from a small `CONFIG.SYS` driver (owner, 12-28; closed 12-28)** - `BLCPU.SYS`; Windows and DOS entries both right on the 5160; published `dist/blcpu/`. -> docs/captures/2026-12-28_dos_visit/README.md
+
 - [x] **Offer the XT network card fix to 86Box (closed 12-28)** - merged the same day: [#10603](https://github.com/86Box/86Box/pull/10603). -> docs/captures/2026-12-28_86box_master_checks/irq_checks.md
 
 - [x] **T130X: let the network in during long disk reads (12-24; closed 12-28)** - splits only for the BlueSCSI's ID; every drive passes, Jaz included; published `dist/daynaport/`. -> docs/captures/2026-12-28_t130x_network_first/README.md

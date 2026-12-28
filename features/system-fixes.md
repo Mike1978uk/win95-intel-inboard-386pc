@@ -144,6 +144,13 @@ on the real machine. Copy to `C:\SHADRAM.VXD` and add `device=C:\SHADRAM.VXD` un
 `SYSTEM.INI`. Tested on the real machine.
 **[Download SHADRAM.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/shadram/SHADRAM.VXD)** ([README](../dist/shadram/README.md))
 
+### CPU cache and double clock (`BLCPU.SYS`)
+
+**Made by:** Ours.
+
+Switches on the cache and 2x clock of an IBM Blue Lightning upgrade CPU from `CONFIG.SYS`, before EMM386. In use on the real machine.
+**[Download BLCPU.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/blcpu/BLCPU.SYS)** ([README](../dist/blcpu/README.md))
+
 ### Memory refresh (`REFR64.COM`)
 
 **Made by:** Ours.

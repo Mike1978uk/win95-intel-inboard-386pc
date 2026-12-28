@@ -25,6 +25,7 @@ says what was and was not tested.
 | **LS-120 SuperDisk on the parallel port** - the vendor's driver, set up to install cleanly | [`ls120_vendor/`](ls120_vendor/) | Shipped |
 | **GlidePoint keypad** - the numeric keypad of the ALPS GlidePoint Keypad (`GPKEY.VXD`) | [`gpkey/`](gpkey/) | Shipped; tested on the 5160 |
 | **Spare shadow RAM for Windows** - the Inboard's unused ROM-shadow RAM given to Windows (`SHADRAM.VXD`) | [`shadram/`](shadram/) | Shipped; Inboard 386/PC only |
+| **CPU cache and double clock from `CONFIG.SYS`** - for an IBM Blue Lightning upgrade CPU on an Inboard (`BLCPU.SYS`) | [`blcpu/`](blcpu/) | Shipped; Inboard 386/PC with a Blue Lightning only |
 | **Fixes to Windows' own files** - keyboard, interrupts, DMA, sound, floppy, tape, printer port | [`post-install-fixes/`](post-install-fixes/), listed in [`FIXES.md`](../FIXES.md) | Shipped; XT-class machines |
 
 ## Demos
