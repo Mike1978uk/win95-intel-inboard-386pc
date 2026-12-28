@@ -1,0 +1,25 @@
+BLCPU: cache on, clock 2x
+T130ASPI: DOS ASPI for the Trantor T130B at 340h
+mTCP NetDrive (Oct 10 2026) by M Brutman (C) 2023-2026 (www.brutman.com/mTCP)
+  First network drive is D:, Number of drives: 1
+
+Setting time and Date
+Mon 28-Dec-2026, 22:40:01.88
+WAIT86: INT 15h AH=86h wait installed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

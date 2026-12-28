@@ -1,0 +1,16 @@
+Manager: T130ASPI        Trantor T130B   
+ID 00 LUN 05: type 7F FUJITSU NO DEVICE       
+  short read: clean (got 0040 bytes)
+ID 01 LUN 05: type 7F YAMAHA  CRW4416S        
+  short read: more than the header says, from byte 002C 0000000000000000
+ID 02 LUN 05: type 7F NAKAMICHMJ-5.16S        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 05: type 7F IOMEGA  ZIP 100         
+  short read: clean (got 007A bytes)
+ID 04 LUN 05: type 7F iomega  jaz 2GB         
+  short read: clean (got 0088 bytes)
+ID 05 LUN 05: type 7F BLUESCSIHARDDRIVE       
+  short read: more than the header says, from byte 0038 0000000000000000
+ID 06 LUN 05: type 7F UMAX    Astra 610S      
+  short read: more than the header says, from byte 0094 0000000000004200
+PASS

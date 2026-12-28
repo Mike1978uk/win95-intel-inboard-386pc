@@ -1,0 +1,14 @@
+
+mTCP Ping by M Brutman (mbbrutman@gmail.com) (C)opyright 2009-2023
+Version: Mar 31 2023
+
+Sending ICMP packets to 192.168.68.1
+ICMP Packet payload is 32 bytes.
+
+Packet sequence number 0 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 1 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 2 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 3 received from 192.168.68.1 in 52.70 ms, ttl=64
+
+Packets sent: 4, Replies received: 4, Replies lost: 0
+Average time for a reply: 52.70 ms (not counting lost packets)

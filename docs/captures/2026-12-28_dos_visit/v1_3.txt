@@ -1,0 +1,33 @@
+
+Modules using memory below 1 MB:
+
+  Name           Total           Conventional       Upper Memory
+  --------  ----------------   ----------------   ----------------
+  MSDOS       29,104   (28K)     29,104   (28K)          0    (0K)
+  INBRDPC      3,760    (4K)      3,760    (4K)          0    (0K)
+  HIMEM        1,168    (1K)      1,168    (1K)          0    (0K)
+  T130ASPI     3,008    (3K)      3,008    (3K)          0    (0K)
+  NETDRIVE     8,784    (9K)      8,784    (9K)          0    (0K)
+  IFSHLP       2,864    (3K)      2,864    (3K)          0    (0K)
+  SETVER         832    (1K)        832    (1K)          0    (0K)
+  COMMAND     10,464   (10K)     10,464   (10K)          0    (0K)
+  KEYB         6,944    (7K)      6,944    (7K)          0    (0K)
+  WAIT86         384    (0K)        384    (0K)          0    (0K)
+  Free       587,856  (574K)    587,856  (574K)          0    (0K)
+
+Memory Summary:
+
+  Type of Memory       Total         Used          Free
+  ----------------  -----------   -----------   -----------
+  Conventional          655,360        67,504       587,856
+  Upper                       0             0             0
+  Reserved                    0             0             0
+  Extended (XMS)              0             ?             0
+  ----------------  -----------   -----------   -----------
+  Total memory          655,360        67,504       587,856
+
+  Total under 1 MB      655,360        67,504       587,856
+
+  Largest executable program size         586,816   (573K)
+  Largest free upper memory block               0     (0K)
+  

@@ -16,4 +16,5 @@ is known to do it.
 The new drivers read the whole message and refuse it before they take its last byte. Build options are those of the published driver
 (`-Waits -Hold 3 -SpcSg -Cut 16 -CutAlways`): the published source built with them differs from the published file only in the build time and the checksum.
 
-**Not on the 5160 yet, and not published.** Next: the 5160, with the driver rollback armed and the device list before and after.
+**DOS driver:** on the 5160 since 12-28, [every device as before](../2026-12-28_dos_visit/README.md), published in `dist/t130b_aspi/`.
+**Windows driver:** not on the 5160 yet, not published. Next: the 5160, with the driver rollback armed and the device list before and after.

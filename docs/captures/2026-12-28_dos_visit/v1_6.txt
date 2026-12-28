@@ -1,0 +1,7 @@
+DaynaPORT SCSI/Link packet driver, version 2026-09-07
+  Copyright 2026 M Brutman (mbbrutman@gmail.com)
+
+SCSI manager entry point: 033A:015E
+Packet driver loaded at software int 0x61, SCSI_ID 5, LUN 1
+DOS idle int (0x28) hooked: no, SCSI posting: no
+MAC address: 00:80:19:8B:9E:8F

@@ -1,0 +1,23 @@
+mTCP DHCP Client by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2023
+Version: Mar 31 2023
+
+Timeout per request: 10 seconds, Retry attempts: 1
+Requesting a 28800 second lease
+Sending DHCP requests, Press [ESC] to abort.
+
+DHCP request sent, attempt 1: Offer received, Acknowledged
+
+Good news everyone!
+
+HOSTNAME XT5160
+DOMAIN 
+IPADDR 192.168.68.71
+NETMASK 255.255.252.0
+GATEWAY 192.168.68.1
+NAMESERVER 213.120.234.42
+LEASE_TIME 7200 seconds
+
+Warning: Your DHCP server may not have honored your hostname request.
+Requested hostname: "XT5160", Assigned hostname: ""
+
+Settings written to 'C:\DPTEST\MTCP.CFG'

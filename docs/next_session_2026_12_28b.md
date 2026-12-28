@@ -17,8 +17,9 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
   `CPUSET.BAT` is no longer called. Full speed measured in LEAN on two starts: 12,049-12,087 and 11,933-12,150 passes per 10 s.
 - Two clean restarts from the Start menu. The failed shutdown was most likely the DOS session I had left stuck; nothing logged it.
 - To undo: copy `CONFIG.LEA`, `AUTOEXEC.LEA`, `CONFIGWN.OLD` from `C:\BLCPU` over `C:\CONFIG.SYS`, `C:\AUTOEXEC.BAT`, `C:\CONFIG.WIN`.
-- DOS check done 12-28 by `BLCHECK`: one register differs, 1001h byte 4 reads 90, F0 expected. Next DOS visit: `BLCHECK` twice, then `CPUSHOW`, and
-  read BLCPU's start-up message. Publish `BLCPU.SYS` to `dist/` once that is explained.
+- `BLCPU.SYS` checked in DOS (all settings right, twice) and published: `dist/blcpu/`. The single 90 read earlier did not come back.
+- **One-off DOS jobs:** AUTOEXEC's `:DOSNET` part now runs `C:\DPTEST\VISIT.BAT` if it is there, then returns to Windows by itself. The job first puts
+  `CONFIG.SYS` back. Delete `VISIT.BAT` to get the DOS network agent again. Old files: `C:\DPTEST\AUTOEXEC.BVS`, `CONFIG.BVS`.
 
 ## SCSI cards
 - **TMC-850M (Simon's):** every check passes on 86Box of 12-28; the owner picked it in Settings.
@@ -30,8 +31,8 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
   reply sent. Next: the Windows driver on a real card.
 - Beds: `vm_st01w` (ST01, agent port 9874, our driver installed, test CD on ID 2), `vm_tmcw` (TMC-850M, port 9876, our driver under the
   name `ST01.MPD`). `vm_tmcfinal` was stopped without a Windows shutdown.
-- **T130B drivers, long messages:** fault confirmed and fixed in both (`docs/captures/2026-12-28_t130b_long_message/`), 86Box only. Next: `T130X.MPD`
-  (`drivers/t130b_mpd/build_extmsg/`, md5 `81ac0137`) and `T130ASPI.SYS` on the 5160, rollback armed, then `dist/`.
+- **T130B drivers, long messages:** fault confirmed and fixed in both (`docs/captures/2026-12-28_t130b_long_message/`), 86Box only. `T130ASPI.SYS` passed on the 5160 and
+  is published. Next: `T130X.MPD` (`drivers/t130b_mpd/build_extmsg/`, md5 `81ac0137`) on the 5160, rollback armed, then `dist/`.
 - `86box_tmcmrg` holds today's 86Box with all three offers merged and built (`91336fd23`, local).
 
 ## Painted desktop
@@ -62,6 +63,6 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 - **DaynaPORT for 86Box:** open as [#10619](https://github.com/86Box/86Box/pull/10619) (12-28).
 - **Simon:** reply sent 12-28. Next from Simon: the Windows driver on the real card.
 - **VOGONS rule 9: say that AI was used.** The owner added it to the drivers thread (t=113592). Our older thread (t=112093) says it in later posts, not on page 1.
-- **T130B long-message fix:** needs the 5160 with the owner about; then publish both drivers.
+- **T130B long-message fix:** the Windows driver needs the 5160 with the owner about; then publish it. The DOS one is out.
 - Plain 86Box stops Windows with `T130X.MPD`; use our fork for T130B work.
 - Test machines `vm_extmsg_*`, `vm_tmcslow`, `vm_dayna` and `86box_tmcslow/` are mine, kept for the T130B publish, then delete (their `roms` are links into `vm_tmcw`).
