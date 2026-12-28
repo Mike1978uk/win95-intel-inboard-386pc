@@ -39,6 +39,7 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 
 ## Posts, for the owner
 - Sent 12-28: VOGONS ([cards](https://www.vogons.org/viewtopic.php?t=112093&start=100), [DOS driver](https://www.vogons.org/viewtopic.php?p=1465113#p1465113), [Windows driver](https://www.vogons.org/viewtopic.php?p=1465123#p1465123)) and Simon (`docs/draft_scsi_win95_driver_2026_12_28.md`). Watch for replies.
+- A thread of its own for the two SCSI drivers, asking for testers with a real card: https://www.vogons.org/viewtopic.php?t=113592
 
 ## For the retro
 - Windows Firewall asks once for each new 86Box program path; every fresh build folder is a new path, so the prompts are ours, not a fault.

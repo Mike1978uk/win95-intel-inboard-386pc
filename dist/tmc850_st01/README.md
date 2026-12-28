@@ -19,6 +19,9 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
 
 **Have a backup.** Nobody has run these on a real card yet; try them on a disk you can lose.
 
+**Not for tape drives yet (Windows).** Windows stands still while a drive keeps the driver waiting, and after 10 seconds the driver gives up and resets the SCSI
+bus. A tape that rewinds will meet that; a CD or disk that is slow to start may. Being fixed.
+
 ## Install
 
 **Windows 95**
