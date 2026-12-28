@@ -1,0 +1,147 @@
+{"Success":true,"RequestId":1511537285,"AgentBuild":"inboard-trayflash2","Path":"C:\\PDPROF.TXT","FileSize":3791,"Lines":146,"Matched":146,"Returned":146,"Truncated":false,"LongLinesCut":false,"Text":"== atim8
+ plain area 300x200
+  cells 526 ms
+  cells again 518 ms
+  lines 32 ms
+ title area 600x120
+  cells 648 ms
+  cells again 714 ms
+  lines 30 ms
+  title 1681 ms
+  subtitle 0 ms
+  100 polygons of 45x50, one brush 357 ms
+  100 polygons, black 343 ms
+  100 brush selects 7 ms
+  100 rectangles 40x50 24 ms
+  1000 crossings worked out 0 ms
+== v2
+ plain area 300x200
+  cells 497 ms
+  cells again 483 ms
+  lines 34 ms
+ title area 600x120
+  cells 595 ms
+  cells again 558 ms
+  lines 30 ms
+  title 1332 ms
+  subtitle 0 ms
+  100 polygons of 45x50, one brush 361 ms
+  100 polygons, black 356 ms
+  100 brush selects 20 ms
+  100 rectangles 40x50 12 ms
+  1000 crossings worked out 0 ms
+  title font, measured 6 ms
+  first title text call 19 ms
+  10 title text calls 280 ms
+  10 title text calls clipped to 150x10 21 ms
+  title as a region 80 ms
+  region selected 25 ms
+  region filled, one rectangle 70 ms
+  region filled, 32 tiles 171 ms
+  cells inside the region 631 ms
+  lines inside the region 626 ms
+== v3
+ plain area 300x200
+  cells 497 ms
+  cells again 488 ms
+  cells worked out, not drawn 281 ms
+  lines 60 ms
+ title area 600x120
+  cells 617 ms
+  cells again 559 ms
+  cells worked out, not drawn 361 ms
+  lines 30 ms
+  title 1333 ms
+  subtitle 0 ms
+  100 polygons of 45x50, one brush 356 ms
+  100 polygons, black 354 ms
+  100 brush selects 6 ms
+  100 rectangles 40x50 14 ms
+  the same 100 in one call, 10 a row 186 ms
+  5000 runs of 14x1 899 ms
+  title font, measured 6 ms
+  first title text call 18 ms
+  10 title text calls 192 ms
+  10 title text calls clipped to 150x10 20 ms
+  title as a region 80 ms
+  region selected 25 ms
+  region filled, one rectangle 72 ms
+  region filled, 32 tiles 183 ms
+  cells inside the region 592 ms
+  lines inside the region 632 ms
+== v4
+  finding every cell 985 ms
+  12928 bytes kept
+ plain area 300x200
+  cells 324 ms
+  cells again 356 ms
+  cells worked out, not drawn 115 ms
+  lines 35 ms
+ title area 600x120
+  cells 316 ms
+  cells again 315 ms
+  cells worked out, not drawn 124 ms
+  lines 32 ms
+  title 199 ms
+  subtitle 0 ms
+  100 polygons of 45x50, one brush 278 ms
+  100 polygons, black 277 ms
+  100 brush selects 6 ms
+  100 rectangles 40x50 14 ms
+  the same 100 in one call, 10 a row 189 ms
+  5000 runs of 14x1 880 ms
+  title font, measured 6 ms
+  first title text call 19 ms
+  10 title text calls 279 ms
+  10 title text calls clipped to 150x10 35 ms
+== v5
+  finding every cell 1134 ms
+  12928 bytes kept
+ plain area 300x200
+  cells 227 ms
+  cells again 176 ms
+  cells worked out, not drawn 15 ms
+  lines 36 ms
+ title area 600x120
+  cells 294 ms
+  cells again 214 ms
+  cells worked out, not drawn 17 ms
+  lines 85 ms
+  title 228 ms
+  subtitle 0 ms
+  100 polygons of 45x50, one brush 376 ms
+  100 polygons, black 334 ms
+  100 brush selects 7 ms
+  100 rectangles 40x50 41 ms
+  the same 100 in one call, 10 a row 186 ms
+  5000 runs of 14x1 718 ms
+  title font, measured 6 ms
+  first title text call 19 ms
+  10 title text calls 191 ms
+  10 title text calls clipped to 150x10 20 ms
+== marks
+  finding every cell 1225 ms
+  12928 bytes kept
+ plain area 300x200
+  cells 286 ms
+  cells again 176 ms
+  cells worked out, not drawn 16 ms
+  lines 109 ms
+ title area 600x120
+  cells 217 ms
+  cells again 299 ms
+  cells worked out, not drawn 15 ms
+  lines 30 ms
+  title 184 ms
+  subtitle 0 ms
+  100 polygons of 45x50, one brush 354 ms
+  100 polygons, black 358 ms
+  100 brush selects 6 ms
+  100 rectangles 40x50 16 ms
+  the same 100 in one call, 10 a row 207 ms
+  5000 runs of 14x1 916 ms
+  title font, measured 7 ms
+  first title text call 18 ms
+  10 title text calls 192 ms
+  10 title text calls clipped to 150x10 20 ms
+"}

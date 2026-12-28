@@ -1,0 +1,13 @@
+{"Success":false,"AgentBuild":"inboard-trayflash2","Outcome":"Fault","Pid":null,"Name":"","WasRunning":false,"Processes":[],"Fault":{"Title":"Explorer","Message":"This program has performed an illegal operation and will be shut down.
+
+If the problem persists, contact the program vendor.","Details":"EXPLORER caused an invalid page fault in
+module ATIM8.DRV at 0004:000003ad.
+Registers:
+EAX=00003f9f CS=0307 EIP=000003ad EFLGS=00000297
+EBX=000013d1 SS=1f7f ESP=00008300 EBP=0000830c
+ECX=00000016 DS=0617 ESI=00004000 FS=0000
+EDX=00000100 ES=0377 EDI=0000167f GS=0377
+Bytes at CS:EIP:
+f3 a4 06 1f 8d 36 07 16 80 fa 03 74 09 8a 44 4e 
+Stack dump:
+02580377 000215d1 03770024 1216840f 3f880327 06140617 0000fb4a 00000181 000005f7 83b81d06 05af0e3f ffff0000 0102ffff 1d060000 0002333c 000000c8","Buttons":["Close","Details>>"],"Handle":312,"DialogPid":4291769929},"Dismissed":false,"WaitedMilliseconds":111}

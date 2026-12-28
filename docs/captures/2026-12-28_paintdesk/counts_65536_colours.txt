@@ -1,0 +1,107 @@
+{"Success":true,"RequestId":1809576095,"AgentBuild":"inboard-trayflash2","Path":"C:\\PDCOUNT.TXT","FileSize":3280,"Lines":106,"Matched":106,"Returned":106,"Truncated":false,"LongLinesCut":false,"Text":"== plain-desktop: 10 s, CPU mean 6% most 15%
+== painted-idle: 10 s, CPU mean 7% most 13%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== palette-program-v1: 30 s, CPU mean 31% most 100%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== idle-after-palette-v1: 10 s, CPU mean 5% most 29%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== control-forced-repaint: 8 s, CPU mean 100% most 100%
+  erase: 10
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+       74 ms erase wp 0  300,340-600,540
+     1078 ms erase wp 0  300,340-600,540
+     2011 ms erase wp 0  300,340-600,540
+     3029 ms erase wp 0  300,340-600,350
+     3269 ms erase wp 0  300,340-600,350
+     3426 ms erase wp 0  300,340-600,350
+     3579 ms erase wp 0  300,340-600,350
+     3800 ms erase wp 0  300,340-600,350
+     3962 ms erase wp 0  100,160-700,280
+     6539 ms erase wp 0  100,160-700,280
+== pal-v2: 30 s, CPU mean 62% most 100%
+  erase: 2
+  WM_PALETTECHANGED: 3
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 2
+     1382 ms WM_PALETTECHANGED wp 110  0,0-0,0
+     1629 ms our invalidate wp 64  0,0-0,0
+     1629 ms erase wp 0  0,0-800,572
+    13359 ms WM_PALETTECHANGED wp 110  0,0-0,0
+    13597 ms our invalidate wp 64  0,0-0,0
+    13597 ms WM_PALETTECHANGED wp 80  0,0-0,0
+    13660 ms erase wp 0  0,0-800,572
+== idle-after-pal-v2: 10 s, CPU mean 25% most 38%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== quiet-painted: 10 s, CPU mean 3% most 11%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== quiet-plain: 10 s, CPU mean 3% most 11%
+== F1-idle: 10 s, CPU mean 4% most 13%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== F2-palette-program: 25 s, CPU mean 25% most 100%
+  erase: 2
+  WM_PALETTECHANGED: 3
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 2
+     1287 ms WM_PALETTECHANGED wp 11C  0,0-0,0
+     1618 ms our invalidate wp 53  0,0-0,0
+     1754 ms erase wp 0  0,0-800,572
+    11526 ms WM_PALETTECHANGED wp 11C  0,0-0,0
+    11673 ms our invalidate wp 53  0,0-0,0
+    11752 ms WM_PALETTECHANGED wp 80  0,0-0,0
+    11834 ms erase wp 0  0,0-800,572
+== F3-idle-after-palette: 10 s, CPU mean 4% most 11%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== F4-drag: 25 s, CPU mean 8% most 52%
+  erase: 2
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 1
+  our invalidate: 0
+     1717 ms WM_QUERYNEWPALETTE wp 0  0,0-0,0
+     2163 ms erase wp 0  4,0-70,53
+     2795 ms erase wp 0  13,75-61,128
+== F5-idle-after-drag: 10 s, CPU mean 3% most 12%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== F6-window-drag: 20 s, CPU mean 19% most 100%
+  erase: 2
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+     1849 ms erase wp 0  4,0-70,128
+     3679 ms erase wp 0  0,2-668,477
+== F7-idle-60s: 60 s, CPU mean 5% most 44%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+== G1-idle-60s-16bit: 60 s, CPU mean 3% most 10%
+  erase: 0
+  WM_PALETTECHANGED: 0
+  WM_QUERYNEWPALETTE: 0
+  our invalidate: 0
+"}

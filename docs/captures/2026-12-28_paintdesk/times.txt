@@ -1,0 +1,46 @@
+{"Success":true,"RequestId":604062894,"AgentBuild":"inboard-trayflash2","Path":"C:\\PDTIME.TXT","FileSize":1389,"Lines":45,"Matched":45,"Returned":45,"Truncated":false,"LongLinesCut":false,"Text":"== plain8
+plain 300x200  6 4 4 4 4
+edge  300x10   21 4 4 4 4
+title 600x120  4 5 4 4 4
+whole screen   84 47 46 47 78
+== painted8_v1
+plain 300x200  966 951 940 980 1009
+edge  300x10   220 154 151 219 156
+title 600x120  2562 2562 2604 2573 2538
+whole screen   6697 6634 6613 6704 6590
+== control
+plain 300x200  976 965 1006 999 1010
+edge  300x10   208 190 155 185 195
+title 600x120  2578 2565 2640 2605 2572
+whole screen   7164 7020 6991 7111 6951
+== painted8_v5
+plain 300x200  400 439 462 445 440
+edge  300x10   90 50 50 50 51
+title 600x120  545 641 512 614 575
+whole screen   2571 2596 2595 2522 2568
+== painted8_v6
+plain 300x200  265 268 238 299 251
+edge  300x10   133 57 52 122 50
+title 600x120  450 550 516 586 449
+whole screen   2053 2020 1991 2054 1988
+== taskbar-check
+plain 300x200  263 287 229 299 263
+edge  300x10   49 49 48 49 50
+title 600x120  502 481 516 593 501
+whole screen   2022 1843 1841 1897 1818
+== wallpaper8
+plain 300x200  38 20 55 61 20
+edge  300x10   7 7 7 7 7
+title 600x120  23 23 26 27 28
+whole screen   435 414 390 435 363
+== leak
+plain 300x200  273 258 265 226 305
+edge  300x10   48 48 47 82 88
+title 600x120  461 488 499 461 467
+whole screen   1915 1823 1820 1821 1820
+== leak
+plain 300x200  260 272 289 265 266
+edge  300x10   88 48 47 49 48
+title 600x120  458 467 595 427 457
+whole screen   1829 1820 1820 1820 1843
+"}

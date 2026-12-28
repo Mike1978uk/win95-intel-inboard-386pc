@@ -1,0 +1,138 @@
+== plain8
+plain 300x200  6 4 4 4 4
+edge  300x10   21 4 4 4 4
+title 600x120  4 5 4 4 4
+whole screen   84 47 46 47 78
+== painted8_v1
+plain 300x200  966 951 940 980 1009
+edge  300x10   220 154 151 219 156
+title 600x120  2562 2562 2604 2573 2538
+whole screen   6697 6634 6613 6704 6590
+== control
+plain 300x200  976 965 1006 999 1010
+edge  300x10   208 190 155 185 195
+title 600x120  2578 2565 2640 2605 2572
+whole screen   7164 7020 6991 7111 6951
+== painted8_v5
+plain 300x200  400 439 462 445 440
+edge  300x10   90 50 50 50 51
+title 600x120  545 641 512 614 575
+whole screen   2571 2596 2595 2522 2568
+== painted8_v6
+plain 300x200  265 268 238 299 251
+edge  300x10   133 57 52 122 50
+title 600x120  450 550 516 586 449
+whole screen   2053 2020 1991 2054 1988
+== taskbar-check
+plain 300x200  263 287 229 299 263
+edge  300x10   49 49 48 49 50
+title 600x120  502 481 516 593 501
+whole screen   2022 1843 1841 1897 1818
+== wallpaper8
+plain 300x200  38 20 55 61 20
+edge  300x10   7 7 7 7 7
+title 600x120  23 23 26 27 28
+whole screen   435 414 390 435 363
+== leak
+plain 300x200  273 258 265 226 305
+edge  300x10   48 48 47 82 88
+title 600x120  461 488 499 461 467
+whole screen   1915 1823 1820 1821 1820
+== leak
+plain 300x200  260 272 289 265 266
+edge  300x10   88 48 47 49 48
+title 600x120  458 467 595 427 457
+whole screen   1829 1820 1820 1820 1843
+== painted16, 16 bits a pixel
+plain 300x200  14814 2595 2417 2416 2452
+edge  300x10   142 140 144 194 143
+title 600x120  6181 6065 6162 6056== strip32, 16 bits a pixel
+plain 300x200  3826 867
+edge  300x10   124 67
+title 600x120  1444 1053
+whole screen   5249 3950
+== strip64, 16 bits a pixel
+plain 300x200  2090 558
+edge  300x10   102 74
+title 600x120  1061 897
+whole screen   4120 3319
+== strip150, 16 bits a pixel
+plain 300x200  1152 581
+edge  300x10   75 75
+title 600x120  1255 844
+whole screen   4510 3541
+== wallpaper16, 16 bits a pixel
+plain 300x200  1481 646
+edge  300x10   42 11
+title 600x120  1349 135
+whole screen   5385 2613
+== direct8, 8 bits a pixel
+plain 300x200  277 224
+edge  300x10   78 84
+title 600x120  435 523
+whole screen   2129 1970
+== strip64-8, 8 bits a pixel
+plain 300x200  447 462
+edge  300x10   105 65
+title 600x120  768 920
+whole screen   3277 2958
+== dib-strip64-8, 8 bits a pixel
+plain 300x200  565 663
+edge  300x10   217 81
+title 600x120  894 1126
+whole screen   3601 3568
+== taken1, 8 bits a pixel
+plain 300x200  1456 329
+edge  300x10   64 121
+title 600x120  1033 1116
+whole screen   4006 3806
+== taken2, 8 bits a pixel
+plain 300x200  326 407
+edge  300x10   62 113
+title 600x120  1347 999
+whole screen   3982 3965
+== taken3, 8 bits a pixel
+plain 300x200  333 422
+edge  300x10   59 233
+title 600x120  1045 1131
+whole screen   3938 3913
+== taken4, 8 bits a pixel
+plain 300x200  905 316
+edge  300x10   227 65
+title 600x120  1041 997
+whole screen   3920 3744
+== taken5, 8 bits a pixel
+plain 300x200  317 423
+edge  300x10   71 233
+title 600x120  981 1118
+whole screen   3909 3946
+== taken6, 8 bits a pixel
+plain 300x200  317 407
+edge  300x10   62 114
+title 600x120  1122 1090
+whole screen   3963 3911
+== by way of a card bitmap, 8 bits a pixel
+plain 300x200  614 605
+edge  300x10   289 92
+title 600x120  1017 1024
+whole screen   4005 3763
+== old-route, 8 bits a pixel
+plain 300x200  557 568
+edge  300x10   123 82
+title 600x120  919 1131
+whole screen   3815 3667
+== old-route, 8 bits a pixel
+plain 300x200  482 566
+edge  300x10   82 81
+title 600x120  1031 928
+whole screen   3811 3730
+== new-route, 8 bits a pixel
+plain 300x200  614 671
+edge  300x10   211 96
+title 600x120  979 1060
+whole screen   3870 3766
+== new-route, 8 bits a pixel
+plain 300x200  612 595
+edge  300x10   264 97
+title 600x120  947 1091
+whole screen   3887 3752
