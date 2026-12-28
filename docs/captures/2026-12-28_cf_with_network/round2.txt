@@ -1,0 +1,13 @@
+13:01:01  10 s  cpu   9 %  quiet 10
+CF test file 4194304 bytes
+CF alone: 312 KB/s
+CF alone: 306 KB/s
+CF alone: 314 KB/s
+network, CF busy: to 5160 11 KB/s, from 5160 28 KB/s, same True
+network, CF busy: to 5160 28 KB/s, from 5160 24 KB/s, same True
+network, CF busy: to 5160 24 KB/s, from 5160 26 KB/s, same True
+network, CF busy: to 5160 27 KB/s, from 5160 29 KB/s, same True
+network, CF busy: to 5160 23 KB/s, from 5160 26 KB/s, same True
+network, CF busy: to 5160 25 KB/s, from 5160 31 KB/s, same True
+network, CF busy: to 5160 23 KB/s, from 5160 28 KB/s, same True
+network, CF busy: to 5160 27 KB/s, from 5160 22 KB/s, same True

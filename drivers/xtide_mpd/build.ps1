@@ -53,6 +53,10 @@ param(
     # 17 covers 64 KB of 4 KB pages. See docs/bus_optimisation_plan.md B1.
     [int] $PhysBreaks = 0,
 
+    # Largest request in KB, 0 for the default 64. For tests only: below 64 Windows
+    # deadlocks while starting (docs/ios_guide_port_driver_extracts.md, section 5).
+    [ValidateSet(0, 8, 16, 32, 64)] [int] $MaxKB = 0,
+
     # rep insb / rep outsb for the 512-byte data phase instead of a five
     # instruction per byte loop. Removes core cycles, not bus cycles.
     [switch] $FastXfer,
@@ -122,6 +126,7 @@ if ($Base -ne 0)    { $defs += ("-DXT_FORCE_BASE=0{0:X}h" -f $Base) }
 if ($ClaimRange)    { $defs += '-DXT_CLAIM_RANGE' }
 if ($PollBackoff)   { $defs += '-DXT_POLL_BACKOFF' }
 if ($PhysBreaks -ne 0) { $defs += "-DXT_PHYS_BREAKS=$PhysBreaks" }
+if ($MaxKB -ne 0)   { $defs += "-DXT_MAX_XFER=$($MaxKB * 1024)" }
 if ($FastXfer)      { $defs += '-DXT_FAST_XFER' }
 if ($WaitFirst)     { $defs += '-DXT_WAIT_FIRST' }
 if ($YieldCommit)   { $defs += '-DXT_YIELD_COMMIT' }

@@ -310,6 +310,9 @@ not apply here. Verified, not assumed.
 > circumstances this can lead to an attempt to reenter VMM's memory manager, which causes a
 > deadlock.** The recommended corrective action is to set `MaximumTransferLength` to 64K or larger.
 
+**Seen 2026-12-28:** the XT-IDE miniport with the limit at 16 KB stops Windows at the mouse pointer, 2 of 2 starts in the bed; at 64 KB it
+starts ([capture](captures/2026-12-28_cf_with_network/README.md)). Do not lower it.
+
 Worth recording because our wedge *is* inside ring-0 VMM, so this reads like a hit. **It is not.**
 `XTIDE_ConfigDcb` already sets `DCB_max_xfer_len` to 65536, which meets the stated bar. Written down
 so nobody re-derives it as a lead. (`ESDI_506` uses `0FFFFFFFFh`.)

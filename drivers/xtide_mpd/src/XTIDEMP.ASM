@@ -105,7 +105,9 @@ XT_SECTOR_SIZE		equ	512
 
 ;  64 KB. XTIDE_XferRun already chunks at 128 sectors per taskfile command, so
 ;  this is the transfer SCSIPORT may hand us in one SRB, not the ATA limit.
+ifndef XT_MAX_XFER
 XT_MAX_XFER		equ	65536
+endif
 
 ;  How many physically discontiguous chunks SCSIPORT may hand us in one SRB.
 ;  Zero means the buffer must be one physical run, which caps a request at a
