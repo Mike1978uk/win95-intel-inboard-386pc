@@ -8713,3 +8713,13 @@ met, so nothing improved.
 - **Test the shipped condition too**, and count how often it fires.
 - **Do not trigger on activity from the thing being starved**: a network held off the bus cannot announce itself.
 - Evidence: `docs/captures/2026-12-24_split_reads_5160/` (cause inferred from command times, not traced).
+
+## Technique 164: repeat a recovery past every fixed count, and by hand
+
+The BlueSCSI recovered from four USB restarts and hung at the fifth: each start claimed a spin lock and never freed it.
+Commanded resets passed; pulling the plug found this and two more faults.
+
+- **Repeat a restart or re-plug at least ten times in one power-up**, and list what each pass claims (locks, timers, buffers, handles).
+- **Prove each command acted** from the device's own log before counting it: an old tool can ignore a new option and report nothing.
+- **Do it the untidy way too**: pull the plug, cut the power, with sound playing.
+- Evidence: `docs/captures/2026-12-27_dock_tests/`.
