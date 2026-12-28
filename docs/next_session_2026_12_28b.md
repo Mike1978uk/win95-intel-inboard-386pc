@@ -27,7 +27,7 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 - **Our own drivers for both are out:** `dist/tmc850_st01/`, DOS (`TMCASPI.SYS`) and Windows 95 (`TMCX.MPD`). 86Box only; tests in
   `docs/captures/2026-12-28_tmcaspi/` and `docs/captures/2026-12-28_tmcx/`. **Second version out the same evening:** slow
   drives no longer freeze Windows (`docs/captures/2026-12-28_tmcx_slow_drives/`). DOS driver runs on Simon's real card (`docs/captures/2026-12-28_simon_tmcaspi/`);
-  reply drafted, owner to approve (`docs/draft_simon_2026_12_28b.md`). Next: the Windows driver on a real card.
+  reply sent. Next: the Windows driver on a real card.
 - Beds: `vm_st01w` (ST01, agent port 9874, our driver installed, test CD on ID 2), `vm_tmcw` (TMC-850M, port 9876, our driver under the
   name `ST01.MPD`). `vm_tmcfinal` was stopped without a Windows shutdown.
 - **T130B drivers, long messages:** fault confirmed and fixed in both (`docs/captures/2026-12-28_t130b_long_message/`), 86Box only. Next: `T130X.MPD`
@@ -59,9 +59,9 @@ Offered to 86Box 12-28 and all merged the same day (IRQ 9 into `master`, the car
 
 ## Late evening, 12-28
 
-- **DaynaPORT for 86Box:** ready; waits for the owner's yes to `docs/draft_86box_daynaport_2026_12_28.md`, then push `daynaport-pr` and open it.
-- **Simon:** reply waits for the owner (`docs/draft_simon_2026_12_28b.md`, local file).
-- **VOGONS rule 9: say that AI was used.** The owner added it to the drivers thread (t=113592). Our older thread (t=112093) has not been checked for it.
+- **DaynaPORT for 86Box:** open as [#10619](https://github.com/86Box/86Box/pull/10619) (12-28).
+- **Simon:** reply sent 12-28. Next from Simon: the Windows driver on the real card.
+- **VOGONS rule 9: say that AI was used.** The owner added it to the drivers thread (t=113592). Our older thread (t=112093) says it in later posts, not on page 1.
 - **T130B long-message fix:** needs the 5160 with the owner about; then publish both drivers.
 - Plain 86Box stops Windows with `T130X.MPD`; use our fork for T130B work.
 - Test machines `vm_extmsg_*`, `vm_tmcslow`, `vm_dayna` and `86box_tmcslow/` are mine, kept for the T130B publish, then delete (their `roms` are links into `vm_tmcw`).

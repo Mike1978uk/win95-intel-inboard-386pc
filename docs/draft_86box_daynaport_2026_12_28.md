@@ -1,4 +1,6 @@
-# Draft: DaynaPORT for 86Box (branch `daynaport-pr`, base `version/next`), owner to approve
+# Draft: DaynaPORT for 86Box (branch `daynaport-pr`, base `version/next`): approved and opened as #10619
+
+Left out when posted: the paragraph on `version/next` not building; #10618 was merged before we posted.
 
 Title: `Network: Add the Dayna DaynaPORT SCSI/Link`
 
