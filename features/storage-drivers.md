@@ -77,6 +77,15 @@ Trantor's DOS driver (`MA13B.SYS`) serves disks well but sees only LUN 0, and ha
 
 Not tested: a real 8088 machine, DOS programs other than the packet driver and the test program. [README](../dist/t130b_aspi/README.md).
 
+### Future Domain TMC-850 and Seagate ST01 cards
+
+Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor asked about for mkarcher. Both are now in 86Box ([upstream list](upstream.md#86box)).
+
+- DOS: `TMCASPI.SYS`, one driver for both, for CD-ROM drives and other devices the card's BIOS does not run ([README](../drivers/tmc_aspi/README.md)).
+- Windows 95: the TMC-850 has Microsoft's own driver. For the ST01, `ST01MAKE.EXE` makes one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
+
+Tested in 86Box. Neither has run on a real card yet.
+
 ### LS-120 SuperDisk ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))
 
 The vendor's Windows 95 driver probes ports that alias onto the interrupt controller on an XT bus, and the keyboard dies. The fix is to move the driver's switches into the install file so they apply before anyone has to type them ([README](../dist/ls120_vendor/README.md)). One patched byte skips an empty second-device probe: driver start-up went from about 49 s to about 6 s (113 ticks against 891-897).
@@ -105,6 +114,7 @@ Numbers are quoted above beside each piece, each with its source.
 - `T130X.MPD`: [`dist/daynaport/`](../dist/daynaport/README.md).
 - LS-120: [`dist/ls120_vendor/`](../dist/ls120_vendor/README.md).
 - DOS SCSI driver: [`dist/t130b_aspi/`](../dist/t130b_aspi/README.md).
+- TMC-850 and Seagate ST01: [`drivers/tmc_aspi/`](../drivers/tmc_aspi/README.md) (DOS), [`drivers/st01/`](../drivers/st01/README.md) (Windows 95).
 - SCSI cache reader: [`dist/scsicache/`](../dist/scsicache/README.md).
 
 ## How it was done

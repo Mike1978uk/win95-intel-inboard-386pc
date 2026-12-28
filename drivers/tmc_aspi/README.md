@@ -1,0 +1,55 @@
+# DOS SCSI driver for Future Domain TMC-850 and Seagate ST01/ST02 cards (`TMCASPI.SYS`)
+
+**Made by:** Ours, 8086 assembly. Facts about the chips come from [our notes on the TMC-950](../../docs/future_domain_tmc950_2026_12_24.md) and
+[on the ST01](../../docs/seagate_st01_research_2026_12_28.md), which list their sources, and from @Vortex286 and @Disruptor on
+[VOGONS](https://www.vogons.org/viewtopic.php?p=1465088#p1465088).
+**Status:** Works in 86Box with both cards on an 8088 PC (12-28). **Not tried on a real card.**
+
+The BIOS on these cards runs hard disks. This adds everything else: CD-ROM drives, network adapters and other devices, for DOS programs that use
+the standard ASPI interface. It runs on an 8088 and takes 2.4 KB of memory.
+
+[TMCASPI.SYS](TMCASPI.SYS) · [TMCTEST.EXE](TMCTEST.EXE)
+
+## Install
+
+1. Copy `TMCASPI.SYS` to `C:\`.
+2. In `CONFIG.SYS`:
+   ```
+   DEVICE=C:\TMCASPI.SYS             finds the card itself
+   DEVICE=C:\TMCASPI.SYS /S:CA00     or: the card's address
+   ```
+   If EMM386 is used, exclude the card's memory there (`X=CA00-CBFF`).
+3. Restart. It names the card it found and its address.
+
+**Not for a start that goes on to Windows 95**: Windows then runs its SCSI disks through DOS. Load it in a DOS-only entry of the start-up menu.
+For Windows use its own driver (TMC-850) or [ours for the ST01](../st01/README.md).
+
+## Try it
+
+`TMCTEST 1` lists the devices, then reads 512 KB from the disk on ID 1 two ways and compares them. It writes nothing.
+`TMCTEST 1 /WRITE` also writes to the last 256 KB of that disk, checks it, and puts back what was there: use it only on a disk you can lose.
+
+## How it works
+
+- Every byte waits for the drive, except in the middle of each 512-byte block of a disk read, where the card itself holds the PC until the byte is there.
+- The card does that for about 13 us only. If a drive pauses longer, bytes are left over at the end: the driver then reads again, waiting for every byte,
+  and does so for that drive from then on.
+- Writes always wait, as a slip there would reach the disk.
+- While the card's BIOS is in a disk call, ASPI calls are refused as "busy", so a program running from the timer cannot disturb it.
+- No interrupt or DMA is used.
+
+## Tested
+
+86Box, IBM XT with a 10 MHz 8088, DOS 6.22, one SCSI disk and one CD-ROM drive ([results](../../docs/captures/2026-12-28_tmcaspi/README.md)):
+
+| Card | Read | Read, waiting for every byte | Write | Data |
+|---|---|---|---|---|
+| Seagate ST01 | 245 KB/s | 32 KB/s | 62 KB/s | right |
+| TMC-850M | 238 KB/s | 32 KB/s | 64 KB/s | right |
+| TMC-850M, PC started from its own SCSI disk | 238 KB/s | 32 KB/s | 63 KB/s | right |
+| TMC-850M made to lose bytes on purpose | 31 KB/s | 32 KB/s | 63 KB/s | right |
+
+The last row is the driver finding lost bytes and reading again. A real card and drive will give other speeds.
+Not tested: a real card, a 4.77 MHz PC, a network adapter, a CD-ROM driver on top, EMM386.
+
+Build: [`build.ps1`](build.ps1) (Open Watcom). Source: [driver](TMCASPI.ASM), [test program](TMCTEST.C).

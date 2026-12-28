@@ -1,0 +1,39 @@
+diff --git a/src/scsi/scsi_tmc950.c b/src/scsi/scsi_tmc950.c
+index 4151f179a..f887fe3dc 100644
+--- a/src/scsi/scsi_tmc950.c
++++ b/src/scsi/scsi_tmc950.c
+@@ -78,6 +78,7 @@ typedef struct tmc950_t {
+     uint8_t ctrl;
+     uint8_t data;
+     uint8_t arb_done;
++    uint8_t stat_seen;
+ 
+     pc_timer_t latency_timer;
+ 
+@@ -179,8 +180,10 @@ tmc950_status(tmc950_t *dev)
+         ret |= STAT_IO;
+     if (bus & BUS_CD)
+         ret |= STAT_CD;
+-    if (bus & BUS_REQ)
++    if (bus & BUS_REQ) {
+         ret |= STAT_REQ;
++        dev->stat_seen = 1;
++    }
+     if ((bus & BUS_SEL) || (dev->ctrl & CTRL_SEL))
+         ret |= STAT_SEL;
+ 
+@@ -224,6 +227,14 @@ tmc950_data_read(tmc950_t *dev)
+     uint8_t     ret;
+ 
+     if ((scsi_bus->bus_out & BUS_IO) && !(scsi_bus->bus_out & BUS_SEL)) {
++        /* TEST ONLY: TMC_STALL=n, the target is not ready on every n-th data read. */
++        static int stall_n = -1, stall_c = 0;
++
++        if (stall_n < 0)
++            stall_n = getenv("TMC_STALL") ? atoi(getenv("TMC_STALL")) : 0;
++        if (stall_n && (scsi_bus->bus_phase == SCSI_PHASE_DATA_IN) && !dev->stat_seen && (++stall_c % stall_n == 0))
++            return 0xee;
++        dev->stat_seen = 0;
+         if (tmc950_wait_req(dev)) {
+             ret = BUS_GETDATA(scsi_bus->bus_out);
+             tmc950_ack(dev);

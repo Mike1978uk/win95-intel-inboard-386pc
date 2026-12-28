@@ -238,6 +238,9 @@ vm_tmcfinal/
 vm_irq2/
 vm_irqchk_*/
 vm_tmcg_*/
+vm_st01at/
+vm_st01mk/
+vm_aspi_*/
 vm_st01w/
 vm_simon5150/
 vm_vpicdbuf/
