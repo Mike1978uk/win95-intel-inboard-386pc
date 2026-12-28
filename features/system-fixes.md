@@ -5,7 +5,8 @@ Last checked against the work: 2026-12-27
 Windows 95 was written for AT-class PCs. These are the files that make it run on an IBM PC/XT with an
 Intel Inboard 386/PC: most are a few bytes changed in one of Microsoft's own drivers, a few are small
 programs of our own. Each entry says who made the file, what it does, how to install it, and links the download.
-Checksums and the byte-level detail of every patch: [FIXES.md](../FIXES.md).
+Byte-level detail of each patch: [FIXES.md](../FIXES.md). Checksums are there too, except those under
+[Checksums](#checksums) below.
 
 **Before you start.** Setup combines the keyboard, interrupt and DMA drivers into one file,
 `VMM32.VXD`. After that, copying a single driver into place is silently ignored. On an installed
@@ -213,6 +214,17 @@ The card cannot filter multicast frames, so stock Windows takes every one on the
 8-bit bus. One byte stops that. Copy over `C:\WINDOWS\SYSTEM\ELNK3.VXD` after the card is installed,
 and reboot. Tested on the real machine.
 **[Download ELNK3_NOMCAST.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/post-install-fixes/ELNK3_NOMCAST.VXD)**
+
+## Checksums
+
+| File | md5 |
+|---|---|
+| `VKD_CUSTOM_INT09FIX_v2.VXD` | `a79bf2bbadfbc2f7438078805f61ca62` |
+| `KEYBOARD_INBOARD.DRV` | `f9451d439d90f5efe21d22e4c3a13750` |
+| `LPT_INBOARD.VXD` | `cbbd4bcf25374ab543c5a37676a90f3c` |
+| `QIC117_INBOARD.VXD` | `aef4cc4bfd8e796239639ca743d77134` |
+| `IVT68FIX.COM` | `8c313abc0477a3e200ee55aede5e56bc` |
+| `WAIT86.COM` | `978f7dcc5df8fff6e5e5f4d84b6c933d` |
 
 ## How two of the fixes work
 

@@ -3,6 +3,8 @@
 Our changes to [BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) for the 5160's DaynaPORT, Wi-Fi and
 hosted LUNs. Target `Pico_2_DaynaPORT` (Pico 2 W).
 
+The ordered list, TinyUSB patches and build settings of the published build: [`BUILDING.md`](BUILDING.md).
+
 Apply in order to upstream `main` at `14cf3498`:
 
 1. `git am 0001-*.patch ... 0009-*.patch`

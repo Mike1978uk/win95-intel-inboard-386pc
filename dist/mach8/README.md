@@ -38,6 +38,8 @@ Notes:
 1. From Windows: double-click `ATIM8.REG` (puts ATI's driver back) and restart.
 2. If Windows will not start: boot to the command prompt (F8, "Command prompt only"), copy `ATIM8.REG` to
    `C:\` and run `REGEDIT C:\ATIM8.REG`, then restart.
+3. If you did step 6 of Install: delete `M8FINE.EXE` from `C:\WINDOWS\Start Menu\Programs\StartUp`, restart, then
+   delete `C:\WINDOWS\SYSTEM\M8FINE.VXD`. (Not tested.)
 
 ## Files
 
@@ -59,7 +61,8 @@ committed when the card ran it (`docs/captures/2026-12-03_x52_card/README.md`); 
 so its hash is of the card's copy.
 `M8FINE.EXE` and `M8FINE.VXD` are built from `tools/fb16test/M8FINE.C` and `M8FINEV.ASM` (`build_fine.ps1`), in the
 same commit; on the 5160 since 2026-12-20. A rebuild of the EXE differs only in the PE link time (2 bytes at 88h). `M8DD32.DLL` has run on the 5160 since 2026-12-03 (boot 586). Source licence
-GPL-3.0-or-later; the driver frame is from boxv9x / vmdisp9x (MIT, `drivers/mach8_display/src/LICENSE-MIT.txt`).
+GPL-3.0-or-later ([`COPYING-GPL3.txt`](COPYING-GPL3.txt)); the driver frame is from boxv9x / vmdisp9x, MIT
+([`LICENSE-MIT.txt`](LICENSE-MIT.txt)).
 
 Since the 2026-12-01 build (`1bf7109`):
 

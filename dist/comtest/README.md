@@ -29,7 +29,7 @@ Delete the file.
 |---|---|---|
 | `COMTEST.EXE` | 5120 | `c2fd2edd42c1dba6dee270e7a8df1692` |
 
-Source: `drivers/daynaport/comtest.c` (mingw32, no C library).
+Source: `drivers/daynaport/comtest.c` (mingw32, no C library). The build command is not recorded.
 
 ## How it was tested
 

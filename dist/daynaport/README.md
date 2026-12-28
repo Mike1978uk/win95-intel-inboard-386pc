@@ -14,6 +14,16 @@ the Future Domain/Trantor T130B card, with WiFi to the LAN. Written for an IBM 5
 
 Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md).
 
+## Licence and Source
+
+The firmware (`.uf2`, `.bin`) is [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2), GPL-3, with our changes:
+[`COPYING-GPL3.txt`](COPYING-GPL3.txt). The libraries built into it keep their own licences:
+[`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
+
+Source: upstream `main` at `14cf3498`, the merge of [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464)
+(`22c061d2`) and patches 0001-0095 in [`bluescsi/firmware/`](../../bluescsi/firmware/). Build recipe, with the SDK,
+compiler, options and TinyUSB patches: [`BUILDING.md`](../../bluescsi/firmware/BUILDING.md).
+
 ## Requirements
 
 - BlueSCSI v2 on a Pico 2 W. Other boards were not built.
@@ -45,7 +55,8 @@ Notes:
   `docs/captures/2026-12-05_daynanet_card/reinstall.reg` and the device name differs per machine. Add New
   Hardware or Update Driver were not tried. Details: `docs/captures/2026-12-05_daynanet_card/README.md`.
 - **Next updates from Windows:** the tray icon's "Update BlueSCSI..." picks a firmware file, shows the version you have and the one
-  in the file, sends it (about two minutes), and the BlueSCSI checks it before anything changes. Then it asks to restart the BlueSCSI: about half a
+  in the file, sends it, and the BlueSCSI checks it before anything changes (`TBGET -flash` sends the same way and took 11 s for 997,240 bytes
+  on 2026-12-24, [capture](../../docs/captures/2026-12-24_dock_sound_4k/README.md); the tray was not timed). Then it asks to restart the BlueSCSI: about half a
   minute without its drives and network. If Windows runs from a BlueSCSI drive, choose No, shut down and switch off and on.
 - By command, with the Toolbox enabled: `TBGET 1 5 -flash C:\FW.BIN`, then `TBGET 1 5 -reboot`; from DOS, `TBGETD`
   ([`dist/tbget/`](../tbget/)).
@@ -60,7 +71,9 @@ Notes:
 2. Restore the registry export taken before the install (the card's was `C:\DAYNA\BEFORE.REG`), then delete the
    `Net\0000` key.
 3. Re-enable the 3C509B.
-4. A BlueSCSI running stock firmware needs no rollback; BOOTSEL flashes anything back.
+4. If you added the tray icon: delete the `DNTRAY` value under
+   `HKLM\Software\Microsoft\Windows\CurrentVersion\Run`, restart, then delete `C:\DAYNA\DNTRAY.EXE`. (Not tested.)
+5. A BlueSCSI running stock firmware needs no rollback; BOOTSEL flashes anything back.
 
 ## Keeping another network card
 

@@ -6,6 +6,14 @@ results quoted are from runs on that machine.
 Programs written or changed to show what the ATI Mach8 (Graphics Ultra) does under DirectX and from
 DOS. All need an ATI Mach8 card. The DOS ones also need a 387 FPU or a 486 with one built in.
 
+## Install
+
+Copy the `.EXE` files to any folder. The ones run under Windows need the Mach8 driver first.
+
+## Remove
+
+Delete the files, and the `.TXT` result files they wrote. (Not tested.)
+
 ## From DOS (DirectXT)
 
 Run from a plain DOS prompt: restart in MS-DOS mode, or boot to "Command prompt only". Not from a DOS
@@ -62,8 +70,20 @@ copy also has its frame-rate text turned off (the byte at file offset 0xCA48 set
 
 Sources: [`tools/dos3d/`](../../tools/dos3d/) (`m8show.c`, `m8cube32.c`, `m8dtest.c`, build with
 `BUILD.BAT`), [`tools/m8d3dtest/M8D3DF.C`](../../tools/m8d3dtest/M8D3DF.C),
-[`tools/m8ddbench/M8DDB.C`](../../tools/m8ddbench/M8DDB.C). `M8SHOW`, `M8DTEST` and `M8DDB` on the
+[`tools/m8ddbench/M8DDB.C`](../../tools/m8ddbench/M8DDB.C). Build commands, from the source headers
+(Open Watcom; `<watcom>` is its folder):
+
+```
+wcl386 -q -bt=nt -l=nt_win -ox -i=<watcom>h -i=<watcom>h\nt -i=<watcom>h\nt\directx -fe=M8D3DF.EXE M8D3DF.C ddraw.lib
+wcl386 -q -bt=nt -l=nt_win -ox -fe=M8DDB.EXE M8DDB.C advapi32.lib winmm.lib
+```
+
+`M8SHOW`, `M8DTEST` and `M8DDB` on the
 card are older builds than the sources in the repo; the files here are the card's. The card's run log
 of `M8SHOW`: [`M8SHOW.TXT`](../../docs/captures/2026-12-06_demos_card/M8SHOW.TXT).
 
-Licence: GPL-3.0-or-later, as the Mach8 driver.
+Licence: GPL-3.0-or-later, as the Mach8 driver ([`COPYING-GPL3.txt`](COPYING-GPL3.txt)).
+
+`M8SHOW.EXE`, `M8CUBE32.EXE` and `M8DTEST.EXE` have the DOS/32A extender bound in. This product uses DOS/32 Advanced
+DOS Extender technology. Its licence: [`DOS32A-LICENSE.txt`](DOS32A-LICENSE.txt), from
+<https://github.com/amindlost/dos32a/blob/master/license>.

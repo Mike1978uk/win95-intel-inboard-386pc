@@ -15,9 +15,22 @@ entry on [Making Windows fit an XT](../../features/system-fixes.md).
 | [`scsiport_xt_dma/`](scsiport_xt_dma/README.md) | SCSI layer's DMA buffer |
 | `scripts/` | [Checking any other driver](#checking-any-other-driver) |
 
-**Made by:** Microsoft's files, patched by us. The audit scripts in `scripts/` are ours.
+**Made by:** Microsoft's files, patched by us; `ELNK3_NOMCAST.VXD` is 3Com's driver as shipped with Windows 95,
+patched by us. The audit scripts in `scripts/` are ours.
 **Status:** The Sound Blaster Pro fix is confirmed on real hardware (2026-08-24); the start-up stutter fix
 too (2026-12-01). `LPT_INBOARD.VXD` and `QIC117_INBOARD.VXD` are built and audited, not tested.
+
+## Checksums
+
+The sound files' are in their sections below.
+
+| File | md5 |
+|---|---|
+| `ELNK3_NOMCAST.VXD` | `73f85aeeb2a06e72b6a5aab605a8fa63` |
+| `HSFLOP_XTDMA.PDR` | `8e695d00c20c6e43084d91d8ed111c52` |
+| `HSFLOP_stock.PDR` | `b792b2818b452d3ddf74ae5c3c40db36` |
+| `LPT_INBOARD.VXD` | `cbbd4bcf25374ab543c5a37676a90f3c` |
+| `QIC117_INBOARD.VXD` | `aef4cc4bfd8e796239639ca743d77134` |
 
 ## Install
 

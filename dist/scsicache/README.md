@@ -29,4 +29,4 @@ Run `SCSICACH.EXE`; it writes `C:\SCSICACH.TXT`, one line per device. A device w
 page reports `no page 8` with its sense key and ASC.
 
 Source: [`tools/scsicache/scsicach.c`](../../tools/scsicache/scsicach.c), Open Watcom
-(`wcl386 -bt=nt -l=nt`). Example output from the 5160: `docs/captures/2026-10-21_scsicache/`.
+(`wcl386 -bt=nt -l=nt`; the full command line is not recorded). Example output from the 5160: `docs/captures/2026-10-21_scsicache/`.

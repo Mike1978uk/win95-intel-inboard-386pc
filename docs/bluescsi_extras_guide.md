@@ -114,7 +114,7 @@ Pico, so no ciphertext crosses the SCSI bus. Patches
 ## Install the firmware
 
 Flash `BlueSCSI_Pico_2_DaynaPORT.uf2` or `.bin` from [`dist/daynaport/`](../dist/daynaport/README.md)
-(patches 0001-0093, checksums in its `SHA256.TXT`). Patch order and upstream base:
+(patches 0001-0095, checksums in its `SHA256.TXT`). Patch order and upstream base:
 [`bluescsi/firmware/README.md`](../bluescsi/firmware/README.md).
 
 Two ways to flash:

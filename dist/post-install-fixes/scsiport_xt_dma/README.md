@@ -32,8 +32,14 @@ Silent wrong data.
 
 SCSIPORT also serves `XTIDEMP.MPD` (the boot disk) and `T130.MPD`. Constraining
 the buffer below 1 MB is correct for all of them on this machine, but `C:` is
-in the blast radius if anything is wrong. The stock file is kept on the card at
-`C:\SCSIPORT.ORG`; restore it from real-mode DOS.
+in the blast radius if anything is wrong.
+
+## Remove
+
+Copy your saved original back over `C:\WINDOWS\SYSTEM\IOSUBSYS\SCSIPORT.PDR` from real-mode DOS. (Not tested.)
+
+With no saved copy, the stock file is on the Windows 95 OSR1 CD, inside a cabinet; extract it with `EXTRACT`. Which
+cabinet holds it is not recorded here. The stock file patched has md5 `1e3dcdf03756be3e57df860b717230c8`.
 
 ⚠ **Loads on the real 5160, not yet proven correct.** This file (`3f85fa2b`) is what the card boots
 with, and the XT-CF write tests of 2026-10-11 ran on top of it; no test has yet sent SCSI DMA

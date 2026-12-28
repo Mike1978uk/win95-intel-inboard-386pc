@@ -28,11 +28,11 @@ costs a file copy, not the CPU configuration.
 
 | File | |
 |---|---|
-| `CTCHIP34.EXE` | the register editor, 61,762 bytes |
-| `IBM486.CFG` | its register map for this CPU — `486DLC3 (oder 486SLC2) IBMs Blue Lightning`, dated 1993-12-07 |
+| `CTCHIP34.EXE` | the register editor, 61,762 bytes, md5 `309464710e1b3a7a58d11ce6e9776586` |
+| `IBM486.CFG` | its register map for this CPU — `486DLC3 (oder 486SLC2) IBMs Blue Lightning`, dated 1993-12-07; md5 `3a816b519479b7323877e61532ae3118` as downloaded (LF), `d491140bc7b2c9e4b6112339148d9236` in a Windows checkout |
 | `CPUSET.BAT` | this project's applied set, as on the 5160 2026-12-27, md5 `998e43bc691576a17ebfee23caf335ee` |
 | `CPUCHK.ASM` | source for the check |
-| `CPUCHK.COM` | checks the settings, run by hand, 270 bytes |
+| `CPUCHK.COM` | checks the settings, run by hand, 270 bytes, md5 `1588a17de770bd2aac1612fbd554a487` |
 
 ## Provenance
 

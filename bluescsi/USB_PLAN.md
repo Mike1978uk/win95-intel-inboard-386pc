@@ -54,7 +54,8 @@ Fixed constraints:
 - Unit attention never reaches Win95 through `T130.MPD`; a stick swap shows as no-media then
   media, and Explorer may need a refresh.
 - OSR1 reads FAT16 only: sticks of 2 GB or less, FAT16.
-- USB is full speed (12 Mbit/s); the T130B (~175 KB/s) sets the speed for everything.
+- USB is full speed (12 Mbit/s); the T130B (403-417 KB/s reading in 64 KB requests,
+  [capture](../docs/captures/2026-12-23_t130x_large_requests/README.md)) sets the speed for everything.
 
 ## Phases
 

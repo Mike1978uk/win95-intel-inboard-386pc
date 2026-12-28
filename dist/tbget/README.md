@@ -19,6 +19,14 @@ MS-DOS Prompt on this machine; `TBGET.EXE` runs under Windows, `TBGETD.EXE` in D
 - `-reboot`, `-del` and `-time` need this project's firmware patches 0003, 0012 and 0019
   ([`bluescsi/firmware/`](../../bluescsi/firmware/)), `-flash` needs 0088. Stock firmware answers list, get and put only.
 
+## Install
+
+Copy `TBGET.EXE` to the Windows 95 machine (the examples use `C:\`), or `TBGETD.EXE` for DOS.
+
+## Remove
+
+Delete the file and `C:\TBGET.TXT`. If you added the `BSTIME` value (below), delete it. (Not tested.)
+
 ## Use
 
 `ha` is the ASPI host adapter number, `t` the BlueSCSI's SCSI ID (`1 5` on our machine).

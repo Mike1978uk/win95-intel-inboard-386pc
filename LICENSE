@@ -84,6 +84,39 @@ Third-party material — each keeps its own licence
         their respective owners (IBM, ATI, Adaptec, and others). Included for
         hardware-fidelity research and reproduction of the results here.
 
+  dist/daynaport/*.bin, *.uf2, bluescsi/firmware/
+        BlueSCSI v2 (https://github.com/BlueSCSI/BlueSCSI-v2) firmware, GPL-3.
+        This project's patches to it are likewise GPL-3. Text and the notices of
+        the libraries built in: dist/daynaport/COPYING-GPL3.txt and
+        THIRD-PARTY-NOTICES.txt.
+
+  drivers/mach8_display/, dist/mach8/, dist/demos/
+        This project's Mach8 driver and demos, GPL-3.0-or-later, not MIT. The
+        driver frame is boxv9x / vmdisp9x, MIT
+        (drivers/mach8_display/src/LICENSE-MIT.txt).
+
+  DOS/32A, bound into the DOS demos in dist/demos/ and tools/dos3d/
+        Narech K., DOS/32A licence: dist/demos/DOS32A-LICENSE.txt.
+
+  dist/dos-agent/
+        V9x Remote Agent, Michael Dale and contributors, BSD 2-Clause
+        (V9X-LICENSE.TXT). Watt-32 inside V9XAGNT.EXE, its authors' terms
+        (THIRD-PARTY-NOTICES.txt). DOS4GW.EXE, DOS/4GW, Tenberry / Rational
+        Systems; no licence text held here.
+
+  dist/post-install-fixes/ctchip34/CTCHIP34.EXE, IBM486.CFG
+        Third-party, from a VOGONS attachment (see that README). No licence
+        stated.
+
+  dist/post-install-fixes/ELNK3_NOMCAST.VXD, drivers/3c509b/
+        3Com's driver as shipped with Windows 95, modified here.
+
+  references/ds1315_rtc/SMWCLOCK.COM
+        Third-party SmartWatch utility. Copyright remains with its author.
+
+  mach8_w31_display/, vxd-patches/ati/
+        ATI's Windows 3.x display driver files. Copyright remains with ATI.
+
   Patched Microsoft binaries
         Files such as VDMAD.VXD, VPICD.VXD, VKD.VXD, KEYBOARD.DRV, HSFLOP.PDR,
         MSSBLST.VXD and INBRDPC.SYS are Microsoft's (INBRDPC.SYS is Intel's),

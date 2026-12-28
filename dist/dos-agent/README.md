@@ -60,7 +60,9 @@ michaeldale/V9x-Remote-Agent, which carries our work from
   Built upstream against the pinned commit `9dab1c2`, which fixes the fast packet receiver's Tx buffer being 46 bytes
   short ([gvanem/Watt-32#133](https://github.com/gvanem/Watt-32/issues/133)). Our `tools/dosagent/watt32_txbuf.patch`
   is superseded by 0.20.1 and is kept for the record only.
-- **DOS/4GW 1.97** - Rational Systems / Tenberry, as shipped with Open Watcom.
+- **DOS/4GW 1.97** - Rational Systems / Tenberry, as shipped with Open Watcom. Its licence text was not found.
+
+Copyright lines and Watt-32's notices: [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
 
 ## Files
 
@@ -74,6 +76,7 @@ michaeldale/V9x-Remote-Agent, which carries our work from
 | `WATTCP.CFG` | network settings (`my_ip = dhcp`) |
 | `V9X-LICENSE.TXT` | the V9x licence |
 | `SHA256.TXT` | hashes of the above |
+| `THIRD-PARTY-NOTICES.txt` | notices for Watt-32 and DOS/4GW |
 
 Not included: a packet driver. See the next section.
 

@@ -67,7 +67,7 @@ asks for 1 MB. Root cause and measurement in `FIXES.md` and issue #5.
 | `MSSBLST.DRV` | stock, unmodified | `832370426db9827742fb13e5aa838697` |
 | `MSOPL.DRV` | stock, unmodified | `628634f75fee940a4ab7ca6b85abbaed` |
 
-A Windows checkout of the repository gives the INF CRLF line endings: md5 `1519173b780a97b2b3f5d49981752979`.
+A Windows checkout of the repository gives the INF CRLF line endings: md5 `bcc7dd28db71ad59644f11f6823e29ab`.
 
 ## How the INF was produced
 

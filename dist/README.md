@@ -1,7 +1,8 @@
 # Install
 
-Everything here is a finished, tested file you can put on a machine. Each folder is
-byte-identical to what was tested, and its README says on what, and when.
+Files you can put on a machine. Each folder's README says what was tested, on what and when. Not everything
+was: `havedisk-sbpro/` was never installed, and `LPT_INBOARD.VXD`, `QIC117_INBOARD.VXD` and the fix in
+`post-install-fixes/scsiport_xt_dma/` are untested.
 
 It was written for, and tested on, an IBM 5160 (PC/XT) with an Intel Inboard 386/PC running
 Windows 95. Several pieces should work on any Windows 95 machine with the same card; each README

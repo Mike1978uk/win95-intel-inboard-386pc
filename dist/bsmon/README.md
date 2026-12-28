@@ -83,6 +83,14 @@ There is no bidirectional status.
 
 ## Source and history
 
-Source and build notes: [`drivers/bsmon/`](../../drivers/bsmon/README.md). Dock route:
+Source and build notes: [`drivers/bsmon/`](../../drivers/bsmon/README.md). Build commands, from the source headers
+(Open Watcom):
+
+```
+wcc386 -bt=nt -bd -os -s BSMON.C
+wlink @BSMON.LNK
+wcl386 -bt=nt -l=nt -os -s -fe=BSMINST.EXE BSMINST.C winspool.lib
+```
+ Dock route:
 [`docs/dock_serial_parallel_2026_12_11.md`](../../docs/dock_serial_parallel_2026_12_11.md). Write-up:
 [BlueSCSI](../../features/bluescsi.md).

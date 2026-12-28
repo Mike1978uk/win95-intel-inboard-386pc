@@ -5,6 +5,11 @@ Makes the memory refresh timer fire less often, so the bus is free for other wor
 **Made by:** Ours.
 **Status:** Measured on the real 5160 (see below).
 
+## Requirements
+
+- An XT-class PC, where DMA channel 0 and timer channel 1 refresh the memory. Tried only on an IBM 5160 with an
+  Intel Inboard 386/PC. Do not run it on an AT-class or later PC: not tried.
+
 ## Install
 
 1. Copy `REFR64.COM` to `C:\`.
@@ -29,7 +34,8 @@ Sets PIT channel 1 (DRAM refresh) to mode 2, divisor 64 (53.6 us between refresh
 bus; fewer of them leave it free for everything else. `REFR18.COM` puts IBM's value back.
 
 Run it from `AUTOEXEC.BAT` before Windows (see `tools/bootmenu/AUTOEXEC.BAT`). Windows does not
-reprogram channel 1 (checked in the emulator, not yet on the 5160). Source: `tools/refresh/REFR64.ASM`, `REFR18.ASM` (13 bytes each).
+reprogram channel 1 (checked in the emulator, not yet on the 5160). Source: `tools/refresh/REFR64.ASM`, `REFR18.ASM` (13 bytes each; the
+assemble command is not recorded).
 
 Measured on the real 5160: 3-6% faster bus transfers; dword VGA writes 1.98 -> 1.86 us/byte; a cold
 soak clean; a warm soak from a clean boot clean (2026-10-10), and floppy format and compare at divisor

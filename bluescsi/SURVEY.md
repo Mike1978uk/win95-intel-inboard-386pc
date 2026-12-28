@@ -91,7 +91,8 @@ answers one of the issue's open questions from the target side regardless of wha
   16/17, the I2C header (`BlueSCSI_platform_gpio_v2.h`; `DisableI2C` in `[SCSI]` releases
   them, `BlueSCSI.cpp:1541`). PIO-USB needs consecutive D+/D- pins, which 16/17 are, plus PIO
   state machines and a core that SCSI, SDIO and CYW43 also use. Feasibility unproven.
-- Full speed only (12 Mbit/s) in either case. The T130B at ~175 KB/s is the narrower limit.
+- Full speed only (12 Mbit/s) in either case. The T130B is the narrower limit: 403-417 KB/s
+  reading in 64 KB requests ([capture](../docs/captures/2026-12-23_t130x_large_requests/README.md)).
 
 ## Answer to the two-image test
 

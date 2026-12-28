@@ -178,7 +178,6 @@ The BlueSCSI's USB port runs laptop docks. "Works" means shown on the 5160.
 
 In [the work list](../docs/worklist.md):
 
-- A dock that survives unplugging, published.
 - USB sticks and cards as a network drive ([plan](../docs/usb_storage_plan.md)).
 - A light browser, MicroWeb+, with smaller images and TLS 1.3.
 - Printing to any wireless printer.

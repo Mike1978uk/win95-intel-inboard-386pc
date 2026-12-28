@@ -16,6 +16,10 @@ Last checked against the work: 2026-12-27
 | [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, 3 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
 
+md5 as downloaded (LF), and in a Windows checkout (CRLF):
+`T130-XT-IRQ3.INF` `0b4e1f6f098992e0009a42910c8a7365`, `c052cbf41d81151676da52d8a5afc6c6`;
+`T130-XT.INF` `a16b79247f31fedeef3c9f344875394f`, `d025f8b20ab2d446ab820ad8e89cdcdf`.
+
 Detail: [`dist/daynaport/README.md`](../dist/daynaport/README.md), [`drivers/trantor_t130b/README.md`](../drivers/trantor_t130b/README.md), [`dist/ls120_vendor/README.md`](../dist/ls120_vendor/README.md).
 
 ## The problem
