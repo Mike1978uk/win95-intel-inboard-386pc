@@ -40,6 +40,8 @@ C_PAR           equ 20h
 C_DRV           equ 80h     ; put our byte on the bus
 
 S_BSY           equ 01h     ; status (read)
+S_MSG           equ 02h
+S_CD            equ 08h
 S_REQ           equ 10h
 S_SEL           equ 20h
 S_ARB           equ 80h
@@ -126,6 +128,7 @@ x_tstat         db 0
 x_ha            db 0
 x_overrun       db 0
 
+wired           db 0                ; MSG and C/D: 0 not known yet, 1 in their places, 2 swapped
 atn_ident       db 0                ; IDENTIFY still to be sent
 msg_reply       db 0                ; message owed at the next MESSAGE OUT, 0 = none
 msg_byte        db 0
@@ -732,8 +735,25 @@ pw_fail:
   stc
   pop   cx
   ret
+; The TMC-840, 841, 880 and 881 have the ST01's addresses but report MSG and C/D in each other's
+; place. SCSI has no phase with MSG and without C/D, so the first status that has only one of
+; the two tells the cards apart. Decided once: a line caught as it changes must not turn a card
+; round later.
 pw_got:
   and   al, S_PHASE
+  test  al, S_MSG or S_CD
+  jpe   pw_ok                       ; both or neither
+  cmp   wired, 0
+  jne   pw_wired
+  mov   wired, 1
+  test  al, S_CD
+  jnz   pw_wired
+  mov   wired, 2
+pw_wired:
+  cmp   wired, 2
+  jne   pw_ok
+  xor   al, S_MSG or S_CD
+pw_ok:
   clc
   pop   cx
   ret

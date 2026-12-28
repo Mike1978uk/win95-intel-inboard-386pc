@@ -1,0 +1,10 @@
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 677 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,  650 KB/s, worst 23 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,  920 KB/s, worst 134 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,  906 KB/s, worst 131 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,  913 KB/s, worst 127 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,  940 KB/s, worst 47 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,  689 KB/s, worst 139 ms, over 0.5 s 0, wrong 0
+  PASS
+END 

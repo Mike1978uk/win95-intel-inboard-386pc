@@ -10,7 +10,7 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
 |---|---|---|
 | File | `TMCX.MPD`, `TMCX.INF` | `TMCASPI.SYS` |
 | Runs on | 386 or better | 8088 or better |
-| Cards | Future Domain TMC-840, 841, 850, 880, 881 (TMC-950 chip); Seagate ST01, ST02 | the same |
+| Cards | Future Domain TMC-850 and others with the TMC-950 chip; TMC-840, 841, 880, 881; Seagate ST01, ST02 | the same |
 
 ## Requirements
 
@@ -21,7 +21,8 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
 **Have a backup.** Nobody has run the Windows driver on a real card yet; try it on a disk you can lose.
 **No tape backups with it yet:** tape drives are not tested. A drive that keeps the bus longer than Windows allows is still reset.
 
-**Downloaded `TMCX.MPD` on 2026-12-28 and it is 6,656 bytes?** Please take this one. The first version froze Windows while a slow drive worked.
+**Downloaded on 2026-12-28?** Please take the files again and compare them with the table below; both drivers changed that evening. The new ones also run the
+TMC-840, 841, 880 and 881. A `TMCX.MPD` of 6,656 bytes is the first version, which froze Windows while a slow drive worked.
 
 ## Install
 
@@ -51,9 +52,9 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 
 | File | Size | md5 |
 |---|---|---|
-| `TMCX.MPD` (Windows 95 driver) | 8,192 | `e0bef030a841d310523fb9cbc3713c4b` |
+| `TMCX.MPD` (Windows 95 driver) | 8,192 | `9d12fae6f353887108a5c170dc7e2084` |
 | `TMCX.INF` (Windows 95 install file) | 1,254 | `25c6a97c16bb34a0fd1c643c239e629a` |
-| `TMCASPI.SYS` (DOS driver) | 3,018 | `e97e7e18da454ed2033ed0cc90367302` |
+| `TMCASPI.SYS` (DOS driver) | 3,053 | `1f0140384aeb7a1af2285f266ab9cf40` |
 | `TMCTEST.EXE` (DOS test; reads unless you add `/WRITE`) | 15,256 | `ff312127cd073e216bfed4d826d703f2` |
 
 ## Compared with Microsoft's `FD8XX.MPD`
@@ -63,7 +64,7 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 | Future Domain cards | yes | yes |
 | Seagate ST01/ST02 | yes | no ([we adapted it](../../drivers/st01/README.md)) |
 | Moves data | 32 bits at a time | 8 bits at a time |
-| Speed in 86Box, ST01, 64 KB pieces (first version of ours) | writes 916-919 KB/s, reads 893-1010 | writes 751 KB/s, reads 1022-1033 |
+| Speed in 86Box, ST01, 64 KB pieces | writes 1178-1292 KB/s, reads 846-979 | writes 751 KB/s, reads 1022-1033 |
 | A drive that pauses inside a block | found, and the command done again slowly | not checked for, from what we read of it |
 | Slow drives let go of the bus while they work | yes | yes |
 | A slow drive that keeps the bus | Windows carries on; the card's other drives wait | the same |
@@ -86,6 +87,11 @@ In 86Box, Windows 95 on an XT with an Inboard 386/PC and a 2 GB disk, 2026-12-28
   froze it for 27.6 s.
 - A drive that keeps the bus longer than Windows allows is reset, and the card works on afterwards.
 - Drives that open with a long SCSI message, as some do: answered, every byte right.
+- The TMC-840, 841, 880 and 881 report two bus signals in each other's place. The drivers notice by themselves; tested on an ST01 changed to do the same,
+  not on one of those cards ([tests](../../docs/captures/2026-12-28_swapped_cards/README.md)). The first versions of 28 December find no drives on them.
+
+**Disks over 1 GB in DOS:** the card's own BIOS runs them, not our driver. Seagate's BIOS 3.2 gives an error past 1 GB (read from its code); Future Domain's 8.5 can go further.
+BIOS details: [notes from @Vortex286](../../docs/future_domain_tmc950_2026_12_24.md).
 
 **Not tested:** the Windows driver on a real card, either driver on a real ST01 or ST02; a tape or removable drive (none in the emulator); two of these cards in one PC; Windows 98; a DOS PC at 4.77 MHz.
 

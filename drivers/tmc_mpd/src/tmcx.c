@@ -32,7 +32,9 @@
 
 /* Status register, read. */
 #define S_BSY           0x01
+#define S_MSG           0x02
 #define S_IO            0x04
+#define S_CD            0x08
 #define S_REQ           0x10
 #define S_SEL           0x20
 #define S_ARB           0x80
@@ -51,6 +53,11 @@
 #define MIDDLE          (BLOCK - 2 * EDGE)
 
 #define TYPE_UNKNOWN    0xFF
+
+/* How the card reports MSG and C/D. */
+#define WIRED_UNKNOWN   0
+#define WIRED_NORMAL    1
+#define WIRED_SWAPPED   2
 
 /* Internal results, not SRB statuses. */
 #define PARKED          0xFE            /* the target let go of the bus; it will reselect us */
@@ -84,6 +91,7 @@ typedef struct {
     volatile UCHAR *dat;
     UCHAR   type[8][8];                 /* device type per target and LUN, from INQUIRY as it passes */
     UCHAR   slow;                       /* bit per target that slipped */
+    UCHAR   wired;                      /* WIRED_... */
     NEXUS   nexus[8][8];
     ULONG   parked;                     /* commands whose target has disconnected */
     NEXUS  *held;                       /* the command whose target holds the bus, if any */
@@ -134,6 +142,19 @@ static int wait( DEVEXT *d, UCHAR mask, UCHAR want, ULONG us )
     return( -1 );
 }
 
+/* The TMC-840, 841, 880 and 881 have the ST01's addresses but report MSG and C/D in each other's
+ * place. SCSI has no phase with MSG and without C/D, so the first status that has only one of
+ * the two tells the cards apart. It is decided once: a line caught as it changes must not turn a
+ * card round later. */
+static UCHAR straight( DEVEXT *d, UCHAR v )
+{
+    UCHAR one = v & (S_MSG | S_CD);
+
+    if( one != S_MSG && one != S_CD ) return( v );
+    if( d->wired == WIRED_UNKNOWN ) d->wired = one == S_CD ? WIRED_NORMAL : WIRED_SWAPPED;
+    return( d->wired == WIRED_SWAPPED ? (UCHAR)(v ^ (S_MSG | S_CD)) : v );
+}
+
 /* Wait for the target to ask for a byte. Returns the status, NO_REQ or BUS_FREE. */
 static int wait_req( DEVEXT *d, ULONG us )
 {
@@ -142,7 +163,7 @@ static int wait_req( DEVEXT *d, ULONG us )
 
     for( i = 0; i < us / 10 + 64; ++i ) {
         v = *d->ctl;
-        if( (v & (S_REQ | S_BSY)) == (S_REQ | S_BSY) && *d->ctl == v ) return( v );
+        if( (v & (S_REQ | S_BSY)) == (S_REQ | S_BSY) && *d->ctl == v ) return( straight( d, v ) );
         if( v & S_BSY ) gone = 0;
         else if( ++gone == 8 ) return( BUS_FREE );
         if( i >= 64 ) ScsiPortStallExecution( 10 );
@@ -161,14 +182,20 @@ static void bus_reset( DEVEXT *d )
 /* Up to n bytes, each after REQ, for as long as the target stays in the phase. */
 static ULONG bytes( DEVEXT *d, UCHAR phase, PUCHAR p, ULONG n )
 {
+    volatile UCHAR *ctl = d->ctl, *dat = d->dat;
     ULONG done;
+    UCHAR look;
     int   v;
 
     for( done = 0; done < n; ++done ) {
-        v = wait_req( d, PHASE_US );
-        if( v < 0 || (v & S_PHASE) != phase ) break;
-        if( phase & S_IO ) p[done] = *d->dat;
-        else *d->dat = p[done];
+        /* The next byte is usually there already: two equal looks are enough then. */
+        look = *ctl;
+        if( (look & S_PHASE) != phase || *ctl != look ) {
+            v = wait_req( d, PHASE_US );
+            if( v < 0 || (v & S_PHASE) != phase ) break;
+        }
+        if( phase & S_IO ) p[done] = *dat;
+        else *dat = p[done];
     }
     return( done );
 }
@@ -764,6 +791,7 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
     }
     memset( d->type, TYPE_UNKNOWN, sizeof( d->type ) );
     d->slow = 0;
+    d->wired = WIRED_UNKNOWN;
 
     (*ci->AccessRanges)[0].RangeStart.HighPart = 0;
     (*ci->AccessRanges)[0].RangeStart.LowPart = where;

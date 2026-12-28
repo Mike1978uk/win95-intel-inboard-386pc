@@ -3,7 +3,7 @@
 **Made by:** Ours, 8086 assembly. Facts about the chips come from [our notes on the TMC-950](../../docs/future_domain_tmc950_2026_12_24.md) and
 [on the ST01](../../docs/seagate_st01_research_2026_12_28.md), which list their sources, and from @Vortex286 and @Disruptor on
 [VOGONS](https://www.vogons.org/viewtopic.php?p=1465088#p1465088).
-**Status:** Works in 86Box with both cards on an 8088 PC (12-28). **Not tried on a real card.**
+**Status:** Works on a real TMC-950 card (Simon's, 12-28) and in 86Box with both cards on an 8088 PC. Not tried on a real ST01 or ST02.
 
 The BIOS on these cards runs hard disks. This adds everything else: CD-ROM drives, network adapters and other devices, for DOS programs that use
 the standard ASPI interface. It runs on an 8088 and takes 2.4 KB of memory.
@@ -22,7 +22,7 @@ the standard ASPI interface. It runs on an 8088 and takes 2.4 KB of memory.
 3. Restart. It names the card it found and its address.
 
 **Not for a start that goes on to Windows 95**: Windows then runs its SCSI disks through DOS. Load it in a DOS-only entry of the start-up menu.
-For Windows use its own driver (TMC-850) or [ours for the ST01](../st01/README.md).
+For Windows use [our Windows driver](../../dist/tmc850_st01/README.md).
 
 ## Try it
 
@@ -43,7 +43,8 @@ For Windows use its own driver (TMC-850) or [ours for the ST01](../st01/README.m
 **On a real card:** Simon's IBM 5150 with an Inboard 386/PC, a TMC-950 card and a 36 GB IBM disk, 2026-12-28: reads 582-716 KB/s, writes 245 KB/s, every byte
 right ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)). That was the build before the last change (below).
 
-The last change, 12-28: a device that opens with a long SCSI message gets its answer in time. Tested in 86Box only.
+Two changes since, 12-28, tested in 86Box only: a device that opens with a long SCSI message gets its answer in time; the TMC-840, 841, 880 and 881,
+which report two bus signals in each other's place, are recognised ([tests](../../docs/captures/2026-12-28_swapped_cards/README.md)).
 
 86Box, IBM XT with a 10 MHz 8088, DOS 6.22, one SCSI disk and one CD-ROM drive ([results](../../docs/captures/2026-12-28_tmcaspi/README.md)):
 

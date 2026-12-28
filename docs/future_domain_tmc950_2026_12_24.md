@@ -56,7 +56,23 @@ His knowledge, not checked here except where stated.
 - Card addresses C800, CA00, CE00, DE00; IRQ 5 or 3.
 - Disk size, from the [TMC-850M User's Guide](https://minuszerodegrees.net/manuals/Future%20Domain/Future%20Domain%20TMC-850M%20-%20User's%20Guide.pdf), 6.1: the BIOS reads
   the drive's capacity and picks 17, 34 or 63 sectors and enough heads to stay under 1,024 cylinders, "to use the entire drive". It also has a zero wait state jumper.
+  The disk-size part holds only for BIOS 6.0 and 7.0 (Vortex, 12-28; below).
 - **ST01:** the 16 KB BIOS version shows the card twice. Set to C800 it is at C800 and CA00, both scanned, so it is found twice.
+
+More from him, 2026-12-28 ([post](https://www.vogons.org/viewtopic.php?t=112093&start=100)):
+
+- **RAM on the card:** ST01 128 bytes in a 512-byte window; TMC-950 256 in 1,024; TMC-830 1,024. BIOS to 8.2 needs 256.
+- **TMC-830** runs with BIOS 8.2 and 8.5 and the Windows 98 driver, though Adaptec says support ended after 7.0.
+- **TMC-840, 841:** the ST01's chip on a board made for the TMC-950, with MSG and C/D swapped. Only some versions of BIOS 5.0 support them.
+- **ST01 BIOS:** only 6-byte disk commands, so nothing above 1 GB. Checked in the 3.2 image: no 10-byte command, and an error past block 1FFFFFh.
+- **Disk shapes:** BIOS 4.0 and 5.0 always 17 sectors; 6.0 and 7.0 pick 17, 34 or 63; all go wrong above 127 heads.
+  8.2: 63 heads x 32 sectors under 1 GB, 127 x 32 under 2 GB, 255 x 32 under 4 GB, else 255 x 63.
+  8.4 and later: 63 x 32 under 1 GB, 127 x 63 under 4 GB, else 254 x 63. Later BIOSes reuse the shape found in the partition table.
+- **Disks over 8 GB:** 8.x never checks for more than 1,023 cylinders, so its cylinder count is wrong there. Simon's disk is 36 GB.
+- **8.4 and later:** LBA; one BIOS starts up to four cards; no "command posting" any more.
+
+Still open:
+
 - He does not know whether 16-bit or 32-bit moves work on the data window: still open.
 
 ## Seagate ST01 (Disruptor asked for mkarcher's card, VOGONS 2026-09-01; owner 2026-12-28)

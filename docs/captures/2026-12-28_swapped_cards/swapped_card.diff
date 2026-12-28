@@ -1,0 +1,18 @@
+diff --git a/src/scsi/scsi_tmc950.c b/src/scsi/scsi_tmc950.c
+index 4151f179a..b52dab63b 100644
+--- a/src/scsi/scsi_tmc950.c
++++ b/src/scsi/scsi_tmc950.c
+@@ -184,6 +184,13 @@ tmc950_status(tmc950_t *dev)
+     if ((bus & BUS_SEL) || (dev->ctrl & CTRL_SEL))
+         ret |= STAT_SEL;
+ 
++    /* TEST ONLY: a TMC-840, which has MSG and C/D swapped. */
++    static int swap = -1;
++    if (swap < 0)
++        swap = getenv("TMC_SWAP") != NULL;
++    if (swap && (((ret >> 1) ^ (ret >> 3)) & 1))
++        ret ^= STAT_MSG | STAT_CD;
++
+     return ret;
+ }
+ 

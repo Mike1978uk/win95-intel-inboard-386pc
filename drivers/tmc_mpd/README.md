@@ -10,6 +10,7 @@ Both cards are a window in memory. They differ in one thing: the control registe
 | Choice | Reason |
 |---|---|
 | First and last 16 bytes of each block wait for the drive, the 480 between do not | The card holds the CPU for a byte on its way, but only for about 13 us. Drives pause between blocks |
+| The first status with only one of MSG and C/D decides how the card wires them | The TMC-840, 841, 880 and 881 swap the two. SCSI has no phase with MSG alone, so one look is enough; it is decided once |
 | 32-bit moves for the 480 | 9 % less time than bytes on Simon's real card, in a DOS test |
 | A slip is found, and the command run again, waiting for every byte | A lost byte leaves the drive with more to move after we have counted them all. That drive stays on the careful way until the next start |
 | No interrupt | Works on a PC with no free line. While a drive is slow, a timer looks at the card every 1 to 16 ms instead: one read of its status |

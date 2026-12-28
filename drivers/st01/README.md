@@ -9,8 +9,9 @@ bytes. **Not tried on a real card.** [Results](../../docs/captures/2026-12-28_st
 ## Disk size
 
 - **Windows 95:** a 2 GB disk, the most the first Windows 95 allows in one partition, passes with the test file placed beyond 1.5 GB.
-- **DOS, and starting the PC from the card:** the card's own BIOS decides. Seagate says boards with BIOS 3.3 handle drives of more than 1,024
-  cylinders and older ones do not, with no upgrade
+- **DOS, and starting the PC from the card:** the card's own BIOS decides, and 1 GB is the end. It only has the short SCSI commands, which reach no
+  further; BIOS 3.2 gives an error past that point (read from its code; the limit pointed out by @Vortex286). Seagate's own claim, that BIOS 3.3 handles
+  drives of more than 1,024 cylinders, is about how it counts them
   ([installation guide, addendum](https://www.minuszerodegrees.net/manuals/Seagate/Seagate%20ST01_ST02%20Installation%20Guide.txt)). We tried 31 MB.
 
 ## Make the driver

@@ -1,0 +1,2 @@
+25 s: 86 gaps over 100 ms, longest 637 ms, 16007 ms in all
+END
