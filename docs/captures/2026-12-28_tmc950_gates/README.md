@@ -15,7 +15,17 @@ The base exe was built today in `86box_mastr0` (clean, detached) in a new folder
 Neither exe has `AUTOMATION=ON`, so no keys could be typed; screens are window grabs. Task 1 and 2 grabs are cropped
 at the right and bottom by Windows display scaling; the Task 3 DOS grabs are whole.
 
-## Task 1: start from the card's own BIOS - NOT passed
+## Task 1: start from the card's own BIOS - passed on an AT; not possible on an XT with this BIOS
+
+**An AT-class PC (`asus386`, 1991 AMI BIOS) starts from the card's disk:** a boot sector that prints its drive number shows
+`STARTED FROM THE CARD'S DISK, drive 80` ([frames](t1_at_starts_from_card_disk.png), [config](t1_at_86box.cfg)).
+
+On the XT nothing asks for the disk, so attempt 4 below is expected, not a fault of the model. Read from the two ROMs:
+the 1986 XT BIOS start-up call (interrupt 19h, F000:E6F2) reads drive 0 only, then goes to BASIC; the v8.5 card BIOS takes
+over interrupt 13h (at 09EC) and never writes the interrupt 19h vector (no reference to 0064h or 0066h). Simon's v8.2 may
+differ; we have no copy.
+
+If `TMC850M.BIN` is missing, 86Box leaves the card out without a message.
 
 Bed `vm_tmcg_bios`: Inboard 5160, Mach8, card at DE00 with `boot = 1`, one 31.5 MB SCSI disk, no XT-CF, no network.
 Branch exe. Configs: [with floppy](t1_86box_with_floppy.cfg), [disk start](t1_86box_disk_boot.cfg), [log](t1_86box.log).
