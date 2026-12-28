@@ -1,34 +1,23 @@
-# VOGONS drafts: the two SCSI cards in 86Box (2026-12-28, for the owner to approve and post)
+# VOGONS draft: the two SCSI cards (2026-12-28, for the owner to post)
 
-The 86Box request is open, so these can go. One post can hold both.
-
-## To Vortex
+One post, tagging Vortex and Disruptor.
 
 ```
-Hi Vortex,
+@Vortex @Disruptor - an update on the two SCSI cards you helped us with.
 
-The Future Domain TMC-850M is now offered to 86Box: https://github.com/86Box/86Box/pull/10604. An AT starts from the card's own BIOS, and Windows 95 runs a disk on it with its own FD8XX driver.
+Both are now offered to 86Box:
+- Future Domain TMC-850M: https://github.com/86Box/86Box/pull/10604
+- Seagate ST01 (16 KB BIOS version): https://github.com/86Box/86Box/pull/10608
 
-Your tip that the ST01 is a close relative was right, so we have that one in 86Box too and will offer it next. It shows itself twice at C800 and CA00, just as you said. It also turned out that Microsoft's FD8XX driver runs the ST01 once its register addresses are moved 200h lower, so Windows 95 now has a driver for it:
+In the emulator, a 386 AT starts from a disk on either card. Windows 95 on our emulated XT with the Inboard 386/PC runs a disk on either card too, with every byte read back correctly.
+
+Windows 95 comes with a driver for the TMC-850M but not for the ST01. Vortex, you were right that the two are close relatives: Microsoft's FD8XX driver runs the ST01 once its register addresses are moved 200h lower. The script that makes the driver, and the set-up file, are here:
 https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/drivers/st01
 
-So far that is in the emulator only, not on a real card.
+The ST01 driver has only run in the emulator so far, so please treat it as untested on a real card and don't try it on a disk you care about.
 
-Thanks for the BIOS notes and for pointing us to the FD8XX source, they saved us a lot of guessing.
-```
-
-## To Disruptor
-
-```
-Hi Disruptor,
-
-You asked in September about the ST01. We don't have one, but we now have it emulated in 86Box, where DOS starts from it, and there is a Windows 95 driver:
-https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/drivers/st01
-
-Windows 95 needs a 386, so that won't help in mkarcher's turbo XT, but a DOS driver is next on our list.
-
-It has only run in the emulator so far. If mkarcher is willing, two things from the real card would help: the BIOS version on its label, and how the jumpers are set. We also have a small DOS test program for the card; it takes under a minute and never writes to a drive:
+Disruptor, Windows 95 needs a 386, so this won't help in mkarcher's turbo XT yet. A DOS driver for both cards is next on our list. If mkarcher is willing, two things from the real ST01 would help us: the BIOS version on its label, and how the jumpers are set. We also have a small DOS test program for these cards. It takes under a minute and never writes to a drive:
 https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/tools/fdprobe
 
-Thanks for suggesting it, we wouldn't have looked at this card otherwise.
+Thank you both for your continued input. Vortex, your BIOS notes and the pointer to the FD8XX source saved us a lot of guessing. Disruptor, we wouldn't have looked at the ST01 if you hadn't asked.
 ```

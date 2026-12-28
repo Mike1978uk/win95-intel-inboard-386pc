@@ -11,7 +11,7 @@ Opus (main session): driver code, diagnosis, reading measurements, 5160 runs. Ha
 | Flash the BlueSCSI firmware `C:\bs\P2H21_stick1`, near the machine, recovery file ready | then USB sticks |
 
 Offered to 86Box 12-28, wording approved by the owner: [#10603](https://github.com/86Box/86Box/pull/10603) network cards on IRQ 9, [#10604](https://github.com/86Box/86Box/pull/10604) TMC-850M,
-[roms #734](https://github.com/86Box/roms/pull/734) its ROM. Watch for review comments; replies are the owner's.
+[roms #734](https://github.com/86Box/roms/pull/734) its ROM, [#10608](https://github.com/86Box/86Box/pull/10608) Seagate ST01 (builds on #10604), [roms #735](https://github.com/86Box/roms/pull/735) its ROM. Watch for review comments; replies are the owner's.
 
 ## 5160
 - On start 807, idle at the desktop. `BLCPU.SYS` now sets the CPU for every boot entry (`CONFIG.SYS` `[common]`, right after HIMEM);
@@ -23,7 +23,7 @@ Offered to 86Box 12-28, wording approved by the owner: [#10603](https://github.c
 ## SCSI cards
 - **TMC-850M (Simon's):** every check passes on 86Box of 12-28; the owner picked it in Settings.
 - **Seagate ST01:** Windows 95 runs it, 31 MB and 2 GB disks, 0 wrong bytes, 86Box only. Driver, set-up file and page in `drivers/st01/`.
-  Model committed on `st01` (`8df8840fc`), not pushed; offer it after the TMC-850M is merged.
+  Model offered as #10608 (branch `st01`, `8df8840fc`). Once #10604 merges, rebase it so only its own commit shows.
 - Next: our own driver for both, DOS (ASPI) and Windows, with what the T130B's does.
 - `86box_tmcmrg` holds today's 86Box with all three offers merged and built (`91336fd23`, local).
 

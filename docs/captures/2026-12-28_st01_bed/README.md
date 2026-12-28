@@ -10,6 +10,8 @@ Bed: 5160 with the Inboard, IBM's 1986 XT BIOS, card at C800, one 31 MB SCSI dis
 | Seagate's BIOS finds the disk | only after the fix below ([before](before_fix_no_drives.png)) |
 | DOS 5 `FORMAT C: /S` | [done](formatted.png) |
 | Start with no floppy | [DOS starts from the ST01's disk](starts_from_st01.png) |
+| AT (ASUS ISA-386C), 86Box of 12-28 with all three offers merged (`91336fd23`) | [DOS starts from the ST01's disk](at_starts_from_st01.png) ([config](at_86box.cfg)) |
+| The XT again on that build | DOS starts; seen by the owner, no picture kept |
 
 **Fault found in our card model, the TMC-850M included:** it granted the SCSI bus only if the bus was free at the moment of asking. Seagate's BIOS asks
 straight after a command, before the disk has let go, and waited for ever. The chip grants it when the bus becomes free; the model now does too.

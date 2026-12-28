@@ -1,7 +1,7 @@
 # 86Box offers (2026-12-28)
 
 Texts 1 to 3 approved by the owner and posted 12-28: [#10603](https://github.com/86Box/86Box/pull/10603), [#10604](https://github.com/86Box/86Box/pull/10604), [roms #734](https://github.com/86Box/roms/pull/734), under
-86Box's own headings and tick list. The ST01 and its ROM go together after the TMC-850M is merged. Checks:
+86Box's own headings and tick list. Texts 4 and 5 (ST01) approved and posted the same day: [#10608](https://github.com/86Box/86Box/pull/10608), [roms #735](https://github.com/86Box/roms/pull/735). Checks:
 [captures/2026-12-28_86box_master_checks](captures/2026-12-28_86box_master_checks/), [tmc950 gates](captures/2026-12-28_tmc950_gates/README.md).
 
 ## 1. Network cards on IRQ 9 in an XT (branch `xt-irq9-pr`)
@@ -56,7 +56,36 @@ Adds scsi/futuredomain/TMC850M.BIN, the v8.5 BIOS of the Future Domain TMC-850M 
 8192 bytes, SHA-256 7c4cc79969de9b038dfff39069ebe47ccace920e81d707c744f5fbc18c31d368
 ```
 
-## 4. Seagate ST01 (branch `st01`, later)
+## 4. Seagate ST01 (branch `st01`)
 
-Ready in code. To write when 2 is merged: DOS starts from it; Windows 95 passes the same data test with our driver. Credit in the text to
-@Disruptor for asking and mkarcher for the card, wording to be agreed with the owner.
+Title: `SCSI: Add the Seagate ST01`
+
+```
+Adds the Seagate ST01, an 8-bit ISA SCSI card for the PC, XT and AT.
+
+This builds on #10604 (Future Domain TMC-850M), so please look at that one first. The two cards' chips have the same registers at different addresses, and both cards share one source file. Until #10604 is merged, its three commits also show here; the ST01 itself is the last commit.
+
+The card modelled is the version with the 16 KB BIOS: a 16 KB memory window with 128 bytes of RAM, and no DMA. The BIOS address and BIOS on/off can be set in Settings.
+
+Tested merged with master (9b2b775f9):
+- DOS 5 starts from the card's disk on an AT (ASUS ISA-386C) and on an IBM XT with the Inboard 386/PC.
+- Windows 95 on that XT: 1 MB written and read back in six ways on a 2 GB disk, no wrong bytes. Windows 95 has no driver for this card; this used Microsoft's fd8xx.mpd with its register addresses changed.
+
+Tested on the first version of this branch: DOS 5 FORMAT C: /S.
+
+Not modelled: the interrupt, as in #10604.
+Not tested: the older card with an 8 KB BIOS (not modelled), CD-ROM drives, or against a real card.
+A disk that ends up with 64 sectors per track does not start DOS with this BIOS. 86Box reports one more than the setting, so use 62 or fewer.
+
+It needs roms/scsi/seagate/ST01_V32.BIN; I will open a pull request in the roms repository for it.
+```
+
+## 5. Its ROM, to 86Box/roms (straight after 4)
+
+Title: `Add the Seagate ST01 BIOS`
+
+```
+Adds scsi/seagate/ST01_V32.BIN, the v3.2 BIOS of the Seagate ST01 SCSI card, for 86Box PR #<number>.
+
+16384 bytes, SHA-256 1d5b1e483e8f0561472c49fc4ec5f8de3abf3f21487889517c56cbb856a84bb1
+```
