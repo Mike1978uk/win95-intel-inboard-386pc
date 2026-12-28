@@ -87,7 +87,8 @@ Expect: "Mach32", `ISA_16_ENA 0` (running 8-bit), 2048 KB (`tools/m32day1/M32DAY
 5. Run `M8IDLE`, `M8BENCH` and `M8DDB` as in section 1.
 
 Known problems:
-- The RTM `atim32.drv` loaded in the bed, then fell back to `vga.drv` ("adapter type is incorrect"). Only the file had been swapped and the emulated EEPROM was blank; neither cause is tested (`docs/captures/2026-12-26_mach32_bed/README.md`).
+- The RTM `atim32.drv`, installed through Have Disk, runs in the bed at 640x480 and 800x600, 8 and 16 bit. Swapping only the driver file falls back to `vga.drv` (`docs/captures/2026-12-28_mach32_bed/README.md`).
+- The RTM install asks for `atim8.drv` (in `C:\WINDOWS\SYSTEM`) and `supervga.drv` (Windows 95 cabs).
 - The DirectX (1997) driver has not been tried at all. Simon's PC runs an `atim32.drv` (version not recorded, `docs/draft_simon_2026_12_24.md`).
 - The painted background and our DirectDraw/Direct3D are part of the Mach8 driver; both are gone on the Mach32.
 
