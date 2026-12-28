@@ -14,7 +14,7 @@ Windows' sound device is still the dock, with the Sound Blaster taking over when
 
 ## 1. With the owner at the machine
 
-1. **Split-request SCSI driver**, `drivers/t130b_mpd/build_cut16n/T130X.MPD` (md5 `7DFAB616...`): rollback armed, device list before and after, network with
+1. **At the next start, first (owner, 12-28; a Jaz disk is already in the drive): split-request SCSI driver**, `drivers/t130b_mpd/build_cut16n/T130X.MPD` (md5 `7DFAB616...`): rollback armed, device list before and after, network with
    the disk busy, every disk, the Jaz several times and once after its motor has stopped. If good, publish. docs/captures/2026-12-27_always_split_5160/README.md
 2. Default headset level in the firmware 50 -> 75, as the 5160's `bluescsi.ini` has; goes in with the next flash.
 3. MicroWeb+ on screen; graphics trip before the Mach32 arrives (X45, B2-B5, X50/X51, X18/X31, X30).
