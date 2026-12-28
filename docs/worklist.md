@@ -113,6 +113,8 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 ## Storage and peripherals
 
 ### SCSI card and T130X driver
+- [ ] **TMC-840 family in 86Box (owner, 12-28)** *local* - an ST01 with MSG and C/D swapped; the change is in `docs/captures/2026-12-28_swapped_cards/swapped_card.diff`. Only some versions of BIOS 5.0 support it and none was found: ask Vortex286, or offer it without a BIOS.
+- [ ] **One page for the BIOSes of these SCSI cards (owner, 12-28)** *local* - which version supports what, md5, and a link to where it is kept (minuszerodegrees has 4.0I to 8.5 and ST02 3.2, 3.3); link, don't host. -> docs/future_domain_tmc950_2026_12_24.md
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
 
 - [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect). Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card. NDIS done (done list). Left: bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
@@ -199,7 +201,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 
 ### Later
 
-- [ ] **Winstone 96 for Simon** (*local*) - the Windows SCSI driver now starts (12-27), so the disk no longer runs through DOS. They will run it again; wait for the result.
+- [ ] **Winstone 96 for Simon** (*local*) - the Windows SCSI driver now starts (12-27), so the disk no longer runs through DOS. 12-28: on our `TMCX.MPD` it is past the old stopping place, still running; wait for the result.
 - [ ] **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 - [ ] **#57 Background I/O cost (from #59)** - IDLECOST nolan, noext, tick, three runs each against the 11-06 base. -> docs/captures/2026-11-06_noagent/
 - [ ] **#57 BIOS at F0000 in the L1 (from #59)** - CTCHIP 1001h:1 = &10000011 (back up CPUSET.BAT), IDLECOST f0cache vs base, timed DIR /S.

@@ -1,6 +1,6 @@
 # Reply to Disruptor and Vortex286 in the Inboard thread (t=112093), 2026-12-28
 
-Approved by the owner 12-28; to be posted once the new `TMCX.MPD` is published. The names, link and list become BBCode when posted.
+Approved by the owner and posted 12-28: https://www.vogons.org/viewtopic.php?p=1465166#p1465166 The names, link and list become BBCode when posted.
 
 ```
 @DISRUPTOR@ Thank you, two weeks is no problem at all.

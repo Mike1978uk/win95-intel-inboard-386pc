@@ -74,6 +74,7 @@ been consistently the more reliable of the two on this project.
 | **Simon** (Adaptec 6260) | 2026-12-27: the chip works with 8-bit data in DMA mode; asks whether to post the safe-list finding on vcfed.org | Right, per Adaptec's data sheet; the AHA-1520's DMA lines are out of reach of an 8-bit slot. `docs/aic6260_8bit_2026_12_27.md` | In the same reply; asked which card they have |
 | **Simon** (Adaptec 6260) | 2026-12-28: two photos of the 8-bit card, with the red wire and the short explained; also has an AHA-1510A (6360) and a Compaq 6260 card; noticed the edge sits closer to the bracket than on ISA | The card is a Zenith Z-Station module for its own slot, not ISA; the bracket remark fits. `docs/aic6260_8bit_2026_12_27.md` | Sent 2026-12-28 by the owner, with thanks |
 | **Simon** (SCSI) | 2026-12-28: ran `TMCASPI.SYS` and `TMCTEST` on the real card, read and `/WRITE`, sent both reports; noticed that the read speed varies | First real-card run, PASS both times. The variation is most likely the test's 55 ms clock. `docs/captures/2026-12-28_simon_tmcaspi/` | Replied 2026-12-28 |
+| **Simon** (SCSI, Winstone) | 2026-12-28, 23:0x: `TMCX.MPD` runs under Windows 95 on the real card, "it is fast"; Winstone 96 is past the spot where it stopped before, still running | **First real-card run of the Windows driver.** Which of the day's three versions is not known yet. Public pages wait for the finished run | Replied 2026-12-28: asked for the file's size and date and what FDISK shows; warned about BIOS 8.x above 8 GB |
 ---
 
 ## Closed out — loop already closed
