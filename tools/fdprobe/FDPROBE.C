@@ -1,4 +1,5 @@
-/* FDPROBE.EXE - look at a Future Domain TMC-950 SCSI card (TMC-850 family) from plain DOS.
+/* FDPROBE.EXE - look at a Future Domain TMC-950 SCSI card (TMC-850 family) or a Seagate
+ * ST01/ST02 from plain DOS. The two have the same registers at different addresses.
  *
  *   FDPROBE [report file]        default FDPROBE.TXT in the current directory
  *
@@ -54,7 +55,9 @@ typedef unsigned long   DWORD;
 #define EDGE    16              /* bytes at each end of a block that wait for REQ */
 
 static volatile BYTE far *ctl, far *dat;
+static WORD     reg_base;       /* control and status; the data window is 200h above */
 static FILE     *rep;
+static char     rep_buf[8192]; /* the floppy's interrupt is masked during the tests: nothing may reach the disk then */
 static int      cpu386, may_disc;
 static int      width;          /* 0 waits for every byte, else 1, 2 or 4 */
 static BYTE     ref[512 * BLOCKS], buf[512 * BLOCKS];
@@ -268,13 +271,13 @@ static int scsi( int id, const BYTE *cdb, int len, BYTE *p, WORD max )
 
 /* The test Windows' own driver uses: every byte of the data window is the same register. What
  * is there is put back when it turns out to be something else. */
-static int is_card( WORD seg )
+static int is_card( WORD seg, WORD base )
 {
     BYTE        a, b, c;
     WORD        i;
 
-    ctl = MK_FP( seg, 0x1C00 );
-    dat = MK_FP( seg, 0x1E00 );
+    ctl = MK_FP( seg, base );
+    dat = MK_FP( seg, base + 0x200 );
     a = *dat;
     c = *ctl;
     for( i = 1; i < 512; ++i ) if( dat[i] != a ) return( 0 );
@@ -289,7 +292,67 @@ static int is_card( WORD seg )
         return( 0 );
     }
     *ctl = 0;
+    reg_base = base;
     return( 1 );
+}
+
+/* A 16 KB ST01 or ST02 shows its registers a second time, 8 KB up. */
+static int seen_twice( WORD seg )
+{
+    volatile BYTE far   *up = MK_FP( seg + 0x200, reg_base + 0x200 );
+    int                 same;
+
+    *ctl = C_DRV | C_PAR;
+    *dat = 0x35;
+    same = *up == 0x35;
+    *dat = 0xCA;
+    same = same && *up == 0xCA;
+    *ctl = 0;
+    return( same );
+}
+
+/* The RAM starts at 1800h on both cards: how much is there before it repeats. The byte changed
+ * is the BIOS's own, so it goes back before anything else can run. */
+static WORD ram_size( WORD seg )
+{
+    volatile BYTE far   *ram = MK_FP( seg, 0x1800 );
+    WORD                size, room = reg_base - 0x1800;
+    BYTE                old, other;
+
+    _disable();
+    old = ram[0];
+    ram[0] = (BYTE)~old;
+    if( ram[0] != (BYTE)~old ) {
+        ram[0] = old;
+        _enable();
+        return( 0 );
+    }
+    for( size = 0x40; size < room; size <<= 1 ) {
+        ram[0] = old;
+        other = ram[size];
+        ram[0] = (BYTE)~old;
+        if( ram[size] != other ) break;
+    }
+    ram[0] = old;
+    _enable();
+    return( size );
+}
+
+static void layout( WORD seg )
+{
+    WORD i;
+
+    say( "  registers at %04X and %04X: %s\n", reg_base, reg_base + 0x200,
+         reg_base == 0x1C00 ? "TMC-950 (TMC-850 family)" : "Seagate ST01/ST02 or TMC-900" );
+    say( "  RAM at 1800: %u bytes\n", ram_size( seg ) );
+    if( reg_base != 0x1C00 ) {
+        *ctl = C_DRV | C_PAR;
+        *dat = 0x35;
+        for( i = 0x200; i < 0x400; ++i ) if( dat[i] != 0x35 ) break;
+        *ctl = 0;
+        say( "  data window: %s\n", i == 0x400 ? "1024 bytes" : "ends before 1024 bytes" );
+        say( "  seen again 8 KB up: %s\n", seen_twice( seg ) ? "yes" : "no" );
+    }
 }
 
 static void bios_info( WORD seg )
@@ -306,7 +369,7 @@ static void bios_info( WORD seg )
         say( "  no BIOS at this address (off, or not fitted)\n" );
         return;
     }
-    if( size > 0x1C00 ) size = 0x1C00;
+    if( size > 0x1800 ) size = 0x1800;
     for( i = 0; i < size; ++i ) sum += r[i];
     say( "  BIOS %u bytes, checksum %s\n", r[2] * 512u, sum ? "WRONG" : "right" );
     for( i = 0; i < size; ++i ) {
@@ -315,7 +378,7 @@ static void bios_info( WORD seg )
             continue;
         }
         s[n] = 0;
-        if( n > 7 && (strstr( s, "BIOS" ) || strstr( s, "FUTURE" ) || strstr( s, "Future" ) || strstr( s, "950" )) )
+        if( n > 7 && (strstr( s, "BIOS" ) || strstr( s, "FUTURE" ) || strstr( s, "Future" ) || strstr( s, "SEAGATE" ) || strstr( s, "Seagate" ) || strstr( s, "950" )) )
             say( "    \"%s\"\n", s );
         n = 0;
     }
@@ -435,14 +498,15 @@ static void drives( void )
 
 int main( int argc, char **argv )
 {
-    static const WORD   seg[7] = { 0xC800, 0xCA00, 0xCE00, 0xDE00, 0xE800, 0xEA00, 0xEC00 };
+    static const WORD   seg[9] = { 0xC800, 0xCA00, 0xCC00, 0xCE00, 0xDC00, 0xDE00, 0xE800, 0xEA00, 0xEC00 };
     const char          *name = argc > 1 ? argv[1] : "FDPROBE.TXT";
-    WORD                i, f, found = 0;
+    WORD                i, f, found = 0, skip = 0;
     BYTE                imr;
 
     rep = fopen( name, "w" );
+    if( rep != NULL ) setvbuf( rep, rep_buf, _IOFBF, sizeof( rep_buf ) );
     if( rep == NULL ) printf( "Cannot write %s: the results are on the screen only.\n", name );
-    say( "FDPROBE 1, Future Domain TMC-950 card test\n" );
+    say( "FDPROBE 2, Future Domain TMC-950 and Seagate ST01 card test\n" );
     f = cpu_flags( 0x7000 );
     if( (cpu_flags( 0 ) & 0xF000) == 0xF000 ) say( "CPU: 8088 or 8086\n" );
     else if( !(f & 0x7000) ) say( "CPU: 286\n" );
@@ -457,10 +521,14 @@ int main( int argc, char **argv )
     }
 
     imr = (BYTE)inp( 0x21 );
-    for( i = 0; i < 7; ++i ) {
-        if( !is_card( seg[i] ) ) continue;
+    for( i = 0; i < 9; ++i ) {
+        if( seg[i] == skip ) continue;
+        /* 1C00h first: tried the other way round, a TMC-950 has its control register written. */
+        if( !is_card( seg[i], 0x1C00 ) && !is_card( seg[i], 0x1A00 ) ) continue;
         ++found;
+        if( reg_base != 0x1C00 && seen_twice( seg[i] ) ) skip = seg[i] + 0x200;
         say( "\nCard at %04X:0000, status register %02X\n", seg[i], *ctl );
+        layout( seg[i] );
         bios_info( seg[i] );
         outp( 0x21, imr | 0xFC );
         window_cost();
@@ -470,10 +538,10 @@ int main( int argc, char **argv )
     }
     if( !found ) {
         say( "\nNo card found. What is at each address:\n" );
-        for( i = 0; i < 7; ++i ) {
+        for( i = 0; i < 9; ++i ) {
             const BYTE far *r = MK_FP( seg[i], 0 );
-            say( "  %04X: %02X %02X %02X %02X  +1C00: %02X %02X  +1E00: %02X %02X\n", seg[i],
-                 r[0], r[1], r[2], r[3], r[0x1C00], r[0x1C01], r[0x1E00], r[0x1E01] );
+            say( "  %04X: %02X %02X %02X %02X  +1A00: %02X %02X  +1C00: %02X %02X  +1E00: %02X %02X\n", seg[i],
+                 r[0], r[1], r[2], r[3], r[0x1A00], r[0x1A01], r[0x1C00], r[0x1C01], r[0x1E00], r[0x1E01] );
         }
     }
     say( "\nDone.\n" );

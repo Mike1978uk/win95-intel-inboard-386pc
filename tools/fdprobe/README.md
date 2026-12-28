@@ -1,6 +1,7 @@
-# FDPROBE - a look at a Future Domain TMC-950 SCSI card from DOS
+# FDPROBE - a look at a Future Domain TMC-950 or Seagate ST01 SCSI card from DOS
 
-For the TMC-850 / 850M / 830 / 840 / 845 family (8-bit cards with a TMC-950 chip and no I/O ports).
+For 8-bit cards with no I/O ports: the TMC-850 / 850M / 830 / 840 / 845 family (TMC-950 chip) and the Seagate ST01 and ST02,
+which have the same registers at other addresses. It works out which it has.
 
 1. Start plain DOS. No EMM386 and no Windows running.
 2. Run `FDPROBE`. It takes under a minute and writes `FDPROBE.TXT` in the current directory.
