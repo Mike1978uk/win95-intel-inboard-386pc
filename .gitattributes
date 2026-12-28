@@ -90,6 +90,8 @@ test-images/** -text
 *.ini  text eol=crlf
 *.INF  text eol=crlf
 *.inf  text eol=crlf
+# Stored as CRLF, so a single file downloaded from GitHub has it too.
+drivers/st01/ST01.INF -text
 *.REG  text eol=crlf
 *.reg  text eol=crlf
 

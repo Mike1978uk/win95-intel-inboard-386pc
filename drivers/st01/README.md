@@ -15,11 +15,17 @@ bytes. **Not tried on a real card.** [Results](../../docs/captures/2026-12-28_st
 
 ## Make the driver
 
-`FD8XX.MPD` belongs to Microsoft, so take it from your own Windows 95 (8,352 bytes, md5 `b396195f89903318d3d832654d00eee2`):
+`FD8XX.MPD` belongs to Microsoft, so it is not here: take it from your own Windows 95. On the Windows 95 PC, with
+[`ST01MAKE.EXE`](ST01MAKE.EXE) and [`ST01.INF`](ST01.INF) in a folder and the CD in drive D:, type these in that folder:
 
-    python make_st01.py FD8XX.MPD ST01.MPD
+    EXTRACT /L . D:\WIN95\WIN95_02.CAB FD8XX.MPD
+    ST01MAKE
 
-It should say `Patched: 18 control/status, 21 data`.
+It makes `ST01.MPD` next to them. It runs from DOS or a DOS window, on an 8088 or better, and leaves your files alone: any other version of
+`FD8XX.MPD` is refused (it wants the 8,352-byte one from the first Windows 95 or OSR1), and nothing is overwritten.
+Without the CD, use the folder that holds the Windows 95 `.CAB` files. [Source](ST01MAKE.C).
+
+On another PC with Python, `python make_st01.py FD8XX.MPD ST01.MPD` makes the same file (md5 `49eb847006884dbb9d524858403f7c21`).
 
 ## Install
 

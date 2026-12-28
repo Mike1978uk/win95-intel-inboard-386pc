@@ -1,7 +1,7 @@
 ; Seagate ST01 and ST02 SCSI cards on Windows 95.
 ;
 ; ST01.MPD is Windows' own FD8XX.MPD with the register offsets of the Seagate card: make it with
-; make_st01.py and put it beside this file. The 16 KB cards show their registers a second time
+; ST01MAKE.EXE (or make_st01.py) and put it beside this file. The 16 KB cards show their registers a second time
 ; 8 KB up. That copy is the one used, at the address an 8 KB card has:
 ;
 ;   CA000-CBFFF   16 KB card at C800, 8 KB card at CA00
