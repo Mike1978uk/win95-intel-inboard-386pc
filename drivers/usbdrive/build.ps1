@@ -1,4 +1,4 @@
-# Builds UDTEST.EXE (MSYS2 mingw32 gcc) and USBDRV.VXD: C through the same gcc, the device
+# Builds UDTEST.EXE and UWTEST.EXE (MSYS2 mingw32 gcc) and USBDRV.VXD: C through the same gcc, the device
 # block through the Windows 95 DDK's MASM, both joined by the DDK's LINK. LINK places
 # sections by name, so gcc's are renamed to the locked segments in USBDRV.DEF.
 param([switch]$Fake, [switch]$Trace)     # -Trace: logs requests for UDTEST trace. -Fake: the driver answers from fake.c, for the emulator; never publish it
@@ -9,10 +9,12 @@ $env:PATH = "C:\msys64\mingw32\bin;$env:PATH"
 $cc = '-Os', '-Wall', '-Wextra', '-Wno-missing-field-initializers', '-Werror', '-march=i386', '-mno-sse', '-ffreestanding', '-fno-builtin',
       '-fno-tree-loop-distribute-patterns', '-fno-stack-protector', '-fno-asynchronous-unwind-tables'
 
-& gcc.exe @cc -s -nostdlib -o UDTEST.EXE udtest.c `
-    '-Wl,--entry=_entry,--subsystem,windows:4.0,--major-os-version,4,--minor-os-version,0,--file-alignment,512,--disable-dynamicbase,--disable-nxcompat,--disable-reloc-section' `
-    -lkernel32 -luser32 -lshell32 -lgcc
-if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
+foreach ($p in 'udtest', 'uwtest') {
+    & gcc.exe @cc -s -nostdlib -o "$($p.ToUpper()).EXE" "$p.c" `
+        '-Wl,--entry=_entry,--subsystem,windows:4.0,--major-os-version,4,--minor-os-version,0,--file-alignment,512,--disable-dynamicbase,--disable-nxcompat,--disable-reloc-section' `
+        -lkernel32 -luser32 -lshell32 -lgcc
+    if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
+}
 
 if ($Fake) { $cc += '-DFAKE', '-Wno-unused' }
 if ($Fake -or $Trace) { $cc += '-DTRACE' }
@@ -32,6 +34,6 @@ Remove-Item USBDRVA.obj, usbdrv.obj, usbdrv.o, USBDRV.exp, USBDRV.lib -ErrorActi
 
 $head  = git rev-parse --short HEAD
 $dirty = if (git status --porcelain -- .) { 'DIRTY' } else { 'clean' }
-foreach ($f in 'USBDRV.VXD', 'UDTEST.EXE') {
+foreach ($f in 'USBDRV.VXD', 'UDTEST.EXE', 'UWTEST.EXE') {
     Write-Host ("{0} {1} B md5 {2}  tree {3} {4}" -f $f, (Get-Item $f).Length, (Get-FileHash $f -Algorithm MD5).Hash, $head, $dirty)
 }

@@ -4,7 +4,7 @@ Owner's design, 2026-12-27. On the 5160 since 12-29 (`stick7`, firmware file `us
 read-only, and logs its name, size and root folder. FAT12, FAT16, FAT32 and exFAT from 16 MB to 256 GB work, in one-slot and four-slot readers;
 NTFS and Linux cards are refused. 1.9 KB of RAM a mounted card. Results: [captures/2026-12-29_usb_cards](captures/2026-12-29_usb_cards/README.md).
 Not tried: a plain stick, xD, Memory Stick, more than four slots (the rest are ignored), two readers at once (one is used).
-The 5160 cannot see the files yet: that is the next stage.
+Windows sees them as drives and writes to them since 12-29: [reading](captures/2026-12-29_usb_drive/README.md), [writing](captures/2026-12-29_usb_write/README.md), [package](../dist/usbcards/README.md).
 
 ## What it should be like
 
@@ -37,7 +37,7 @@ machine a drive letter through a packet driver, with the BlueSCSI as its server 
 ## Route: our own small driver (owner, 2026-12-29)
 
 Route 2 below: a network-drive driver of ours that passes file requests to the BlueSCSI over SCSI. No TCP/IP or Windows network client needed, so it
-works for someone with only a BlueSCSI. First version read-only. The comparison that led here:
+works for someone with only a BlueSCSI. The comparison that led here:
 
 Research: [usb_storage_research_2026_12_28.md](usb_storage_research_2026_12_28.md). No small server for Windows 95's client was found; two MIT
 Windows 9x drivers that pass file requests to a host were (NP2kai hostdrv9x, MiSTerFS MFSLFN), which favours route 2.

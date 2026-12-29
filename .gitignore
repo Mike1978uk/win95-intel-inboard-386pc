@@ -334,3 +334,8 @@ docs/captures/2026-12-02_x4_bed/86box.log
 
 # Stray file from a shell redirect.
 /armed
+
+# Built files of the USB card driver; the published ones are in dist/usbcards
+drivers/usbdrive/*.EXE
+drivers/usbdrive/*.VXD
+drivers/usbdrive/*.MAP

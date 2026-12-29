@@ -1,0 +1,48 @@
+built
+exfat fail 1 fail: ok
+exfat fail 2 fail: ok
+exfat fail 3 fail: ok
+exfat fail 4 fail: ok
+exfat fail 5 fail: ok
+exfat fail 6 fail: ok
+exfat locked 1 locked: ok
+exfat random 1 ok: 4000 steps, 149 names, free kept 7797 counted 7797, 17135 reads 18661 writes; 149 names match
+exfat random 2 ok: 4000 steps, 124 names, free kept 7860 counted 7860, 16708 reads 19425 writes; 124 names match
+exfat random 3 ok: 4000 steps, 121 names, free kept 7886 counted 7886, 15980 reads 17381 writes; 121 names match
+exfat random 4 ok: 4000 steps, 153 names, free kept 7846 counted 7846, 16619 reads 20054 writes; 153 names match
+exfat random 5 ok: 4000 steps, 125 names, free kept 7917 counted 7917, 14723 reads 18353 writes; 125 names match
+exfat random 6 ok: 4000 steps, 109 names, free kept 7852 counted 7852, 15698 reads 15761 writes; 109 names match
+exfat4k random 1 ok: 4000 steps, 149 names, free kept 14052 counted 14052, 33306 reads 32334 writes; 149 names match
+exfat4k random 2 ok: 4000 steps, 124 names, free kept 14488 counted 14488, 33072 reads 33159 writes; 124 names match
+exfat4k random 3 ok: 4000 steps, 121 names, free kept 14609 counted 14609, 30726 reads 30208 writes; 121 names match
+exfat4k random 4 ok: 4000 steps, 153 names, free kept 14498 counted 14498, 32799 reads 32767 writes; 153 names match
+exfat4k random 5 ok: 4000 steps, 125 names, free kept 14894 counted 14894, 29613 reads 30748 writes; 125 names match
+exfat4k random 6 ok: 4000 steps, 109 names, free kept 14225 counted 14225, 30355 reads 29247 writes; 109 names match
+exfats full 1 ok: free again 4604 of 4604; 0 names match
+fat16 fail 1 fail: ok
+fat16 fail 2 fail: ok
+fat16 fail 3 fail: ok
+fat16 fail 4 fail: ok
+fat16 fail 5 fail: ok
+fat16 fail 6 fail: ok
+fat16 locked 1 locked: ok
+fat16 random 1 ok: 4000 steps, 149 names, free kept 29177 counted 29177, 21077 reads 29429 writes; 149 names match
+fat16 random 2 ok: 4000 steps, 124 names, free kept 30036 counted 30036, 19403 reads 28853 writes; 124 names match
+fat16 random 3 ok: 4000 steps, 121 names, free kept 30265 counted 30265, 18597 reads 26514 writes; 121 names match
+fat16 random 4 ok: 4000 steps, 153 names, free kept 30077 counted 30077, 20057 reads 29240 writes; 153 names match
+fat16 random 5 ok: 4000 steps, 125 names, free kept 30837 counted 30837, 17238 reads 27081 writes; 125 names match
+fat16 random 6 ok: 4000 steps, 109 names, free kept 29483 counted 29483, 19606 reads 27083 writes; 109 names match
+fat16s full 1 ok: free again 10211 of 10211; 0 names match
+fat32 fail 1 fail: ok
+fat32 fail 2 fail: ok
+fat32 fail 3 fail: ok
+fat32 fail 4 fail: ok
+fat32 fail 5 fail: ok
+fat32 fail 6 fail: ok
+fat32 locked 1 locked: ok
+fat32 random 1 ok: 4000 steps, 149 names, free kept 74826 counted 74826, 19208 reads 21364 writes; 149 names match
+fat32 random 2 ok: 4000 steps, 124 names, free kept 75262 counted 75262, 17916 reads 20724 writes; 124 names match
+fat32 random 3 ok: 4000 steps, 121 names, free kept 75383 counted 75383, 17147 reads 19240 writes; 121 names match
+fat32 random 4 ok: 4000 steps, 153 names, free kept 75272 counted 75272, 18496 reads 21802 writes; 153 names match
+fat32 random 5 ok: 4000 steps, 125 names, free kept 75668 counted 75668, 16066 reads 19972 writes; 125 names match
+fat32 random 6 ok: 4000 steps, 109 names, free kept 74999 counted 74999, 17701 reads 19613 writes; 109 names match

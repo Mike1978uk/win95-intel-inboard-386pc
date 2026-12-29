@@ -1,0 +1,76 @@
+[/C C:\WINDOWS\TEMP\UW7.BAT]
+== XCOPY with a read-only file
+RO.TXT
+IN\Long name.txt
+        2 File(s) copied
+  A          LON~0000.TXT  N:\X1\IN\Long name.txt
+  A    R     RO.TXT        N:\X1\RO.TXT
+Comparing files C:\WINDOWS\WIN.INI and N:\X1\RO.TXT
+FC: no differences encountered
+
+Comparing files C:\WINDOWS\WIN.INI and N:\X1\IN\Long name.txt
+FC: no differences encountered
+
+== back again
+RO.TXT
+IN\Long name.txt
+        2 File(s) copied
+C:\WINDOWS\TEMP\X2\RO.TXT
+C:\WINDOWS\TEMP\X2\IN
+C:\WINDOWS\TEMP\X2\IN\Long name.txt
+ON
+        1 file(s) copied
+N:\X1\IN\Other name.txt => N:\X1\Other name.txt [ok]
+RO.TXT
+IN
+Other name.txt
+== a missing file, a missing folder, a bad name
+        0 file(s) copied
+== too large
+
+Windows 95. [Version 4.00.950]
+
+RO.TXT
+IN
+Other name.txt
+Deleting C:\WINDOWS\TEMP\X0...
+Deleting C:\WINDOWS\TEMP\X2...
+Deleting N:\X1...
+C:\>
+
+File not found - N:\X1\NONE.TXT                  
+Path not found - N:\NOWHERE\A.TXT                
+Invalid path, not directory,
+or directory not empty
+
+[/C DIR C:\WINDOWS\SYSTEM\VMM32.VXD]
+
+[10 10 60]
+ 10 s  cpu   1 %  quiet 10
+
+[N: speed C:\WINDOWS\SYSTEM\VMM32.VXD]
+736302 bytes: written in 5172 ms, 138 KB/s; read in 4719 ms, 152 KB/s; the copies are the same
+
+[N: speed C:\WINDOWS\SYSTEM\VMM32.VXD]
+736302 bytes: written in 5019 ms, 142 KB/s; read in 4723 ms, 151 KB/s; the copies are the same
+
+[N: 2 200]
+137 s: step 198, delete N:\UWTEST.TMP\Sub folder 1\a;b+c26.x.y
+ok: 200 steps, 144855 ms
+
+[N: 3 200]
+140 s: step 197, create N:\UWTEST.TMP\Sub folder 1\Long name number 21.document
+ok: 200 steps, 147220 ms
+
+[/C DIR N:\ /A]
+
+ Volume in drive N is BLUESCSI   
+ Directory of N:\
+
+SYS~0003       <DIR>        24/06/25  21:30 System Volume Information
+HD0~0007 HDA 1,073,807,360  24/06/25  21:35 HD00_512  1024 MB.hda
+LOG      TXT           738  01/01/24   0:00 log.txt
+         2 file(s)  1,073,808,098 bytes
+         1 dir(s)     938,278,912 bytes free
+
+
