@@ -48,8 +48,8 @@ Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and
 
 ## 4. Then
 
-- Vortex286's two cards: both a **go** for 86Box, port maps in `docs/research_wd33c93_cards.md`. Files are in the owner's
-  `XT_project\scsi_cards_vortex`. Still to fetch: `WD7000 3.33.ZIP` (the WDATXT's BIOS) and `SST SCSI Utilities 3.35.zip`, both on VCF.
+- Vortex286's two cards: both a **go** for 86Box, port maps in `docs/research_wd33c93_cards.md`. All files, both BIOSes
+  included, are in the owner's `XT_project\scsi_cards_vortex`. WDATXT-FASST first. Vortex286 is still owed thanks: `docs/draft_vogons_vortex_2026_12_29.md` (local).
 - From Vortex286's VOGONS replies 107 and 108, for `dist/tmc850_st01/BIOS.md` if not there yet: 6.02 is listed on minuszerodegrees as SSI-011SF; 8.4 and 8.5
   work on an 8088 but do not boot unless the PC's BIOS boots 80h; 8.4+ skips removable drives; ST01 3.0 is on theretroweb under seagate-st02;
   3.3.1 to 3.3.5 are SyQuest versions; a 1986 V1.2 (CMS) BIOS exists.

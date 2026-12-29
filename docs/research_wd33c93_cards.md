@@ -13,7 +13,7 @@ this repository) and [VCF, "WD7000-ASC dos drivers and tools?"](https://forum.vc
 | IRQ | 2 to 7 | 5, 10, 11, 15 |
 | Data | DMA 1 or 3, polled, or blind | the chip fills 64 KB on the card; the PC reads it through a port. No DMA channel |
 | SCSI clock | 10 MHz | 10 MHz |
-| BIOS | 3.33, 8 KB, `atxtboot.rom`: **not fetched yet** | 3.11 of 1993, have it: 8 KB used, checksum right. Needs a V20 or better |
+| BIOS | 3.33 of 1987-1989, have it: `atxtboot.rom`, 8 KB, checksum right, md5 `042f0ce4...` | 3.11 of 1993, have it: 8 KB used, checksum right. Needs a V20 or better |
 | Drivers | SST 3.35 for DOS, CD-ROM included, ran on Vortex286's card | none found; the BIOS text names an "Infosys device driver" |
 | Real card | works, Vortex286's | has the card (photos); whether it works is not stated |
 
@@ -21,9 +21,10 @@ this repository) and [VCF, "WD7000-ASC dos drivers and tools?"](https://forum.vc
 - WDATXT BIOS: looks for the chip at 340h, 350h and 360h, each a different kind of card (post 11). It uses `INS`/`OUTS` if the processor has them.
 - CEI, unsure in the notes themselves: command bits 2, 3 and 12, and how the 8-bit version differs.
 
-**Verdict:** WDATXT-FASST **go** for 86Box once its BIOS is here. CEI 3Plus **go** as the second; everything needed to start is here. Windows 95 drivers
+**Verdict:** WDATXT-FASST **go** for 86Box, first of the two. CEI 3Plus **go** as the second; everything needed to start is here. Windows 95 drivers
 come after each card starts from its own BIOS in the emulator.
-**Still to fetch, from the VCF thread:** `WD7000 3.33.ZIP` (post 8) and `SST SCSI Utilities 3.35.zip` (post 4).
+**Fetched from the VCF thread, 12-29:** `WD7000 3.33.ZIP` (post 8: BIOS, DOS drivers 3.33) and `SST SCSI Utilities 3.35.zip` (post 4: DOS drivers with CD-ROM,
+tape and disk tests). Copyright Columbia Data Products. Release 3.35 needs one of the manual's IRQ settings on this card. Nothing more is needed to start.
 
 ## First research, before the files
 
