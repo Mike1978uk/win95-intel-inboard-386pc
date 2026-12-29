@@ -59,3 +59,14 @@ Then the letter: who connects and disconnects it when the card changes. The tray
 Found by the owner pulling the dock out while Windows ran: a shutdown first would have hidden the fault
 ([captures/2026-12-27_dock_tests](captures/2026-12-27_dock_tests/README.md)). For each device: plug in while running, pull out idle, pull out while
 in use, plug back in several times, start with it in and without it. The owner has several devices to try.
+
+## Drive letters (owner, 2026-12-29)
+
+- Room for three cards. The 5160 has `LASTDRIVE=P` with A: to M: in use, so N:, O: and P: are free. DOS reads the setting only at start-up; 88 bytes a letter.
+- The driver takes the first free letter. None free: the tray says so once and offers to raise `LASTDRIVE` by three (backup of `CONFIG.SYS` first) and restart.
+- Buffers on the BlueSCSI for each card only while it is in.
+- Lock slider on SD cards (owner): the reader reports it (MODE SENSE, write-protect bit), the card does not enforce it. Ask at every insertion; a locked card stays read-only when writing is added. Test which of the owner's readers report it.
+
+## First test driver (bed, 2026-12-29)
+
+`drivers/usbdrive`: a pretend card, answers from a table. In the bed: C through gcc with the DDK's MASM and LINK loads; `IFSMgr_RegisterNet` accepts it, the drive appears while Windows runs (`IFSMgr_UseAdd`), listing, copying and running a program work, a long-named file reads back byte for byte. A letter above `LASTDRIVE` gives error 15, a used one 85. Error 19 (write protected) makes a DOS session stop, so refuse writes with 5 (access denied).
