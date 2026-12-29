@@ -24,16 +24,18 @@ Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and
 
 - From the code: the network and dock sound drivers find the BlueSCSI through Windows' own SCSI layer; printing and `TBGET` use ASPI. None names the T130B.
   Only our T130B driver has the doorbell (no polling) and block mode. `USBDRV` has some T130B handling, not read closely.
-- **Bed test started 12-29 (Sonnet agent):** the network driver on a TMC-850M and an ST01 against the T130B. Result, if it finished:
-  `docs/captures/2026-12-29_daynanet_other_cards/README.md`, not committed. If it is missing, close any `vm_dn_*` bed, delete those
-  copies and run the test again.
+- **Bed test 12-29:** the network driver works on the TMC-850M and ST01 in 86Box: address, ping, 1 MB each way identical, 18 READs a second when idle
+  (`docs/captures/2026-12-29_daynanet_other_cards/README.md`, with where to pick up). Left: the T130B as reference, Device Manager, the disk busy at the same
+  time, and the TMC-850M's idle processor use again (9.5%, not settled). Copies `vm_dn_tmc` and `vm_dn_st01` are kept for it; delete them after.
 - Then: can `TMCX.MPD` do the doorbell (the card must interrupt when it is selected) and block mode? Sound, printing and USB cards need a real BlueSCSI.
 - Correct the pages that say "T130B" where any card should do, once tested: `features/bluescsi.md`, `dist/daynaport/README.md`.
 
 ## 3. The 5160
 
-- **Restart it at the machine first.** A hidden DOS session (20:09 on 12-29) uses all the processor and blocks a normal restart. Settle before measuring.
-  Leave a USB card in the reader for that start: it tests finding a card at boot.
+- **Ask the owner first whether it was restarted on 12-29** (they went to do it, with the 2 GB card left in the reader), and what they saw: did the card appear by
+  itself, folder icons grey and yellow, the 256 GB card's wait. Settle before measuring.
+- **No more stuck DOS sessions** (owner, 12-29). Cause and fix: `docs/captures/2026-12-29_stuck_dos_session/README.md`. `v9xctl` now refuses `DIR`, `TYPE`, `VOL`
+  and `IF EXIST`; the refusal has not been run against a machine yet, so try it once on a bed. Next: cut a connection on purpose in a bed.
 - On it: firmware `files10` (source `C:\bs\src` `8782512a`, local branch `usb-pegasus`; recovery `C:\bs\P2H21_replug7.uf2`), `DNTRAY.EXE` `7175E75C`,
   `USBDRV.VXD` `90F3214E`. The 2 GB card in the dock may be written; **no other card, the 256 GB one included**.
 - With the owner there: set a new wallpaper from `dist/paintdesk/`; do folder icons alternate grey and yellow; put in the 256 GB card for Explorer's wait.

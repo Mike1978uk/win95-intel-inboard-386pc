@@ -1,0 +1,5 @@
+DAYNANET stage 17, NDIS status 00000000, SRB 12, block 1, MAC 00:80:19:0F:D4:A2
+DAYNANET loaded at 14378 ms, now 221984 ms
+READs 3934: parked 0, quick 0, handed back for a send 0
+sent 1227 (errors 0), received 1597 (errors 0)
+READ busy 0, send busy 0, poll 0, last send SRB 01, delay 32 ms
