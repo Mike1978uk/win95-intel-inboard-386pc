@@ -49,7 +49,7 @@ are one output at a time (owner's rule).
 | Serial receive, printer ring | 4 KB each | always, in the published build | [RAM plan](bluescsi_ram_plan.md) |
 | Bluetooth | Free heap 150 KB with the radio on or off (12-14); 125 KB while streaming (12-15), older builds | - | [plan](bluetooth_plan.md) |
 
-Build `lean2` (12-28, not flashed) holds the dock buffers and the browser's sessions only while in use: fixed RAM
+Build `lean2` (12-28, on the card since 12-29 as part of `stick7`) holds the dock buffers and the browser's sessions only while in use: fixed RAM
 300,536 B (`replug7`) to 250,088 B ([RAM plan](bluescsi_ram_plan.md)).
 
 ## Pairs, XT class

@@ -121,7 +121,7 @@ pieces, so take the dock's as one block. Same rule for USB storage from its firs
 buffer goes back after a minute without sound. Fixed RAM 300,536 -> 275,456 B (-25,080), and 32 KB more while no sound plays. Wired buffers are
 freed from the poll after a detach, because TinyUSB calls a driver's close before it stops the endpoints. The browser's share is the next build.
 
-**Built 12-28, `lean2` (not yet flashed, replaces `lean1`):** the browser's sessions and copy buffer (22.9 KB and more) are taken at the first
+**Built 12-28, `lean2` (on the card since 12-29 as part of `stick7`, replaces `lean1`):** the browser's sessions and copy buffer (22.9 KB and more) are taken at the first
 browser connection and given back after 30 s with none open and no name look-up outstanding. Fixed RAM 275,456 -> 250,088 B: 50,448 B less than
 `replug7`. The 12 KB receive queue stays: it is filled inside the radio's callback, where memory cannot be taken, and the clock needs it too.
 

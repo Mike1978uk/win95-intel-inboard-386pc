@@ -1,8 +1,10 @@
 # USB sticks and cards on the 5160: plan
 
-Owner's design, 2026-12-27. Built 12-28, not yet run (`stick1`, firmware file `usb_storage.cpp`): the BlueSCSI mounts a stick read-only and logs its
-name, size and root folder. 812 bytes of fixed RAM; the rest is held only while a stick is in. Known gap: a card reader with no card is asked
-"ready?" without end by TinyUSB. First unit only.
+Owner's design, 2026-12-27. On the 5160 since 12-29 (`stick7`, firmware file `usb_storage.cpp`): the BlueSCSI mounts every slot that holds a card,
+read-only, and logs its name, size and root folder. FAT12, FAT16, FAT32 and exFAT from 16 MB to 256 GB work, in one-slot and four-slot readers;
+NTFS and Linux cards are refused. 1.9 KB of RAM a mounted card. Results: [captures/2026-12-29_usb_cards](captures/2026-12-29_usb_cards/README.md).
+Not tried: a plain stick, xD, Memory Stick, more than four slots (the rest are ignored), two readers at once (one is used).
+The 5160 cannot see the files yet: that is the next stage.
 
 ## What it should be like
 

@@ -1,0 +1,515 @@
+From 1c24f86b6168f811362b64c0e192654b1c694630 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Tue, 29 Dec 2026 12:40:12 +0000
+Subject: [PATCH 97/97] Read USB sticks and cards on the dock
+
+Mounts the first volume of each slot that holds a card, read-only, and
+logs its name, size and root folder. FAT12 to exFAT. Not yet offered to
+the host.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |   4 +-
+ .../BlueSCSI_platform.cpp                     |   2 +
+ lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp  | 435 ++++++++++++++++++
+ src/tusb_config.h                             |   2 +
+ 4 files changed, 442 insertions(+), 1 deletion(-)
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 2cc8521a..4efd497f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -284,12 +284,14 @@ target_include_directories(BlueSCSI PRIVATE
+ target_compile_definitions(BlueSCSI PRIVATE ${COMMON_DEFINES})
+ target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/settings_host.cpp)
+ if(BLUESCSI_USB_HOST)
+-    target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_HOST)
++    # Cards of 16 MB and less are FAT12
++    target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_HOST FAT12_SUPPORT=1)
+     if(BLUESCSI_USB_DEBUG)
+         target_compile_definitions(BlueSCSI PRIVATE BLUESCSI_USB_DEBUG)
+     endif()
+     target_sources(BlueSCSI PRIVATE lib/BlueSCSI_platform_RP2MCU/usb_host_log.cpp
+         lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++        lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+         lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp)
+ else()
+     target_compile_definitions(BlueSCSI PRIVATE PLATFORM_MASS_STORAGE)
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index fd3bb1c9..24055363 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -75,6 +75,7 @@ extern "C" {
+ extern "C" void usb_host_log_poll();
+ extern "C" void usb_pegasus_poll();
+ extern "C" void usb_dock_poll();
++extern "C" void usb_storage_poll();
+ extern "C" void usb_dock_read_config();
+ static inline bool tud_cdc_connected() { return false; }
+ static inline uint32_t tud_cdc_available() { return 0; }
+@@ -1901,6 +1902,7 @@ void platform_poll()
+     usb_host_log_poll();
+     usb_pegasus_poll();
+     usb_dock_poll();
++    usb_storage_poll();
+ #endif
+     adc_poll();
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+new file mode 100644
+index 00000000..1ea89744
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+@@ -0,0 +1,435 @@
++// USB sticks and card readers on the dock port (BLUESCSI_USB_HOST): mounts the first volume of every
++// slot that holds a card, read-only, and logs its name, size and root folder. Not yet offered to the 5160.
++//
++// Memory is taken when a card is mounted and given back when it goes.
++
++#ifdef BLUESCSI_USB_HOST
++
++#include <tusb.h>
++#include <class/msc/msc_host.h>
++#include <host/hcd.h>
++#include <new>
++#include <stdarg.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <pico/mutex.h>
++#include <pico/time.h>
++#include <SdFat.h>
++#include <scsi2sd.h>
++#include "BlueSCSI_log.h"
++extern "C" {
++#include <scsi.h>
++}
++
++extern mutex_t __usb_mutex;
++
++#define READ_WAIT_US 1500000
++#define FIRST_WAIT_MS 5000  // a card's first read may be slow, and the dock's own
++                            // recovery acts after about 10 s without an answer from its hub
++#define RECOVERIES 1        // then the reader is left alone until it is plugged in again
++#define PROBE_EVERY_MS 500  // one unit is asked each time, in turn
++#define PROBE_WAIT_MS 5000
++#define ROOT_LOGGED 12      // names logged from the root folder
++#define UNITS CFG_TUH_MSC_MAXLUN
++
++struct Unit { uint32_t blocks, size; uint32_t why, said; bool present; };
++
++static volatile uint8_t s_daddr;        // the stick or reader in use, 0 for none
++static volatile bool s_done, s_ok;      // the read in flight has ended; it ended well
++static bool s_dead;                     // the reader does not recover: use nothing more
++static bool s_stuck;                    // a command was given up: the reader is being reset
++static volatile bool s_ctl_busy, s_ctl_ok;
++static uint8_t s_step, s_recoveries, s_itf, s_ep[2];
++static int8_t s_first = -1;             // the unit whose first read is in flight
++static uint32_t s_first_ms;
++static volatile bool s_probing;         // a unit is being asked whether it holds a card
++static uint32_t s_probe_ms;
++static uint8_t s_unit;                  // the unit asked last
++static Unit s_units[UNITS];
++static uint8_t s_reply[18];             // REQUEST SENSE and READ CAPACITY data
++
++static void slog(const char *fmt, ...)
++{
++    char line[120];
++    va_list ap;
++    va_start(ap, fmt);
++    vsnprintf(line, sizeof(line), fmt, ap);
++    va_end(ap);
++    logmsg(line);
++}
++
++// TinyUSB's own calls put the unit in the command as well, where some readers take it for a bad field
++static bool send(uint8_t a, uint8_t unit, const uint8_t *cdb, uint8_t cdb_len, void *data, uint32_t len, tuh_msc_complete_cb_t cb)
++{
++    msc_cbw_t cbw;
++    memset(&cbw, 0, sizeof(cbw));
++    cbw.signature = MSC_CBW_SIGNATURE;
++    cbw.tag = 0x42535553;
++    cbw.lun = unit;
++    cbw.total_bytes = len;
++    cbw.dir = len ? TUSB_DIR_IN_MASK : 0;
++    cbw.cmd_len = cdb_len;
++    memcpy(cbw.command, cdb, cdb_len);
++    return tuh_msc_scsi_command(a, &cbw, data, cb, 0);
++}
++
++static bool read_done(uint8_t, tuh_msc_complete_data_t const *d)
++{
++    s_ok = d->csw->status == MSC_CSW_STATUS_PASSED && d->csw->data_residue == 0;
++    s_done = true;
++    return true;
++}
++
++static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
++
++static void give_up(uint8_t a)
++{
++    s_stuck = tuh_msc_abort(a, &s_itf, &s_ep[0], &s_ep[1]);
++    s_dead = !s_stuck || ++s_recoveries > RECOVERIES;
++    s_probing = s_ctl_busy = false;
++    s_step = 0;
++}
++
++static void ctl_done(tuh_xfer_t *x)
++{
++    s_ctl_ok = x->result == XFER_RESULT_SUCCESS;
++    s_ctl_busy = false;
++}
++
++// Bulk-Only reset: the class request, then CLEAR_FEATURE(HALT) on both endpoints. One step a call.
++static void recover(uint8_t a)
++{
++    if (s_ctl_busy) return;
++    if (s_step && !s_ctl_ok) { s_dead = true; slog("USB storage: the reader does not reset, left alone until it is plugged in again"); return; }
++    if (s_step > 1) hcd_edpt_clear_stall(0, a, s_ep[s_step - 2]);
++    if (s_step == 3) { s_stuck = false; slog("USB storage: reader reset"); return; }
++    static tusb_control_request_t req;
++    req.bmRequestType = s_step ? 0x02 : 0x21;
++    req.bRequest = s_step ? (uint8_t)TUSB_REQ_CLEAR_FEATURE : (uint8_t)MSC_REQ_RESET;
++    req.wValue = 0;
++    req.wIndex = s_step ? s_ep[s_step - 1] : s_itf;
++    req.wLength = 0;
++    tuh_xfer_t x;
++    memset(&x, 0, sizeof(x));
++    x.daddr = a;
++    x.setup = &req;
++    x.complete_cb = ctl_done;
++    if (!mutex_try_enter(&__usb_mutex, NULL)) return;
++    s_ctl_busy = true;
++    if (tuh_control_xfer(&x)) s_step++; else s_ctl_busy = false;    // another control request is under way
++    mutex_exit(&__usb_mutex);
++}
++
++static bool capacity_done(uint8_t, tuh_msc_complete_data_t const *d)
++{
++    Unit *u = &s_units[d->cbw->lun];
++    if (d->csw->status == MSC_CSW_STATUS_PASSED)
++    {
++        u->blocks = be32(s_reply) + 1;
++        u->size = be32(s_reply + 4);
++        u->present = true;
++    }
++    else u->why = 0x2000000;
++    s_probing = false;
++    return true;
++}
++
++static bool sense_done(uint8_t, tuh_msc_complete_data_t const *d)
++{
++    // 2 is no card, 6 a card changed since the last look: either way what was mounted is not there now
++    uint8_t key = s_reply[2] & 0x0F;
++    if (key == 2 || key == 6) s_units[d->cbw->lun].present = false;
++    // Sense key, code and qualifier; "no card" (2/3A) is the normal state of an empty slot
++    bool empty = key == 2 && s_reply[12] == 0x3A;
++    s_units[d->cbw->lun].why = empty ? 0 : 0x1000000 | key << 16 | s_reply[12] << 8 | s_reply[13];
++    s_probing = false;
++    return true;
++}
++
++static bool ready_done(uint8_t a, tuh_msc_complete_data_t const *d)
++{
++    uint8_t unit = d->cbw->lun;
++    bool sent = false;
++    if (d->csw->status != MSC_CSW_STATUS_PASSED)
++    {
++        static const uint8_t sense[6] = { 0x03, 0, 0, 0, sizeof(s_reply), 0 };
++        memset(s_reply, 0, sizeof(s_reply));
++        sent = send(a, unit, sense, sizeof(sense), s_reply, sizeof(s_reply), sense_done);
++    }
++    else if (!s_units[unit].present)
++    {
++        static const uint8_t capacity[10] = { 0x25 };
++        sent = send(a, unit, capacity, sizeof(capacity), s_reply, 8, capacity_done);
++    }
++    if (!sent) s_probing = false;
++    return true;
++}
++
++class UsbStick : public FsBlockDeviceInterface
++{
++public:
++    uint8_t daddr, unit;
++    bool start_read(uint32_t sector, uint8_t *dst, size_t ns)
++    {
++        // A damaged or misread volume can ask for any sector, and a reader may never answer one past the end
++        uint32_t blocks = s_units[unit].blocks;
++        if (sector >= blocks || ns > blocks - sector)
++        {
++            slog("USB slot %d: sector %lu is past the end (%lu)", unit, (unsigned long)sector, (unsigned long)blocks);
++            return false;
++        }
++        const uint8_t cdb[10] = { 0x28, 0, (uint8_t)(sector >> 24), (uint8_t)(sector >> 16), (uint8_t)(sector >> 8), (uint8_t)sector, 0, 0, (uint8_t)ns, 0 };
++        s_done = s_ok = false;
++        return send(daddr, unit, cdb, sizeof(cdb), dst, ns * 512, read_done);
++    }
++    bool isBusy() override { return false; }
++    bool readSector(uint32_t sector, uint8_t *dst) override { return readSectors(sector, dst, 1); }
++    bool readSectors(uint32_t sector, uint8_t *dst, size_t ns) override
++    {
++        if (!daddr || s_daddr != daddr || s_dead || s_stuck || !ns || ns > 127) return false;
++        // Inside the USB task the read could never finish
++        if (!mutex_try_enter(&__usb_mutex, NULL)) return false;
++        bool sent = start_read(sector, dst, ns);
++        uint32_t start = time_us_32();
++        while (sent && !s_done && s_daddr == daddr && time_us_32() - start < READ_WAIT_US)
++            tuh_task();
++        if (sent && !s_done && s_daddr == daddr) give_up(daddr);
++        mutex_exit(&__usb_mutex);
++        return sent && s_done && s_ok;
++    }
++    uint32_t sectorCount() override { return s_units[unit].blocks; }
++    bool syncDevice() override { return true; }
++    bool writeSector(uint32_t, const uint8_t *) override { return false; }
++    bool writeSectors(uint32_t, const uint8_t *, size_t) override { return false; }
++};
++
++struct Mounted
++{
++    UsbStick dev;
++    FsVolume vol;
++    FsFile root, f;
++    uint8_t sec[512];
++    char name[64];
++    uint8_t listed;
++};
++static Mounted *s_m[UNITS];
++static bool s_tried[UNITS];     // this card has been looked at, whether or not it mounted
++
++static uint16_t le16(const uint8_t *p) { return p[0] | p[1] << 8; }
++static uint32_t le32(const uint8_t *p) { return le16(p) | (uint32_t)le16(p + 2) << 16; }
++
++// exFAT keeps the name in its root folder too, as entry 83h in 16-bit characters
++static void read_exfat_label(Mounted *m, uint32_t start, char out[12])
++{
++    uint8_t *b = m->sec;
++    uint32_t sector = start + le32(b + 88) + ((le32(b + 96) - 2) << b[109]);
++    for (uint32_t n = 1u << b[109]; n--; sector++)
++    {
++        if (!m->dev.readSector(sector, b)) return;
++        for (int i = 0; i < 512; i += 32)
++        {
++            if (b[i] == 0) return;
++            if (b[i] != 0x83) continue;
++            int len = b[i + 1] > 11 ? 11 : b[i + 1];
++            for (int k = 0; k < len; k++)
++            {
++                uint16_t ch = le16(b + i + 2 + 2 * k);
++                out[k] = ch >= 0x20 && ch < 0x7F ? (char)ch : '_';
++            }
++            out[len] = 0;
++            return;
++        }
++    }
++}
++
++static bool boot_sector(const uint8_t *b)
++{
++    return (b[0] == 0xEB || b[0] == 0xE9) && (le16(b + 11) == 512 || !memcmp(b + 3, "EXFAT   ", 8));
++}
++
++// The name Explorer would show is an entry in the root folder; the copy in the boot sector goes stale
++static void read_label(Mounted *m, char out[12])
++{
++    uint8_t *b = m->sec;
++    out[0] = 0;
++    if (!m->dev.readSector(0, b)) return;
++    uint32_t start = 0;
++    if (!boot_sector(b))
++    {
++        start = le32(b + 0x1BE + 8);
++        if (!m->dev.readSector(start, b) || !boot_sector(b)) return;
++    }
++    if (!memcmp(b + 3, "EXFAT   ", 8)) { read_exfat_label(m, start, out); return; }
++    uint32_t spc = b[13], fatsz = le16(b + 22), rootents = le16(b + 17);
++    bool fat32 = fatsz == 0;
++    if (fat32) fatsz = le32(b + 36);
++    uint32_t sector = start + le16(b + 14) + b[16] * fatsz, count = (rootents + 15) / 16;
++    if (fat32) { sector += (le32(b + 44) - 2) * spc; count = spc; }
++    for (; count--; sector++)
++    {
++        if (!m->dev.readSector(sector, b)) return;
++        for (int i = 0; i < 512; i += 32)
++        {
++            if (b[i] == 0) return;
++            if (b[i] == 0xE5 || (b[i + 11] & 0x3F) == 0x0F || !(b[i + 11] & 0x08)) continue;
++            memcpy(out, b + i, 11);
++            int n = 11;
++            while (n && out[n - 1] == ' ') n--;
++            out[n] = 0;
++            return;
++        }
++    }
++}
++
++static void unmount(uint8_t unit)
++{
++    Mounted *m = s_m[unit];
++    s_m[unit] = NULL;
++    if (!m) return;
++    m->~Mounted();
++    free(m);
++}
++
++// The first read is not waited for: the slot is mounted when it has ended
++static void first_read(uint8_t unit)
++{
++    const Unit *u = &s_units[unit];
++    slog("USB slot %d: card in, %lu MB", unit, (unsigned long)(u->blocks / 2048 * (u->size / 512)));
++    if (u->size != 512) { slog("USB slot %d: %lu-byte blocks, not supported", unit, (unsigned long)u->size); return; }
++    void *p = malloc(sizeof(Mounted));
++    if (!p) { slog("USB slot %d: no memory (%u bytes)", unit, (unsigned)sizeof(Mounted)); return; }
++    Mounted *m = s_m[unit] = new (p) Mounted;
++    m->dev.daddr = s_daddr;
++    m->dev.unit = unit;
++    m->listed = 0;
++    if (!mutex_try_enter(&__usb_mutex, NULL)) { unmount(unit); s_tried[unit] = false; return; }
++    s_first_ms = to_ms_since_boot(get_absolute_time());
++    s_first = m->dev.start_read(0, m->sec, 1) ? unit : -1;
++    mutex_exit(&__usb_mutex);
++    if (s_first < 0) { slog("USB slot %d: the first read could not start", unit); unmount(unit); }
++}
++
++static void mount(uint8_t unit)
++{
++    Mounted *m = s_m[unit];
++    // Never the current volume: that one is the SD card's
++    // Sector 0 is a volume's own first sector on SmartMedia and many sticks: SdFat would take its code for a partition table
++    if (!m->vol.begin(&m->dev, false, boot_sector(m->sec) ? 0 : 1))
++    {
++        slog("USB slot %d: no FAT or exFAT volume found%s", unit, s_stuck || s_dead ? ", a read did not finish" : "");
++        unmount(unit);
++        return;
++    }
++    char label[12];
++    read_label(m, label);
++    int type = m->vol.fatType();
++    slog("USB slot %d: \"%s\", %s, %lu KB clusters, holds %u bytes of memory", unit, label,
++         type == FAT_TYPE_EXFAT ? "exFAT" : type == 32 ? "FAT32" : type == 16 ? "FAT16" : "FAT12", (unsigned long)(m->vol.sectorsPerCluster() / 2), (unsigned)sizeof(Mounted));
++    if (!m->root.openRoot(&m->vol)) slog("USB slot %d: root folder did not open", unit);
++}
++
++// One name a call: each costs a few reads, and the SCSI bus waits meanwhile
++static bool list_next(uint8_t unit)
++{
++    Mounted *m = s_m[unit];
++    if (!m || m->listed >= ROOT_LOGGED || !m->root.isOpen()) return false;
++    if (!m->f.openNext(&m->root, O_RDONLY))
++    {
++        slog("USB slot %d: %d name(s) in the root folder", unit, m->listed);
++        m->listed = ROOT_LOGGED;
++        return true;
++    }
++    m->f.getName(m->name, sizeof(m->name));
++    uint64_t size = m->f.fileSize();    // over 32 bits on exFAT
++    bool mb = size >> 32;
++    slog("USB slot %d: %s%s  %lu%s", unit, m->name, m->f.isDir() ? "\\" : "", (unsigned long)(mb ? size >> 20 : size), mb ? " MB" : "");
++    m->f.close();
++    m->listed++;
++    return true;
++}
++
++static void forget_all()
++{
++    for (int i = 0; i < UNITS; i++) { unmount(i); s_tried[i] = false; }
++    memset(s_units, 0, sizeof(s_units));
++    s_probing = s_dead = s_stuck = s_ctl_busy = false;
++    s_recoveries = 0;
++    s_first = -1;
++}
++
++extern "C" void usb_storage_poll()
++{
++    static uint8_t known;
++    // SdFat needs more stack than a poll from inside a disk command has left
++    if (scsiDev.phase != BUS_FREE) return;
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if (known != s_daddr)
++    {
++        if (known) forget_all();
++        known = s_daddr;
++        s_unit = UNITS;
++        if (known) slog("USB storage: %d slot(s)", tuh_msc_get_maxlun(known));
++    }
++    if (!known)
++    {
++        // Also finds one that was plugged in while another was in use
++        for (uint8_t a = 1; a <= CFG_TUH_DEVICE_MAX; a++)
++            if (tuh_msc_mounted(a)) { s_daddr = a; break; }
++        return;
++    }
++    if (s_dead) return;
++    if (s_stuck) { recover(known); return; }
++    if (s_first >= 0)
++    {
++        uint8_t i = s_first;
++        uint32_t took = now - s_first_ms;
++        if (!s_done && took < FIRST_WAIT_MS) return;
++        s_first = -1;
++        if (s_done && took >= 300) slog("USB slot %d: slow card, first read took %lu ms", i, (unsigned long)took);
++        if (s_done && s_ok) { mount(i); return; }
++        slog("USB slot %d: the first read %s", i, s_done ? "failed" : "did not finish");
++        if (!s_done && mutex_try_enter(&__usb_mutex, NULL)) { give_up(known); mutex_exit(&__usb_mutex); }
++        else if (!s_done) { s_first = i; return; }
++        unmount(i);
++        return;
++    }
++    if (s_probing)
++    {
++        if (now - s_probe_ms < PROBE_WAIT_MS || !mutex_try_enter(&__usb_mutex, NULL)) return;
++        slog("USB slot %d: no answer", s_unit);
++        give_up(known);
++        mutex_exit(&__usb_mutex);
++        return;
++    }
++    uint8_t units = tuh_msc_get_maxlun(known);
++    for (uint8_t i = 0; i < units && i < UNITS; i++)
++    {
++        if (!s_units[i].present && s_tried[i]) { slog("USB slot %d: card out", i); unmount(i); s_tried[i] = false; }
++        if (s_units[i].present && !s_tried[i]) { s_tried[i] = true; first_read(i); return; }
++        if (list_next(i)) return;
++        if (s_units[i].why != s_units[i].said)
++        {
++            uint32_t w = s_units[i].said = s_units[i].why;
++            if (w >> 24 == 1) slog("USB slot %d: not ready, sense %lX/%02lX/%02lX", i, (unsigned long)(w >> 16 & 15), (unsigned long)(w >> 8 & 255), (unsigned long)(w & 255));
++            if (w >> 24 == 2) slog("USB slot %d: card in, but its size could not be read", i);
++        }
++    }
++    if (now - s_probe_ms < PROBE_EVERY_MS) return;
++    s_probe_ms = now;
++    if (++s_unit >= units || s_unit >= UNITS) s_unit = 0;
++    static const uint8_t ready[6] = { 0 };
++    if (!mutex_try_enter(&__usb_mutex, NULL)) return;
++    s_probing = true;
++    if (!send(known, s_unit, ready, sizeof(ready), NULL, 0, ready_done)) s_probing = false;
++    mutex_exit(&__usb_mutex);
++}
++
++extern "C" void tuh_msc_umount_cb(uint8_t a)
++{
++    if (a != s_daddr) return;
++    s_daddr = 0;
++    logmsg("USB storage: gone");
++}
++
++#endif
+diff --git a/src/tusb_config.h b/src/tusb_config.h
+index b2ce13e5..3f407420 100644
+--- a/src/tusb_config.h
++++ b/src/tusb_config.h
+@@ -39,6 +39,8 @@ extern "C" {
+ #define CFG_TUH_ENABLED         1
+ #define CFG_TUH_HUB             3   // the Targus dock chains three hubs (Cypress x2, TI); each needs its own address
+ #define CFG_TUH_DEVICE_MAX      8
++#define CFG_TUH_MSC             1
++#define CFG_TUH_MSC_MAXLUN      4
+ #define CFG_TUH_ENUMERATION_BUFSIZE 1024 // whole config descriptor; a webcam's is ~800 bytes and a larger one is refused
+ #ifdef BLUESCSI_USB_DEBUG
+ // TinyUSB's own enumeration messages, into the BlueSCSI log
+-- 
+2.56.0.windows.4
+

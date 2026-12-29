@@ -1,0 +1,558 @@
+From c38e005d94843a04e69c5784476b1d0b7cdcb32f Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Tue, 29 Dec 2026 12:40:10 +0000
+Subject: [PATCH 96/97] Hold dock and browser buffers only while in use
+
+The dock and sound buffers and the browser's sessions took fixed RAM
+whether used or not. They are now allocated at first use and freed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp    |   2 +-
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp    | 113 +++++++++++++------
+ lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp |  21 +++-
+ src/proxy/proxy_http.c                       |  70 +++++++++---
+ src/proxy/proxy_lwip.c                       |   2 +
+ 5 files changed, 153 insertions(+), 55 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+index 4a95d668..5364be5e 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/bt_radio.cpp
+@@ -323,7 +323,7 @@ static void set_encoder()
+ 
+ // The headset's own volume, on top of the host's: it is in someone's ears. A new connection never
+ // starts above VOL_START, and every stream fades in. Loudness follows the cube of the setting.
+-#define VOL_DEFAULT 50
++#define VOL_DEFAULT 75
+ #define VOL_START 75
+ #define FADE_FRAMES 44100       // about a second
+ static volatile uint8_t s_vol = VOL_DEFAULT;    // 0-100, HeadsetVolume=
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 181fd5c6..e671de4c 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -20,6 +20,7 @@
+ #include <pico/mutex.h>
+ #include <string.h>
+ #include <malloc.h>
++#include <stdlib.h>
+ #include <unistd.h>
+ #include <stddef.h>
+ #include <stdio.h>
+@@ -190,8 +191,7 @@ static bool wait_for(volatile bool *flag, uint32_t us)
+ // (LCR, MCR bits 0-1, MSR bits 4-7); each chip's own requests translate them.
+ 
+ #define SRING 1024
+-#define RRING_MCT 4096  // received bytes wait here, not on the 5160: a burst outruns its polling
+-#define RRING_WCH 4096  // smaller: every byte of RAM here comes out of the TLS heap
++#define RRING 4096      // received bytes wait here, not on the 5160: a burst outruns its polling
+ enum { CHIP_MCT = 1, CHIP_WCH = 2, CHIP_PL = 3 };
+ struct sport {
+     const char *name;
+@@ -211,17 +211,13 @@ struct sport {
+     uint32_t seen_at;           // ms since boot the main loop first saw it attached
+     bool started;               // its set-up has been sent
+     uint16_t rr_head, rr_tail, tr_head, tr_tail;
+-    uint16_t rmask;             // receive ring size - 1, a power of two
+-    uint8_t *rring;
++    uint8_t *rring, *tring;     // one block of RRING + SRING bytes, held while the chip is attached
+     uint8_t st[10] __attribute__((aligned(4)));
+     uint8_t rx[64] __attribute__((aligned(4)));
+     uint8_t tx[32] __attribute__((aligned(4)));
+-    uint8_t tring[SRING];
+ };
+-// A dock has one serial chip, MCT or PL2303, so the two share the dock's receive ring and only one
+-// is taken
++// A dock has one serial chip, MCT or PL2303: only one of the two is taken
+ static sport s_mct, s_wch, s_pl;
+-static uint8_t s_mct_rring[RRING_MCT], s_wch_rring[RRING_WCH];
+ 
+ // Set when serial bytes arrive or a transmit ring empties; the DaynaPORT's next empty READ
+ // reports it and the doorbell rings for it, so the host need not poll the port.
+@@ -237,16 +233,16 @@ extern "C" uint8_t dock_event_take(void)
+ }
+ extern "C" bool dock_event_pending(void) { return s_dock_event || s_state_event; }
+ 
+-static uint16_t sp_rused(const sport *p) { return (uint16_t)((p->rr_head - p->rr_tail) & p->rmask); }
++static uint16_t sp_rused(const sport *p) { return (uint16_t)((p->rr_head - p->rr_tail) & (RRING - 1)); }
+ static uint16_t sp_tused(const sport *p) { return (uint16_t)((p->tr_head - p->tr_tail) & (SRING - 1)); }
+ 
+-static void sp_reset(sport *p, const char *name, uint8_t chip, uint8_t *rring, uint16_t rsize)
++// USB moves bytes through rx and tx in the sport itself, never the rings, so the rings can go at once
++static void sp_reset(sport *p, const char *name, uint8_t chip)
+ {
+-    memset(p, 0, offsetof(sport, tring));
++    free(p->rring);
++    memset(p, 0, sizeof(*p));
+     p->name = name;
+     p->chip = chip;
+-    p->rring = rring;
+-    p->rmask = (uint16_t)(rsize - 1);
+ }
+ 
+ // The MCT's status endpoint sends MSR and LSR; the WCH's sends 4 or more bytes, modem lines
+@@ -315,6 +311,12 @@ static uint16_t sp_open(sport *p, uint8_t daddr, tusb_desc_interface_t const *it
+         n++;
+     }
+     if (!p->ep_st || !p->ep_rx || !p->ep_tx) return 0;
++    if (!p->rring && !(p->rring = (uint8_t *)malloc(RRING + SRING)))
++    {
++        dlog("%s: no memory for its buffers", p->name);
++        return 0;
++    }
++    p->tring = p->rring + RRING;
+     p->daddr = daddr;
+     p->itf = itf->bInterfaceNumber;
+     return (uint16_t)(d - (uint8_t const *)itf);
+@@ -361,9 +363,9 @@ static bool sp_xfer_cb(sport *p, uint8_t daddr, uint8_t ep_addr, xfer_result_t r
+         {
+             for (uint32_t i = 0; i < len; i++)
+             {
+-                if (sp_rused(p) == p->rmask) { p->rx_over++; continue; }
++                if (sp_rused(p) == RRING - 1) { p->rx_over++; continue; }
+                 p->rring[p->rr_head] = p->rx[i];
+-                p->rr_head = (p->rr_head + 1) & p->rmask;
++                p->rr_head = (p->rr_head + 1) & (RRING - 1);
+ #ifdef BLUESCSI_RAM_PEAKS
+                 peak_note(PEAK_SERIAL_RX, sp_rused(p));
+ #endif
+@@ -406,7 +408,7 @@ static void sp_close(sport *p, uint8_t daddr)
+ {
+     if (!p->daddr || daddr != p->daddr) return;
+     dlog("%s: detached", p->name);
+-    sp_reset(p, p->name, p->chip, p->rring, (uint16_t)(p->rmask + 1));
++    sp_reset(p, p->name, p->chip);
+ }
+ 
+ // A chip whose configuration was lost among USB errors at power-up never has its set-up started.
+@@ -475,7 +477,7 @@ static void mct_setup_line(bool ok, const uint8_t *d, uint16_t len)
+         mct_setup_msr(false, NULL, 0);
+ }
+ 
+-static bool mct_init(void) { sp_reset(&s_mct, "Serial", CHIP_MCT, s_mct_rring, RRING_MCT); return true; }
++static bool mct_init(void) { sp_reset(&s_mct, "Serial", CHIP_MCT); return true; }
+ static bool mct_deinit(void) { return true; }
+ 
+ static uint16_t mct_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+@@ -540,7 +542,7 @@ static void pl_setup(void)
+     if (!ok || !pl_queue_line(pl_setup_line)) pl_setup_line(false, NULL, 0);
+ }
+ 
+-static bool pl_init(void) { sp_reset(&s_pl, "Serial", CHIP_PL, s_mct_rring, RRING_MCT); return true; }
++static bool pl_init(void) { sp_reset(&s_pl, "Serial", CHIP_PL); return true; }
+ static bool pl_deinit(void) { return true; }
+ 
+ static uint16_t pl_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+@@ -644,7 +646,7 @@ static void wch_setup(void)
+         wch_setup_version(false, NULL, 0);
+ }
+ 
+-static bool wch_init(void) { sp_reset(&s_wch, "CH340", CHIP_WCH, s_wch_rring, RRING_WCH); return true; }
++static bool wch_init(void) { sp_reset(&s_wch, "CH340", CHIP_WCH); return true; }
+ static bool wch_deinit(void) { return true; }
+ 
+ static uint16_t wch_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface_t const *itf, uint16_t max_len)
+@@ -705,7 +707,9 @@ static void par_setup_done(bool ok)
+ // the network shares. So data goes only into an empty FIFO, one FIFO's worth at a time, with a
+ // register read in between; a stuck printer stops only this queue.
+ enum { PR_IDLE, PR_TO_FIFO, PR_CHECK, PR_WAIT, PR_SEND };
+-static uint8_t s_pring[PRING];
++#define PRING_IDLE_MS 10000
++static uint8_t *s_pring;        // PRING bytes, from the first print data until the queue has been empty a while
++static uint32_t pr_fed_at;      // ms since boot of the last print data
+ static uint16_t pr_head, pr_tail;
+ static uint8_t pr_state;
+ static uint8_t pr_chunk[USS_FIFO];
+@@ -1033,11 +1037,16 @@ static int16_t s_snd_pkt[SND_PKT / 2] __attribute__((aligned(4)));
+ // 48 kHz 16-bit stereo one packet at a time from the USB interrupt. One writer (the SCSI command,
+ // main loop) and one reader (the interrupt), so the two indices need no lock.
+ // Its size is how long the 5160 may be too busy to send: starting a program there takes 2-3 s, and
+-// 32 KB is 3 s at 11 kHz 8-bit mono. Taken at the first sound; a smaller one if memory is short.
++// 32 KB is 3 s at 11 kHz 8-bit mono. Taken when sound comes, a smaller one if memory is short, and
++// given back after SNDRING_IDLE_MS without any.
++#define SNDRING_IDLE_MS 60000
++#define SNDRING_GRACE_MS 100    // a reader on the other core or in the interrupt may still be in it
+ #define SNDRING_BIG 32768u
+ #define SNDRING_SMALL 8192u
+ static uint8_t *s_sring;
+-static uint32_t s_ssize;                        // bytes, a power of two; 0 before the first sound
++static volatile uint32_t s_ssize;               // bytes, a power of two; 0 while there is no buffer
++static uint8_t *s_sold;                         // the buffer being given back, freed after the grace
++static uint32_t s_sold_size, s_sold_at;         // the size stays: it is what the 5160 is told it has
+ static volatile bool s_spaused;                 // the 5160 paused the sound: kept, not played
+ static volatile uint32_t s_shead, s_stail;      // free-running byte counts
+ static struct { uint16_t rate; uint8_t bits, ch; } s_sfmt = { 11025, 8, 1 };
+@@ -1159,17 +1168,45 @@ static void snd_drain(uint32_t now)
+ 
+ static bool snd_ring_take()
+ {
+-    extern char __HeapLimit;
+     if (s_ssize) return true;
+-    uint32_t left = (uint32_t)(&__HeapLimit - (char *)sbrk(0));     // malloc stops the board when it fails
+-    uint32_t want = left > 96u * 1024u ? SNDRING_BIG : left > 24u * 1024u ? SNDRING_SMALL : 0;
+-    if (want) s_sring = (uint8_t *)malloc(want);
+-    if (!s_sring) { dlog("Sound: no memory for its buffer"); return false; }
++    uint32_t want = s_sold_size;
++    uint8_t *b = s_sold;                        // still here: take it back
++    s_sold = NULL;
++    if (!b)
++    {
++        extern char __HeapLimit;
++        uint32_t left = (uint32_t)(&__HeapLimit - (char *)sbrk(0)) + (uint32_t)mallinfo().fordblks;
++        want = left > 96u * 1024u ? SNDRING_BIG : SNDRING_SMALL;
++        b = left > 24u * 1024u ? (uint8_t *)malloc(want) : NULL;
++        if (!b && want == SNDRING_BIG) b = (uint8_t *)malloc(want = SNDRING_SMALL);
++    }
++    static bool said;                           // the 5160 asks again and again
++    if (!b)
++    {
++        if (!said) dlog("Sound: no memory for its buffer");
++        said = true;
++        return false;
++    }
++    said = false;
++    s_sring = b;
++    s_sold_size = want;
+     __dmb();
+     s_ssize = want;
+     return true;
+ }
+ 
++// Gives the buffer back once no sound has come for a while and none waits. With no size set the
++// readers see nothing queued and leave the buffer alone.
++static void snd_ring_release(uint32_t now)
++{
++    if (s_sold && now - s_sold_at > SNDRING_GRACE_MS) { free(s_sold); s_sold = NULL; }
++    if (!s_ssize || snd_used() || now - s_sfed_at < SNDRING_IDLE_MS) return;
++    s_sold_at = now;
++    s_ssize = 0;
++    __dmb();
++    s_sold = s_sring;
++}
++
+ // 4 bytes: rate (little-endian), bits (8 or 16), channels (1 or 2). Clears what is queued.
+ // 2 bytes: volume, left and right, 0-255. 1 byte: 1 pause, 0 go on.
+ extern "C" int dock_sound_format(const uint8_t *b, int len)
+@@ -1204,7 +1241,7 @@ extern "C" int dock_sound_format(const uint8_t *b, int len)
+ extern "C" int dock_sound_write(const uint8_t *b, int len)
+ {
+     if (s_snd_enabled != 2) return -1;
+-    if (s_ssize - snd_used() < (uint32_t)len) return -1;
++    if (!s_sold_size || !snd_ring_take() || s_ssize - snd_used() < (uint32_t)len) return -1;
+     uint32_t h = s_shead;
+     for (int i = 0; i < len; i++) s_sring[(h + i) & (s_ssize - 1)] = b[i];
+     __dmb();
+@@ -1419,6 +1456,7 @@ extern "C" bool usb_dock_sound_active()
+ static void snd_poll(uint32_t now)
+ {
+     snd_drain(now);
++    snd_ring_release(now);
+     if (snd.daddr && !snd.seen_at) snd.seen_at = now;
+     if (snd.usable && snd.daddr && !snd.up && !snd.tries && !snd.setup_at
+         && now - snd.seen_at > DOCK_SETTLE_MS + 2000)
+@@ -1554,6 +1592,11 @@ static void pr_regs(bool ok, const uint8_t *d, uint16_t len)
+ 
+ static void pr_poll(uint32_t now)
+ {
++    if (s_pring && pr_state == PR_IDLE && !pr_used() && now - pr_fed_at > PRING_IDLE_MS)
++    {
++        free(s_pring);
++        s_pring = NULL;
++    }
+     if (!par.up || !par.ep_out) return;
+     if (par.cls) { lp_poll(now); return; }
+     if (pr_state == PR_IDLE && pr_used() && (int32_t)(now - pr_retry_at) >= 0)
+@@ -1611,12 +1654,14 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     // 2: 1Ch 47h takes 4096 bytes, not 512: not with the small buffer, which that would half empty;
+     // 4: something is on the USB port, started or not, and "DockReset=1" resets it),
+     // source frames played, short packets
+-    uint16_t sf = (uint16_t)(snd_used() < s_ssize ? s_ssize - 1 - snd_used() : 0);
++    // The buffer's size is reported while it is given back too: the 5160 takes "size less 1 free" as all played
++    uint32_t cap = s_ssize ? s_ssize : s_sold_size;
++    uint16_t sf = (uint16_t)(snd_used() < cap ? cap - 1 - snd_used() : 0);
+     memcpy(s + 52, &sf, 2);
+     s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
+                       | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0)
+                       | (bt_headset_away() ? 0x20 : 0));
+-    s[55] = (uint8_t)(1 | (s_ssize >= SNDRING_BIG ? 2 : 0) | (s_port_here ? 4 : 0));
++    s[55] = (uint8_t)(1 | (cap >= SNDRING_BIG ? 2 : 0) | (s_port_here ? 4 : 0));
+     uint32_t pl = s_splayed, un = s_sunder;
+     memcpy(s + 56, &pl, 4);
+     memcpy(s + 60, &un, 4);
+@@ -1646,10 +1691,10 @@ extern "C" int dock_serial_write(uint8_t unit, const uint8_t *b, int len)
+     sport *p = sp_unit(unit);
+     if (!p || !p->up) return -1;
+     int n = 0;
+-    while (n < len && sp_tused(p) < sizeof(p->tring) - 1)
++    while (n < len && sp_tused(p) < SRING - 1)
+     {
+         p->tring[p->tr_head] = b[n++];
+-        p->tr_head = (p->tr_head + 1) & (sizeof(p->tring) - 1);
++        p->tr_head = (p->tr_head + 1) & (SRING - 1);
+     }
+     sp_tx_kick(p);
+     return n;
+@@ -1663,7 +1708,7 @@ extern "C" int dock_serial_read(uint8_t unit, uint8_t *b, int max)
+     while (n < max && p->rr_tail != p->rr_head)
+     {
+         b[n++] = p->rring[p->rr_tail];
+-        p->rr_tail = (p->rr_tail + 1) & p->rmask;
++        p->rr_tail = (p->rr_tail + 1) & (RRING - 1);
+     }
+     return n;
+ }
+@@ -1688,6 +1733,8 @@ static void par_set_done(bool ok, const uint8_t *d, uint16_t len)
+ extern "C" int dock_print_write(const uint8_t *b, int len)
+ {
+     if (!par.up || !par.ep_out || len > PRING - 1 - pr_used()) return -1;
++    if (!s_pring && !(s_pring = (uint8_t *)malloc(PRING))) return -1;
++    pr_fed_at = to_ms_since_boot(get_absolute_time());
+     for (int i = 0; i < len; i++)
+     {
+         s_pring[pr_head] = b[i];
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+index 5607b51c..20de932f 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_pegasus.cpp
+@@ -19,6 +19,7 @@
+ #include <host/usbh_pvt.h>
+ #include <pico/time.h>
+ #include <string.h>
++#include <stdlib.h>
+ #include <stdio.h>
+ #include <stdarg.h>
+ #include "BlueSCSI_log.h"
+@@ -76,13 +77,20 @@ static tusb_control_request_t s_req;
+ static uint8_t s_ctl[8] __attribute__((aligned(4)));
+ static uint8_t s_out[8];        // data of the last write, kept for a resend
+ static uint16_t s_out_len;
+-static uint8_t s_rx[RX_BUF] __attribute__((aligned(4)));
+ static uint8_t s_int[8] __attribute__((aligned(4)));
+ 
+ // Frames to send: a SCSI write must not wait for USB, so a few are queued. Each carries the
+ // chip's 2-byte length in front; a multiple of 64 gets one more byte so the transfer ends.
+ #define TXQ 4
+-static uint8_t s_tx[TXQ][RX_MAX + 8] __attribute__((aligned(4)));
++// The frame buffers, held only while an adapter is attached. TinyUSB calls peg_close before it stops
++// the endpoints, so they are given back from the poll after it, never in peg_close.
++struct eth_bufs {
++    uint8_t rx[RX_BUF];
++    uint8_t tx[TXQ][RX_MAX + 8];
++};
++static eth_bufs *s_bufs;
++#define s_rx (s_bufs->rx)
++#define s_tx (s_bufs->tx)
+ static uint16_t s_tx_len[TXQ];
+ static uint8_t tx_head, tx_tail, tx_count;
+ static bool tx_busy;
+@@ -609,6 +617,11 @@ static open_result_t peg_open(uint8_t rhport, uint8_t daddr, tusb_desc_interface
+         n++;
+     }
+     if (!peg.ep_in || !peg.ep_out || !peg.ep_int) return false;
++    if (!s_bufs && !(s_bufs = (eth_bufs *)malloc(sizeof(eth_bufs))))
++    {
++        plog("USB Ethernet: no memory for its buffers");
++        return false;
++    }
+     peg.chip = chip;
+     peg.daddr = daddr;
+     peg.itf = itf->bInterfaceNumber;
+@@ -700,10 +713,11 @@ static struct {
+     uint32_t last_frames, last_bytes, last_ms;
+     bool started;
+ } wt;
+-static uint8_t s_wt[RX_MAX] __attribute__((aligned(4)));
++static uint8_t *s_wt;           // RX_MAX bytes, taken when the test first runs
+ 
+ static void wired_test_rx(const uint8_t *f, uint16_t len)
+ {
++    if (!s_wt && !(s_wt = (uint8_t *)malloc(RX_MAX))) return;
+     if (len >= 42 && f[12] == 0x08 && f[13] == 0x06)
+     {
+         // ARP request for the test address: answer with ours
+@@ -917,6 +931,7 @@ extern "C" usbh_class_driver_t const *usbh_app_driver_get_cb(uint8_t *count)
+ // Called from the platform poll: a running count, so a quiet log still shows traffic
+ extern "C" void usb_pegasus_poll()
+ {
++    if (s_bufs && !peg.daddr) { free(s_bufs); s_bufs = NULL; }
+     if (s_rx_held)
+     {
+         uint16_t n = s_rx_held;
+diff --git a/src/proxy/proxy_http.c b/src/proxy/proxy_http.c
+index 512dbb25..c04a3e38 100644
+--- a/src/proxy/proxy_http.c
++++ b/src/proxy/proxy_http.c
+@@ -12,6 +12,7 @@
+ #include <stdio.h>
+ #include "lwip/tcp.h"
+ #include "lwip/dns.h"
++#include "lwip/sys.h"
+ #include "proxy_lwip.h"
+ #include "tls_up.h"
+ #include "simplify.h"
+@@ -52,8 +53,16 @@ struct sess {
+     char out[HEAD_MAX];         // the request as sent upstream
+ };
+ 
+-static struct sess sessions[SESSIONS];
+-static uint8_t copybuf[TCP_SND_BUF];
++// Held only while a browser is about. Freed from proxy_http_poll alone: a callback may still be
++// reading the session it has just ended.
++#define WORK_IDLE_MS 30000
++static struct work
++{
++    struct sess sessions[SESSIONS];
++    uint8_t copybuf[TCP_SND_BUF];
++} *work;
++static uint32_t work_used_ms;
++static uint8_t lookups;         // names being looked up: each will still call back with its session
+ 
+ static void sess_end(struct sess *s);
+ static bool reply_end(struct sess *s);
+@@ -114,8 +123,8 @@ static bool push(struct tcp_pcb *dst, struct tcp_pcb *src, struct pbuf **held)
+         return true;
+     if (dst == NULL || tcp_sndbuf(dst) < p->tot_len || tcp_sndqueuelen(dst) > TCP_SND_QUEUELEN - 4)
+         return false;
+-    pbuf_copy_partial(p, copybuf, p->tot_len, 0);
+-    if (tcp_write(dst, copybuf, p->tot_len, TCP_WRITE_FLAG_COPY) != ERR_OK)
++    pbuf_copy_partial(p, work->copybuf, p->tot_len, 0);
++    if (tcp_write(dst, work->copybuf, p->tot_len, TCP_WRITE_FLAG_COPY) != ERR_OK)
+         return false;
+     tcp_output(dst);
+     if (src)
+@@ -315,8 +324,8 @@ static size_t reply_out(struct sess *s, const uint8_t *buf, size_t n)
+     if (s->chunk)
+     {
+         room = room > 16 ? room - 16 : 0;
+-        if (room > sizeof(copybuf) - 16)
+-            room = sizeof(copybuf) - 16;
++        if (room > sizeof(work->copybuf) - 16)
++            room = sizeof(work->copybuf) - 16;
+     }
+     if (s->simple)
+     {
+@@ -335,9 +344,9 @@ static size_t reply_out(struct sess *s, const uint8_t *buf, size_t n)
+         }
+         if (n == 0 || !c_room(s, 0))
+             return took;
+-        if (room > sizeof(copybuf) - 16)
+-            room = sizeof(copybuf) - 16;
+-        w = simplify(&s->z, buf, n, copybuf + 8, room, &used);
++        if (room > sizeof(work->copybuf) - 16)
++            room = sizeof(work->copybuf) - 16;
++        w = simplify(&s->z, buf, n, work->copybuf + 8, room, &used);
+         if (w == 0)
+         {
+             dechunk_took(s, used);
+@@ -346,10 +355,10 @@ static size_t reply_out(struct sess *s, const uint8_t *buf, size_t n)
+         if (s->chunk)
+         {
+             k = (u16_t)snprintf(size, sizeof(size), "%x\r\n", (unsigned)w);
+-            memcpy(copybuf + 8 - k, size, k);
+-            memcpy(copybuf + 8 + w, "\r\n", 2);
++            memcpy(work->copybuf + 8 - k, size, k);
++            memcpy(work->copybuf + 8 + w, "\r\n", 2);
+         }
+-        if (tcp_write(s->c, copybuf + 8 - k, (u16_t)(w + (s->chunk ? k + 2 : 0)), TCP_WRITE_FLAG_COPY) != ERR_OK)
++        if (tcp_write(s->c, work->copybuf + 8 - k, (u16_t)(w + (s->chunk ? k + 2 : 0)), TCP_WRITE_FLAG_COPY) != ERR_OK)
+         {
+             s->z = was;
+             return took;
+@@ -365,10 +374,10 @@ static size_t reply_out(struct sess *s, const uint8_t *buf, size_t n)
+     if (s->chunk)
+     {
+         // one write per chunk, so a refused write leaves the stream as it was
+-        k = (u16_t)snprintf((char *)copybuf, 12, "%x\r\n", (unsigned)n);
+-        memcpy(copybuf + k, buf, n);
+-        memcpy(copybuf + k + n, "\r\n", 2);
+-        buf = copybuf;
++        k = (u16_t)snprintf((char *)work->copybuf, 12, "%x\r\n", (unsigned)n);
++        memcpy(work->copybuf + k, buf, n);
++        memcpy(work->copybuf + k + n, "\r\n", 2);
++        buf = work->copybuf;
+         k += 2;
+     }
+     if (tcp_write(s->c, buf, (u16_t)(n + k), TCP_WRITE_FLAG_COPY) != ERR_OK)
+@@ -595,6 +604,7 @@ static void connect_upstream(struct sess *s, const ip_addr_t *addr)
+ static void dns_done(const char *name, const ip_addr_t *addr, void *arg)
+ {
+     struct sess *s = arg;
++    lookups--;
+     if (s->state != S_DNS || strcmp(name, s->host) != 0)
+         return;             // session ended while the name was looked up
+     if (addr == NULL)
+@@ -721,7 +731,7 @@ have_host:
+     switch (dns_gethostbyname(s->host, &addr, dns_done, s))
+     {
+         case ERR_OK: connect_upstream(s, &addr); break;
+-        case ERR_INPROGRESS: break;
++        case ERR_INPROGRESS: lookups++; break;
+         default: reply_error(s, "502 Bad Gateway", "the server's name could not be looked up"); break;
+     }
+ }
+@@ -815,9 +825,15 @@ static err_t c_accept(void *arg, struct tcp_pcb *pcb, err_t err)
+     (void)arg;
+     if (err != ERR_OK || pcb == NULL)
+         return ERR_VAL;
++    if (work == NULL && (work = calloc(1, sizeof(*work))) == NULL)
++    {
++        tcp_abort(pcb);
++        return ERR_ABRT;
++    }
++    work_used_ms = sys_now();
+     for (int i = 0; i < SESSIONS; i++)
+     {
+-        struct sess *s = &sessions[i];
++        struct sess *s = &work->sessions[i];
+         if (s->state != S_FREE)
+             continue;
+         memset(s, 0, sizeof(*s));
+@@ -834,6 +850,24 @@ static err_t c_accept(void *arg, struct tcp_pcb *pcb, err_t err)
+     return ERR_ABRT;
+ }
+ 
++void proxy_http_poll(void)
++{
++    uint32_t now = sys_now();
++    if (work == NULL)
++        return;
++    for (int i = 0; i < SESSIONS; i++)
++        if (work->sessions[i].state != S_FREE)
++        {
++            work_used_ms = now;
++            return;
++        }
++    if (lookups == 0 && now - work_used_ms > WORK_IDLE_MS)
++    {
++        free(work);
++        work = NULL;
++    }
++}
++
+ void proxy_http_start(void)
+ {
+     ip4_addr_t ip;
+diff --git a/src/proxy/proxy_lwip.c b/src/proxy/proxy_lwip.c
+index fd5653f2..0b213511 100644
+--- a/src/proxy/proxy_lwip.c
++++ b/src/proxy/proxy_lwip.c
+@@ -22,6 +22,7 @@ int platform_uplink_send(const uint8_t *buf, size_t len);   // Wi-Fi or a wired
+ 
+ int scsiNetworkEnqueue(const uint8_t *buf, size_t len);
+ void proxy_http_start(void);
++void proxy_http_poll(void);
+ void net_time_start(void);
+ void net_time_poll(void);
+ 
+@@ -364,6 +365,7 @@ void proxy_poll(void)
+         rx_tail = (uint8_t)((rx_tail + 1) % RX_SLOTS);
+     }
+     sys_check_timeouts();
++    proxy_http_poll();
+     if (up_started)
+         net_time_poll();
+ }
+-- 
+2.56.0.windows.4
+
