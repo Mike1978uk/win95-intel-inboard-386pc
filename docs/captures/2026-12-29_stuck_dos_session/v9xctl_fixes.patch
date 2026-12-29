@@ -1,0 +1,43 @@
+--- V9xProtocol.ps1.bak-20261229	2026-10-20 00:43:54.000000000 +0100
++++ V9xProtocol.ps1	2026-12-29 21:49:18.971348800 +0000
+@@ -15,7 +15,8 @@
+         if ($count -eq 0) { throw [IO.EndOfStreamException]::new('Peer closed the connection.') }
+         $offset += $count
+     }
+-    return $buffer
++    # The comma keeps a one-byte result an array: PowerShell would return a bare byte, which has no Length.
++    return ,$buffer
+ }
+ 
+ function New-V9xFrameBytes {
+@@ -42,12 +43,14 @@
+     $length = [BitConverter]::ToUInt32($header, 16)
+     if ($length -gt $script:V9xMaxPayload) { throw 'Peer payload exceeds protocol limit.' }
+     if ([BitConverter]::ToUInt32($header, 20) -ne 0) { throw 'Reserved header field is nonzero.' }
++    [byte[]]$payload = [byte[]]::new(0)
++    if ($length) { $payload = Read-V9xExact -Stream $Stream -Length $length }
+     [pscustomobject]@{
+         Version = [BitConverter]::ToUInt16($header, 4)
+         Type = [BitConverter]::ToUInt16($header, 6)
+         RequestId = [BitConverter]::ToUInt32($header, 8)
+         Flags = [BitConverter]::ToUInt32($header, 12)
+-        Payload = if ($length) { Read-V9xExact -Stream $Stream -Length $length } else { [byte[]]@() }
++        Payload = $payload
+     }
+ }
+ 
+--- v9xctl.ps1.bak-20261229	2026-10-20 00:43:54.000000000 +0100
++++ v9xctl.ps1	2026-12-29 21:49:18.973349500 +0000
+@@ -1614,6 +1614,12 @@
+         $exitCategory = 23
+         throw "Agent build '$($hello.BuildId)' does not advertise detached execution."
+     }
++    # A DOS session that is cut off can stay behind, use all the processor and block a restart.
++    $dosText = if ($Action -eq 'exec') { "$Application $Arguments" } else { "COMMAND.COM /C $ShellCommand" }
++    if ($dosText -match '(?i)COMMAND(\.COM)?["\s]+/C\s+(DIR|TYPE|VOL|IF\s+(NOT\s+)?EXIST)\b') {
++        $exitCategory = 10
++        throw 'Refused: use list or stat for DIR, VOL and IF EXIST, and get for TYPE. They open no DOS session.'
++    }
+     $mode = if ($Action -eq 'exec') { 'Direct' } else { 'Shell' }
+     $execApplication = if ($Action -eq 'exec') { $Application } else { '' }
+     $execCommand = if ($Action -eq 'exec') { $Arguments } else { $ShellCommand }

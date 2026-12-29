@@ -129,6 +129,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Remote access and files
 
+- [ ] **DOS sessions left stuck by the remote tool (owner, 12-29)** *local* - our PC tool crashed on a one-byte piece of output and cut the session off; fixed, and it now refuses `DIR` and `TYPE`. Left: prove in a bed that a cut connection sticks a session, make the agent let it finish, offer both upstream. -> docs/captures/2026-12-29_stuck_dos_session/README.md
 - [ ] **#50 USB sticks and card readers on the BlueSCSI (owner, 12-27)** - read and write from DOS windows and Explorer (12-29, docs/captures/2026-12-29_usb_write/), published in dist/usbcards/. Now: Explorer's wait on the 256 GB card (owner to put it in); then a pull during a write, FAT cards, card to card copies, `LASTDRIVE`, DOS driver. -> docs/usb_storage_plan.md
 - [ ] **#50 Light 5160 agent over SCSI; phone as keyboard, mouse and gamepad (owner, 12-13)** - done when its CPU cost is measured below the V9x agent's; the phone's page on the Pico feeds it. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 LRDP, lightweight remote desktop (owner, 12-13)** - window structure (~1 KB, on change) drawn in a browser, clicks as control presses; screenshot on request, RLE over SCSI, Pico makes the JPEG. -> docs/bluescsi_remote_ideas_2026_12_13.md

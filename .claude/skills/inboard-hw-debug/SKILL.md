@@ -8737,6 +8737,7 @@ A DOS session at `Abort, Retry, Fail?` in a hidden window uses all the CPU, bloc
   `COMMAND.COM /F /C <command>` answers Fail by itself: an empty drive ended in 8 s in the bed instead of waiting for ever.
 - **It does not free every session.** On the 5160 (12-29) a `COMMAND.COM /C DIR` started through the agent's `exec` came back with a protocol
   error and its hidden session kept running; F, EXIT and Ctrl+C all failed. Only a restart at the machine clears it.
+  Cause: `v9xctl` crashed on a one-byte piece of output and dropped the connection mid-program (fixed 12-29, `docs/captures/2026-12-29_stuck_dos_session/`).
   **List files with `v9xctl list` or `stat`, never with `DIR`**: they open no DOS session.
 - Evidence: `docs/captures/2026-12-28_dosend_bed/`.
 
