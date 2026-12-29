@@ -78,5 +78,9 @@ reply to Vortex286 promises nothing beyond taking a look.
 
 ## Waiting on the owner
 
+**Remind the owner at the start of the session:** retry VOGONS t=112093. It was not responding on 12-29, perhaps the browser's cache
+again (private window, or clear the site's data). Save `WDATXT.TXT`, `WD83C580A.pdf`, `CEI 3Plus SCSI.zip` and `WD7000 3.33.ZIP` (VCF)
+into a new empty folder. The research is done and waits on them: `docs/research_wd33c93_cards.md`.
+
 Restart of the 5160; an empty card for write tests; the icon colours; the Vortex286 reply;
 Simon's Winstone result (`draft_simon_2026_12_28c.md`). Older open work: `docs/next_session_2026_12_29b.md`.
