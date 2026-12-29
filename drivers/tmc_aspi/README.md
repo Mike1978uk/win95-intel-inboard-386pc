@@ -1,4 +1,4 @@
-# DOS SCSI driver for Future Domain TMC-850 and Seagate ST01/ST02 cards (`TMCASPI.SYS`)
+# DOS SCSI driver for Future Domain TMC-840, 850, 880 and Seagate ST01/ST02 cards (`TMCASPI.SYS`)
 
 **Made by:** Ours, 8086 assembly. Facts about the chips come from [our notes on the TMC-950](../../docs/future_domain_tmc950_2026_12_24.md) and
 [on the ST01](../../docs/seagate_st01_research_2026_12_28.md), which list their sources, and from @Vortex286 and @Disruptor on

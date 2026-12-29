@@ -1,10 +1,18 @@
-# SCSI drivers for Future Domain TMC-850 and Seagate ST01/ST02 cards (`TMCX.MPD`, `TMCASPI.SYS`)
+# SCSI drivers for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 cards (`TMCX.MPD`, `TMCASPI.SYS`)
 
 **Status:** Preview. Both drivers run on a real TMC-850 card, Simon's, 2026-12-28: DOS with every byte compared ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)),
 Windows 95 with the Winstone 96 benchmark, still running when Simon wrote. All other tests were in 86Box.
-Neither has been tried on a real ST01 or ST02.
+Neither has been tried on a real card of the other kinds.
 
-Two 8-bit SCSI cards of the 1980s and 90s, one Windows 95 driver and one DOS driver for both. The Windows driver runs disks, CD-ROM drives and other
+| Card | Tested |
+|---|---|
+| Future Domain TMC-850, 850M and others with the TMC-950 chip | Real card (Simon's) and 86Box |
+| Future Domain TMC-840 | 86Box, Windows 95 and DOS ([tests](../../docs/captures/2026-12-28_tmc840_86box/README.md)) |
+| Future Domain TMC-841, 880, 881 | Not tested; by @Vortex286's account they work as the TMC-840 does |
+| Seagate ST01 | 86Box, Windows 95 and DOS |
+| Seagate ST02 | Not tested; the ST01 with a floppy controller added |
+
+8-bit SCSI cards of the 1980s and 90s, with one Windows 95 driver and one DOS driver for all of them. The Windows driver runs disks, CD-ROM drives and other
 SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does not run: CD-ROM drives and other devices, for programs that use ASPI.
 
 | | Windows 95 | DOS |
@@ -32,7 +40,8 @@ TMC-840, 841, 880 and 881. A `TMCX.MPD` of 6,656 bytes is the first version, whi
 **Windows 95**
 
 1. Copy `TMCX.MPD` and `TMCX.INF` to a folder or floppy.
-2. Control Panel, Add New Hardware, No, SCSI controllers, Have Disk, that folder; pick your card.
+2. Control Panel, Add New Hardware, No, SCSI controllers, Have Disk, that folder; pick your card. For a TMC-840, 841, 880 or 881 pick
+   either entry: they install the same driver.
 3. Windows suggests a memory range. Leave it, unless another card uses it: the driver looks for the card itself. To match them later, use Device Manager,
    the card, Resources. An ST01 with a 16 KB BIOS (version 3.x) is 8 KB above its jumper setting: a card at C800 is `CA000-CBFFF`.
 4. Restart. Device Manager shows the card without a mark, and its disks are in My Computer.
@@ -57,14 +66,14 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 |---|---|---|
 | `TMCX.MPD` (Windows 95 driver) | 8,192 | `9d12fae6f353887108a5c170dc7e2084` |
 | `TMCX.INF` (Windows 95 install file) | 1,254 | `25c6a97c16bb34a0fd1c643c239e629a` |
-| `TMCASPI.SYS` (DOS driver) | 3,053 | `1f0140384aeb7a1af2285f266ab9cf40` |
+| `TMCASPI.SYS` (DOS driver) | 3,086 | `527a2e9ff7e37abef1be5d7dd310771e` |
 | `TMCTEST.EXE` (DOS test; reads unless you add `/WRITE`) | 15,256 | `ff312127cd073e216bfed4d826d703f2` |
 
 ## Compared with Microsoft's `FD8XX.MPD`
 
 | | Ours | Microsoft's |
 |---|---|---|
-| Future Domain cards | yes | yes |
+| Future Domain cards | yes | TMC-950 chip; the TMC-840 family not tried |
 | Seagate ST01/ST02 | yes | no ([we adapted it](../../drivers/st01/README.md)) |
 | Moves data | 32 bits at a time | 8 bits at a time |
 | Speed in 86Box, ST01, 64 KB pieces | writes 1178-1292 KB/s, reads 846-979 | writes 751 KB/s, reads 1022-1033 |
@@ -92,8 +101,8 @@ In 86Box, Windows 95 on an XT with an Inboard 386/PC and a 2 GB disk, 2026-12-28
 - Drives that open with a long SCSI message, as some do: answered, every byte right.
 - **On a real card:** Simon's TMC-950 card under Windows 95, 2026-12-28. Simon calls it fast, and Winstone 96 got past the point where it had stopped
   before. No speed was measured, and which of that day's versions it was is not known yet.
-- The TMC-840, 841, 880 and 881 report two bus signals in each other's place. The drivers notice by themselves; tested on an ST01 changed to do the same,
-  not on one of those cards ([tests](../../docs/captures/2026-12-28_swapped_cards/README.md)). The first versions of 28 December find no drives on them.
+- The TMC-840, 841, 880 and 881 report two bus signals in each other's place. The drivers notice by themselves; tested in 86Box on a
+  TMC-840 with its own BIOS ([tests](../../docs/captures/2026-12-28_tmc840_86box/README.md)), not on a real card. The first versions of 28 December find no drives on them.
 
 **Disks over 1 GB in DOS:** the card's own BIOS runs them, not our driver. Seagate's BIOS 3.2 gives an error past 1 GB (read from its code); Future Domain's 8.5 can go further.
 BIOS details: [notes from @Vortex286](../../docs/future_domain_tmc950_2026_12_24.md).

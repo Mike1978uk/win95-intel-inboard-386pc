@@ -290,7 +290,7 @@ ha_inquiry proc near
 ha_inquiry endp
 
 id_mgr          db 'TMCASPI         '
-id_ha           db 'TMC-950 / ST01  '
+id_ha           db 'TMC-8xx / ST0x  '
 
 ; Get device type: INQUIRY now, not from a scan at load.
 get_type proc near
@@ -1254,9 +1254,9 @@ end_resident label byte
 
 ; ---------------------------------------------------------------- init (discarded after load)
 
-msg_hello       db 'TMCASPI: DOS ASPI for TMC-950 and Seagate ST01/ST02 SCSI cards', 13, 10, '$'
-msg_950         db '  TMC-950 card at $'
-msg_st01        db '  Seagate ST01/ST02 card at $'
+msg_hello       db 'TMCASPI: DOS ASPI for Future Domain TMC-840/850/880 and Seagate ST01/ST02', 13, 10, '$'
+msg_950         db '  TMC-850 family card at $'
+msg_st01        db '  Seagate ST01/ST02 or TMC-840/880 card at $'
 msg_found       db 'h', 13, 10, '$'
 msg_absent      db '  no card found, not active. Its address can be given: /S:CA00', 13, 10, '$'
 hex_digits      db '0123456789ABCDEF'

@@ -12,7 +12,7 @@ MS-DOS compatibility mode (`docs/ios_safelist_howto.md`).
 |---|---|---|---|
 | SCSI card | ASPI manager (`T130ASPI.SYS`) | T130B miniport (`T130X.MPD`) | both published |
 | SCSI card: TMC-850 family | ASPI manager (`TMCASPI.SYS`) | our miniport (`TMCX.MPD`), or Windows' own `FD8XX.MPD` | DOS: runs on Simon's 5150 (12-28); Windows: ours 86Box only, Microsoft's runs on Simon's 5150; `dist/tmc850_st01/` |
-| SCSI card: Seagate ST01/ST02 | the same `TMCASPI.SYS` | the same `TMCX.MPD`, or `FD8XX.MPD` changed by `ST01MAKE.EXE` | 86Box only, `dist/tmc850_st01/`, `drivers/st01/` |
+| SCSI card: Seagate ST01/ST02, Future Domain TMC-840/841/880/881 | the same `TMCASPI.SYS` | the same `TMCX.MPD`, or `FD8XX.MPD` changed by `ST01MAKE.EXE` | 86Box only, `dist/tmc850_st01/`, `drivers/st01/` |
 | Network | packet driver (`DP.COM`, with the LUN option) | DaynaPORT network driver (`DAYNANET.VXD`) | DOS: works on the 5160, LUN option not yet offered to its author; Windows: preview, published |
 | Wi-Fi set-up | `WiFiSSID`, `WiFiPassword` in `bluescsi.ini`; no scan or join from DOS | tray (`DNTRAY.EXE`) | both work |
 | Printer on the dock | `DOCKDOS.COM`, LPT2 | print port monitor (`BSMON.DLL`, `DOCK:`) | both published |
