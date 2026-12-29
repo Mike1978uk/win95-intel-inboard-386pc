@@ -5,6 +5,8 @@
  *   WINLIST all            hidden top-level windows too
  *   WINLIST click <hwnd>     BM_CLICK the control (hex handle as listed)
  *   WINLIST close <hwnd>     post WM_CLOSE to a window, e.g. a tray program with no Exit item
+ *   WINLIST close all        ask every window with a title to close, as its X does; one with unsaved
+ *                            work still asks. The exit code is how many are left after 10 s
  *
  * No C runtime: retail Win95 has no MSVCRT.DLL. Imports KERNEL32 and USER32 only.
  * Build (MSYS2 mingw32):
@@ -53,6 +55,34 @@ static BOOL CALLBACK top( HWND w, LPARAM l )
     return( TRUE );
 }
 
+static int left;
+
+/* The windows a person would close. The desktop and taskbar have no caption, and closing the
+ * desktop would open the Shut Down dialog. */
+static BOOL CALLBACK close_one( HWND w, LPARAM ask )
+{
+    if( IsWindowVisible( w ) && (GetWindowLongA( w, GWL_STYLE ) & WS_CAPTION) == WS_CAPTION ) {
+        ++left;
+        if( ask ) PostMessageA( w, WM_CLOSE, 0, 0 );
+    }
+    return( TRUE );
+}
+
+static void close_all( void )
+{
+    int i;
+
+    EnumWindows( close_one, 1 );
+    for( i = 0; left && i < 20; ++i ) {
+        Sleep( 500 );
+        left = 0;
+        EnumWindows( close_one, 0 );
+    }
+    if( left ) EnumWindows( top, 0 );
+    CloseHandle( out );
+    ExitProcess( left );
+}
+
 static DWORD hex( const char *s )
 {
     DWORD v = 0;
@@ -81,7 +111,9 @@ void entry( void )
     for( all = 0; c[0] && !all; ++c ) {
         all = c[0] == ' ' && c[1] == 'a' && c[2] == 'l' && c[3] == 'l';
     }
-    if( *k && k[2] == 'o' ) {
+    if( *k && k[2] == 'o' && all ) {
+        close_all();
+    } else if( *k && k[2] == 'o' ) {
         HWND w = (HWND)hex( k + 6 );
 
         PostMessageA( w, WM_CLOSE, 0, 0 );
