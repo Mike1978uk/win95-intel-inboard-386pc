@@ -113,7 +113,7 @@ trip to the machine serves several. (O) needs the owner at the 5160.
 ## Storage and peripherals
 
 ### SCSI card and T130X driver
-- [ ] **TMC-840 family in 86Box (owner, 12-28)** *local* - an ST01 with MSG and C/D swapped; the change is in `docs/captures/2026-12-28_swapped_cards/swapped_card.diff`. Only some versions of BIOS 5.0 support it and none was found: ask Vortex286, or offer it without a BIOS.
+- [ ] **TMC-840 family in 86Box (owner, 12-28)** *local* - built and tested with BIOS 5.0C, which starts DOS from its disk; to offer with the ROM once the wording is approved. -> docs/captures/2026-12-28_tmc840_86box/README.md
 - [ ] **One page for the BIOSes of these SCSI cards (owner, 12-28)** *local* - which version supports what, md5, and a link to where it is kept (minuszerodegrees has 4.0I to 8.5 and ST02 3.2, 3.3); link, don't host. -> docs/future_domain_tmc950_2026_12_24.md
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
 

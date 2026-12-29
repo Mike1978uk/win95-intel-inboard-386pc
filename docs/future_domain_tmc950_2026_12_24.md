@@ -63,9 +63,11 @@ More from him, 2026-12-28 ([post](https://www.vogons.org/viewtopic.php?t=112093&
 
 - **RAM on the card:** ST01 128 bytes in a 512-byte window; TMC-950 256 in 1,024; TMC-830 1,024. BIOS to 8.2 needs 256.
 - **TMC-830** runs with BIOS 8.2 and 8.5 and the Windows 98 driver, though Adaptec says support ended after 7.0.
-- **TMC-840, 841:** the ST01's chip on a board made for the TMC-950, with MSG and C/D swapped. Only some versions of BIOS 5.0 support them.
+- **TMC-840, 841:** the ST01's chip on a board made for the TMC-950, with MSG and C/D swapped. Only some versions of BIOS 5.0 support them:
+  5.0B, 5.0C and 5.2D by Adaptec's list ([VCF](https://forum.vcfed.org/index.php?threads/future-domain-tmc-840-bios-image.35612/)). [The Retro Web](https://theretroweb.com/expansioncards/s/future-domain-tmc-841)
+  has 5.0C, 8 KB, md5 `71d0bbb5c853d1b42e4105813c3a5dbc`. It runs on our 86Box model ([tests](captures/2026-12-28_tmc840_86box/README.md)). Jumpers: CA00 and IRQ 5 by default ([VCF](https://forum.vcfed.org/index.php?threads/future-domain-tmc-840-scsi-help.10057/)).
 - **ST01 BIOS:** only 6-byte disk commands, so nothing above 1 GB. Checked in the 3.2 image: no 10-byte command, and an error past block 1FFFFFh.
-- **Disk shapes:** BIOS 4.0 and 5.0 always 17 sectors; 6.0 and 7.0 pick 17, 34 or 63; all go wrong above 127 heads.
+- **Disk shapes:** BIOS 4.0 and 5.0 always 17 sectors (seen in the 5.0C code: 17, and heads to stay under 1,024 cylinders); 6.0 and 7.0 pick 17, 34 or 63; all go wrong above 127 heads.
   8.2: 63 heads x 32 sectors under 1 GB, 127 x 32 under 2 GB, 255 x 32 under 4 GB, else 255 x 63.
   8.4 and later: 63 x 32 under 1 GB, 127 x 63 under 4 GB, else 254 x 63. Later BIOSes reuse the shape found in the partition table.
 - **Disks over 8 GB:** 8.x never checks for more than 1,023 cylinders, so its cylinder count is wrong there. Simon's disk is 36 GB.
