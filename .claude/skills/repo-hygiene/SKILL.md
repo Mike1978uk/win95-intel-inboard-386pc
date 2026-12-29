@@ -561,6 +561,14 @@ wallpaper pages, both out of date in shape, one leading with a picture no longer
 to me, how do I get it. Dated narrative goes to `docs/<topic>_history.md`. List every page and say read or not read. Pictures come from
 the machine itself (`tools/winlist/SHOT.EXE`), with product numbers left out.
 
+### Versions and links (owner, 2026-12-29)
+
+- Every driver page in `dist/` has a **Latest** line at the top (version number, date) and a **Versions** table: number, date, size, md5, what
+  changed, tested on what. A new build gets the next number in the commit that publishes it. Example: `dist/tmc850_st01/README.md`.
+- A new build also goes into its release zip, README included, the same day. On 12-29 the zip still held the build before.
+- Send people the `/raw/` address of a file: `/blob/` opens a page with nothing to show for a binary, and Simon took it for broken.
+- Published file names and folders never change or move; links to them are in other people's forums. Open every link once before sending.
+
 ### Names
 
 - **Plain English first, internal name in brackets.** "Floppy drive-size fix (`FD08FIX.COM`)", never

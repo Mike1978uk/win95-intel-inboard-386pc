@@ -1,5 +1,7 @@
 # SCSI drivers for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 cards (`TMCX.MPD`, `TMCASPI.SYS`)
 
+**Latest:** Windows driver **version 4**, 2026-12-29; DOS driver **version 4**, 2026-12-29 ([what changed](#versions)).
+
 **Status:** Preview. Both drivers run on a real TMC-850 card, Simon's, 2026-12-28: DOS with every byte compared ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)),
 Windows 95 with the Winstone 96 benchmark, still running when Simon wrote. All other tests were in 86Box.
 Neither has been tried on a real card of the other kinds.
@@ -35,8 +37,7 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
 **Have a backup.** The Windows driver has run on one real card so far; try it on a disk you can lose.
 **No tape backups with it yet:** tape drives are not tested. A drive that keeps the bus longer than Windows allows is still reset.
 
-**Downloaded on 2026-12-28?** Please take the files again and compare them with the table below; both drivers changed that evening. The new ones also run the
-TMC-840, 841, 880 and 881. A `TMCX.MPD` of 6,656 bytes is the first version, which froze Windows while a slow drive worked.
+**Have an older copy?** Check its size and md5 under [Versions](#versions), and take the latest.
 
 ## Install
 
@@ -71,6 +72,24 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 | `TMCX.INF` (Windows 95 install file) | 1,333 | `adc1edf1ed587c33aebbb6b857b0aa37` |
 | `TMCASPI.SYS` (DOS driver) | 3,086 | `527a2e9ff7e37abef1be5d7dd310771e` |
 | `TMCTEST.EXE` (DOS test; reads unless you add `/WRITE`) | 15,256 | `ff312127cd073e216bfed4d826d703f2` |
+
+## Versions
+
+The links always give the latest. The drivers do not show a number themselves yet: tell them apart by md5, or by the date in the zip.
+
+| Windows driver, `TMCX.MPD` | Size | md5 starts | What changed |
+|---|---|---|---|
+| **4, 2026-12-29 (latest)** | 8,192 | `8025e375` | Reads about 27% faster in 86Box: it no longer waits for each of the last 16 bytes of a block. Not yet run on a real card |
+| 3, 2026-12-28 23:06 | 8,192 | `9d12fae6` | Runs the TMC-840, 841, 880 and 881 too |
+| 2, 2026-12-28 21:18 | 8,192 | `e0bef030` | Windows no longer freezes while a slow drive works |
+| 1, 2026-12-28 19:49 | 6,656 | `e7770420` | First version. Do not use: it freezes Windows while a slow drive works |
+
+| DOS driver, `TMCASPI.SYS` | Size | md5 starts | What changed |
+|---|---|---|---|
+| **4, 2026-12-29 (latest)** | 3,086 | `527a2e9f` | Names the TMC-840 family when it starts |
+| 3, 2026-12-28 23:06 | 3,053 | `1f014038` | Runs the TMC-840, 841, 880 and 881 too |
+| 2, 2026-12-28 21:18 | 3,018 | `e97e7e18` | Answers drives that open with a long SCSI message in time |
+| 1, 2026-12-28 19:49 | 3,008 | `97448eff` | First version here |
 
 ## Compared with Microsoft's `FD8XX.MPD`
 
