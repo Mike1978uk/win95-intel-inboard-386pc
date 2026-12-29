@@ -2,7 +2,7 @@
 
 The IBM 5160 is a 1983 design; this one carries upgrades from every decade since, up to a BlueSCSI that gives it USB, a standard that arrived over a decade after the machine. Testing on it is still slow: a bad driver hangs it and leaves no log. These are the tools that let the work be done from a modern PC: run programs and copy files on the real machine remotely, read its memory and ports, test changes in emulator test beds first, and keep the method written down.
 
-Last checked against the work: 2026-12-27
+Last checked against the work: 2026-12-29
 
 **Status:** In daily use for this project. The DOS agent binaries are published; the scripts are in the repo and assume this project's folder layout and machines.
 

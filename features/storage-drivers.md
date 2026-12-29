@@ -2,7 +2,7 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with a chain of devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
-Last checked against the work: 2026-12-27
+Last checked against the work: 2026-12-29
 
 **Status:** Shipped for the T130B (our own `T130X.MPD`, or Adaptec's `T130.MPD`) and the LS-120; the parallel-port CD-ROM runs in the emulator only. Tested on one IBM 5160 with an Inboard 386/PC.
 
@@ -16,7 +16,7 @@ Last checked against the work: 2026-12-27
 | [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) | Adaptec's driver, unchanged; install files edited by us | Adaptec's own T130B driver with install files for an XT | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Use `T130-XT-IRQ3.INF` with the card jumpered to IRQ 3, or `T130-XT.INF` if no IRQ is free (slower, polled). Put only one of the two INFs beside `T130.MPD` |
 | [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) | Imation's driver, one byte patched by us so it probes only the master drive; install file edited by us | Imation's LS-120 SuperDisk driver for the parallel port, set up for an XT | Change `PORT=0x378` in the INF if your port differs. Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart, choosing *Imation SuperDisk Drive - Parallel Port* |
 | [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, 3 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
-| [TMCX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.MPD) · [TMCX.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.INF) | Ours | Windows 95 driver for Future Domain TMC-850 and Seagate ST01/ST02 SCSI cards (preview: runs on one real TMC-850) | Control Panel, Add New Hardware, **No**, SCSI controllers, Have Disk; pick your card; restart ([README](../dist/tmc850_st01/README.md)) |
+| [TMCX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.MPD) · [TMCX.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.INF) | Ours | Windows 95 driver for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 SCSI cards (preview: runs on one real TMC-850) | Control Panel, Add New Hardware, **No**, SCSI controllers, Have Disk; pick your card; restart ([README](../dist/tmc850_st01/README.md)) |
 | [TMCASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCASPI.SYS) · [TMCTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCTEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same cards (preview: runs on one real TMC-850) | `DEVICE=C:\TMCASPI.SYS` in a DOS-only boot entry ([README](../dist/tmc850_st01/README.md)) |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
 
@@ -70,7 +70,7 @@ What `T130X.MPD` does: block transfers only where the length is certain (since 2
 - Frame reads of about 2.9 KB: 10.7-14 ms in block mode against 170-208 ms by byte transfers; about 190 KB/s against about 16 KB/s ([capture](../docs/captures/2026-12-04_blk2_card/README.md)).
 - Interrupt and reselection path: tested in 86Box with a target that disconnects. On the real machine the BlueSCSI never disconnects, so that path behaved as before ([captures](../docs/captures/2026-12-04_t130x_stage2_card/)).
 
-Since then, on the real machine: the MO disconnects and reselects ([capture](../docs/captures/2026-12-21_t130x_waits/README.md)), and Zip, Jaz, MO and CD reads on 64 KB requests had all bytes right ([done list](../docs/worklist_done.md)). Not tested: long soak.
+Since then, on the real machine: the MO disconnects and reselects ([capture](../docs/captures/2026-12-21_t130x_waits/README.md)), and Zip, Jaz, MO and CD reads on 64 KB requests had all bytes right ([done list](../docs/worklist_done.md)). Since 2026-12-28 it reads SCSI messages longer than one byte whole; on the real machine every device is there as before, and the BlueSCSI and Jaz read and write with no wrong byte ([tests](../docs/captures/2026-12-28_t130b_long_message/README.md)). Not tested: long soak; the other drives with that build.
 
 ### DOS SCSI driver for the T130B (`T130ASPI.SYS`)
 
@@ -81,12 +81,12 @@ Trantor's DOS driver (`MA13B.SYS`) serves disks well but sees only LUN 0, and ha
 
 Not tested: a real 8088 machine, DOS programs other than the packet driver and the test program. [README](../dist/t130b_aspi/README.md).
 
-### Future Domain TMC-850 and Seagate ST01 cards
+### Future Domain TMC-840, TMC-850 and Seagate ST01 cards
 
-Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor asked about for mkarcher. Both are now in 86Box ([upstream list](upstream.md#86box)).
+Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor asked about for mkarcher. Both are now in 86Box ([upstream list](upstream.md#86box)). The TMC-840, 841, 880 and 881 have the ST01's chip with two signals swapped; our drivers notice by themselves, tested on a TMC-840 we modelled ([tests](../docs/captures/2026-12-28_tmc840_86box/README.md)), not on a real one.
 
-- DOS: `TMCASPI.SYS`, one driver for both, for CD-ROM drives and other devices the card's BIOS does not run ([README](../drivers/tmc_aspi/README.md)).
-- Windows 95: `TMCX.MPD`, our own driver for both ([README](../drivers/tmc_mpd/README.md)). In 86Box it writes 916-919 KB/s against 751 for Microsoft's driver, and reads about level ([tests](../docs/captures/2026-12-28_tmcx/README.md)).
+- DOS: `TMCASPI.SYS`, one driver for all of them, for CD-ROM drives and other devices the card's BIOS does not run ([README](../drivers/tmc_aspi/README.md)).
+- Windows 95: `TMCX.MPD`, our own driver for all of them ([README](../drivers/tmc_mpd/README.md)). In 86Box it writes 916-919 KB/s against 751 for Microsoft's driver, and reads about level ([tests](../docs/captures/2026-12-28_tmcx/README.md)).
 - Microsoft's driver is the other choice: Windows 95 has it for the TMC-850, and `ST01MAKE.EXE` makes an ST01 one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
 
 The DOS driver runs on Simon's real TMC-850: reads 582-716 KB/s, writes 245, every byte right ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card since 12-28; its speed there is not measured yet.

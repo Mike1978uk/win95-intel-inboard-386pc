@@ -4,7 +4,7 @@ A Windows 95 disk driver for 8-bit XT-IDE and Lo-tech XT-CF cards, the cards tha
 
 **Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-12-21 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
 
-Last checked against the work: 2026-12-27
+Last checked against the work: 2026-12-29
 
 ## Download and install
 
@@ -53,6 +53,7 @@ Other figures:
 - Write rate through the file system, 2 MB written through to the disk: 299 -> 314 KB/s with the shorter write waits of 2026-12-21 ([capture](../docs/captures/2026-12-21_xtide_w35/README.md)).
 - Requests up to 64 KB instead of 4 KB (2026-12-21): 64 KB file reads 394 -> 457 KB/s, a 64-sector read 86.5 -> 80.3 ms; 4 KB reads unchanged ([capture](../docs/captures/2026-12-21_xtide_read_cost/README.md)).
 - Per-command overhead 4.17 ms dominates ordinary Windows work, so the transfer gain shows most on large sequential I/O ([FIXES.md](../FIXES.md)). End-to-end copy speed against the earlier revision was not measured.
+- **Known limit:** nothing else runs during a 64 KB request, so with the disk busy the network drops from 92 to about 23 KB/s in and from 117 to 26 out. A smaller limit is not the cure: Windows stops while starting ([capture](../docs/captures/2026-12-28_cf_with_network/README.md)).
 
 ## Try it
 

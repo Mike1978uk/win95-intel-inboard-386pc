@@ -65,7 +65,7 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 | [#8995](https://github.com/86Box/86Box/pull/8995) | Mach8 8 bpp page flips now show; the second page never appeared | 2026-11-19 |
 | [#10603](https://github.com/86Box/86Box/pull/10603) | A network card on IRQ 9 works in a PC or XT | 2026-12-28 |
 | [#10604](https://github.com/86Box/86Box/pull/10604), ROM in [roms #734](https://github.com/86Box/roms/pull/734) | The Future Domain TMC-850M SCSI card. Windows 95 runs it with its own driver | 2026-12-28, `version/next` |
-| [#10608](https://github.com/86Box/86Box/pull/10608), ROM in [roms #735](https://github.com/86Box/roms/pull/735) | The Seagate ST01 SCSI card. Our Windows 95 driver for it is in [`drivers/st01`](../drivers/st01/README.md) | 2026-12-28, `version/next` |
+| [#10608](https://github.com/86Box/86Box/pull/10608), ROM in [roms #735](https://github.com/86Box/roms/pull/735) | The Seagate ST01 SCSI card. Our drivers for it, Windows 95 and DOS, are in [`dist/tmc850_st01`](../dist/tmc850_st01/README.md) | 2026-12-28, `version/next` |
 
 `version/next` is 86Box's branch for its next version; the two cards were not yet in `master` on 2026-12-28. Neither card's model has been checked by us
 against a real card.
@@ -92,7 +92,7 @@ All 27 show state MERGED on GitHub, and so do the two ROM requests. Also reporte
 
 ### Not done yet / not tested
 
-- The TMC-850M and ST01 models: against a real card, and with CD-ROM drives.
+- The TMC-850M and ST01 models: against a real card.
 - The LS-120 on LPT2 and the vendor DOS driver were not tested for [#8078](https://github.com/86Box/86Box/pull/8078).
 - Other 1980s XT BIOS revisions on the Inboard are untested.
 
