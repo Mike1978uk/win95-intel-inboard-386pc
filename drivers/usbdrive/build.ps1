@@ -1,6 +1,7 @@
 # Builds UDTEST.EXE (MSYS2 mingw32 gcc) and USBDRV.VXD: C through the same gcc, the device
 # block through the Windows 95 DDK's MASM, both joined by the DDK's LINK. LINK places
 # sections by name, so gcc's are renamed to the locked segments in USBDRV.DEF.
+param([switch]$Fake)     # -Fake: the driver answers from fake.c, for the emulator; never publish it
 $DDK = "C:\Users\lycet\OneDrive\Desktop\XT_project\Windows95_ddk"
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
@@ -13,6 +14,7 @@ $cc = '-Os', '-Wall', '-Wextra', '-Wno-missing-field-initializers', '-Werror', '
     -lkernel32 -luser32 -lshell32 -lgcc
 if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
 
+if ($Fake) { $cc += '-DFAKE', '-Wno-unused' }
 & gcc.exe @cc -mpreferred-stack-boundary=2 -fno-common -fno-zero-initialized-in-bss -fno-toplevel-reorder -c -o usbdrv.o usbdrv.c
 if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
 & objcopy.exe --strip-debug --remove-section .comment --remove-section '.rdata$zzz' `

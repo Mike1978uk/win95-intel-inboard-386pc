@@ -95,7 +95,17 @@ void entry( void )
         say( "USBDRV.VXD is not loaded: error %lu\r\n", GetLastError() );
         ExitProcess( 2 );
     }
-    if( !lstrcmpiA( argv[1], "slots" ) )
+    if( !lstrcmpiA( argv[1], "trace" ) ) {
+        static DWORD t[1 + 4 * UD_TRACE];
+        DWORD n, i;
+
+        if( !DeviceIoControl( dev, UD_IOCTL_TRACE, NULL, 0, t, sizeof t, &n, NULL ) ) ExitProcess( 1 );
+        say( "%lu requests\r\n", t[0] );
+        for( i = t[0] > UD_TRACE ? t[0] - UD_TRACE : 0; i < t[0]; i++ ) {
+            const DWORD *r = &t[1 + 4 * (i % UD_TRACE)];
+            say( "at %05lX error %lu flags %08lX length %08lX\r\n", r[0], r[1], r[2], r[3] );
+        }
+    } else if( !lstrcmpiA( argv[1], "slots" ) )
         show_slots();
     else if( argc > 2 && ( !lstrcmpiA( argv[1], "attach" ) || !lstrcmpiA( argv[1], "detach" ) ) ) {
         BOOL add = !lstrcmpiA( argv[1], "attach" );

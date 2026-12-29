@@ -96,6 +96,8 @@ void  heap_free(void *);
 u32   sem_create(u32 tokens);
 void  sem_wait(u32 sem);
 void  sem_signal(u32 sem);
+void  hold_thread(void);                /* it cannot be ended until free_thread */
+void  free_thread(void);
 u32   ios_api(void);                    /* DAYNAIOS's table, or 0 */
 const u8 *ios_next(u32 api, const u8 *dcb);
 int   is_blue(const u8 *dcb);           /* its INQUIRY vendor is "Dayna" */
@@ -126,10 +128,27 @@ void *memset(void *to, int value, unsigned n)
     return to;
 }
 
+void ud_init(void);
+
 static u32 upper(u32 c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
 
+#ifdef FAKE         /* the last requests, for UDTEST trace */
+static u32 trace[4 * UD_TRACE] = { 0 }, traced = 0;
+static void note(const struct ioreq *ir, u32 error, u32 from)
+{
+    u32 *t = &trace[4 * (traced++ % UD_TRACE)];
+    t[0] = from;
+    t[1] = error;
+    t[2] = (u32)ir->flags | (u32)ir->options << 16;
+    t[3] = ir->length;
+}
+__attribute__((noinline))
+#endif
 static int done(struct ioreq *ir, u32 error)
 {
+#ifdef FAKE
+    note(ir, error, (u32)__builtin_return_address(0) - (u32)ud_init);
+#endif
     ir->error = (u16)error;
     return (int)error;
 }
@@ -173,6 +192,17 @@ static const u8 *dcb = 0;
 static struct dnreq req = { 0 };
 static struct slot slots[UD_SLOTS] = { { 0 } };
 
+#ifdef FAKE
+static u32  open_blue(void)  { return 0; }
+static void close_blue(void) { }
+#else
+static u32  open_blue(void)  { return ios_open(api, dcb); }
+static void close_blue(void) { ios_close(api, dcb); }
+#endif
+
+#ifdef FAKE
+#include "fake.c"
+#else
 static void command_done(struct dnreq *r) { (void)r; sem_signal(finished); }
 
 /* One command, waited for. All of these run behind `gate`. */
@@ -197,6 +227,7 @@ static u32 command(u8 what, u8 arg, u8 dir, void *buffer, u32 len)
     sem_wait(finished);
     return req.scsi || (req.srb & 0x3F) != 1 ? E_NOT_READY : 0;
 }
+#endif
 
 static u32 request(u8 what, u8 slot, u8 handle, u32 arg, u32 path_len)
 {
@@ -216,17 +247,24 @@ static u32 request(u8 what, u8 slot, u8 handle, u32 arg, u32 path_len)
     return w->got.a.error == E_HANDLE ? E_NOT_READY : w->got.a.error;
 }
 
+/* A program that is ended while it holds the gate would leave the drive shut for everyone */
+static void lock(void)   { hold_thread(); sem_wait(gate); }
+static void unlock(void) { sem_signal(gate); free_thread(); }
+
 static int enter(void)
 {
     if (!gate) return 0;
-    sem_wait(gate);
+    lock();
     if (w) return 1;
-    sem_signal(gate);
+    unlock();
     return 0;
 }
+#ifdef FAKE
+__attribute__((always_inline)) inline
+#endif
 static int leave(struct ioreq *ir, u32 error)
 {
-    sem_signal(gate);
+    unlock();
     return done(ir, error);
 }
 
@@ -338,7 +376,7 @@ static int fs_close(struct ioreq *ir)
     if (enter()) {
         if (w->piece_of == f) w->piece_of = 0;
         request(HF_CLOSE, f->slot, f->handle, 0, 0);
-        sem_signal(gate);
+        unlock();
     }
     heap_free(f);
     return done(ir, 0);
@@ -403,7 +441,7 @@ static int fs_open(struct ioreq *ir)
 
 struct find {
     u32 id, attr, at;                   /* at: the place in the folder to go on from */
-    u8  slot, long_names, one, ended;   /* one: a name without wildcards */
+    u8  slot, long_names, one, no_dot, ended;   /* one: a name without wildcards */
     u16 dir_len;
     u16 pattern[1];                     /* 0-terminated, and behind it the folder */
 };
@@ -415,16 +453,44 @@ static char *folder_of(struct find *s)
     return (char *)p;
 }
 
+/* A name or a pattern as DOS compares them: eight letters and three, padded with blanks */
+static void dos_form(char form[11], const u16 *wide, const char *name)
+{
+    u32 i, n = 0, end = 8, c;
+
+    for (i = 0; i < 11; i++) form[i] = ' ';
+    while ((c = wide ? *wide++ : (u8)*name++) != 0) {
+        if (c == '.') { n = 8; end = 11; }
+        else if (c == '*') while (n < end) form[n++] = '?';
+        else if (n < end) form[n++] = (char)upper(c);
+    }
+}
+
+static int dos_match(const u16 *pattern, const char *alias)
+{
+    char p[11], a[11];
+    u32 i;
+
+    dos_form(p, pattern, 0);
+    dos_form(a, 0, alias);
+    for (i = 0; i < 11; i++) if (p[i] != '?' && p[i] != a[i]) return 0;
+    return 1;
+}
+
 static int fits(const struct find *s, const struct entry *e)
 {
     u32 must = s->attr >> 8 & 0x3F;
 
     if (e->attr & ~s->attr & 0x1E) return 0;            /* hidden, system, directory only on request */
     if ((must & (e->attr | A_READONLY)) != must) return 0;
-    if (s->one) return 1;
+    if (s->one || !s->pattern[0]) return 1;
+    if (!s->long_names) return dos_match(s->pattern, e->alias);
+    if (s->no_dot) {
+        const char *c;
+        for (c = e->name; *c; c++) if (*c == '.') return 0;
+    }
     widen(w->wide, e->alias);
-    if (IFSMgr_MetaMatch(s->pattern, w->wide, s->long_names ? 3 : 0)) return 1;
-    if (!s->long_names) return 0;
+    if (IFSMgr_MetaMatch(s->pattern, w->wide, 3)) return 1;
     widen(w->wide, e->name);
     return IFSMgr_MetaMatch(s->pattern, w->wide, 3) != 0;
 }
@@ -461,7 +527,7 @@ static u32 find_next(struct find *s, const struct entry **found)
 static u32 find_new(struct ioreq *ir, int long_names, struct find **made)
 {
     const u16 *last = (const u16 *)((const u8 *)ir->path + ir->path[1]);
-    u32 chars = last[0] / 2u - 1, i;
+    u32 chars = ir->path[0] > 4 && last[0] >= 2 ? last[0] / 2u - 1 : 0, i;  /* DOS may name the root alone */
     struct find *s;
     int n, one = long_names;            /* DOS patterns come padded with '?' */
 
@@ -478,6 +544,10 @@ static u32 find_new(struct ioreq *ir, int long_names, struct find **made)
     s->long_names = (u8)long_names;
     s->one = (u8)one;
     memcpy(s->pattern, last + 1, 2 * chars);
+    if (long_names && chars > 1 && s->pattern[chars - 1] == '.') {      /* "*.": names with no dot */
+        s->pattern[chars - 1] = 0;
+        s->no_dot = 1;
+    }
     memcpy(folder_of(s), w->ask.path, n);
     s->dir_len = (u16)n;
     *made = s;
@@ -702,12 +772,12 @@ static void give_back(void)
     if (!w) return;
     heap_free(w);
     w = 0;
-    ios_close(api, dcb);
+    close_blue();
 }
 
 static int fs_disconnect(struct ioreq *ir)
 {
-    sem_wait(gate);
+    lock();
     resource[ir->rh - 1] = 0;
     give_back();
     return leave(ir, 0);
@@ -753,6 +823,9 @@ static u32 reach(void)
     if (!gate) gate = sem_create(1);
     if (!finished) finished = sem_create(0);
     if (!gate || !finished) return E_MEMORY;
+#ifdef FAKE
+    return 0;
+#endif
     if (!api) api = ios_api();
     if (!api) return E_NOT_SUPPORTED;
     if (!dcb)
@@ -765,9 +838,9 @@ static u32 look(void)
 {
     u32 e, was_open = w != 0;
 
-    if (!was_open && ios_open(api, dcb)) return E_NOT_READY;
+    if (!was_open && open_blue()) return E_NOT_READY;
     e = command(0x10, 0, 1, slots, sizeof slots);
-    if (!was_open) ios_close(api, dcb);
+    if (!was_open) close_blue();
     return e;
 }
 
@@ -788,9 +861,9 @@ u32 ud_ioctl(struct dioc *d)
         if (d->out_len < sizeof slots) return E_PARAMETER;
         e = reach();
         if (e) return e;
-        sem_wait(gate);
+        lock();
         e = look();
-        sem_signal(gate);
+        unlock();
         if (e) return e;
         memcpy(d->out, slots, sizeof slots);
         if (d->returned) *d->returned = sizeof slots;
@@ -800,15 +873,15 @@ u32 ud_ioctl(struct dioc *d)
         if (provider == 0xFFFFFFFF) return E_NOT_SUPPORTED;
         e = reach();
         if (e) return e;
-        sem_wait(gate);
+        lock();
         e = look();
         if (!e && slots[in[1]].state != 1) e = E_NOT_READY;
         if (!e && !w) {
             w = heap_get(sizeof *w);
             if (!w) e = E_MEMORY;
-            else if (ios_open(api, dcb)) { heap_free(w); w = 0; e = E_NOT_READY; }
+            else if (open_blue()) { heap_free(w); w = 0; e = E_NOT_READY; }
         }
-        sem_signal(gate);
+        unlock();
         if (e) return e;
         memset(&use, 0, sizeof use);
         use.local[0] = (char)('A' + in[0]);
@@ -821,8 +894,16 @@ u32 ud_ioctl(struct dioc *d)
         net.flags = 0;
         net.reserved = 0xFF;
         e = IFSMgr_UseAdd(0, provider, &net);
-        if (e) { sem_wait(gate); give_back(); sem_signal(gate); }
+        if (e) { lock(); give_back(); unlock(); }
         return e;
+#ifdef FAKE
+    case UD_IOCTL_TRACE:
+        if (d->out_len < sizeof trace + 4) return E_PARAMETER;
+        memcpy(d->out, &traced, 4);
+        memcpy((u8 *)d->out + 4, trace, sizeof trace);
+        traced = 0;
+        return 0;
+#endif
     case UD_IOCTL_DETACH:
         if (d->in_len < 8 || in[0] > 25 || in[1] > 3) return E_PARAMETER;
         letter[0] = (char)('A' + in[0]);

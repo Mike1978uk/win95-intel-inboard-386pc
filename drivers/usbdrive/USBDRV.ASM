@@ -12,7 +12,7 @@
 
 extrn   _ud_init:near
 extrn   _ud_ioctl:near
-public  _heap_get, _heap_free, _sem_create, _sem_wait, _sem_signal
+public  _heap_get, _heap_free, _sem_create, _sem_wait, _sem_signal, _hold_thread, _free_thread
 public  _ios_api, _ios_next, _is_blue, _ios_open, _ios_submit, _ios_close
 
 VxD_LOCKED_CODE_SEG
@@ -93,6 +93,16 @@ BeginProc _sem_signal
         VMMCall Signal_Semaphore_No_Switch
         ret
 EndProc _sem_signal
+
+BeginProc _hold_thread
+        VMMCall _EnterMustComplete
+        ret
+EndProc _hold_thread
+
+BeginProc _free_thread
+        VMMCall _LeaveMustComplete
+        ret
+EndProc _free_thread
 
 DN_GET_API      equ     70000000h + 'DN'
 ud_ios_name     db      'DAYNAIOS'
