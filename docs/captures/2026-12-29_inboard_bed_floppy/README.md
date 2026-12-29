@@ -21,3 +21,8 @@ So a floppy data mismatch on this bed is not evidence about a SCSI card.
 
 T130B with its own BIOS on `ibmxt86` with an 8088: copying a file to the SCSI disk hangs at the first write. The same on the
 unmodified build and on our T130B branch ([picture](t130b_bios_on_8088_base_and_branch.png), `t130diag.py`). Not looked into.
+
+To try, on a bed without Sergey's BIOS (owner's idea, 12-29; not run yet). Source: Intel's own notes with the Inboard
+software (`APPENDD.DOC`, `DOX1.TXT`):
+- `ISPEEDPC 1` at the DOS prompt before a floppy job, `ISPEEDPC 4` after it.
+- `FDWAIT` or `NOCACHE` on the `INBRDPC.SYS` line; Intel gives both for "Can't Format Floppy".

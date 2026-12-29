@@ -27,7 +27,7 @@ Every submission is recorded here the session it is made, with its link and stat
 
 The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card.
 
-**Status:** Shipped and merged; three SCSI cards, a SCSI network adapter and a network fix merged 2026-12-28 and 29. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
+**Status:** Shipped and merged; four SCSI cards, a SCSI network adapter and a network fix merged 2026-12-28 and 29. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
 ### Why it mattered
 
@@ -71,12 +71,12 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 | [#10619](https://github.com/86Box/86Box/pull/10619) | The Dayna DaynaPORT SCSI/Link, an Ethernet adapter on the SCSI bus ([tests](../docs/captures/2026-12-28_daynaport_upstream/README.md)) | 2026-12-29, `version/next` |
 | [#10625](https://github.com/86Box/86Box/pull/10625) | Four build and test errors that failed every pull request to `version/next` | 2026-12-29, `version/next` |
 
-`version/next` is 86Box's branch for its next version; the SCSI cards were not yet in `master` on 2026-12-28. None of the three has been checked by us
+`version/next` is 86Box's branch for its next version; the SCSI cards were not yet in `master` on 2026-12-28. None of the four has been checked by us
 against a real card.
 
 **Open:** nothing waiting (2026-12-29).
 
-All 30 show state MERGED on GitHub, and so do the three ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
+All 31 show state MERGED on GitHub, and so do the four ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
 ### Results
 
