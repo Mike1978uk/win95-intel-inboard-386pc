@@ -1,0 +1,25 @@
+╔═══════════════════════════════════════════════════════════════════════════╗
+║ System Configuration (C) Copyright 1985-1990, American Megatrends Inc.,   ║
+╠═════════════════════════════════════╤═════════════════════════════════════╣
+║ Main Processor     : 80386          │ Base Memory Size   : 640 KB         ║
+║ Numeric Processor  : None           │ Ext. Memory Size   : 3072 KB        ║
+║ Floppy Drive A:    : 1.44 MB, 3½"   │ Hard Disk C: Type  : None           ║
+║ Floppy Drive B:    : None           │ Hard Disk D: Type  : None           ║
+║ Display Type       : VGA/PGA/EGA    │ Serial Port(s)     : 3F8,2F8        ║
+║ ROM-BIOS Date      : 05/05/91       │ Parallel Port(s)   : 378            ║
+╚═════════════════════════════════════╧═════════════════════════════════════╝
+64 KB CACHE MEMORY
+
+Starting MS-DOS...
+
+WG GUEST UP
+
+MS-DOS Version 6.22
+
+A:\>
+
+
+
+
+
+

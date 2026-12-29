@@ -1,0 +1,26 @@
+# Next session: SCSI cards for 86Box (written 2026-12-29, 23:10)
+
+Prescribed work goes to a cheaper agent without being asked: Haiku commits, Sonnet chores, Opus diagnosis and driver code.
+
+## First
+
+1. **WDATXT-FASST is merged** (12-29): 86Box #10682, BIOS roms #740. Told Vortex286 on VOGONS (p1465444); watch for an answer about W1 and 350h/360h.
+2. **CEI 3Plus** in 86Box: started 12-29, see below.
+3. **Mach8 request: third fix.** It does not match the card with LINEDRAW_OPT 00h on the request branch. Find out why before sending.
+4. Still open from the 5160: clean restart? N: by itself? Explorer wait on N:?
+
+## State
+
+- WDATXT results: `docs/captures/2026-12-29_wdatxt_86box/` and `..._wdatxt_gates/`.
+- T130B and Mach8 requests: `docs/draft_86box_two_prs_2026_12_29.md`; gate results in `docs/captures/2026-12-29_86box_two_requests_gates/`.
+  Open: is the third Mach8 fix right for the other ATI cards that share the code?
+- Two emulator faults found, neither from our changes: `docs/captures/2026-12-29_inboard_bed_floppy/`. Do not trust a floppy copy on an
+  Inboard test machine at full speed.
+
+## Then
+
+- DOS driver for the WDATXT: polled first, then DMA. Same chip layer for the CEI 3Plus. Then Windows 95.
+- CEI 3Plus in 86Box.
+- More short-reply lengths in `ASPITST`, on every driver we have: that is what caught the WD model out.
+- Questions for Vortex286: do both cards work; does the chip take 94h/96h as initiator; W1 13-16; what sits at 350h and 360h.
+- How the downloaded manuals and drivers go into the repo (other people's copyright): the owner's decision.

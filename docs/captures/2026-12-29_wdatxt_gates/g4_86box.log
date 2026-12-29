@@ -1,0 +1,20 @@
+#
+# 86Box v7.0 logfile, created 2026/12/29 22:56:51
+#
+# Emulator path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_wdatxt/build_clean/src/
+# Global configuration file: C:/Users/lycet/AppData/Local/86Box/86box_global.cfg
+# VM: vm_wg_g4
+#
+# Configuration file: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wg_g4/86box.cfg
+#
+
+# Userfiles path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wg_g4/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wg_g4/roms/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_wdatxt/build_clean/src/roms/
+# ROM path: C:/Users/lycet/AppData/Local/86Box/roms/
+# ROM path: C:/ProgramData/86Box/roms/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wg_g4/assets/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_wdatxt/build_clean/src/assets/
+# Asset path: C:/Users/lycet/AppData/Local/86Box/assets/
+# Asset path: C:/ProgramData/86Box/assets/
+Automation: listening on tcp:127.0.0.1:9942 (token ..., in C:\Users\lycet\RiderProjects\86Box-Inboard\vm_wg_g4\automation.token)

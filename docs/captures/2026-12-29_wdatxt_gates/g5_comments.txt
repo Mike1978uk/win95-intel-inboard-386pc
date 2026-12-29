@@ -1,0 +1,69 @@
+== src/include/86box/scsi_wd33c93.h
+224-228:
+/* Set by a board whose software depends on the data sheet's
+       Select-And-Transfer: polled data goes through the data register, a
+       target that ends early gives an unexpected phase interrupt, the
+       command can be resumed after one, and a disconnect interrupt follows
+       the end of the command. */
+== src/include/86box/scsi_wdatxt.h
+6:
+/* EMU_SCSI_WDATXT_H */
+== src/scsi/CMakeLists.txt: no comment in the new or changed lines
+== src/scsi/scsi.c: no comment in the new or changed lines
+== src/scsi/scsi_wd33c93.c
+626:
+/* EDI folds the disconnect into the completion interrupt. */
+653-654:
+/* The target ended the command with bytes still to go. The chip stops and
+   stays connected; the host fetches the status and message itself. */
+756-758:
+/* Select-And-Transfer issued while connected resumes the command at the point
+   the host left in the Command Phase register. Returns 1 when that point is
+   in or after the status phase, so no data can follow. */
+1116-1117:
+/* Target commands in the data sheet, but the SST BIOS fetches the
+               status and message bytes with them as an initiator. */
+1124:
+/* fallthrough */
+== src/scsi/scsi_wdatxt.c
+1-19:
+/*
+ * 86Box    A hypervisor and IBM PC system emulator that specializes in
+ *          running old operating systems and software designed for IBM
+ *          PC systems and compatibles from 1981 through fairly recent
+ *          system designs based on the PCI bus.
+ *
+ *          This file is part of the 86Box distribution.
+ *
+ *          Emulation of the Western Digital WDATXT-FASST 8-bit ISA SCSI
+ *          adapter: a WD33C93 behind a WD83C580A bus interface chip,
+ *          with a Columbia Data Products SST BIOS.
+ *
+ *          Based on Vortex286's tracing of a real board, the WD33C93A
+ *          data sheet and the SST owner's manual.
+ *
+ * Authors: Mike1978uk
+ *
+ *          Copyright 2026 Mike1978uk.
+ */
+40-41:
+/* Control register, written at base + 8. The second DMA channel (bits 0-1)
+   and the wait state line (bit 4) are not connected on this board. */
+48:
+/* Jumper block W1, read at base + 8. A closed jumper reads as 0. */
+54:
+/* 650 KB/s, the host transfer rate in the card's manual. */
+127-128:
+/* The chip code moves as much as the board accepts in one go; the credit is
+   what spreads a transfer over emulated time. */
+193:
+/* DMA is paced by dma_timer, programmed I/O by the CPU. */
+224-225:
+/* A3 and A4 select the function; the lines below them are only partly
+   decoded, so each register repeats over its 8 ports. */
+326:
+// clang-format off
+333:
+/* the only one the BIOS uses */
+423:
+// clang-format on

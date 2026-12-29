@@ -1,0 +1,25 @@
+
+  Microsoft Windows 95 Startup Menu
+  ══════════════════════════════════
+
+     1. Normal
+     2. Logged (\BOOTLOG.TXT)
+     3. Safe mode
+     4. Safe mode with network support
+     5. Step-by-step confirmation
+     6. Command prompt only
+     7. Safe mode command prompt only
+     8. Previous version of MS-DOS
+
+  Enter a choice: 2       Time remaining: 00
+
+
+WG GUEST UP
+
+Windows 95. [Version 4.00.950]
+
+C:\>
+
+
+
+

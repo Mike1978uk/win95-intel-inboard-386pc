@@ -33,6 +33,11 @@ The first try stopped at a short INQUIRY. After an early end (4Bh) the driver lo
 Select-And-Transfer again to continue; the model started a new selection instead. The data sheet's resume table describes
 this. Added for this card only; all four modes in the table above were then run again on that build and pass.
 
+## Other machines (build of 22:41, DMA 3)
+
+The disk made on the 386 also starts DOS on a plain XT (`ibmxt86`, 8088 at 4.77 MHz, 640 KB, CGA) and on the emulated Inboard
+(`ibmxt_inboard386`, 486BL3). A 600,001-byte copy on each matches.
+
 ## Not covered
 
 - Speed, against a real card. DMA is paced at 650 KB/s, the figure in the SST manual; polled modes run at the speed of the CPU.
