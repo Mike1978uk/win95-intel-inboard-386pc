@@ -74,3 +74,9 @@ NextRequest. IRQ 3 (or a 20 ms timer) resumes the command.
 
 Repeat the SPIN comparison three times per driver; then a build without `-Waits` (hold only),
 and decide whether other slow targets (CD-RW, scanner) get the same hold.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - Zip (ID 3) held on IRQ 3, published 12-21. BlueSCSI and network stay polled (waits < 100 us). On hold (owner, 12-24): measure the CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md

@@ -186,3 +186,9 @@ the fixed cost is per call, not per request. w35 figures are from boots 725 and
 731, not re-run today. Not tested on the card: the XT-IDE compatibility map
 (bed only); the bed's one shutdown blue screen (section 9 handoff) did not
 recur.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#57 xtide_mpd (was #52)** - Write waits halved 12-21 (published): write rate 299 -> 314 KB/s (docs/captures/2026-12-21_xtide_w35/). WINDISK ideas: retry + soft reset, media-change counter, real sense; X4(E) wedged-drive recovery; review finding 1. Ceiling (12-20, corrected timer): word I/O 1.916 us/B = ~510 KB/s per sector on the bus; measure the driver's read rate against it - the gap is driver overhead.

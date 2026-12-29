@@ -53,3 +53,9 @@ Commands count every T130B target, not only the DaynaPORT.
   and the next boot stopped at the wallpaper. Restored to `"8192"` (the Win95 default) from DOSNET with real-mode
   REGEDIT; Windows then booted and transfers matched (10.5 s / 8.1 s). One boot each way: suspect, not proven.
   Any retry needs a rollback that runs without the agent.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#50 DaynaPORT throughput (owner, 12-11)** - measure first, in a FULL boot: status reads per 128-byte block, per-command cost, byte moves, 5160 processing (counters in T130X, one card run, download and upload). Counters 12-11: status reads negligible, per-command cost is the lever (download 1,120 commands/MB vs upload 693; docs/daynaport_t130x_counters_2026_12_11.md). Then in that order: wired send fault (5160 -> PC 62 KB/s wired vs 102-127 Wi-Fi), more frames per READ (the driver already batches both ways; reads average about 1.2), LZ4 in 8 KB batches (ratio test 12-11: go, mixed browsing 2.73:1 mean, 1.72x per batch; small old-web pages 1.41x). Goal: upload to the 3C509B's 166 KB/s. Wired fault found 12-11: a full 4-frame USB send queue dropped frames (21 of 537); fixed (`P2H21_txwait1`, on the card 12-11): wired upload 61-68 -> 122-127 KB/s. Graphics lessons apply: one status check per batch; the Pico packs (and compresses) the next batch while this one moves. -> docs/daynaport_compression_ratio_2026_12_11.md

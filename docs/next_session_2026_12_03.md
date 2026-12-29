@@ -145,3 +145,9 @@ the bed's Doom 640x400 census had EngineWrites 0. Whether Doom's 640x400 is doub
 - Next session works the top of Graphics: A3, D3, X2-X5 check, all on the bed.
 - Later the same day (owner): the 30 cap was artificial. Backlog merged into `docs/worklist.md` as a `### Later`
   block per section (75 items), `worklist_backlog.md` removed, X50/X51 split again. Graphics is worked first.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **Bed parity round 2** (*local*) - I/O pricing inflates timed polls (bed boot 3.5 min vs card 40 s; unpriced exe for build work); memory cache-hit cost; Mach8 engine busy time. Source: ronnyroy111/inboard386 PAL/PROM equations.

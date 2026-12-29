@@ -1687,3 +1687,9 @@ of it is copied - handlers are located and named in the doc above.
 
 **Order of work:** correctness first (the write path only started moving bytes on 2026-09-13 and
 is not yet proven end to end), then this. A fast transport that corrupts is worth nothing.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **CF card upkeep (owner, 12-28)** *local* - defrag: little expected, joining requests over 36.7 MB gained 0.1% (docs/bus_optimisation_plan.md, A1). Trim: does the card take CFA ERASE SECTORS (IDENTIFY), and do writes ever stall. Zip, Jaz and MO have heads: defrag may help there.

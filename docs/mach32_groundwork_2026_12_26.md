@@ -65,3 +65,8 @@ All three are held; test the 1997 one first for DirectDraw. The Mach32 ISA entry
 The RTM one loads in the emulator, then falls back to VGA; two suspects, untested:
 `docs/captures/2026-12-26_mach32_bed/README.md`.
 
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **Mach32 card: Graphics Ultra+ bought (owner, 12-26)** *local* - an upgrade; the Mach8 gets finished first, starting with items both cards share. Registers compared and a first-day DOS test ready (`tools/m32day1`). Then probe it as we did the Mach8, for anything ATI left unused. Our own driver, to beat ATI's `atim32.drv` (owner, 12-29); it could also keep a whole painted desktop in the card's spare ~1.1 MB (2 MB shared by both halves; 800x600x16 takes 0.96). Next, in the bed: `atim32.drv` falls back to VGA; pick the Mach32 in Display Properties, then ATI's `INSTALL.EXE`. Bus mouse: owner undecided. -> docs/mach32_groundwork_2026_12_26.md

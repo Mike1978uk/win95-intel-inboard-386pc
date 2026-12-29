@@ -1073,3 +1073,9 @@ READMEs, file lists and some headers read; nothing built or run.
   links no source or firmware, and only the breakout board is published.
 - **Licences:** BlueSCSI is GPL-3. MIT parts can go in; GPL-2 files need "or any later version", checked file by file.
 - **Risk on the 5160:** Jemm is untried here, and EMM386 halts at `0128:009B` (docs/issue_tiered_action_plan.md).
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **Game sound without a sound card (owner, 12-28)** *local* - after the BlueSCSI memory work. Jemm 5.87 loads and runs in the bed, before or in place of HIMEM (12-28, docs/captures/2026-12-28_jemm_bed/); on the 5160 exclude C000-DFFF. Windows' own EMM386 traps the AdLib port as well, and Windows starts with it, which it did not with Jemm (2 tries): use EMM386. It needs the CPU driver above. Next: can the Pico run an AdLib synth and a headset beside disk and network. Then Windows games on `DOCKSND.DRV`, a Windows MIDI driver, AdLib in DOS games; Sound Blaster effects decided after those. -> docs/resources_and_sources.md, "Game sound through the BlueSCSI"

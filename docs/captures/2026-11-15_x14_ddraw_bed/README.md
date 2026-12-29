@@ -57,3 +57,9 @@ Stayed on its loading screen ~6 min; Esc returned to the desktop cleanly. M8DD r
 1,143 Lock/Unlock, 3,627 Blts, unlock gaps 345 s: the art load is Lock-bound and slow on the bed, not a
 frozen flip. The loading screen showed yellow and blue bands and a black square where the hourglass had
 been; not judged against a reference. Next: the same run on the card, owner watching, then the bands.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **X18 + X31 flip2d Lock read-back and GetDC rows** *card trip* (#58) - 28 of 55 Locks read back. X31 not reproduced 12-02: bed flip2d counter advances (frame 92 -> 100), bed flips 8 bpp (model `26fd9ec4c`). `M8EPOCH.EXE 30`, owner present.

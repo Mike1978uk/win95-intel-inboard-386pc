@@ -68,3 +68,9 @@ Weighted: replaceable driver file and 486-era minimum highest.
 6. **S3D exclusive builds (MechWarrior II ViRGE Edition, Terminal Velocity).** Many titles but Pentium-class and loading method unknown. First test: look for a separate S3D file in the game folder; if none, it is a binary patch.
 
 Dropped: fe2-intro (no licence, intro only), WinQuake `r_drawflat` (8 MB nv, textured), Descent source (textured, 4 MB tight).
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **X16 Showcase on existing 3D software (owner, 11-14)** - own-8514/A-mode titles, then a DOS 3D API (Creative CGL first) on the Mach8. -> docs/showcase_3d_candidates_2026_11_14.md

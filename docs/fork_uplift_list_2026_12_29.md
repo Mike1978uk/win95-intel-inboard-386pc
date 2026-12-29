@@ -98,3 +98,9 @@ so it is outside this uplift. Neither `auto-irq9` nor upstream reads these keys:
 - `features/upstream.md`, "Try it", still says IRQ 9 delivery is fork only; #10603 merged it.
 - `tools/m8bench/M8BENCH.C` still marks tests with C5h on port 80h; no committed build counts them since `cb343b80b`.
 - The shared repository (`86box_upstream/.git`) reports object `88a4b746` unreadable; `git log --all -S` stops on it.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **Bring our 86Box fork up to date (owner, 12-28)** *local* - it last took in 86Box on 10-18, about 7,000 commits back. Everything offered so far is merged (12-29), so it can start. What only our fork has, to offer or drop on the way: the T130B's select interrupt and disconnects (`T130X.MPD` stops without them) and our DaynaPORT+ extras.

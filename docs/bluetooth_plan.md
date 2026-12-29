@@ -319,3 +319,10 @@ Firmware 0083-0087, `DOCKSND.DRV`, `DOCKSND.VXD` and `DNTRAY.EXE` of the same af
 
 A radio stall is caught up for 200 ms, was 60 ms: what was thrown away was never made up, so each stall ate into the
 headset's own reserve (0.2 s lost in the 13 s start-up sound, heard as tiny gaps). To be heard again.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#50 Bluetooth and sound controls in the tray (owner, 12-15)** - Bluetooth off until turned on, radio included (owner 12-20: never on at start-up unless the tray asked; the card set to `Bluetooth=0` 12-20); dock or headset, never both; search, pair, Forget; "BlueSCSI not found" and "Dock: not connected" states, checked on opening; printer, serial, sound and other USB shown unavailable with no dock; choice of best sound (network off) or both (owner, 12-17). Owner 12-20: one "Select sound device" choice (named so 12-23) in the tray - Sound Blaster (or any installed card), dock, headset - set as the Sound Mapper preferred device, with fall-back to the Sound Blaster when the headset or dock goes away; a device turned off in the tray costs nothing: `DOCKSND.VXD` and `DOCKCOM.VXD` are already dynamic (VXDLDR), so load on first open and unload on close or off, and the Pico frees that device's pool (docs/bluescsi_ram_plan.md, round 4). For the whole tray (owner 12-20): one small program, no timers, state read when the menu opens or the firmware reports a change, each feature loaded only while used, the menu shows only what is attached. Owed: one tray Wi-Fi join with a typed key, and the bars with Wi-Fi not connected (docs/captures/2026-12-20_wifi_join/). -> docs/bluetooth_plan.md
+- **#50 Bluetooth on the BlueSCSI (owner, 12-06/12-07)** - headset plays Win95 sound with the dock (12-15) and without it, sharing the radio with Wi-Fi (12-17, 0.9 s lost of 105 s upstairs). Next: real stereo material, no Wi-Fi configured; then gamepad, tethering, mic. -> docs/bluetooth_plan.md

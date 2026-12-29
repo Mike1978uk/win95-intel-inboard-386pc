@@ -580,3 +580,9 @@ Supersedes the held-bitmap proxies and the 32-bit hashing item for colour bitmap
 Step 1 is our drawing driver on top of ATI.VXD, which costs nothing while Windows owns the card
 (`docs/ati_vxd_traps.md`). Step 2: our own VxD, to save the registers ATI.VXD does not know (DEST_CMP_FN,
 BOUNDS) across DOS boxes.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#49 Driver order** - device bitmaps, glyph cache (font + character), PATT_DATA brushes, polygon fill, colour compare, FIFO slot counting. D1, D2, D4, D8c, D9 in backlog. Glyph cache shipped `29419f9a`, slot counting in the fast paths `a517d007`; their WIP branches deleted 12-02.

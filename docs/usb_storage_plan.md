@@ -77,3 +77,9 @@ in use, plug back in several times, start with it in and without it. The owner h
 - Readers: up to three at once, one code path and one read-ahead buffer. Four card slots; letters limit it to three with `LASTDRIVE=P`.
 - Listing: names pass about 36 at a time (2 KB). A cap would hide files: Explorer asks until the end before it is done.
 - Order from here: Explorer speed, plain DOS, writing.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#50 USB sticks and card readers on the BlueSCSI (owner, 12-27)** - one route for every size: a network drive named after the card, letter comes and goes with it, Eject in the tray. The BlueSCSI does FAT16 and FAT32, so a 32 GB card is one drive. 12-29: three cards in two readers, a 256 GB exFAT one among them, get letters by themselves; read-only; tray ejects one or a whole reader (docs/captures/2026-12-29_usb_drive/). Next: Explorer speed on big folders, a card pulled in use, offer to raise LASTDRIVE, plain DOS driver, then writing and card to card copies (owner), on cards the owner names as empty. -> docs/usb_storage_plan.md

@@ -128,3 +128,9 @@ browser connection and given back after 30 s with none open and no name look-up 
 
 **Review at every release:** `fw_build.ps1` prints the fixed RAM and the change since the build before (`C:\bs\ram_by_build.txt`); growth needs a reason
 in the patch's README line. A full review of the firmware after each batch of features.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **BlueSCSI RAM tightening (owner, 12-14)** *local* - get back ~160 KB for TLS, browser, Bluetooth. 12-20 (0073, `cold1`): upstream TLS-in-flash rule fixed for Windows builds (+5.5 KB, upstreamable), start-up and rare-command code kept in flash behind `BLUESCSI_COLD_IN_FLASH` (off upstream): heap 151 -> 174 KB, on the card with network and disk rates unchanged (docs/captures/2026-12-20_cold1/). 12-24 (0091, `mem1`, on the card): the print converter's 12 KB is taken only while it converts. Not pooled: dock sound, printer and serial, which do run together. 12-28: dock, sound and browser buffers held only while used, 50 KB less fixed RAM (`lean2`, built; next: flash and test). Fixed RAM printed at every build. -> docs/bluescsi_ram_plan.md

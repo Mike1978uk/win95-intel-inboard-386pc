@@ -354,3 +354,9 @@ them:
   (`m8dd32.c:3691`) forgets them as the engine is handed over busy (finding 3).
 - `m8d3d.c:3442`, "Whatever failed, the compare must not outlive this", is not true of the failure
   in `m8d3d_mono_off`, nor of a cut (finding 3).
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **X23 Fable leftovers** - F2 4 and F3 4 on the card 12-03 (M8D3DF hal: 16 tests clean, lit counts = bed); left F3 5: `m8dd_mode_changed` rebuilds the HAL and calls SetInfo, more than the review assumed, so run its bed probe (still D3D scene, Alt+Enter) before any change. -> docs/fable_review_f2.md, docs/fable_review_f3.md

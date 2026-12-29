@@ -60,3 +60,9 @@ Research only. Nothing here was tested on the card.
 8. Linux uss720: bulk for EPP/ECP/compat data writes and ECP reads; control pipe for addresses and EPP reads; no interrupt, no DMA.
 9. No source on Zip or LS-120 through a USS720; inference is slow for EPP-read-heavy devices.
 10. Nothing found on ACP45EUZ internals beyond our own enumeration.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#50 Parallel devices through the Pico (owner, 12-13)** - Zip, LS-120, webcam in EPP/ECP with the Pico doing the protocol. First check: the ACP45EUZ's PL2305 is printer class only (no register access; its EPP/ECP requests are unpublished, 12-18 research: docs/dock_chips_research_2026_12_18.md); read the PA075's parallel chip descriptors, else a USB-parallel adapter with a register mode, or the USB versions of the drives as LUNs. -> same doc

@@ -77,3 +77,9 @@ parts of one small send (one-colour scan, fingerprints, pointer lift, engine set
 
 Next: make the check itself cheaper. A text row is four pieces or fewer, so most of the ~150 us a row is likely the
 C code around the hash, not the hash.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **Explorer scrolling is slow (owner, 12-23)** *local* - 12-24: about 70% of a repeat page in `SYSTEM` is drawing (1.7 of 2.4 s), 0.45 s the list's own work. 5160: the driver takes 1.75 of 2.2-2.4 s, 0.85 s of it checking and sending ~70,000 pixels of a page that did not change. Pixels are only ~130 ms of that; ~270 small sends at ~2.5 ms each are the cost. Holding the blank fills was worse (bed). Most of it is checking text rows for changes (bed). One box per text line: no gain; no check: 4x the pixels. Both dropped. Next: a cheaper check for short rows. -> docs/captures/2026-12-24_explorer_profile/README.md

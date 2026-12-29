@@ -50,3 +50,9 @@ shares. `DNTEST dock pf file` sends a file.
   DaynaPORT READ's doorbell, so nothing polls.
 - A 512-byte Toolbox put stalled once mid-block (`scsi_accel_rp2040_finishRead timeout`, 15 bytes short);
   the same signature once at boot. Intermittent, predates the dock code.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#50 BlueSCSI Control Panel and device modes (owner, 12-11)** - the Pico does each device's protocol work, the 5160 sees only finished SCSI devices: a USB stick or a fast parallel device (Zip, LS-120) as a removable LUN that reports "no medium" when absent or not selected, so plugging and mode changes need no reboot. Modes in `bluescsi.ini` (e.g. parallel = printer or a device), set from one `BLUESCSI.CPL` (Network, Ports, Devices, Card tabs); DNTRAY becomes its tray view. DOS sees the same: LUNs through ASPI, printer and serial through a TSR on INT 17h/14h (programs that write port registers directly cannot be served); loaded only from the DOS boot-menu sections, including a new plain-prompt entry (network up - 3Com now, DaynaPORT DOS driver when it works - and the dock, no agent, keyboard the owner's; `DOSNET` stays for the agent), never on the way into Windows (a real-mode T130B driver forces compatibility mode), and the TSR refuses to stay when Windows starts (INT 2Fh 1605h). After LPT2 and COM2. Network tab, from the Wi-Fi window (owner 12-07): one window with signal and lock, Connect, a list that fills when the scan ends, Pause/Resume, status line; left click on the tray icon opens it. Parallel-port mode (printer/EPP/ECP) goes here too. -> docs/dock_serial_parallel_2026_12_11.md

@@ -234,3 +234,9 @@ Web:
   CGA. Not in it: how its columns are drawn.
 - Searched, nothing found: any 8514/A or Mach8 3D, vector or polygon demo ("8514/A polygon fill 3D demo"),
   and any shipping Direct3D HAL at 8 bpp.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **X7 3D stage 2: engine-drawn 3D at 8 bpp** - wireframe lines, raycaster columns not started; HAL `e05650a`. -> docs/mach8_3d_research.md

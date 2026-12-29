@@ -683,3 +683,9 @@ Disk and swap (separate from the Mach8; none of it needs the driver):
 3. **DDK builds, bed first:** XT-CF `-TightTaskfile`, `-SkipDrvHd`; then SWAPCOMP's winning hash, the 3,070-byte
    compress abort and zero pages. Expected 0.5-1.5 % on one-sector reads; the owner wants even a fraction.
 4. F0000 cacheable (item 5), DINPROBE (item 7). BlueSCSI (item 6) stays parked until after the Mach8.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **X20 Paging in the 8 bpp Lock path** - hash only locked rows; shrink shadow to two pages (= X48); VCACHE 128/256 moves cliff ~512 KB. -> docs/captures/2026-12-01_pg640_bed/, docs/mach8_frame_rate_plan.md

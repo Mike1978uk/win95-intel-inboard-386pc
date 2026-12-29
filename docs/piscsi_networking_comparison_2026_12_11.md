@@ -178,3 +178,9 @@ Avoid
   Index page only; steps (systemd-networkd, proxy ARP subnetting) not on the fetched page.
 - 68kmla ScuzNet throughput posts: https://68kmla.org/bb/goto/post?id=416372
   Real-hardware ScuzNet figures, not PiSCSI.
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#50 Receive filter: the 5160 gets only traffic it asked for (12-04, 12-20; merged 12-20 with the multicast item)** *local* - 0071 (dock chips pass multicast only when Windows registers one) and 0072 (broadcasts only about the 5160) on the card: wired idle 11,794 -> 12,206 SPIN, jitter 4% -> 1.7%. Wi-Fi idle 12-23: ~12,230 SPIN, the same as the wire. Left: IPX: only Doom net play uses it here (IPXSETUP, PDIPX, DOOMIPX.DLL) and needs a second machine, so if wanted pass a broadcast type once the 5160 has sent that type; from PiSCSI: re-learn IP and gateway on lease change and on a wired/Wi-Fi switch, drop stale frames on enable, "more data" only with a frame queued; Wi-Fi chip multicast without ENABLE MULTICAST (0x0D) parked unless a symptom appears. -> docs/captures/2026-12-20_idle_cost/README.md, docs/piscsi_networking_comparison_2026_12_11.md

@@ -92,3 +92,9 @@ No direct URL, or skipped:
 - Hover! (20), Descent II demo (25): archive.org title searches found no standalone item (only CD-ROM images or soundtrack).
 - Stash (28): archive.org search empty; scene.org search page redirected, no file URL reached.
 - Row 23 PC Player/Gamestar: already local (`references/dxddk/`).
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **X14 Test titles** (#58) - fswindow done 12-02 (fix b; card bench pixels same in 36, `card_x14b`); Foxbear PARKED 12-02 (owner, like MTM): hangs on its loading screen on the card, Lock-bound on the bed; back only when the cause is understood or the driver changes; switcher, memtime numbers, Foxbear, Shockwave Assault, Red Alert, Fury3, WarCraft II, Hellbender; WinBench 96. -> docs/test_titles_2026_11_13.md, docs/captures/2026-11-15_x14_ddraw_bed/README.md

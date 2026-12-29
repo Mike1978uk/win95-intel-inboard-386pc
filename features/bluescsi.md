@@ -63,7 +63,7 @@ for Windows 95 shown working on real hardware
 ([search](../docs/daynaport_windows_prior_art_2026_12_06.md)).
 
 The "+" is what we added for a slow PC: the board signals when a packet arrives instead of being asked, packets move
-in 128-byte blocks, 64 are queued, and only traffic the PC asked for is passed on. Other machines still see a plain
+in 128-byte blocks, 24 are queued, and only traffic the PC asked for is passed on. Other machines still see a plain
 DaynaPORT ([detail](../docs/bluescsi_history.md#why-), [commands](../docs/daynaport_command_spec.md)).
 
 | On the 5160 | To the 5160 | From the 5160 | Measured |
@@ -75,8 +75,8 @@ DaynaPORT ([detail](../docs/bluescsi_history.md#why-), [commands](../docs/daynap
 - The three rows are separate tests on different dates; compare them roughly.
 - One link at a time. The cable wins; pulling it falls back to Wi-Fi in about 3 s. Each can be switched off.
 - Ping, 1472 bytes over Wi-Fi: mean 21 ms (12-05).
-- During a long disk copy the network falls from 85 / 116 to 15 / 28 KB/s
-  ([capture](../docs/captures/2026-12-24_disk_with_network/README.md)).
+- During a long disk copy the network falls from 92 / 117 KB/s alone to 19 / 29
+  ([capture](../docs/captures/2026-12-28_t130x_network_first/README.md)).
 - The 3Com card can stay as a fallback with no default gateway ([how](../dist/daynaport/README.md#keeping-another-network-card)).
 - `T130X.MPD` also serves the other SCSI drives ([storage page](storage-drivers.md)).
 

@@ -44,3 +44,9 @@ was wrong.
   key (owner); no false dock reset on `join2`.
 - Not yet: a tray join on 0068 (needs the owner and the key); empty bars while not connected (needs Wi-Fi in
   use, cable out); the 0070 reset (needs a start where a driver misses its device).
+
+## From the work list (moved 12-29)
+
+Item text as it stood before it was cut to what is left.
+
+- **#50 First Wi-Fi join after boot reports a bad key (local, 12-07)** - 7 of 8 BlueSCSI logs since 12-04: BADAUTH, then the retry with the same key joins. Risk: patch 0015 could tell the tray "Key refused" for a right key. Patch 0017 (12-07) waits 3 s and retries: the bad-key message is gone, but the retry ends "connection failed" and the normal reconnect then joins, so the tray could still see a failure. 12-11 logs: refused in 3 of 7 saved logs (two may be one start), with and without the USB dock enumerating alongside, so not USB load. Also seen with a hub during USB start-up (12-14, recovered by ~11 s; docs/dock_hubs_2026_12_14.md). 12-20: joined first time on two flash restarts (`join1`, `join2`); that morning's refusals were a wrong saved key, not this. 12-20 re-read (W6): every refusal in the 12-20 logs was the wrong saved key, and one "failure" came 3 s after a join (the leave-then-join that 0068 fixed); both right-key starts joined in ~5 s. 12-23: the cold start joined first time (5.5 s), but a flash restart later that day had the right key refused once before the wire took over, so it stays open. -> docs/captures/2026-12-20_wifi_join/
