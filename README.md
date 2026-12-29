@@ -37,7 +37,7 @@ Written for this project, but nothing in them needs an XT or an Inboard. Most ha
 | **The right time**, from the internet | [TIMESYNC, over any network](dist/timesync/README.md) · [TBGET, from a BlueSCSI](dist/tbget/README.md) |
 | **An old DOS PC controlled over the network** | [Remote agent for DOS](dist/dos-agent/README.md), any network card with a packet driver |
 | **Future Domain TMC-840 to 881, or Seagate ST01 / ST02 SCSI card** | [Windows 95 and DOS drivers](dist/tmc850_st01/README.md), run by Simon on a real TMC-850 · [which BIOS](dist/tmc850_st01/BIOS.md) · [ROMs for 86Box](roms/README.md#scsi-cards-we-added-to-86box) |
-| **Trantor T130B SCSI card** | [Windows 95 driver](dist/daynaport/README.md) · [DOS driver](dist/t130b_aspi/README.md), also run on an 8088 PC/XT |
+| **Trantor T130B SCSI card** | [Windows 95 driver](dist/daynaport/README.md) · [DOS driver](dist/t130b_aspi/README.md), for an 8088 or later |
 | **BlueSCSI v2 (Pico 2 W)** and a T130B | [Wi-Fi network and firmware](dist/daynaport/README.md) · [everything it can do](features/bluescsi.md) |
 | **USB on a PC that has none**, through that BlueSCSI | [USB cards as drives](dist/usbcards/README.md) · [dock sound](dist/docksnd/README.md) · [printing](dist/bsmon/README.md) · [dock printer and serial port in DOS](dist/dockdos/README.md) |
 | **XT-IDE or XT-CF card** | [Windows 95 disk driver](dist/xtide_mpd/README.md) |
