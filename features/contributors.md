@@ -20,9 +20,11 @@ Thank you to everyone below: they gave their time to this project for nothing, a
 | [@michaeldale](https://github.com/michaeldale) (Michael Dale) | [velocity9x](https://github.com/michaeldale/velocity9x), the display-driver framework the Mach8 driver started from; the [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent), which released our DOS agent in 0.20.0 |
 | [@gvanem](https://github.com/gvanem) (Gisle Vanem) | [Watt-32](https://github.com/gvanem/Watt-32); committed the fix for our Tx-buffer report ([#133](https://github.com/gvanem/Watt-32/issues/133)) |
 | [@holzachr](https://github.com/holzachr) (Christian Holzapfel) | [`xga-win9x`](https://github.com/holzachr/xga-win9x): the working 16-bit build recipe for the Mach8 driver |
-| [cimonvg](https://forum.vcfed.org/index.php?members/cimonvg.8268/) (VCFed) | Ongoing Inboard work and support; solved the IBM 5150 case in [#10](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/10); his SCSI report led to the missing [safe-list line](../docs/ios_safelist_howto.md), and he confirmed the cure on his 5150 |
+| [cimonvg](https://forum.vcfed.org/index.php?members/cimonvg.8268/) (VCFed) | Ongoing Inboard work and support; solved the IBM 5150 case in [#10](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/10); his SCSI report led to the missing [safe-list line](../docs/ios_safelist_howto.md), and he confirmed the cure on his 5150. First to run our [TMC-850 SCSI drivers](../dist/tmc850_st01/README.md) on a real card, in DOS and Windows 95 |
 | Al Williams | Hands-on 1990s Inboard experience; his A20 code matches this project's emulation ([correspondence](../docs/al_williams_inboard_a20_correspondence_2023.md)) |
 | Michal Necasek ([OS/2 Museum](https://www.os2museum.com/)) | Confirmed `F000:FF53` as part of the PC architecture; the fix is upstream. His boxv9x display driver is the frame of the Mach8 driver (below) |
+| [Vortex286](https://www.vogons.org/viewtopic.php?p=1465088#p1465088) (VOGONS, VCFed) | The hardware facts behind our SCSI work: how the Seagate ST01 and the Future Domain TMC-840, 850 and 830 differ, their BIOS versions and limits ([notes](../docs/future_domain_tmc950_2026_12_24.md)). Traced the Western Digital WDATXT-FASST and CEI 3Plus boards by hand and shared the port maps, a scarce data sheet and the BIOS ([write-up](../docs/research_wd33c93_cards.md)) |
+| Disruptor, rasz_pl (VOGONS) | Disruptor: notes on the same SCSI cards, and an offer to test our drivers. rasz_pl: pointed us to the TMC-830 write-up and the history of Future Domain |
 | red-ray, douglar (VOGONS) | red-ray's logs showed the CPU cache was not working; fixed. douglar corroborated the cause independently |
 
 ## People whose hardware or code the project is built on
@@ -49,6 +51,7 @@ Credit by reference; no contact implied.
 - [Windows 95 DDK](../docs/resources_and_sources.md): the source and toolchain behind the keyboard driver.
 - [Dynabook support note](https://support.dynabook.com/support/viewContentDetail?contentId=108303): the IOS SafeList technique.
 - Chris Lenderman ([@cml37](https://github.com/cml37), [daynaport-dos-packet-driver](https://github.com/cml37/daynaport-dos-packet-driver)) and Mike Brutman ([daynaport-dos-packet-driver-asm](https://github.com/mbbrutman/daynaport-dos-packet-driver-asm), `DP.COM`): the DaynaPORT DOS packet drivers, read for the command sequence and for the DOS route still to build ([notes](../bluescsi/LENDERMAN.md)).
+- [Bitsavers](https://bitsavers.org/) and the [Internet Archive](https://archive.org/details/bitsavers_westernDigrWD7000SSTOwnersManualFASST3.36Jul90_5407528): scans of the WD33C93A data sheet and the SST owner's manual, which give the WDATXT-FASST's chip behaviour, jumpers and speed.
 - Everything else, with what it did and did not contain: [`resources_and_sources.md`](../docs/resources_and_sources.md).
 
 ## Links
