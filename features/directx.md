@@ -60,7 +60,7 @@ On the real 5160 unless stated. Every number is as its source gives it.
 "DirectXT" is the project's name for DirectX-type 3D from plain DOS on the same card. Two parts exist:
 
 - `m8dos` ([`tools/dos3d/m8dos.c`](../tools/dos3d/m8dos.c)): a DOS library that sets 640x480 on the engine and draws batched polygons, depth-tested by the card's compare hardware, with the CPU doing only the geometry. About 40 port writes a triangle, and the cost does not grow with the triangle's size ([census](../docs/l6_card_for_3d_2026_11_19.md)).
-- The HX DOS extender ([notes](../docs/hx_dos_directx_2026_11_18.md)): a way to run Windows DirectX programs under DOS, with our own VESA and Direct3D layers over `m8dos`. Status: HX has run a Win32 program; no title list exists, and no Direct3D layer is written ([work list](../docs/worklist_detail.md)).
+- The HX DOS extender ([notes](../docs/hx_dos_directx_2026_11_18.md)): a way to run Windows DirectX programs under DOS, with our own VESA and Direct3D layers over `m8dos`. Status: HX has run a Win32 program; a [title list](../docs/hx_title_list_2026_12_29.md) exists from desk research, none of it run, and no Direct3D layer is written ([work list](../docs/worklist_detail.md)).
 
 So the 3D is shown today by our own DOS demo, not by existing DirectX games under DOS.
 
@@ -98,7 +98,7 @@ Display and DirectX layer: [`dist/mach8/`](../dist/mach8/) (needs the [Mach8 dri
 
 ## Not done yet / not tested
 
-- **DirectDraw blue screen:** after a full-screen program changes colour depth, Windows can stop with `0E at 0137:BFF9A07C`, usually when the next program starts. Seen on the real machine only (the same sequence in 86Box runs clean); open, cause unknown ([dist README](../dist/mach8/README.md), [notes](../docs/directdraw_raise_bsod_2026_11_15.md)). The card also failed 3 of 8 DirectDraw starts in a soak on 2026-12-02 ([work list](../docs/worklist.md)).
+- **DirectDraw blue screen:** after a full-screen program changes colour depth, Windows can stop with `0E at 0137:BFF9A07C`, usually when the next program starts. Seen on the real machine only (the same sequence in 86Box runs clean); open, cause unknown ([dist README](../dist/mach8/README.md), [notes](../docs/directdraw_raise_bsod_2026_11_15.md)). The card also failed 3 of 8 DirectDraw starts in a soak on 2026-12-02 ([watch list](../docs/watch_list.md)).
 - Programs that draw their own pixels through Lock run at a few frames a second.
 - Doom 95 with sound: intermittent hang; DirectSound is not yet cheaper while playing; a dxdiag Music-tab fault on the card only.
 - DirectInput (joysticks, mouse, keyboard paths): a test program is written, not yet run on the real machine; no tested DirectX game other than Doom 95 and SDK samples.

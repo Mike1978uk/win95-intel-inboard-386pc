@@ -267,3 +267,70 @@ vm_tmcw/
 vm_dayna/
 vm_tmcslow/
 vm_extmsg_*/
+
+# Copies of the card's files; may hold network settings.
+card_archive/
+
+# 86Box work trees. Named one by one: 86box_*/ would cover the tracked 86box_full/.
+86box_cifix/
+86box_next/
+86box_plain/
+
+# Per-experiment beds.
+vm_840at/
+vm_840g_*/
+vm_asw_*/
+vm_jemm/
+vm_mach32*/
+vm_next/
+vm_t130aspi_*/
+vm_x41/
+
+# Driver build outputs.
+drivers/*/build_*/
+drivers/paintdesk/**/*.EXE
+drivers/paintdesk/*.DLL
+drivers/paintdesk/test/count/
+drivers/dockdos/test/*.COM
+drivers/dockdos/test/*.OBJ
+tools/fb16test/*.VXD
+
+# Third-party references: read, not vendored.
+references/brother_m1109/
+references/daynaport_dos/
+references/jemm/
+references/linux_ch341/
+references/linux_usblp/
+references/mssblst/
+references/pegasus/
+references/scsi_53c400/
+references/softmpu_src/
+references/tinyusb_master/
+references/mach32_ultra_plus/*/
+
+# NetDrive and MicroWeb downloads, images and logs.
+tools/netdrive/dl/
+tools/netdrive/images/
+tools/netdrive/mTCP_*/
+tools/netdrive/serve.*
+tools/netdrive/stage/*.sys
+tools/netdrive/test/ND.BAT
+tools/microweb/dl_*/
+tools/microweb/stage/*.dat
+
+# Windows files saved from the bed before the locked-RAM runs.
+docs/captures/2026-12-03_locked_ram_bed/backup/*.VXD
+
+# Superseded bed run outputs and emulator logs.
+docs/captures/2026-10-10_a6/a3_base_1de1577/
+docs/captures/2026-10-10_a6/a3_m8a2_1de1577/
+docs/captures/2026-10-10_a6/a3_m8a2_vblankack/
+docs/captures/2026-10-10_a6/a3_vblankack/
+docs/captures/2026-10-10_a6/x27fix_mach8/
+docs/captures/2026-10-10_a6/x27pre_mach8/
+docs/captures/2026-12-02_x27_bed/86box.log
+docs/captures/2026-12-02_x27_bed/fix1/86box.log
+docs/captures/2026-12-02_x4_bed/86box.log
+
+# Stray file from a shell redirect.
+/armed

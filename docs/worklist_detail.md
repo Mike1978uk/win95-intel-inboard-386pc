@@ -5,7 +5,7 @@ each entry names the live item it belongs to by its ID or title.
 
 ## Merged into live items (12-02 triage, `docs/backlog_triage_2026_12_02.md`)
 
-- [ ] **X29 DirectXT, DirectX under DOS via HX (owner, 11-18)** - HX runs a Win32 program (`8e8acf3`); Windows-vs-DOS compare started (`8f9f3b4`); title list not made. -> docs/hx_dos_directx_2026_11_18.md
+- [ ] **X29 DirectXT, DirectX under DOS via HX (owner, 11-18)** - HX runs a Win32 program (`8e8acf3`); Windows-vs-DOS compare started (`8f9f3b4`); title list made 12-29, nothing run. -> docs/hx_dos_directx_2026_11_18.md, docs/hx_title_list_2026_12_29.md
 - [ ] **X40 Own playable flat-shaded 3D game (owner, 11-20)** - m8dos and Direct3D front ends from one source; also X36 step 3. -> docs/d3d_benchmarks_and_games.md
 - [ ] **X32 DOS agent** - refuse a detached run of a missing file; make Esc exit at the card's keyboard (Esc build `6e5637c`, not tested on 0.20.1). -> docs/next_session_2026_11_19_pm.md
 - [ ] **L4 Card sitting (M)** - open: EXT_SHORT_STROKE follow-up M8SSV3. -> docs/mach8_levers.md
