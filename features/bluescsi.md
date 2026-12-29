@@ -27,7 +27,7 @@ Last checked against the work: 2026-12-28
 | [Firmware update from the PC](#firmware-updates) | Windows 95, DOS | Preview | Pico 2 W |
 | [Internet clock](#clock-and-web-proxy) | Windows 95, any SCSI host | Shipped | Pico 2 W |
 | [Secure web pages (proxy)](#clock-and-web-proxy) | Any browser on our network driver | Preview | Pico 2 W |
-| [USB sticks and cards](#planned) | - | Planned | USB port |
+| [USB cards as drives](../dist/usbcards/README.md) | Windows 95 | Preview | USB card reader |
 
 ## Download and install
 
@@ -178,7 +178,7 @@ The BlueSCSI's USB port runs laptop docks. "Works" means shown on the 5160.
 
 In [the work list](../docs/worklist.md):
 
-- USB sticks and cards as a network drive ([plan](../docs/usb_storage_plan.md)).
+- USB cards from plain DOS, plain USB sticks tried ([plan](../docs/usb_storage_plan.md)).
 - A light browser, MicroWeb+, with smaller images and TLS 1.3.
 - Printing to any wireless printer.
 - Keyboard and mouse on dock ports, Bluetooth gamepad.
@@ -186,7 +186,7 @@ In [the work list](../docs/worklist.md):
 
 ### Firmware patches ([`bluescsi/firmware/`](../bluescsi/firmware/))
 
-Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published build holds 0001-0095.
+Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published build holds 0001-0101.
 
 | Patches | Cover |
 |---|---|
@@ -196,6 +196,7 @@ Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published bu
 | 0009, 0021-0023, 0026-0031, 0036-0050 | USB host, dock Ethernet, ports and first sound |
 | 0051-0089 | Second dock, Bluetooth headset, sound, tray support, update checks, guards, memory |
 | 0094-0095 | Dock comes back after unplugging, a silent dock is reset |
+| 0096-0101 | USB cards as drives, less memory held |
 
 Patch by patch: [history](../docs/bluescsi_history.md#firmware-patches-bluescsifirmware). Apply order and builds:
 [firmware README](../bluescsi/firmware/README.md).

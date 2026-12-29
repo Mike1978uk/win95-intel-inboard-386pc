@@ -1,0 +1,830 @@
+From 1d70e077ba7f72c1b4ad735121df769a39a56af1 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Tue, 29 Dec 2026 16:57:30 +0000
+Subject: [PATCH 099/101] Use up to three USB readers at once
+
+Each reader keeps its own state and a card takes a host slot when it
+goes in. The slots answer names the reader. A dock port whose device
+never started is started again by itself before the dock is reset.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp    |  47 ++-
+ lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp | 423 +++++++++++--------
+ 2 files changed, 294 insertions(+), 176 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 3f46987b..9abb9441 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -225,6 +225,7 @@ static volatile bool s_dock_event;
+ // Set when something the 5160's tray shows changes (state_watch), so it reads the status only then.
+ static volatile bool s_state_event;
+ void usb_state_changed(void) { s_state_event = true; }
++bool usb_storage_here(void);     // usb_storage.cpp
+ // Header byte 2 bits for the next empty READ reply (network.h DAYNAPORT_DOCK_EVENT, _STATE_EVENT)
+ extern "C" uint8_t dock_event_take(void)
+ {
+@@ -1653,7 +1654,7 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     // Sound: free bytes, flags (1 device up, 2 taking data, 4 headset set up, 8 headset playing,
+     // 10h a usable sound chip attached, 20h a headset is chosen and is not there), features (1: state changes are reported, DAYNAPORT_STATE_EVENT;
+     // 2: 1Ch 47h takes 4096 bytes, not 512: not with the small buffer, which that would half empty;
+-    // 4: something is on the USB port, started or not, and "DockReset=1" resets it),
++    // 4: something is on the USB port, started or not, and "DockReset=1" resets it; 8: a stick or reader is there, its slots can be asked for),
+     // source frames played, short packets
+     // The buffer's size is reported while it is given back too: the 5160 takes "size less 1 free" as all played
+     uint32_t cap = s_ssize ? s_ssize : s_sold_size;
+@@ -1662,7 +1663,7 @@ extern "C" int dock_status(uint8_t unit, uint8_t *b, int max)
+     s[54] = (uint8_t)((snd.up ? 1 : 0) | (snd.up && s_snd_enabled == 2 ? 2 : 0)
+                       | (bt_headset_set() ? 4 : 0) | (g_bt_audio ? 8 : 0) | (snd.daddr && snd.usable ? 0x10 : 0)
+                       | (bt_headset_away() ? 0x20 : 0));
+-    s[55] = (uint8_t)(1 | (cap >= SNDRING_BIG ? 2 : 0) | (s_port_here ? 4 : 0));
++    s[55] = (uint8_t)(1 | (cap >= SNDRING_BIG ? 2 : 0) | (s_port_here ? 4 : 0) | (usb_storage_here() ? 8 : 0));
+     uint32_t pl = s_splayed, un = s_sunder;
+     memcpy(s + 56, &pl, 4);
+     memcpy(s + 60, &un, 4);
+@@ -1817,7 +1818,12 @@ static struct
+     uint16_t started;           // addresses started, one bit each, to see the bus change
+     uint32_t asked_at;
+     uint8_t hub, port, busy, stuck, down, checked, redo, dead;
++    uint8_t stuck_hub, stuck_port;
++    uint32_t starting_from;     // a device has been starting since then, 0 for none
+ } hk;
++#define HUB_START_MS    30000       // longer than the slowest start: a card reader took 10 s
++#define PORT_TRIES      2
++static uint8_t hk_port_tries[CFG_TUH_HUB][HUB_PORTS];
+ static uint8_t hk_tries;            // outside hk: a round's reset must not clear it
+ static bool hk_fresh = true;        // started up or plugged in after a real pull, first round not yet done
+ static uint32_t hk_gone_at;         // when the port first read disconnected, 0 while connected
+@@ -1906,6 +1912,8 @@ static void hk_status_done(tuh_xfer_t *x)
+              && (!hk_port_used(hk.hub, hk.port) || !hk_st.status.port_enable) && !hk.stuck)
+     {
+         hk.stuck = 1;
++        hk.stuck_hub = hk.hub;
++        hk.stuck_port = hk.port;
+         dlog("Dock: hub %u port %u has a device that never started or was cut off (status %04X)", hk.hub, hk.port, hk_st.status.value);
+     }
+     hk_next();
+@@ -1925,6 +1933,29 @@ static void hk_next(void)
+     }
+ }
+ 
++static bool hk_starting(void)
++{
++    for (uint8_t a = 0; a <= HUB_LAST; a++) if (tuh_connected(a) && !tuh_mounted(a)) return true;
++    return false;
++}
++
++// Starts the device on one port again, as if it had just been plugged in; the rest of the dock carries on.
++// A port's change is reported once, so one missed while a slow device started is never seen again.
++static bool hk_restart_port(void)
++{
++    uint8_t *tries = &hk_port_tries[hk.stuck_hub - HUB_FIRST][hk.stuck_port - 1];
++    if (*tries >= PORT_TRIES) return false;
++    ++*tries;
++    dlog("Dock: starting hub %u port %u again, try %u of %u", hk.stuck_hub, hk.stuck_port, *tries, PORT_TRIES);
++    hcd_event_t e;
++    memset(&e, 0, sizeof(e));
++    e.event_id = HCD_EVENT_DEVICE_ATTACH;
++    e.connection.hub_addr = hk.stuck_hub;
++    e.connection.hub_port = hk.stuck_port;
++    hcd_event_handler(&e, false);
++    return true;
++}
++
+ static void hub_watch(uint32_t now)
+ {
+     if (hk.down)
+@@ -1939,7 +1970,7 @@ static void hub_watch(uint32_t now)
+     if (!hcd_port_connect_status(0))
+     {
+         if (!hk_gone_at) hk_gone_at = now | 1;
+-        else if (now - hk_gone_at >= HUB_GONE_MS) { hk_tries = 0; hk_asked = false; s_port_here = false; hk_fresh = true; }
++        else if (now - hk_gone_at >= HUB_GONE_MS) { hk_tries = 0; hk_asked = false; s_port_here = false; hk_fresh = true; memset(hk_port_tries, 0, sizeof(hk_port_tries)); }
+         memset(&hk, 0, sizeof(hk));
+         return;
+     }
+@@ -1950,6 +1981,7 @@ static void hub_watch(uint32_t now)
+         hk_asked = false;
+         hk_tries = 0;
+         memset(&hk, 0, sizeof(hk));
++        memset(hk_port_tries, 0, sizeof(hk_port_tries));
+         dlog("Dock: resetting it, asked by the host");
+         usb_enum_fresh();
+         hk.down = 1; hk.down_at = now;
+@@ -1958,6 +1990,13 @@ static void hub_watch(uint32_t now)
+     }
+     uint16_t m = hk_started();
+     if (m != hk.started) { hk.started = m; hk.quiet_from = now; hk.checked = 0; return; }
++    // The devices behind the one that is starting wait their turn: they are not stuck yet
++    if (!hk_starting()) hk.starting_from = 0;
++    else
++    {
++        if (!hk.starting_from) hk.starting_from = now | 1;
++        if (now - hk.starting_from < HUB_START_MS) { hk.quiet_from = now; return; }
++    }
+     // A hub alone is not enough: a device that started shows the dock is powered and answering
+     if (hk.busy || !(m >> HUB_FIRST) || !(m & ((1u << HUB_FIRST) - 2))) return;
+     if (hk.hub >= HUB_FIRST && hk.hub <= HUB_LAST) { hk_next(); return; }   // a round in progress
+@@ -1971,6 +2010,7 @@ static void hub_watch(uint32_t now)
+         hk.dead = hk.redo = 0;
+         if (!hk.stuck) return;
+         hk.stuck = 0;
++        if (!dead && hk_restart_port()) { hk.quiet_from = now; hk.checked = 0; return; }
+         // A reset takes the network away too: not for one device among several while the host is using the
+         // wire. With the network chip alone started, the reset is worth it; so it is just after start-up or a plug-in, when
+         // the wire has only just come back, and with a silent hub, when nothing on the dock works.
+@@ -1985,6 +2025,7 @@ static void hub_watch(uint32_t now)
+             return;
+         }
+         hk_tries++;
++        memset(hk_port_tries, 0, sizeof(hk_port_tries));
+         dlog("Dock: resetting it, try %u of %u", hk_tries, HUB_TRIES);
+         hk.down = 1; hk.down_at = now;
+         hcd_event_device_remove(0, false);
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+index a9548e95..19126af4 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+@@ -1,5 +1,5 @@
+ // USB sticks and card readers on the dock port (BLUESCSI_USB_HOST): mounts the first volume of every
+-// slot that holds a card, read-only, and answers the host's file commands (network.c).
++// card, in up to three readers at a time, read-only, and answers the host's file commands (network.c).
+ //
+ // Memory is taken when a card is mounted and given back when it goes.
+ 
+@@ -33,22 +33,37 @@ void usb_state_changed(void);    // usb_dock.cpp: tells the host to ask for the
+ #define PROBE_WAIT_MS 5000
+ #define ROOT_LOGGED 12      // names logged from the root folder
+ #define UNITS CFG_TUH_MSC_MAXLUN
++#define READERS 3
++#define SLOTS 4             // cards the host can use at once, whichever reader each is in
++
++struct Unit { uint32_t blocks, size; uint32_t why, said; bool present, tried; };    // tried: this card has been looked at
++
++struct Reader               // a stick or a card reader
++{
++    volatile uint8_t daddr; // 0 once it is unplugged; the poll then clears the rest
++    uint8_t known;          // the address this record is for, 0 for a free record
++    volatile bool done, ok; // the read in flight has ended; it ended well
++    bool dead;              // it does not recover: use nothing more
++    bool stuck;             // a command was given up: it is being reset
++    volatile bool ctl_busy, ctl_ok;
++    uint8_t step, recoveries, itf, ep[2];
++    int8_t first;           // the slot whose first read is in flight, or -1
++    uint32_t first_ms;
++    volatile bool probing;  // a unit is being asked whether it holds a card
++    uint32_t probe_ms;
++    uint8_t unit;           // the unit asked last
++    Unit units[UNITS];
++    uint8_t reply[18];      // REQUEST SENSE and READ CAPACITY data
++    tusb_control_request_t req;
++    bool usable() const { return daddr && !dead && !stuck; }
++};
++static Reader s_readers[READERS];
+ 
+-struct Unit { uint32_t blocks, size; uint32_t why, said; bool present; };
+-
+-static volatile uint8_t s_daddr;        // the stick or reader in use, 0 for none
+-static volatile bool s_done, s_ok;      // the read in flight has ended; it ended well
+-static bool s_dead;                     // the reader does not recover: use nothing more
+-static bool s_stuck;                    // a command was given up: the reader is being reset
+-static volatile bool s_ctl_busy, s_ctl_ok;
+-static uint8_t s_step, s_recoveries, s_itf, s_ep[2];
+-static int8_t s_first = -1;             // the unit whose first read is in flight
+-static uint32_t s_first_ms;
+-static volatile bool s_probing;         // a unit is being asked whether it holds a card
+-static uint32_t s_probe_ms;
+-static uint8_t s_unit;                  // the unit asked last
+-static Unit s_units[UNITS];
+-static uint8_t s_reply[18];             // REQUEST SENSE and READ CAPACITY data
++static Reader *reader_of(uint8_t daddr)
++{
++    for (int i = 0; i < READERS; i++) if (daddr && s_readers[i].daddr == daddr) return &s_readers[i];
++    return NULL;
++}
+ 
+ static void slog(const char *fmt, ...)
+ {
+@@ -75,133 +90,144 @@ static bool send(uint8_t a, uint8_t unit, const uint8_t *cdb, uint8_t cdb_len, v
+     return tuh_msc_scsi_command(a, &cbw, data, cb, 0);
+ }
+ 
+-static bool read_done(uint8_t, tuh_msc_complete_data_t const *d)
++static bool read_done(uint8_t a, tuh_msc_complete_data_t const *d)
+ {
+-    s_ok = d->csw->status == MSC_CSW_STATUS_PASSED && d->csw->data_residue == 0;
+-    s_done = true;
++    Reader *r = reader_of(a);
++    if (!r) return true;
++    r->ok = d->csw->status == MSC_CSW_STATUS_PASSED && d->csw->data_residue == 0;
++    r->done = true;
+     return true;
+ }
+ 
+ static uint32_t be32(const uint8_t *p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
+ 
+-static void give_up(uint8_t a)
++static void give_up(Reader *r)
+ {
+-    s_stuck = tuh_msc_abort(a, &s_itf, &s_ep[0], &s_ep[1]);
+-    s_dead = !s_stuck || ++s_recoveries > RECOVERIES;
+-    s_probing = s_ctl_busy = false;
+-    s_step = 0;
++    r->stuck = tuh_msc_abort(r->daddr, &r->itf, &r->ep[0], &r->ep[1]);
++    r->dead = !r->stuck || ++r->recoveries > RECOVERIES;
++    r->probing = r->ctl_busy = false;
++    r->step = 0;
+ }
+ 
+ static void ctl_done(tuh_xfer_t *x)
+ {
+-    s_ctl_ok = x->result == XFER_RESULT_SUCCESS;
+-    s_ctl_busy = false;
++    Reader *r = reader_of(x->daddr);
++    if (!r) return;
++    r->ctl_ok = x->result == XFER_RESULT_SUCCESS;
++    r->ctl_busy = false;
+ }
+ 
+ // Bulk-Only reset: the class request, then CLEAR_FEATURE(HALT) on both endpoints. One step a call.
+-static void recover(uint8_t a)
+-{
+-    if (s_ctl_busy) return;
+-    if (s_step && !s_ctl_ok) { s_dead = true; slog("USB storage: the reader does not reset, left alone until it is plugged in again"); return; }
+-    if (s_step > 1) hcd_edpt_clear_stall(0, a, s_ep[s_step - 2]);
+-    if (s_step == 3) { s_stuck = false; slog("USB storage: reader reset"); return; }
+-    static tusb_control_request_t req;
+-    req.bmRequestType = s_step ? 0x02 : 0x21;
+-    req.bRequest = s_step ? (uint8_t)TUSB_REQ_CLEAR_FEATURE : (uint8_t)MSC_REQ_RESET;
+-    req.wValue = 0;
+-    req.wIndex = s_step ? s_ep[s_step - 1] : s_itf;
+-    req.wLength = 0;
++static void recover(Reader *r)
++{
++    if (r->ctl_busy) return;
++    if (r->step && !r->ctl_ok) { r->dead = true; slog("USB storage: reader %d does not reset, left alone until it is plugged in again", r->known); return; }
++    if (r->step > 1) hcd_edpt_clear_stall(0, r->known, r->ep[r->step - 2]);
++    if (r->step == 3) { r->stuck = false; slog("USB storage: reader %d reset", r->known); return; }
++    r->req.bmRequestType = r->step ? 0x02 : 0x21;
++    r->req.bRequest = r->step ? (uint8_t)TUSB_REQ_CLEAR_FEATURE : (uint8_t)MSC_REQ_RESET;
++    r->req.wValue = 0;
++    r->req.wIndex = r->step ? r->ep[r->step - 1] : r->itf;
++    r->req.wLength = 0;
+     tuh_xfer_t x;
+     memset(&x, 0, sizeof(x));
+-    x.daddr = a;
+-    x.setup = &req;
++    x.daddr = r->known;
++    x.setup = &r->req;
+     x.complete_cb = ctl_done;
+     if (!mutex_try_enter(&__usb_mutex, NULL)) return;
+-    s_ctl_busy = true;
+-    if (tuh_control_xfer(&x)) s_step++; else s_ctl_busy = false;    // another control request is under way
++    r->ctl_busy = true;
++    if (tuh_control_xfer(&x)) r->step++; else r->ctl_busy = false;    // another control request is under way
+     mutex_exit(&__usb_mutex);
+ }
+ 
+-static bool capacity_done(uint8_t, tuh_msc_complete_data_t const *d)
++static bool capacity_done(uint8_t a, tuh_msc_complete_data_t const *d)
+ {
+-    Unit *u = &s_units[d->cbw->lun];
++    Reader *r = reader_of(a);
++    if (!r) return true;
++    Unit *u = &r->units[d->cbw->lun];
+     if (d->csw->status == MSC_CSW_STATUS_PASSED)
+     {
+-        u->blocks = be32(s_reply) + 1;
+-        u->size = be32(s_reply + 4);
++        u->blocks = be32(r->reply) + 1;
++        u->size = be32(r->reply + 4);
+         u->present = true;
+     }
+     else u->why = 0x2000000;
+-    s_probing = false;
++    r->probing = false;
+     return true;
+ }
+ 
+-static bool sense_done(uint8_t, tuh_msc_complete_data_t const *d)
++static bool sense_done(uint8_t a, tuh_msc_complete_data_t const *d)
+ {
++    Reader *r = reader_of(a);
++    if (!r) return true;
++    Unit *u = &r->units[d->cbw->lun];
+     // 2 is no card, 6 a card changed since the last look: either way what was mounted is not there now
+-    uint8_t key = s_reply[2] & 0x0F;
+-    if (key == 2 || key == 6) s_units[d->cbw->lun].present = false;
++    uint8_t key = r->reply[2] & 0x0F;
++    if (key == 2 || key == 6) u->present = false;
+     // Sense key, code and qualifier; "no card" (2/3A) is the normal state of an empty slot
+-    bool empty = key == 2 && s_reply[12] == 0x3A;
+-    s_units[d->cbw->lun].why = empty ? 0 : 0x1000000 | key << 16 | s_reply[12] << 8 | s_reply[13];
+-    s_probing = false;
++    bool empty = key == 2 && r->reply[12] == 0x3A;
++    u->why = empty ? 0 : 0x1000000 | key << 16 | r->reply[12] << 8 | r->reply[13];
++    r->probing = false;
+     return true;
+ }
+ 
+ static bool ready_done(uint8_t a, tuh_msc_complete_data_t const *d)
+ {
++    Reader *r = reader_of(a);
++    if (!r) return true;
+     uint8_t unit = d->cbw->lun;
+     bool sent = false;
+     if (d->csw->status != MSC_CSW_STATUS_PASSED)
+     {
+-        static const uint8_t sense[6] = { 0x03, 0, 0, 0, sizeof(s_reply), 0 };
+-        memset(s_reply, 0, sizeof(s_reply));
+-        sent = send(a, unit, sense, sizeof(sense), s_reply, sizeof(s_reply), sense_done);
++        static const uint8_t sense[6] = { 0x03, 0, 0, 0, sizeof(r->reply), 0 };
++        memset(r->reply, 0, sizeof(r->reply));
++        sent = send(a, unit, sense, sizeof(sense), r->reply, sizeof(r->reply), sense_done);
+     }
+-    else if (!s_units[unit].present)
++    else if (!r->units[unit].present)
+     {
+         static const uint8_t capacity[10] = { 0x25 };
+-        sent = send(a, unit, capacity, sizeof(capacity), s_reply, 8, capacity_done);
++        sent = send(a, unit, capacity, sizeof(capacity), r->reply, 8, capacity_done);
+     }
+-    if (!sent) s_probing = false;
++    if (!sent) r->probing = false;
+     return true;
+ }
+ 
+ #define AHEAD 8             // sectors
+ static uint8_t *s_ahead;     // held while any card is mounted
+-static uint8_t s_ahead_unit;
++static uint8_t s_ahead_slot;
+ static uint32_t s_ahead_at, s_ahead_n;
+ 
+ class UsbStick : public FsBlockDeviceInterface
+ {
+ public:
+-    uint8_t daddr, unit;
++    Reader *r;
++    uint8_t unit, slot;
+     bool start_read(uint32_t sector, uint8_t *dst, size_t ns)
+     {
+         // A damaged or misread volume can ask for any sector, and a reader may never answer one past the end
+-        uint32_t blocks = s_units[unit].blocks;
++        uint32_t blocks = r->units[unit].blocks;
+         if (sector >= blocks || ns > blocks - sector)
+         {
+-            slog("USB slot %d: sector %lu is past the end (%lu)", unit, (unsigned long)sector, (unsigned long)blocks);
++            slog("USB slot %d: sector %lu is past the end (%lu)", slot, (unsigned long)sector, (unsigned long)blocks);
+             return false;
+         }
+         const uint8_t cdb[10] = { 0x28, 0, (uint8_t)(sector >> 24), (uint8_t)(sector >> 16), (uint8_t)(sector >> 8), (uint8_t)sector, 0, 0, (uint8_t)ns, 0 };
+-        s_done = s_ok = false;
+-        return send(daddr, unit, cdb, sizeof(cdb), dst, ns * 512, read_done);
++        r->done = r->ok = false;
++        return send(r->daddr, unit, cdb, sizeof(cdb), dst, ns * 512, read_done);
+     }
+     bool isBusy() override { return false; }
+     // Folders and allocation tables are read a sector at a time, each a USB round trip of a millisecond or more
+     bool readSector(uint32_t sector, uint8_t *dst) override
+     {
+         if (!s_ahead) return readSectors(sector, dst, 1);
+-        if (s_ahead_unit != unit || sector < s_ahead_at || sector - s_ahead_at >= s_ahead_n)
++        if (s_ahead_slot != slot || sector < s_ahead_at || sector - s_ahead_at >= s_ahead_n)
+         {
+-            uint32_t n = s_units[unit].blocks - sector;
+-            if (sector >= s_units[unit].blocks) return false;
++            uint32_t n = r->units[unit].blocks - sector;
++            if (sector >= r->units[unit].blocks) return false;
+             if (n > AHEAD) n = AHEAD;
+             s_ahead_n = 0;
+             if (!readSectors(sector, s_ahead, n)) return n > 1 && readSectors(sector, dst, 1);
+-            s_ahead_unit = unit;
++            s_ahead_slot = slot;
+             s_ahead_at = sector;
+             s_ahead_n = n;
+         }
+@@ -210,26 +236,26 @@ public:
+     }
+     bool readSectors(uint32_t sector, uint8_t *dst, size_t ns) override
+     {
+-        if (!daddr || s_daddr != daddr || s_dead || s_stuck || !ns || ns > 127) return false;
++        if (!r->usable() || !ns || ns > 127) return false;
+         // Inside the USB task the read could never finish, so the wait for the mutex has an end
+         if (!mutex_enter_timeout_ms(&__usb_mutex, 20)) return false;
+         uint32_t start = time_us_32();
+         // The reader takes one command at a time, and a slot may be being asked for its card
+-        while ((s_probing || (s_first >= 0 && !s_done)) && s_daddr == daddr && time_us_32() - start < READ_WAIT_US)
++        while ((r->probing || (r->first >= 0 && !r->done)) && r->daddr && time_us_32() - start < READ_WAIT_US)
+             tuh_task();
+-        if (s_probing || (s_first >= 0 && !s_done) || s_daddr != daddr) { mutex_exit(&__usb_mutex); return false; }
+-        bool first_ok = s_ok;   // another slot's first read, ended and not yet looked at
++        if (r->probing || (r->first >= 0 && !r->done) || !r->daddr) { mutex_exit(&__usb_mutex); return false; }
++        bool first_ok = r->ok;  // another slot's first read, ended and not yet looked at
+         bool sent = start_read(sector, dst, ns);
+         start = time_us_32();
+-        while (sent && !s_done && s_daddr == daddr && time_us_32() - start < READ_WAIT_US)
++        while (sent && !r->done && r->daddr && time_us_32() - start < READ_WAIT_US)
+             tuh_task();
+-        if (sent && !s_done && s_daddr == daddr) give_up(daddr);
+-        bool ok = sent && s_done && s_ok;
+-        if (s_first >= 0) { s_done = true; s_ok = first_ok; }
++        if (sent && !r->done && r->daddr) give_up(r);
++        bool ok = sent && r->done && r->ok;
++        if (r->first >= 0) { r->done = true; r->ok = first_ok; }
+         mutex_exit(&__usb_mutex);
+         return ok;
+     }
+-    uint32_t sectorCount() override { return s_units[unit].blocks; }
++    uint32_t sectorCount() override { return r->units[unit].blocks; }
+     bool syncDevice() override { return true; }
+     bool writeSector(uint32_t, const uint8_t *) override { return false; }
+     bool writeSectors(uint32_t, const uint8_t *, size_t) override { return false; }
+@@ -250,9 +276,16 @@ struct Mounted
+     char dir_path[HOST_PATH];
+     uint32_t dir_hint;      // where in it the last name was found
+ };
+-static Mounted *s_m[UNITS];
+-static uint16_t s_gen[UNITS];   // counts the cards a slot has held
+-static bool s_tried[UNITS];     // this card has been looked at, whether or not it mounted
++static Mounted *s_m[SLOTS];
++static uint16_t s_gen[SLOTS];   // counts the cards a slot has held
++static struct { Reader *r; uint8_t unit; } s_card[SLOTS];   // the card in the slot, mounted or not; r is NULL with none
++
++static int slot_of(const Reader *r, uint8_t unit)
++{
++    for (int i = 0; i < SLOTS; i++) if (s_card[i].r == r && (!r || s_card[i].unit == unit)) return i;
++    return -1;
++}
++static int free_slot() { return slot_of(NULL, 0); }
+ 
+ static uint16_t le16(const uint8_t *p) { return p[0] | p[1] << 8; }
+ static uint32_t le32(const uint8_t *p) { return le16(p) | (uint32_t)le16(p + 2) << 16; }
+@@ -320,82 +353,92 @@ static void read_label(Mounted *m, char out[12])
+     }
+ }
+ 
+-static void close_all(uint8_t unit);
++static void close_all(uint8_t slot);
++
++bool usb_storage_here(void)
++{
++    for (int i = 0; i < READERS; i++) if (s_readers[i].daddr) return true;
++    return false;
++}
+ 
+-static void unmount(uint8_t unit)
++static void unmount(uint8_t slot)
+ {
+-    Mounted *m = s_m[unit];
++    Mounted *m = s_m[slot];
+     if (!m) return;
+-    close_all(unit);
+-    s_m[unit] = NULL;
++    close_all(slot);
++    s_m[slot] = NULL;
+     m->~Mounted();
+     free(m);
+     s_ahead_n = 0;
+-    for (int i = 0; i < UNITS; i++) if (s_m[i]) return;
++    for (int i = 0; i < SLOTS; i++) if (s_m[i]) return;
+     free(s_ahead);
+     s_ahead = NULL;
+ }
+ 
+ // The first read is not waited for: the slot is mounted when it has ended
+-static void first_read(uint8_t unit)
+-{
+-    const Unit *u = &s_units[unit];
+-    slog("USB slot %d: card in, %lu MB", unit, (unsigned long)(u->blocks / 2048 * (u->size / 512)));
+-    if (u->size != 512) { slog("USB slot %d: %lu-byte blocks, not supported", unit, (unsigned long)u->size); return; }
++static void first_read(Reader *r, uint8_t unit, uint8_t slot)
++{
++    Unit *u = &r->units[unit];
++    u->tried = true;
++    s_card[slot].r = r;
++    s_card[slot].unit = unit;
++    slog("USB slot %d: card in (reader %d, unit %d), %lu MB", slot, r->known, unit, (unsigned long)(u->blocks / 2048 * (u->size / 512)));
++    if (u->size != 512) { slog("USB slot %d: %lu-byte blocks, not supported", slot, (unsigned long)u->size); return; }
+     void *p = malloc(sizeof(Mounted));
+-    if (!p) { slog("USB slot %d: no memory (%u bytes)", unit, (unsigned)sizeof(Mounted)); return; }
+-    Mounted *m = s_m[unit] = new (p) Mounted;
+-    m->dev.daddr = s_daddr;
++    if (!p) { slog("USB slot %d: no memory (%u bytes)", slot, (unsigned)sizeof(Mounted)); return; }
++    Mounted *m = s_m[slot] = new (p) Mounted;
++    m->dev.r = r;
+     m->dev.unit = unit;
++    m->dev.slot = slot;
+     m->listed = 0;
+     m->type = 0;
+     m->dir_path[0] = 0;
+     if (!s_ahead) s_ahead = (uint8_t *)malloc(AHEAD * 512);    // slower without
+     s_ahead_n = 0;
+-    if (!mutex_try_enter(&__usb_mutex, NULL)) { unmount(unit); s_tried[unit] = false; return; }
+-    s_first_ms = to_ms_since_boot(get_absolute_time());
+-    s_first = m->dev.start_read(0, m->sec, 1) ? unit : -1;
++    if (!mutex_try_enter(&__usb_mutex, NULL)) { unmount(slot); s_card[slot].r = NULL; u->tried = false; return; }
++    r->first_ms = to_ms_since_boot(get_absolute_time());
++    r->first = m->dev.start_read(0, m->sec, 1) ? slot : -1;
+     mutex_exit(&__usb_mutex);
+-    if (s_first < 0) { slog("USB slot %d: the first read could not start", unit); unmount(unit); }
++    if (r->first < 0) { slog("USB slot %d: the first read could not start", slot); unmount(slot); }
+ }
+ 
+-static void mount(uint8_t unit)
++static void mount(uint8_t slot)
+ {
+-    Mounted *m = s_m[unit];
++    Mounted *m = s_m[slot];
+     // Never the current volume: that one is the SD card's
+     // Sector 0 is a volume's own first sector on SmartMedia and many sticks: SdFat would take its code for a partition table
+     if (!m->vol.begin(&m->dev, false, boot_sector(m->sec) ? 0 : 1))
+     {
+-        slog("USB slot %d: no FAT or exFAT volume found%s", unit, s_stuck || s_dead ? ", a read did not finish" : "");
+-        unmount(unit);
++        slog("USB slot %d: no FAT or exFAT volume found%s", slot, !m->dev.r->usable() ? ", a read did not finish" : "");
++        unmount(slot);
+         return;
+     }
+     char *label = m->label;
+     read_label(m, label);
+     int type = m->vol.fatType();
+-    slog("USB slot %d: \"%s\", %s, %lu KB clusters, holds %u bytes of memory", unit, label,
++    slog("USB slot %d: \"%s\", %s, %lu KB clusters, holds %u bytes of memory", slot, label,
+          type == FAT_TYPE_EXFAT ? "exFAT" : type == 32 ? "FAT32" : type == 16 ? "FAT16" : "FAT12", (unsigned long)(m->vol.sectorsPerCluster() / 2), (unsigned)sizeof(Mounted));
+-    if (!m->root.openRoot(&m->vol)) slog("USB slot %d: root folder did not open", unit);
+-    else if (m->dir.openRoot(&m->vol)) { m->type = type; s_gen[unit]++; }
++    if (!m->root.openRoot(&m->vol)) slog("USB slot %d: root folder did not open", slot);
++    else if (m->dir.openRoot(&m->vol)) { m->type = type; s_gen[slot]++; }
+     usb_state_changed();
+ }
+ 
+ // One name a call: each costs a few reads, and the SCSI bus waits meanwhile
+-static bool list_next(uint8_t unit)
++static bool list_next(uint8_t slot)
+ {
+-    Mounted *m = s_m[unit];
++    Mounted *m = s_m[slot];
+     if (!m || m->listed >= ROOT_LOGGED || !m->root.isOpen()) return false;
+     m->f.close();
+     if (!m->f.openNext(&m->root, O_RDONLY))
+     {
+-        slog("USB slot %d: %d name(s) in the root folder", unit, m->listed);
++        slog("USB slot %d: %d name(s) in the root folder", slot, m->listed);
+         m->listed = ROOT_LOGGED;
+         return true;
+     }
+     m->f.getName(m->name, sizeof(m->name));
+     uint64_t size = m->f.fileSize();    // over 32 bits on exFAT
+     bool mb = size >> 32;
+-    slog("USB slot %d: %s%s  %lu%s", unit, m->name, m->f.isDir() ? "\\" : "", (unsigned long)(mb ? size >> 20 : size), mb ? " MB" : "");
++    slog("USB slot %d: %s%s  %lu%s", slot, m->name, m->f.isDir() ? "\\" : "", (unsigned long)(mb ? size >> 20 : size), mb ? " MB" : "");
+     m->f.close();
+     m->listed++;
+     return true;
+@@ -443,9 +486,9 @@ static void close_file(int i)
+     s_files[i] = NULL;
+ }
+ 
+-static void close_all(uint8_t unit)
++static void close_all(uint8_t slot)
+ {
+-    for (int i = 0; i < HANDLES; i++) if (s_files[i] && s_files[i]->slot == unit) close_file(i);
++    for (int i = 0; i < HANDLES; i++) if (s_files[i] && s_files[i]->slot == slot) close_file(i);
+ }
+ 
+ static HostFile *file_of(uint8_t handle)
+@@ -513,7 +556,7 @@ static int find_in(Mounted *m, FsFile *dir, const char *name, size_t len, FsFile
+             if (same(name, s_name, len) || same(name, alias, len)) { *hint = at; return 0; }
+             f->close();
+         }
+-        if (m->dev.daddr != s_daddr || s_stuck || s_dead || dir->getError()) return DE_NOT_READY;
++        if (!m->dev.r->usable() || dir->getError()) return DE_NOT_READY;
+     }
+     return DE_FILE;
+ }
+@@ -588,7 +631,7 @@ static int list(Mounted *m, uint32_t from)
+         f.close();
+         if (time_us_32() - start > LIST_US) return 0;
+     }
+-    if (m->dev.daddr != s_daddr || s_stuck || s_dead || m->dir.getError()) return DE_NOT_READY;
++    if (!m->dev.r->usable() || m->dir.getError()) return DE_NOT_READY;
+     s_answer[5] = 1;
+     return 0;
+ }
+@@ -619,7 +662,7 @@ static int host_do(const uint8_t *b, const char *path, size_t len)
+         if (what == HF_CLOSE) { close_file(b[2] & 15); return 0; }
+         return h->f.seekSet(arg) ? 0 : DE_NOT_READY;
+     }
+-    if (slot >= UNITS || !s_m[slot] || !s_m[slot]->type) return DE_NOT_READY;
++    if (slot >= SLOTS || !s_m[slot] || !s_m[slot]->type) return DE_NOT_READY;
+     Mounted *m = s_m[slot];
+     if (what == HF_LIST)
+     {
+@@ -696,18 +739,19 @@ extern "C" int usb_fs_read(uint8_t handle, uint8_t *b, int len)
+ }
+ 
+ // 32 bytes a slot: 0 state (0 empty, 1 ready, 2 a card that cannot be read, 3 being looked at), 1 bit 0 read-only,
+-// 2 cards seen (16), 4 FAT bits (64 exFAT), 8 name (12), 20 cluster bytes, 24 clusters, 28 free clusters (all ones: not known)
++// 2 cards seen (16), 4 FAT bits (64 exFAT), 5 the reader it is in (cards with the same number share one), 8 name (12), 20 cluster bytes, 24 clusters, 28 free clusters (all ones: not known)
+ extern "C" int usb_fs_slots(uint8_t *b, int max)
+ {
+     memset(b, 0, max);
+-    for (int i = 0; i < UNITS && (i + 1) * 32 <= max; i++, b += 32)
++    for (int i = 0; i < SLOTS && (i + 1) * 32 <= max; i++, b += 32)
+     {
+         Mounted *m = s_m[i];
+         put16(b + 2, s_gen[i]);
+         b[1] = 1;
+-        b[0] = m && m->type ? 1 : m || (s_units[i].present && !s_tried[i]) ? 3 : s_units[i].present ? 2 : 0;
++        b[0] = m && m->type ? 1 : m ? 3 : s_card[i].r ? 2 : 0;
+         if (b[0] != 1) continue;
+         b[4] = m->type;
++        b[5] = s_card[i].r->known;
+         memcpy(b + 8, m->label, 12);
+         put32(b + 20, (uint32_t)m->vol.bytesPerCluster());
+         put32(b + 24, m->vol.clusterCount());
+@@ -716,13 +760,17 @@ extern "C" int usb_fs_slots(uint8_t *b, int max)
+     return max;
+ }
+ 
+-static void forget_all()
++static void take_out(int slot)
++{
++    unmount(slot);
++    s_card[slot].r = NULL;
++}
++
++static void forget(Reader *r)
+ {
+-    for (int i = 0; i < UNITS; i++) { unmount(i); s_tried[i] = false; }
+-    memset(s_units, 0, sizeof(s_units));
+-    s_probing = s_dead = s_stuck = s_ctl_busy = false;
+-    s_recoveries = 0;
+-    s_first = -1;
++    for (int i = 0; i < SLOTS; i++) if (s_card[i].r == r) take_out(i);
++    memset((void *)r, 0, sizeof(*r));
++    r->first = -1;
+ }
+ 
+ // For a host that freezes: the log outlives its power switch when the dock feeds the BlueSCSI. Records a command
+@@ -753,78 +801,107 @@ extern "C" void scsi_stall_poll()
+     }
+ }
+ 
+-extern "C" void usb_storage_poll()
++// Gives a newly plugged reader a record. One beyond the last record waits for another to go.
++static void find_readers()
+ {
+-    static uint8_t known;
+-    // SdFat needs more stack than a poll from inside a disk command has left
+-    if (scsiDev.phase != BUS_FREE) return;
+-    uint32_t now = to_ms_since_boot(get_absolute_time());
+-    if (known != s_daddr)
+-    {
+-        if (known) { forget_all(); usb_state_changed(); }
+-        known = s_daddr;
+-        s_unit = UNITS;
+-        if (known) slog("USB storage: %d slot(s)", tuh_msc_get_maxlun(known));
+-    }
+-    if (!known)
++    for (uint8_t a = 1; a <= CFG_TUH_DEVICE_MAX; a++)
+     {
+-        // Also finds one that was plugged in while another was in use
+-        for (uint8_t a = 1; a <= CFG_TUH_DEVICE_MAX; a++)
+-            if (tuh_msc_mounted(a)) { s_daddr = a; break; }
+-        return;
++        if (!tuh_msc_mounted(a) || reader_of(a)) continue;
++        for (int i = 0; i < READERS; i++)
++        {
++            Reader *r = &s_readers[i];
++            if (r->known || r->daddr) continue;
++            forget(r);
++            r->unit = UNITS;
++            r->known = a;
++            r->daddr = a;
++            slog("USB storage: reader %d, %d slot(s)", a, tuh_msc_get_maxlun(a));
++            usb_state_changed();
++            break;
++        }
+     }
+-    if (s_dead) return;
+-    if (s_stuck) { recover(known); return; }
+-    if (s_first >= 0)
++}
++
++static void reader_poll(Reader *r, uint32_t now)
++{
++    if (!r->daddr) { forget(r); usb_state_changed(); return; }
++    if (r->dead) return;
++    if (r->stuck) { recover(r); return; }
++    if (r->first >= 0)
+     {
+-        uint8_t i = s_first;
+-        uint32_t took = now - s_first_ms;
+-        if (!s_done && took < FIRST_WAIT_MS) return;
+-        s_first = -1;
+-        if (s_done && took >= 300) slog("USB slot %d: slow card, first read took %lu ms", i, (unsigned long)took);
+-        if (s_done && s_ok) { mount(i); return; }
+-        slog("USB slot %d: the first read %s", i, s_done ? "failed" : "did not finish");
+-        if (!s_done && mutex_try_enter(&__usb_mutex, NULL)) { give_up(known); mutex_exit(&__usb_mutex); }
+-        else if (!s_done) { s_first = i; return; }
++        uint8_t i = r->first;
++        uint32_t took = now - r->first_ms;
++        if (!r->done && took < FIRST_WAIT_MS) return;
++        r->first = -1;
++        if (r->done && took >= 300) slog("USB slot %d: slow card, first read took %lu ms", i, (unsigned long)took);
++        if (r->done && r->ok) { mount(i); return; }
++        slog("USB slot %d: the first read %s", i, r->done ? "failed" : "did not finish");
++        if (!r->done && mutex_try_enter(&__usb_mutex, NULL)) { give_up(r); mutex_exit(&__usb_mutex); }
++        else if (!r->done) { r->first = i; return; }
+         unmount(i);
+         return;
+     }
+-    if (s_probing)
++    if (r->probing)
+     {
+-        if (now - s_probe_ms < PROBE_WAIT_MS || !mutex_try_enter(&__usb_mutex, NULL)) return;
+-        slog("USB slot %d: no answer", s_unit);
+-        give_up(known);
++        if (now - r->probe_ms < PROBE_WAIT_MS || !mutex_try_enter(&__usb_mutex, NULL)) return;
++        slog("USB reader %d, unit %d: no answer", r->known, r->unit);
++        give_up(r);
+         mutex_exit(&__usb_mutex);
+         return;
+     }
+-    uint8_t units = tuh_msc_get_maxlun(known);
++    uint8_t units = tuh_msc_get_maxlun(r->known);
+     for (uint8_t i = 0; i < units && i < UNITS; i++)
+     {
+-        if (!s_units[i].present && s_tried[i]) { slog("USB slot %d: card out", i); unmount(i); s_tried[i] = false; usb_state_changed(); }
+-        if (s_units[i].present && !s_tried[i]) { s_tried[i] = true; first_read(i); return; }
+-        if (list_next(i)) return;
+-        if (s_units[i].why != s_units[i].said)
++        Unit *u = &r->units[i];
++        int slot = slot_of(r, i);
++        if (!u->present && u->tried)
++        {
++            u->tried = false;
++            if (slot >= 0) { slog("USB slot %d: card out", slot); take_out(slot); usb_state_changed(); }
++            slot = -1;
++        }
++        // With every slot taken the card waits for one
++        if (u->present && !u->tried && (slot = free_slot()) >= 0) { first_read(r, i, slot); return; }
++        if (slot >= 0 && list_next(slot)) return;
++        if (u->why != u->said)
+         {
+-            uint32_t w = s_units[i].said = s_units[i].why;
+-            if (w >> 24 == 1) slog("USB slot %d: not ready, sense %lX/%02lX/%02lX", i, (unsigned long)(w >> 16 & 15), (unsigned long)(w >> 8 & 255), (unsigned long)(w & 255));
+-            if (w >> 24 == 2) slog("USB slot %d: card in, but its size could not be read", i);
++            uint32_t w = u->said = u->why;
++            if (w >> 24 == 1) slog("USB reader %d, unit %d: not ready, sense %lX/%02lX/%02lX", r->known, i, (unsigned long)(w >> 16 & 15), (unsigned long)(w >> 8 & 255), (unsigned long)(w & 255));
++            if (w >> 24 == 2) slog("USB reader %d, unit %d: card in, but its size could not be read", r->known, i);
+         }
+     }
+-    if (now - s_probe_ms < PROBE_EVERY_MS) return;
+-    s_probe_ms = now;
+-    if (++s_unit >= units || s_unit >= UNITS) s_unit = 0;
++    if (now - r->probe_ms < PROBE_EVERY_MS) return;
++    r->probe_ms = now;
++    if (++r->unit >= units || r->unit >= UNITS) r->unit = 0;
+     static const uint8_t ready[6] = { 0 };
+     if (!mutex_try_enter(&__usb_mutex, NULL)) return;
+-    s_probing = true;
+-    if (!send(known, s_unit, ready, sizeof(ready), NULL, 0, ready_done)) s_probing = false;
++    r->probing = true;
++    if (!send(r->known, r->unit, ready, sizeof(ready), NULL, 0, ready_done)) r->probing = false;
+     mutex_exit(&__usb_mutex);
+ }
+ 
++extern "C" void usb_storage_poll()
++{
++    static uint8_t turn;
++    // SdFat needs more stack than a poll from inside a disk command has left
++    if (scsiDev.phase != BUS_FREE) return;
++    find_readers();
++    // One reader a call: a mount or a name costs several reads, and the SCSI bus waits meanwhile
++    for (int n = 0; n < READERS; n++)
++    {
++        turn = (turn + 1) % READERS;
++        if (!s_readers[turn].known) continue;
++        reader_poll(&s_readers[turn], to_ms_since_boot(get_absolute_time()));
++        return;
++    }
++}
++
+ extern "C" void tuh_msc_umount_cb(uint8_t a)
+ {
+-    if (a != s_daddr) return;
+-    s_daddr = 0;
+-    logmsg("USB storage: gone");
++    Reader *r = reader_of(a);
++    if (!r) return;
++    r->daddr = 0;
++    slog("USB storage: reader %d gone", a);
+ }
+ 
+ #endif
+-- 
+2.56.0.windows.4
+

@@ -1,0 +1,194 @@
+From 2493022c8e03da2f04e42aef3ea269eb01920214 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Tue, 29 Dec 2026 17:38:42 +0000
+Subject: [PATCH 100/101] Restart a silent card reader on its dock port
+
+A reader that gives no answer was ignored until pulled. Its port is
+now started again, up to three times, and long bus waits are logged.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp    | 27 ++++++++---
+ lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp | 51 ++++++++++++++++++--
+ 2 files changed, 67 insertions(+), 11 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index 9abb9441..76050e09 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -1940,6 +1940,26 @@ static bool hk_starting(void)
+ }
+ 
+ // Starts the device on one port again, as if it had just been plugged in; the rest of the dock carries on.
++static void hub_port_again(uint8_t hub, uint8_t port)
++{
++    hcd_event_t e;
++    memset(&e, 0, sizeof(e));
++    e.event_id = HCD_EVENT_DEVICE_ATTACH;
++    e.connection.hub_addr = hub;
++    e.connection.hub_port = port;
++    hcd_event_handler(&e, false);
++}
++
++// For a device that has stopped answering. 0: another one is starting, ask again later; -1: not behind a hub.
++extern "C" int usb_dock_port_again(uint8_t daddr)
++{
++    tuh_bus_info_t bi;
++    if (!tuh_bus_info_get(daddr, &bi) || !bi.hub_addr) return -1;
++    if (hk_starting()) return 0;
++    hub_port_again(bi.hub_addr, bi.hub_port);
++    return 1;
++}
++
+ // A port's change is reported once, so one missed while a slow device started is never seen again.
+ static bool hk_restart_port(void)
+ {
+@@ -1947,12 +1967,7 @@ static bool hk_restart_port(void)
+     if (*tries >= PORT_TRIES) return false;
+     ++*tries;
+     dlog("Dock: starting hub %u port %u again, try %u of %u", hk.stuck_hub, hk.stuck_port, *tries, PORT_TRIES);
+-    hcd_event_t e;
+-    memset(&e, 0, sizeof(e));
+-    e.event_id = HCD_EVENT_DEVICE_ATTACH;
+-    e.connection.hub_addr = hk.stuck_hub;
+-    e.connection.hub_port = hk.stuck_port;
+-    hcd_event_handler(&e, false);
++    hub_port_again(hk.stuck_hub, hk.stuck_port);
+     return true;
+ }
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+index 19126af4..812cc13b 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+@@ -28,7 +28,9 @@ void usb_state_changed(void);    // usb_dock.cpp: tells the host to ask for the
+ #define READ_WAIT_US 1500000
+ #define FIRST_WAIT_MS 5000  // a card's first read may be slow, and the dock's own
+                             // recovery acts after about 10 s without an answer from its hub
+-#define RECOVERIES 1        // then the reader is left alone until it is plugged in again
++#define RECOVERIES 1        // then the reader is started again on its dock port
++#define RESTARTS 3          // without a card read in between; then it is left alone until it is plugged in again
++#define RESTART_WAIT_MS 2000
+ #define PROBE_EVERY_MS 500  // one unit is asked each time, in turn
+ #define PROBE_WAIT_MS 5000
+ #define ROOT_LOGGED 12      // names logged from the root folder
+@@ -36,7 +38,7 @@ void usb_state_changed(void);    // usb_dock.cpp: tells the host to ask for the
+ #define READERS 3
+ #define SLOTS 4             // cards the host can use at once, whichever reader each is in
+ 
+-struct Unit { uint32_t blocks, size; uint32_t why, said; bool present, tried; };    // tried: this card has been looked at
++struct Unit { uint32_t blocks, size; uint32_t why, said; bool present, tried, empty, noted; };  // tried: this card has been looked at
+ 
+ struct Reader               // a stick or a card reader
+ {
+@@ -45,6 +47,8 @@ struct Reader               // a stick or a card reader
+     volatile bool done, ok; // the read in flight has ended; it ended well
+     bool dead;              // it does not recover: use nothing more
+     bool stuck;             // a command was given up: it is being reset
++    bool left;              // no more restarts: said once
++    uint32_t again_ms;      // when to restart a dead one, 0 until that is set
+     volatile bool ctl_busy, ctl_ok;
+     uint8_t step, recoveries, itf, ep[2];
+     int8_t first;           // the slot whose first read is in flight, or -1
+@@ -58,6 +62,8 @@ struct Reader               // a stick or a card reader
+     bool usable() const { return daddr && !dead && !stuck; }
+ };
+ static Reader s_readers[READERS];
++static uint8_t s_restarts;  // outside Reader: a restart clears the record
++extern "C" int usb_dock_port_again(uint8_t daddr);   // usb_dock.cpp: 1 done, 0 ask again later, -1 not behind a hub
+ 
+ static Reader *reader_of(uint8_t daddr)
+ {
+@@ -121,7 +127,7 @@ static void ctl_done(tuh_xfer_t *x)
+ static void recover(Reader *r)
+ {
+     if (r->ctl_busy) return;
+-    if (r->step && !r->ctl_ok) { r->dead = true; slog("USB storage: reader %d does not reset, left alone until it is plugged in again", r->known); return; }
++    if (r->step && !r->ctl_ok) { r->dead = true; slog("USB storage: reader %d does not reset", r->known); return; }
+     if (r->step > 1) hcd_edpt_clear_stall(0, r->known, r->ep[r->step - 2]);
+     if (r->step == 3) { r->stuck = false; slog("USB storage: reader %d reset", r->known); return; }
+     r->req.bmRequestType = r->step ? 0x02 : 0x21;
+@@ -166,6 +172,7 @@ static bool sense_done(uint8_t a, tuh_msc_complete_data_t const *d)
+     if (key == 2 || key == 6) u->present = false;
+     // Sense key, code and qualifier; "no card" (2/3A) is the normal state of an empty slot
+     bool empty = key == 2 && r->reply[12] == 0x3A;
++    u->empty = empty;
+     u->why = empty ? 0 : 0x1000000 | key << 16 | r->reply[12] << 8 | r->reply[13];
+     r->probing = false;
+     return true;
+@@ -420,6 +427,7 @@ static void mount(uint8_t slot)
+          type == FAT_TYPE_EXFAT ? "exFAT" : type == 32 ? "FAT32" : type == 16 ? "FAT16" : "FAT12", (unsigned long)(m->vol.sectorsPerCluster() / 2), (unsigned)sizeof(Mounted));
+     if (!m->root.openRoot(&m->vol)) slog("USB slot %d: root folder did not open", slot);
+     else if (m->dir.openRoot(&m->vol)) { m->type = type; s_gen[slot]++; }
++    s_restarts = 0;
+     usb_state_changed();
+ }
+ 
+@@ -825,7 +833,24 @@ static void find_readers()
+ static void reader_poll(Reader *r, uint32_t now)
+ {
+     if (!r->daddr) { forget(r); usb_state_changed(); return; }
+-    if (r->dead) return;
++    if (r->dead)
++    {
++        if (r->left) return;
++        if (!r->again_ms) r->again_ms = (now + RESTART_WAIT_MS) | 1;
++        if ((int32_t)(now - r->again_ms) < 0) return;
++        int again = s_restarts < RESTARTS ? usb_dock_port_again(r->known) : -1;
++        if (!again) { r->again_ms = 0; return; }
++        if (again > 0)
++        {
++            s_restarts++;
++            slog("USB storage: reader %d started again, try %d of %d", r->known, s_restarts, RESTARTS);
++            r->again_ms = (now + 10000) | 1;    // the restart clears this record long before
++            return;
++        }
++        r->left = true;
++        slog("USB storage: reader %d left alone until it is plugged in again", r->known);
++        return;
++    }
+     if (r->stuck) { recover(r); return; }
+     if (r->first >= 0)
+     {
+@@ -863,6 +888,7 @@ static void reader_poll(Reader *r, uint32_t now)
+         // With every slot taken the card waits for one
+         if (u->present && !u->tried && (slot = free_slot()) >= 0) { first_read(r, i, slot); return; }
+         if (slot >= 0 && list_next(slot)) return;
++        if (u->empty && !u->noted) { u->noted = true; slog("USB reader %d, unit %d: no card", r->known, i); }
+         if (u->why != u->said)
+         {
+             uint32_t w = u->said = u->why;
+@@ -884,7 +910,21 @@ extern "C" void usb_storage_poll()
+ {
+     static uint8_t turn;
+     // SdFat needs more stack than a poll from inside a disk command has left
+-    if (scsiDev.phase != BUS_FREE) return;
++    static uint32_t free_at;
++    static bool said;
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if (scsiDev.phase != BUS_FREE)
++    {
++        if (!said && now - free_at > 10000 && usb_storage_here())
++        {
++            said = true;
++            slog("USB storage: cards wait, the SCSI bus has not been free for 10 s, phase %d", (int)scsiDev.phase);
++        }
++        return;
++    }
++    if (said) slog("USB storage: the SCSI bus was not free for %lu ms", (unsigned long)(now - free_at));
++    said = false;
++    free_at = now;
+     find_readers();
+     // One reader a call: a mount or a name costs several reads, and the SCSI bus waits meanwhile
+     for (int n = 0; n < READERS; n++)
+@@ -900,6 +940,7 @@ extern "C" void tuh_msc_umount_cb(uint8_t a)
+ {
+     Reader *r = reader_of(a);
+     if (!r) return;
++    if (!r->dead || r->left) s_restarts = 0;    // pulled by hand, not restarted here
+     r->daddr = 0;
+     slog("USB storage: reader %d gone", a);
+ }
+-- 
+2.56.0.windows.4
+

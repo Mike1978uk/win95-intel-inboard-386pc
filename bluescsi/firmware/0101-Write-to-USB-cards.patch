@@ -1,0 +1,796 @@
+From 8782512a3a0ff379c10c6590e09583bec78c87e1 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Tue, 29 Dec 2026 18:05:26 +0000
+Subject: [PATCH 101/101] Write to USB cards
+
+The host can create, write, rename and delete files on the dock's
+cards. Two SdFat faults are fixed in the build: a search on a full
+exFAT card that never ends, and emptied files marked contiguous.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ CMakeLists.txt                                |  16 +
+ lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp  | 150 ++++++--
+ .../usb_storage_write.h                       | 336 ++++++++++++++++++
+ lib/SCSI2SD/src/firmware/network.c            |  17 +-
+ 4 files changed, 491 insertions(+), 28 deletions(-)
+ create mode 100644 lib/BlueSCSI_platform_RP2MCU/usb_storage_write.h
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 4efd497f..4dd62a82 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -167,6 +167,22 @@ FetchContent_Declare(
+     SOURCE_SUBDIR _none
+ )
+ FetchContent_MakeAvailable(SdFat)
++function(sdfat_fix FILE WAS NOW)
++    file(READ ${sdfat_SOURCE_DIR}/src/ExFatLib/${FILE} TEXT)
++    string(FIND "${TEXT}" "${NOW}" DONE)
++    if(DONE EQUAL -1)
++        string(FIND "${TEXT}" "${WAS}" HERE)
++        if(HERE EQUAL -1)
++            message(FATAL_ERROR "SdFat has changed: look at the fixes to ${FILE} in CMakeLists.txt")
++        endif()
++        string(REPLACE "${WAS}" "${NOW}" TEXT "${TEXT}")
++        file(WRITE ${sdfat_SOURCE_DIR}/src/ExFatLib/${FILE} "${TEXT}")
++    endif()
++endfunction()
++# On a full exFAT card the search for a free cluster never ends if it starts at cluster 0
++sdfat_fix(ExFatPartition.cpp "          endAlloc = bgnAlloc = 0;\n" "          endAlloc = bgnAlloc = 0;\n          if (start == 0) return 1;\n")
++# A file without clusters may not be marked contiguous: disk checkers call that an error
++sdfat_fix(ExFatFileWrite.cpp "        if (isContiguous()) {\n          ds->flags" "        if (isContiguous() && m_firstCluster) {\n          ds->flags")
+ file(GLOB_RECURSE SDFAT_SOURCES ${sdfat_SOURCE_DIR}/src/*.cpp)
+ 
+ # minIni library
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+index 812cc13b..48685aea 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+@@ -1,5 +1,5 @@
+ // USB sticks and card readers on the dock port (BLUESCSI_USB_HOST): mounts the first volume of every
+-// card, in up to three readers at a time, read-only, and answers the host's file commands (network.c).
++// card, in up to three readers at a time, and answers the host's file commands (network.c).
+ //
+ // Memory is taken when a card is mounted and given back when it goes.
+ 
+@@ -26,6 +26,7 @@ extern mutex_t __usb_mutex;
+ void usb_state_changed(void);    // usb_dock.cpp: tells the host to ask for the slots again
+ 
+ #define READ_WAIT_US 1500000
++#define WRITE_WAIT_US 5000000   // a card may tidy itself before it takes a write
+ #define FIRST_WAIT_MS 5000  // a card's first read may be slow, and the dock's own
+                             // recovery acts after about 10 s without an answer from its hub
+ #define RECOVERIES 1        // then the reader is started again on its dock port
+@@ -38,7 +39,7 @@ void usb_state_changed(void);    // usb_dock.cpp: tells the host to ask for the
+ #define READERS 3
+ #define SLOTS 4             // cards the host can use at once, whichever reader each is in
+ 
+-struct Unit { uint32_t blocks, size; uint32_t why, said; bool present, tried, empty, noted; };  // tried: this card has been looked at
++struct Unit { uint32_t blocks, size; uint32_t why, said; bool present, tried, empty, noted, locked; };  // tried: this card has been looked at
+ 
+ struct Reader               // a stick or a card reader
+ {
+@@ -47,6 +48,8 @@ struct Reader               // a stick or a card reader
+     volatile bool done, ok; // the read in flight has ended; it ended well
+     bool dead;              // it does not recover: use nothing more
+     bool stuck;             // a command was given up: it is being reset
++    bool no_lock;           // it hung when asked for a card's write protection
++    bool io_failed;         // a sector was not read or written
+     bool left;              // no more restarts: said once
+     uint32_t again_ms;      // when to restart a dead one, 0 until that is set
+     volatile bool ctl_busy, ctl_ok;
+@@ -62,6 +65,8 @@ struct Reader               // a stick or a card reader
+     bool usable() const { return daddr && !dead && !stuck; }
+ };
+ static Reader s_readers[READERS];
++static uint8_t s_mode[192];     // write protection as MODE SENSE reports it; some readers answer only this length
++static Reader *s_mode_for;
+ static uint8_t s_restarts;  // outside Reader: a restart clears the record
+ extern "C" int usb_dock_port_again(uint8_t daddr);   // usb_dock.cpp: 1 done, 0 ask again later, -1 not behind a hub
+ 
+@@ -82,7 +87,7 @@ static void slog(const char *fmt, ...)
+ }
+ 
+ // TinyUSB's own calls put the unit in the command as well, where some readers take it for a bad field
+-static bool send(uint8_t a, uint8_t unit, const uint8_t *cdb, uint8_t cdb_len, void *data, uint32_t len, tuh_msc_complete_cb_t cb)
++static bool send(uint8_t a, uint8_t unit, const uint8_t *cdb, uint8_t cdb_len, void *data, uint32_t len, tuh_msc_complete_cb_t cb, bool out = false)
+ {
+     msc_cbw_t cbw;
+     memset(&cbw, 0, sizeof(cbw));
+@@ -90,7 +95,7 @@ static bool send(uint8_t a, uint8_t unit, const uint8_t *cdb, uint8_t cdb_len, v
+     cbw.tag = 0x42535553;
+     cbw.lun = unit;
+     cbw.total_bytes = len;
+-    cbw.dir = len ? TUSB_DIR_IN_MASK : 0;
++    cbw.dir = len && !out ? TUSB_DIR_IN_MASK : 0;
+     cbw.cmd_len = cdb_len;
+     memcpy(cbw.command, cdb, cdb_len);
+     return tuh_msc_scsi_command(a, &cbw, data, cb, 0);
+@@ -113,6 +118,7 @@ static void give_up(Reader *r)
+     r->dead = !r->stuck || ++r->recoveries > RECOVERIES;
+     r->probing = r->ctl_busy = false;
+     r->step = 0;
++    if (s_mode_for == r) { s_mode_for = NULL; r->no_lock = true; }
+ }
+ 
+ static void ctl_done(tuh_xfer_t *x)
+@@ -146,6 +152,18 @@ static void recover(Reader *r)
+     mutex_exit(&__usb_mutex);
+ }
+ 
++static bool lock_done(uint8_t a, tuh_msc_complete_data_t const *d)
++{
++    Reader *r = reader_of(a);
++    if (!r) return true;
++    Unit *u = &r->units[d->cbw->lun];
++    u->locked = d->csw->status == MSC_CSW_STATUS_PASSED && (s_mode[2] & 0x80);
++    u->present = true;
++    s_mode_for = NULL;
++    r->probing = false;
++    return true;
++}
++
+ static bool capacity_done(uint8_t a, tuh_msc_complete_data_t const *d)
+ {
+     Reader *r = reader_of(a);
+@@ -155,7 +173,16 @@ static bool capacity_done(uint8_t a, tuh_msc_complete_data_t const *d)
+     {
+         u->blocks = be32(r->reply) + 1;
+         u->size = be32(r->reply + 4);
+-        u->present = true;
++        u->locked = false;
++        if (r->no_lock) u->present = true;
++        else if (!s_mode_for)       // else at the next look
++        {
++            static const uint8_t mode[6] = { 0x1A, 0, 0x3F, 0, sizeof(s_mode), 0 };
++            memset(s_mode, 0, sizeof(s_mode));
++            s_mode_for = r;
++            if (send(a, d->cbw->lun, mode, sizeof(mode), s_mode, sizeof(s_mode), lock_done)) return true;
++            s_mode_for = NULL;
++        }
+     }
+     else u->why = 0x2000000;
+     r->probing = false;
+@@ -209,7 +236,8 @@ class UsbStick : public FsBlockDeviceInterface
+ public:
+     Reader *r;
+     uint8_t unit, slot;
+-    bool start_read(uint32_t sector, uint8_t *dst, size_t ns)
++    bool halted;            // a write failed: what is on the card is not known, so write no more to it
++    bool start_read(uint32_t sector, uint8_t *dst, size_t ns, bool write = false)
+     {
+         // A damaged or misread volume can ask for any sector, and a reader may never answer one past the end
+         uint32_t blocks = r->units[unit].blocks;
+@@ -218,9 +246,9 @@ public:
+             slog("USB slot %d: sector %lu is past the end (%lu)", slot, (unsigned long)sector, (unsigned long)blocks);
+             return false;
+         }
+-        const uint8_t cdb[10] = { 0x28, 0, (uint8_t)(sector >> 24), (uint8_t)(sector >> 16), (uint8_t)(sector >> 8), (uint8_t)sector, 0, 0, (uint8_t)ns, 0 };
++        const uint8_t cdb[10] = { (uint8_t)(write ? 0x2A : 0x28), 0, (uint8_t)(sector >> 24), (uint8_t)(sector >> 16), (uint8_t)(sector >> 8), (uint8_t)sector, 0, 0, (uint8_t)ns, 0 };
+         r->done = r->ok = false;
+-        return send(r->daddr, unit, cdb, sizeof(cdb), dst, ns * 512, read_done);
++        return send(r->daddr, unit, cdb, sizeof(cdb), dst, ns * 512, read_done, write);
+     }
+     bool isBusy() override { return false; }
+     // Folders and allocation tables are read a sector at a time, each a USB round trip of a millisecond or more
+@@ -242,6 +270,12 @@ public:
+         return true;
+     }
+     bool readSectors(uint32_t sector, uint8_t *dst, size_t ns) override
++    {
++        if (transfer(sector, dst, ns, false)) return true;
++        r->io_failed = true;
++        return false;
++    }
++    bool transfer(uint32_t sector, uint8_t *dst, size_t ns, bool write)
+     {
+         if (!r->usable() || !ns || ns > 127) return false;
+         // Inside the USB task the read could never finish, so the wait for the mutex has an end
+@@ -252,9 +286,9 @@ public:
+             tuh_task();
+         if (r->probing || (r->first >= 0 && !r->done) || !r->daddr) { mutex_exit(&__usb_mutex); return false; }
+         bool first_ok = r->ok;  // another slot's first read, ended and not yet looked at
+-        bool sent = start_read(sector, dst, ns);
++        bool sent = start_read(sector, dst, ns, write);
+         start = time_us_32();
+-        while (sent && !r->done && r->daddr && time_us_32() - start < READ_WAIT_US)
++        while (sent && !r->done && r->daddr && time_us_32() - start < (write ? WRITE_WAIT_US : READ_WAIT_US))
+             tuh_task();
+         if (sent && !r->done && r->daddr) give_up(r);
+         bool ok = sent && r->done && r->ok;
+@@ -264,8 +298,27 @@ public:
+     }
+     uint32_t sectorCount() override { return r->units[unit].blocks; }
+     bool syncDevice() override { return true; }
+-    bool writeSector(uint32_t, const uint8_t *) override { return false; }
+-    bool writeSectors(uint32_t, const uint8_t *, size_t) override { return false; }
++    bool writeSector(uint32_t sector, const uint8_t *src) override { return writeSectors(sector, src, 1); }
++    bool writeSectors(uint32_t sector, const uint8_t *src, size_t ns) override
++    {
++        if (s_ahead_slot == slot && sector < s_ahead_at + s_ahead_n && s_ahead_at < sector + ns) s_ahead_n = 0;
++        // SdFat's cache may still hold a changed sector: let it go, so that the card can be read
++        if (halted) return true;
++        while (ns)
++        {
++            size_t n = ns > 64 ? 64 : ns;
++            // Once more after a bad transfer: writing the same again does no harm
++            if (r->units[unit].locked || (!transfer(sector, (uint8_t *)src, n, true) && !transfer(sector, (uint8_t *)src, n, true)))
++            {
++                r->io_failed = true;
++                return false;
++            }
++            sector += n;
++            src += n * 512;
++            ns -= n;
++        }
++        return true;
++    }
+ };
+ 
+ #define HOST_PATH 264
+@@ -282,6 +335,8 @@ struct Mounted
+     FsFile dir;             // the folder used last, and its path
+     char dir_path[HOST_PATH];
+     uint32_t dir_hint;      // where in it the last name was found
++    uint32_t free, count_at;    // free clusters, and the next sector to count them in
++    bool counted, written;
+ };
+ static Mounted *s_m[SLOTS];
+ static uint16_t s_gen[SLOTS];   // counts the cards a slot has held
+@@ -399,6 +454,8 @@ static void first_read(Reader *r, uint8_t unit, uint8_t slot)
+     m->dev.slot = slot;
+     m->listed = 0;
+     m->type = 0;
++    m->free = m->count_at = 0;
++    m->counted = m->written = m->dev.halted = false;
+     m->dir_path[0] = 0;
+     if (!s_ahead) s_ahead = (uint8_t *)malloc(AHEAD * 512);    // slower without
+     s_ahead_n = 0;
+@@ -456,25 +513,34 @@ static bool list_next(uint8_t slot)
+ //
+ // The host sends a request (1C 61) and fetches the answer (08 12); file data comes by itself (08 13), and so do
+ // the slots (08 10). These reads are 08 what handle length length 20, whole 128-byte blocks.
+-// Request:  0 what (HF_*), 1 slot, 2 handle, 3 0, 4 argument (32 bits), 8 path, 0-terminated, "\\A\\B" or "".
+-// Answer:   0 DOS error (16 bits), 2 bytes in all (16), 4 handle, 5 bit 0: the folder ends here, 6 entries (16),
+-//           8 entries.
++// File data to the card is 0A 14 handle length length 20, any length up to 16 KB. If that is refused, HF_WHY tells the error.
++// Request:  0 what (HF_*), 1 slot, 2 handle, 3 attributes, 4 argument (32 bits), 8 path, 0-terminated, "\\A\\B" or "";
++//           HF_RENAME has the new path behind it.
++//           HF_OPEN: 2 how: 1 may exist, 2 empty it, 10h may be created, 80h to write; 4 DOS date and time for a new file;
++//           a new file is never read-only: it could not be closed as one. HF_ATTR after HF_CLOSE does that.
++//           HF_CLOSE: 4 date and time for the file, 0 leaves them. HF_WHY: the answer has the file's size at 8. HF_SEEK past the end of a file open to
++//           write fills it with zeros; DE_AGAIN: ask once more.
++// Answer:   0 DOS error (16 bits), 2 bytes in all (16), 4 handle, 5 bit 0: the folder ends here, or for HF_OPEN 1 opened,
++//           2 created, 3 emptied, 6 entries (16), 8 entries.
+ // Entry:    0 its length (16), 2 attributes, 3 name length, 4 size (64), 12 time, 14 date, 16 place of the next
+ //           entry in the folder (32), 20 8.3 name (13), 33 name, 0-terminated.
+ // Numbers are little-endian. Every answer is as long as the host asked for: its card takes whole blocks.
+ 
+-enum { HF_STAT = 1, HF_OPEN, HF_CLOSE, HF_SEEK, HF_LIST, HF_NAMES };
+-enum { DE_FUNCTION = 1, DE_FILE = 2, DE_PATH = 3, DE_HANDLES = 4, DE_ACCESS = 5, DE_HANDLE = 6, DE_MEMORY = 8, DE_NOT_READY = 21 };
++enum { HF_STAT = 1, HF_OPEN, HF_CLOSE, HF_SEEK, HF_LIST, HF_NAMES,
++       HF_WHY, HF_SIZE, HF_DELETE, HF_MKDIR, HF_RMDIR, HF_RENAME, HF_ATTR, HF_TIME, HF_COMMIT };
++enum { DE_FUNCTION = 1, DE_FILE = 2, DE_PATH = 3, DE_HANDLES = 4, DE_ACCESS = 5, DE_HANDLE = 6, DE_MEMORY = 8, DE_NOT_READY = 21,
++       DE_WRITE = 29, DE_SHARE = 32, DE_EXISTS = 80, DE_FULL = 112, DE_AGAIN = 0xF0 };
+ 
+ #define ANSWER 2048
+ #define LIST_US 30000           // the SCSI bus is held while a folder is read: go on in the next command
+ #define HANDLES 16
+ 
+-struct HostFile { FsFile f; uint8_t slot, id; };
++struct HostFile { FsFile f; uint8_t slot, id; bool write; uint32_t dir, index; };   // dir: its folder's first cluster
+ static HostFile *s_files[HANDLES];
+ static uint8_t s_file_serial;
+ static uint8_t *s_answer;       // from a request until it is fetched
+ static uint16_t s_answer_len;
++static uint8_t s_why;           // the error of the last write
+ 
+ static void put16(uint8_t *p, uint32_t v) { p[0] = v; p[1] = v >> 8; }
+ static void put32(uint8_t *p, uint32_t v) { put16(p, v); put16(p + 2, v >> 16); }
+@@ -644,7 +710,9 @@ static int list(Mounted *m, uint32_t from)
+     return 0;
+ }
+ 
+-static int open_file(Mounted *m, uint8_t slot, FsFile *f)
++#include "usb_storage_write.h"
++
++static int open_file(Mounted *m, uint8_t slot, FsFile *f, bool write)
+ {
+     if (f->isDir() || f->fileSize() >> 32) return DE_ACCESS;
+     int i = 0;
+@@ -654,6 +722,9 @@ static int open_file(Mounted *m, uint8_t slot, FsFile *f)
+     if (!p) return DE_MEMORY;
+     HostFile *h = s_files[i] = new (p) HostFile;
+     h->f = *f;
++    h->write = write;
++    h->dir = m->dir.firstCluster();
++    h->index = f->dirIndex();
+     h->slot = slot;
+     h->id = s_answer[4] = (uint8_t)(++s_file_serial << 4 | i);
+     return 0;
+@@ -667,9 +738,23 @@ static int host_do(const uint8_t *b, const char *path, size_t len)
+     {
+         HostFile *h = file_of(b[2]);
+         if (!h) return DE_HANDLE;
+-        if (what == HF_CLOSE) { close_file(b[2] & 15); return 0; }
++        if (what == HF_CLOSE) return close_written(b[2] & 15, arg);
++        if (h->write && arg > h->f.fileSize()) return extend(h, arg);
+         return h->f.seekSet(arg) ? 0 : DE_NOT_READY;
+     }
++    if (what == HF_WHY)
++    {
++        const HostFile *h = file_of(b[2]);
++        put32(s_answer + 8, h ? (uint32_t)h->f.fileSize() : 0);
++        s_answer_len = 12;
++        return s_why;
++    }
++    if (what == HF_SIZE || what == HF_COMMIT)
++    {
++        HostFile *h = file_of(b[2]);
++        if (!h) return DE_HANDLE;
++        return what == HF_SIZE ? set_size(h, arg) : h->write && !h->f.sync() ? failed(h->slot) : 0;
++    }
+     if (slot >= SLOTS || !s_m[slot] || !s_m[slot]->type) return DE_NOT_READY;
+     Mounted *m = s_m[slot];
+     if (what == HF_LIST)
+@@ -694,6 +779,7 @@ static int host_do(const uint8_t *b, const char *path, size_t len)
+         }
+         return 0;
+     }
++    if (what >= HF_DELETE && what <= HF_TIME) return change(m, slot, what, b[3], arg, path, len);
+     if (what != HF_STAT && what != HF_OPEN) return DE_FUNCTION;
+     size_t last = len;
+     while (last && path[last - 1] != '\\') last--;
+@@ -706,16 +792,25 @@ static int host_do(const uint8_t *b, const char *path, size_t len)
+     }
+     int e = go_to(m, path, last - 1);
+     if (!e) e = find_in(m, &m->dir, path + last, len - last, &f, alias, &m->dir_hint);
++    uint8_t how = b[2];
++    bool write = what == HF_OPEN && (how & 0x82);
++    if (what == HF_OPEN && how)
++    {
++        if (e == DE_FILE && (how & 0x10)) e = create(m, slot, path + last, len - last, b[3], arg, &f, alias);
++        else if (!e) e = open_existing(m, slot, how, &f);
++    }
++    else if (!e && what == HF_OPEN && open_as(slot, m->dir.firstCluster(), f.dirIndex()) == 2) e = DE_SHARE;
+     if (e) return e;
+     add_entry(&f, alias, 0);
+-    return what == HF_OPEN ? open_file(m, slot, &f) : 0;
++    return what == HF_OPEN ? open_file(m, slot, &f, write) : 0;
+ }
+ 
+ extern "C" int usb_fs_do(const uint8_t *b, int len)
+ {
+-    if (len < 9 || len > 8 + HOST_PATH) return -1;
+-    size_t n = strnlen((const char *)b + 8, len - 8);
+-    if (n == (size_t)len - 8 || (n && b[8] != '\\')) return -1;
++    if (len < 9 || len > 8 + 2 * HOST_PATH || b[len - 1]) return -1;
++    size_t n = strlen((const char *)b + 8);
++    if (n >= HOST_PATH || (n && b[8] != '\\')) return -1;
++    if (b[0] == HF_RENAME && (8 + n + 2 >= (size_t)len || b[8 + n + 1] != '\\' || strlen((const char *)b + 8 + n + 1) >= HOST_PATH)) return -1;
+     if (!s_answer && !(s_answer = (uint8_t *)malloc(ANSWER))) return -1;
+     memset(s_answer, 0, 8);
+     s_answer_len = 8;
+@@ -755,7 +850,7 @@ extern "C" int usb_fs_slots(uint8_t *b, int max)
+     {
+         Mounted *m = s_m[i];
+         put16(b + 2, s_gen[i]);
+-        b[1] = 1;
++        b[1] = m && m->type && can_write(i) ? 0 : 1;
+         b[0] = m && m->type ? 1 : m ? 3 : s_card[i].r ? 2 : 0;
+         if (b[0] != 1) continue;
+         b[4] = m->type;
+@@ -763,7 +858,7 @@ extern "C" int usb_fs_slots(uint8_t *b, int max)
+         memcpy(b + 8, m->label, 12);
+         put32(b + 20, (uint32_t)m->vol.bytesPerCluster());
+         put32(b + 24, m->vol.clusterCount());
+-        put32(b + 28, 0xFFFFFFFF);
++        put32(b + 28, m->counted ? m->free : 0xFFFFFFFF);
+     }
+     return max;
+ }
+@@ -777,6 +872,7 @@ static void take_out(int slot)
+ static void forget(Reader *r)
+ {
+     for (int i = 0; i < SLOTS; i++) if (s_card[i].r == r) take_out(i);
++    if (s_mode_for == r) s_mode_for = NULL;
+     memset((void *)r, 0, sizeof(*r));
+     r->first = -1;
+ }
+@@ -887,7 +983,7 @@ static void reader_poll(Reader *r, uint32_t now)
+         }
+         // With every slot taken the card waits for one
+         if (u->present && !u->tried && (slot = free_slot()) >= 0) { first_read(r, i, slot); return; }
+-        if (slot >= 0 && list_next(slot)) return;
++        if (slot >= 0 && (list_next(slot) || count_next(slot))) return;
+         if (u->empty && !u->noted) { u->noted = true; slog("USB reader %d, unit %d: no card", r->known, i); }
+         if (u->why != u->said)
+         {
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_storage_write.h b/lib/BlueSCSI_platform_RP2MCU/usb_storage_write.h
+new file mode 100644
+index 00000000..8b627bb7
+--- /dev/null
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_storage_write.h
+@@ -0,0 +1,336 @@
++// Writing to the cards: the part of usb_storage.cpp that changes what is on them. Included there once.
++
++#define FILL_STEP 65536         // zeros written in one command; the SCSI bus is held meanwhile
++
++static void split_stamp(uint32_t stamp, uint16_t *y, uint8_t v[5])
++{
++    *y = 1980 + (stamp >> 25);
++    v[0] = stamp >> 21 & 15;
++    v[1] = stamp >> 16 & 31;
++    v[2] = stamp >> 11 & 31;
++    v[3] = stamp >> 5 & 63;
++    v[4] = (stamp & 31) * 2;
++}
++
++static bool set_stamp(FsFile *f, uint8_t which, uint32_t stamp)
++{
++    uint16_t y;
++    uint8_t v[5];
++    split_stamp(stamp, &y, v);
++    return f->timestamp(which, y, v[0], v[1], v[2], v[3], v[4]);
++}
++
++static bool can_write(uint8_t slot)
++{
++    Mounted *m = s_m[slot];
++    return m && !m->dev.halted && !m->dev.r->units[m->dev.unit].locked;
++}
++
++// The error behind a failed change. After a sector that was not written nothing more goes to this card.
++static int failed(uint8_t slot)
++{
++    Mounted *m = s_m[slot];
++    if (!m || !m->dev.r->usable()) { if (m) m->dev.halted = true; return DE_NOT_READY; }
++    if (!m->dev.r->io_failed) return DE_ACCESS;
++    if (!m->dev.halted) slog("USB slot %d: a sector could not be read or written, nothing more is written to this card", slot);
++    m->dev.halted = true;
++    return DE_WRITE;
++}
++
++static uint32_t clusters_in(Mounted *m, uint64_t size)
++{
++    uint32_t c = m->vol.bytesPerCluster();
++    return (uint32_t)((size + c - 1) / c);
++}
++
++// Keeps the free count in step. A count that is not finished starts again.
++static void took(Mounted *m, int32_t clusters)
++{
++    if (!m->counted) { m->count_at = m->free = 0; return; }
++    if (clusters > 0 && m->free < (uint32_t)clusters) m->free = 0;
++    else m->free -= clusters;
++}
++
++// Counts the free clusters, a few sectors a call. Returns whether it used the card.
++static bool count_next(uint8_t slot)
++{
++    Mounted *m = s_m[slot];
++    if (!m || !m->type || m->counted || !s_ahead) return false;
++    bool ex = m->type == FAT_TYPE_EXFAT;
++    uint32_t total = m->vol.clusterCount(), entries = ex ? total : total + 2;
++    uint32_t in_sector = ex ? 4096 : m->type == 32 ? 128 : 256, sectors = (entries + in_sector - 1) / in_sector;
++    uint32_t n = sectors - m->count_at > AHEAD ? AHEAD : sectors - m->count_at;
++    s_ahead_n = 0;
++    if (!m->dev.readSectors((ex ? m->vol.dataStartSector() : m->vol.fatStartSector()) + m->count_at, s_ahead, n))
++    {
++        m->counted = true;
++        m->free = 0;
++        slog("USB slot %d: the free space could not be counted", slot);
++        return true;
++    }
++    uint32_t left = entries - m->count_at * in_sector, now = n * in_sector < left ? n * in_sector : left, free = 0;
++    if (ex) for (uint32_t i = 0; i < now; i++) free += !(s_ahead[i >> 3] >> (i & 7) & 1);
++    else if (m->type == 32) for (uint32_t i = 0; i < now; i++) free += !(le32(s_ahead + 4 * i) & 0x0FFFFFFF);
++    else for (uint32_t i = 0; i < now; i++) free += !le16(s_ahead + 2 * i);
++    m->free += free;
++    m->count_at += n;
++    if (m->count_at < sectors) return true;
++    m->counted = true;
++    slog("USB slot %d: %lu of %lu clusters free%s", slot, (unsigned long)m->free, (unsigned long)total, can_write(slot) ? "" : ", write-protected");
++    return true;
++}
++
++// FAT32 keeps a copy of the free count, which SdFat does not maintain: mark it unknown before the first change
++static void before_change(Mounted *m)
++{
++    m->dev.r->io_failed = false;
++    if (m->written) return;
++    m->written = true;
++    if (m->type != 32) return;
++    uint8_t *b = m->sec;
++    uint32_t start = 0;
++    if (!m->dev.readSectors(0, b, 1)) return;
++    if (!boot_sector(b))
++    {
++        start = le32(b + 0x1BE + 8);
++        if (!m->dev.readSectors(start, b, 1) || !boot_sector(b)) return;
++    }
++    uint32_t at = le16(b + 48);
++    if (!at || at == 0xFFFF || !m->dev.readSectors(start + at, b, 1)) return;
++    if (le32(b) != 0x41615252 || le32(b + 484) != 0x61417272) return;
++    memset(b + 488, 0xFF, 8);
++    m->dev.writeSectors(start + at, b, 1);
++}
++
++// 0 not open, 1 open to read, 2 open to write
++static int open_as(uint8_t slot, uint32_t dir, uint32_t index)
++{
++    int as = 0;
++    for (int i = 0; i < HANDLES; i++)
++    {
++        const HostFile *h = s_files[i];
++        if (h && h->slot == slot && h->dir == dir && h->index == index) { if (h->write) return 2; as = 1; }
++    }
++    return as;
++}
++
++static bool name_ok(const char *name, size_t len)
++{
++    if (!len || len > 255 || name[len - 1] == '.' || name[len - 1] == ' ' || name[0] == ' ') return false;
++    for (size_t i = 0; i < len; i++) if ((uint8_t)name[i] < 0x20 || strchr("\"*/:<>?\\|", name[i])) return false;
++    return true;
++}
++
++// A folder that has changed: names are looked for from its start again
++static void folder_changed(Mounted *m) { m->dir_hint = 0; }
++
++static void leave_folder(Mounted *m)
++{
++    m->dir.close();
++    m->dir_path[0] = 0;
++    m->dir_hint = 0;
++}
++
++// Name ends with a 0. On return f is the new file, open to read and write.
++static int create(Mounted *m, uint8_t slot, const char *name, size_t len, uint8_t attr, uint32_t stamp, FsFile *f, char alias[13])
++{
++    if (!can_write(slot)) return DE_ACCESS;
++    if (!name_ok(name, len)) return DE_PATH;
++    before_change(m);
++    f->close();
++    folder_changed(m);
++    if (!f->open(&m->dir, name, O_CREAT | O_EXCL | O_RDWR)) return m->dev.r->io_failed || !m->dev.r->usable() ? failed(slot) : m->counted && !m->free ? DE_FULL : DE_ACCESS;
++    if (stamp) set_stamp(f, T_CREATE | T_WRITE | T_ACCESS, stamp);
++    if (attr & 0x06) f->attrib((attr & 0x06) | 0x20);
++    if (m->dev.r->io_failed) return failed(slot);
++    names_of(f, alias);
++    s_answer[5] = 2;
++    return 0;
++}
++
++// f is the file as found, open to read; m->dir_hint is its place
++static int open_existing(Mounted *m, uint8_t slot, uint8_t how, FsFile *f)
++{
++    if (!(how & 3)) return DE_EXISTS;
++    if (f->isDir()) return DE_ACCESS;
++    int as = open_as(slot, m->dir.firstCluster(), f->dirIndex());
++    bool write = how & 0x82;
++    if (as == 2 || (as && write)) return DE_SHARE;
++    s_answer[5] = how & 2 ? 3 : 1;
++    if (!write) return 0;
++    if (!can_write(slot) || f->isReadOnly()) return DE_ACCESS;
++    before_change(m);
++    f->close();
++    if (!m->dir.seekSet(m->dir_hint) || !f->openNext(&m->dir, O_RDWR)) return failed(slot);
++    if (how & 2)
++    {
++        uint32_t had = clusters_in(m, f->fileSize());
++        if (!f->truncate(0)) return failed(slot);
++        took(m, -(int32_t)had);
++    }
++    return 0;
++}
++
++static int put(HostFile *h, const uint8_t *b, uint32_t len)
++{
++    if (!h->write || !can_write(h->slot)) return DE_ACCESS;
++    Mounted *m = s_m[h->slot];
++    uint64_t was = h->f.fileSize();
++    if (h->f.curPosition() + len > 0xFFFFFFFFu) return DE_FULL;
++    before_change(m);
++    bool ok = h->f.write(b, len) == len;
++    took(m, clusters_in(m, h->f.fileSize()) - clusters_in(m, was));
++    if (ok) return 0;
++    return m->dev.r->io_failed || !m->dev.r->usable() ? failed(h->slot) : DE_FULL;
++}
++
++// The next bytes of a file open to write
++extern "C" int usb_fs_write(uint8_t handle, const uint8_t *b, int len)
++{
++    HostFile *h = file_of(handle);
++    s_why = h ? put(h, b, len) : DE_HANDLE;
++    return s_why ? -1 : 0;
++}
++
++// Zeros up to `to`, which is past the end
++static int extend(HostFile *h, uint32_t to)
++{
++    uint8_t *zeros = scsiDev.data + 2048;       // behind the request, which is still in use
++    const uint32_t piece = 16384;
++    memset(zeros, 0, piece);
++    if (!h->f.seekSet(h->f.fileSize())) return failed(h->slot);
++    for (uint32_t done = 0; done < FILL_STEP && h->f.fileSize() < to; done += piece)
++    {
++        uint32_t at = h->f.fileSize(), n = piece - at % 512;     // whole sectors after the first
++        if (n > to - at) n = to - at;
++        int e = put(h, zeros, n);
++        if (e) return e;
++    }
++    return h->f.fileSize() < to ? DE_AGAIN : 0;
++}
++
++static int set_size(HostFile *h, uint32_t size)
++{
++    if (!h->write || !can_write(h->slot)) return DE_ACCESS;
++    if (size > h->f.fileSize()) return extend(h, size);
++    Mounted *m = s_m[h->slot];
++    uint32_t had = clusters_in(m, h->f.fileSize());
++    before_change(m);
++    if (!h->f.truncate(size)) return failed(h->slot);
++    took(m, clusters_in(m, size) - had);
++    return 0;
++}
++
++static int close_written(int i, uint32_t stamp)
++{
++    HostFile *h = s_files[i];
++    int e = 0;
++    if (h->write && s_m[h->slot])
++    {
++        Mounted *m = s_m[h->slot];
++        m->dev.r->io_failed = false;
++        if (m->dev.halted) e = DE_WRITE;
++        else
++        {
++            if (stamp) set_stamp(&h->f, T_WRITE | T_ACCESS, stamp);
++            if (!h->f.close() || m->dev.r->io_failed) e = failed(h->slot);
++        }
++    }
++    close_file(i);
++    return e;
++}
++
++static int move(Mounted *m, uint8_t slot, FsFile *src, const char *name)
++{
++    uint16_t date = 0, time = 0, cdate = 0, ctime = 0;
++    src->getModifyDateTime(&date, &time);
++    src->getCreateDateTime(&cdate, &ctime);
++    folder_changed(m);
++    if (!src->rename(&m->dir, name)) return m->dev.r->io_failed || !m->dev.r->usable() ? failed(slot) : DE_ACCESS;
++    // exFAT makes a new entry with no times in it
++    if (date) set_stamp(src, T_WRITE | T_ACCESS, (uint32_t)date << 16 | time);
++    if (cdate) set_stamp(src, T_CREATE, (uint32_t)cdate << 16 | ctime);
++    return m->dev.r->io_failed ? failed(slot) : 0;
++}
++
++// path, a 0, and the new path
++static int rename_to(Mounted *m, uint8_t slot, FsFile *f, uint32_t dir, const char *from, size_t from_len)
++{
++    const char *to = from + from_len + 1;
++    size_t len = strlen(to), last = len;
++    while (last && to[last - 1] != '\\') last--;
++    if (!last || !name_ok(to + last, len - last)) return DE_PATH;
++    if (f->isDir() && len > from_len && to[from_len] == '\\' && same(to, from, from_len)) return DE_ACCESS;    // into itself
++    FsFile src = *f;
++    uint32_t index = src.dirIndex();
++    int e = go_to(m, to, last - 1);
++    if (e) return e;
++    char alias[13];
++    e = find_in(m, &m->dir, to + last, len - last, &m->f, alias, &m->dir_hint);
++    bool itself = !e && m->dir.firstCluster() == dir && m->f.dirIndex() == index;
++    m->f.close();
++    if (!e && !itself) return DE_ACCESS;
++    if (e && e != DE_FILE) return e;
++    before_change(m);
++    // Only the case differs, or the new name is the short one shown for it: by way of a name nothing else has
++    if (itself && (e = move(m, slot, &src, "~USBCARD.TMP"))) return e;
++    e = move(m, slot, &src, to + last);
++    if (src.isDir()) leave_folder(m);
++    return e;
++}
++
++static int change(Mounted *m, uint8_t slot, uint8_t what, uint8_t attr, uint32_t arg, const char *path, size_t len)
++{
++    size_t last = len;
++    while (last && path[last - 1] != '\\') last--;
++    if (!last) return DE_ACCESS;                // the card's root
++    if (!can_write(slot)) return DE_ACCESS;
++    FsFile &f = m->f;
++    char alias[13];
++    int e = go_to(m, path, last - 1);
++    if (!e) e = find_in(m, &m->dir, path + last, len - last, &f, alias, &m->dir_hint);
++    if (what == HF_MKDIR)
++    {
++        if (e != DE_FILE) return e ? e : DE_ACCESS;
++        if (!name_ok(path + last, len - last)) return DE_PATH;
++        before_change(m);
++        f.close();
++        folder_changed(m);
++        if (!f.mkdir(&m->dir, path + last, false)) return m->dev.r->io_failed || !m->dev.r->usable() ? failed(slot) : m->counted && !m->free ? DE_FULL : DE_ACCESS;
++        took(m, 1);
++        if (arg) set_stamp(&f, T_CREATE | T_WRITE | T_ACCESS, arg);
++        return m->dev.r->io_failed ? failed(slot) : 0;
++    }
++    if (e) return e;
++    uint32_t dir = m->dir.firstCluster();
++    bool folder = f.isDir();
++    if (what == HF_ATTR || what == HF_TIME)
++    {
++        if (what == HF_ATTR && open_as(slot, dir, f.dirIndex()) == 2) return DE_SHARE;
++        before_change(m);
++        if (what == HF_ATTR ? !f.attrib(attr & 0x27) : !set_stamp(&f, T_WRITE | T_ACCESS, arg)) return failed(slot);
++        return 0;
++    }
++    if (!folder && open_as(slot, dir, f.dirIndex())) return DE_SHARE;
++    if (what == HF_RENAME) return rename_to(m, slot, &f, dir, path, len);
++    if (folder != (what == HF_RMDIR)) return what == HF_RMDIR ? DE_PATH : DE_ACCESS;
++    before_change(m);
++    uint32_t had = clusters_in(m, f.fileSize());
++    if (folder)
++    {
++        FsFile &g = m->dir;                     // it is found again by its path; the stack is short here
++        g = f;
++        bool ok = g.rmdir();
++        leave_folder(m);
++        f.close();
++        if (!ok) return m->dev.r->io_failed || !m->dev.r->usable() ? failed(slot) : DE_ACCESS;     // not empty
++        took(m, -1);
++        return 0;
++    }
++    if (f.isReadOnly()) return DE_ACCESS;
++    f.close();
++    if (!m->dir.seekSet(m->dir_hint) || !f.openNext(&m->dir, O_RDWR) || !f.remove()) return failed(slot);
++    took(m, -(int32_t)had);
++    folder_changed(m);
++    return 0;
++}
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index 9b64e9da..952b4088 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -299,6 +299,7 @@ __attribute__((weak)) int usb_fs_slots(uint8_t *b, int max) { (void)b; (void)max
+ __attribute__((weak)) int usb_fs_do(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ __attribute__((weak)) int usb_fs_answer(uint8_t *b, int max) { (void)b; (void)max; return -1; }
+ __attribute__((weak)) int usb_fs_read(uint8_t handle, uint8_t *b, int len) { (void)handle; (void)b; (void)len; return -1; }
++__attribute__((weak)) int usb_fs_write(uint8_t handle, const uint8_t *b, int len) { (void)handle; (void)b; (void)len; return -1; }
+ __attribute__((weak)) bool dock_event_pending(void) { return false; }
+ int settings_read(uint8_t *out, int max);
+ int settings_set(const uint8_t *in, int len);
+@@ -503,6 +504,20 @@ int scsiNetworkCommand()
+ 
+ 	case 0x0a:
+ 		// write(6)
++		if ((scsiDev.cdb[1] & 0x1F) == 0x14 && scsiDev.cdb[5] == 0x20)
++		{
++			// USB cards: the next bytes of the open file in CDB[2]
++			int rc = -1;
++			if (size && size <= 16384)
++			{
++				scsiEnterPhase(DATA_OUT);
++				scsiRead(scsiDev.data, size, &parityError);
++				if (!parityError) rc = usb_fs_write(scsiDev.cdb[2], scsiDev.data, size);
++			}
++			scsiDev.status = rc < 0 ? CHECK_CONDITION : GOOD;
++			scsiDev.phase = STATUS;
++			break;
++		}
+ 		scsiEnterPhase(DATA_OUT);
+ 		total = 0;  // bytes taken from the host
+ 
+@@ -667,7 +682,7 @@ int scsiNetworkCommand()
+ 		{
+ 			int rc = -1;
+ 			// sound in larger pieces, for a host whose cost is per command: dock_status byte 55 bit 1
+-			if (size == 0 || size > (scsiDev.cdb[1] == 0x47 ? 4096 : 512))
++			if (size == 0 || size > (scsiDev.cdb[1] == 0x47 ? 4096 : scsiDev.cdb[1] == 0x61 ? 536 : 512))
+ 			{
+ 				scsiDev.status = CHECK_CONDITION;
+ 				scsiDev.phase = STATUS;
+-- 
+2.56.0.windows.4
+

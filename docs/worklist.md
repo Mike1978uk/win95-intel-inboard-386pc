@@ -11,9 +11,9 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ## Running order (12-29)
 
-1. **USB cards** - writing, then Explorer's wait.
+1. **USB cards** - Explorer's wait, then a pull during a write.
 2. **Our 86Box fork** - Mach8 pixel tests and `vm_simon`, then all beds on it.
-3. **Quick bed jobs** - SB Pro Have Disk package, why Microsoft's driver reads faster, `USER.EXE` fault.
+3. **Quick bed jobs** - SB Pro Have Disk package, `USER.EXE` fault.
 4. **Unattended 5160 runs** - Wi-Fi with dock sound, CF card erase and write stalls, DaynaPORT frames per READ.
 5. **One graphics trip** with the owner, before the Mach32 goes in - X45, B2-B5, X50/X51, X18/X31, X30.
 6. **Browser** on screen (owner).
@@ -131,7 +131,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Remote access and files
 
-- [ ] **#50 USB sticks and card readers on the BlueSCSI (owner, 12-27)** - read-only drives N:, O:, P: work (12-29, docs/captures/2026-12-29_usb_drive/). Now: writing, card to card copies, Explorer's wait; then pulls in use, `LASTDRIVE`, DOS driver. -> docs/usb_storage_plan.md
+- [ ] **#50 USB sticks and card readers on the BlueSCSI (owner, 12-27)** - read and write from DOS windows and Explorer (12-29, docs/captures/2026-12-29_usb_write/), published in dist/usbcards/. Now: Explorer's wait on the 256 GB card (owner to put it in); then a pull during a write, FAT cards, card to card copies, `LASTDRIVE`, DOS driver. -> docs/usb_storage_plan.md
 - [ ] **#50 Light 5160 agent over SCSI; phone as keyboard, mouse and gamepad (owner, 12-13)** - done when its CPU cost is measured below the V9x agent's; the phone's page on the Pico feeds it. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 LRDP, lightweight remote desktop (owner, 12-13)** - window structure (~1 KB, on change) drawn in a browser, clicks as control presses; screenshot on request, RLE over SCSI, Pico makes the JPEG. -> docs/bluescsi_remote_ideas_2026_12_13.md
 - [ ] **#50 Files to and from the 5160 over the network (owner, 12-13)** - left, unattended: NetDrive timing, network LUN, CD and floppy images fetched by the Pico, raw media images. -> docs/bluescsi_remote_ideas_2026_12_13.md

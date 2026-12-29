@@ -1,0 +1,677 @@
+From 2dfb8e8754a22e40553ffeb54175b667262ddc12 Mon Sep 17 00:00:00 2001
+From: Inboard Project <comrade@5160.local>
+Date: Tue, 29 Dec 2026 13:50:13 +0000
+Subject: [PATCH 098/101] Offer the files on USB cards to the host
+
+List, open and read files on a mounted card, as blocked DaynaPORT reads
+so host drivers move them in block mode. Read-only. Also log bus resets
+and commands that do not end, for a host that freezes.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ .../BlueSCSI_platform.cpp                     |   2 +
+ lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp     |   1 +
+ lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp  | 415 +++++++++++++++++-
+ lib/SCSI2SD/src/firmware/network.c            |  28 ++
+ lib/SCSI2SD/src/firmware/scsi.c               |   3 +
+ 5 files changed, 439 insertions(+), 10 deletions(-)
+
+diff --git a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+index 24055363..eafd5976 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/BlueSCSI_platform.cpp
+@@ -76,6 +76,7 @@ extern "C" void usb_host_log_poll();
+ extern "C" void usb_pegasus_poll();
+ extern "C" void usb_dock_poll();
+ extern "C" void usb_storage_poll();
++extern "C" void scsi_stall_poll();
+ extern "C" void usb_dock_read_config();
+ static inline bool tud_cdc_connected() { return false; }
+ static inline uint32_t tud_cdc_available() { return 0; }
+@@ -1903,6 +1904,7 @@ void platform_poll()
+     usb_pegasus_poll();
+     usb_dock_poll();
+     usb_storage_poll();
++    scsi_stall_poll();
+ #endif
+     adc_poll();
+ 
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+index e671de4c..3f46987b 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_dock.cpp
+@@ -224,6 +224,7 @@ static sport s_mct, s_wch, s_pl;
+ static volatile bool s_dock_event;
+ // Set when something the 5160's tray shows changes (state_watch), so it reads the status only then.
+ static volatile bool s_state_event;
++void usb_state_changed(void) { s_state_event = true; }
+ // Header byte 2 bits for the next empty READ reply (network.h DAYNAPORT_DOCK_EVENT, _STATE_EVENT)
+ extern "C" uint8_t dock_event_take(void)
+ {
+diff --git a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+index 1ea89744..a9548e95 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/usb_storage.cpp
+@@ -1,5 +1,5 @@
+ // USB sticks and card readers on the dock port (BLUESCSI_USB_HOST): mounts the first volume of every
+-// slot that holds a card, read-only, and logs its name, size and root folder. Not yet offered to the 5160.
++// slot that holds a card, read-only, and answers the host's file commands (network.c).
+ //
+ // Memory is taken when a card is mounted and given back when it goes.
+ 
+@@ -23,6 +23,7 @@ extern "C" {
+ }
+ 
+ extern mutex_t __usb_mutex;
++void usb_state_changed(void);    // usb_dock.cpp: tells the host to ask for the slots again
+ 
+ #define READ_WAIT_US 1500000
+ #define FIRST_WAIT_MS 5000  // a card's first read may be slow, and the dock's own
+@@ -166,6 +167,11 @@ static bool ready_done(uint8_t a, tuh_msc_complete_data_t const *d)
+     return true;
+ }
+ 
++#define AHEAD 8             // sectors
++static uint8_t *s_ahead;     // held while any card is mounted
++static uint8_t s_ahead_unit;
++static uint32_t s_ahead_at, s_ahead_n;
++
+ class UsbStick : public FsBlockDeviceInterface
+ {
+ public:
+@@ -184,19 +190,44 @@ public:
+         return send(daddr, unit, cdb, sizeof(cdb), dst, ns * 512, read_done);
+     }
+     bool isBusy() override { return false; }
+-    bool readSector(uint32_t sector, uint8_t *dst) override { return readSectors(sector, dst, 1); }
++    // Folders and allocation tables are read a sector at a time, each a USB round trip of a millisecond or more
++    bool readSector(uint32_t sector, uint8_t *dst) override
++    {
++        if (!s_ahead) return readSectors(sector, dst, 1);
++        if (s_ahead_unit != unit || sector < s_ahead_at || sector - s_ahead_at >= s_ahead_n)
++        {
++            uint32_t n = s_units[unit].blocks - sector;
++            if (sector >= s_units[unit].blocks) return false;
++            if (n > AHEAD) n = AHEAD;
++            s_ahead_n = 0;
++            if (!readSectors(sector, s_ahead, n)) return n > 1 && readSectors(sector, dst, 1);
++            s_ahead_unit = unit;
++            s_ahead_at = sector;
++            s_ahead_n = n;
++        }
++        memcpy(dst, s_ahead + (sector - s_ahead_at) * 512, 512);
++        return true;
++    }
+     bool readSectors(uint32_t sector, uint8_t *dst, size_t ns) override
+     {
+         if (!daddr || s_daddr != daddr || s_dead || s_stuck || !ns || ns > 127) return false;
+-        // Inside the USB task the read could never finish
+-        if (!mutex_try_enter(&__usb_mutex, NULL)) return false;
+-        bool sent = start_read(sector, dst, ns);
++        // Inside the USB task the read could never finish, so the wait for the mutex has an end
++        if (!mutex_enter_timeout_ms(&__usb_mutex, 20)) return false;
+         uint32_t start = time_us_32();
++        // The reader takes one command at a time, and a slot may be being asked for its card
++        while ((s_probing || (s_first >= 0 && !s_done)) && s_daddr == daddr && time_us_32() - start < READ_WAIT_US)
++            tuh_task();
++        if (s_probing || (s_first >= 0 && !s_done) || s_daddr != daddr) { mutex_exit(&__usb_mutex); return false; }
++        bool first_ok = s_ok;   // another slot's first read, ended and not yet looked at
++        bool sent = start_read(sector, dst, ns);
++        start = time_us_32();
+         while (sent && !s_done && s_daddr == daddr && time_us_32() - start < READ_WAIT_US)
+             tuh_task();
+         if (sent && !s_done && s_daddr == daddr) give_up(daddr);
++        bool ok = sent && s_done && s_ok;
++        if (s_first >= 0) { s_done = true; s_ok = first_ok; }
+         mutex_exit(&__usb_mutex);
+-        return sent && s_done && s_ok;
++        return ok;
+     }
+     uint32_t sectorCount() override { return s_units[unit].blocks; }
+     bool syncDevice() override { return true; }
+@@ -204,6 +235,7 @@ public:
+     bool writeSectors(uint32_t, const uint8_t *, size_t) override { return false; }
+ };
+ 
++#define HOST_PATH 264
+ struct Mounted
+ {
+     UsbStick dev;
+@@ -212,8 +244,14 @@ struct Mounted
+     uint8_t sec[512];
+     char name[64];
+     uint8_t listed;
++    uint8_t type;
++    char label[12];
++    FsFile dir;             // the folder used last, and its path
++    char dir_path[HOST_PATH];
++    uint32_t dir_hint;      // where in it the last name was found
+ };
+ static Mounted *s_m[UNITS];
++static uint16_t s_gen[UNITS];   // counts the cards a slot has held
+ static bool s_tried[UNITS];     // this card has been looked at, whether or not it mounted
+ 
+ static uint16_t le16(const uint8_t *p) { return p[0] | p[1] << 8; }
+@@ -282,13 +320,20 @@ static void read_label(Mounted *m, char out[12])
+     }
+ }
+ 
++static void close_all(uint8_t unit);
++
+ static void unmount(uint8_t unit)
+ {
+     Mounted *m = s_m[unit];
+-    s_m[unit] = NULL;
+     if (!m) return;
++    close_all(unit);
++    s_m[unit] = NULL;
+     m->~Mounted();
+     free(m);
++    s_ahead_n = 0;
++    for (int i = 0; i < UNITS; i++) if (s_m[i]) return;
++    free(s_ahead);
++    s_ahead = NULL;
+ }
+ 
+ // The first read is not waited for: the slot is mounted when it has ended
+@@ -303,6 +348,10 @@ static void first_read(uint8_t unit)
+     m->dev.daddr = s_daddr;
+     m->dev.unit = unit;
+     m->listed = 0;
++    m->type = 0;
++    m->dir_path[0] = 0;
++    if (!s_ahead) s_ahead = (uint8_t *)malloc(AHEAD * 512);    // slower without
++    s_ahead_n = 0;
+     if (!mutex_try_enter(&__usb_mutex, NULL)) { unmount(unit); s_tried[unit] = false; return; }
+     s_first_ms = to_ms_since_boot(get_absolute_time());
+     s_first = m->dev.start_read(0, m->sec, 1) ? unit : -1;
+@@ -321,12 +370,14 @@ static void mount(uint8_t unit)
+         unmount(unit);
+         return;
+     }
+-    char label[12];
++    char *label = m->label;
+     read_label(m, label);
+     int type = m->vol.fatType();
+     slog("USB slot %d: \"%s\", %s, %lu KB clusters, holds %u bytes of memory", unit, label,
+          type == FAT_TYPE_EXFAT ? "exFAT" : type == 32 ? "FAT32" : type == 16 ? "FAT16" : "FAT12", (unsigned long)(m->vol.sectorsPerCluster() / 2), (unsigned)sizeof(Mounted));
+     if (!m->root.openRoot(&m->vol)) slog("USB slot %d: root folder did not open", unit);
++    else if (m->dir.openRoot(&m->vol)) { m->type = type; s_gen[unit]++; }
++    usb_state_changed();
+ }
+ 
+ // One name a call: each costs a few reads, and the SCSI bus waits meanwhile
+@@ -334,6 +385,7 @@ static bool list_next(uint8_t unit)
+ {
+     Mounted *m = s_m[unit];
+     if (!m || m->listed >= ROOT_LOGGED || !m->root.isOpen()) return false;
++    m->f.close();
+     if (!m->f.openNext(&m->root, O_RDONLY))
+     {
+         slog("USB slot %d: %d name(s) in the root folder", unit, m->listed);
+@@ -349,6 +401,321 @@ static bool list_next(uint8_t unit)
+     return true;
+ }
+ 
++// ---- The host's file commands --------------------------------------------------------------------
++//
++// The host sends a request (1C 61) and fetches the answer (08 12); file data comes by itself (08 13), and so do
++// the slots (08 10). These reads are 08 what handle length length 20, whole 128-byte blocks.
++// Request:  0 what (HF_*), 1 slot, 2 handle, 3 0, 4 argument (32 bits), 8 path, 0-terminated, "\\A\\B" or "".
++// Answer:   0 DOS error (16 bits), 2 bytes in all (16), 4 handle, 5 bit 0: the folder ends here, 6 entries (16),
++//           8 entries.
++// Entry:    0 its length (16), 2 attributes, 3 name length, 4 size (64), 12 time, 14 date, 16 place of the next
++//           entry in the folder (32), 20 8.3 name (13), 33 name, 0-terminated.
++// Numbers are little-endian. Every answer is as long as the host asked for: its card takes whole blocks.
++
++enum { HF_STAT = 1, HF_OPEN, HF_CLOSE, HF_SEEK, HF_LIST, HF_NAMES };
++enum { DE_FUNCTION = 1, DE_FILE = 2, DE_PATH = 3, DE_HANDLES = 4, DE_ACCESS = 5, DE_HANDLE = 6, DE_MEMORY = 8, DE_NOT_READY = 21 };
++
++#define ANSWER 2048
++#define LIST_US 30000           // the SCSI bus is held while a folder is read: go on in the next command
++#define HANDLES 16
++
++struct HostFile { FsFile f; uint8_t slot, id; };
++static HostFile *s_files[HANDLES];
++static uint8_t s_file_serial;
++static uint8_t *s_answer;       // from a request until it is fetched
++static uint16_t s_answer_len;
++
++static void put16(uint8_t *p, uint32_t v) { p[0] = v; p[1] = v >> 8; }
++static void put32(uint8_t *p, uint32_t v) { put16(p, v); put16(p + 2, v >> 16); }
++static char up(char c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
++
++static bool same(const char *a, const char *b, size_t n)
++{
++    for (; n; n--, a++, b++) if (!*b || up(*a) != up(*b)) return false;
++    return !*b;
++}
++
++static void close_file(int i)
++{
++    if (!s_files[i]) return;
++    s_files[i]->~HostFile();
++    free(s_files[i]);
++    s_files[i] = NULL;
++}
++
++static void close_all(uint8_t unit)
++{
++    for (int i = 0; i < HANDLES; i++) if (s_files[i] && s_files[i]->slot == unit) close_file(i);
++}
++
++static HostFile *file_of(uint8_t handle)
++{
++    HostFile *h = s_files[handle & 15];
++    return h && h->id == handle ? h : NULL;
++}
++
++static bool plain(char c)
++{
++    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || (c && strchr("_-~!#$%&'()@^`{}", c));
++}
++
++// The 8.3 name. A name that is not one already gets its place in the folder instead of a counter: the same
++// each time on a card that is only read, and found again without a search. exFAT stores no short names.
++static bool short_name(const char *name, uint32_t index, char out[13])
++{
++    const char *dot = strrchr(name, '.');
++    size_t len = strlen(name), base = dot && dot != name ? (size_t)(dot - name) : len;
++    size_t ext = base < len ? len - base - 1 : 0;
++    bool ok = base && base <= 8 && ext <= 3 && (ext || base == len);
++    for (size_t i = 0; ok && i < len; i++) if (i != base && !plain(name[i])) ok = false;
++    size_t n = 0;
++    if (ok) { for (; n < len; n++) out[n] = up(name[n]); out[n] = 0; return true; }
++    int digits = index > 0xFFFF ? 5 : 4;
++    for (size_t i = 0; i < base && n < (size_t)(7 - digits); i++) if (plain(name[i])) out[n++] = up(name[i]);
++    n += snprintf(out + n, 13 - n, "~%0*lX", digits, (unsigned long)(index & 0xFFFFF));
++    if (ext)
++    {
++        size_t dot_at = n;
++        out[n++] = '.';
++        for (size_t i = base + 1; i < len && n < dot_at + 4; i++) if (plain(name[i])) out[n++] = up(name[i]);
++        if (n == dot_at + 1) n--;
++    }
++    out[n] = 0;
++    return false;
++}
++
++static char s_name[256];
++
++// The name of an open entry. SdFat gives '?' for a character it cannot show; such a name goes by its 8.3 one.
++static void names_of(FsFile *f, char alias[13])
++{
++    if (!f->getName(s_name, sizeof(s_name))) s_name[0] = 0;
++    bool lost = !s_name[0] || strchr(s_name, '?');
++    short_name(s_name, f->dirIndex(), alias);
++    if (lost) strcpy(s_name, alias);
++}
++
++// Finds a name in the folder, starting where the last one was found: programs ask for the same few again and again
++static int find_in(Mounted *m, FsFile *dir, const char *name, size_t len, FsFile *f, char alias[13], uint32_t *hint)
++{
++    uint32_t from = *hint;
++    f->close();
++    for (int pass = 0; pass < 2; pass++)
++    {
++        if (pass && !from) break;
++        if (!dir->seekSet(pass ? 0 : from)) { from = 0; if (!dir->seekSet(0)) return DE_NOT_READY; }
++        for (;;)
++        {
++            uint32_t at = dir->curPosition();
++            if (pass && at >= from) break;
++            if (!f->openNext(dir, O_RDONLY)) break;
++            names_of(f, alias);
++            if (same(name, s_name, len) || same(name, alias, len)) { *hint = at; return 0; }
++            f->close();
++        }
++        if (m->dev.daddr != s_daddr || s_stuck || s_dead || dir->getError()) return DE_NOT_READY;
++    }
++    return DE_FILE;
++}
++
++// Makes m->dir the folder at path (len bytes)
++static int go_to(Mounted *m, const char *path, size_t len)
++{
++    if (len == strlen(m->dir_path) && same(path, m->dir_path, len) && m->dir.isOpen()) return 0;
++    m->dir.close();
++    m->dir_path[0] = 0;
++    m->dir_hint = 0;
++    if (!m->dir.openRoot(&m->vol)) return DE_NOT_READY;
++    for (size_t at = 0; at < len;)
++    {
++        const char *name = path + at + 1;
++        size_t n = 0;
++        while (at + 1 + n < len && name[n] != '\\') n++;
++        FsFile &f = m->f;       // the stack is short here
++        char alias[13];
++        uint32_t hint = 0;
++        int e = find_in(m, &m->dir, name, n, &f, alias, &hint);
++        if (!e && !f.isDir()) e = DE_FILE;
++        if (e)
++        {
++            m->dir.openRoot(&m->vol);
++            return e == DE_FILE ? DE_PATH : e;
++        }
++        m->dir = f;
++        at += 1 + n;
++    }
++    memcpy(m->dir_path, path, len);
++    m->dir_path[len] = 0;
++    return 0;
++}
++
++// Adds an entry to the answer; false if there is no room for it
++static bool add_entry(FsFile *f, const char *alias, uint32_t next)
++{
++    size_t n = strlen(s_name), len = (33 + n + 1 + 3) & ~3u;
++    if (s_answer_len + len > ANSWER) return false;
++    uint8_t *e = s_answer + s_answer_len;
++    uint64_t size = f->isDir() ? 0 : f->fileSize();
++    uint16_t date = 0, time = 0;
++    f->getModifyDateTime(&date, &time);
++    memset(e, 0, len);
++    put16(e, len);
++    e[2] = (f->attrib() & 0x27) | (f->isDir() ? 0x10 : 0);
++    e[3] = n;
++    put32(e + 4, size);
++    put32(e + 8, size >> 32);
++    put16(e + 12, time);
++    put16(e + 14, date);
++    put32(e + 16, next);
++    strcpy((char *)e + 20, alias);
++    memcpy(e + 33, s_name, n);
++    s_answer_len += len;
++    put16(s_answer + 6, le16(s_answer + 6) + 1);
++    return true;
++}
++
++static int list(Mounted *m, uint32_t from)
++{
++    FsFile &f = m->f;
++    char alias[13];
++    f.close();
++    if (!m->dir.seekSet((uint64_t)from * 32)) return DE_NOT_READY;
++    uint32_t start = time_us_32();
++    while (f.openNext(&m->dir, O_RDONLY))
++    {
++        names_of(&f, alias);
++        if (!add_entry(&f, alias, m->dir.curPosition() / 32)) return 0;
++        f.close();
++        if (time_us_32() - start > LIST_US) return 0;
++    }
++    if (m->dev.daddr != s_daddr || s_stuck || s_dead || m->dir.getError()) return DE_NOT_READY;
++    s_answer[5] = 1;
++    return 0;
++}
++
++static int open_file(Mounted *m, uint8_t slot, FsFile *f)
++{
++    if (f->isDir() || f->fileSize() >> 32) return DE_ACCESS;
++    int i = 0;
++    while (i < HANDLES && s_files[i]) i++;
++    if (i == HANDLES) return DE_HANDLES;
++    void *p = malloc(sizeof(HostFile));
++    if (!p) return DE_MEMORY;
++    HostFile *h = s_files[i] = new (p) HostFile;
++    h->f = *f;
++    h->slot = slot;
++    h->id = s_answer[4] = (uint8_t)(++s_file_serial << 4 | i);
++    return 0;
++}
++
++static int host_do(const uint8_t *b, const char *path, size_t len)
++{
++    uint8_t what = b[0], slot = b[1];
++    uint32_t arg = le32(b + 4);
++    if (what == HF_CLOSE || what == HF_SEEK)
++    {
++        HostFile *h = file_of(b[2]);
++        if (!h) return DE_HANDLE;
++        if (what == HF_CLOSE) { close_file(b[2] & 15); return 0; }
++        return h->f.seekSet(arg) ? 0 : DE_NOT_READY;
++    }
++    if (slot >= UNITS || !s_m[slot] || !s_m[slot]->type) return DE_NOT_READY;
++    Mounted *m = s_m[slot];
++    if (what == HF_LIST)
++    {
++        int e = go_to(m, path, len);
++        return e ? e : list(m, arg);
++    }
++    if (what == HF_NAMES)
++    {
++        // One entry for each name on the way
++        for (size_t at = 0; at < len;)
++        {
++            size_t end = at + 1;
++            while (end < len && path[end] != '\\') end++;
++            FsFile &f = m->f;
++            char alias[13];
++            int e = go_to(m, path, at);
++            if (!e) e = find_in(m, &m->dir, path + at + 1, end - at - 1, &f, alias, &m->dir_hint);
++            if (e) return e == DE_FILE && end < len ? DE_PATH : e;
++            if (!add_entry(&f, alias, 0)) return DE_PATH;
++            at = end;
++        }
++        return 0;
++    }
++    if (what != HF_STAT && what != HF_OPEN) return DE_FUNCTION;
++    size_t last = len;
++    while (last && path[last - 1] != '\\') last--;
++    FsFile &f = m->f;
++    char alias[13] = "";
++    if (!last)
++    {
++        s_name[0] = 0;
++        return add_entry(&m->root, alias, 0) ? (what == HF_OPEN ? DE_ACCESS : 0) : DE_MEMORY;
++    }
++    int e = go_to(m, path, last - 1);
++    if (!e) e = find_in(m, &m->dir, path + last, len - last, &f, alias, &m->dir_hint);
++    if (e) return e;
++    add_entry(&f, alias, 0);
++    return what == HF_OPEN ? open_file(m, slot, &f) : 0;
++}
++
++extern "C" int usb_fs_do(const uint8_t *b, int len)
++{
++    if (len < 9 || len > 8 + HOST_PATH) return -1;
++    size_t n = strnlen((const char *)b + 8, len - 8);
++    if (n == (size_t)len - 8 || (n && b[8] != '\\')) return -1;
++    if (!s_answer && !(s_answer = (uint8_t *)malloc(ANSWER))) return -1;
++    memset(s_answer, 0, 8);
++    s_answer_len = 8;
++    int e = host_do(b, (const char *)b + 8, n);
++    put16(s_answer, e);
++    put16(s_answer + 2, s_answer_len);
++    return 0;
++}
++
++extern "C" int usb_fs_answer(uint8_t *b, int max)
++{
++    if (!s_answer) return -1;
++    memset(b, 0, max);
++    memcpy(b, s_answer, s_answer_len < max ? s_answer_len : max);
++    free(s_answer);
++    s_answer = NULL;
++    return max;
++}
++
++// The next bytes of an open file, filled up with zeros past its end
++extern "C" int usb_fs_read(uint8_t handle, uint8_t *b, int len)
++{
++    HostFile *h = file_of(handle);
++    if (!h) return -1;
++    int n = h->f.read(b, len);
++    if (n < 0 || (n < len && h->f.curPosition() < h->f.fileSize())) return -1;
++    memset(b + n, 0, len - n);
++    return len;
++}
++
++// 32 bytes a slot: 0 state (0 empty, 1 ready, 2 a card that cannot be read, 3 being looked at), 1 bit 0 read-only,
++// 2 cards seen (16), 4 FAT bits (64 exFAT), 8 name (12), 20 cluster bytes, 24 clusters, 28 free clusters (all ones: not known)
++extern "C" int usb_fs_slots(uint8_t *b, int max)
++{
++    memset(b, 0, max);
++    for (int i = 0; i < UNITS && (i + 1) * 32 <= max; i++, b += 32)
++    {
++        Mounted *m = s_m[i];
++        put16(b + 2, s_gen[i]);
++        b[1] = 1;
++        b[0] = m && m->type ? 1 : m || (s_units[i].present && !s_tried[i]) ? 3 : s_units[i].present ? 2 : 0;
++        if (b[0] != 1) continue;
++        b[4] = m->type;
++        memcpy(b + 8, m->label, 12);
++        put32(b + 20, (uint32_t)m->vol.bytesPerCluster());
++        put32(b + 24, m->vol.clusterCount());
++        put32(b + 28, 0xFFFFFFFF);
++    }
++    return max;
++}
++
+ static void forget_all()
+ {
+     for (int i = 0; i < UNITS; i++) { unmount(i); s_tried[i] = false; }
+@@ -358,6 +725,34 @@ static void forget_all()
+     s_first = -1;
+ }
+ 
++// For a host that freezes: the log outlives its power switch when the dock feeds the BlueSCSI. Records a command
++// that does not end, and bus resets.
++#define STALL_MS 3000
++extern "C" volatile uint32_t g_scsi_resets;
++extern "C" void scsi_stall_poll()
++{
++    static uint32_t since, resets;
++    static bool said;
++    uint32_t now = to_ms_since_boot(get_absolute_time());
++    if (g_scsi_resets != resets)
++    {
++        resets = g_scsi_resets;
++        slog("SCSI: bus reset %lu", (unsigned long)resets);
++    }
++    if (scsiDev.phase == BUS_FREE || scsiDev.phase == BUS_BUSY)
++    {
++        if (said) slog("SCSI: the command ended after %lu ms", (unsigned long)(now - since));
++        said = false;
++        since = now;
++    }
++    else if (!said && now - since > STALL_MS)
++    {
++        said = true;
++        slog("SCSI: command %02X %02X %02X %02X %02X %02X not ended after %d ms, phase %d, %lu of %lu bytes", scsiDev.cdb[0], scsiDev.cdb[1],
++             scsiDev.cdb[2], scsiDev.cdb[3], scsiDev.cdb[4], scsiDev.cdb[5], STALL_MS, (int)scsiDev.phase, (unsigned long)scsiDev.dataPtr, (unsigned long)scsiDev.dataLen);
++    }
++}
++
+ extern "C" void usb_storage_poll()
+ {
+     static uint8_t known;
+@@ -366,7 +761,7 @@ extern "C" void usb_storage_poll()
+     uint32_t now = to_ms_since_boot(get_absolute_time());
+     if (known != s_daddr)
+     {
+-        if (known) forget_all();
++        if (known) { forget_all(); usb_state_changed(); }
+         known = s_daddr;
+         s_unit = UNITS;
+         if (known) slog("USB storage: %d slot(s)", tuh_msc_get_maxlun(known));
+@@ -405,7 +800,7 @@ extern "C" void usb_storage_poll()
+     uint8_t units = tuh_msc_get_maxlun(known);
+     for (uint8_t i = 0; i < units && i < UNITS; i++)
+     {
+-        if (!s_units[i].present && s_tried[i]) { slog("USB slot %d: card out", i); unmount(i); s_tried[i] = false; }
++        if (!s_units[i].present && s_tried[i]) { slog("USB slot %d: card out", i); unmount(i); s_tried[i] = false; usb_state_changed(); }
+         if (s_units[i].present && !s_tried[i]) { s_tried[i] = true; first_read(i); return; }
+         if (list_next(i)) return;
+         if (s_units[i].why != s_units[i].said)
+diff --git a/lib/SCSI2SD/src/firmware/network.c b/lib/SCSI2SD/src/firmware/network.c
+index f2cbce8d..9b64e9da 100644
+--- a/lib/SCSI2SD/src/firmware/network.c
++++ b/lib/SCSI2SD/src/firmware/network.c
+@@ -294,6 +294,11 @@ __attribute__((weak)) int dock_print_write(const uint8_t *b, int len) { (void)b;
+ __attribute__((weak)) int dock_sound_write(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ __attribute__((weak)) int dock_sound_format(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ __attribute__((weak)) uint8_t dock_event_take(void) { return 0; }
++// Cards in a USB reader (usb_storage.cpp)
++__attribute__((weak)) int usb_fs_slots(uint8_t *b, int max) { (void)b; (void)max; return -1; }
++__attribute__((weak)) int usb_fs_do(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
++__attribute__((weak)) int usb_fs_answer(uint8_t *b, int max) { (void)b; (void)max; return -1; }
++__attribute__((weak)) int usb_fs_read(uint8_t handle, uint8_t *b, int len) { (void)handle; (void)b; (void)len; return -1; }
+ __attribute__((weak)) bool dock_event_pending(void) { return false; }
+ int settings_read(uint8_t *out, int max);
+ int settings_set(const uint8_t *in, int len);
+@@ -301,6 +306,20 @@ __attribute__((weak)) int bt_host_status(uint8_t *out, int max) { (void)out; (vo
+ __attribute__((weak)) int bt_host_do(const uint8_t *b, int len) { (void)b; (void)len; return -1; }
+ void platform_reset_mcu(void);
+ 
++// USB cards: CDB[1] 0x10 the slots, 0x12 the answer to a request, 0x13 the next bytes of the open file in CDB[2]
++static void usb_fs_command(uint32_t size)
++{
++	int n = -1;
++	uint8_t what = scsiDev.cdb[1] & 0x1F;
++	if (size && size <= 16384)
++		n = what == 0x10 ? usb_fs_slots(scsiDev.data, size)
++			: what == 0x12 ? usb_fs_answer(scsiDev.data, size)
++			: what == 0x13 ? usb_fs_read(scsiDev.cdb[2], scsiDev.data, size) : -1;
++	scsiDev.status = n < 0 ? CHECK_CONDITION : GOOD;
++	scsiDev.dataLen = n < 0 ? 0 : n;
++	scsiDev.phase = n < 0 ? STATUS : DATA_IN;
++}
++
+ int scsiNetworkCommand()
+ {
+ 	int parityError, done, idx, total;
+@@ -322,6 +341,13 @@ int scsiNetworkCommand()
+ 		// part-way never reaches the host). Packets go back to back up to the
+ 		// allocation length, and the Mac timing delays are skipped.
+ 		int blocked = (scsiDev.cdb[5] & 0x20) != 0;
++		// A blocked read with a sub-command in CDB[1], which a network read leaves 0: host drivers
++		// already take blocked reads in block mode, and a vendor opcode a byte at a time
++		if (blocked && (scsiDev.cdb[1] & 0x1F))
++		{
++			usb_fs_command(size);
++			break;
++		}
+ 		uint32_t slot = blocked
+ 			? (DAYNAPORT_SCSI_PACKET_MAX + 6 + DAYNAPORT_BLOCK - 1) & ~(DAYNAPORT_BLOCK - 1)
+ 			: DAYNAPORT_SCSI_PACKET_MAX + 6;
+@@ -637,6 +663,7 @@ int scsiNetworkCommand()
+ 		case 0x46: // dock parallel: print data, taken whole or refused
+ 		case 0x47: // dock sound: data in the set format, taken whole or refused
+ 		case 0x48: // dock sound: format, 4 bytes
++		case 0x61: // USB cards: a request, its answer comes by a blocked read (usb_fs_command)
+ 		{
+ 			int rc = -1;
+ 			// sound in larger pieces, for a host whose cost is per command: dock_status byte 55 bit 1
+@@ -652,6 +679,7 @@ int scsiNetworkCommand()
+ 			else if (scsiDev.cdb[1] == 0x42) rc = dock_serial_write(scsiDev.cdb[2], scsiDev.data, size) == (int)size ? 0 : -1;
+ 			else if (scsiDev.cdb[1] == 0x46) rc = dock_print_write(scsiDev.data, size);
+ 			else if (scsiDev.cdb[1] == 0x47) rc = dock_sound_write(scsiDev.data, size);
++			else if (scsiDev.cdb[1] == 0x61) rc = usb_fs_do(scsiDev.data, size);
+ 			else if (scsiDev.cdb[1] == 0x48) rc = dock_sound_format(scsiDev.data, size);
+ 			else if (size >= 2) rc = dock_par_set(scsiDev.data[0], scsiDev.data[1]);
+ 			scsiDev.status = rc < 0 ? CHECK_CONDITION : GOOD;
+diff --git a/lib/SCSI2SD/src/firmware/scsi.c b/lib/SCSI2SD/src/firmware/scsi.c
+index 08efb81a..8c1c8728 100755
+--- a/lib/SCSI2SD/src/firmware/scsi.c
++++ b/lib/SCSI2SD/src/firmware/scsi.c
+@@ -61,6 +61,8 @@ uint8_t g_scsi_busFreeDelayUs = 0;
+ 
+ static void enter_SelectionPhase(void);
+ static void process_SelectionPhase(void);
++
++volatile uint32_t g_scsi_resets;	// for the log (usb_storage.cpp, scsi_stall_poll)
+ STATIC_TESTABLE void enter_MessageIn(uint8_t message);
+ STATIC_TESTABLE void enter_Status(uint8_t status);
+ STATIC_TESTABLE void enter_DataIn(int len);
+@@ -873,6 +875,7 @@ static void scsiReset()
+ 	scsiDev.phase = BUS_FREE;
+ 	scsiDev.atnFlag = 0;
+ 	scsiDev.resetFlag = 0;
++	g_scsi_resets++;
+ 	scsiDev.selFlag = 0;
+ 	scsiDev.lun = -1;
+ 	scsiDev.compatMode = COMPAT_UNKNOWN;
+-- 
+2.56.0.windows.4
+

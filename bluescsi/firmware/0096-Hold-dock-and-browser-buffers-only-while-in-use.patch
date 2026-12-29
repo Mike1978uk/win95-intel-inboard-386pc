@@ -1,7 +1,7 @@
 From c38e005d94843a04e69c5784476b1d0b7cdcb32f Mon Sep 17 00:00:00 2001
 From: Inboard Project <comrade@5160.local>
 Date: Tue, 29 Dec 2026 12:40:10 +0000
-Subject: [PATCH 96/97] Hold dock and browser buffers only while in use
+Subject: [PATCH 096/101] Hold dock and browser buffers only while in use
 
 The dock and sound buffers and the browser's sessions took fixed RAM
 whether used or not. They are now allocated at first use and freed.
