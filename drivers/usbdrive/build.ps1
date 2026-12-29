@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) { throw "gcc failed ($LASTEXITCODE)" }
 if ($LASTEXITCODE -ne 0) { throw "objcopy failed ($LASTEXITCODE)" }
 # USBDRV.DEF has no segment for .bss, so every static must have an initialiser.
 if (& objdump.exe -h usbdrv.obj | Select-String '\.bss +(?!00000000)[0-9a-f]{8}') { throw 'uninitialised data in usbdrv.c' }
-$env:INCLUDE = "$DDK\INC32"
+$env:INCLUDE = "$DDK\INC32;$DDK\BLOCK\INC"
 & "$DDK\MASM611C\ML.EXE" -coff -DBLD_COFF -DIS_32 -nologo -W2 -c -Cx -DMASM6 -DDEBLEVEL=0 -FoUSBDRVA.obj USBDRV.ASM
 if ($LASTEXITCODE -ne 0) { throw "ML failed ($LASTEXITCODE)" }
 & "$DDK\MSVC20\LINK.EXE" /VXD /NOD /MAP:USBDRV.MAP /OUT:USBDRV.VXD /DEF:USBDRV.DEF USBDRVA.obj usbdrv.obj

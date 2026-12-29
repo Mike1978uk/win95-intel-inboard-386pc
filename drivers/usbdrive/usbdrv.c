@@ -1,6 +1,9 @@
-/* USBDRV: a read-only Windows 95 drive whose files come from outside the PC.
- * This build answers from a fixed table, to learn what Windows asks of such a drive
- * and whether a letter can come and go while it runs.
+/* USBDRV: the cards in a USB reader on the BlueSCSI, as read-only Windows 95 drives.
+ *
+ * The BlueSCSI reads the card and finds the files; this driver passes on what Windows asks and
+ * keeps nothing about the card but its name and size. Files cross the bus only when they are read.
+ * The commands are described in the firmware's usb_storage.cpp and go through
+ * DAYNAIOS. All memory but this file's own is held only while a card has a letter.
  *
  * It registers with IFSMgr as a network file system, the only kind that needs no disk
  * underneath. The request structures follow Microsoft's Windows 95 DDK (IFS.H); how to
@@ -23,8 +26,6 @@ typedef unsigned long long u64;
     type name args
 
 SERVICE(u32, IFSMgr_RegisterNet, 0x400002, (void *connect, u32 version, u32 net));
-SERVICE(void *, IFSMgr_GetHeap, 0x40000D, (u32 bytes));
-SERVICE(void, IFSMgr_RetHeap, 0x40000E, (void *));
 SERVICE(u32, IFSMgr_UseAdd, 0x40002A, (void *ir, u32 provider, void *info));
 SERVICE(u32, IFSMgr_UseDel, 0x40002B, (void *ir, u32 provider, void *info));
 SERVICE(u64, IFSMgr_DosToWin32Time, 0x400039, (u32 dostime));
@@ -34,7 +35,7 @@ SERVICE(u32, IFSMgr_MetaMatch, 0x40003D, (const u16 *pattern, const u16 *name, u
 #define IFSMGR_VERSION  0x22
 
 enum {
-    E_FUNCTION = 1, E_FILE = 2, E_PATH = 3, E_ACCESS = 5, E_MEMORY = 8, E_MORE = 18,
+    E_FUNCTION = 1, E_FILE = 2, E_PATH = 3, E_ACCESS = 5, E_HANDLE = 6, E_MEMORY = 8, E_MORE = 18,
     E_NOT_READY = 21, E_SEEK = 25, E_NOT_SUPPORTED = 50, E_NETPATH = 53, E_DEVTYPE = 66, E_PARAMETER = 87
 };
 
@@ -81,47 +82,40 @@ struct file_info {
     u32 attr; u64 created, accessed, written; u32 serial, size_high, size_low, links, index_high, index_low;
 };
 struct search {
-    u8 drive, pattern[11], include; u16 next, dir, spare, ifsmgr;
+    u8 drive, pattern[11], include; u16 next, id, spare, ifsmgr;
     u8 attr; u16 time, date; u32 bytes; char name[13];
 };
 struct dioc { u32 internal1, vm, internal2, code; void *in; u32 in_len; void *out; u32 out_len, *returned; };
 #pragma pack(pop)
 _Static_assert(sizeof(struct search) == 43, "DOS search block");
 
-/* ---- the pretend card ---------------------------------------------------- */
+/* ---- services with register arguments (USBDRV.ASM) ------------------------ */
 
-extern const u8 test_exe[], test_exe_end[];
-asm(".data\n.globl _test_exe, _test_exe_end\n_test_exe:\n\t.incbin \"UDTEST.EXE\"\n_test_exe_end:\n\t.byte 0\n");
+void *heap_get(u32 bytes);              /* locked, zeroed */
+void  heap_free(void *);
+u32   sem_create(u32 tokens);
+void  sem_wait(u32 sem);
+void  sem_signal(u32 sem);
+u32   ios_api(void);                    /* DAYNAIOS's table, or 0 */
+const u8 *ios_next(u32 api, const u8 *dcb);
+int   is_blue(const u8 *dcb);           /* its INQUIRY vendor is "Dayna" */
+u32   ios_open(u32 api, const u8 *dcb);
+void  ios_close(u32 api, const u8 *dcb);
+u32   ios_submit(u32 api, void *req);
 
-struct entry { int parent; u8 attr; u32 size, size_high; const char *name, *alias; const u8 *bytes; };
-
-static const char readme[] = "This file comes from USBDRV.VXD, not from a disk.\r\n";
-
-#define ROOT    0
-#define PATTERN 0       /* no bytes: contents are made from the position */
-#define EXE     5
-static struct entry card[] = {
-    { -1, A_DIR,      0,                 0, "",                                   "",             PATTERN },
-    { 0,  A_READONLY, sizeof readme - 1, 0, "README.TXT",                         "README.TXT",   (const u8 *)readme },
-    { 0,  A_READONLY, 100000,            0, "A long file name, for testing.bin",  "ALONGF~1.BIN", PATTERN },
-    { 0,  A_DIR,      0,                 0, "Holiday pictures",                   "HOLIDA~1",     PATTERN },
-    { 0,  A_READONLY, 0x40000000,        1, "Five gigabytes.img",                 "FIVEGI~1.IMG", PATTERN },
-    { 0,  A_READONLY, 0,                 0, "UDTEST.EXE",                         "UDTEST.EXE",   PATTERN },
-    { 3,  A_READONLY, 1000000,           0, "Beach at sunset.bmp",                "BEACHA~1.BMP", PATTERN },
+struct dnreq {
+    const u8 *dcb; u8 cdblen, dir; u16 ior; u32 len, timeout; u8 cdb[16];
+    void *buffer; void (*callback)(struct dnreq *); u32 user; u8 srb, scsi; u16 pad; u32 xfer, own;
 };
-#define ENTRIES ((int)(sizeof card / sizeof card[0]))
-#define STAMP   (((2026 - 1980) << 9 | 12 << 5 | 29) << 16 | 12 << 11)
+_Static_assert(sizeof(struct dnreq) == 56, "DNREQ");
 
 /* ---- small things --------------------------------------------------------- */
-
-static struct ud_log record = { 0 };
-static u32  provider = 0xFFFFFFFF, resource = 0, ready = 1;
-static u32  clusters = 65000, clusters_free = 30000;
 
 void *memcpy(void *to, const void *from, unsigned n)
 {
     void *d = to;
-    asm volatile("rep movsb" : "+D"(d), "+S"(from), "+c"(n) : : "memory");
+    asm volatile("rep movsl; movl %3, %%ecx; andl $3, %%ecx; rep movsb"
+                 : "+D"(d), "+S"(from), "+&c"((unsigned){ n >> 2 }) : "r"(n) : "memory");
     return to;
 }
 
@@ -134,77 +128,10 @@ void *memset(void *to, int value, unsigned n)
 
 static u32 upper(u32 c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
 
-static struct ud_rec *note(char op, const struct ioreq *ir, const u16 *path)
+static int done(struct ioreq *ir, u32 error)
 {
-    struct ud_rec *r = &record.rec[record.count++ % UD_RECORDS];
-    u32 pos, n = 0;
-
-    memset(r, 0, sizeof *r);
-    r->op = op;
-    r->flags = ir->flags;
-    r->options = ir->options;
-    r->length = ir->length;
-    r->pos = ir->pos;
-    if (path)
-        for (pos = 4; pos < path[0] && n < sizeof r->path - 1;) {
-            const u16 *e = (const u16 *)((const u8 *)path + pos);
-            u32 i;
-            if (e[0] < 2) break;
-            r->path[n++] = '\\';
-            for (i = 1; i < e[0] / 2u && n < sizeof r->path - 1; i++) r->path[n++] = (char)e[i];
-            pos += e[0];
-        }
-    return r;
-}
-
-static int done(struct ud_rec *r, struct ioreq *ir, u32 error)
-{
-    r->error = (u16)error;
     ir->error = (u16)error;
     return (int)error;
-}
-
-/* ---- paths ----------------------------------------------------------------- */
-
-/* "\\USBCARD\CARD" as IFSMgr writes it: total length, offset of the last name, names. */
-#define SERVER_BYTES 18
-#define SHARE_BYTES  10
-static const u16 resource_path[] = {
-    4 + SERVER_BYTES + SHARE_BYTES, 4 + SERVER_BYTES,
-    SERVER_BYTES, '\\','U','S','B','C','A','R','D',
-    SHARE_BYTES, 'C','A','R','D',
-    0
-};
-
-static int same(const u16 *element, const char *name)
-{
-    u32 i, chars = element[0] / 2u - 1;
-
-    for (i = 0; i < chars; i++)
-        if (!name[i] || upper(element[i + 1]) != upper((u8)name[i])) return 0;
-    return !name[chars];
-}
-
-/* Walks all names, or all but the last. Returns the entry, or minus a DOS error. */
-static int walk(const u16 *path, int skip_last)
-{
-    int at = ROOT, i;
-    u32 pos;
-
-    for (pos = 4; pos < path[0];) {
-        const u16 *e = (const u16 *)((const u8 *)path + pos);
-        int last = pos + e[0] >= path[0];
-
-        if (e[0] < 2) return -E_PATH;
-        if (last && skip_last) break;
-        for (i = 1; i < ENTRIES; i++)
-            if (card[i].parent == at && (same(e, card[i].name) || same(e, card[i].alias))) break;
-        if (i == ENTRIES) return last ? -E_FILE : -E_PATH;
-        if (!last && !(card[i].attr & A_DIR)) return -E_PATH;
-        at = i;
-        pos += e[0];
-    }
-    return at;
 }
 
 static void widen(u16 *to, const char *from)
@@ -212,94 +139,232 @@ static void widen(u16 *to, const char *from)
     while ((*to++ = (u8)*from++)) ;
 }
 
-/* Next entry of `dir` from number `i` that fits the last name of `path`, or 0. */
-static int match(int dir, int i, const u16 *path, u32 attr, int long_names)
-{
-    const u16 *pattern = (const u16 *)((const u8 *)path + path[1]) + 1;
-    u32 must = attr >> 8 & 0x3F;
-    u16 name[64];
+/* ---- the BlueSCSI ---------------------------------------------------------- */
 
-    for (; i < ENTRIES; i++) {
-        if (card[i].parent != dir) continue;
-        if (card[i].attr & ~attr & 0x1E) continue;      /* hidden, system, directory only on request */
-        if ((must & card[i].attr) != must) continue;
-        if (path[0] <= 4) return i;
-        widen(name, long_names ? card[i].name : card[i].alias);
-        if (IFSMgr_MetaMatch(pattern, name, long_names ? 3 : 0)) return i;
-        if (long_names) {
-            widen(name, card[i].alias);
-            if (IFSMgr_MetaMatch(pattern, name, 3)) return i;
+#define ASK_PATH    260
+#define ANSWER      2048
+#define PIECE       16384               /* the most DAYNAIOS moves at once */
+#define PIECE_SMALL 4096                /* a page: what Windows reads of a program at a time */
+
+enum { HF_STAT = 1, HF_OPEN, HF_CLOSE, HF_SEEK, HF_LIST, HF_NAMES };
+
+struct slot { u8 state, flags; u16 cards; u8 fat, pad[3]; char name[12]; u32 cluster, clusters, free; };
+_Static_assert(sizeof(struct slot) == 32, "slot");
+
+struct entry { u16 len; u8 attr, name_len; u32 size, size_high; u16 time, date; u32 next; char alias[13], name[1]; };
+struct answer { u16 error, bytes; u8 handle, last; u16 count; struct entry first; };
+_Static_assert(__builtin_offsetof(struct entry, name) == 33, "entry");
+
+/* Held while a card has a letter */
+struct work {
+    struct { u8 what, slot, handle, zero; u32 arg; char path[ASK_PATH + 4]; } ask;
+    union { u8 bytes[ANSWER]; struct answer a; } got;
+    u32 got_id;                         /* the search whose folder is in `got`, or 0 */
+    u32 got_from;
+    u16 wide[260];
+    const struct file *piece_of;        /* whose bytes are in `piece` */
+    u32 piece_at, piece_len;
+    u8  piece[PIECE];
+};
+static struct work *w = 0;
+
+static u32 api = 0, gate = 0, finished = 0, id_last = 0;
+static const u8 *dcb = 0;
+static struct dnreq req = { 0 };
+static struct slot slots[UD_SLOTS] = { { 0 } };
+
+static void command_done(struct dnreq *r) { (void)r; sem_signal(finished); }
+
+/* One command, waited for. All of these run behind `gate`. */
+static u32 command(u8 what, u8 arg, u8 dir, void *buffer, u32 len)
+{
+    memset(&req, 0, sizeof req);
+    req.dcb = dcb;
+    req.cdblen = 6;
+    req.dir = dir;
+    req.len = len;
+    req.timeout = 10;
+    /* T130X takes a blocked DaynaPORT read in block mode, a vendor opcode a byte at a time */
+    req.cdb[0] = dir == 1 ? 0x08 : 0x1C;
+    req.cdb[5] = dir == 1 ? 0x20 : 0;
+    req.cdb[1] = what;
+    req.cdb[2] = arg;
+    req.cdb[3] = (u8)(len >> 8);
+    req.cdb[4] = (u8)len;
+    req.buffer = buffer;
+    req.callback = command_done;
+    if (ios_submit(api, &req)) return E_NOT_READY;
+    sem_wait(finished);
+    return req.scsi || (req.srb & 0x3F) != 1 ? E_NOT_READY : 0;
+}
+
+static u32 request(u8 what, u8 slot, u8 handle, u32 arg, u32 path_len)
+{
+    u32 e;
+
+    w->ask.what = what;
+    w->ask.slot = slot;
+    w->ask.handle = handle;
+    w->ask.zero = 0;
+    w->ask.arg = arg;
+    w->ask.path[path_len] = 0;
+    w->got_id = 0;
+    e = command(0x61, 0, 2, &w->ask, 9 + path_len);
+    if (!e) e = command(0x12, 0, 1, &w->got, ANSWER);
+    if (e) return e;
+    /* A handle the BlueSCSI does not know belonged to a card that has been taken out */
+    return w->got.a.error == E_HANDLE ? E_NOT_READY : w->got.a.error;
+}
+
+static int enter(void)
+{
+    if (!gate) return 0;
+    sem_wait(gate);
+    if (w) return 1;
+    sem_signal(gate);
+    return 0;
+}
+static int leave(struct ioreq *ir, u32 error)
+{
+    sem_signal(gate);
+    return done(ir, error);
+}
+
+/* The path as the BlueSCSI wants it. Returns its length, or -1 for a name no card can show.
+ * IFSMgr's form: total length, offset of the last name, then each name behind its length. */
+static int ask_path(const u16 *path, int skip_last)
+{
+    u32 pos, i;
+    int n = 0;
+
+    for (pos = 4; pos < path[0];) {
+        const u16 *e = (const u16 *)((const u8 *)path + pos);
+        if (e[0] < 2) return -1;
+        if (skip_last && pos + e[0] >= path[0]) break;
+        if (n + e[0] / 2u >= ASK_PATH) return -1;
+        w->ask.path[n++] = '\\';
+        for (i = 1; i < e[0] / 2u; i++) {
+            if (e[i] < 0x20 || e[i] > 0x7E) return -1;
+            w->ask.path[n++] = (char)e[i];
         }
+        pos += e[0];
     }
+    return n;
+}
+
+static u32 stamp_of(const struct entry *e) { return (u32)e->date << 16 | e->time; }
+/* Windows 95 shows only the low half of a size, so 5 GB would read as 1 GB. */
+static u32 shown(const struct entry *e) { return e->size_high ? 0xFFFFFFFF : e->size; }
+
+/* ---- open files ------------------------------------------------------------- */
+
+struct file { u8 slot, handle, attr; u32 size, stamp, at, expect; };    /* at: the BlueSCSI's place in it */
+
+static int fs_ok(struct ioreq *ir) { return done(ir, 0); }
+static int fs_no(struct ioreq *ir) { return done(ir, E_FUNCTION); }
+/* Not "write protected" (19): DOS turns that into Abort, Retry, Fail and stops a script. */
+static int fs_protect(struct ioreq *ir) { return done(ir, E_ACCESS); }
+
+/* Brings the bytes at `pos` into the piece: a full one when the file is read from start to end */
+static u32 fetch(struct file *f, u32 pos, u32 wanted)
+{
+    u32 from = pos & ~511u, e;
+    u32 len = pos == f->expect || wanted > PIECE_SMALL ? PIECE : PIECE_SMALL;
+
+    if (len > f->size - from) len = f->size - from;
+    w->piece_of = 0;
+    if (from != f->at) {
+        e = request(HF_SEEK, f->slot, f->handle, from, 0);
+        if (e) return e;
+        f->at = from;
+    }
+    e = command(0x13, f->handle, 1, w->piece, (len + 511) & ~511u);
+    if (e) { f->at = 0xFFFFFFFF; return e; }
+    f->at = from + len;
+    w->piece_of = f;
+    w->piece_at = from;
+    w->piece_len = len;
     return 0;
 }
 
-/* ---- open files ------------------------------------------------------------ */
-
-/* A file handle is the entry number plus 1; a search handle is its own small record. */
-struct find { int dir, next, long_names; u32 attr; u16 path[1]; };
-
-static int fs_ok(struct ioreq *ir)      { return done(note('+', ir, 0), ir, 0); }
-static int fs_no(struct ioreq *ir)      { return done(note('-', ir, 0), ir, E_FUNCTION); }
-/* Not "write protected" (19): DOS turns that into Abort, Retry, Fail and stops a script. */
-static int fs_protect(struct ioreq *ir) { return done(note('w', ir, 0), ir, E_ACCESS); }
-
 static int fs_read(struct ioreq *ir)
 {
-    struct ud_rec *r = note('R', ir, 0);
-    const struct entry *f = &card[ir->fh - 1];
-    u32 i, n = ir->length;
+    struct file *f = (struct file *)ir->fh;
+    u32 left = ir->length, pos = ir->pos, e = 0, i;
+    u8 *to = ir->data;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
-    if (ir->pos >= f->size && !f->size_high) n = 0;
-    else if (!f->size_high && n > f->size - ir->pos) n = f->size - ir->pos;
-    if (f->bytes) memcpy(ir->data, f->bytes + ir->pos, n);
-    else for (i = 0; i < n; i++) ((u8 *)ir->data)[i] = (u8)((ir->pos + i) * 7 + ((ir->pos + i) >> 8));
-    ir->length = n;
-    ir->pos += n;
-    return done(r, ir, 0);
+    if (pos >= f->size) left = 0;
+    else if (left > f->size - pos) left = f->size - pos;
+    /* Bring the program's memory in first: it may be paged from this same drive, which needs the gate */
+    for (i = 0; i < left; i += 4096) asm volatile("lock; orb $0, %0" : "+m"(to[i]));
+    if (left) asm volatile("lock; orb $0, %0" : "+m"(to[left - 1]));
+    if (!enter()) return done(ir, E_NOT_READY);
+    while (left) {
+        u32 n;
+        if (w->piece_of != f || pos < w->piece_at || pos >= w->piece_at + w->piece_len) {
+            e = fetch(f, pos, left);
+            if (e) break;
+        }
+        n = w->piece_at + w->piece_len - pos;
+        if (n > left) n = left;
+        memcpy(to, w->piece + (pos - w->piece_at), n);
+        to += n;
+        pos += n;
+        left -= n;
+    }
+    f->expect = pos;
+    if (e) return leave(ir, e);
+    ir->length = pos - ir->pos;
+    ir->pos = pos;
+    return leave(ir, 0);
 }
 
 static int fs_seek(struct ioreq *ir)
 {
-    struct ud_rec *r = note('K', ir, 0);
-    const struct entry *f = &card[ir->fh - 1];
+    const struct file *f = (const struct file *)ir->fh;
 
     if (ir->flags == 2) {
-        if ((long)ir->pos < 0 && 0 - ir->pos > f->size) return done(r, ir, E_SEEK);
+        if ((long)ir->pos < 0 && 0 - ir->pos > f->size) return done(ir, E_SEEK);
         ir->pos += f->size;
     }
-    return done(r, ir, 0);
+    return done(ir, 0);
 }
 
-static int fs_close(struct ioreq *ir) { return done(note('C', ir, 0), ir, 0); }
+static int fs_close(struct ioreq *ir)
+{
+    struct file *f = (struct file *)ir->fh;
+
+    if (ir->flags != 2) return done(ir, 0);     /* 2: the last user of the handle is gone */
+    if (enter()) {
+        if (w->piece_of == f) w->piece_of = 0;
+        request(HF_CLOSE, f->slot, f->handle, 0, 0);
+        sem_signal(gate);
+    }
+    heap_free(f);
+    return done(ir, 0);
+}
 
 static int fs_times(struct ioreq *ir)
 {
-    struct ud_rec *r = note('T', ir, 0);
-
-    if (ir->flags & 1) return done(r, ir, E_ACCESS);
-    ir->aux2 = ir->flags == 0 ? STAMP : 0;
+    if (ir->flags & 1) return done(ir, E_ACCESS);
+    ir->aux2 = ir->flags == 0 ? ((struct file *)ir->fh)->stamp : 0;
     ir->options = 0;
-    return done(r, ir, 0);
+    return done(ir, 0);
 }
 
 static int fs_enum(struct ioreq *ir)
 {
-    struct ud_rec *r = note('E', ir, 0);
-    const struct entry *f = &card[ir->fh - 1];
+    const struct file *f = (const struct file *)ir->fh;
     struct file_info *out = ir->data;
 
-    if (ir->flags == 0) {
-        memset(out, 0, sizeof *out);
-        out->attr = f->attr;
-        out->written = IFSMgr_DosToWin32Time(STAMP);
-        out->size_low = f->size;
-        out->links = 1;
-        out->index_low = ir->fh;
-        return done(r, ir, 0);
-    }
-    return done(r, ir, ir->flags == 4 ? 0 : E_FUNCTION);
+    if (ir->flags) return done(ir, ir->flags == 4 ? 0 : E_FUNCTION);
+    memset(out, 0, sizeof *out);
+    out->attr = f->attr;
+    out->written = IFSMgr_DosToWin32Time(f->stamp);
+    out->size_low = f->size;
+    out->links = 1;
+    out->index_low = ir->fh;
+    return done(ir, 0);
 }
 
 static const struct misc    file_misc = { 0x030A, 0x10, 8, { fs_seek, fs_close, fs_ok, fs_ok, fs_times, fs_no, fs_no, fs_enum } };
@@ -307,62 +372,145 @@ static const struct handles file_table = { fs_read, fs_protect, &file_misc };
 
 static int fs_open(struct ioreq *ir)
 {
-    struct ud_rec *r = note('O', ir, ir->path);
-    u32 action = ir->options & 0xFF, access = ir->flags & 3;
-    int f;
+    u32 action = ir->options & 0xFF, access = ir->flags & 3, e;
+    struct file *f;
+    int n;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
-    if ((ir->length & 0xFF) == A_LABEL) return done(r, ir, E_ACCESS);
-    f = walk(ir->path, 0);
-    if (f < 0) return done(r, ir, f == -E_FILE && action & 0x10 ? E_ACCESS : (u32)-f);
-    if (card[f].attr & A_DIR) return done(r, ir, E_ACCESS);
-    if (access == 1 || access == 2 || action & 2 || !(action & 1)) return done(r, ir, E_ACCESS);
-    if (card[f].size_high) return done(r, ir, E_ACCESS);
-
-    ir->fh = f + 1;
+    if ((ir->length & 0xFF) == A_LABEL) return done(ir, E_ACCESS);
+    if (access == 1 || access == 2 || action & 2 || !(action & 1)) return done(ir, E_ACCESS);
+    f = heap_get(sizeof *f);
+    if (!f) return done(ir, E_MEMORY);
+    if (!enter()) { heap_free(f); return done(ir, E_NOT_READY); }
+    n = ask_path(ir->path, 0);
+    e = n < 0 ? E_FILE : request(HF_OPEN, (u8)(ir->rh - 1), 0, 0, n);
+    if (e == E_FILE && action & 0x10) e = E_ACCESS;     /* it was to be created */
+    if (e) { heap_free(f); return leave(ir, e); }
+    f->slot = (u8)(ir->rh - 1);
+    f->handle = w->got.a.handle;
+    f->attr = w->got.a.first.attr | A_READONLY;
+    f->size = w->got.a.first.size;
+    f->stamp = stamp_of(&w->got.a.first);
+    ir->fh = (u32)f;
     ir->options = 1;
-    ir->pos = card[f].size;
-    ir->length = card[f].attr;
-    ir->aux2 = STAMP;
+    ir->pos = f->size;
+    ir->length = f->attr;
+    ir->aux2 = f->stamp;
     *(struct handles *)ir->aux1 = file_table;
-    return done(r, ir, 0);
+    return leave(ir, 0);
 }
 
-/* ---- searches --------------------------------------------------------------- */
+/* ---- searches ---------------------------------------------------------------- */
 
-/* Windows 95 shows only the low half of a size, so 5 GB would read as 1 GB. */
-static u32 shown(int i) { return card[i].size_high ? 0xFFFFFFFF : card[i].size; }
+struct find {
+    u32 id, attr, at;                   /* at: the place in the folder to go on from */
+    u8  slot, long_names, one, ended;   /* one: a name without wildcards */
+    u16 dir_len;
+    u16 pattern[1];                     /* 0-terminated, and behind it the folder */
+};
 
-static void give(struct ioreq *ir, int i)
+static char *folder_of(struct find *s)
+{
+    u16 *p = s->pattern;
+    while (*p++) ;
+    return (char *)p;
+}
+
+static int fits(const struct find *s, const struct entry *e)
+{
+    u32 must = s->attr >> 8 & 0x3F;
+
+    if (e->attr & ~s->attr & 0x1E) return 0;            /* hidden, system, directory only on request */
+    if ((must & (e->attr | A_READONLY)) != must) return 0;
+    if (s->one) return 1;
+    widen(w->wide, e->alias);
+    if (IFSMgr_MetaMatch(s->pattern, w->wide, s->long_names ? 3 : 0)) return 1;
+    if (!s->long_names) return 0;
+    widen(w->wide, e->name);
+    return IFSMgr_MetaMatch(s->pattern, w->wide, 3) != 0;
+}
+
+/* The next entry that fits, in `got`; or an error */
+static u32 find_next(struct find *s, const struct entry **found)
+{
+    if (s->ended) return E_MORE;
+    for (;;) {
+        const struct entry *e;
+        u32 i, place, error;
+
+        if (w->got_id != s->id || w->got_from > s->at) {
+            memcpy(w->ask.path, folder_of(s), s->dir_len);
+            error = request(s->one ? HF_STAT : HF_LIST, s->slot, 0, s->one ? 0 : s->at, s->dir_len);
+            if (error) return error;
+            w->got_id = s->id;
+            w->got_from = s->at;
+        }
+        place = w->got_from;
+        e = &w->got.a.first;
+        for (i = 0; i < w->got.a.count; i++, place = e->next, e = (const struct entry *)((const u8 *)e + e->len)) {
+            if (place < s->at) continue;
+            s->at = e->next;
+            if (s->one) s->ended = 1;
+            if (fits(s, e)) { *found = e; return 0; }
+        }
+        if (s->one || w->got.a.last) { s->ended = 1; return E_MORE; }
+        w->got_id = 0;
+    }
+}
+
+/* A search on the request's path. The caller holds the gate. */
+static u32 find_new(struct ioreq *ir, int long_names, struct find **made)
+{
+    const u16 *last = (const u16 *)((const u8 *)ir->path + ir->path[1]);
+    u32 chars = last[0] / 2u - 1, i;
+    struct find *s;
+    int n, one = long_names;            /* DOS patterns come padded with '?' */
+
+    for (i = 1; i <= chars; i++)
+        if (last[i] == '*' || last[i] == '?' || last[i] == '<' || last[i] == '>' || last[i] == '"') one = 0;
+    n = ask_path(ir->path, !one);
+    if (n < 0) return one ? E_FILE : E_PATH;
+    s = heap_get(sizeof *s + 2 * chars + n + 1);
+    if (!s) return E_MEMORY;
+    if (!++id_last) id_last = 1;
+    s->id = id_last;
+    s->attr = ir->length;
+    s->slot = (u8)(ir->rh - 1);
+    s->long_names = (u8)long_names;
+    s->one = (u8)one;
+    memcpy(s->pattern, last + 1, 2 * chars);
+    memcpy(folder_of(s), w->ask.path, n);
+    s->dir_len = (u16)n;
+    *made = s;
+    return 0;
+}
+
+static void give(struct ioreq *ir, const struct entry *e)
 {
     struct find_data *out = ir->data;
 
     memset(out, 0, sizeof *out);
-    out->attr = card[i].attr;
-    out->written = IFSMgr_DosToWin32Time(STAMP);
-    out->size_low = shown(i);
-    widen(out->name, card[i].name);
-    if (card[i].name != card[i].alias) widen(out->alias, card[i].alias);
+    out->attr = e->attr | (e->attr & A_DIR ? 0 : A_READONLY);
+    out->written = IFSMgr_DosToWin32Time(stamp_of(e));
+    out->size_low = shown(e);
+    widen(out->name, e->name);
+    widen(out->alias, e->alias);
 }
 
 static int fs_findnext(struct ioreq *ir)
 {
-    struct ud_rec *r = note('N', ir, 0);
-    struct find *s = (struct find *)ir->fh;
-    int i;
+    const struct entry *e;
+    u32 error;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
-    i = match(s->dir, s->next, s->path, s->attr, s->long_names);
-    if (!i) return done(r, ir, E_MORE);
-    s->next = i + 1;
-    give(ir, i);
-    return done(r, ir, 0);
+    if (!enter()) return done(ir, E_NOT_READY);
+    error = find_next((struct find *)ir->fh, &e);
+    if (!error) give(ir, e);
+    return leave(ir, error);
 }
 
 static int fs_findclose(struct ioreq *ir)
 {
-    IFSMgr_RetHeap((void *)ir->fh);
-    return done(note('c', ir, 0), ir, 0);
+    heap_free((void *)ir->fh);
+    return done(ir, 0);
 }
 
 static const struct misc    find_misc = { 0x030A, 0x10, 8, { fs_no, fs_findclose, fs_no, fs_no, fs_no, fs_no, fs_no, fs_no } };
@@ -370,202 +518,257 @@ static const struct handles find_table = { fs_findnext, fs_no, &find_misc };
 
 static int fs_findopen(struct ioreq *ir)
 {
-    struct ud_rec *r = note('F', ir, ir->path);
-    struct find *s;
-    int dir, i, long_names;
-    u32 n;
+    const struct entry *e;
+    struct find *s = 0;
+    u32 error;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
-    if ((ir->length & 0xFF) == A_LABEL || ir->path[0] <= 4) return done(r, ir, E_FILE);
-    dir = walk(ir->path, 1);
-    if (dir < 0) return done(r, ir, E_PATH);
-    long_names = (ir->length & 0x14000000) != 0;
-    i = match(dir, 1, ir->path, ir->length, long_names);
-    if (!i) return done(r, ir, E_FILE);
-    /* Only the pattern is kept, as a path of one name. */
-    n = ir->path[0] - ir->path[1];
-    s = IFSMgr_GetHeap(sizeof *s + 4 + n);
-    if (!s) return done(r, ir, E_MEMORY);
-    s->long_names = long_names;
-    s->dir = dir;
-    s->next = i + 1;
-    s->attr = ir->length;
-    s->path[0] = (u16)(4 + n);
-    s->path[1] = 4;
-    memcpy(s->path + 2, (const u8 *)ir->path + ir->path[1], n);
-    *(u16 *)((u8 *)s->path + 4 + n) = 0;
-    give(ir, i);
+    if ((ir->length & 0xFF) == A_LABEL || ir->path[0] <= 4) return done(ir, E_FILE);
+    if (!enter()) return done(ir, E_NOT_READY);
+    error = find_new(ir, (ir->length & 0x14000000) != 0, &s);
+    if (!error) error = find_next(s, &e);
+    if (error) {
+        if (s) heap_free(s);
+        return leave(ir, error == E_MORE ? E_FILE : error);
+    }
+    give(ir, e);
     ir->fh = (u32)s;
     *(struct handles *)ir->aux1 = find_table;
-    return done(r, ir, 0);
+    return leave(ir, 0);
 }
 
-/* DOS searches: the place reached is kept in the program's own search block. */
+/* DOS searches are never closed, so the last few are kept and the oldest makes room.
+ * The place reached is in the program's own search block. */
+#define DOS_FINDS 4
+static struct find *dos_find[DOS_FINDS] = { 0 };
+
 static int fs_search(struct ioreq *ir)
 {
-    struct ud_rec *r = note('S', ir, ir->path);
     struct search *s = ir->data;
-    int dir, i, from = 1;
+    const struct entry *e;
+    struct find *f = 0;
+    u32 error, i;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
-    if (ir->flags) {
-        dir = s->dir;
-        from = s->next;
-    } else {
-        if ((ir->length & 0xFF) == A_LABEL) {
-            static const char label[13] = "USB CARD";
-            s->attr = A_LABEL;
-            s->time = 0;
-            s->date = STAMP >> 16;
-            s->bytes = 0;
-            s->next = ENTRIES;
-            s->dir = 0;
-            memcpy(s->name, label, 13);
-            return done(r, ir, 0);
-        }
-        s->include = (u8)ir->length;
-        dir = walk(ir->path, 1);
-        if (dir < 0) return done(r, ir, E_PATH);
+    if (!ir->flags && (ir->length & 0xFF) == A_LABEL) {
+        const struct slot *c = &slots[ir->rh - 1];
+        if (!c->name[0]) return done(ir, E_MORE);
+        s->attr = A_LABEL;
+        s->time = s->date = s->id = 0;
+        s->bytes = 0;
+        memset(s->name, 0, 13);
+        for (i = 0; i < 11 && c->name[i]; i++) s->name[i + (i > 7)] = c->name[i];
+        if (i > 8) s->name[8] = '.';
+        return done(ir, 0);
     }
-    i = match(dir, from, ir->path, ir->flags ? s->include : ir->length, 0);
-    if (!i) return done(r, ir, E_MORE);
-    s->next = i + 1;
-    s->dir = dir;
-    s->attr = card[i].attr;
-    s->time = (u16)STAMP;
-    s->date = STAMP >> 16;
-    s->bytes = shown(i);
-    memset(s->name, 0, 13);
-    for (i = s->next - 1, from = 0; card[i].alias[from]; from++) s->name[from] = card[i].alias[from];
-    return done(r, ir, 0);
+    if (!enter()) return done(ir, E_NOT_READY);
+    if (ir->flags) {
+        for (i = 0; i < DOS_FINDS; i++)
+            if (dos_find[i] && s->id && (u16)dos_find[i]->id == s->id) f = dos_find[i];
+        if (!f) return leave(ir, E_MORE);
+        f->at = s->next;
+        f->ended = 0;
+    } else {
+        error = find_new(ir, 0, &f);
+        if (error) return leave(ir, error);
+        if (!(u16)f->id) f->id = ++id_last;     /* the block has room for 16 bits */
+        i = (f->id) % DOS_FINDS;
+        if (dos_find[i]) heap_free(dos_find[i]);
+        dos_find[i] = f;
+    }
+    error = find_next(f, &e);
+    if (!error && e->next > 0xFFFF) error = E_MORE;
+    if (error) return leave(ir, error == E_FILE ? E_MORE : error);
+    s->next = (u16)e->next;
+    s->id = (u16)f->id;
+    s->attr = e->attr | (e->attr & A_DIR ? 0 : A_READONLY);
+    s->time = e->time;
+    s->date = e->date;
+    s->bytes = shown(e);
+    memcpy(s->name, e->alias, 13);
+    return leave(ir, 0);
 }
 
-/* ---- names ------------------------------------------------------------------- */
+/* ---- names --------------------------------------------------------------------- */
 
 static int fs_dir(struct ioreq *ir)
 {
-    struct ud_rec *r = note('D', ir, ir->path);
-    int at, i, depth, chain[8];
+    const struct entry *e;
     u16 *out;
-    u32 last = 4;
+    u32 i, k, last = 4, error;
+    int n;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
-    if (ir->flags < 2) return done(r, ir, E_ACCESS);
-    if (ir->flags > 4) return done(r, ir, E_FUNCTION);
-    at = walk(ir->path, 0);
-    if (ir->flags == 2) return done(r, ir, at >= 0 && card[at].attr & A_DIR ? 0 : E_PATH);
-    if (at < 0) {
+    if (ir->flags < 2) return done(ir, E_ACCESS);
+    if (ir->flags > 4) return done(ir, E_FUNCTION);
+    if (!enter()) return done(ir, E_NOT_READY);
+    n = ask_path(ir->path, 0);
+    if (n == 0 && ir->flags == 2) return leave(ir, 0);
+    error = n < 0 ? E_PATH : request(ir->flags == 2 ? HF_STAT : HF_NAMES, (u8)(ir->rh - 1), 0, 0, n);
+    if (ir->flags == 2) return leave(ir, !error && !(w->got.a.first.attr & A_DIR) ? E_PATH : error == E_FILE ? E_PATH : error);
+    if (error) {
         /* The long-name form may not fail: hand the path back as it came. */
-        if (ir->flags == 3) return done(r, ir, (u32)-at);
+        if (ir->flags == 3 || error == E_NOT_READY) return leave(ir, error);
         if (ir->aux1 != ir->path) memcpy(ir->aux1, ir->path, ir->path[0] + 2);
-        return done(r, ir, 0);
+        return leave(ir, 0);
     }
-    for (depth = 0; at != ROOT; at = card[at].parent) chain[depth++] = at;
     out = (u16 *)ir->aux1 + 2;
-    while (depth--) {
-        const char *name = ir->flags == 3 ? card[chain[depth]].alias : card[chain[depth]].name;
+    e = &w->got.a.first;
+    for (i = 0; i < w->got.a.count; i++, e = (const struct entry *)((const u8 *)e + e->len)) {
+        const char *name = ir->flags == 3 ? e->alias : e->name;
         last = (u8 *)out - (u8 *)ir->aux1;
-        for (i = 0; name[i]; i++) out[i + 1] = (u8)name[i];
-        out[0] = (u16)(2 + 2 * i);
-        out += i + 1;
+        for (k = 0; name[k]; k++) out[k + 1] = (u8)name[k];
+        out[0] = (u16)(2 + 2 * k);
+        out += k + 1;
     }
     *out = 0;
     ((u16 *)ir->aux1)[0] = (u16)((u8 *)out - (u8 *)ir->aux1);
     ((u16 *)ir->aux1)[1] = (u16)last;
-    return done(r, ir, 0);
+    return leave(ir, 0);
 }
 
 static int fs_attrib(struct ioreq *ir)
 {
-    struct ud_rec *r = note('A', ir, ir->path);
-    int f;
+    const struct entry *e;
+    u32 error;
+    int n;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
-    if (ir->flags & 1) return done(r, ir, E_ACCESS);
-    f = walk(ir->path, 0);
-    if (f < 0) return done(r, ir, (u32)-f);
+    if (ir->flags & 1) return done(ir, E_ACCESS);
+    if (!enter()) return done(ir, E_NOT_READY);
+    n = ask_path(ir->path, 0);
+    error = n < 0 ? E_FILE : request(HF_STAT, (u8)(ir->rh - 1), 0, 0, n);
+    if (error) return leave(ir, error);
+    e = &w->got.a.first;
     switch (ir->flags) {
-    case 0: ir->length = card[f].attr; break;
-    case 2: ir->pos = shown(f); break;
-    default: ir->aux2 = ir->flags == 4 ? STAMP : 0; ir->options = 0; break;
+    case 0: ir->length = !n ? A_DIR : e->attr | (e->attr & A_DIR ? 0 : A_READONLY); break;   /* a card's root has no entry */
+    case 2: ir->pos = shown(e); break;
+    default: ir->aux2 = ir->flags == 4 ? stamp_of(e) : 0; ir->options = 0; break;
     }
-    return done(r, ir, 0);
+    return leave(ir, 0);
 }
 
-static int fs_change(struct ioreq *ir) { return done(note('X', ir, ir->path), ir, E_ACCESS); }
+/* ---- the drive -------------------------------------------------------------------- */
 
-/* ---- the drive ----------------------------------------------------------------- */
+/* "\\USBCARD\SLOT1": the digit is the slot. */
+#define SERVER_BYTES 18
+#define SHARE_BYTES  12
+static const u16 resource_path[] = {
+    4 + SERVER_BYTES + SHARE_BYTES, 4 + SERVER_BYTES,
+    SERVER_BYTES, '\\','U','S','B','C','A','R','D',
+    SHARE_BYTES, 'S','L','O','T','1',
+    0
+};
+#define DIGIT (sizeof resource_path / 2 - 2)
+static u32 resource[UD_SLOTS] = { 0 };
 
+/* Windows 95 multiplies these in 32 bits and shows no more than 2 GB of any drive. Nothing can be
+ * written, so nothing is free. */
 static int fs_space(struct ioreq *ir)
 {
-    struct ud_rec *r = note('I', ir, 0);
+    const struct slot *c = &slots[ir->rh - 1];
+    u64 kb = (u64)(c->cluster >> 9) * c->clusters >> 1;
 
-    if (!ready) return done(r, ir, E_NOT_READY);
     ir->length = 512;
     ir->options = 64;
-    ir->pos = clusters;
-    ir->aux2 = clusters_free;
+    ir->pos = kb >= 65535u * 32 ? 65535 : (u32)kb / 32;
+    ir->aux2 = 0;
     ir->data = 0;
-    return done(r, ir, 0);
+    return done(ir, 0);
 }
 
 static int fs_query(struct ioreq *ir)
 {
-    struct ud_rec *r = note('Q', ir, 0);
-
     if (ir->options == 2) {
         if (ir->data && ir->length >= 4) memcpy(ir->data, "FAT", 4);
         ir->length = 260 << 16 | 255;
         ir->options = 0x4002;           /* long names, case kept */
         ir->pos = 0;
-        return done(r, ir, 0);
+        return done(ir, 0);
     }
-    if (ir->options > 2) return done(r, ir, E_FUNCTION);
-    if (ir->path) memcpy(ir->path, resource_path, sizeof resource_path);
-    ir->fh = resource;
+    if (ir->options > 2) return done(ir, E_FUNCTION);
+    if (ir->path) {
+        memcpy(ir->path, resource_path, sizeof resource_path);
+        ir->path[DIGIT] = (u16)('0' + ir->rh);
+    }
+    ir->fh = resource[ir->rh - 1];
     if (ir->options == 1) { ir->flags = 1; ir->options = 0; }
-    return done(r, ir, 0);
+    return done(ir, 0);
+}
+
+/* The last card gives everything back. The caller holds the gate. */
+static void give_back(void)
+{
+    u32 i;
+
+    for (i = 0; i < UD_SLOTS; i++) if (resource[i]) return;
+    for (i = 0; i < DOS_FINDS; i++) if (dos_find[i]) { heap_free(dos_find[i]); dos_find[i] = 0; }
+    if (!w) return;
+    heap_free(w);
+    w = 0;
+    ios_close(api, dcb);
 }
 
 static int fs_disconnect(struct ioreq *ir)
 {
-    resource = 0;
-    return done(note('d', ir, 0), ir, 0);
+    sem_wait(gate);
+    resource[ir->rh - 1] = 0;
+    give_back();
+    return leave(ir, 0);
 }
 
 static const struct volume volume_table = { 0x030A, 0x10, 15, {
-    fs_change, fs_dir, fs_attrib, fs_ok, fs_space, fs_open, fs_change, fs_search, fs_query,
+    fs_protect, fs_dir, fs_attrib, fs_ok, fs_space, fs_open, fs_protect, fs_search, fs_query,
     fs_disconnect, fs_no, fs_no, fs_no, fs_findopen, fs_no } };
 
 /* IFSMgr offers every network name it does not know to every network file system. */
 static int fs_connect(struct ioreq *ir)
 {
-    struct ud_rec *r = note('U', ir, ir->path);
-    u32 i;
+    u32 i, slot;
 
-    for (i = 2; i < sizeof resource_path / 2 - 1; i++)
-        if (upper(ir->path[i]) != resource_path[i]) return done(r, ir, E_NETPATH);
-    if (ir->flags > 1) return done(r, ir, E_DEVTYPE);
-    if (ir->path[0] > resource_path[0] && !(ir->options & 1)) return done(r, ir, E_PARAMETER);
-    if (!ready) return done(r, ir, E_NOT_READY);
-    if (!resource) resource = ir->fh;
+    for (i = 2; i < DIGIT; i++)
+        if (upper(ir->path[i]) != resource_path[i]) return done(ir, E_NETPATH);
+    slot = ir->path[DIGIT] - '1';
+    if (slot >= UD_SLOTS) return done(ir, E_NETPATH);
+    if (ir->flags > 1) return done(ir, E_DEVTYPE);
+    if (ir->path[0] > resource_path[0] && !(ir->options & 1)) return done(ir, E_PARAMETER);
+    if (!w || slots[slot].state != 1) return done(ir, E_NOT_READY);
+    if (!resource[slot]) resource[slot] = ir->fh;
     ir->length = 2;                     /* names used up: server and share */
     ir->flags = 1;
-    ir->rh = 1;
-    ir->fh = resource;
+    ir->rh = slot + 1;
+    ir->fh = resource[slot];
     *(const struct volume **)&ir->aux1 = &volume_table;
-    return done(r, ir, 0);
+    return done(ir, 0);
 }
 
-/* ---- start and requests from UDTEST -------------------------------------------- */
+/* ---- start, and requests from programs ----------------------------------------------- */
+
+static u32 provider = 0xFFFFFFFF;
 
 void ud_init(void)
 {
-    if (provider != 0xFFFFFFFF) return;
-    card[EXE].bytes = test_exe;
-    card[EXE].size = (u32)(test_exe_end - test_exe);
-    provider = IFSMgr_RegisterNet(fs_connect, IFSMGR_VERSION, NET_ID);
-    record.net_id = provider;
+    if (provider == 0xFFFFFFFF) provider = IFSMgr_RegisterNet(fs_connect, IFSMGR_VERSION, NET_ID);
+}
+
+/* Opens the BlueSCSI: DAYNAIOS's device whose vendor is "Dayna" */
+static u32 reach(void)
+{
+    if (!gate) gate = sem_create(1);
+    if (!finished) finished = sem_create(0);
+    if (!gate || !finished) return E_MEMORY;
+    if (!api) api = ios_api();
+    if (!api) return E_NOT_SUPPORTED;
+    if (!dcb)
+        do dcb = ios_next(api, dcb); while (dcb && !is_blue(dcb));
+    return dcb ? 0 : E_NOT_READY;
+}
+
+/* Reads the slots. The caller holds the gate; without a card in use the device is opened for this alone. */
+static u32 look(void)
+{
+    u32 e, was_open = w != 0;
+
+    if (!was_open && ios_open(api, dcb)) return E_NOT_READY;
+    e = command(0x10, 0, 1, slots, sizeof slots);
+    if (!was_open) ios_close(api, dcb);
+    return e;
 }
 
 u32 ud_ioctl(struct dioc *d)
@@ -574,30 +777,52 @@ u32 ud_ioctl(struct dioc *d)
     static struct use_info use = { { 0 } };
     static struct netuse net = { 0 };
     static char letter[3] = { 0 };
+    static char remote[] = "\\\\USBCARD\\SLOT1";
+    u32 e;
 
     switch (d->code) {
     case 0:                     /* CreateFile */
     case 0xFFFFFFFF:            /* CloseHandle */
         return 0;
-    case UD_IOCTL_LOG:
-        if (d->out_len < sizeof record) return E_PARAMETER;
-        memcpy(d->out, &record, sizeof record);
-        if (d->returned) *d->returned = sizeof record;
-        record.count = 0;
+    case UD_IOCTL_SLOTS:
+        if (d->out_len < sizeof slots) return E_PARAMETER;
+        e = reach();
+        if (e) return e;
+        sem_wait(gate);
+        e = look();
+        sem_signal(gate);
+        if (e) return e;
+        memcpy(d->out, slots, sizeof slots);
+        if (d->returned) *d->returned = sizeof slots;
         return 0;
     case UD_IOCTL_ATTACH:
-        if (d->in_len < 4 || in[0] > 25) return E_PARAMETER;
+        if (d->in_len < 8 || in[0] > 25 || in[1] >= UD_SLOTS) return E_PARAMETER;
         if (provider == 0xFFFFFFFF) return E_NOT_SUPPORTED;
+        e = reach();
+        if (e) return e;
+        sem_wait(gate);
+        e = look();
+        if (!e && slots[in[1]].state != 1) e = E_NOT_READY;
+        if (!e && !w) {
+            w = heap_get(sizeof *w);
+            if (!w) e = E_MEMORY;
+            else if (ios_open(api, dcb)) { heap_free(w); w = 0; e = E_NOT_READY; }
+        }
+        sem_signal(gate);
+        if (e) return e;
         memset(&use, 0, sizeof use);
         use.local[0] = (char)('A' + in[0]);
         use.local[1] = ':';
-        use.remote = "\\\\USBCARD\\CARD";
+        remote[sizeof remote - 2] = (char)('1' + in[1]);
+        use.remote = remote;
         use.res_type = 1;
         net.data = &use;
         net.force = 0;
         net.flags = 0;
         net.reserved = 0xFF;
-        return IFSMgr_UseAdd(0, provider, &net);
+        e = IFSMgr_UseAdd(0, provider, &net);
+        if (e) { sem_wait(gate); give_back(); sem_signal(gate); }
+        return e;
     case UD_IOCTL_DETACH:
         if (d->in_len < 8 || in[0] > 25 || in[1] > 3) return E_PARAMETER;
         letter[0] = (char)('A' + in[0]);
@@ -607,15 +832,6 @@ u32 ud_ioctl(struct dioc *d)
         net.flags = 0;
         net.reserved = 0xFF;
         return IFSMgr_UseDel(0, provider, &net);
-    case UD_IOCTL_READY:
-        if (d->in_len < 4) return E_PARAMETER;
-        ready = in[0];
-        return 0;
-    case UD_IOCTL_SPACE:
-        if (d->in_len < 8) return E_PARAMETER;
-        clusters = in[0];
-        clusters_free = in[1];
-        return 0;
     }
     return E_NOT_SUPPORTED;
 }
