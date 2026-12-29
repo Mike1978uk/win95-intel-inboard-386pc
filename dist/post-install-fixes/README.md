@@ -53,8 +53,8 @@ Notes:
 
 1. Sound fix: `./tools/deploy_sound_fix.sh /d --revert` puts the original back from `D:\PREPATCH\`. By hand,
    copy `MSSBLST_stock.VXD` over `MSSBLST.VXD`.
-2. Stutter fix: put the stock `MSSBLST.DRV` back (keep it before you copy; a copy is in
-   `dist/havedisk-sbpro/`).
+2. Stutter fix: put the stock `MSSBLST.DRV` back (keep it before you copy; a copy is at
+   `vxd-patches/sound/MSSBLST_stock.DRV`).
 3. Restart.
 
 **Apply these AFTER you have installed a driver, not to the disk image.**
@@ -62,7 +62,7 @@ Notes:
 
 > **Alternative for the Sound Blaster Pro fix:** it can also be installed in one step, with no copy
 > afterwards, via the Have Disk package in
-> [`dist/havedisk-sbpro/`](../havedisk-sbpro). That package is **untested**; the copy-over-the-top
+> [`dist/havedisk-sbpro/`](../havedisk-sbpro). That package is installed and played in 86Box only; the copy-over-the-top
 > route described here is the one confirmed on real hardware and remains the default.
 
 
@@ -116,8 +116,7 @@ else needs to change.
 **Confirmed on real hardware 2026-12-01:** start-up sound clean (owner, by ear); md5 of the loaded
 file verified on the card. One byte changed (`mov cl,4` to `mov cl,2`): the wave driver's DSP block
 goes from 62 ms to 250 ms, so the PIO disk and paging cannot starve it during start-up. Not
-separately tested: other desktop sounds, a DirectSound game. The Have Disk package still ships the
-stock `MSSBLST.DRV` for now.
+separately tested: other desktop sounds, a DirectSound game.
 
 Windows holds the driver open. Install the Sound Blaster Pro driver first, then either copy
 `MSSBLST_INBOARD.DRV` over `C:\WINDOWS\SYSTEM\MSSBLST.DRV` from DOS (or with the CF in a reader), or

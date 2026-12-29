@@ -32,15 +32,15 @@ to `C:\WINDOWS\SYSTEM\MSSBLST.VXD`. It is not in a fresh image — it arrives st
 **This is the route confirmed on real hardware.** It stays the default, and it is the one to use if
 you want the outcome this project actually measured.
 
-**B. [Have Disk package](https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/dist/havedisk-sbpro) (untested).**
+**B. [Have Disk package](https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/dist/havedisk-sbpro) (installed and played in 86Box only).**
 `dist/havedisk-sbpro/` installs the card and the patched driver in one step, with no copy afterwards
 and nothing to forget. Add New Hardware → **No** to autodetect → *Sound, video and game controllers*
 → Have Disk → **type** the path.
 
 The INF is not hand-written: its sections are lifted verbatim from OSR1's own `WAVE.INF` by
 following the references out of `[PNPB002_Device]` transitively, so the install logic is Microsoft's
-byte for byte and only the file source changes. It is nonetheless **untested** — built and
-internally consistent, never installed. Suggested by @andrew-hoffman on issue #5.
+byte for byte and only the file source changes. **Installed and played in 86Box 2026-12-29; not on a
+real machine.** Suggested by @andrew-hoffman on issue #5.
 
 ### `MSSBLST.DRV` — Sound Blaster Pro start-up stutter
 
@@ -65,7 +65,7 @@ independent of the `.VXD` fix; use both. The patcher refuses any file but the st
 
 **Confirmed on real hardware 2026-12-01:** start-up sound clean (owner, by ear); md5 of the loaded
 file verified on the card. **Not separately tested:** other desktop sounds, a DirectSound game.
-The [Have Disk package](https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/dist/havedisk-sbpro) still ships the stock `MSSBLST.DRV` for now.
+The [Have Disk package](https://github.com/Mike1978uk/win95-intel-inboard-386pc/tree/master/dist/havedisk-sbpro) ships this patched `MSSBLST.DRV`.
 Research: [`docs/win95_sb_wave_buffer_research_2026_12_01.md`](docs/win95_sb_wave_buffer_research_2026_12_01.md).
 
 ### `VDMAD.VXD` — Sound Blaster Pro BSOD

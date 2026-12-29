@@ -1,7 +1,7 @@
 # Install
 
 Files you can put on a machine. Each folder's README says what was tested, on what and when. Not everything
-was: `havedisk-sbpro/` was never installed, and `LPT_INBOARD.VXD`, `QIC117_INBOARD.VXD` and the fix in
+was: `havedisk-sbpro/` was installed in 86Box only, and `LPT_INBOARD.VXD`, `QIC117_INBOARD.VXD` and the fix in
 `post-install-fixes/scsiport_xt_dma/` are untested.
 
 It was written for, and tested on, an IBM 5160 (PC/XT) with an Intel Inboard 386/PC running
@@ -22,7 +22,7 @@ says what was and was not tested.
 | **USB cards as drives** - a USB card reader on the BlueSCSI gives each card a drive letter, read and write, up to 256 GB (`USBDRV.VXD`) | [`usbcards/`](usbcards/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Print to the BlueSCSI** - Windows 95 print ports for a network printer and for the USB dock's printer (`BSMON.DLL`) | [`bsmon/`](bsmon/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Sound through a USB dock, Windows 95** - a second wave-out device (`DOCKSND.DRV`, `DOCKSND.VXD`) | [`docksnd/`](docksnd/) | Preview; tested on the 5160; firmware in `daynaport/` |
-| **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk). The tested route is to copy the fixed file from `post-install-fixes/` | [`havedisk-sbpro/`](havedisk-sbpro/) | Untested; never installed |
+| **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk). The tested route is to copy the fixed file from `post-install-fixes/` | [`havedisk-sbpro/`](havedisk-sbpro/) | Installed and played in 86Box; not on a real machine |
 | **SCSI cards: Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02** - one 32-bit driver for all these 8-bit cards (`TMCX.MPD`); the DOS driver is in the same folder | [`tmc850_st01/`](tmc850_st01/) | Preview; both drivers run on a real TMC-850 (Simon's); the TMC-840 and ST01 tested in 86Box only |
 | **LS-120 SuperDisk on the parallel port** - the vendor's driver, set up to install cleanly | [`ls120_vendor/`](ls120_vendor/) | Shipped |
 | **GlidePoint keypad** - the numeric keypad of the ALPS GlidePoint Keypad (`GPKEY.VXD`) | [`gpkey/`](gpkey/) | Shipped; tested on the 5160 |

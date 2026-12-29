@@ -11,3 +11,7 @@ Faults seen now and then. Nothing to do until one happens again: then capture it
 - **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.
 
 - **Windows restart around a BlueSCSI Toolbox restart (12-13)** *local* - likely the BlueSCSI's devices leaving the bus under running Windows; flashing from DOS avoids it. 12-21: `TBGET -reboot` hung the 5160. Record anything new if seen again. -> docs/captures/2026-12-21_sw3_flash/, docs/next_session_2026_12_14.md
+
+- **`USER.EXE` fault at `0004:4E8E` (owner, 11-24)** *local* - dxdiag Music tab on the 5160; once in the bed, 12-29, in Add New Hardware on pressing S. Not repeated in 20 wizard tries and 10 dxdiag scroll-bar drags. -> docs/captures/2026-12-29_user_exe_fault/README.md, docs/next_session_2026_11_25.md
+
+- **Blue screen `0D` at `0337:00003E3F` on shut down, bed (12-29)** *local* - once, after the Mach8 driver was put back at 256 colours and one restart. -> docs/captures/2026-12-29_user_exe_fault/README.md

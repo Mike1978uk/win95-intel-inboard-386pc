@@ -13,11 +13,10 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 1. **USB cards** - Explorer's wait, then a pull during a write.
 2. **Painted desktop** - look at it with the owner; results from other cards.
-3. **Quick bed jobs** - SB Pro Have Disk package, `USER.EXE` fault.
-4. **Unattended 5160 runs** - Wi-Fi with dock sound, CF card erase and write stalls, DaynaPORT frames per READ.
-5. **One graphics trip** with the owner, before the Mach32 goes in - X45, B2-B5, X50/X51, X18/X31, X30.
-6. **Browser** on screen (owner).
-7. **Before release** - licences, the next image with the safe-list line.
+3. **Unattended 5160 runs** - Wi-Fi with dock sound, CF card erase and write stalls, DaynaPORT frames per READ.
+4. **One graphics trip** with the owner, before the Mach32 goes in - X45, B2-B5, X50/X51, X18/X31, X30.
+5. **Browser** on screen (owner).
+6. **Before release** - licences, the next image with the safe-list line.
 
 ## Graphics (Mach8, VGA half, DirectDraw/3D, video model)
 
@@ -89,8 +88,6 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
   the 5160 only sends play and stop. In Windows a Media Player device (an MCI driver), not a player of our own. MIDI turned into sound
   later. Real CDs stay on the drive's cable to the Sound Blaster (owner).
 - [ ] **S5 Demoscene end** - cycle-exact speaker/DAC tricks, later study. PIT tools (12-20, DOS only, Windows owns the PIT): mode 2 = linear 0.84 us clock at the same tick rate; mode 0 one-shot = wake at a point in the frame (raster splits, palette bars as Area 5150) or when a timed Mach8 fill ends, instead of polling. -> docs/captures/2026-12-20_iochrdy/README.md
-- [ ] **SB Pro fixes, untested parts** (*local*) - `MSSBLST.DRV` 250 ms block: sounds other than start-up; Have Disk package `dist/havedisk-sbpro/` never installed.
-- [ ] **USER.EXE fault at `0004:4E8E` (owner, 11-24)** - dxdiag Music slider on the 5160; 12-29 also in the bed, once, in Add New Hardware on pressing S in the list. Next: repeat it in the bed with and without our display driver. -> docs/next_session_2026_11_25.md, docs/captures/2026-12-29_tmcx_install_names/README.md
 
 ## Storage and peripherals
 

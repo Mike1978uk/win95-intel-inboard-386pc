@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **SB Pro Have Disk package and the 250 ms block in the bed** (12-29) - installs both ways, sounds play through, removes; the package now carries the stutter fix. Not on a real machine. -> docs/captures/2026-12-29_sbpro_havedisk/README.md
+
 - [x] **Painted desktop for any card** (12-29, owner's idea) - 14 patterns, colours, text, preview; 75 KB and 0.5 s a repaint on the 5160 without text. Published. -> dist/paintdesk/README.md
 
 - [x] **Bring our 86Box fork up to date** (12-29) - `86box_next` gives the same Mach8 and Mach32 pictures as the old one; beds use it from now on. -> docs/captures/2026-12-29_fork_next/README.md
