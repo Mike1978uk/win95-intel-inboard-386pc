@@ -12,7 +12,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ## Running order (12-29)
 
 1. **USB cards** - writing, then Explorer's wait.
-2. **Our 86Box fork** - bring it up to date.
+2. **Our 86Box fork** - Mach8 pixel tests and `vm_simon`, then all beds on it.
 3. **Quick bed jobs** - SB Pro Have Disk package, why Microsoft's driver reads faster, `USER.EXE` fault.
 4. **Unattended 5160 runs** - Wi-Fi with dock sound, CF card erase and write stalls, DaynaPORT frames per READ.
 5. **One graphics trip** with the owner, before the Mach32 goes in - X45, B2-B5, X50/X51, X18/X31, X30.
@@ -52,35 +52,30 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Model (86Box) fixes
 
-- [ ] **A3 Model fixes from A1/A2** - the model keeps two palettes and pixel masks where the card has one chip (~20 lines, docs/mach8_dac_2026_12_29.md); M8A2 bed (fork `1de1577b4`) = card in all but SUBSYS_STAT bit 0 (latch timing): fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: GDI short strokes change M8BENCH `lines` on the card only, though M8SSV6/7 show them exact and race-free in DOS (`docs/captures/2026-12-03_strokes_card8/`): next an 8 bpp SCRGRAB diff; A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
+- [ ] **A3 Model fixes from A1/A2** - the model keeps two palettes and pixel masks where the card has one chip (~20 lines, docs/mach8_dac_2026_12_29.md); M8A2 bed (fork `1de1577b4`) = card in all but SUBSYS_STAT bit 0 (latch timing): fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
 
 ### Later
 
-- [ ] **XOR-fill tuning of the 16 bpp box split (handoff, no ID)** - first design's 1.59x. -> docs/next_session_2026_12_02.md
-- [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - same doc.
+- [ ] **X1 sub: Alt-Tab / DOS box from VGA mode on the card** - docs/next_session_2026_12_02.md
 - [ ] **D6 VGA-half framebuffer driver on VFLATD (owner, 10-16)** - 640x480/800x600 x 256 fallback, base for D5.
-- [ ] **C4 Pick the winner for driver and demo**, TXTBENCH-style counts.
-- [ ] **D1 TXTBENCH extensions** - bitmap, long fill, palette tests; count port writes.
 - [ ] **D8c Parity with ATIM8 modes (owner, 10-16)** - open: 16 colours at 800x600, 1024x768 (4-bit mode); 256 colours built `9bd77c2`. D8 regression list per build: `docs/mach8_driver_design.md`.
 - [ ] **P1-S Spread every learning across the whole driver (S1-S8)** - a win is done when each place has it.
 - [ ] **X11 Burst-shaped sends (11-12)** - left: FIFO-wait trim at stop points, burst shape of Flip. -> docs/next_session_2026_11_12.md
 - [ ] **X20 Paging in the 8 bpp Lock path** - hash only locked rows. -> docs/captures/2026-12-01_pg640_bed/README.md, docs/mach8_frame_rate_plan.md
-- [ ] **X7 3D stage 2: engine-drawn 3D at 8 bpp** - raycaster not started. -> docs/mach8_3d_research.md
 - [ ] **X16 Showcase on existing 3D software (owner, 11-14)** - own-8514/A-mode titles. -> docs/showcase_3d_candidates_2026_11_14.md
 - [ ] **X21 Per-program display mode (owner, 11-17)** - launcher table or driver pop-up; depth change needs restart on Win95 retail; 8 bpp from 16 bpp already switches (`32bfaac`).
 - [ ] **X23 Fable leftovers** - F3 5: run its bed probe (still D3D scene, Alt+Enter) before changing `m8dd_mode_changed`. -> docs/fable_review_f3.md
 - [ ] **X34 P6 in the Windows driver (owner, 11-19: A + C)** - A: 16 bpp fills on pattern registers reproducing `fb16.c` 4x4 Bayer; C: aperiodic P6 dither for D3D shading, never copied.
 - [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
-- [ ] **X43 Computed surfaces for own scenes** - floor/sky from position, pentagrid as fills; for X36, X40.
-- [ ] **Painted desktop for any card (owner, 12-28)** *local* - a small program that paints our pattern and the owner's own text through ordinary Windows drawing, a strip at a time: tens of KB, not a 2.3 MB wallpaper. Works in the bed, 256 and 65,536 colours. Next: a full repaint takes 3.8 s there against a wallpaper's 0.4, so keep a copy in video memory (DirectDraw); then the 5160 and a non-ATI driver. -> drivers/paintdesk/README.md
+- [ ] **Painted desktop for any card (owner, 12-29: finish it)** *local* - cost no more than an ordinary wallpaper (Mach8, Mach32), other 8-bit cards on an emulated XT, patterns and colours with a preview, text large, small or none; publish. Next: keep a copy in video memory. -> drivers/paintdesk/README.md
 - [ ] **Mach32 card: Graphics Ultra+ bought (owner, 12-26)** *local* - `atim32.drv` reaches a desktop in the bed (docs/captures/2026-12-28_mach32_bed/). Next in the bed: M8DDB and the DirectX driver set, then `M32DAY1`; then the card. Own driver later; bus mouse undecided. -> docs/mach32_groundwork_2026_12_26.md
-- [ ] **DirectXT on both cards (owner, 12-29)** *local* - one code base for Mach8 and Mach32: put mode set, palette and colour-key copies behind one card layer (the Mach32 has no source compare), and carry the Mach8 lessons over. Every place that differs is listed, with the order of work. Bed first, on the emulated Mach32. -> docs/mach32_card_layer_2026_12_29.md
+- [ ] **DirectXT on both cards (owner, 12-29)** *local* - one code base for Mach8 and Mach32: put mode set, palette and colour-key copies behind one card layer (the Mach32 has no source compare), and carry the Mach8 lessons over. Every place that differs is listed, with the order of work. Bed first, on the emulated Mach32. Includes X43: computed surfaces for our own scenes (floor and sky from position, pentagrid as fills). -> docs/mach32_card_layer_2026_12_29.md
 - [ ] **X13 Monster Truck Madness (on hold until the Mach32 is in, owner 12-29)** - the Mach32 may run it. On the Mach8: locks the whole back buffer before triangles; lockscan black screen, stall before first Flip. -> docs/next_session_2026_11_13.md
 - [ ] **Simon's TMC-950: speed on the real card (owner, 12-24)** *local* - card in 86Box, DOS and Windows drivers published, both run on Simon's PC (12-28). Next: the Winstone 96 result and driver version, then the BlueSCSI network. -> docs/future_domain_tmc950_2026_12_24.md, docs/simon_5150_bed.md
 - [ ] **A real ST01 or ST02 (Disruptor's request for mkarcher's card; owner, 12-28)** *local* - card in 86Box and drivers published, emulator only. Next: Disruptor's test on a real card, with and without 0 wait states. -> dist/tmc850_st01/README.md
 - [ ] **TMC-830 and TMC-820 (rasz_pl's links, 12-29)** *local* - read against Vortex286's TMC-830 write-up, both our drivers should run one: same register addresses, and we never look at the card's memory. The TMC-820 should match the ST01. Neither tested. Next: ask Vortex286 to try a TMC-830. -> docs/future_domain_tmc950_2026_12_24.md
 - [ ] **Fractal texture demo (owner, 12-28)** *local* - one texture grown at start-up from a few additions (midpoint displacement: cloud, stone), kept in card memory and tiled by the engine. For our own demos and the painted desktop; games bring their own textures. -> docs/mach8_frame_rate_plan.md Y10, Y20
-- [ ] **Bring our 86Box fork up to date (owner, 12-28)** *local* - `86box_next` (`inboard-next`) is on 12-29 upstream and built; T130B changes committed, DaynaPORT extras not. Next: commit, boot the beds, test `T130X.MPD`. -> docs/fork_uplift_list_2026_12_29.md
+- [ ] **Bring our 86Box fork up to date (owner, 12-28)** *local* - 12-29 tests pass in the bed (docs/captures/2026-12-29_fork_next/). Left: Mach8 pixel tests, `vm_simon`, then use it for all beds.
 - [ ] **Licences of what we publish (owner decides, 12-28)** *local* - BTstack in the BlueSCSI firmware is free for personal use or, by Raspberry Pi's own licence, on a Pico 2 W; neither is GPL-3, which the firmware is. `LICENSE` says Windows 95 is not included, while the releases link a disk image of an installed one. -> docs/published_parts_audit_2026_12_28.md
 - [ ] **Published Windows image lacks the `inbrdpc.sys` safe-list line (12-27)** *local* - every 32-bit disk driver is refused until it is added by hand. Noted beside the downloads on the front page and the Windows 95 page 12-27 (owner); and on the release page; left: the line itself in the next image. -> docs/ios_safelist_howto.md
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
@@ -106,14 +101,13 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
 - [ ] **REMIND THE OWNER: Vortex286's two cards (12-29)** *local* - VOGONS was not responding, perhaps the browser's cache again (try a private window or clear it). Retry, save the four files, then go or no-go. -> docs/research_wd33c93_cards.md
 
-- [ ] **#50 BlueSCSI** - owner 12-03: own T130B miniport (#61, branch `t130b-miniport`, docs/t130b_miniport_plan.md) (53C400 block mode for every length, disconnect/reselect). Stage 2 (IRQ 3, disconnect/reselect) done 12-04, bed + card. Firmware 12-04: board cannot reselect (bluescsi/RESELECT_PINS.md); block-friendly reads + 64-packet queue + reboot command on the card. NDIS done (done list). Left: bed repro of the <128-byte data-out fault (`T130.MPD` wedges, static read in bluescsi/T130MPD.md). -> bluescsi/REMOTE_ACCESS.md
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - on hold (owner, 12-24): measure CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
 
 ### BlueSCSI firmware
 
 - [ ] **Windows froze during a BlueSCSI file list (12-29)** *local* - mouse and keyboard dead, BlueSCSI still running; the firmware now logs commands that never end. Read its log if it happens again. -> docs/captures/2026-12-29_usb_drive/
-- [ ] **SD card write timed out once (12-29)** *local* - the BlueSCSI retries failed SD reads, not writes; the disk image is on that card. Look at one retry, and offer it upstream.
+- [ ] **SD card write timed out once (12-29)** *local* - the BlueSCSI retries failed SD reads, not writes; the disk image is on that card. A plain retry is unsafe (during a disk write the buffer may already hold newer data): retry only when no transfer is streaming; offer it upstream.
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - goal ~160 KB back; `lean2` is on the 5160. Left: check print, serial and browser on it. -> docs/bluescsi_ram_plan.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - (also: `DP.COM -l` LUN option to Brutman after the LUN offer) first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
 
@@ -127,11 +121,11 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Dock (USB dock ports, PA075, dock sound, parallel through the Pico)
 
+- [ ] **USB devices to try on the dock (owner, 12-29)** *local* - a wired gamepad and a dongle one (HID, to the 5160 as joystick or keys; drivers/gpkey shows key injection), then a USB sound card straight in the BlueSCSI, no dock.
 - [ ] **Printing to any wireless printer (owner, 12-27)** *local* - ask the printer for its resolution, paper, format and address
   (now fixed at 360 dpi, A4, ipps, `/ipp/print`); test on a simulated printer, then other makes; set-up guide with a list of printers
   known to work; then offer the firmware part to BlueSCSI.
 - [ ] **#50 Dock, what is left (owner)** - COM2: bursts over ~1 KB into the 5160 lost bytes; retest on firmware 0084 or later. PS/2 keyboard and mouse behind the dock's hub never enumerate; a PS/2 mouse there could free COM1. DOS programs with no dock should report an error, not hang (Windows passes). -> docs/dock_ports_dos_and_com2_plan.md, docs/dock_hubs_2026_12_14.md
-- [ ] **Windows restart around a BlueSCSI Toolbox restart (local, 12-13)** - likely cause: the BlueSCSI's devices leave the SCSI bus under running Windows (owner, 12-13; 12-13 flash crawled the same way). Fix: flash from the DOS boot. 12-21: the sw3 flash's `TBGET -reboot` hung the 5160 (DOS box open, keyboard dead); the image flashed only at the power cycle (docs/captures/2026-12-21_sw3_flash/). -> docs/next_session_2026_12_14.md
 - [ ] **#50 Parallel devices through the Pico (owner, 12-13)** - PA075 and PAEPR090 (USS720) have a register mode. Next: firmware for it, then Zip and LS-120 on the 5160. -> docs/dock_chips_research_2026_12_18.md
 - [ ] **#50 Sound through the dock's C-Media (owner, 12-11)** - Windows 95 driver proven on the 5160 12-14 (`dist/docksnd/`). Next: run `DOCKWAV.COM` from DOS on the card; measure the bus rate, then raise the 22 KB/s cap. -> docs/dock_sound_plan.md
 - [ ] **#50 What can run at once on the BlueSCSI (owner, 12-13)** - next, unattended: Wi-Fi with dock sound. -> docs/bluescsi_what_runs_together.md
@@ -162,11 +156,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Later
 
-- [ ] **3Com network patch: file sharing and long sessions** (*local*) - `ELNK3_NOMCAST.VXD` works on the 5160; these two were never tried. -> FIXES.md
-- [ ] **WAIT86.COM on a real Setup** (*local*) - proven in 86Box only.
-- [ ] **IE4 install broke the disk driver on the webcam image** - reproduce in a VM.
-- [ ] **Creative WebCam II on LPT** - image `OneDrive\Desktop\win95_webcam.img`; measure camera transfer mode (nibble ~2 fps est., EPP ~8-9).
-- [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates on the card (0023): 320x240 raw/MJPEG, iso up to 956 B/ms. Needs an isochronous USB host on RP2350 (lead: circuitpython PR #11450). -> docs/video_via_pico_research_2026_12_07.md
+- [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates. Sending isochronous data works (dock sound); receiving at a webcam's rate does not exist yet. -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06)** - next: real stereo material with no Wi-Fi set (owner's ears); then gamepad, tethering, mic. -> docs/bluetooth_plan.md
 - [ ] **#50 Bluetooth headset from DOS alone (owner, 12-28)** - for a PC with a BlueSCSI and no dock or Windows. First run `DOCKWAV.COM` on the card to a headset already paired; then pairing from `bluescsi.ini` with no address needed. -> docs/dos_windows_driver_pairing.md
 - [ ] **Game sound without a sound card (owner, 12-28)** *local* - next: can the Pico run an AdLib synth and a headset beside disk and network; use EMM386 for the port traps. -> docs/resources_and_sources.md, docs/captures/2026-12-28_jemm_bed/README.md
@@ -186,4 +176,5 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ## Tools
 
+- [ ] **Retro due (owner, 12-29)** - one whole-machine retro over the work since 12-24.
 - [ ] **X28 DOS agent** (*local*) - C4 live tail, stray connection, Esc at the keyboard; leaves no XMS for DOS/32A programs (12-02: M8SHOW `fatal 4003`, .COM probes fine).

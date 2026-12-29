@@ -112,3 +112,10 @@ What the bed cannot settle (`86box_auto/src/video/vid_ati_mach8.c`):
   path there has not been checked against a real card.
 - Port and memory costs are not priced; FIFO, wait states, 8-bit host data and the ISA window need the card.
 - Hardware pointer is modelled (`mach32_hwcursor_draw`, line 8365).
+
+## Optional leftovers (owner, 12-29)
+
+- X7 raycaster, engine-drawn 3D at 8 bpp. [mach8_3d_research.md](mach8_3d_research.md)
+- D1 TXTBENCH extensions: bitmap, long fill, palette tests; count port writes. Built, not run. [txtbench_extensions_2026_12_29.md](txtbench_extensions_2026_12_29.md)
+- C4 pick the winner for driver and demo, TXTBENCH-style counts. [txtbench_extensions_2026_12_29.md](txtbench_extensions_2026_12_29.md)
+- A3 GDI short strokes change M8BENCH `lines` on the 5160 only; next an 8 bpp SCRGRAB diff. [capture](captures/2026-12-03_strokes_card8/)

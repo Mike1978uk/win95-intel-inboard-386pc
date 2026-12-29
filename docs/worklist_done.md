@@ -6,6 +6,26 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **X7 3D stage 2: raycaster** (12-29, owner) - rolled into "DirectXT on both cards", optional. -> docs/mach32_card_layer_2026_12_29.md
+
+- [x] **D1 TXTBENCH extensions** (12-29, owner) - rolled into "DirectXT on both cards", optional. -> docs/mach32_card_layer_2026_12_29.md
+
+- [x] **C4 Pick the winner for driver and demo** (12-29, owner) - rolled into "DirectXT on both cards", optional. -> docs/mach32_card_layer_2026_12_29.md
+
+- [x] **A3 part: GDI short strokes** (12-29, owner) - rolled into "DirectXT on both cards", optional. -> docs/mach32_card_layer_2026_12_29.md
+
+- [x] **XOR-fill tuning of the 16 bpp box split** (closed 12-29) - tried, no gain on the 5160. -> docs/captures/2026-12-01_fb16_split/README.md
+
+- [x] **Creative WebCam II on LPT** (dropped 12-29, owner) - USB webcams are the route now.
+
+- [x] **3Com network patch: file sharing and long sessions** (closed 12-29, owner) - never tried. -> FIXES.md
+
+- [x] **WAIT86.COM on a real Setup** (closed 12-29, owner) - it has run on the owner's 5160 for a long time.
+
+- [x] **#50 BlueSCSI: own T130B miniport** (closed 12-29, owner) - the rest was a fault in Trantor's driver, which we no longer use. -> bluescsi/T130MPD.md
+
+- [x] **IE4 install broke the disk driver** (dropped 12-29, owner) - we make our own browser; owner suspects the compressed file cache running then, not proven.
+
 - [x] **One page for the BIOSes of these SCSI cards (owner, 12-28; closed 12-29)** - versions, limits, md5 and links. -> dist/tmc850_st01/BIOS.md
 
 - [x] **TMC-840 family in 86Box (owner, 12-28; closed 12-29)** - merged: [#10626](https://github.com/86Box/86Box/pull/10626), BIOS [roms #736](https://github.com/86Box/roms/pull/736). -> docs/captures/2026-12-28_tmc840_86box/README.md

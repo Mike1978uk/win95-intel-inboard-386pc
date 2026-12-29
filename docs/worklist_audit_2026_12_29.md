@@ -1,3 +1,5 @@
+Applied to the work list on 12-29, with the owner's decisions of the same day.
+
 # Work list audit, 2026-12-29
 
 Read-only check of the 100 open items in [worklist.md](worklist.md), taken from the working tree (it has uncommitted edits to five lines).
