@@ -36,7 +36,7 @@ so a serial number does not tell readers apart. E is a four-slot reader (`058F:6
 | `stick6` | the same | read cancelled and the reader reset, but the reader stayed silent; sound broke up, came back, dock not reset |
 | `stick7` | the same, twice, the whole reader pulled between | all three cards read; the first pause met the tune's own restart, the second had no gap |
 
-Not tried: pulling one card out of reader E while the others stay.
+One card pulled out of reader E and put back (`stick7`, sound playing): only its slot went and came back, no break in the sound.
 
 **Why card 13 hung the reader:** SdFat was told to try partition 1 first. Sector 0 of this card is the volume's own first sector, so its code was taken for
 a partition table and a sector was asked for with no check against the card's size. That sector was not logged: the cause is read from the source, and

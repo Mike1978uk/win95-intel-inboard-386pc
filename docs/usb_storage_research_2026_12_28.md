@@ -98,7 +98,7 @@ The search was web and GitHub; it does not prove none exists.
 
 | Source | Licence | What it gives |
 |---|---|---|
-| [NP2kai hostdrv9x](https://github.com/AZO234/NP2kai/tree/HEAD/np2tool/hostdrv9x) | MIT (repository; no line in the file header read) | About 800 lines of C, 7,906-byte VxD, Win95/98/Me. Forwards the raw request to the emulator, so the logic is in the host: our split, with the Pico as host. About 25 request types |
+| [NP2kai hostdrv9x](https://github.com/AZO234/NP2kai/tree/HEAD/np2tool/hostdrv9x) | Modified BSD (its own readme; the repository is MIT) | About 800 lines of C, 7,906-byte VxD, Win95/98/Me. Forwards the raw request to the emulator, so the logic is in the host: our split, with the Pico as host. About 25 request types |
 | [MiSTerFS MFSLFN](https://github.com/MiSTer-devel/ao486_MiSTer/tree/HEAD/sw/MiSTerFS/win95) | MIT | Long names, one C file, built with gcc, no Microsoft tools. Mailbox to the host. Limits stated: 2 GB shown, share locks ignored |
 
 Neither says how much memory it uses when loaded, nor how it behaves if the other side disappears; neither talks SCSI.

@@ -34,7 +34,10 @@ Our DOS side moves packets; a drive letter needs a file client on top. First to 
 machine a drive letter through a packet driver, with the BlueSCSI as its server (from memory, not checked: size, licence, 8.3 names, protocol).
 `net use` in DOS needs Microsoft's own DOS client, which is larger. mTCP NetDrive already works on the 5160 but serves disk images, not a card's files.
 
-## Decide first, by measuring
+## Route: our own small driver (owner, 2026-12-29)
+
+Route 2 below: a network-drive driver of ours that passes file requests to the BlueSCSI over SCSI. No TCP/IP or Windows network client needed, so it
+works for someone with only a BlueSCSI. First version read-only. The comparison that led here:
 
 Research: [usb_storage_research_2026_12_28.md](usb_storage_research_2026_12_28.md). No small server for Windows 95's client was found; two MIT
 Windows 9x drivers that pass file requests to a host were (NP2kai hostdrv9x, MiSTerFS MFSLFN), which favours route 2.
