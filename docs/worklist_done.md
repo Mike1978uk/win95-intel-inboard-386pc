@@ -6,6 +6,10 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **CF card upkeep** (12-29) - no write stalls (longest 0.23 s of 768), defrag gains 0.1%, erasing free space not worth building. -> docs/captures/2026-12-29_cf_writes/README.md
+
+- [x] **Retro over 12-24 to 12-29, and a "what is new" page** (12-29) -> docs/retrospective_2026_12_29.md, features/whats_new.md
+
 - [x] **SB Pro Have Disk package and the 250 ms block in the bed** (12-29) - installs both ways, sounds play through, removes; the package now carries the stutter fix. Not on a real machine. -> docs/captures/2026-12-29_sbpro_havedisk/README.md
 
 - [x] **Painted desktop for any card** (12-29, owner's idea) - 14 patterns, colours, text, preview; 75 KB and 0.5 s a repaint on the 5160 without text. Published. -> dist/paintdesk/README.md

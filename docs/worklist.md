@@ -13,7 +13,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 1. **USB cards** - Explorer's wait, then a pull during a write.
 2. **Painted desktop** - look at it with the owner; results from other cards.
-3. **Unattended 5160 runs** - Wi-Fi with dock sound, CF card erase and write stalls, DaynaPORT frames per READ.
+3. **Unattended 5160 runs** - Wi-Fi with dock sound, DaynaPORT frames per READ.
 4. **One graphics trip** with the owner, before the Mach32 goes in - X45, B2-B5, X50/X51, X18/X31, X30.
 5. **Browser** on screen (owner).
 6. **Before release** - licences, the next image with the safe-list line.
@@ -146,7 +146,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 - [ ] **#57 xtide_mpd (was #52)** *bed* - retry and soft reset, media-change counter, real sense, wedged-drive recovery (X4(E)), review finding 1. -> docs/captures/2026-12-21_xtide_read_cost/README.md
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built; owner 12-20: a bed session later.
-- [ ] **CF card upkeep (owner, 12-28)** *local* - unattended: does the card take ERASE SECTORS, do writes stall. Zip, Jaz and MO defrag untested. -> docs/bus_optimisation_plan.md
+- [ ] **Defrag of Zip, Jaz and MO disks (owner, 12-28)** *local* - they have moving heads, so it may help; CF does not need it. -> docs/captures/2026-12-29_cf_writes/README.md
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF. Owner 12-20: keep (FAT32 or alternatives; CH376 leads in docs/resources_and_sources.md, dfmcwhir repos).
 
 ### Later
@@ -171,5 +171,5 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ## Tools
 
-- [ ] **Retro due (owner, 12-29)** - one whole-machine retro over the work since 12-24, with a one-page "what is new, what to try" for people following along (Kevin: hard to keep up).
+- [ ] **From the 12-29 retro** *local* - dock serial and status replies as blocked reads; how long the XT-IDE and T130X drivers freeze Windows (`GAPS`, unattended); a pretend BlueSCSI for bed tests of sound and tray; PC tests for the page converter. -> docs/retrospective_2026_12_29.md
 - [ ] **X28 DOS agent** (*local*) - C4 live tail, stray connection, Esc at the keyboard; leaves no XMS for DOS/32A programs (12-02: M8SHOW `fatal 4003`, .COM probes fine).

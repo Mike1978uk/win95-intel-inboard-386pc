@@ -7,6 +7,7 @@
 | `DRVTIME` | how long each drive takes to answer |
 | `EXPTIME` | how long Explorer takes to open and scroll a folder |
 | `GAPS` | how long Windows is frozen while something else runs |
+| `CFCHECK` | whether single writes ever stall |
 
 ## XTSECT.EXE - per-command cost of the disk driver (#57)
 
@@ -73,3 +74,9 @@ GAPS <seconds> <report file>
 Reads Windows' clock without pause and notes every gap over 100 ms: time in which no program ran. Start it beside the thing under test. A driver that waits
 inside itself shows as long gaps; a program that waits for a slow drive does not. Some gaps of 100-500 ms are normal while other programs work.
 The build line is at the top of `gaps.c`. Used for the [slow-drive tests](../../docs/captures/2026-12-28_tmcx_slow_drives/README.md).
+
+## CFCHECK.EXE - do writes ever stall
+
+`CFCHECK <new file> [MB]` writes a new file and then 512 scattered 4 KB pieces in it, past the cache, and prints how long the writes took and
+the eight longest. It refuses a file that exists and deletes its own. Built as above, from `cfcheck.c`.
+[Result on the 5160](../../docs/captures/2026-12-29_cf_writes/README.md).
