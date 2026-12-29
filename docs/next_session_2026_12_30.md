@@ -49,10 +49,8 @@ Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and
 ## 4. Then
 
 - Vortex286's two cards: both a **go** for 86Box, port maps in `docs/research_wd33c93_cards.md`. All files, both BIOSes
-  included, are in the owner's `XT_project\scsi_cards_vortex`. WDATXT-FASST first. Vortex286 is still owed thanks: `docs/draft_vogons_vortex_2026_12_29.md` (local).
-- From Vortex286's VOGONS replies 107 and 108, for `dist/tmc850_st01/BIOS.md` if not there yet: 6.02 is listed on minuszerodegrees as SSI-011SF; 8.4 and 8.5
-  work on an 8088 but do not boot unless the PC's BIOS boots 80h; 8.4+ skips removable drives; ST01 3.0 is on theretroweb under seagate-st02;
-  3.3.1 to 3.3.5 are SyQuest versions; a 1986 V1.2 (CMS) BIOS exists.
+  included, are in the owner's `XT_project\scsi_cards_vortex`. WDATXT-FASST first. Thanks posted 12-29 (reply 109, p1465432)
+  with two questions; wait for the answers. If a card works, a follow-up post in VOGONS General Old Hardware (owner).
 - `docs/worklist.md` for the rest. Beds `vm_mach32b` and `vm_5160_now` run ScanDisk at their next start. Older: `docs/next_session_2026_12_29b.md`.
 
 ## Done 12-29

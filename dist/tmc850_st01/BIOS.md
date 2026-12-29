@@ -36,6 +36,9 @@ The maker's list also has TMC-860, 885 (6.0A to 8.2), 860M, 885M (7.0 to 8.2), 8
   [hargle](https://www.vcfed.org/forum/forum/genres/pcs-and-clones/9588-future-domain-850mer-on-an-8088), and Vortex286 calls it the best [2].
 - ST01 with a 16 KB ROM: the card answers at two addresses 8 KB apart, and is listed twice (reported by Vortex286) [2].
 
+- 8.4 and 8.5 run on an 8088, but do not start the PC from the card's disk unless the PC's own BIOS asks hard disks itself (reported by Vortex286 [2]).
+- Removable disks: 8.2 treats them as fixed disks and notices a changed disk; 8.4 and later leave them out (reported by Vortex286 [2]).
+
 ## By version
 
 "Over 1 GB / 8 GB" is what the BIOS does with a large disk. **md5** is of the file at the link, computed here on 2026-12-29. Files were not run,
@@ -47,12 +50,14 @@ Disk shapes are reported by Vortex286 [2] as heads x sectors.
 
 | Version | File size | Disks over 1 GB / 8 GB | Host ID and known faults | md5 | Get it |
 |---|---|---|---|---|---|
+| 1.2 (CMS), 1986, the oldest known | 8 KB, 4 KB used | One disk shape only, 613 x 4 x 17 (21 MB); short commands only [2] | Made for Colorado Memory Systems, with the ST01's addresses. Does not ask the drives what they are; IDs 0 and 1 only [2] | `b48351431a9b00b84dc79dc2afa4ec24` | [VCF, `futdom.zip`](https://forum.vcfed.org/index.php?posts/216157/) |
 | 4.1D, 4.1E, 4.0J, 4.0K, 4.0L | not known | not known | not known | - | no dump found |
 | 4.0I | 8 KB | 4.0: always 17 sectors; wrong above 127 heads (about 1.1 GB, our arithmetic) | No host ID, no arbitration (BIOS up to 5.0) [2] | `eb0ef29f890474497cf54ef26e8bb39b` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/Future%20Domain/Future%20Domain%20-%20SCSI%20Disk%20Drive%20ROM%20BIOS%20V4.0I.bin) |
 | 5.0B, 5.2D | not known | 5.0: as 4.0 | as 4.0I for 5.0; 5.2D not known | - | no dump found |
 | 5.0C | 8 KB | 17 sectors (also read from its code) [5]; wrong above 127 heads | No host ID, no arbitration [2] | `71d0bbb5c853d1b42e4105813c3a5dbc` | [The Retro Web](https://theretroweb.com/expansioncards/s/future-domain-tmc-841) |
-| 6.0A, 6.02 | not known | 6.0: 17, 34 or 63 sectors; wrong above 127 heads (about 4 GB, our arithmetic) | 6.0: host ID 6 | - | no dump found |
+| 6.0A | not known | 6.0: 17, 34 or 63 sectors; wrong above 127 heads (about 4 GB, our arithmetic) | 6.0: host ID 6 | - | no dump found |
 | 6.01 | 8 KB | not known | not known | `844ce9f337e82ce62967b35e71156b6a` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/Future%20Domain/Future%20Domain%20-%20SCSI%20Disk%20Drive%20ROM%20BIOS%20V6.01.bin) |
+| 6.02 | 8 KB | not known | not known | `720efddf55f446be04db9dbcb6b28cd1` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/SSI-011SF_bios_v6.02.zip), listed as SSI-011SF, a copy of this card (found by Vortex286) |
 | 7.0 | 8 KB | as 6.0 | Host ID 6 | `bac134160944423a3ebf659999208ff7` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/Future%20Domain/Future%20Domain%20-%20SCSI%20ROM%20BIOS%20950%20AT%20V7.0.bin), [The Retro Web](https://theretroweb.com/expansioncards/s/future-domain-tmc-850) (same file) |
 | 8.0 | not known | Over 8 GB: cylinder count wrong (all 8.x) | Fault finding devices above ID 4 | - | no dump found |
 | 8.2 | 8 KB | 63 x 32 under 1 GB, 127 x 32 under 2 GB, 255 x 32 under 4 GB, else 255 x 63. Over 8 GB: cylinder count wrong | Fault finding devices above ID 4; error code at 40:74 never updated | `f7c38aaa772e6d1587b3f306d019209b` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/Future%20Domain/Future%20Domain%20-%20950%20SCSI%20ROM%20BIOS%20v8.2.bin) |
@@ -61,6 +66,7 @@ Disk shapes are reported by Vortex286 [2] as heads x sectors.
 
 - Later BIOSes reuse the disk shape found in the partition table [2].
 - Our one 8.5 run, on a 31 MB disk, reported 64 heads (highest head number 63) and 32 sectors [4]; the "63 x 32" above may be the highest head number.
+- 3.3.1 to 3.3.5 of the Seagate BIOS are SyQuest's versions, for its SQ5110 cartridge drive (reported by Vortex286 [2]).
 - BIOS up to 8.2 needs 256 bytes of RAM on the card; an ST01 has 128 (reported by Vortex286) [2].
 - 8.3 is not in the maker's list. hargle believes it is [bad on 8088](https://forum.vcfed.org/index.php?threads/future-domain-tmc-840-scsi-help.10057/).
 
@@ -71,9 +77,10 @@ which gives an error past that point [8]). None of these reaches 8 GB.
 
 | Version | Disks over 1 GB | Known faults | md5 | Get it |
 |---|---|---|---|---|
-| 1.7 (8 KB), 2.0, 3.0 | not known | not known | - | no dump found |
+| 1.7 (8 KB), 2.0 | not known | not known | - | no dump found |
+| 3.0 | not known | not known | `be39e38875c5a5ac02663f9b28436ee5` | [The Retro Web, ST02](https://theretroweb.com/expansioncards/s/seagate-st02-20917) (found by Vortex286) |
 | 3.2 | Error past 1 GB | not known | `884d181151d721808c47a6e2c972e378` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/Seagate/Seagate%20ST02%20-%20BIOS%20version%203.2.bin), [The Retro Web](https://theretroweb.com/expansioncards/s/seagate-st01-a). The Retro Web's [ST02 page](https://theretroweb.com/expansioncards/s/seagate-st02-21100) has it four times over in a 64 KB file |
-| 3.3 | Not checked. Seagate: handles [over 1,024 cylinders](https://www.minuszerodegrees.net/manuals/Seagate/Seagate%20ST01_ST02%20Installation%20Guide.txt), which is not the same as over 1 GB | not known | `66aff9951546fe4e76f9df0f3b021467` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/Seagate/Seagate%20ST02%20-%20BIOS%20version%203.3.bin), [The Retro Web](https://theretroweb.com/expansioncards/s/seagate-st01-a) |
+| 3.3 | Error or stop past 1 GB expected. Seagate: handles [over 1,024 cylinders](https://www.minuszerodegrees.net/manuals/Seagate/Seagate%20ST01_ST02%20Installation%20Guide.txt), but its short commands stop at 1 GB, reported by Vortex286 [2] | not known | `66aff9951546fe4e76f9df0f3b021467` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/Seagate/Seagate%20ST02%20-%20BIOS%20version%203.3.bin), [The Retro Web](https://theretroweb.com/expansioncards/s/seagate-st01-a) |
 | 3.3.2 (SyDOS) | not known | not known | `68fdaea9b1b762e46747a497735b095a` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/SyDOS/SyDOS%20SCSI%20BIOS%20-%20Revision%203.3.2.bin) |
 | 3.3.5 (SyDOS) | Disks over 500 MB work: reported by z80eu, on [minuszerodegrees](https://minuszerodegrees.net/rom/rom.htm) | not known | `7fd293c5e30d29a811dc65c05c33c470` | [minuszerodegrees](https://minuszerodegrees.net/rom/bin/SyDOS/SyDOS%20SCSI%20BIOS%20-%20Revision%203.3.5.bin) |
 

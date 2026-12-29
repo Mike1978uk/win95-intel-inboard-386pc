@@ -93,9 +93,9 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ## Storage and peripherals
 
 ### SCSI card and T130X driver
+- [ ] **Two WD33C93 SCSI cards (Vortex286, owner, 12-29)** *local* - WDATXT-FASST (8-bit) first, then CEI 3Plus (16-bit). BIOSes and port maps are here. Next: each card in 86Box starting DOS from its own BIOS; then DOS and Windows 95 drivers; then a post in VOGONS General Old Hardware. -> docs/research_wd33c93_cards.md
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
-- [ ] **REMIND THE OWNER: Vortex286's two cards (12-29)** *local* - VOGONS now answers 403 on every page from here (12-29). Try a phone with Wi-Fi off; then save the four files, then go or no-go. -> docs/research_wd33c93_cards.md
 
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - on hold (owner, 12-24): measure CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
