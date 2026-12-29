@@ -29,6 +29,8 @@ it (mono source = VRAM, which `m8d3d.c` already uses), or leave keyed copies to 
 - **True 16 bpp** to 1024x768 and 24 bpp to 800x600 in ATI's driver. No dithering, but twice the bytes of
   8 bpp for each pixel sent over the bus; fills and screen-to-screen copies stay on the card.
 - Only on the -6 and LX chips, so **probably not on this card**: memory-mapped registers, 8x8 mono pattern, compare mask F2EE.
+  A later card (chip marked `210688LX20`, 1994: the 68800LX) would add the pattern and 64-bit fills with 2 MB. Not the memory-mapped
+  registers here: they sit only in the 4 MB linear aperture (guide p. 7-16), out of reach of an 8-bit slot's 1 MB.
 
 ## The owner's card, from the seller's photos
 
