@@ -109,6 +109,9 @@ Kept deliberately short. Each line is a dead end somebody else does not need to 
 
 ### Driver dead ends
 
+- **A BRender (`.BDD`) driver.** Possible, but BRender draws in main memory and copies each frame over the
+  8-bit bus: 8 fps at most, by arithmetic from our bus figures. The only way back in: a Windows game that ships
+  BRender as a DLL, replaced by one that draws through DirectXT. [Notes](brender_bdd_interface_2026_12_29.md).
 - **`ULTRA.DRV`** and **`MACHW3.DRV`** (the Windows 3.1x Mach8 drivers). Tried first, failed.
   Microsoft's own `[ATI8]` section in `MSDISP.INF` was in the box the whole time.
 - **Chasing a "missing" Mach8 driver at all.** ATI never wrote one for Windows 95, which is

@@ -28,7 +28,7 @@ it (mono source = VRAM, which `m8d3d.c` already uses), or leave keyed copies to 
 - **Hardware pointer** (0AEE-1EEE, 3AEE, 3EEE): no pointer save and restore over the bus.
 - **True 16 bpp** to 1024x768 and 24 bpp to 800x600 in ATI's driver. No dithering, but twice the bytes of
   8 bpp for each pixel sent over the bus; fills and screen-to-screen copies stay on the card.
-- Only on the -6 and LX chips, so **not on this card** (a -3): memory-mapped registers, 8x8 mono pattern, compare mask F2EE.
+- Only on the -6 and LX chips, so **probably not on this card**: memory-mapped registers, 8x8 mono pattern, compare mask F2EE.
 
 ## The owner's card, from the seller's photos
 
@@ -36,7 +36,7 @@ Boxed, with the original mouse. Read off the board:
 
 | Part | Marking | Means |
 |---|---|---|
-| Chip | mach32 `2200668003` | a 68800-**3**: none of the -6 extras above |
+| Chip | mach32 `2200668003` | probably a 68800-**3** (zoomed 12-29 the marking reads 2200**688003**, one digit scratched; date code 9249), so none of the -6 extras above; CHIP_ID (FAEE, read by `M32DAY1`) is documented for the -6 and later only, so test for a -6 feature instead |
 | BIOS | 112-19302-100 / 112-19303-100, 1992 | same part numbers as one of the dumps we hold (`card_bios/`) |
 | DAC | ATI68875 | the one the emulator models for ISA |
 | Clock | ATI18811-1 | the one the emulator uses for both cards |

@@ -1,8 +1,8 @@
 # L3 desk leftovers: EEPROM map, ROM mode tables, 72DDh
 
 Worklist L3. Static reading of `roms/video/mach8/BIOS.BIN` (113-11504-002, 32 KB, loaded at C000h; file offset =
-ROM offset) with a 16-bit linear disassembly, plus the two EEPROM images. Nothing here is measured; each line is what
-the code implies. Earlier findings: `docs/mach8_levers.md` (L3 desk, 10-16), `docs/mach8_card_vs_86box.md`.
+ROM offset) with a 16-bit linear disassembly, plus the two EEPROM images. Apart from the card reads in section 3, nothing here is
+measured; each line is what the code implies. Earlier findings: `docs/mach8_levers.md` (L3 desk, 10-16), `docs/mach8_card_vs_86box.md`.
 
 ## 1. EEPROM byte map, card image vs INSTALL image
 
@@ -14,17 +14,17 @@ bit 3, A6h bit 2 held clear.
 
 | Word | Card | INSTALL | Used by (ROM offset) | Meaning |
 |---|---|---|---|---|
-| 00 | 0007 | 000E | not found | unknown |
-| 01 | 0000 | 0000 | not found | unknown |
-| 02 | 0919 | 0700 | 04C0h routine gate (bit 0); 026Bh; TEST.COM 7AEEh | bit 0 = run the ROM-from-video-RAM timing routine; bits 7:6 go to 28800 BBh bits 7:6 (026Bh, a mask `C0h` with both set cleared to 0); bits 3:0 into EXT_GE_CONFIG (TEST.COM, `docs/next_session_2026_10_08.md`) |
-| 03 | 0000 | 0000 | not found | unknown |
-| 04 | 1221 | 0087 | not found | unknown (INSTALL differs) |
-| 05 | 020A | 020E | not found | unknown (INSTALL differs) |
-| 06 | 0000 | 0000 | not found | unknown |
-| 07 | 0001 | 0000 | 0878h | bits 2:0 into 28800 BAh bits 2:0 (delay-chain compensation for TTL monitors) |
-| 08, 09 | 0020, 0008 | 0004, 0000 | 0783h | low bytes become ScratchPad1 56EEh/56EFh (card 0820h) |
+| 00 | 0007 | 000E | INSTALL (section 4) | write counter |
+| 01 | 0000 | 0000 | INSTALL, C-INFO | mouse port: high byte address (18h primary, 08h secondary), low byte 20/28/30/38h = IRQ choice; 0 = off |
+| 02 | 0919 | 0700 | 04C0h routine gate (bit 0); 026Bh; TEST.COM 7AEEh | bit 0 = run the ROM-from-video-RAM timing routine; bits 7:6 go to 28800 BBh bits 7:6 (026Bh, a mask `C0h` with both set cleared to 0); bits 3:0 into EXT_GE_CONFIG (TEST.COM, `docs/next_session_2026_10_08.md`). INSTALL sets: bit 0 16-bit ROM, 1 ROM zero wait, 2 RAM zero wait, 3 16-bit VGA I/O, 15:8 power-up video mode |
+| 03 | 0000 | 0000 | INSTALL, C-INFO read it | INSTALL writes 0; C-INFO ignores it. Mach32 map: table revision (inferred) |
+| 04 | 1221 | 0087 | INSTALL | monitor index per resolution: bits 13:11 640x480, 10:7 800x600, 6:3 1024x768, 2:0 1280x1024 |
+| 05 | 020A | 020E | INSTALL, C-INFO | bits 2:0 monitor alias, 3 alias on (low nibble goes to 7AEEh), 13:8 monitor code, 15:14 host data width |
+| 06 | 0000 | 0000 | INSTALL reads it | stored, never used. Mach32 map: aperture |
+| 07 | 0001 | 0000 | 0878h, 744Dh | 640x480 choice: bit 0 = 72 Hz, bit 1 = stored EEPROM timing. ROM copies bits 2:0 into BAh and picks the mode 12h table from them (earlier "delay-chain compensation" reading was wrong) |
+| 08, 09 | 0020, 0008 | 0004, 0000 | 0783h | 800x600 / 1024x768 refresh bits (section 2); low bytes become ScratchPad1 56EEh/56EFh (card 0820h) |
 | 0A | 0081 | 0000 | 7486h (entry 68h) | bit 7 chooses between the 74EEh path (EEPROM record lookup) and the 74CBh default table |
-| 0B, 0C | 0000 | 0000 | not found | unknown |
+| 0B, 0C | 0000 | 0000 | no reader found | unknown. Mach32 map: 0Bh = alternate modes, 0Ch nothing |
 | 0D-17 | record 0Dh: 0040 1211 0000 6509 559A E80B 0000 0000 3E40 0000 0000 | blank | 7336h/73BDh | monitor record for 28800 modes 12h/11h; word 0 = 0040 (bit 6 set, bit 0 clear) |
 | 18-22 | record 18h: 4040 5463 6A00 7E4B 6896 3203 0000 0000 1F00 0000 0000 | 4040 5463 6A00 7E4B 6B9A 3588 ... (1Ch, 1Dh differ) | same | modes 54h/63h/6Ah (800x600) |
 | 23-2D | record 23h: 0040 6567 5500 4C24 420B 0208 0000 0000 FD60 0000 0000 | word 23h 0000; only 26h-28h set (4B24 430C 0288); 2Ah-2Dh blank | same | modes 65h/67h/55h (1024x768) |
@@ -38,10 +38,6 @@ timing) was in `mach8_levers.md`; **its row for record 0Dh gave word 0 as 0000 a
 Words 10h-16h are therefore a 640x480 (12h/11h) 28800 timing record, not yet decoded field by field: the 28800 writer
 (7341h path, bytes into a 26-byte block) takes bytes from words 3, 4, 5 and 8, whose destinations are the
 `[bp+...]` slots of 72DDh below.
-
-Unmapped words: 00, 01, 03, 04, 05, 06, 0Bh, 0Ch (no reader found; the ROM reads by computed word number, so a
-miss here is not proof of no use). Tell-tale: INSTALL rewrote 04 and 05 and nothing else of those; they are
-probably the monitor/setup codes C-INFO prints (no code found tying them to its text).
 
 ## 2. 72DDh and 710Dh: the ROM's accelerator mode loader
 
@@ -71,12 +67,36 @@ finishes in 71EBh, which converts timing values to register form (+5, -1, shifts
 6 of entry byte 7 and bit 2 of byte 21h).
 
 **What this settles for D8 (mode set through ROM entry 64h):** arguments are AL = 0, 1, 2, 11h or 12h; no other register
-is read. A mode is chosen by the table keyed on 56EEh/56EFh (ScratchPad1, filled from EEPROM words 8 and 9), not by a
-mode number in BX. It writes only the 8514/A timing registers and the shadow set (no 28800 registers, no engine
-bring-up; that is entry 68h).
+is read. The table is chosen by 56EEh/56EFh (ScratchPad1, filled from EEPROM words 8 and 9), not by a mode number in BX.
+It writes only the 8514/A timing registers and the shadow set (no 28800 registers, no engine bring-up; that is entry
+68h). TEST.COM passes a BX; the loader ignores it. A call from protected mode is untried.
 
-Still open (needs a trace or the card): the meaning of the table entry bytes (15BAh and 088Ah tables), what the
-caller's BX does (TEST.COM passes one; the loader ignores it), and a real call from protected mode.
+### Table entry bytes
+
+Each entry is a 64-byte IBM VGA video parameter table: byte 0 columns, 1 rows-1, 2 character height, 3-4 page size,
+5-8 sequencer 1-4, 9 Misc Output, 0Ah-22h CRTC 00h-18h, 23h-36h attribute 00h-13h, 37h-3Fh graphics 00h-08h. The
+`088Ah` entry is mode 0 (40x25) and serves as the "none" marker. 71EBh derives the 8514 timing from the CRTC bytes
+(H_TOTAL = CRTC0+4, H_DISP = CRTC1, V_TOTAL = CRTC6 plus overflow +2). The spare sequencer bits carry ATI flags:
+byte 7 bit 6 = interlace; bytes 5 and 8 (bits 7:5) and Misc bits 3:2 make CLOCK_SEL; byte 0 = 80h doubles the
+horizontal counts.
+
+| Entry | Picked by | Mode | H/V totals (pixels/lines) | Clock MHz | Refresh Hz |
+|---|---|---|---|---|---|
+| 0F4Ah | 12h, BAh bit 0 clear | 640x480 | 800 / 525 | 25.175 | 60 |
+| 138Ah | 12h, BAh bit 0 set | 640x480 | 848 / 523 | 32 | 72 |
+| 130Ah | 56EEh bit 0 | 800x600i | 1064 / 706 | 36 | 95 (interlaced) |
+| 120Ah | 56EEh bit 2 | 800x600 | 1024 / 626 | 36 | 56 |
+| 12CAh | 56EEh bit 3 | 800x600 | 1056 / 628 | 39.91 | 60 |
+| 124Ah | 56EEh bit 4 | 800x600 | 1016 / 630 | 44.9 | 70 |
+| 128Ah | 56EEh bit 5 | 800x600 | 1048 / 666 | 50.35 | 72 (card) |
+| 144Ah | 56EFh bit 0 | 1024x768i | 1264 / 820 | 44.9 | 87 (interlaced) |
+| 148Ah | 56EFh bit 1 | 1024x768 | 1344 / 810 | 65 | 60 |
+| 14CAh | 56EFh bit 2 | 1024x768 | 1328 / 806 | 75 | 70 |
+| 150Ah | 56EFh bit 3 | 1024x768 | 1280 / 806 | 75 | 72 (card) |
+
+The two index lists are at 15BAh (800x600: mask, mode byte, offset from 088Ah, second word) and 15A2h (1024x768);
+the highest bit wins (800x600 bit 1 has no entry). A set bit 7 of 56EEh/56EFh uses the EEPROM record instead. Clocks are the 18811-1 table in
+`vid_clockgen_ics2494.c` (case 102); the refresh figures are arithmetic, not measured.
 
 ## 3. ROM mode tables for the 28800 registers B0/B1/B4/B5/BA/BB/BD/BF
 
@@ -92,18 +112,38 @@ per-mode code, keyed on the BIOS data area bytes 40:88h and 40:89h. Decoded so f
 | B1 bit 2, B1 bits 3-5 | 03BDh, 0380h, 0395h | set (04h) / cleared (DFh, FEh) around the two mode families that call 07E4h |
 | B4 bit 1, B8 bit 2 | 038Fh | set after a mode set (OR 02h, OR 04h) |
 
-The rest (B0, B4, B5, BF, B1 bits 3-7) is OR/AND immediates in routines at 0161h-0400h and 064Eh-0798h; each needs a
-per-routine read, not done. A full table needs the routines' call graph from the mode-set entry.
+The rest is OR/AND immediates in routines at 0161h-0400h and 064Eh-0798h. They were not traced, because the card has
+already been read in the modes we use (`docs/captures/2026-10-12_m8vga/`, probe `tools/m8seq/M8VGA.ASM`; the bed on the
+card's EEPROM reads the same):
 
-## What cannot be answered from static sources
+| Mode (INT 10h) | B0 | B1 | B4 | B5 | BF |
+|---|---|---|---|---|---|
+| 03h text | 12 | 00 | 00 | 08 | 88 |
+| 13h 320x200x256 | 12 | 00 | 00 | 08 | 88 |
+| 63h 800x600x256 | 33 | 40 | 00 | 08 | 88 |
 
-- Words 00, 01, 03-06, 0Bh, 0Ch: no ROM reader found; C-INFO/INSTALL disassembly could name them (not done).
-- Table entry bytes of the 088Ah / 0F4Ah / 138Ah / 144Ah / 15BAh tables, so which VGA mode each 72DDh call loads.
-- B0/B1/B4/B5/BF per-mode values (code-driven; see section 3).
-- Whether 72DDh works from protected mode (card probe; the loader uses SS as scratch).
+The driver sets only 13h and 03h (`enable.c`, `int_10h`) and never writes 1CEh.
+
+## 4. Vendor programs used for words 00-06
+
+`INSTALL.EXE` and `C-INFO.EXE` from the ATI utility disk (`ATIMACH8/M8UTL`, owner's copy, not in the repo), EXEPACK
+unpacked and read with capstone. Offsets are in the unpacked INSTALL image: EEPROM read 0EB80h, write 0D528h; word 00
+read, +1, write at 0DD18h; mouse command 0DD46h (word 1); words 4-6 loaded at 3E92h-3F52h; words 7-0Ah written at
+2E90h-2F22h. Word names were checked against the Mach32 EEPROM map in VGADOC's
+[ATI.TXT](https://pdos.csail.mit.edu/6.828/2018/readings/hardware/vgadoc/ATI.TXT) (local copy `references/vgadoc/ATI.TXT`), which matches for words
+1, 2, 4, 5 and 7-0Ah. It does not describe the Mach8. The `V3` INSTALL uses a different 32-word layout with a checksum
+at 12h, so it is not this card's and was not used.
 
 ## Verdict
 
-EEPROM map: closed except the six unmapped words. 72DDh arguments: closed for the call contract; entry bytes open.
-ROM mode tables: partial (BD, BA, BB done). Not complete enough to close L3 as written; split the remainder into
-"table entry bytes" and "B0/B1/B4/B5/BF per mode".
+| Leftover | Verdict | Why |
+|---|---|---|
+| Word 00 | known, not needed | INSTALL's write counter |
+| Word 01 | known, not needed | mouse port setting; off on this card |
+| Word 03 | not needed | INSTALL writes 0, C-INFO reads and drops it; name only from the Mach32 map |
+| Word 06 | not needed | read and never used |
+| Words 0Bh, 0Ch | cannot be known from the desk; not needed | no reader in ROM, INSTALL or C-INFO; both 0 on the card |
+| ROM mode-table entry bytes | known | IBM VGA parameter table plus ATI flag bits |
+| B0/B1/B4/B5/BF per mode | known for 03h, 13h, 63h; others not needed | card reads; the ROM sets them, our driver does not |
+
+No file in `drivers/mach8_display/src` reads the EEPROM; only `tools/m8eedump` does. Nothing is left open for L3.
