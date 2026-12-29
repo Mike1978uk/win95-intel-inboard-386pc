@@ -26,6 +26,8 @@
 #include <shellapi.h>
 #include <commdlg.h>
 #include <mmsystem.h>
+#include <shlobj.h>
+#include "../usbdrive/usbdrv.h"
 
 #define IOCTL_LIST      1
 #define IOCTL_EXEC      2
@@ -79,6 +81,7 @@
 #define ID_WIFI         103
 #define ID_UPDATE       104
 #define ID_DOCKRESET    105
+#define ID_EJECT        120     /* + slot; + UD_SLOTS + slot: every card in that one's reader */
 #define ID_NET          200
 #define ID_WAVE         300     /* + device number; from here up all are sound_choice()'s */
 #define ID_DOCK         330
@@ -96,7 +99,7 @@
 #define REFRESH_MS      30000
 
 enum { JOB_NONE, JOB_INFO, JOB_SCAN, JOB_JOIN, JOB_PAUSE, JOB_RESUME, JOB_SWITCH, JOB_BT, JOB_SOUND, JOB_TEST,
-       JOB_VERSION, JOB_SEND, JOB_RESTART };
+       JOB_VERSION, JOB_SEND, JOB_RESTART, JOB_EJECT };
 
 typedef struct {
     char ssid[65];
@@ -153,6 +156,20 @@ static NET      nets[MAX_NETS];
 static int      nnets;
 static DWORD    scan_tick;
 static char     last_error[96];
+
+/* Cards in a USB reader, written by the worker */
+typedef struct {
+    BYTE  state, ejected;           /* as the BlueSCSI gives it: 1 readable, 2 not, 3 being looked at */
+    WORD  gen;                      /* cards the slot has held */
+    char  letter, last;             /* now and before, 0 none */
+    BYTE  reader;                   /* cards with the same number share a reader; 0 from older firmware */
+    char  name[12];
+    DWORD mb, error;
+} CARD;
+static CARD     cards[UD_SLOTS];
+static HANDLE   usb = INVALID_HANDLE_VALUE;
+static int      eject;
+static DWORD    eject_error;
 
 static BYTE     ibuf[HDR + 1024], obuf[HDR + 1024];
 
@@ -301,6 +318,7 @@ static void do_send( void )
 }
 
 static void do_info( void );
+static void do_cards( int reader );
 
 /* Restarts the BlueSCSI, which flashes the file, and waits until it answers again */
 static void do_restart( void )
@@ -366,6 +384,7 @@ static void bt_info( void )
 static void do_info( void )
 {
     DWORD st[17], got = 0;
+    int   reader = 0;
 
     if( net != INVALID_HANDLE_VALUE
         && DeviceIoControl( net, NET_STATUS, NULL, 0, st, sizeof( st ), &got, NULL ) && got >= 68 )
@@ -384,15 +403,17 @@ static void do_info( void )
         BYTE cdb[6] = { WIFI_CMD, DOCK_STATUS, 0, 0, DOCK_LEN, 0 };
         const BYTE *b = &obuf[HDR];
 
-        dock_up = dock_att = headset = dock_port = 0;
+        reader = dock_up = dock_att = headset = dock_port = 0;
         if( exec( cdb, 1, DOCK_LEN, NULL ) >= 55 ) {
             dock_up = (b[0] & 3) | ((b[54] & 1) << 2);
             dock_att = ((b[0] >> 2) & 3) | ((b[54] & 0x10) >> 2) | dock_up;
             headset = (b[54] & 8) != 0;
             fw_events = b[55] & 1;
             dock_port = b[55] & 4;
+            reader = b[55] & 8;
         }
     }
+    do_cards( reader );
     bt_info();
 }
 
@@ -561,6 +582,108 @@ static void do_pause( int on )
     do_info();
 }
 
+/*------------------------------------------------------------------------------
+ * Cards in a USB reader: each gets a letter from USBDRV.VXD while it is in. The driver is loaded by
+ * the first card, and without a reader the BlueSCSI is not asked. */
+
+static void name_size( const CARD *c, char *line )
+{
+    DWORD mb = c->mb;
+    char  name[14];
+
+    if( c->name[0] ) wsprintfA( name, "%s, ", c->name ); else name[0] = 0;
+    if( mb >= 1024 ) wsprintfA( line, "%s%lu.%lu GB", name, mb / 1024, mb % 1024 * 10 / 1024 );
+    else wsprintfA( line, "%s%lu MB", name, mb );
+}
+
+static DWORD drive_call( DWORD code, DWORD a, DWORD b )
+{
+    DWORD in[2], got;
+
+    if( usb == INVALID_HANDLE_VALUE )
+        usb = CreateFileA( "\\\\.\\USBDRV.VXD", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
+    if( usb == INVALID_HANDLE_VALUE ) return( GetLastError() );
+    in[0] = a;
+    in[1] = b;
+    return( DeviceIoControl( usb, code, in, sizeof( in ), NULL, 0, &got, NULL ) ? 0 : GetLastError() );
+}
+
+static DWORD letter_off( CARD *c, DWORD force )
+{
+    char  root[4] = "?:\\";
+    DWORD e = drive_call( UD_IOCTL_DETACH, c->letter - 'A', force );
+
+    if( e ) return( e );
+    root[0] = c->letter;
+    c->letter = 0;
+    SHChangeNotify( SHCNE_DRIVEREMOVED, SHCNF_PATHA, root, NULL );
+    return( 0 );
+}
+
+/* The letter it had before if that is free, else the first free one from D: on */
+static void letter_on( CARD *c, int slot )
+{
+    char  root[4] = "?:\\";
+    DWORD used = GetLogicalDrives(), e = 0;
+    int   i;
+
+    for( i = c->last ? 2 : 3; i < 26; i++ ) {
+        int d = i == 2 ? c->last - 'A' : i;
+        if( used & (1UL << d) ) continue;
+        e = drive_call( UD_IOCTL_ATTACH, d, slot );
+        if( e == ERROR_INVALID_DRIVE ) break;       /* past LASTDRIVE: so are the rest */
+        if( e == ERROR_ALREADY_ASSIGNED ) continue;
+        if( e ) break;
+        c->letter = c->last = root[0] = (char)('A' + d);
+        SHChangeNotify( SHCNE_DRIVEADD, SHCNF_PATHA, root, NULL );
+        return;
+    }
+    c->error = e ? e : ERROR_INVALID_DRIVE;
+}
+
+/* One card, or each in its reader that has a letter. Stops at one in use: `eject` is then its slot. */
+static void do_eject( void )
+{
+    int i, all = eject >= UD_SLOTS, one = all ? eject - UD_SLOTS : eject, reader = cards[one].reader;
+
+    eject_error = 0;
+    for( i = 0; i < UD_SLOTS && !eject_error; i++ ) {
+        CARD *c = &cards[i];
+        if( !c->letter || (all ? c->reader != reader : i != one) ) continue;
+        eject = i;
+        eject_error = letter_off( c, 0 );
+        if( !eject_error ) c->ejected = 1;
+    }
+}
+
+static void do_cards( int reader )
+{
+    static const BYTE cdb[6] = { 0x08, 0x10, 0, 0, 32 * UD_SLOTS, 0x20 };
+    const BYTE *b = &obuf[HDR];
+    int   i, ok = reader && exec( cdb, 1, 32 * UD_SLOTS, NULL ) >= 32 * UD_SLOTS && obuf[3] == 0;
+    BYTE  slots[32 * UD_SLOTS];
+
+    if( reader && !ok ) return;
+    memset( slots, 0, sizeof( slots ) );
+    if( ok ) memcpy( slots, b, sizeof( slots ) );
+    for( i = 0, b = slots; i < UD_SLOTS; i++, b += 32 ) {
+        CARD *c = &cards[i];
+        WORD  gen = *(const WORD *)&b[2];
+
+        if( c->letter && (b[0] != 1 || gen != c->gen) ) letter_off( c, 3 );     /* pulled: nothing to keep */
+        if( gen != c->gen || b[0] == 0 ) { c->ejected = 0; c->error = 0; }
+        c->state = b[0];
+        c->gen = gen;
+        c->reader = b[5];
+        if( b[0] != 1 ) continue;
+        memcpy( c->name, &b[8], 12 );
+        c->name[11] = 0;
+        c->mb = (*(const DWORD *)&b[20] >> 9) * (*(const DWORD *)&b[24] >> 11)
+              + ((*(const DWORD *)&b[20] >> 9) * (*(const DWORD *)&b[24] & 2047) >> 11);
+        if( !c->letter && !c->ejected && !c->error ) letter_on( c, i );
+    }
+}
+
 static DWORD WINAPI worker( LPVOID unused )
 {
     HANDLE waits[2];
@@ -588,6 +711,9 @@ static DWORD WINAPI worker( LPVOID unused )
         case JOB_VERSION: upd_ok = get_version( upd_now ); break;
         case JOB_SEND:  do_send(); break;
         case JOB_RESTART: do_restart(); break;
+        case JOB_EJECT:
+            do_eject();
+            break;
         }
         InterlockedExchange( (LONG *)&busy, 0 );
         PostMessageA( wnd, WM_DONE, job, 0 );
@@ -724,6 +850,40 @@ static void update_tray( void )
 /* Earlier trays kept joined networks' keys here, readable by any program on the PC. The BlueSCSI
  * now saves a key once it connects and never gives it back, so these copies are deleted. */
 #define KEYS_PATH "Software\\DaynaPORT+\\Networks"
+
+static void card_menu( HMENU m )
+{
+    char line[96], what[32];
+    int  i, j, any = 0;
+
+    for( i = 0; i < UD_SLOTS; i++ ) {
+        int n = 0;
+        line[0] = 0;
+        for( j = 0; j < UD_SLOTS; j++ ) {
+            if( !cards[i].reader || cards[j].reader != cards[i].reader || !cards[j].letter ) continue;
+            if( j < i ) break;                      /* this reader has its line already */
+            wsprintfA( line + lstrlenA( line ), "%s%c:", n++ ? ", " : "Eject all cards in the reader (", cards[j].letter );
+        }
+        if( j < UD_SLOTS || n < 2 || !cards[i].letter ) continue;
+        lstrcatA( line, ")" );
+        if( !any++ ) AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+        AppendMenuA( m, MF_STRING | (busy ? MF_GRAYED : 0), ID_EJECT + UD_SLOTS + i, line );
+    }
+    for( i = 0; i < UD_SLOTS; i++ ) {
+        const CARD *c = &cards[i];
+        if( !c->state ) continue;
+        if( !any++ ) AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+        name_size( c, what );
+        if( c->letter ) wsprintfA( line, "&Eject %c: (%s)", c->letter, what );
+        else if( c->state == 3 ) lstrcpyA( line, "Card: being read" );
+        else if( c->state != 1 ) lstrcpyA( line, "Card: not a format it can read" );
+        else if( c->ejected ) wsprintfA( line, "Card: %s, ejected", what );
+        else if( c->error == ERROR_INVALID_DRIVE ) wsprintfA( line, "Card: %s, no drive letter free", what );
+        else if( c->error == ERROR_FILE_NOT_FOUND ) wsprintfA( line, "Card: %s, USBDRV.VXD is not installed", what );
+        else wsprintfA( line, "Card: %s, error %lu", what, c->error );
+        AppendMenuA( m, MF_STRING | (c->letter && !busy ? 0 : MF_GRAYED), ID_EJECT + i, line );
+    }
+}
 
 static int  refused_asked;      /* the "no longer accepted" question is asked once per refusal */
 static DWORD pend_tick;
@@ -1232,6 +1392,7 @@ static void show_menu( void )
         AppendMenuA( m, MF_SEPARATOR, 0, NULL );
         sound_menu( m );
         bt_menu( m );
+        card_menu( m );
     }
     if( found ) {
         if( upd_pct >= 0 ) wsprintfA( line, "Updating BlueSCSI: %d%% sent", upd_pct );
@@ -1255,6 +1416,9 @@ static void show_menu( void )
         int now_off = link_off & (cmd == ID_WIRED ? FLAG_WIRED_OFF : FLAG_WIFI_OFF);
         wsprintfA( switch_req, "%s=%d", cmd == ID_WIRED ? "Wired" : "WiFi", now_off ? 1 : 0 );
         start( JOB_SWITCH );
+    } else if( cmd >= ID_EJECT && cmd < ID_EJECT + 2 * UD_SLOTS && !busy ) {
+        eject = cmd - ID_EJECT;
+        start( JOB_EJECT );
     } else if( cmd == ID_DOCKRESET && !busy ) {
         lstrcpyA( switch_req, "DockReset=1" );
         start( JOB_SWITCH );
@@ -1401,6 +1565,9 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
             else if( linked ) wsprintfA( note, "Network resumed, connected to %.40s", cur.ssid );
             else lstrcpyA( note, "Network resumed, no network yet" );
         }
+        if( w == JOB_EJECT ) {
+            if( eject_error ) wsprintfA( note, "%c: is in use. Close its files and windows, then try again.", cards[eject].letter );
+        }
         if( pend_ssid[0] && GetTickCount() - pend_tick > 90000 ) {
             wsprintfA( note, "No answer about %.40s", pend_ssid );
             memset( pend_ssid, 0, sizeof( pend_ssid ) );
@@ -1440,8 +1607,12 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
         if( !paused ) start( JOB_INFO );    /* no bus traffic of ours while paused */
         return( 0 );
     case WM_DESTROY:
+    {
+        int i;
+
         /* only the tray can resume a paused network, so never leave it paused behind */
         if( paused && !busy ) do_pause( 0 );
+        for( i = 0; i < UD_SLOTS; i++ ) if( cards[i].letter ) letter_off( &cards[i], 0 );
         if( state_event ) {
             DWORD none = 0, got;
             DeviceIoControl( ios, IOCTL_STATE_EV, &none, 4, NULL, 0, &got, NULL );
@@ -1449,6 +1620,7 @@ static LRESULT CALLBACK wnd_proc( HWND h, UINT m, WPARAM w, LPARAM l )
         Shell_NotifyIconA( NIM_DELETE, &nid );
         PostQuitMessage( 0 );
         return( 0 );
+    }
     }
     return( DefWindowProcA( h, m, w, l ) );
 }
