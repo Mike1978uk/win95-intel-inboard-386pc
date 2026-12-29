@@ -34,7 +34,7 @@ Before this: [`next_session_2026_12_28b.md`](next_session_2026_12_28b.md) (how e
 
 | What | Needs |
 |---|---|
-| Flash the BlueSCSI firmware `C:\bs\P2H21_stick1`, then USB sticks | Owner near the machine, recovery file ready |
+| Switch the 5160 on, so the BlueSCSI can be flashed with `C:\bs\P2H21_stick1`, then USB sticks | Claude may flash it (owner, 12-29); recovery file ready first |
 | Message to Simon about their other devices (`docs/draft_simon_2026_12_28c.md`, local) | Approved; send when the Winstone result is in |
 
 ## First next time
