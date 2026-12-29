@@ -49,8 +49,11 @@
 #define PH_MSG_IN       0x1F
 
 #define BLOCK           512
-#define EDGE            16              /* bytes at each end of a block that wait for REQ */
-#define MIDDLE          (BLOCK - 2 * EDGE)
+/* Bytes of a block that wait for REQ. The card maker's sample does so for the first 16 and the last
+ * one; four at the end keep the middle in whole dwords. */
+#define HEAD            16
+#define TAIL            4
+#define MIDDLE          (BLOCK - HEAD - TAIL)
 
 #define TYPE_UNKNOWN    0xFF
 
@@ -230,11 +233,11 @@ static inline void card_out( volatile UCHAR *dat, const ULONG *from, ULONG n )
  * the ISA bus, not memory, is what takes the time. */
 static void block( DEVEXT *d, NEXUS *x, UCHAR phase )
 {
-    ULONG n = srb_bytes( d, x, phase, EDGE );
+    ULONG n = srb_bytes( d, x, phase, HEAD );
     int   v;
 
     x->done += n;
-    if( n != EDGE ) return;
+    if( n != HEAD ) return;
     v = wait_req( d, PHASE_US );
     if( v < 0 || (v & S_PHASE) != phase ) return;
     if( phase == PH_DATA_IN ) {
@@ -245,7 +248,7 @@ static void block( DEVEXT *d, NEXUS *x, UCHAR phase )
         card_out( d->dat, d->mid, MIDDLE / 4 );
     }
     x->done += MIDDLE;
-    x->done += srb_bytes( d, x, phase, EDGE );
+    x->done += srb_bytes( d, x, phase, TAIL );
 }
 
 /* Only where the target sends or takes every byte asked for: READ and WRITE of whole blocks to

@@ -66,7 +66,7 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 
 | File | Size | md5 |
 |---|---|---|
-| `TMCX.MPD` (Windows 95 driver) | 8,192 | `9d12fae6f353887108a5c170dc7e2084` |
+| `TMCX.MPD` (Windows 95 driver) | 8,192 | `8025e375ee7e123d4995264ba7a5ef61` |
 | `TMCX.INF` (Windows 95 install file) | 1,333 | `adc1edf1ed587c33aebbb6b857b0aa37` |
 | `TMCASPI.SYS` (DOS driver) | 3,086 | `527a2e9ff7e37abef1be5d7dd310771e` |
 | `TMCTEST.EXE` (DOS test; reads unless you add `/WRITE`) | 15,256 | `ff312127cd073e216bfed4d826d703f2` |
@@ -78,7 +78,7 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 | Future Domain cards | yes | TMC-950 chip; the TMC-840 family not tried |
 | Seagate ST01/ST02 | yes | no ([we adapted it](../../drivers/st01/README.md)) |
 | Moves data | 32 bits at a time | 8 bits at a time |
-| Speed in 86Box, ST01, 64 KB pieces | writes 1178-1292 KB/s, reads 846-979 | writes 751 KB/s, reads 1022-1033 |
+| Speed in 86Box, ST01, 64 KB pieces | writes 1178-1519 KB/s, reads 1274-1328 ([12-29](../../docs/captures/2026-12-29_tmcx_read_speed/README.md)) | writes 751 KB/s, reads 1022-1033 |
 | A drive that pauses inside a block | found, and the command done again slowly | not checked for, from what we read of it |
 | Slow drives let go of the bus while they work | yes | yes |
 | A slow drive that keeps the bus | Windows carries on; the card's other drives wait | the same |

@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Why Microsoft's driver reads faster than ours, ST01** (12-29) - ours waited for the last 16 bytes of a block, now the last 4: 1307-1328 KB/s against 1022-1033 in 86Box. -> docs/captures/2026-12-29_tmcx_read_speed/
+
 - [x] **X7 3D stage 2: raycaster** (12-29, owner) - rolled into "DirectXT on both cards", optional. -> docs/mach32_card_layer_2026_12_29.md
 
 - [x] **D1 TXTBENCH extensions** (12-29, owner) - rolled into "DirectXT on both cards", optional. -> docs/mach32_card_layer_2026_12_29.md

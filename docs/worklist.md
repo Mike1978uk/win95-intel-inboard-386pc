@@ -96,7 +96,6 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ## Storage and peripherals
 
 ### SCSI card and T130X driver
-- [ ] **Why Microsoft's driver reads faster than ours (owner, 12-29)** *local* - ST01 in 86Box: reads 846-979 KB/s against 1,022-1,033, though our writes are faster. First suspect: our check for lost bytes; not measured. -> dist/tmc850_st01/README.md
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
 - [ ] **REMIND THE OWNER: Vortex286's two cards (12-29)** *local* - VOGONS was not responding, perhaps the browser's cache again (try a private window or clear it). Retry, save the four files, then go or no-go. -> docs/research_wd33c93_cards.md
