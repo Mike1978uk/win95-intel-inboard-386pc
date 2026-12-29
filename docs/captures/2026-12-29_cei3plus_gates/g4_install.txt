@@ -1,0 +1,19 @@
+        5 file(s)      3,000,005 bytes
+                      28,219,392 bytes free
+Volume WDATXT      created 01-04-1980 11:42p
+Volume Serial Number is 1612-1EE6
+   31,361,024 bytes total disk space
+       79,872 bytes in 2 hidden files
+        2,048 bytes in 1 directories
+    3,059,712 bytes in 6 user files
+   28,219,392 bytes available on disk
+        2,048 bytes in each allocation unit
+       15,313 total allocation units on disk
+       13,779 available allocation units on disk
+      654,336 total bytes memory
+      587,792 bytes free
+Instead of using CHKDSK, try using SCANDISK.  SCANDISK can reliably detect
+and fix a much wider range of disk problems.  For more information,
+type HELP SCANDISK from the command prompt.
+INSTALL FINISHED
+A:\>

@@ -1,0 +1,20 @@
+#
+# 86Box v7.0 logfile, created 2026/12/29 23:45:49
+#
+# Emulator path: C:/Users/user/RiderProjects/86Box-Inboard/86box_cei/build_clean/src/
+# Global configuration file: C:/Users/user/AppData/Local/86Box/86box_global.cfg
+# VM: vm_cg_inst
+#
+# Configuration file: C:/Users/user/RiderProjects/86Box-Inboard/vm_cg_inst/86box.cfg
+#
+
+# Userfiles path: C:/Users/user/RiderProjects/86Box-Inboard/vm_cg_inst/
+# ROM path: C:/Users/user/RiderProjects/86Box-Inboard/vm_cg_inst/roms/
+# ROM path: C:/Users/user/RiderProjects/86Box-Inboard/86box_cei/build_clean/src/roms/
+# ROM path: C:/Users/user/AppData/Local/86Box/roms/
+# ROM path: C:/ProgramData/86Box/roms/
+# Asset path: C:/Users/user/RiderProjects/86Box-Inboard/vm_cg_inst/assets/
+# Asset path: C:/Users/user/RiderProjects/86Box-Inboard/86box_cei/build_clean/src/assets/
+# Asset path: C:/Users/user/AppData/Local/86Box/assets/
+# Asset path: C:/ProgramData/86Box/assets/
+Automation: listening on tcp:127.0.0.1:9961 (token (removed), in C:\Users\user\RiderProjects\86Box-Inboard\vm_cg_inst\automation.token)

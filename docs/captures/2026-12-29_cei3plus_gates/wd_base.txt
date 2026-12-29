@@ -1,0 +1,22 @@
+║ Floppy Drive A:    : 1.44 MB, 3½"   │ Hard Disk C: Type  : None           ║
+║ Floppy Drive B:    : None           │ Hard Disk D: Type  : None           ║
+║ Display Type       : VGA/PGA/EGA    │ Serial Port(s)     : 3F8,2F8        ║
+║ ROM-BIOS Date      : 05/05/91       │ Parallel Port(s)   : 378            ║
+╚═════════════════════════════════════╧═════════════════════════════════════╝
+64 KB CACHE MEMORY
+Starting MS-DOS...
+CARD TEST STARTED DOS FROM C:
+        1 file(s) copied
+ Volume in drive C is WDATXT
+ Volume Serial Number is 0D17-1DDF
+ Directory of C:\T
+.            <DIR>         01-04-80  10:35p
+..           <DIR>         01-04-80  10:35p
+ONE      BIN       600,001 12-29-25  12:00a
+TWO      BIN       600,001 12-29-25  12:00a
+THREE    BIN     1,800,003 01-04-80  10:35p
+FOUR     BIN     1,800,003 01-04-80  10:35p
+        6 file(s)      4,800,008 bytes
+                      25,817,088 bytes free
+BOOT TEST FINISHED
+C:\>

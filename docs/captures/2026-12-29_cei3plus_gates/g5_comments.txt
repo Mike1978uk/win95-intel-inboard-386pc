@@ -1,0 +1,93 @@
+=== src/scsi/scsi_cei3plus.c ===
+line 1:
+/*
+ * 86Box    A hypervisor and IBM PC system emulator that specializes in
+ *          running old operating systems and software designed for IBM
+ *          PC systems and compatibles from 1981 through fairly recent
+ *          system designs based on the PCI bus.
+ *
+ *          This file is part of the 86Box distribution.
+ *
+ *          Emulation of the CE-Infosys (CEI) 3Plus ISA SCSI adapter, a
+ *          16-bit card that also works in an 8-bit slot: a WD33C93A that transfers to and from 64 KB of memory on the
+ *          card, which the host reaches through a data port.
+ *
+ *          Based on Vortex286's tracing of a real board and its BIOS.
+ *
+ * Authors: Mike1978uk
+ *
+ *          Copyright 2026 Mike1978uk.
+ */
+
+line 42:
+/* Command register, written at base + 4. */
+
+line 44:
+/* with CMD_ALIGN: start at the high byte */
+
+line 46:
+/* the chip has the bus; the host cannot reach it */
+
+line 49:
+/* Bits 4 and 7 read as 1, 5 and 6 as 0. Nothing drives the others. */
+
+line 52:
+/* 1.5 MB/s, an assumed rate: this board has not been measured. */
+
+line 62:
+/* word address */
+
+line 63:
+/* the next byte is the high one of the word */
+
+line 99:
+/* IRQ 10, 11 and 15 are on the connector an 8-bit slot lacks. */
+
+line 119:
+/* The byte at the memory pointer, which then moves on. */
+
+line 132:
+/* The chip code moves as much as the board accepts in one go; the credit is
+   what spreads a transfer over emulated time. */
+
+line 191:
+/* Paced by dma_timer. */
+
+line 215:
+/* One line resets the chip and the SCSI bus. The chip raises its reset
+       interrupt when the line is released. */
+
+line 225:
+/* The host starts the chip first and opens the path to memory after. */
+
+line 316:
+/* An 8-bit slot has no upper data lines, so the low half takes
+               this byte too. The BIOS tells the slot width from it. */
+
+line 437:
+// clang-format off
+
+line 506:
+// clang-format on
+
+=== src/include/86box/scsi_cei3plus.h ===
+line 1:
+/*
+ * 86Box    A hypervisor and IBM PC system emulator that specializes in
+ *          running old operating systems and software designed for IBM
+ *          PC systems and compatibles from 1981 through fairly recent
+ *          system designs based on the PCI bus.
+ *
+ *          This file is part of the 86Box distribution.
+ *
+ *          Definitions for the CE-Infosys (CEI) 3Plus ISA SCSI adapter.
+ *
+ * Authors: Mike1978uk
+ *
+ *          Copyright 2026 Mike1978uk.
+ */
+
+line 20:
+/* EMU_SCSI_CEI3PLUS_H */
+
+src/scsi/scsi.c and src/scsi/CMakeLists.txt: no comments added.

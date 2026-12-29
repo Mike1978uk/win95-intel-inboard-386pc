@@ -1,0 +1,1 @@
+vm_cg_inst ONE True TWO True THREE True system files True ['COMMAND.COM', 'DONE.TXT', 'IO.SYS', 'MARK.TXT', 'MSDOS.SYS', 'T', 'WDATXT']
