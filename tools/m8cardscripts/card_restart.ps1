@@ -19,7 +19,7 @@ function Clear-Card([string]$Ctl, [string]$Target) {
   $drives = (& $Ctl inventory -Host $Target -ConnectTimeoutSeconds 30 -Json | ConvertFrom-Json).Records |
     Where-Object { $_.Record -eq 'drive' -and $_.Fields.type -eq 'network' } | ForEach-Object { $_.Fields.letter }
   foreach ($d in $drives) {
-    $r = & $run 'UDTEST.EXE' "detach $d" 20
+    $r = & $run 'UDTEST.EXE' "detach $d" 60
     if ($null -eq $r -or $r.TimedOut -or $r.Stdout -notmatch ' 0\s*$') { return "drive ${d}: would not go: $($r.Stdout)" }
   }
   $s = & $run 'DOSEND.EXE' 'list' 20
