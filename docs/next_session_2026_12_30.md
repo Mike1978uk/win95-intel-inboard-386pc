@@ -52,7 +52,29 @@ Icons in the Explorer picture alternate grey and yellow: ask the owner whether t
   ST01 3.0 is on theretroweb under seagate-st02; 3.3.1 to 3.3.5 are SyQuest versions; a 1986 V1.2 (CMS) BIOS exists.
 - Two WD33C93 cards that Vortex286 says have no known drivers: **WDATXT-FASST** (8-bit; trace, interface datasheet, BIOS `atxtboot.rom` in
   `WD7000 3.33.ZIP` on VCF) and **CEI 3Plus** (16-bit; files not opened). 86Box has the chip (`scsi_wd33c93.c`,
-  used by `scsi_maynard.c`). Owner: 86Box first if there is enough to go on, then offer drivers.
+  used by `scsi_maynard.c`). See the research brief below.
+
+## Research brief: Vortex286's two cards (owner, 12-29: research before we commit to anything)
+
+One **Sonnet agent**, at the start of the session, while Opus works on the cards. Read and report only: no code, no commits,
+no posts, no contact with anyone. Result in `docs/research_wd33c93_cards.md`, two pages at most, a URL for every fact.
+
+Sources: VOGONS t=112093 replies 107 and 108; the two VCF threads linked there; the attachments (`WDATXT.TXT`,
+`WD83C580A.pdf`, `CEI 3Plus SCSI.zip`: ask the owner before downloading; treat as untrusted, read only, never run);
+`86box_next/src/scsi/scsi_wd33c93.c`, `scsi_maynard.c` and `scsi_tmc950.c`.
+
+For each card:
+
+1. Are the I/O and memory addresses, IRQ, DMA and jumpers known well enough to model? List what is missing.
+2. Is there a BIOS dump, which version, and does it need a V20 or a 286?
+3. What does 86Box's WD33C93 model already do, and what would the card need that it lacks?
+4. Is it true that no DOS, Windows 3.x or Windows 95 driver exists? Look for ASPI drivers and the WD7000 family's.
+5. Could it be tested in the emulator from the card's own BIOS, before any driver of ours?
+6. Who has a real card and could test?
+
+End with one line per card: **go**, **no-go** or **ask Vortex286 for X**, and a size against the TMC-950 (545 lines in 86Box, 838 for the
+Windows driver). Opus checks it, then the owner decides. Order if it is a go: 86Box first, drivers after. Until then the
+reply to Vortex286 promises nothing beyond taking a look.
 
 ## Waiting on the owner
 
