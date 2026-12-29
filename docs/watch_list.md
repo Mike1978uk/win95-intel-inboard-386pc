@@ -1,0 +1,11 @@
+# Watch list
+
+Faults seen now and then. Nothing to do until one happens again: then capture it, never force it. Moved from the [work list](worklist.md) 2026-12-29.
+
+- **X19 DirectDraw blue screen** *card trip* (#58) - GPF `0001:49DB` then `0E at 0137:BFF9A07C`. Card 12-02: pg640d, pg640d, pg640 -> CreateSurface fails; boot 549's "hang" was M8BENCH faulting in DIBENG Output on a pen with style FFFF (GDI heap overwritten) after a pg640d. Card soak 12-02 (pg640d, pg640, M8BENCH x6) hung in round 1 inside M8BENCH setup (ellipses into memory bitmaps; no dialog, hourglass); setup now logs each step. Second soak: pg640d/pg640 failed 3 of 8 (exit -1), round 5 hung at DirectDraw start (only the header line). Bed same sequence clean: card-only. Owner: likely resource exhaustion. Not forced again (owner 12-02): capture when one occurs (photo, M8BENCH/M8DDB step lines; M8DDB availphys reads 0 on every card run, so use M8MEM). #58 Distribution: X25 Have Disk INF (owner checks), refresh after X19. -> docs/directdraw_raise_bsod_2026_11_15.md
+
+- **Yamaha CD-RW missing on some starts (12-23)** *local* - gone twice, 12-23 and 12-24 (start 787, scanner on), both after a T130X trial with heavy disk load; a power cycle brought it back on 12-23. Present on every other checked start. On hold (owner, 12-24): a scan. -> docs/captures/2026-12-23_t130x_large_requests/README.md
+
+- **Freeze while SIV read the drives (12-24)** *local* - Windows froze in SIV's `[volumes]` section, mouse alive, BlueSCSI network silent. Again on start 784, soon after VistaScan's Scanner Test was opened from the network: desktop dead, mouse alive (arrow with hourglass), no scanner window, our agent gone, pings and file sharing answering on both networks. Ray (12-24) suspects SIV was waiting for the floppy drives: both are connected, were empty, and are temperamental (owner). 12-24: `DIR` of each empty drive gives an error in 8 s and Windows keeps answering, so empty drives alone are not the cause. Next: nothing planned; look when it happens again. Do not rerun SIV's save. -> docs/captures/2026-12-24_siv/README.md
+
+- **X39 Hung before the taskbar** (*local*, to backlog 12-02: capture, do not force) - when it next hangs, read BOOTLOG.PRV: complete = shell/StartUp stage (M8FINE). Boots 548/549 clean, logs identical.

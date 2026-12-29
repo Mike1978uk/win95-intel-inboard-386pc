@@ -6,6 +6,18 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **TMC-840 family in 86Box (owner, 12-28; closed 12-29)** - merged: [#10626](https://github.com/86Box/86Box/pull/10626), BIOS [roms #736](https://github.com/86Box/roms/pull/736). -> docs/captures/2026-12-28_tmc840_86box/README.md
+
+- [x] **DaynaPORT in 86Box (owner, 12-28; closed 12-29)** - merged: [#10619](https://github.com/86Box/86Box/pull/10619). The fix for 86Box's own builds too: [#10625](https://github.com/86Box/86Box/pull/10625).
+
+- [x] **#50 The dock comes back after unplugging (owner, 12-27; closed 12-29)** - seven pulls of seven on `replug7`, published 12-28. -> docs/captures/2026-12-27_dock_tests/README.md
+
+- [x] **#50 One run with the dock unplugged (owner, 12-15; closed 12-29)** - Windows passes 12-28; the DOS half moved to "Dock, what is left". -> docs/captures/2026-12-27_dock_tests/README.md
+
+- [x] **#50 Targus ACP45EUZ drivers (owner, 12-14; closed 12-29)** - network, sound, serial and parallel work and come back after unplugging. -> docs/captures/2026-12-27_dock_tests/README.md
+
+- [x] **Mach8: queue writes per call (closed 12-29)** - fill, replay, joins, spans, copies, solid and styled lines all queued.
+
 - [x] **Our DOS and Windows 95 drivers for the TMC-840/841/850/880/881 and ST01/ST02 (owner, 12-28; closed 12-29)** - published with each card named in the install list; run on Simon's real card. -> dist/tmc850_st01/README.md
 
 - [x] **TMC-850M and Seagate ST01 in 86Box (owner, 12-24 and 12-28; closed 12-28)** - merged: [#10604](https://github.com/86Box/86Box/pull/10604), [#10608](https://github.com/86Box/86Box/pull/10608), ROMs [#734](https://github.com/86Box/roms/pull/734), [#735](https://github.com/86Box/roms/pull/735). -> docs/captures/2026-12-28_st01_bed/README.md
