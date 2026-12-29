@@ -27,6 +27,7 @@ SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does n
 ## Requirements
 
 - The card's memory address, set by its jumpers, clear of other cards.
+- Which BIOS the card needs, and where to find it: [BIOS versions](BIOS.md).
 - Windows 95 only, on a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for example): that driver's name must be in `IOS.INI`
   ([how to](../../docs/ios_safelist_howto.md)). Without it Windows refuses every 32-bit disk driver.
 

@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **One page for the BIOSes of these SCSI cards (owner, 12-28; closed 12-29)** - versions, limits, md5 and links. -> dist/tmc850_st01/BIOS.md
+
 - [x] **TMC-840 family in 86Box (owner, 12-28; closed 12-29)** - merged: [#10626](https://github.com/86Box/86Box/pull/10626), BIOS [roms #736](https://github.com/86Box/roms/pull/736). -> docs/captures/2026-12-28_tmc840_86box/README.md
 
 - [x] **DaynaPORT in 86Box (owner, 12-28; closed 12-29)** - merged: [#10619](https://github.com/86Box/86Box/pull/10619). The fix for 86Box's own builds too: [#10625](https://github.com/86Box/86Box/pull/10625).
