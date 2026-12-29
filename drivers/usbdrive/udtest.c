@@ -1,4 +1,5 @@
-/* UDTEST: drives USBDRV.VXD from Win32. No C runtime: Windows 95 has no MSVCRT.DLL.
+/* UDTEST: drives USBDRV.VXD from Win32. Not a console program: one that is ended from outside leaves its
+ * console session behind, and that stops Windows shutting down. No C runtime: Windows 95 has no MSVCRT.DLL.
  *
  *   UDTEST slots           what is in each slot of the reader
  *   UDTEST attach U 0      give slot 0's card the letter U:
@@ -96,14 +97,14 @@ void entry( void )
         ExitProcess( 2 );
     }
     if( !lstrcmpiA( argv[1], "trace" ) ) {
-        static DWORD t[1 + 4 * UD_TRACE];
+        static struct { DWORD n; struct ud_trace t[UD_TRACE]; } all;
         DWORD n, i;
 
-        if( !DeviceIoControl( dev, UD_IOCTL_TRACE, NULL, 0, t, sizeof t, &n, NULL ) ) ExitProcess( 1 );
-        say( "%lu requests\r\n", t[0] );
-        for( i = t[0] > UD_TRACE ? t[0] - UD_TRACE : 0; i < t[0]; i++ ) {
-            const DWORD *r = &t[1 + 4 * (i % UD_TRACE)];
-            say( "at %05lX error %lu flags %08lX length %08lX\r\n", r[0], r[1], r[2], r[3] );
+        if( !DeviceIoControl( dev, UD_IOCTL_TRACE, NULL, 0, &all, sizeof all, &n, NULL ) ) ExitProcess( 1 );
+        say( "%lu requests: from, ms, blue ms x100, calls, error, flags, length, name\r\n", all.n );
+        for( i = all.n > UD_TRACE ? all.n - UD_TRACE : 0; i < all.n; i++ ) {
+            const struct ud_trace *r = &all.t[i % UD_TRACE];
+            say( "%lX %lu %lu %lu %lu %lX %lX %s\r\n", r->from, r->ended / 1193, r->blue * 25 / 298, r->calls, r->error, r->flags, r->length, r->name );
         }
     } else if( !lstrcmpiA( argv[1], "slots" ) )
         show_slots();

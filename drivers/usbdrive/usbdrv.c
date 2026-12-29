@@ -98,6 +98,7 @@ void  sem_wait(u32 sem);
 void  sem_signal(u32 sem);
 void  hold_thread(void);                /* it cannot be ended until free_thread */
 void  free_thread(void);
+u32   ticks(void);                      /* 1193 a millisecond */
 u32   ios_api(void);                    /* DAYNAIOS's table, or 0 */
 const u8 *ios_next(u32 api, const u8 *dcb);
 int   is_blue(const u8 *dcb);           /* its INQUIRY vendor is "Dayna" */
@@ -132,22 +133,33 @@ void ud_init(void);
 
 static u32 upper(u32 c) { return c >= 'a' && c <= 'z' ? c - 32 : c; }
 
-#ifdef FAKE         /* the last requests, for UDTEST trace */
-static u32 trace[4 * UD_TRACE] = { 0 }, traced = 0;
+#ifdef TRACE        /* the last requests, for UDTEST trace */
+static struct ud_trace trace[UD_TRACE] = { { 0 } };
+static u32 traced = 0, blue_ticks = 0, blue_calls = 0, trace_blue = 0, trace_calls = 0;
+static char trace_name[28] = { 0 };
 static void note(const struct ioreq *ir, u32 error, u32 from)
 {
-    u32 *t = &trace[4 * (traced++ % UD_TRACE)];
-    t[0] = from;
-    t[1] = error;
-    t[2] = (u32)ir->flags | (u32)ir->options << 16;
-    t[3] = ir->length;
+    struct ud_trace *t = &trace[traced++ % UD_TRACE];
+    u32 i;
+
+    t->from = from;
+    t->error = error;
+    t->ended = ticks();
+    t->blue = blue_ticks - trace_blue;
+    t->calls = blue_calls - trace_calls;
+    trace_blue = blue_ticks;
+    trace_calls = blue_calls;
+    t->flags = (u32)ir->flags | (u32)ir->options << 16;
+    t->length = ir->length;
+    for (i = 0; i < sizeof t->name; i++) t->name[i] = trace_name[i];
+    trace_name[0] = 0;
 }
 __attribute__((noinline))
 #endif
 static int done(struct ioreq *ir, u32 error)
 {
-#ifdef FAKE
-    note(ir, error, (u32)__builtin_return_address(0) - (u32)ud_init);
+#ifdef TRACE
+    note(ir, error, (u32)ud_init - (u32)__builtin_return_address(0));
 #endif
     ir->error = (u16)error;
     return (int)error;
@@ -223,8 +235,15 @@ static u32 command(u8 what, u8 arg, u8 dir, void *buffer, u32 len)
     req.cdb[4] = (u8)len;
     req.buffer = buffer;
     req.callback = command_done;
+#ifdef TRACE
+    blue_calls++;
+    blue_ticks -= ticks();
+#endif
     if (ios_submit(api, &req)) return E_NOT_READY;
     sem_wait(finished);
+#ifdef TRACE
+    blue_ticks += ticks();
+#endif
     return req.scsi || (req.srb & 0x3F) != 1 ? E_NOT_READY : 0;
 }
 #endif
@@ -259,7 +278,7 @@ static int enter(void)
     unlock();
     return 0;
 }
-#ifdef FAKE
+#ifdef TRACE
 __attribute__((always_inline)) inline
 #endif
 static int leave(struct ioreq *ir, u32 error)
@@ -287,6 +306,10 @@ static int ask_path(const u16 *path, int skip_last)
         }
         pos += e[0];
     }
+#ifdef TRACE
+    for (i = 0; i < sizeof trace_name - 1 && i < (u32)n; i++) trace_name[i] = w->ask.path[i];
+    trace_name[i] = 0;
+#endif
     return n;
 }
 
@@ -896,7 +919,7 @@ u32 ud_ioctl(struct dioc *d)
         e = IFSMgr_UseAdd(0, provider, &net);
         if (e) { lock(); give_back(); unlock(); }
         return e;
-#ifdef FAKE
+#ifdef TRACE
     case UD_IOCTL_TRACE:
         if (d->out_len < sizeof trace + 4) return E_PARAMETER;
         memcpy(d->out, &traced, 4);
