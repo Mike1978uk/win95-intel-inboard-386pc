@@ -1,14 +1,12 @@
-# Next session: Simon's message, then BlueSCSI features on any SCSI card
+# Next session: Simon's database test, then BlueSCSI features on any SCSI card
 
 Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and push. Sonnet: research and bed chores. No Fable unless the owner says so.
 
 ## 1. First, with the owner
 
-1. **VCF was logged out in Chrome on 12-29.** The owner logs in; never sign in for them. Then:
-   - Post the reply to Robin4 as written in `docs/draft_vcf_robin4_2026_12_29.md` (local). The owner approved that text and asked us to post it.
-     Check first that it is not there already: [VCF thread](https://forum.vcfed.org/index.php?threads/analyzing-future-domain-scsi-tmc-830.1258153/).
-   - Read **Simon's new message** in the owner's private messages (`direct-messages/inboard-386-experiments.1238815/latest`). Draft a reply; the owner
-     approves it. Still to ask Simon: the Winstone result, and whether they would try the newer, faster `TMCX.MPD`.
+1. **VCF:** the reply to Robin4 is posted (12-29). Simon wrote on 12-29 (private messages, page 16) and the owner answered briefly. Winstone 96 in parts:
+   0.40 graphics, 0.35 business, word processing running; **the full run stopped in the database test**, which Simon will try again last. Draft for the owner
+   to approve, not sent: which `TMCX.MPD` (size and date), what the screen showed at the stop, and would Simon try the newer, faster one. Read any new message first.
 2. **VOGONS answers "403, not authorized" on every page**, the front page too. The owner tries a phone with Wi-Fi off: if that works, the home address is
    blocked and an admin has to lift it. Do not load the site from here until then. Waiting there: replies in t=112093, thanks to Vortex286
    (`docs/draft_vogons_tmc830_2026_12_29.md`, local, unsent; every post says AI was used).
