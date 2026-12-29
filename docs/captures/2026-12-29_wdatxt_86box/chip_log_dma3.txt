@@ -1,0 +1,1386 @@
+#
+# 86Box v7.0 logfile, created 2026/12/29 22:36:50
+#
+# Emulator path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_wdatxt/build/src/
+# Global configuration file: C:/Users/lycet/AppData/Local/86Box/86box_global.cfg
+# VM: vm_wdatxt
+#
+# Configuration file: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wdatxt/86box.cfg
+#
+
+# Userfiles path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wdatxt/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wdatxt/roms/
+# ROM path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_wdatxt/build/src/roms/
+# ROM path: C:/Users/lycet/AppData/Local/86Box/roms/
+# ROM path: C:/ProgramData/86Box/roms/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/vm_wdatxt/assets/
+# Asset path: C:/Users/lycet/RiderProjects/86Box-Inboard/86box_wdatxt/build/src/assets/
+# Asset path: C:/Users/lycet/AppData/Local/86Box/assets/
+# Asset path: C:/ProgramData/86Box/assets/
+Automation: listening on tcp:127.0.0.1:9931 (token, in C:\Users\lycet\RiderProjects\86Box-Inboard\vm_wdatxt\automation.token)
+[WD33C93] CSR queue <- 00 (1 pending)
+[WD33C93] command 00
+[WD33C93] CSR queue <- 00 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 12 00 00 00 04 00 00 00 00 00 (6 bytes), count 000004
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 00 00 00 00 00 00 00 00 00 00 (6 bytes), count 000000
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 25 00 00 00 00 00 00 00 00 00 (10 bytes), count 000008
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 00 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 12 20 00 00 04 00 00 00 01 00 (6 bytes), count 000004
+[WD33C93] CSR queue <- 4B (1 pending)
+[WD33C93] command 14
+[WD33C93] transfer info, phase 0C, count 000001, PIO
+[WD33C93] CSR queue <- 1F (1 pending)
+[WD33C93] command 16
+[WD33C93] transfer info, phase 1C, count 000001, PIO
+[WD33C93] CSR queue <- 20 (1 pending)
+[WD33C93] command 03
+[WD33C93] CSR queue <- 85 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 03 20 00 00 0D 00 00 00 01 00 (6 bytes), count 00000D
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=1 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=1 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=2 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=2 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=3 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=3 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=4 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=4 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=5 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=5 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=6 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=6 cmd=09
+[WD33C93] select: no BSY (bus 0000)
+[WD33C93] CSR queue <- 42 (1 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 00 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 20 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 99 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 B9 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 BA 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 BB 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 B9 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 21 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 BD 00 00 03 00 (10 bytes), count 000600
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 C0 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 C1 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 C5 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 C9 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 CD 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 D1 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 D5 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 D9 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 DD 00 00 03 00 (10 bytes), count 000600
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 E0 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 E1 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 E5 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 E9 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 ED 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 F1 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 F5 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 F9 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 FD 00 00 03 00 (10 bytes), count 000600
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 00 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 01 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 05 00 00 04 00 (10 bytes), count 000800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 00 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 20 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 00 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 00 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 21 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 09 00 00 17 00 (10 bytes), count 002E00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 20 00 00 18 00 (10 bytes), count 003000
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 38 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 39 00 00 07 00 (10 bytes), count 000E00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 40 00 00 15 00 (10 bytes), count 002A00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 21 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 99 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 55 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 99 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 21 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 55 00 00 0E 00 (10 bytes), count 001C00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 63 00 00 5C 00 (10 bytes), count 00B800
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 BF 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 18 B1 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 18 A9 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 01 C1 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 23 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0A ED 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 01 C1 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 22 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 24 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 25 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 26 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 27 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 18 B5 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0B 6C 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 19 34 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0B EB 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 19 B3 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0C 6A 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1A 32 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0C E9 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1A B1 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0D 68 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1B 30 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0D E7 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1B AF 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0E 66 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1C 2E 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0E E5 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 28 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1C AD 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0F 64 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1D 2C 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 0F E3 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1D AB 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 10 62 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1E 2A 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 10 E1 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1E A9 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 11 60 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1F 28 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 11 DF 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 1F A7 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 12 5E 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 20 26 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 12 DD 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 29 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 20 A5 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 13 5C 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 21 24 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 13 DB 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 21 A3 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 14 5A 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 22 22 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 14 D9 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 22 A1 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 15 58 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 23 20 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 15 D7 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 23 9F 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 16 56 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 24 1E 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 16 D5 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 2A 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 24 9D 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 17 54 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 25 1C 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 17 D3 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 25 9B 00 00 7F 00 (10 bytes), count 00FE00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 18 52 00 00 56 00 (10 bytes), count 00AC00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 18 A8 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 26 1A 00 00 56 00 (10 bytes), count 00AC00
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 27 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 63 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 28 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 64 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 29 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 65 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 2A 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 00 66 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 26 70 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 2A 00 00 00 01 C1 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 20 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 2B 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 2C 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 2D 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 2E 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 2F 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 30 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 31 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 32 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 33 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 34 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 35 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 36 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 37 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 38 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 39 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 3A 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 3B 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 3C 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 3D 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 3E 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 3F 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 40 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 41 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 42 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 43 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 44 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 45 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 46 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 47 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 48 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 49 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 4A 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 4B 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 4C 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 4D 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 4E 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 4F 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 50 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 51 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 52 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 53 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 54 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 55 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 56 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 57 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 58 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 59 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 5A 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 5B 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 5C 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 00 99 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
+[WD33C93] command 09
+[WD33C93] select id=0 cmd=09
+[WD33C93] select: bus 0068
+[WD33C93] cdb 28 00 00 00 18 B1 00 00 01 00 (10 bytes), count 000200
+[WD33C93] finish, status 00
+[WD33C93] CSR queue <- 16 (1 pending)
+[WD33C93] CSR queue <- 85 (2 pending)
