@@ -1,0 +1,46 @@
+#include <windows.h>
+#include "paintdsk.h"
+
+IDD_MAIN DIALOGEX 0, 0, 286, 176
+STYLE DS_MODALFRAME | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+CAPTION "Painted Desktop"
+FONT 8, "MS Sans Serif"
+BEGIN
+    LTEXT           "&Pattern:", -1, 7, 9, 42, 9
+    COMBOBOX        IDC_PATTERN, 50, 7, 80, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "&Size:", -1, 7, 26, 42, 9
+    COMBOBOX        IDC_SCALE, 50, 24, 80, 60, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT           "&Colours:", -1, 7, 43, 42, 9
+    COMBOBOX        IDC_SCHEME, 50, 41, 80, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "T&op...", IDC_TOP, 50, 57, 38, 14
+    PUSHBUTTON      "&Bottom...", IDC_BOTTOM, 92, 57, 38, 14
+    LTEXT           "&Text:", -1, 7, 79, 42, 9
+    COMBOBOX        IDC_TEXT, 50, 77, 80, 60, CBS_DROPDOWNLIST | WS_TABSTOP
+    LTEXT           "T&itle:", -1, 7, 96, 42, 9
+    EDITTEXT        IDC_TITLE, 50, 94, 80, 13, ES_AUTOHSCROLL
+    LTEXT           "S&ubtitle:", -1, 7, 113, 42, 9
+    EDITTEXT        IDC_SUB, 50, 111, 80, 13, ES_AUTOHSCROLL
+    LTEXT           "", IDC_PREVIEW, 139, 7, 140, 117, SS_SUNKEN | SS_NOPREFIX
+    LTEXT           "", IDC_COST, 7, 131, 272, 18
+    DEFPUSHBUTTON   "&Use this wallpaper", IDOK, 7, 155, 84, 14
+    PUSHBUTTON      "&Previous wallpaper", IDC_BACK, 97, 155, 84, 14
+    PUSHBUTTON      "Close", IDCANCEL, 229, 155, 50, 14
+END
+
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904E4"
+        BEGIN
+            VALUE "FileDescription", "Painted Desktop\0"
+            VALUE "FileVersion", "1.0\0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1252
+    END
+END

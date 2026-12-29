@@ -16,6 +16,7 @@ says what was and was not tested.
 |---|---|---|
 | **XT-IDE 32-bit disk driver** - the 8-bit XT-IDE / XT-CF card as a fast protected-mode disk (`XTIDEMP.MPD`) | [`xtide_mpd/`](xtide_mpd/) | Shipped; runs the 5160's `C:` drive |
 | **Mach8 display driver** - ATI Graphics Ultra at 800x600, 256 and 65,536 colours, with DirectDraw and Direct3D (`M8DISP.DRV`) | [`mach8/`](mach8/) | Preview; runs on the 5160 |
+| **Painted Desktop** - patterned wallpaper with your colours and text, 38 KB of memory without text (256 colours); any graphics card (`PAINTDSK.EXE`) | [`paintdesk/`](paintdesk/) | Preview; tested on the 5160 |
 | **DirectSound for the Sound Blaster Pro** - plays DirectSound straight to the card instead of through Windows' emulation (`SBDS.VXD`) | [`directsound/`](directsound/) | Shipped; tested on the 5160 |
 | **Network over SCSI, with a Wi-Fi tray icon** - a BlueSCSI with Wi-Fi as a DaynaPORT network adapter on the T130B, and a taskbar icon showing the Wi-Fi network and signal, with scan and join, sound device, Bluetooth headset and BlueSCSI updates (`DAYNANET.VXD`, `T130X.MPD`, `DNTRAY.EXE`) | [`daynaport/`](daynaport/) | Shipped; tested on the 5160 |
 | **USB cards as drives** - a USB card reader on the BlueSCSI gives each card a drive letter, read and write, up to 256 GB (`USBDRV.VXD`) | [`usbcards/`](usbcards/) | Preview; tested on the 5160; firmware in `daynaport/` |

@@ -1,0 +1,12 @@
+#define IDD_MAIN     100
+#define IDC_PREVIEW  101
+#define IDC_PATTERN  102
+#define IDC_SCALE    103
+#define IDC_SCHEME   104
+#define IDC_TOP      105
+#define IDC_BOTTOM   106
+#define IDC_TEXT     107
+#define IDC_TITLE    108
+#define IDC_SUB      109
+#define IDC_COST     110
+#define IDC_BACK     111

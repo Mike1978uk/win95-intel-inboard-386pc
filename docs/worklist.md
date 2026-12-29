@@ -12,7 +12,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ## Running order (12-29)
 
 1. **USB cards** - Explorer's wait, then a pull during a write.
-2. **Our 86Box fork** - Mach8 pixel tests and `vm_simon`, then all beds on it.
+2. **Painted desktop** - look at it with the owner; results from other cards.
 3. **Quick bed jobs** - SB Pro Have Disk package, `USER.EXE` fault.
 4. **Unattended 5160 runs** - Wi-Fi with dock sound, CF card erase and write stalls, DaynaPORT frames per READ.
 5. **One graphics trip** with the owner, before the Mach32 goes in - X45, B2-B5, X50/X51, X18/X31, X30.
@@ -67,15 +67,14 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **X23 Fable leftovers** - F3 5: run its bed probe (still D3D scene, Alt+Enter) before changing `m8dd_mode_changed`. -> docs/fable_review_f3.md
 - [ ] **X34 P6 in the Windows driver (owner, 11-19: A + C)** - A: 16 bpp fills on pattern registers reproducing `fb16.c` 4x4 Bayer; C: aperiodic P6 dither for D3D shading, never copied.
 - [ ] **X35 16 bpp polish (owner, 11-19)** - (b) less grid-like 4x4 order; (c) palette retuned to desktop colours; (d) gradients.
-- [ ] **Painted desktop for any card (owner, 12-29: finish it)** *local* - cost no more than an ordinary wallpaper (Mach8, Mach32), other 8-bit cards on an emulated XT, patterns and colours with a preview, text large, small or none; publish. Next: keep a copy in video memory. -> drivers/paintdesk/README.md
 - [ ] **Mach32 card: Graphics Ultra+ bought (owner, 12-26)** *local* - `atim32.drv` reaches a desktop in the bed (docs/captures/2026-12-28_mach32_bed/). Next in the bed: M8DDB and the DirectX driver set, then `M32DAY1`; then the card. Own driver later; bus mouse undecided. -> docs/mach32_groundwork_2026_12_26.md
 - [ ] **DirectXT on both cards (owner, 12-29)** *local* - one code base for Mach8 and Mach32: put mode set, palette and colour-key copies behind one card layer (the Mach32 has no source compare), and carry the Mach8 lessons over. Every place that differs is listed, with the order of work. Bed first, on the emulated Mach32. Includes X43: computed surfaces for our own scenes (floor and sky from position, pentagrid as fills). -> docs/mach32_card_layer_2026_12_29.md
 - [ ] **X13 Monster Truck Madness (on hold until the Mach32 is in, owner 12-29)** - the Mach32 may run it. On the Mach8: locks the whole back buffer before triangles; lockscan black screen, stall before first Flip. -> docs/next_session_2026_11_13.md
 - [ ] **Simon's TMC-950: speed on the real card (owner, 12-24)** *local* - card in 86Box, DOS and Windows drivers published, both run on Simon's PC (12-28). Next: the Winstone 96 result and driver version, then the BlueSCSI network. -> docs/future_domain_tmc950_2026_12_24.md, docs/simon_5150_bed.md
 - [ ] **A real ST01 or ST02 (Disruptor's request for mkarcher's card; owner, 12-28)** *local* - card in 86Box and drivers published, emulator only. Next: Disruptor's test on a real card, with and without 0 wait states. -> dist/tmc850_st01/README.md
 - [ ] **TMC-830 and TMC-820 (rasz_pl's links, 12-29)** *local* - read against Vortex286's TMC-830 write-up, both our drivers should run one: same register addresses, and we never look at the card's memory. The TMC-820 should match the ST01. Neither tested. Next: ask Vortex286 to try a TMC-830. -> docs/future_domain_tmc950_2026_12_24.md
+- [ ] **Painted desktop: text without a big bitmap** *local* - our Mach8 driver paints pattern and lettering with no bitmap; let it take the pattern, colours and text chosen in `PAINTDSK.EXE`, Mach32 to follow. -> dist/paintdesk/README.md
 - [ ] **Fractal texture demo (owner, 12-28)** *local* - one texture grown at start-up from a few additions (midpoint displacement: cloud, stone), kept in card memory and tiled by the engine. For our own demos and the painted desktop; games bring their own textures. -> docs/mach8_frame_rate_plan.md Y10, Y20
-- [ ] **Bring our 86Box fork up to date (owner, 12-28)** *local* - 12-29 tests pass in the bed (docs/captures/2026-12-29_fork_next/). Left: Mach8 pixel tests, `vm_simon`, then use it for all beds.
 - [ ] **Licences of what we publish (owner decides, 12-28)** *local* - BTstack in the BlueSCSI firmware is free for personal use or, by Raspberry Pi's own licence, on a Pico 2 W; neither is GPL-3, which the firmware is. `LICENSE` says Windows 95 is not included, while the releases link a disk image of an installed one. -> docs/published_parts_audit_2026_12_28.md
 - [ ] **Published Windows image lacks the `inbrdpc.sys` safe-list line (12-27)** *local* - every 32-bit disk driver is refused until it is added by hand. Noted beside the downloads on the front page and the Windows 95 page 12-27 (owner); and on the release page; left: the line itself in the next image. -> docs/ios_safelist_howto.md
 - [ ] **X46 Own texture for each game texture (owner, 12-01)** - at load build few-colour large-block version, runs via `m8_bg_next`; per program in `M8D3D.INI`; counter first.
@@ -175,5 +174,5 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ## Tools
 
-- [ ] **Retro due (owner, 12-29)** - one whole-machine retro over the work since 12-24.
+- [ ] **Retro due (owner, 12-29)** - one whole-machine retro over the work since 12-24, with a one-page "what is new, what to try" for people following along (Kevin: hard to keep up).
 - [ ] **X28 DOS agent** (*local*) - C4 live tail, stray connection, Esc at the keyboard; leaves no XMS for DOS/32A programs (12-02: M8SHOW `fatal 4003`, .COM probes fine).

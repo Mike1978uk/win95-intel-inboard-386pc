@@ -13,10 +13,20 @@ The picture is also here as a normal wallpaper for any PC, with scripts to make 
 
 Last checked against the work: 2026-12-29
 
+## Painted Desktop: choose your own, on any graphics card
+
+![The window](images/paintdesk_window.png)
+
+[`PAINTDSK.EXE`](../dist/paintdesk/README.md) is a small Windows 95 program: 14 patterns, nine colour schemes or your own two colours, your own text
+or none, and a preview. A pattern without text costs 38 KB at 256 colours, and nothing stays running.
+
+![The patterns](images/paintdesk_patterns.png)
+
 ## Download and install
 
 | File | Made by | What it is | How to install |
 |---|---|---|---|
+| [PAINTDSK.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/paintdesk/PAINTDSK.EXE) | Ours | Painted Desktop | Run it ([more](../dist/paintdesk/README.md)). Any display driver |
 | [DXTWALL.BMP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/DXTWALL.BMP) | Ours | The wallpaper, 800x600 | Copy to `C:\WINDOWS`; Display Properties, Background, choose it. Any display driver |
 | [BGPAINT.REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/BGPAINT.REG) | Ours | Turns on the painted background (no file at all) | Needs the Mach8 driver and one `SYSTEM.INI` line: [steps](#turn-it-on) |
 | [make_wallpaper.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_wallpaper.py) · [make_tile.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_tile.py) · [pentagrid.py](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/pentagrid.py) | Ours | Make your own: wallpaper, small tile, or painted text | Python 3 with Pillow: [make your own](#make-your-own-wallpaper), [change the painted text](#change-its-text) |

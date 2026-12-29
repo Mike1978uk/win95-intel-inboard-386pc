@@ -1,66 +1,55 @@
-/* Checks paint.c on the build PC: HOST <out.bmp> [title] [width height strip]
- * No pixel may be left unpainted, and repainting any part must give the same pixels as painting
- * the whole screen, or a window dragged away would leave a trail. */
+/* HOST <folder>: draws every pattern on the build PC, at 256 and at 16 colours, for looking at, and
+ * checks that a narrow piece repeated sideways is the same as the whole screen drawn at once. */
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "../paint.h"
 
-static int w = 800, h = 600;
-int WINAPI test_metrics( int i ) { return( i == SM_CXSCREEN ? w : h ); }
-
-static DWORD *surface( HDC *dc )
+static void save( const char *name, const PICTURE *p )
 {
-    BITMAPINFO bi = { { sizeof( BITMAPINFOHEADER ), 0, 0, 1, 32, BI_RGB, 0, 0, 0, 0, 0 }, { { 0, 0, 0, 0 } } };
-    void      *bits;
-    RECT       r = { 0, 0, w, h };
-    HBRUSH     b = CreateSolidBrush( RGB( 255, 0, 255 ) );
-    bi.bmiHeader.biWidth = w; bi.bmiHeader.biHeight = -h;
-    *dc = CreateCompatibleDC( NULL );
-    SelectObject( *dc, CreateDIBSection( *dc, &bi, DIB_RGB_COLORS, &bits, NULL, 0 ) );
-    FillRect( *dc, &r, b );
-    return( bits );
+    BITMAPFILEHEADER fh = { 0x4D42, 0, 0, 0, 54 + 1024 };
+    BITMAPINFOHEADER ih = { 40, p->w, -p->h, 1, p->bits, 0, 0, 0, 0, 256 >> (8 - p->bits) * 1, 0 };
+    FILE *f = fopen( name, "wb" );
+    ih.biClrUsed = p->bits == 8 ? 256 : 16;
+    fh.bfOffBits = 54 + ih.biClrUsed * 4;
+    fwrite( &fh, 14, 1, f ); fwrite( &ih, 40, 1, f ); fwrite( p->rgb, 4, ih.biClrUsed, f );
+    fwrite( p->pix, p->row, p->h, f );
+    fclose( f );
 }
 
 int main( int argc, char **argv )
 {
-    HDC    a, b;
-    DWORD *pa, *pb;
-    int    i, holes = 0, diff = 0;
-    BITMAPFILEHEADER fh = { 0x4D42, 0, 0, 0, 54 };
-    BITMAPINFOHEADER ih = { 40, 0, 0, 1, 32, 0, 0, 0, 0, 0, 0 };
-    FILE  *f;
-    LARGE_INTEGER t0, t1, fq;
+    PAINT_SET s = { 0, 1, 0, "Windows 95", "Patterned wallpaper at the cost of a tile", "Arial Black", RGB( 40, 52, 120 ), RGB( 20, 120, 130 ),
+                    RGB( 150, 190, 230 ), RGB( 255, 214, 64 ), RGB( 255, 92, 40 ), RGB( 236, 64, 122 ), RGB( 8, 10, 30 ), RGB( 200, 225, 245 ) };
+    static const int sizes[][2] = { { 640, 480 }, { 800, 600 }, { 1024, 768 }, { 640, 350 } };
+    int  bad = 0, i, w, h, x, y;
+    char name[300];
 
-    pd_load( "C:\\none.ini" );
-    if( argc > 2 ) lstrcpynA( pd_set.title, argv[2], sizeof( pd_set.title ) );
-    if( argc > 4 ) { w = atoi( argv[3] ); h = atoi( argv[4] ); }
-    if( argc > 5 ) pd_set.strip = atoi( argv[5] );
-    pa = surface( &a );
-    QueryPerformanceFrequency( &fq ); QueryPerformanceCounter( &t0 );
-    pd_paint( a, 0, 0, NULL );
-    GdiFlush();
-    QueryPerformanceCounter( &t1 );
-    for( i = 0; i < w * h; i++ ) if( (pa[i] & 0xFFFFFF) == 0xFF00FF ) holes++;
-    pb = surface( &b );
-    BitBlt( b, 0, 0, w, h, a, 0, 0, SRCCOPY );
-    srand( 1 );
-    for( i = 0; i < 300; i++ ) {
-        int  x = rand() % w, y = rand() % h, cx = 1 + rand() % 300, cy = 1 + rand() % 200;
-        HRGN g = CreateRectRgn( x, y, x + cx, y + cy );
-        RECT r = { x, y, x + cx, y + cy };
-        SelectClipRgn( b, g );
-        FillRect( b, &r, GetStockObject( WHITE_BRUSH ) );
-        pd_paint( b, 0, 0, NULL );
-        SelectClipRgn( b, NULL );
-        DeleteObject( g );
+    for( s.pattern = 0; s.pattern < PATTERNS; s.pattern++ ) {
+        PICTURE p;
+        s.scale = 1;
+        for( s.text = 0; s.text < 3; s.text++ ) for( i = 4; i <= 8; i += 4 ) {
+            clock_t t = clock();
+            if( !pd_draw( &s, 800, 600, 800, 600, i, &p ) ) { printf( "no picture\n" ); return( 1 ); }
+            t = clock() - t;
+            sprintf( name, "%s/p%02d_t%d_%d.bmp", argc > 1 ? argv[1] : ".", s.pattern, s.text, i );
+            save( name, &p );
+            pd_free( &p );
+            if( i == 8 && !s.text ) printf( "pattern %d: %ld ms\n", s.pattern, (long)t );
+        }
+        s.text = 0;
+        for( s.scale = 0; s.scale < 3; s.scale++ ) for( i = 0; i < 4; i++ ) {
+            PICTURE q;
+            int     sw = sizes[i][0], sh = sizes[i][1], off = 0;
+            pd_size( &s, sw, sh, &w, &h );
+            pd_draw( &s, w, h, sw, sh, 8, &q );
+            pd_draw( &s, sw, sh, sw, sh, 8, &p );
+            for( y = 0; y < sh; y++ ) for( x = 0; x < sw; x++ ) off += p.pix[y * p.row + x] != q.pix[y * q.row + x % w];
+            if( off ) { printf( "pattern %d scale %d at %dx%d: %d pixels differ\n", s.pattern, s.scale, sw, sh, off ); bad++; }
+            printf( "%d/%d %dx%d: %d wide, %d bytes\n", s.pattern, s.scale, sw, sh, w, q.row * h );
+            pd_free( &p ); pd_free( &q );
+        }
     }
-    GdiFlush();
-    for( i = 0; i < w * h; i++ ) if( (pa[i] ^ pb[i]) & 0xFFFFFF ) diff++;
-    printf( "%dx%d strip %d: unpainted %d, different after 300 part repaints %d, %.1f ms\n", w, h, pd_set.strip,
-            holes, diff, (t1.QuadPart - t0.QuadPart) * 1000.0 / fq.QuadPart );
-    f = fopen( argv[1], "wb" );
-    fh.bfSize = 54 + w * h * 4; ih.biWidth = w; ih.biHeight = -h;
-    fwrite( &fh, 14, 1, f ); fwrite( &ih, 40, 1, f ); fwrite( pa, 4, w * h, f ); fclose( f );
-    return( holes || diff );
+    printf( bad ? "FAILED\n" : "ok\n" );
+    return( bad != 0 );
 }
