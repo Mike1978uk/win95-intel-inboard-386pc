@@ -8735,6 +8735,9 @@ A DOS session at `Abort, Retry, Fail?` in a hidden window uses all the CPU, bloc
 - **Sign:** `M8IDLE` at 100% throughout, `WINOA386.MOD` and `REDIR32.EXE` in the process list after a `shell` call timed out.
 - **Prevent it:** no `DIR`, `VOL` or `IF EXIST` on a removable letter that may be empty; open DOS commands in a visible window.
   `COMMAND.COM /F /C <command>` answers Fail by itself: an empty drive ended in 8 s in the bed instead of waiting for ever.
+- **It does not free every session.** On the 5160 (12-29) a `COMMAND.COM /C DIR` started through the agent's `exec` came back with a protocol
+  error and its hidden session kept running; F, EXIT and Ctrl+C all failed. Only a restart at the machine clears it.
+  **List files with `v9xctl list` or `stat`, never with `DIR`**: they open no DOS session.
 - Evidence: `docs/captures/2026-12-28_dosend_bed/`.
 
 ## Technique 166: `Init Failure` with no card access - check the imports, then the address
@@ -8748,3 +8751,9 @@ register the emulator logs, as the first act of `DriverEntry`.
 - **A mark, then nothing: look at what `HwFindAdapter` was given.** A memory range arrives as 0 unless it is marked as RAM, which one from
   an install file or Device Manager is not. The driver has to look for its card, as Microsoft's `FD8XX.MPD` does.
 - Evidence: `docs/captures/2026-12-28_tmcx/`, `drivers/tmc_mpd/README.md`.
+
+## Technique 167: do not search the drivers' memory from a program
+
+Windows 95 lets a program read above `C0000000h`, but going through it page by page with `IsBadReadPtr` ended in a blue screen `0E` in the
+bed. To read something a driver holds, ask the driver: a vendor command (`XTSTATS`, CDB `C0h`) or a `DeviceIoControl`.
+**Run any new probe in the bed first**; this one never reached the 5160.

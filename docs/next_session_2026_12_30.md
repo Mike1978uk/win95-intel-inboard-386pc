@@ -11,6 +11,10 @@ Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and
 - **86Box beds use `86box_next`** from now on. Its two commits (`d6c88a7ab`, `2bfad2283`) are local: the branch has no upstream.
 - TMC-850 and ST01 driver reads faster than Microsoft's in 86Box: `docs/captures/2026-12-29_tmcx_read_speed/`. Simon could try it.
 
+- **A stuck DOS session is open on the 5160** (20:09 on 12-29, a hidden `COMMAND.COM`): it uses all the processor and stops a normal
+  restart. `DOSEND` could not end it. Restart at the machine before any measurement, then settle.
+- `vm_mach32b` and `vm_5160_now` were stopped, not shut down: ScanDisk at their next start.
+
 ## 1. With the owner
 
 - Painted Desktop on the 5160's monitor. Next step if liked: our Mach8 driver takes the pattern, colours and text from it, so lettering needs no bitmap.
