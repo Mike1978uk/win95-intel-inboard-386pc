@@ -6,6 +6,12 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Our DOS and Windows 95 drivers for the TMC-840/841/850/880/881 and ST01/ST02 (owner, 12-28; closed 12-29)** - published with each card named in the install list; run on Simon's real card. -> dist/tmc850_st01/README.md
+
+- [x] **TMC-850M and Seagate ST01 in 86Box (owner, 12-24 and 12-28; closed 12-28)** - merged: [#10604](https://github.com/86Box/86Box/pull/10604), [#10608](https://github.com/86Box/86Box/pull/10608), ROMs [#734](https://github.com/86Box/roms/pull/734), [#735](https://github.com/86Box/roms/pull/735). -> docs/captures/2026-12-28_st01_bed/README.md
+
+- [x] **T130B drivers read long SCSI messages (12-28; closed 12-28)** - DOS and Windows, both passed on the 5160 and published. -> docs/captures/2026-12-28_t130b_long_message/README.md
+
 - [x] **Set the CPU from a small `CONFIG.SYS` driver (owner, 12-28; closed 12-28)** - `BLCPU.SYS`; Windows and DOS entries both right on the 5160; published `dist/blcpu/`. -> docs/captures/2026-12-28_dos_visit/README.md
 
 - [x] **Offer the XT network card fix to 86Box (closed 12-28)** - merged the same day: [#10603](https://github.com/86Box/86Box/pull/10603). -> docs/captures/2026-12-28_86box_master_checks/irq_checks.md
