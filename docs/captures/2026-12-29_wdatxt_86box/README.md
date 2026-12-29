@@ -23,10 +23,19 @@ and three of them joined into 1,800,003 bytes; plus `IO.SYS`, `MSDOS.SYS`, `COMM
   status and message with commands 94h and 96h. The data sheet lists 14h and 16h for the target role only, so a real card has to
   accept them from the initiator or its BIOS would hang here with any drive that does this. Inferred, not seen on a real card.
 
+## The original 1993 DOS drivers (Columbia Data Products, SST IV)
+
+`SSTHMGR.SYS`, `SSTINT13.SYS`, `WDCATXT.HAC /IRQ=5 /PORT=340`, `SSTASPI.SYS`, DMA 3, interrupts on. Our `ASPITST` passes: it lists the
+disk, gets a clean short read, and 8 single reads equal one 8-block read. A 1.8 MB copy made with the drivers loaded matches
+([screen](driver_1993_pass.png), [log](chip_log_1993_driver.txt)).
+
+The first try stopped at a short INQUIRY. After an early end (4Bh) the driver loads the Command Phase register and issues
+Select-And-Transfer again to continue; the model started a new selection instead. The data sheet's resume table describes
+this. Added for this card only; all four modes in the table above were then run again on that build and pass.
+
 ## Not covered
 
 - Speed, against a real card. DMA is paced at 650 KB/s, the figure in the SST manual; polled modes run at the speed of the CPU.
 - Selection timeouts take no time in the model. The real chip waits about a quarter of a second for each empty ID.
-- Disconnect and reselect. More than one drive, removable drives, CD-ROM, drives above 32 MB.
-- Interrupts: the BIOS polls. The IRQ needs a driver to test it.
+- Disconnect and reselect inside a command. More than one drive, removable drives, CD-ROM, drives above 32 MB.
 - The CEI 3Plus.
