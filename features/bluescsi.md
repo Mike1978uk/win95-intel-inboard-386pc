@@ -7,7 +7,7 @@ drivers the same board also prints, plays sound, sets the clock and, with a USB 
 **Status:** Network shipped; the rest mostly preview. Tested on one machine: an IBM 5160 with an Intel Inboard 386/PC,
 Windows 95 and a Trantor T130B SCSI card.
 
-Last checked against the work: 2026-12-28
+Last checked against the work: 2026-12-29
 
 ## What you get
 

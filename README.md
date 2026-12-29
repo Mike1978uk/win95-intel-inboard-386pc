@@ -24,6 +24,7 @@ More: [every drive, and Windows running fully 32-bit](features/windows95-on-xt.m
 ## What the project delivered
 
 Each item has its own page: what it is, why it was hard here, measured results, and how to install it.
+Catching up? **[What is new](features/whats_new.md)**, one line each.
 
 | | What | Result | Status | Download |
 |---|---|---|---|---|

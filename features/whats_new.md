@@ -1,0 +1,28 @@
+# What is new
+
+Since 2026-12-01, newest first. **Preview** and **Shipped** are as [the install index](../dist/README.md) says;
+**Tool** means it gives no status there. Tested on one IBM 5160 unless a line says otherwise: read the page before installing.
+
+Last checked against the work: 2026-12-29
+
+| Date | What is new | What you need | Get it | Status |
+|---|---|---|---|---|
+| 12-29 | A patterned wallpaper with your own colours and text, in little memory | Windows 95, any graphics card (tried: Mach8, and Mach32 in an emulator) | [Painted Desktop](../dist/paintdesk/README.md) | Preview |
+| 12-29 | USB memory cards appear as drives, to read and write | BlueSCSI v2 (Pico 2 W), a USB card reader, our firmware and network driver | [USB cards](../dist/usbcards/README.md) | Preview |
+| 12-29 | The Sound Blaster Pro installer includes the stutter fix | SB Pro; tried in the 86Box emulator only | [Installer](../dist/havedisk-sbpro/README.md) | Emulator only |
+| 12-28 | Windows 95 and DOS drivers for Future Domain TMC-840 to 881 and Seagate ST01, ST02 SCSI cards | One of those cards; only a TMC-850 has been tried for real | [SCSI drivers](../dist/tmc850_st01/README.md) | Preview |
+| 12-28 | The network keeps moving better during long disk copies, with one SCSI card driving both | Trantor T130B and BlueSCSI | [Network over SCSI](../dist/daynaport/README.md) | Shipped |
+| 12-28 | A Blue Lightning CPU's cache and double clock switched on at start-up | Inboard 386/PC with that CPU | [BLCPU.SYS](../dist/blcpu/README.md) | Shipped |
+| 12-28 | A way out of a DOS window stuck on a prompt, without switching off | Windows 95 | [DOSEND](../dist/dosend/README.md) | Tool |
+| 12-28 | The 86Box emulator itself gained these SCSI cards and the SCSI network adapter | A current 86Box | [What we gave back](upstream.md) | Merged into 86Box |
+| 12-27 | Windows' volume control works on the dock and headset; a printer that moved is found, a failed page says so | BlueSCSI; a USB dock or headset for sound | [Sound](../dist/docksnd/README.md), [printing](../dist/bsmon/README.md) | Preview |
+| 12-22 | Sound on a Bluetooth headset, set up from the tray icon | BlueSCSI on a Pico 2 W and a headset | [Details](bluescsi.md#bluetooth-headset) | Preview |
+| 12-21 | The XT-IDE / XT-CF disk driver writes a little faster | An XT-IDE or XT-CF card | [Disk driver](../dist/xtide_mpd/README.md) | Shipped |
+| 12-14 | Windows sound through a USB laptop dock | BlueSCSI and a dock with a sound chip | [Dock sound](../dist/docksnd/README.md) | Preview |
+| 12-13 | A printer and serial port in DOS from the dock | BlueSCSI, a dock, our DOS SCSI driver | [DOCKDOS](../dist/dockdos/README.md) | Tool |
+| 12-11 | A small DOS SCSI driver for the T130B, runs on an 8088 | Trantor T130B | [DOS driver](../dist/t130b_aspi/README.md) | Tool |
+| 12-10 | Print from Windows 95 to a network printer or a dock's printer | BlueSCSI; one network printer tried | [Printing](../dist/bsmon/README.md) | Preview |
+| 12-07 | Set the clock from the internet, for PCs with or without a clock chip | BlueSCSI with Wi-Fi, or any network | [TBGET](../dist/tbget/README.md), [TIMESYNC](../dist/timesync/README.md) | Tool |
+| 12-07 | Secure web pages fetched by the BlueSCSI for an old browser | BlueSCSI and our network driver | [Guide](../docs/bluescsi_extras_guide.md) | Preview |
+| 12-05 | Networking through the SCSI card, with a tray icon (Wi-Fi; a USB dock adds a cable) | BlueSCSI v2 (Pico 2 W) and a T130B | [Network over SCSI](../dist/daynaport/README.md) | Shipped |
+| 12-01 | The Mach8 display driver can paint the desktop with no wallpaper file | ATI Graphics Ultra (Mach8) at 16-bit colour | [Mach8 driver](../dist/mach8/README.md) | Preview |
