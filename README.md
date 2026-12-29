@@ -25,20 +25,36 @@ More: [every drive, and Windows running fully 32-bit](features/windows95-on-xt.m
 
 Each link has the download and the install steps.
 
+### Not only for an XT
+
+Written for this project, but nothing in them needs an XT or an Inboard. Most have run on our 5160 and in 86Box only, so
+**[tell us](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/new) how they do on your PC**. Windows 95 unless it says DOS.
+
 | You have, or want | Go to |
 |---|---|
-| **Future Domain TMC-840 to 881, or Seagate ST01 / ST02 SCSI card** | [Windows 95 and DOS drivers](dist/tmc850_st01/README.md) · [which BIOS](dist/tmc850_st01/BIOS.md) · [ROMs for 86Box](roms/README.md#scsi-cards-we-added-to-86box) |
-| **Trantor T130B SCSI card** | [Windows 95 driver](dist/daynaport/README.md) · [DOS driver](dist/t130b_aspi/README.md) |
+| **A patterned wallpaper in little memory**, any graphics card | [Painted Desktop](dist/paintdesk/README.md) |
+| **A stuck DOS window closed** without switching off | [DOSEND](dist/dosend/README.md) |
+| **The right time**, from the internet | [TIMESYNC, over any network](dist/timesync/README.md) · [TBGET, from a BlueSCSI](dist/tbget/README.md) |
+| **An old DOS PC controlled over the network** | [Remote agent for DOS](dist/dos-agent/README.md), any network card with a packet driver |
+| **Future Domain TMC-840 to 881, or Seagate ST01 / ST02 SCSI card** | [Windows 95 and DOS drivers](dist/tmc850_st01/README.md), run by Simon on a real TMC-850 · [which BIOS](dist/tmc850_st01/BIOS.md) · [ROMs for 86Box](roms/README.md#scsi-cards-we-added-to-86box) |
+| **Trantor T130B SCSI card** | [Windows 95 driver](dist/daynaport/README.md) · [DOS driver](dist/t130b_aspi/README.md), also run on an 8088 PC/XT |
+| **BlueSCSI v2 (Pico 2 W)** and a T130B | [Wi-Fi network and firmware](dist/daynaport/README.md) · [everything it can do](features/bluescsi.md) |
+| **USB on a PC that has none**, through that BlueSCSI | [USB cards as drives](dist/usbcards/README.md) · [dock sound](dist/docksnd/README.md) · [printing](dist/bsmon/README.md) · [dock printer and serial port in DOS](dist/dockdos/README.md) |
 | **XT-IDE or XT-CF card** | [Windows 95 disk driver](dist/xtide_mpd/README.md) |
-| **BlueSCSI v2 (Pico 2 W)** | [Wi-Fi network and firmware](dist/daynaport/README.md) · [everything it can do](features/bluescsi.md) |
-| **USB on an old PC, through the BlueSCSI** | [USB cards as drives](dist/usbcards/README.md) · [dock sound](dist/docksnd/README.md) · [printing](dist/bsmon/README.md) · [dock printer and serial port in DOS](dist/dockdos/README.md) |
 | **ATI Graphics Ultra (Mach8)** | [Display driver with DirectX](dist/mach8/README.md) · [3D demos](dist/demos/README.md) |
-| **A patterned wallpaper, any graphics card** | [Painted Desktop](dist/paintdesk/README.md) |
-| **Sound Blaster Pro** | [Sound fixes for an XT](dist/post-install-fixes/README.md) · [one-step installer](dist/havedisk-sbpro/README.md) · [DirectSound](dist/directsound/README.md) |
-| **LS-120 SuperDisk on the parallel port** | [Driver set-up](dist/ls120_vendor/README.md) |
-| **Inboard 386/PC** | [Spare RAM for Windows](dist/shadram/README.md) · [Blue Lightning cache and double clock](dist/blcpu/README.md) · [every Windows fix](FIXES.md) |
-| **A clock that is right** | [From the BlueSCSI](dist/tbget/README.md) · [over any network](dist/timesync/README.md) |
-| **A DOS window that is stuck** | [DOSEND](dist/dosend/README.md) |
+| **Sound Blaster Pro**, for DirectX games | [DirectSound driver](dist/directsound/README.md) |
+| **ALPS GlidePoint Keypad** | [Keypad driver](dist/gpkey/README.md) |
+| **Small checks** | [SCSI cache settings](dist/scsicache/README.md) · [serial port tester](dist/comtest/README.md) |
+
+### For an XT, or an Inboard 386/PC
+
+| You have, or want | Go to |
+|---|---|
+| **Windows 95 on an XT-class PC** | [Every fix to Windows' own files](FIXES.md) · [how to apply them](dist/post-install-fixes/README.md) |
+| **Sound Blaster Pro in an XT** | [Sound fixes](dist/post-install-fixes/README.md) · [one-step installer](dist/havedisk-sbpro/README.md) |
+| **LS-120 SuperDisk on an XT's parallel port** | [Driver set-up](dist/ls120_vendor/README.md) |
+| **A faster XT bus** | [Slower memory refresh](dist/refresh/README.md) |
+| **Inboard 386/PC** | [Spare RAM for Windows](dist/shadram/README.md) · [Blue Lightning cache and double clock](dist/blcpu/README.md) |
 
 Not listed? [Everything installable](dist/README.md).
 
