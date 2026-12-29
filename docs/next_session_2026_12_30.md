@@ -1,79 +1,54 @@
-# Next session: look at the wallpaper, then Explorer's wait on big cards
+# Next session: Simon's message, then BlueSCSI features on any SCSI card
 
 Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and push. Sonnet: research and bed chores. No Fable unless the owner says so.
 
-## Where it stands (2026-12-29, end)
+## 1. First, with the owner
 
-- **USB cards read and write on the 5160**, published: `dist/usbcards/`, results `docs/captures/2026-12-29_usb_write/README.md`.
-  On the 5160: firmware `files10` (source `C:\bs\src` `8782512a`, local branch `usb-pegasus`; recovery `C:\bs\P2H21_replug7.uf2`),
-  `DNTRAY.EXE` `7175E75C`, `USBDRV.VXD` `90F3214E`. The 2 GB card may be written; **no other card without the owner's word**.
-- **Painted Desktop**, published: `dist/paintdesk/`. Not left on the 5160: its own painted desktop is back.
-- **86Box beds use `86box_next`** from now on. Its two commits (`d6c88a7ab`, `2bfad2283`) are local: the branch has no upstream.
-- TMC-850 and ST01 driver reads faster than Microsoft's in 86Box: `docs/captures/2026-12-29_tmcx_read_speed/`. Simon could try it.
+1. **VCF was logged out in Chrome on 12-29.** The owner logs in; never sign in for them. Then:
+   - Post the reply to Robin4 as written in `docs/draft_vcf_robin4_2026_12_29.md` (local). The owner approved that text and asked us to post it.
+     Check first that it is not there already: [VCF thread](https://forum.vcfed.org/index.php?threads/analyzing-future-domain-scsi-tmc-830.1258153/).
+   - Read **Simon's new message** in the owner's private messages (`direct-messages/inboard-386-experiments.1238815/latest`). Draft a reply; the owner
+     approves it. Still to ask Simon: the Winstone result, and whether they would try the newer, faster `TMCX.MPD`.
+2. **VOGONS answers "403, not authorized" on every page**, the front page too. The owner tries a phone with Wi-Fi off: if that works, the home address is
+   blocked and an admin has to lift it. Do not load the site from here until then. Waiting there: replies in t=112093, thanks to Vortex286
+   (`docs/draft_vogons_tmc830_2026_12_29.md`, local, unsent; every post says AI was used).
+3. **Question not answered yet:** push `inboard-next` (in `86box_next`, commits `d6c88a7ab`, `2bfad2283`) to the owner's 86Box fork in place of `auto-irq9`? Not without a yes.
 
-- **A stuck DOS session is open on the 5160** (20:09 on 12-29, a hidden `COMMAND.COM`): it uses all the processor and stops a normal
-  restart. `DOSEND` could not end it. Restart at the machine before any measurement, then settle.
-- `vm_mach32b` and `vm_5160_now` were stopped, not shut down: ScanDisk at their next start.
+## 2. BlueSCSI features on any SCSI card (owner, 12-29)
 
-## 1. With the owner
+- From the code: the network and dock sound drivers find the BlueSCSI through Windows' own SCSI layer; printing and `TBGET` use ASPI. None names the T130B.
+  Only our T130B driver has the doorbell (no polling) and block mode. `USBDRV` has some T130B handling, not read closely.
+- **Bed test started 12-29 (Sonnet agent):** the network driver on a TMC-850M and an ST01 against the T130B. Result, if it finished:
+  `docs/captures/2026-12-29_daynanet_other_cards/README.md`, not committed. If it is missing, close any `vm_dn_tmc` or `vm_dn_st01` bed, delete those two
+  copies and run the test again.
+- Then: can `TMCX.MPD` do the doorbell (the card must interrupt when it is selected) and block mode? Sound, printing and USB cards need a real BlueSCSI.
+- Correct the pages that say "T130B" where any card should do, once tested: `features/bluescsi.md`, `dist/daynaport/README.md`.
 
-- Painted Desktop on the 5160's monitor. Next step if liked: our Mach8 driver takes the pattern, colours and text from it, so lettering needs no bitmap.
-- Put the 256 GB card in, for Explorer's wait. Read only.
+## 3. The 5160
 
-## 2. What Explorer waits for
-
-`build.ps1 -Trace` logs each request with its time and the part spent in the BlueSCSI; `UDTEST trace` prints the last 512.
-`from` is the distance back from `ud_init`: subtract it from `_ud_init` in that build's map and find the function around it.
-A loaded driver stays until Windows restarts: put the trace build in `SYSTEM`, restart, open the card.
-Known: the 178 names come in 0.43 s in 5 requests, so it is not the list. Suspects, not measured:
-
-- 134 folders looked into for the "+", 16 programs opened for their icons.
-- `go_to` in `usb_storage.cpp` searches the main folder from the start for each path. Keeping the last place there costs 4 bytes.
-
-## 3. Then
-
-- Cards: pulled during a write, locked, full, FAT; the 2 GB card checked in a PC; the repair that restarts one dock port; `LASTDRIVE`; plain DOS driver.
-- Tidy `C:\WINDOWS\TEMP` on the 5160 (`FW*.BIN`, `UC*.BIN`) and `SYSTEM\USBDRB.VXD`.
+- **Restart it at the machine first.** A hidden DOS session (20:09 on 12-29) uses all the processor and blocks a normal restart. Settle before measuring.
+  Leave a USB card in the reader for that start: it tests finding a card at boot.
+- On it: firmware `files10` (source `C:\bs\src` `8782512a`, local branch `usb-pegasus`; recovery `C:\bs\P2H21_replug7.uf2`), `DNTRAY.EXE` `7175E75C`,
+  `USBDRV.VXD` `90F3214E`. The 2 GB card in the dock may be written; **no other card, the 256 GB one included**.
+- With the owner there: set a new wallpaper from `dist/paintdesk/`; do folder icons alternate grey and yellow; put in the 256 GB card for Explorer's wait.
+- Unattended after that: Wi-Fi with dock sound, DaynaPORT frames per READ, `GAPS` on XT-IDE and T130X.
+- **Explorer's wait on big cards:** `build.ps1 -Trace` logs each request and the time spent in the BlueSCSI; `UDTEST trace` prints the last 512. `from` is the
+  distance back from `ud_init`: subtract it from `_ud_init` in that build's map. A loaded driver stays until Windows restarts. The 178 names come in
+  0.43 s, so it is not the list. Suspects, not measured: 134 folders looked into for the "+", 16 programs opened for icons, and `go_to` in
+  `usb_storage.cpp`, which searches the main folder from the start for each path.
+- To tidy: `C:\WINDOWS\TEMP` (`FW*.BIN`, `UC*.BIN`) and `SYSTEM\USBDRB.VXD`.
 - The full freeze at 13:28 on 12-29 is not explained: read the log's `SCSI:` lines if it comes back.
-- The retro over the work since 12-24, with a one-page "what is new, what to try".
 
-## Vortex286's replies (VOGONS t=112093, replies 107 and 108): not answered yet
+## 4. Then
 
-- Still has the TMC-830, needs to rebuild a PC to test. Draft thanks for the owner; every post says AI was used.
-- For `dist/tmc850_st01/BIOS.md`: 6.02 is on minuszerodegrees, listed as SSI-011SF; 8.4 and 8.5 work on an 8088 but do not
-  boot (no Int 19h replacement) unless the PC's BIOS boots 80h; 8.4+ skips removable drives, 8.2 treats them as fixed;
-  ST01 3.0 is on theretroweb under seagate-st02; 3.3.1 to 3.3.5 are SyQuest versions; a 1986 V1.2 (CMS) BIOS exists.
-- Two WD33C93 cards that Vortex286 says have no known drivers: **WDATXT-FASST** (8-bit; trace, interface datasheet, BIOS `atxtboot.rom` in
-  `WD7000 3.33.ZIP` on VCF) and **CEI 3Plus** (16-bit; files not opened). 86Box has the chip (`scsi_wd33c93.c`,
-  used by `scsi_maynard.c`). See the research brief below.
+- Vortex286's two cards: research done, `docs/research_wd33c93_cards.md`. Waits on the owner saving `WDATXT.TXT`, `WD83C580A.pdf`, `CEI 3Plus SCSI.zip`
+  and `WD7000 3.33.ZIP` into a new empty folder, then go or no-go. Promise nothing before that.
+- From Vortex286's VOGONS replies 107 and 108, for `dist/tmc850_st01/BIOS.md` if not there yet: 6.02 is listed on minuszerodegrees as SSI-011SF; 8.4 and 8.5
+  work on an 8088 but do not boot unless the PC's BIOS boots 80h; 8.4+ skips removable drives; ST01 3.0 is on theretroweb under seagate-st02;
+  3.3.1 to 3.3.5 are SyQuest versions; a 1986 V1.2 (CMS) BIOS exists.
+- `docs/worklist.md` for the rest. Beds `vm_mach32b` and `vm_5160_now` run ScanDisk at their next start. Older: `docs/next_session_2026_12_29b.md`.
 
-## Research brief: Vortex286's two cards (owner, 12-29: research before we commit to anything)
+## Done 12-29
 
-One **Sonnet agent**, at the start of the session, while Opus works on the cards. Read and report only: no code, no commits,
-no posts, no contact with anyone. Result in `docs/research_wd33c93_cards.md`, two pages at most, a URL for every fact.
-
-Sources: VOGONS t=112093 replies 107 and 108; the two VCF threads linked there; the attachments (`WDATXT.TXT`,
-`WD83C580A.pdf`, `CEI 3Plus SCSI.zip`: ask the owner before downloading; treat as untrusted, read only, never run);
-`86box_next/src/scsi/scsi_wd33c93.c`, `scsi_maynard.c` and `scsi_tmc950.c`.
-
-For each card:
-
-1. Are the I/O and memory addresses, IRQ, DMA and jumpers known well enough to model? List what is missing.
-2. Is there a BIOS dump, which version, and does it need a V20 or a 286?
-3. What does 86Box's WD33C93 model already do, and what would the card need that it lacks?
-4. Is it true that no DOS, Windows 3.x or Windows 95 driver exists? Look for ASPI drivers and the WD7000 family's.
-5. Could it be tested in the emulator from the card's own BIOS, before any driver of ours?
-6. Who has a real card and could test?
-
-End with one line per card: **go**, **no-go** or **ask Vortex286 for X**, and a size against the TMC-950 (545 lines in 86Box, 838 for the
-Windows driver). Opus checks it, then the owner decides. Order if it is a go: 86Box first, drivers after. Until then the
-reply to Vortex286 promises nothing beyond taking a look.
-
-## Waiting on the owner
-
-**Remind the owner at the start of the session:** retry VOGONS t=112093. It was not responding on 12-29, perhaps the browser's cache
-again (private window, or clear the site's data). Save `WDATXT.TXT`, `WD83C580A.pdf`, `CEI 3Plus SCSI.zip` and `WD7000 3.33.ZIP` (VCF)
-into a new empty folder. The research is done and waits on them: `docs/research_wd33c93_cards.md`.
-
-A cold start of the 5160 with a card already in the reader; whether the icons alternate grey and yellow on the monitor; the Vortex286 reply;
-Simon's Winstone result (`draft_simon_2026_12_28c.md`). Older open work: `docs/next_session_2026_12_29b.md`.
+USB cards read and write, Painted Desktop, the SB Pro stutter fix, SCSI ROMs hosted, front page index, what-is-new page and retro
+(`features/whats_new.md`, `docs/retrospective_2026_12_29.md`).

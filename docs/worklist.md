@@ -95,7 +95,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ### SCSI card and T130X driver
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
-- [ ] **REMIND THE OWNER: Vortex286's two cards (12-29)** *local* - VOGONS was not responding, perhaps the browser's cache again (try a private window or clear it). Retry, save the four files, then go or no-go. -> docs/research_wd33c93_cards.md
+- [ ] **REMIND THE OWNER: Vortex286's two cards (12-29)** *local* - VOGONS now answers 403 on every page from here (12-29). Try a phone with Wi-Fi off; then save the four files, then go or no-go. -> docs/research_wd33c93_cards.md
 
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - on hold (owner, 12-24): measure CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
@@ -112,6 +112,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **#50 Receive filter (12-04, 12-20)** *local* - left: PiSCSI ideas (lease change, stale frames, "more data"), IPX only if wanted. -> docs/piscsi_networking_comparison_2026_12_11.md, docs/captures/2026-12-20_idle_cost/README.md
 - [ ] **#50 DOS access to the SCSI drives (owner, 12-13)** - the DOS half of `T130X.MPD`: BlueSCSI disk, Zip, MO, CD changer in the DOS boot entries only (docs/dos_windows_driver_pairing.md). First: Trantor's `TSCSI.SYS` on `T130ASPI.SYS` (LUNs above 0?), then ASPIDISK/DUSE and an ASPI CD driver + MSCDEX; own driver only if all fail on the XT.
 - [ ] **#50 DAYNANET receive checks (local, 12-06)** - on the card boot 635: 0 errors at idle, 1 in 4,907 frames over 1 MB copies; 5160 -> PC 88-99 KB/s vs 102-127 published, unexplained. Next: A/B against `DAYNANET.OLD`, split failed READs from garbled records. -> docs/captures/2026-12-06_rxchecks_card/README.md
+- [ ] **#50 BlueSCSI features on any SCSI card (owner, 12-29)** - the network driver already goes through Windows, not the T130B; prove network, then sound, printing and USB cards, on the TMC-850, TMC-840 and ST01 in 86Box, then on a real one. Bring the T130B shortcuts (doorbell, block mode) to `TMCX.MPD`; same for DOS with `TMCASPI.SYS`. -> features/bluescsi.md
 - [ ] **#50 DaynaPORT throughput (owner, 12-11)** - left, unattended on the 5160: more frames per READ, then compression; goal upload 166 KB/s. -> docs/daynaport_t130x_counters_2026_12_11.md, docs/daynaport_compression_ratio_2026_12_11.md
 - [ ] **#50 First Wi-Fi join after boot reports a bad key (local, 12-07)** - 12-23: cold start joined first time; a flash restart later refused the right key once. Needs cold starts. -> docs/captures/2026-12-20_wifi_join/README.md
 
