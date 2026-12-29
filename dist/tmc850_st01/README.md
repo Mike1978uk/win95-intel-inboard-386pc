@@ -40,8 +40,8 @@ TMC-840, 841, 880 and 881. A `TMCX.MPD` of 6,656 bytes is the first version, whi
 **Windows 95**
 
 1. Copy `TMCX.MPD` and `TMCX.INF` to a folder or floppy.
-2. Control Panel, Add New Hardware, No, SCSI controllers, Have Disk, that folder; pick your card. For a TMC-840, 841, 880 or 881 pick
-   either entry: they install the same driver.
+2. Control Panel, Add New Hardware, No, SCSI controllers, Have Disk, that folder; pick your card from the list:
+   Future Domain TMC-850 family, Future Domain TMC-840/841/880/881, or Seagate ST01/ST02. All three install the same driver.
 3. Windows suggests a memory range. Leave it, unless another card uses it: the driver looks for the card itself. To match them later, use Device Manager,
    the card, Resources. An ST01 with a 16 KB BIOS (version 3.x) is 8 KB above its jumper setting: a card at C800 is `CA000-CBFFF`.
 4. Restart. Device Manager shows the card without a mark, and its disks are in My Computer.
@@ -65,7 +65,7 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 | File | Size | md5 |
 |---|---|---|
 | `TMCX.MPD` (Windows 95 driver) | 8,192 | `9d12fae6f353887108a5c170dc7e2084` |
-| `TMCX.INF` (Windows 95 install file) | 1,254 | `25c6a97c16bb34a0fd1c643c239e629a` |
+| `TMCX.INF` (Windows 95 install file) | 1,333 | `adc1edf1ed587c33aebbb6b857b0aa37` |
 | `TMCASPI.SYS` (DOS driver) | 3,086 | `527a2e9ff7e37abef1be5d7dd310771e` |
 | `TMCTEST.EXE` (DOS test; reads unless you add `/WRITE`) | 15,256 | `ff312127cd073e216bfed4d826d703f2` |
 
@@ -113,5 +113,5 @@ BIOS details: [notes from @Vortex286](../../docs/future_domain_tmc950_2026_12_24
 
 Windows driver: [`drivers/tmc_mpd/`](../../drivers/tmc_mpd/). DOS driver: [`drivers/tmc_aspi/`](../../drivers/tmc_aspi/README.md). The chip:
 [our notes](../../docs/future_domain_tmc950_2026_12_24.md), with @Vortex286 and @Disruptor on [VOGONS](https://www.vogons.org/viewtopic.php?p=1465088#p1465088).
-Both cards are in 86Box's next version: [TMC-850M](https://github.com/86Box/86Box/pull/10604), [ST01](https://github.com/86Box/86Box/pull/10608).
+In 86Box's next version: [TMC-850M](https://github.com/86Box/86Box/pull/10604), [ST01](https://github.com/86Box/86Box/pull/10608). Offered: [TMC-840](https://github.com/86Box/86Box/pull/10626).
 MIT licence, like the rest of our own work.

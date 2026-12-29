@@ -1,4 +1,4 @@
-; Future Domain TMC-850 family and Seagate ST01/ST02 SCSI cards on Windows 95: TMCX.MPD.
+; Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01/ST02 SCSI cards on Windows 95: TMCX.MPD.
 ;
 ; The driver tests only the address Windows gives it. A 16 KB ST01 shows its registers a second
 ; time 8 KB up. That copy is the one used, at the address an 8 KB card has:
@@ -19,6 +19,7 @@ LayoutFile=LAYOUT.INF
 
 [CARDS]
 %TMC850%=TMCX
+%TMC840%=TMCX
 %ST01%=TMCX
 
 [TMCX]
@@ -49,4 +50,5 @@ TMCX.MPD=1
 [Strings]
 Inboard="Win95 on Inboard project"
 TMC850="Future Domain TMC-850 family (TMCX)"
+TMC840="Future Domain TMC-840/841/880/881 (TMCX)"
 ST01="Seagate ST01/ST02 (TMCX)"
