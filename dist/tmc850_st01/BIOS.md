@@ -1,7 +1,7 @@
 # Which BIOS for these SCSI cards
 
-For Future Domain TMC-820, 830, 840, 841, 850, 850M, 880, 881, 950 and Seagate ST01, ST02. No BIOS files are kept here; the links go to
-other sites. Our drivers are on the [main page](README.md). Checked 2026-12-29.
+For Future Domain TMC-820, 830, 840, 841, 850, 850M, 880, 881, 950 and Seagate ST01, ST02. The three that 86Box's cards use (8.5, 5.0C
+and Seagate 3.2) are in [`roms/`](../../roms/README.md#scsi-cards-we-added-to-86box); for the rest, the links go to other sites. Our drivers are on the [main page](README.md). Checked 2026-12-29.
 
 **Source marks:** **maker** = Future Domain (through Adaptec) or Seagate; **reported** = the person named; **tested** = here, in 86Box, not on a
 real card.

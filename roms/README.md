@@ -19,6 +19,20 @@ how each was read and what it was checked against: [`docs/rom_and_eeprom_dumps.m
 `xtcf_card/` also holds three unmodified Microsoft Windows 95 disk drivers (`*_reference.PDR`),
 kept as the known-good originals the project's own drivers were compared against.
 
+## SCSI cards we added to 86Box
+
+The BIOS each emulated card starts with, as 86Box took them from us. They were not read from our own cards: they come from the sites named, whose
+contributors dumped them. Makers' property, like the rest of the set.
+
+| Card in 86Box | File | md5 | From | 86Box request |
+|---|---|---|---|---|
+| Future Domain TMC-850M, BIOS 8.5 | [`TMC850M.BIN`](scsi/futuredomain/TMC850M.BIN) | `d24ab2065e9f9d41171f7f83b1708658` | [minuszerodegrees](https://minuszerodegrees.net/rom/rom.htm) | [#734](https://github.com/86Box/roms/pull/734) |
+| Future Domain TMC-840, BIOS 5.0C | [`TMC840.BIN`](scsi/futuredomain/TMC840.BIN) | `71d0bbb5c853d1b42e4105813c3a5dbc` | [The Retro Web](https://theretroweb.com/expansioncards/s/future-domain-tmc-841) | [#736](https://github.com/86Box/roms/pull/736) |
+| Seagate ST01, BIOS 3.2 | [`ST01_V32.BIN`](scsi/seagate/ST01_V32.BIN) | `884d181151d721808c47a6e2c972e378` | [minuszerodegrees](https://minuszerodegrees.net/rom/rom.htm) | [#735](https://github.com/86Box/roms/pull/735) |
+
+To use them with 86Box, keep the folders: `roms/scsi/futuredomain/` and `roms/scsi/seagate/`. The cards are in 86Box's development version.
+Other BIOS versions, and which real card takes which: [BIOS list](../dist/tmc850_st01/BIOS.md).
+
 ## Third party: the 86Box ROM set
 
 Everything else is the [86Box ROM set](https://github.com/86Box/roms), unchanged, so this
