@@ -4,20 +4,28 @@ Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and
 
 ## 1. First, with the owner
 
-1. **VCF:** the reply to Robin4 is posted (12-29). Simon wrote on 12-29 (private messages, page 16) and the owner answered briefly. Winstone 96 in parts:
-   0.40 graphics, 0.35 business, word processing running; **the full run stopped in the database test**, which Simon will try again last. Draft for the owner
-   to approve, not sent: which `TMCX.MPD` (size and date), what the screen showed at the stop, and would Simon try the newer, faster one. Read any new message first.
+1. **Simon:** wrote on 12-29 (VCF private messages, page 16), the owner answered briefly. Winstone 96 in parts: 0.40 graphics, 0.35 business; **the full run
+   stopped in the database test**, which Simon will try again last. Longer reply drafted, offers the newer driver: `docs/draft_simon_2026_12_29.md` (local).
+   The owner said "wait": send only on a clear yes. Robin4 is answered.
 2. **VOGONS answers "403, not authorized" on every page**, the front page too. The owner tries a phone with Wi-Fi off: if that works, the home address is
    blocked and an admin has to lift it. Do not load the site from here until then. Waiting there: replies in t=112093, thanks to Vortex286
    (`docs/draft_vogons_tmc830_2026_12_29.md`, local, unsent; every post says AI was used).
-3. **Question not answered yet:** push `inboard-next` (in `86box_next`, commits `d6c88a7ab`, `2bfad2283`) to the owner's 86Box fork in place of `auto-irq9`? Not without a yes.
+3. **Two 86Box requests to offer** (owner agreed 12-29: real hardware only, say plainly what users get and what is our own design). Wording for the owner to
+   approve: `docs/draft_86box_two_prs_2026_12_29.md` (local). Local branches on `version/next` `7ab894126`, not pushed:
+   `ncr53c400-t130b` in `86box_pr_t130b` (4 commits) and `mach8-graphics-ultra` in `86box_pr_mach8` (3 commits). Builds were started 12-29; run
+   `ninja -C <folder>/build` again to finish them. Then the gates (`repo-hygiene` section 10, G1 to G11; only G1 done), by a Sonnet agent on copies of
+   beds: Trantor's own driver, the other 53C400 cards, the 8514 family, plain VGA. Then fill in the "Tested" lines.
+   - Not offered: DaynaPORT+ (our design) and the Super PC BIOS (they have 3.1; ours is Simon's own dump and stays private).
+   - `inboard-next` is on the owner's fork since 12-29, `auto-irq9` still there. When the two merge, only those two changes keep it alive; then ask about
+     clearing the 30-odd old branches, each checked as merged first.
+   - Every ROM we offer goes in our `roms/` too, with a link (owner). All three so far are there.
 
 ## 2. BlueSCSI features on any SCSI card (owner, 12-29)
 
 - From the code: the network and dock sound drivers find the BlueSCSI through Windows' own SCSI layer; printing and `TBGET` use ASPI. None names the T130B.
   Only our T130B driver has the doorbell (no polling) and block mode. `USBDRV` has some T130B handling, not read closely.
 - **Bed test started 12-29 (Sonnet agent):** the network driver on a TMC-850M and an ST01 against the T130B. Result, if it finished:
-  `docs/captures/2026-12-29_daynanet_other_cards/README.md`, not committed. If it is missing, close any `vm_dn_tmc` or `vm_dn_st01` bed, delete those two
+  `docs/captures/2026-12-29_daynanet_other_cards/README.md`, not committed. If it is missing, close any `vm_dn_*` bed, delete those
   copies and run the test again.
 - Then: can `TMCX.MPD` do the doorbell (the card must interrupt when it is selected) and block mode? Sound, printing and USB cards need a real BlueSCSI.
 - Correct the pages that say "T130B" where any card should do, once tested: `features/bluescsi.md`, `dist/daynaport/README.md`.

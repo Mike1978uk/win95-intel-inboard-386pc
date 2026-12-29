@@ -181,6 +181,7 @@ vm_3c509b_irq2/
 references/3c509b_nestor/
 86box_lptfix/
 86box_3c509b_pr/
+86box_pr_*/
 
 # #44 (86Box#8099) worktree and its DOS bed; the WfW 3.11 + 3C509B bed (#8102).
 86box_epat44/
