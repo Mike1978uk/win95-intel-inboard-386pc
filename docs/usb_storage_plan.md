@@ -70,3 +70,10 @@ in use, plug back in several times, start with it in and without it. The owner h
 ## First test driver (bed, 2026-12-29)
 
 `drivers/usbdrive`: a pretend card, answers from a table. In the bed: C through gcc with the DDK's MASM and LINK loads; `IFSMgr_RegisterNet` accepts it, the drive appears while Windows runs (`IFSMgr_UseAdd`), listing, copying and running a program work, a long-named file reads back byte for byte. A letter above `LASTDRIVE` gives error 15, a used one 85. Error 19 (write protected) makes a DOS session stop, so refuse writes with 5 (access denied).
+
+## State (2026-12-29)
+
+- Works on the 5160, read-only: [results and pictures](captures/2026-12-29_usb_drive/README.md).
+- Readers: up to three at once, one code path and one read-ahead buffer. Four card slots; letters limit it to three with `LASTDRIVE=P`.
+- Listing: names pass about 36 at a time (2 KB). A cap would hide files: Explorer asks until the end before it is done.
+- Order from here: Explorer speed, plain DOS, writing.
