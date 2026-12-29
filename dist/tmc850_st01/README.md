@@ -9,6 +9,7 @@ Neither has been tried on a real card of the other kinds.
 | Future Domain TMC-850, 850M and others with the TMC-950 chip | Real card (Simon's) and 86Box |
 | Future Domain TMC-840 | 86Box, Windows 95 and DOS ([tests](../../docs/captures/2026-12-28_tmc840_86box/README.md)) |
 | Future Domain TMC-841, 880, 881 | Not tested; by @Vortex286's account they work as the TMC-840 does |
+| Future Domain TMC-830 | Not tested. It has the TMC-850's register addresses by [@Vortex286's account](https://forum.vcfed.org/index.php?threads/analyzing-future-domain-scsi-tmc-830.1258153/), so it should run; pick the TMC-850 family |
 | Seagate ST01 | 86Box, Windows 95 and DOS |
 | Seagate ST02 | Not tested; the ST01 with a floppy controller added |
 
@@ -113,5 +114,5 @@ BIOS details: [notes from @Vortex286](../../docs/future_domain_tmc950_2026_12_24
 
 Windows driver: [`drivers/tmc_mpd/`](../../drivers/tmc_mpd/). DOS driver: [`drivers/tmc_aspi/`](../../drivers/tmc_aspi/README.md). The chip:
 [our notes](../../docs/future_domain_tmc950_2026_12_24.md), with @Vortex286 and @Disruptor on [VOGONS](https://www.vogons.org/viewtopic.php?p=1465088#p1465088).
-In 86Box's next version: [TMC-850M](https://github.com/86Box/86Box/pull/10604), [ST01](https://github.com/86Box/86Box/pull/10608). Offered: [TMC-840](https://github.com/86Box/86Box/pull/10626).
+In 86Box's next version: [TMC-850M](https://github.com/86Box/86Box/pull/10604), [ST01](https://github.com/86Box/86Box/pull/10608), [TMC-840](https://github.com/86Box/86Box/pull/10626).
 MIT licence, like the rest of our own work.

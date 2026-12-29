@@ -3,13 +3,13 @@
 Work done for this machine that is useful to everyone goes back to the project it came from. So far
 that is four projects: the 86Box emulator, the V9x Remote Agent, the Watt-32 TCP/IP stack, and next,
 the BlueSCSI firmware. Each row links the upstream repository and the submission; state checked on
-GitHub on 2026-12-28.
+GitHub on 2026-12-29.
 
-Last checked against the work: 2026-12-28
+Last checked against the work: 2026-12-29
 
 | Project | Repository | What we contributed | State |
 |---|---|---|---|
-| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 27 pull requests merged, plus 2 for ROMs ([below](#86box)) |
+| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 30 pull requests merged, plus 3 for ROMs ([below](#86box)) |
 | **V9x Remote Agent**, remote control for Windows 9x and DOS | [michaeldale/V9x-Remote-Agent](https://github.com/michaeldale/V9x-Remote-Agent) | The DOS agent (run programs and copy files on a DOS PC over the network), and a tray option that stops needless redraws | 2 pull requests, shipped in 0.19.0 and 0.20.0 ([below](#v9x-remote-agent)) |
 | **Watt-32**, a TCP/IP stack for DOS | [gvanem/Watt-32](https://github.com/gvanem/Watt-32) | A bug report with the cause: a buffer 46 bytes short broke DOS's memory chain | Fixed upstream ([below](#watt-32)) |
 | **BlueSCSI v2**, SCSI device emulator firmware | [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) | Firmware patches (list on the [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware)): several devices behind one SCSI ID, faster network transfers, a doorbell so the PC need not poll, remote reboot, USB host | Not yet offered; the several-devices patch goes first ([below](#bluescsi-v2)) |
@@ -27,7 +27,7 @@ Every submission is recorded here the session it is made, with its link and stat
 
 The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card.
 
-**Status:** Shipped and merged; two SCSI cards and a network fix merged 2026-12-28. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
+**Status:** Shipped and merged; three SCSI cards, a SCSI network adapter and a network fix merged 2026-12-28 and 29. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
 ### Why it mattered
 
@@ -66,13 +66,16 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 | [#10603](https://github.com/86Box/86Box/pull/10603) | A network card on IRQ 9 works in a PC or XT | 2026-12-28 |
 | [#10604](https://github.com/86Box/86Box/pull/10604), ROM in [roms #734](https://github.com/86Box/roms/pull/734) | The Future Domain TMC-850M SCSI card. Windows 95 runs it with its own driver | 2026-12-28, `version/next` |
 | [#10608](https://github.com/86Box/86Box/pull/10608), ROM in [roms #735](https://github.com/86Box/roms/pull/735) | The Seagate ST01 SCSI card. Our drivers for it, Windows 95 and DOS, are in [`dist/tmc850_st01`](../dist/tmc850_st01/README.md) | 2026-12-28, `version/next` |
+| [#10626](https://github.com/86Box/86Box/pull/10626), ROM in [roms #736](https://github.com/86Box/roms/pull/736) | The Future Domain TMC-840 SCSI card ([tests](../docs/captures/2026-12-28_tmc840_86box/README.md)) | 2026-12-29, `version/next` |
+| [#10619](https://github.com/86Box/86Box/pull/10619) | The Dayna DaynaPORT SCSI/Link, an Ethernet adapter on the SCSI bus ([tests](../docs/captures/2026-12-28_daynaport_upstream/README.md)) | 2026-12-29, `version/next` |
+| [#10625](https://github.com/86Box/86Box/pull/10625) | Four build and test errors that failed every pull request to `version/next` | 2026-12-29, `version/next` |
 
-`version/next` is 86Box's branch for its next version; the two cards were not yet in `master` on 2026-12-28. Neither card's model has been checked by us
+`version/next` is 86Box's branch for its next version; the SCSI cards were not yet in `master` on 2026-12-28. None of the three has been checked by us
 against a real card.
 
-**Open:** [#10619](https://github.com/86Box/86Box/pull/10619), the Dayna DaynaPORT SCSI/Link, an Ethernet adapter on the SCSI bus (offered 2026-12-28 to `version/next`; [tests](../docs/captures/2026-12-28_daynaport_upstream/README.md)); [#10626](https://github.com/86Box/86Box/pull/10626), with its ROM in [roms #736](https://github.com/86Box/roms/pull/736), the Future Domain TMC-840 SCSI card (offered 2026-12-29; [tests](../docs/captures/2026-12-28_tmc840_86box/README.md)); [#10625](https://github.com/86Box/86Box/pull/10625), four build and test errors that failed every pull request to `version/next` (2026-12-28).
+**Open:** nothing waiting (2026-12-29).
 
-All 27 show state MERGED on GitHub, and so do the two ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
+All 30 show state MERGED on GitHub, and so do the three ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
 ### Results
 
@@ -92,7 +95,7 @@ All 27 show state MERGED on GitHub, and so do the two ROM requests. Also reporte
 
 ### Not done yet / not tested
 
-- The TMC-850M and ST01 models: against a real card.
+- The TMC-850M, TMC-840 and ST01 models: against a real card.
 - The LS-120 on LPT2 and the vendor DOS driver were not tested for [#8078](https://github.com/86Box/86Box/pull/8078).
 - Other 1980s XT BIOS revisions on the Inboard are untested.
 
