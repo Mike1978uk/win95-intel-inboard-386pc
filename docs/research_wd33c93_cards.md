@@ -1,5 +1,32 @@
 # Two WD33C93 cards: WDATXT-FASST and CEI 3Plus (2026-12-29)
 
+## Update, 2026-12-29 evening: Vortex286's files read. This replaces the "not found" lines and the verdicts below
+
+Sources: Vortex286, [VOGONS replies 107 and 108](https://www.vogons.org/viewtopic.php?t=112093&start=100) (three attachments, saved by the owner; not in
+this repository) and [VCF, "WD7000-ASC dos drivers and tools?"](https://forum.vcfed.org/index.php?threads/wd7000-asc-dos-drivers-and-tools.1254190/), posts 8, 11, 13.
+
+| | WDATXT-FASST (8-bit) | CEI 3Plus (16-bit) |
+|---|---|---|
+| Ports | WD33C93 at base+0, +1; WD83C580A at base+8: read = jumpers W1, write = control | WD33C93 at base+0, +1; memory pointer +2; command and switches +4; memory data +6 (words) |
+| Base | 200h-3E0h by jumper; the BIOS uses 340h | 320h, 330h, 340h, 350h |
+| Control | bit 7 chip reset, 6 IRQ on, 5 SCSI bus reset, 3-2 DMA channel (0 = none) | bit 1 IRQ on, 3 byte order reset, 4 chip-to-memory transfer, 8 chip reset, 9 LED |
+| IRQ | 2 to 7 | 5, 10, 11, 15 |
+| Data | DMA 1 or 3, polled, or blind | the chip fills 64 KB on the card; the PC reads it through a port. No DMA channel |
+| SCSI clock | 10 MHz | 10 MHz |
+| BIOS | 3.33, 8 KB, `atxtboot.rom`: **not fetched yet** | 3.11 of 1993, have it: 8 KB used, checksum right. Needs a V20 or better |
+| Drivers | SST 3.35 for DOS, CD-ROM included, ran on Vortex286's card | none found; the BIOS text names an "Infosys device driver" |
+| Real card | works, Vortex286's | has the card (photos); whether it works is not stated |
+
+- The WD83C580A datasheet confirms the control bits. Its wait-state output is not connected on this card.
+- WDATXT BIOS: looks for the chip at 340h, 350h and 360h, each a different kind of card (post 11). It uses `INS`/`OUTS` if the processor has them.
+- CEI, unsure in the notes themselves: command bits 2, 3 and 12, and how the 8-bit version differs.
+
+**Verdict:** WDATXT-FASST **go** for 86Box once its BIOS is here. CEI 3Plus **go** as the second; everything needed to start is here. Windows 95 drivers
+come after each card starts from its own BIOS in the emulator.
+**Still to fetch, from the VCF thread:** `WD7000 3.33.ZIP` (post 8) and `SST SCSI Utilities 3.35.zip` (post 4).
+
+## First research, before the files
+
 **Not read:** VOGONS [t=112093](https://www.vogons.org/viewtopic.php?t=112093) refused the fetch (HTTP 403), so neither replies 107/108
 nor the two VCF threads or attachments were seen. Vortex286's claims here come from
 `docs/next_session_2026_12_30.md:47-55`. Nothing was downloaded from the attachment list.

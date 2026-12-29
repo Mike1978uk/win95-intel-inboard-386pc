@@ -5,10 +5,9 @@ Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and
 ## 1. First, with the owner
 
 1. **Simon:** wrote on 12-29 (VCF private messages, page 16), the owner answered briefly. Winstone 96 in parts: 0.40 graphics, 0.35 business; **the full run
-   stopped in the database test**, which Simon will try again last. Longer reply drafted, offers the newer driver: `docs/draft_simon_2026_12_29.md` (local).
-   The owner said "wait": send only on a clear yes. Robin4 is answered.
-2. **VOGONS answers "403, not authorized" on every page**, the front page too. The owner tries a phone with Wi-Fi off: if that works, the home address is
-   blocked and an admin has to lift it. Do not load the site from here until then. Waiting there: replies in t=112093, thanks to Vortex286
+   stopped in the database test**, which Simon will try again last. Longer reply **sent 12-29, about 22:10**, with the newer driver; asks what the screen
+   showed and the size of the `TMCX.MPD` in use (6,656 bytes = the first version, which froze on slow drives). Waiting. Robin4 is answered.
+2. **VOGONS** refused every page earlier (403); it loads again on this PC since 12-29 evening. Keep page loads few. Waiting there: replies in t=112093, thanks to Vortex286
    (`docs/draft_vogons_tmc830_2026_12_29.md`, local, unsent; every post says AI was used).
 3. **Two 86Box requests to offer** (owner agreed 12-29: real hardware only, say plainly what users get and what is our own design). Wording for the owner to
    approve: `docs/draft_86box_two_prs_2026_12_29.md` (local). Local branches on `version/next` `7ab894126`, not pushed:
@@ -49,8 +48,8 @@ Opus: driver code, diagnosis, readings, card runs. Haiku agent: every commit and
 
 ## 4. Then
 
-- Vortex286's two cards: research done, `docs/research_wd33c93_cards.md`. Waits on the owner saving `WDATXT.TXT`, `WD83C580A.pdf`, `CEI 3Plus SCSI.zip`
-  and `WD7000 3.33.ZIP` into a new empty folder, then go or no-go. Promise nothing before that.
+- Vortex286's two cards: both a **go** for 86Box, port maps in `docs/research_wd33c93_cards.md`. Files are in the owner's
+  `XT_project\scsi_cards_vortex`. Still to fetch: `WD7000 3.33.ZIP` (the WDATXT's BIOS) and `SST SCSI Utilities 3.35.zip`, both on VCF.
 - From Vortex286's VOGONS replies 107 and 108, for `dist/tmc850_st01/BIOS.md` if not there yet: 6.02 is listed on minuszerodegrees as SSI-011SF; 8.4 and 8.5
   work on an 8088 but do not boot unless the PC's BIOS boots 80h; 8.4+ skips removable drives; ST01 3.0 is on theretroweb under seagate-st02;
   3.3.1 to 3.3.5 are SyQuest versions; a 1986 V1.2 (CMS) BIOS exists.
