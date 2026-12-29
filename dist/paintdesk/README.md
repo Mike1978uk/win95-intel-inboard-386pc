@@ -9,7 +9,8 @@ A pattern without text is stored as a narrow strip the height of the screen, whi
 of memory at 256 colours and 75 KB at 65,536, where a picture of the whole screen takes 469 KB and 938 KB.
 
 **Made by:** Ours. The idea, the choice of patterns, colours and text, and the preview: the project's owner.
-**Status:** Preview. Windows 95. Tested on an IBM 5160 with an ATI Mach8 at 65,536 colours, and in 86Box with a Mach32 at 256 colours
+**Status:** Preview. Windows 95. Tested on an IBM 5160 with an ATI Mach8 at 65,536 colours, and in 86Box with a Mach32, Tseng ET4000AX and
+Trident TVGA 8900D at 256 colours and a plain VGA at 16; on an Oak OTI-067 only one wallpaper was tried
 ([results](../../docs/captures/2026-12-29_painted_desktop/README.md)). It uses only standard Windows drawing, so other cards should work: tell us.
 
 ![The patterns](../../features/images/paintdesk_patterns.png)
@@ -31,7 +32,7 @@ of memory at 256 colours and 75 KB at 65,536, where a picture of the whole scree
 - `PAINTDSK set` draws the last choice again without the window. Use it after changing the screen's size or number of colours.
 - `PAINTDSK back`, or **Previous wallpaper**, returns to the wallpaper from before the first use.
 - Drawing and setting it takes 2 seconds on the 5160 for a pattern that repeats, 7 to 16 with text, 23 for the fractal. That happens once.
-- On a 16-colour screen the picture is made from dots of those 16 colours.
+- On a 16-colour screen the picture is made from dots of those 16 colours, and Clouds visibly repeats.
 - The font is `Arial Black` if you have it, else what Windows picks; another can be named in `PAINTDSK.INI`.
 
 With our Mach8 driver at 65,536 colours, its own [painted background](../mach8/README.md) uses no bitmap at all: the better choice there if

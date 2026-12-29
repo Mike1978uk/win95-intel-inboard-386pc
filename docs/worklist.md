@@ -12,7 +12,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ## Running order (12-29)
 
 1. **USB cards** - Explorer's wait, then a pull during a write.
-2. **Painted desktop** - look at it with the owner; results from other cards.
+2. **Painted desktop** - look at it with the owner.
 3. **Unattended 5160 runs** - Wi-Fi with dock sound, DaynaPORT frames per READ.
 4. **One graphics trip** with the owner, before the Mach32 goes in - X45, B2-B5, X50/X51, X18/X31, X30.
 5. **Browser** on screen (owner).
@@ -72,6 +72,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **Simon's TMC-950: speed on the real card (owner, 12-24)** *local* - card in 86Box, DOS and Windows drivers published, both run on Simon's PC (12-28). Next: the Winstone 96 result and driver version, then the BlueSCSI network. -> docs/future_domain_tmc950_2026_12_24.md, docs/simon_5150_bed.md
 - [ ] **A real ST01 or ST02 (Disruptor's request for mkarcher's card; owner, 12-28)** *local* - card in 86Box and drivers published, emulator only. Next: Disruptor's test on a real card, with and without 0 wait states. -> dist/tmc850_st01/README.md
 - [ ] **TMC-830 and TMC-820 (rasz_pl's links, 12-29)** *local* - read against Vortex286's TMC-830 write-up, both our drivers should run one: same register addresses, and we never look at the card's memory. The TMC-820 should match the ST01. Neither tested. Next: ask Vortex286 to try a TMC-830. -> docs/future_domain_tmc950_2026_12_24.md
+- [ ] **Painted desktop: small faults** *local* - subtitle unreadable in the preview, a second copy can be opened, Clouds repeats at 16 colours; Western Digital and most of Oak untested. -> docs/captures/2026-12-29_painted_desktop/other_cards.md
 - [ ] **Painted desktop: text without a big bitmap** *local* - our Mach8 driver paints pattern and lettering with no bitmap; let it take the pattern, colours and text chosen in `PAINTDSK.EXE`, Mach32 to follow. -> dist/paintdesk/README.md
 - [ ] **Fractal texture demo (owner, 12-28)** *local* - one texture grown at start-up from a few additions (midpoint displacement: cloud, stone), kept in card memory and tiled by the engine. For our own demos and the painted desktop; games bring their own textures. -> docs/mach8_frame_rate_plan.md Y10, Y20
 - [ ] **Licences of what we publish (owner decides, 12-28)** *local* - BTstack in the BlueSCSI firmware is free for personal use or, by Raspberry Pi's own licence, on a Pico 2 W; neither is GPL-3, which the firmware is. `LICENSE` says Windows 95 is not included, while the releases link a disk image of an installed one. -> docs/published_parts_audit_2026_12_28.md

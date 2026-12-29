@@ -27,6 +27,8 @@ had changed; the program no longer asks for that.
 | Mach8, our driver, 65,536 colours | patterns, window, preview and text work |
 | Mach32, ATI's driver, 640x480 at 256 colours | works ([picture](mach32_256_colours.png)). A program that takes all 256 colours changes the desktop while it runs; after it closes only the clock differs ([picture](mach32_colours_taken_and_given_back.png)) |
 
+Tseng ET4000AX, Trident TVGA 8900D, plain VGA and Oak OTI-067: [other cards](other_cards.md).
+
 The Mach32 pictures are the same with our old and our updated 86Box fork, clock and tray apart.
 
 On the build PC a repeated strip equals the whole screen for all 14 patterns, 3 sizes and 4 screen sizes (`build.ps1 -Test`).
