@@ -25,6 +25,11 @@ this repository) and [VCF, "WD7000-ASC dos drivers and tools?"](https://forum.vc
 - WDATXT, same replies: BIOS 3.33 loses the high byte of the count in DMA mode (put right in 3.35), so a driver must always set all three. W1 13-14 and 15-16 are
   "reserved" but can be read at base+8, bits 6 and 7. BIOS 3.33 and 3.35 look for this card at 340h and a WD7000 at 350h.
 - Third card with this chip: the **Maynard 16-bit SCSI Adapter**, in 86Box already (its model: WNT50). Our drivers cover all three.
+- CE-Infosys's own OS/2 driver, `CEOS2.ADD` of 1993, found by [Vortex286](https://www.vogons.org/viewtopic.php?p=1465566#p1465566) and read 12-30 (not run): the same transfer
+  method as ours; control word 0Ah idle, 1Ah running; reselection on; a path for an 8-bit variant of the card.
+- Chip register 11h, bits 4-6, sets the shortest time per byte without synchronous transfers too. At 10 MHz: 0 = 1.6 us, 40h (WDATXT BIOS) = 0.8, 20h = 0.4
+  (the OS/2 driver, and now ours); the 3Plus BIOS and the OS/2 driver's `/SL` use 60h. 86Box ignores it: only a real card shows the difference.
+- No zero-wait-state jumper is recorded for any of the three. The WDATXT's wait-state pin is not connected.
 
 **Verdict:** WDATXT-FASST **go** for 86Box, first of the two. CEI 3Plus **go** as the second; everything needed to start is here. Windows 95 drivers
 come after each card starts from its own BIOS in the emulator.

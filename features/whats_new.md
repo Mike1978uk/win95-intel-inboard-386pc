@@ -7,6 +7,7 @@ Last checked against the work: 2026-12-29
 
 | Date | What is new | What you need | Get it | Status |
 |---|---|---|---|---|
+| 12-30 | Windows 95 and DOS drivers for Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI cards | One of those cards; tried in the 86Box emulator only | [SCSI drivers](../dist/wd33c93/README.md) | Emulator only |
 | 12-29 | A patterned wallpaper with your own colours and text, in little memory | Windows 95, any graphics card (tried: Mach8; in an emulator Mach32, Tseng, Trident, VGA) | [Painted Desktop](../dist/paintdesk/README.md) | Preview |
 | 12-29 | USB memory cards appear as drives, to read and write | BlueSCSI v2 (Pico 2 W), a USB card reader, our firmware and network driver | [USB cards](../dist/usbcards/README.md) | Preview |
 | 12-29 | The Sound Blaster Pro installer includes the stutter fix | SB Pro; tried in the 86Box emulator only | [Installer](../dist/havedisk-sbpro/README.md) | Emulator only |

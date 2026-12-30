@@ -2,13 +2,13 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with a chain of devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
-Last checked against the work: 2026-12-29
+Last checked against the work: 2026-12-30
 
 **Status:** Shipped for the T130B (our own `T130X.MPD`, or Adaptec's `T130.MPD`) and the LS-120; the parallel-port CD-ROM runs in the emulator only. Tested on one IBM 5160 with an Inboard 386/PC.
 
 ## Download and install
 
-**All our SCSI drivers in two zips:** [`TMC850.ZIP` and `T130B.ZIP`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/scsi-drivers-2026-12-28) (2026-12-28). Or file by file:
+**Our T130B, Future Domain and Seagate SCSI drivers in two zips:** [`TMC850.ZIP` and `T130B.ZIP`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/scsi-drivers-2026-12-28) (2026-12-28). Or file by file:
 
 | File | Made by | What it is | How to install |
 |---|---|---|---|
@@ -18,6 +18,8 @@ Last checked against the work: 2026-12-29
 | [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, 3 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
 | [TMCX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.MPD) · [TMCX.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.INF) | Ours | Windows 95 driver for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 SCSI cards (preview: runs on one real TMC-850) | Control Panel, Add New Hardware, **No**, SCSI controllers, Have Disk; pick your card; restart ([README](../dist/tmc850_st01/README.md)) |
 | [TMCASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCASPI.SYS) · [TMCTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCTEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same cards (preview: runs on one real TMC-850) | `DEVICE=C:\TMCASPI.SYS` in a DOS-only boot entry ([README](../dist/tmc850_st01/README.md)) |
+| [WD33X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.MPD) · [WD33X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.INF) | Ours | Windows 95 driver for WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI cards (emulator only) | [Steps](../dist/wd33c93/README.md#install) |
+| [WD33ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33ASPI.SYS) · [WD33TEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33TEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same three cards (emulator only) | `DEVICE=C:\WD33ASPI.SYS` in `CONFIG.SYS` |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
 
 md5 as downloaded (LF), and in a Windows checkout (CRLF):
@@ -120,6 +122,7 @@ Numbers are quoted above beside each piece, each with its source.
 - LS-120: [`dist/ls120_vendor/`](../dist/ls120_vendor/README.md).
 - DOS SCSI driver: [`dist/t130b_aspi/`](../dist/t130b_aspi/README.md).
 - TMC-850 and Seagate ST01: [`dist/tmc850_st01/`](../dist/tmc850_st01/README.md); source [`drivers/tmc_mpd/`](../drivers/tmc_mpd/README.md) (Windows 95), [`drivers/tmc_aspi/`](../drivers/tmc_aspi/README.md) (DOS); Microsoft's driver for the ST01, [`drivers/st01/`](../drivers/st01/README.md).
+- WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit: [`dist/wd33c93/`](../dist/wd33c93/README.md); source [`drivers/wd33_mpd/`](../drivers/wd33_mpd/README.md) (Windows 95), [`drivers/wd33_aspi/`](../drivers/wd33_aspi/README.md) (DOS).
 - SCSI cache reader: [`dist/scsicache/`](../dist/scsicache/README.md).
 
 ## How it was done

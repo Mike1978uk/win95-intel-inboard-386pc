@@ -1,0 +1,559 @@
+##### g0
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  1865 KB/s
+  read, waiting for every byte   635 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  write                         1965 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### wd_blind
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  1865 KB/s
+  read, waiting for every byte   635 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         1965 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### wd_cpu (drive pausing every 300 bytes)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   563 KB/s
+  read, waiting for every byte   562 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          676 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### wd_dma
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   316 KB/s
+  read, waiting for every byte   316 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          316 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### cei
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   608 KB/s
+  read, waiting for every byte   606 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          613 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### may (drive pausing every 300 bytes)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   563 KB/s
+  read, waiting for every byte   562 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  write                          676 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### may_dma
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                 238643 KB/s
+  read, waiting for every byte 238643 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  write                        238643 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### xt_blind
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   109 KB/s
+  read, waiting for every byte    79 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          104 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### xt_dma
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   304 KB/s
+  read, waiting for every byte   300 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          304 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### xt_cpu
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                    79 KB/s
+  read, waiting for every byte    79 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                           68 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### at_blind
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   446 KB/s
+  read, waiting for every byte   318 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          470 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### at_dma3
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   315 KB/s
+  read, waiting for every byte   314 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          315 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### at_cpu
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   319 KB/s
+  read, waiting for every byte   318 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          186 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### g300 (fast blocks, drive pausing every 300 bytes)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   497 KB/s
+  read, waiting for every byte   562 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  write                          677 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### g5000 (fast blocks, drive pausing every 5000 bytes)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   614 KB/s
+  read, waiting for every byte   630 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  write                          776 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### v_blind
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  1851 KB/s
+  read, waiting for every byte  1834 KB/s
+  write                         1580 KB/s
+PASS
+
+
+##### v_cpu
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   646 KB/s
+  read, waiting for every byte   643 KB/s
+  write                          610 KB/s
+PASS
+
+
+##### v_dma
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   316 KB/s
+  read, waiting for every byte   315 KB/s
+  write                          316 KB/s
+PASS
+##### wd_cpu (normal drive)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   636 KB/s
+  read, waiting for every byte   635 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          783 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+
+##### may (normal drive)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   636 KB/s
+  read, waiting for every byte   635 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  write                          782 KB/s
+PASS
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+

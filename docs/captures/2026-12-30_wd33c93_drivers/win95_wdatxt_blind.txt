@@ -1,0 +1,18 @@
+SGTEST D:\SGTEST.TMP, 1 MB
+written in 64 KB pieces: 2031 KB/s
+direct  4096 bytes, buffer +   0:  256 reads, 1448 KB/s, worst 7 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   0:   16 reads, 2752 KB/s, worst 33 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer + 512:   16 reads, 2782 KB/s, worst 32 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   1:   16 reads, 2723 KB/s, worst 38 ms, over 0.5 s 0, wrong 0
+direct 24576 bytes, buffer +2047:   42 reads, 2611 KB/s, worst 16 ms, over 0.5 s 0, wrong 0
+cached 65536 bytes, buffer +   0:   16 reads, 2316 KB/s, worst 30 ms, over 0.5 s 0, wrong 0
+PASS
+SGTEST D:\SGTEST.TMP, 1 MB
+written in 64 KB pieces: 2023 KB/s
+direct  4096 bytes, buffer +   0:  256 reads, 1450 KB/s, worst 14 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   0:   16 reads, 2767 KB/s, worst 33 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer + 512:   16 reads, 2737 KB/s, worst 34 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   1:   16 reads, 2782 KB/s, worst 31 ms, over 0.5 s 0, wrong 0
+direct 24576 bytes, buffer +2047:   42 reads, 2604 KB/s, worst 15 ms, over 0.5 s 0, wrong 0
+cached 65536 bytes, buffer +   0:   16 reads, 2306 KB/s, worst 31 ms, over 0.5 s 0, wrong 0
+PASS

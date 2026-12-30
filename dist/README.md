@@ -24,6 +24,7 @@ says what was and was not tested.
 | **Sound through a USB dock, Windows 95** - a second wave-out device (`DOCKSND.DRV`, `DOCKSND.VXD`) | [`docksnd/`](docksnd/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk). The tested route is to copy the fixed file from `post-install-fixes/` | [`havedisk-sbpro/`](havedisk-sbpro/) | Installed and played in 86Box; not on a real machine |
 | **SCSI cards: Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02** - one 32-bit driver for all these 8-bit cards (`TMCX.MPD`); the DOS driver is in the same folder | [`tmc850_st01/`](tmc850_st01/) | Preview; both drivers run on a real TMC-850 (Simon's); the TMC-840 and ST01 tested in 86Box only |
+| **SCSI cards: Western Digital WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit** - one 32-bit driver for all three (`WD33X.MPD`); the DOS driver is in the same folder | [`wd33c93/`](wd33c93/) | Preview; tested in 86Box only |
 | **LS-120 SuperDisk on the parallel port** - the vendor's driver, set up to install cleanly | [`ls120_vendor/`](ls120_vendor/) | Shipped |
 | **GlidePoint keypad** - the numeric keypad of the ALPS GlidePoint Keypad (`GPKEY.VXD`) | [`gpkey/`](gpkey/) | Shipped; tested on the 5160 |
 | **Spare shadow RAM for Windows** - the Inboard's unused ROM-shadow RAM given to Windows (`SHADRAM.VXD`) | [`shadram/`](shadram/) | Shipped; Inboard 386/PC only |

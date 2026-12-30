@@ -1,0 +1,69 @@
+; SCSI cards with the Western Digital WD33C93 chip on Windows 95: WD33X.MPD.
+; WDATXT-FASST, Maynard 16-bit SCSI Adapter: no interrupt. CE-Infosys 3Plus: the one its switches give.
+
+[Version]
+signature="$CHICAGO$"
+Class=SCSIAdapter
+Provider=%Inboard%
+LayoutFile=LAYOUT.INF
+
+[Manufacturer]
+%Inboard%=CARDS
+
+[CARDS]
+%WDATXT%=WDATXT
+%CEI%=CEI
+%MAYNARD%=MAYNARD
+
+[WDATXT]
+CopyFiles=@WD33X.MPD
+AddReg=Common.Reg,Poll.Reg
+LogConfig=WDATXT.Io
+
+[MAYNARD]
+CopyFiles=@WD33X.MPD
+AddReg=Common.Reg,Poll.Reg
+LogConfig=MAYNARD.Io
+
+[CEI]
+CopyFiles=@WD33X.MPD
+AddReg=Common.Reg
+LogConfig=CEI.Io
+
+[Common.Reg]
+HKR,,DevLoader,,*IOS
+HKR,,DontLoadIfConflict,,"Y"
+HKR,,PortDriver,,WD33X.MPD
+
+[Poll.Reg]
+; The driver uses no interrupt on these cards.
+HKR,,Polling,,1
+
+[WDATXT.Io]
+ConfigPriority=HARDRECONFIG
+IOConfig=340-34F,200-20F,220-22F,240-24F,260-26F,280-28F,2A0-2AF,2C0-2CF,2E0-2EF,300-30F,320-32F,360-36F,380-38F,3A0-3AF
+
+[MAYNARD.Io]
+ConfigPriority=HARDRECONFIG
+IOConfig=360-367,370-377
+
+; IRQ 5 last: a Sound Blaster is usually there.
+[CEI.Io]
+ConfigPriority=HARDRECONFIG
+IOConfig=320-327,330-337,340-347,350-357
+IRQConfig=10,11,15,5
+
+[DestinationDirs]
+DefaultDestDir=12
+
+[SourceDisksFiles]
+WD33X.MPD=1
+
+[SourceDisksNames]
+1="WD33X driver",,
+
+[Strings]
+Inboard="Win95 on Inboard project"
+WDATXT="Western Digital WDATXT-FASST (WD33X)"
+CEI="CE-Infosys 3Plus SCSI (WD33X)"
+MAYNARD="Maynard 16-bit SCSI Adapter (WD33X)"

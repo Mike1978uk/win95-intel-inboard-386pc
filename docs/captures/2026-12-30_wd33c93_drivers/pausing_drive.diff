@@ -1,0 +1,50 @@
+diff --git a/src/scsi/scsi_wd33c93.c b/src/scsi/scsi_wd33c93.c
+index c90bf4529..5b92dfd87 100644
+--- a/src/scsi/scsi_wd33c93.c
++++ b/src/scsi/scsi_wd33c93.c
+@@ -1147,6 +1147,20 @@ wd33c93_start_command(wd33c93_t *wd)
+     }
+ }
+ 
++/* DIAGNOSTIC, never to be committed: WD33_GAP=n makes the drive pause after every n data bytes
++   for the next 40 accesses: no DBR, and data accesses then are lost. */
++#include <stdlib.h>
++static int gap_every = -1, gap_count = 0, gap_left = 0;
++static int
++gap_now(wd33c93_t *wd, int data)
++{
++    if (gap_every < 0) { const char *e = getenv("WD33_GAP"); gap_every = e ? atoi(e) : 0; }
++    if (!gap_every || (wd->state != WD_STATE_TRANSFER) || (wd->scsibus.bus_out & (BUS_CD | BUS_MSG))) return 0;
++    if (gap_left) { gap_left--; return 1; }
++    if (data && (++gap_count >= gap_every)) { gap_count = 0; gap_left = 40; }
++    return 0;
++}
++
+ static uint8_t
+ wd33c93_reg_read(wd33c93_t *wd, uint8_t reg)
+ {
+@@ -1160,6 +1174,7 @@ wd33c93_reg_read(wd33c93_t *wd, uint8_t reg)
+             break;
+ 
+         case WD_DATA:
++            if (gap_now(wd, 1)) return 0xEE;
+             if (wd->regs[WD_AUX_STATUS] & WD_ASR_DBR) {
+                 ret = wd33c93_fifo_pop(wd);
+                 if (wd33c93_fifo_empty(wd))
+@@ -1221,6 +1236,7 @@ wd33c93_reg_write(wd33c93_t *wd, uint8_t reg, uint8_t val)
+             return;
+ 
+         case WD_DATA:
++            if (gap_now(wd, 1)) return;
+             wd->regs[WD_DATA] = val;
+             if (!(wd->regs[WD_AUX_STATUS] & WD_ASR_DBR))
+                 return;
+@@ -1348,7 +1364,7 @@ wd33c93_port_read(wd33c93_t *wd, uint16_t off)
+         case WD_IFACE_INDIRECT_SEPARATE:
+         default:
+             if (off == 0)
+-                return wd->regs[WD_AUX_STATUS];
++                return wd->regs[WD_AUX_STATUS] & (gap_now(wd, 0) ? ~WD_ASR_DBR : 0xff);
+             return wd33c93_reg_read(wd, wd->addr);
+     }
+ }
