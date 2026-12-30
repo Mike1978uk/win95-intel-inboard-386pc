@@ -4,10 +4,10 @@
 
 ## First: replies and downloads
 
-1. `python tools/watch_downloads.py` shows which counts moved. `N53C400.ZIP` and `WD33C93.ZIP` started at 0 on 12-30.
+1. `python tools/watch_downloads.py` shows which counts moved. `N53C400.ZIP` and `WD33C93.ZIP` started at 0 on 12-30; the first download of each is our own check.
 2. Open the pages in [`replies_to_check.md`](replies_to_check.md).
 3. Look for Vortex286's and red-ray's answers on the `WD33X.MPD` trojan alarm (Inboard thread, reply 118). False alarm: scans clean here, and it rebuilds the same from
-   the source. Posts and their state: [`draft_vogons_n53c400_2026_12_30.md`](draft_vogons_n53c400_2026_12_30.md).
+   the source. New thread for the three cards: https://www.vogons.org/viewtopic.php?t=113614. Texts: [`draft_vogons_n53c400_2026_12_30.md`](draft_vogons_n53c400_2026_12_30.md).
 
 ## Done 12-30
 
