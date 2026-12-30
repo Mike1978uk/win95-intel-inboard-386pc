@@ -1,6 +1,6 @@
-# Draft: 86Box pull request for the CEI 3Plus (NOT APPROVED, NOT SENT)
+# Draft: 86Box pull request for the CEI 3Plus (approved by the owner and sent 2026-12-30 as #10686)
 
-Gates passed 12-29 (docs/captures/2026-12-29_cei3plus_gates). Left: the owner's hands-on check and his approval.
+Gates passed 12-29 (docs/captures/2026-12-29_cei3plus_gates). The owner saw it start DOS and copy files.
 
 ## Title
 
@@ -10,7 +10,7 @@ SCSI: Add the CE-Infosys 3Plus
 
 Adds the CE-Infosys (CEI) 3Plus, an ISA SCSI card with a WD33C93A and 64 KB of its own memory. The chip fills that memory and the PC reads it through a data port, so the card uses no ISA DMA. It uses the WD33C93 core that is already in 86Box, unchanged.
 
-Vortex286 on VOGONS traced a real board, worked out its ports and command bits, and dumped its BIOS (version 3.11, 1993). Without that this card could not have been added.
+Vortex286 on VOGONS traced a real board, worked out its ports and command bits, and supplied its BIOS (version 3.11, 1993). Without that this card could not have been added.
 
 It is a 16-bit card that also works in an 8-bit slot, so it is offered on both kinds of machine.
 

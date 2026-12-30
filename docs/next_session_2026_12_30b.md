@@ -5,10 +5,10 @@ Prescribed work goes to a cheaper agent without being asked: Haiku commits, Sonn
 ## First
 
 1. **WDATXT-FASST is merged** (12-29): 86Box #10682, BIOS roms #740. Told Vortex286 on VOGONS (p1465444); watch for an answer about W1 and 350h/360h.
-2. **CEI 3Plus** in 86Box: works in 16-bit and 8-bit slots (`docs/captures/2026-12-29_cei3plus_86box/`); gates passed (`docs/captures/2026-12-29_cei3plus_gates/`). Left: the owner's check, his approval of `docs/draft_86box_cei3plus_2026_12_29.md`, then the card and its BIOS.
+2. **CEI 3Plus is offered** (12-30): 86Box #10686, BIOS roms #741. Check both are merged. Vortex286 told on VOGONS (p1465450); asked whether it ever ran in an XT.
 3. **Mach8 request: third fix.** It does not match the card with LINEDRAW_OPT 00h on the request branch. Find out why before sending.
-4. The 256 GB card reads and writes on the 5160, no alternating icons (`docs/captures/2026-12-30_usb_256gb_card/`). Ask: did N: appear by itself,
-   and how long was Explorer's wait?
+4. The 256 GB card is done on the 5160: N: appears by itself after a restart, Explorer shows it almost at once, no alternating icons, read and write
+   compare identical (`docs/captures/2026-12-30_usb_256gb_card/`).
 
 ## State
 

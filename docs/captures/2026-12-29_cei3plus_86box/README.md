@@ -2,7 +2,7 @@
 
 A WD33C93A card with 64 KB of its own memory. Built from [Vortex286](https://www.vogons.org/viewtopic.php?p=1465088#p1465088)'s
 tracing of a real board, their notes and their dump of its BIOS (version 3.11, 1993). Emulator only: nothing here has run on a real card.
-Source: `src/scsi/scsi_cei3plus.c`, branch `cei-3plus`, worktree `86box_cei` (not submitted).
+Source: `src/scsi/scsi_cei3plus.c`, branch `cei-3plus`, worktree `86box_cei`; offered to 86Box on 12-30 as [#10686](https://github.com/86Box/86Box/pull/10686).
 
 ## Results
 
@@ -17,6 +17,8 @@ Each test starts DOS 6.22 with the card's own BIOS, copies a 600,001-byte file a
 | same | 350h, 15, D800h | The card's BIOS stops: "I/O address conflict" (below) |
 | IBM XT, V20, 8-bit slot | 320h, 5, C800h | The original BIOS finds the disk, then hangs (below) |
 | same, test copy of the BIOS | same | DOS from a floppy reads and writes the disk; the copy matches ([picture](xt_v20_8bit_slot.png)) |
+
+The 340h/IRQ 11 and 320h/IRQ 15 rows were run again on the final build: copies match.
 
 ## Limits of the real card, from its BIOS
 

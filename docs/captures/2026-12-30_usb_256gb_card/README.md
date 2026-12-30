@@ -13,4 +13,4 @@ its main folder matches his backup on the PC (178 names, all file sizes).
 | Main folder afterwards | The same 178 entries plus `CLAUDE_TEST`; a second old file still identical to the backup |
 
 The times include the network and starting the client, so they are not card speeds. Left on the card: `N:\CLAUDE_TEST\T1MB.BIN`.
-Not measured: how long Explorer takes to show the card. Not asked yet: whether it appeared by itself after the restart.
+Owner, 12-30: N: appeared by itself after the restart, almost at once. Not timed.

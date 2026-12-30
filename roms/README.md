@@ -29,8 +29,10 @@ contributors dumped them. Makers' property, like the rest of the set.
 | Future Domain TMC-850M, BIOS 8.5 | [`TMC850M.BIN`](scsi/futuredomain/TMC850M.BIN) | `d24ab2065e9f9d41171f7f83b1708658` | [minuszerodegrees](https://minuszerodegrees.net/rom/rom.htm) | [#734](https://github.com/86Box/roms/pull/734) |
 | Future Domain TMC-840, BIOS 5.0C | [`TMC840.BIN`](scsi/futuredomain/TMC840.BIN) | `71d0bbb5c853d1b42e4105813c3a5dbc` | [The Retro Web](https://theretroweb.com/expansioncards/s/future-domain-tmc-841) | [#736](https://github.com/86Box/roms/pull/736) |
 | Seagate ST01, BIOS 3.2 | [`ST01_V32.BIN`](scsi/seagate/ST01_V32.BIN) | `884d181151d721808c47a6e2c972e378` | [minuszerodegrees](https://minuszerodegrees.net/rom/rom.htm) | [#735](https://github.com/86Box/roms/pull/735) |
+| Western Digital WDATXT-FASST, BIOS 3.33 | [`wdatxt_fasst_v3.33.bin`](scsi/westerndigital/wdatxt_fasst_v3.33.bin) | `042f0ce415779c5a6129e81a1c5e6297` | [VCF forum thread](https://forum.vcfed.org/index.php?threads/wd7000-asc-dos-drivers-and-tools.1254190/), pointed out by Vortex286 | [#740](https://github.com/86Box/roms/pull/740) |
+| CE-Infosys 3Plus, BIOS 3.11 | [`3plus_scsi_v3.11.bin`](scsi/infosys/3plus_scsi_v3.11.bin) | `3d5df654807d4d217e19b6758af06617` | [Vortex286 on VOGONS](https://www.vogons.org/viewtopic.php?t=112093&start=100) | [#741](https://github.com/86Box/roms/pull/741) (open 12-30) |
 
-To use them with 86Box, keep the folders: `roms/scsi/futuredomain/` and `roms/scsi/seagate/`. The cards are in 86Box's development version.
+To use them with 86Box, keep the folders: `roms/scsi/futuredomain/`, `seagate/`, `westerndigital/` and `infosys/`. The cards are in 86Box's development version.
 Other BIOS versions, and which real card takes which: [BIOS list](../dist/tmc850_st01/BIOS.md).
 
 ## Third party: the 86Box ROM set

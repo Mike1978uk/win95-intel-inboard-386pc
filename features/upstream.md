@@ -74,7 +74,8 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 `version/next` is 86Box's branch for its next version; the SCSI cards were not yet in `master` on 2026-12-28. None of the four has been checked by us
 against a real card.
 
-**Open:** nothing waiting (2026-12-29).
+**Open (2026-12-30):** [#10686](https://github.com/86Box/86Box/pull/10686), ROM in [roms #741](https://github.com/86Box/roms/pull/741): the CE-Infosys 3Plus SCSI card, from Vortex286's board
+tracing ([tests](../docs/captures/2026-12-29_cei3plus_86box/README.md)).
 
 All 31 show state MERGED on GitHub, and so do the four ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
