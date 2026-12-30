@@ -127,6 +127,8 @@ CE-Infosys's or Maynard's own.
 
 ## Source and thanks
 
+Questions and results: [the VOGONS thread](https://www.vogons.org/viewtopic.php?t=113611).
+
 Windows: [`drivers/wd33_mpd/`](../../drivers/wd33_mpd/README.md). DOS: [`drivers/wd33_aspi/`](../../drivers/wd33_aspi/README.md).
 @Vortex286 on [VOGONS](https://www.vogons.org/viewtopic.php?t=112093&start=100) traced the WDATXT-FASST and the 3Plus and shared the notes, the BIOS and the
 vendor software these drivers rest on. The Maynard facts come from 86Box's model of it. [Our notes](../../docs/research_wd33c93_cards.md).

@@ -18,6 +18,9 @@
 | 7 | DTC 3180/3280 | NCR 5380 family (Linux) | 16 (BlueSCSI's card) | BlueSCSI lists it | no | 5380 logic, new card layer | small to medium | test only |
 | 8 | Storage Plus SCSI-AT ("Sumo") | NCR 53C80 | 8 | No Windows 95 driver seen; its ROM is already in `roms/scsi/ncr5380/` | no | 5380 logic | small | 86Box model, then driver |
 
+**Number 1 checked in the 86Box source (12-30):** its four cards share one memory layout: a 16 KB window with the 53C80 at +3880h, data at +3900h and the 53C400 at +3980h,
+the registers our T130B driver uses through ports. 86Box's model only; no real card or board tracing seen.
+
 **Biggest uncertainty:** how many people own each card. Nothing measured was found.
 
 **Ways to find out:** a poll in our VOGONS thread, asking for card name and chip; our release download counts per zip;
