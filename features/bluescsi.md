@@ -7,11 +7,12 @@ drivers the same board also prints, plays sound, sets the clock and, with a USB 
 **Status:** Network shipped; the rest mostly preview. Tested on one machine: an IBM 5160 with an Intel Inboard 386/PC,
 Windows 95 and a Trantor T130B SCSI card.
 
-Last checked against the work: 2026-12-29
+Last checked against the work: 2026-12-30
 
 ## What you get
 
-"Pico 2 W" means the BlueSCSI alone, with no dock. Every row also needs a SCSI card; only the T130B was tested.
+"Pico 2 W" means the BlueSCSI alone, with no dock. Every row also needs a SCSI card. On real hardware only the T130B was tested;
+the network adapter also works in the emulator through [our driver for the Rancho RT1000B, Longshine LCS-6821N and Corel LS2000](../dist/n53c400/README.md).
 
 | Feature | Works on | State | What it needs |
 |---|---|---|---|
@@ -162,7 +163,8 @@ The BlueSCSI's USB port runs laptop docks. "Works" means shown on the 5160.
 
 ## Not tested, and known limits
 
-- Only the T130B, the 5160 and the Pico 2 W. No other SCSI card, PC or board; no stock BlueSCSI or ZuluSCSI firmware
+- Real hardware: only the T130B, the 5160 and the Pico 2 W. In the emulator the network adapter also ran through `N53CX.MPD`
+  ([result](../docs/captures/2026-12-30_n53c_drivers/README.md)); nothing else here was tried on another card. No stock BlueSCSI or ZuluSCSI firmware
   under our drivers. On another card the network driver asks instead of being signalled, and runs slower.
 - The network driver was installed by a registry route; Add New Hardware and Update Driver were not tried.
 - Restarting the BlueSCSI under Windows has hung the 5160 once.
