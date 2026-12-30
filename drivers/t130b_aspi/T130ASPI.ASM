@@ -13,6 +13,11 @@
 ; Selection carries IDENTIFY without the disconnect bit, so the target never
 ; disconnects and no interrupt line is used.
 ;
+; Built with MEMIO defined this is N53CASPI.SYS, for cards that show the same chip in a 16 KB
+; window of memory: Rancho RT1000B, Longshine LCS-6821N, Corel LS2000.
+;
+;   DEVICE=C:\N53CASPI.SYS [/S:D800]      the window's segment, when it is not found
+;
 ; 8086 instructions only. Build: build.ps1 (Open Watcom wasm + wlink).
 
 .8086
@@ -22,14 +27,21 @@ code segment word public 'CODE'
 
 ; ---------------------------------------------------------------- constants
 
+ifdef MEMIO
+C400_CTL        equ 3980h   ; places in the window
+C400_BLK        equ 3981h
+C400_BUF        equ 3900h   ; 128 bytes, all of them the buffer's port
+R_DATA          equ 3880h
+R_ICR           equ 3881h
+R_MODE          equ 3882h
+R_TCR           equ 3883h
+R_BUS           equ 3884h
+R_BAS           equ 3885h
+R_RPI           equ 3887h
+else
 C400_CTL        equ 0
 C400_BLK        equ 1
 C400_BUF        equ 4
-CSR_RESET       equ 80h     ; write
-CSR_53C80_REG   equ 80h     ; read: block transfer stopped, 53C80 usable
-CSR_TRANS_DIR   equ 40h     ; 1 = SCSI bus to host
-CSR_HOST_BUF_NOT_RDY equ 04h
-
 R_DATA          equ 8
 R_ICR           equ 9
 R_MODE          equ 10
@@ -37,6 +49,11 @@ R_TCR           equ 11
 R_BUS           equ 12      ; read: bus status; write: select enable
 R_BAS           equ 13      ; read: bus and status; write: start DMA send
 R_RPI           equ 15      ; read: reset parity/IRQ; write: start DMA initiator receive
+endif
+CSR_RESET       equ 80h     ; write
+CSR_53C80_REG   equ 80h     ; read: block transfer stopped, 53C80 usable
+CSR_TRANS_DIR   equ 40h     ; 1 = SCSI bus to host
+CSR_HOST_BUF_NOT_RDY equ 04h
 
 ICR_RST         equ 80h
 ICR_AIP         equ 40h
@@ -97,6 +114,72 @@ HA_OVERRUN      equ 12h
 HA_BUS_FREE     equ 13h
 HA_PHASE_ERR    equ 14h
 
+; Card register at DX from AL, and to AL. DX = where a register is. Every other register is kept.
+ifdef MEMIO
+wrdx macro
+  push  ds
+  push  bx
+  mov   bx, dx
+  mov   ds, base
+  mov   [bx], al
+  pop   bx
+  pop   ds
+endm
+rddx macro
+  push  ds
+  push  bx
+  mov   bx, dx
+  mov   ds, base
+  mov   al, [bx]
+  pop   bx
+  pop   ds
+endm
+atreg macro reg
+  mov   dx, reg
+endm
+else
+wrdx macro
+  out   dx, al
+endm
+rddx macro
+  in    al, dx
+endm
+atreg macro reg
+  mov   dx, base
+if reg
+  add   dx, reg
+endif
+endm
+endif
+
+outr macro reg
+ifdef MEMIO
+  mov   dx, reg
+  push  ds
+  mov   ds, base
+  mov   ds:[reg], al
+  pop   ds
+else
+  mov   dx, base
+  add   dx, reg
+  out   dx, al
+endif
+endm
+
+inr macro reg
+ifdef MEMIO
+  mov   dx, reg
+  push  ds
+  mov   ds, base
+  mov   al, ds:[reg]
+  pop   ds
+else
+  mov   dx, base
+  add   dx, reg
+  in    al, dx
+endif
+endm
+
   org 0
 
 ; ---------------------------------------------------------------- device header
@@ -110,7 +193,13 @@ hdr             dd -1
 ; ---------------------------------------------------------------- resident data
 
 rq_ptr          dd 0
+ifdef MEMIO
+base            dw 0                ; segment of the window
+in13            db 0                ; INT 13h calls under way: the card's BIOS may own the bus
+old13           dd 0
+else
 base            dw 340h
+endif
 busy            db 0
 ; Set while Windows runs: its own T130B driver owns the chip then, and a DOS client left
 ; resident (a packet driver polling from the timer) would collide with it.
@@ -215,6 +304,9 @@ aspi_entry proc far
   les   bx, [bp+6]
   mov   al, busy
   or    al, win_up
+ifdef MEMIO
+  or    al, in13
+endif
   jz    ae_free
   mov   byte ptr es:[bx+SRB_STATUS], SS_ERR
   jmp   ae_out
@@ -293,8 +385,16 @@ ha_inquiry proc near
   ret
 ha_inquiry endp
 
+ifdef MEMIO
+id_mgr          db 'N53CASPI        '
+else
 id_mgr          db 'T130ASPI        '
+endif
+ifdef MEMIO
+id_ha           db '53C400 memory   '
+else
 id_ha           db 'Trantor T130B   '
+endif
 
 ; Get device type: INQUIRY now, not from a scan at load.
 get_type proc near
@@ -524,15 +624,22 @@ reset_dev proc near
   call  select
   jc    rd_fail
   mov   tw_ms, 250
-  mov   dx, base
-  add   dx, R_BUS
+  atreg R_BUS
   mov   ah, BUS_REQ
   mov   al, BUS_REQ
   call  twait
+ifdef MEMIO
+  jc    rd_held
+else
   jc    rd_fail
+endif
   and   al, BUS_PHASE
   cmp   al, PH_MSG_OUT
+ifdef MEMIO
+  jne   rd_held
+else
   jne   rd_fail
+endif
   mov   msg_byte, 0Ch
   mov   cur_icr, ICR_ATN
   mov   p_drop, 1
@@ -543,13 +650,25 @@ reset_dev proc near
   mov   bl, PH_MSG_OUT
   call  pio
   call  wait_free
+ifdef MEMIO
+  jc    rd_held
+endif
   call  chip_reset
   pop   bx
   pop   es
   mov   byte ptr es:[bx+SRB_STATUS], SS_COMP
   ret
+ifdef MEMIO
+; The drive holds the bus: it does not know the message. Nothing else would answer until a bus reset.
+rd_held:
+  call  bus_reset
+  jmp   short rd_out
+endif
 rd_fail:
   call  chip_reset
+ifdef MEMIO
+rd_out:
+endif
   pop   bx
   pop   es
 rd_bad:
@@ -585,7 +704,7 @@ twait proc near
   mov   bx, ax                      ; BH mask, BL want
   mov   cx, 64
 tw_fast:
-  in    al, dx
+  rddx
   mov   ah, al
   and   al, bh
   cmp   al, bl
@@ -596,7 +715,7 @@ tw_fast:
   xor   si, si
   mov   cx, tw_ms
 tw_slow:
-  in    al, dx
+  rddx
   mov   ah, al
   and   al, bh
   cmp   al, bl
@@ -657,25 +776,11 @@ delay_ms endp
 
 ; ---------------------------------------------------------------- chip
 
-; OUT base+reg, AL
-outr macro reg
-  mov   dx, base
-  add   dx, reg
-  out   dx, al
-endm
-
-; IN AL, base+reg
-inr macro reg
-  mov   dx, base
-  add   dx, reg
-  in    al, dx
-endm
-
 chip_reset proc near
   mov   al, CSR_RESET
   outr  C400_CTL
   xor   al, al
-  out   dx, al
+  wrdx
   outr  R_MODE
   outr  R_ICR
   outr  R_TCR
@@ -703,8 +808,7 @@ bus_reset endp
 ; Wait up to 250 ms for BSY to drop.
 wait_free proc near
   mov   tw_ms, 250
-  mov   dx, base
-  add   dx, R_BUS
+  atreg R_BUS
   mov   ah, BUS_BSY
   xor   al, al
   call  twait
@@ -714,8 +818,7 @@ wait_free endp
 ; Arbitrate and select x_tgt with ATN. CF on failure.
 select proc near
   mov   tw_ms, 250
-  mov   dx, base
-  add   dx, R_BUS
+  atreg R_BUS
   mov   ah, BUS_BSY or BUS_SEL
   xor   al, al
   call  twait
@@ -725,21 +828,20 @@ select proc near
   mov   al, MODE_ARB
   outr  R_MODE
   mov   tw_ms, 1
-  mov   dx, base
-  add   dx, R_ICR
+  atreg R_ICR
   mov   ah, ICR_AIP
   mov   al, ICR_AIP
   call  twait
   jc    sel_lost
-  in    al, dx                      ; arbitration delay: 2.4 us, at least two bus reads
-  in    al, dx
-  in    al, dx
+  rddx                             ; arbitration delay: 2.4 us, at least two bus reads
+  rddx
+  rddx
   test  al, ICR_LA
   jnz   sel_lost
   mov   al, ICR_SEL
-  out   dx, al
-  in    al, dx
-  in    al, dx
+  wrdx
+  rddx
+  rddx
   mov   cl, x_tgt
   mov   al, 1
   shl   al, cl
@@ -754,8 +856,7 @@ select proc near
   mov   al, ICR_DATA or ICR_ATN or ICR_SEL
   outr  R_ICR
   mov   tw_ms, 250
-  mov   dx, base
-  add   dx, R_BUS
+  atreg R_BUS
   mov   ah, BUS_BSY
   mov   al, BUS_BSY
   call  twait
@@ -801,8 +902,7 @@ pio_dir:
 pio_loop:
   cmp   si, cx
   jae   pio_done
-  mov   dx, base
-  add   dx, R_BUS
+  atreg R_BUS
   mov   ah, BUS_REQ
   mov   al, BUS_REQ
   call  twait
@@ -833,8 +933,7 @@ pio_ack:
   outr  R_ICR
   inc   si
   inc   di
-  mov   dx, base
-  add   dx, R_BUS
+  atreg R_BUS
   mov   ah, BUS_REQ
   xor   al, al
   call  twait
@@ -856,6 +955,30 @@ pio_out:
   ret
 pio endp
 
+ifdef MEMIO
+; Some 86Box versions report the 53C80 as handed back throughout a block transfer, so that
+; flag alone does not say the target stopped. CF clear = the target still drives the phase
+; set in R_TCR. Called only with the flag set, when the 53C80 registers may be read.
+still_data proc near
+  push  ax
+  inr   R_TCR
+  and   al, 7
+  shl   al, 1
+  shl   al, 1
+  or    al, 40h                     ; BSY
+  mov   bl, al
+  inr   R_BUS
+  and   al, BUS_PHASE or 40h
+  cmp   al, bl
+  je    sd_out
+  stc
+sd_out:
+  pop   ax
+  atreg C400_CTL
+  ret
+still_data endp
+endif
+
 ; Wait for the host buffer: CF clear when a block is ready, set when the block transfer
 ; stopped (the target left the data phase) or 2 s ran out.
 block_ready proc near
@@ -863,26 +986,40 @@ block_ready proc near
   push  cx
   push  si
   push  di
-  mov   dx, base                    ; C400_CTL
+  atreg C400_CTL
   mov   cx, 64
 br_fast:
-  in    al, dx
+  rddx
   test  al, CSR_HOST_BUF_NOT_RDY
   jz    br_yes
   test  al, CSR_53C80_REG
+ifdef MEMIO
+  jz    br_fnext
+  call  still_data
+  jc    br_no
+br_fnext:
+else
   jnz   br_no
+endif
   loop  br_fast
   call  pit_read
   mov   di, ax
   xor   si, si
   mov   cx, 2000
 br_slow:
-  mov   dx, base
-  in    al, dx
+  atreg C400_CTL
+  rddx
   test  al, CSR_HOST_BUF_NOT_RDY
   jz    br_yes
   test  al, CSR_53C80_REG
+ifdef MEMIO
+  jz    br_snext
+  call  still_data
+  jc    br_no
+br_snext:
+else
   jnz   br_no
+endif
   call  pit_read
   push  ax
   xchg  ax, di
@@ -934,13 +1071,22 @@ bi_loop:
   jae   bi_end
   call  block_ready
   jc    bi_end
-  mov   dx, base
-  add   dx, C400_BUF
+  atreg C400_BUF
   mov   cx, 64
+ifdef MEMIO
+  push  ds
+  push  si
+  mov   si, dx
+  mov   ds, base
+  rep   movsw
+  pop   si
+  pop   ds
+else
 bi_word:
   in    ax, dx
   stosw
   loop  bi_word
+endif
   inc   bp
   jmp   short bi_loop
 bi_end:
@@ -949,10 +1095,10 @@ bi_end:
   mov   al, CSR_RESET
   outr  C400_CTL
   xor   al, al
-  out   dx, al
+  wrdx
 bi_whole:
   mov   tw_ms, 10
-  mov   dx, base
+  atreg C400_CTL
   mov   ah, CSR_53C80_REG
   mov   al, CSR_53C80_REG
   call  twait
@@ -993,21 +1139,38 @@ bo_loop:
   jae   bo_end
   call  block_ready
   jc    bo_end
-  mov   dx, base
-  add   dx, C400_BUF
+  atreg C400_BUF
   mov   cx, 64
+ifdef MEMIO
+  push  ds
+  push  es
+  push  si
+  mov   si, di
+  mov   di, dx
+  mov   ax, base
+  push  es
+  pop   ds
+  mov   es, ax
+  cld
+  rep   movsw
+  mov   di, si
+  pop   si
+  pop   es
+  pop   ds
+else
 bo_word:
   mov   ax, es:[di]
   out   dx, ax
   add   di, 2
   loop  bo_word
+endif
   inc   bp
   jmp   short bo_loop
 bo_end:
   ; The chip holds up to two blocks taken but not sent; only the 53C80 handed back with
   ; the count at 0 says they all went out.
   mov   tw_ms, 2000
-  mov   dx, base
+  atreg C400_CTL
   mov   ah, CSR_53C80_REG
   mov   al, CSR_53C80_REG
   call  twait
@@ -1019,7 +1182,7 @@ bo_short:
   mov   al, CSR_RESET
   outr  C400_CTL
   xor   al, al
-  out   dx, al
+  wrdx
   sub   bp, 2
   jnc   bo_all
   xor   bp, bp
@@ -1145,8 +1308,7 @@ xe_selected:
   mov   atn_ident, 1
 xe_phase:
   mov   tw_ms, 2000
-  mov   dx, base
-  add   dx, R_BUS
+  atreg R_BUS
   mov   ah, BUS_REQ or BUS_BSY
   mov   al, BUS_REQ or BUS_BSY
   call  twait
@@ -1321,12 +1483,22 @@ xe_d_bout:
   ; bytes left after the blocks go by PIO: the 53C400 must leave block mode first, or
   ; it keeps feeding the 53C80 from its buffer
   mov   ax, x_done
+ifdef MEMIO
+  ; More whole blocks follow in block mode, and some 86Box versions reset the bus too
+  add   ax, 128
+  jc    xe_d_bdone
+endif
   cmp   ax, x_len
+ifdef MEMIO
+  jbe   xe_d_bdone
+  sub   ax, 128
+  cmp   ax, x_len
+endif
   jae   xe_d_bdone
   mov   al, CSR_RESET
   outr  C400_CTL
   xor   al, al
-  out   dx, al
+  wrdx
 xe_d_bdone:
   jmp   xe_phase
 xe_d_pio:
@@ -1370,18 +1542,47 @@ i2_chain:
   jmp   dword ptr cs:old2f
 int2f endp
 
+ifdef MEMIO
+int13 proc far
+  inc   cs:in13
+  pushf
+  call  dword ptr cs:old13
+  pushf
+  dec   cs:in13
+  popf
+  ret   2
+int13 endp
+endif
+
 end_resident label byte
 
 ; ---------------------------------------------------------------- init (discarded after load)
 
+ifdef MEMIO
+SWITCH          equ 'S'
+msg_hello       db 'N53CASPI: DOS ASPI for Rancho RT1000B, Longshine LCS-6821N, Corel LS2000', 13, 10, '  $'
+msg_found       db 'h', 13, 10, '$'
+msg_absent      db 'no card found, not active. Its address can be given: /S:D800', 13, 10, '$'
+name_rancho     db 'Rancho RT1000B at $'
+name_long       db 'Longshine LCS-6821N at $'
+name_corel      db 'Corel LS2000 at $'
+name_none       db '53C400 card, make not known, at $'
+places          dw 0D800h, 0C800h, 0CC00h, 0D000h, 0D400h, 0DC00h, 0E000h, 0E400h, 0
+else
+SWITCH          equ 'P'
 msg_hello       db 'T130ASPI: DOS ASPI for the Trantor T130B at $'
 msg_found       db 'h', 13, 10, '$'
 msg_absent      db 'h - no 53C400 there, not active', 13, 10, '$'
+endif
 hex_digits      db '0123456789ABCDEF'
+ifdef MEMIO
+hex_out         db '0000$'
+else
 hex_out         db '000$'
+endif
 
 init proc near
-  ; command line: "/P:hhh" sets the port
+  ; command line: "/P:hhh" sets the port, "/S:hhhh" the segment
   push  es
   push  bx
   lds   si, es:[bx+12h]
@@ -1397,7 +1598,7 @@ in_scan:
   jne   in_scan
   lodsb
   and   al, 0DFh
-  cmp   al, 'P'
+  cmp   al, SWITCH
   jne   in_scan
   lodsb
   cmp   al, ':'
@@ -1421,6 +1622,61 @@ in_got:
 in_scanned:
   push  cs
   pop   ds
+ifdef MEMIO
+  mov   dx, offset msg_hello
+  mov   ah, 9
+  int   21h
+  pop   bx
+  pop   es
+  push  bx
+  push  es
+  mov   ax, base
+  or    ax, ax
+  jz    in_search
+  call  is_card
+  jnc   in_there
+  jmp   short in_none
+in_search:
+  mov   si, offset places
+in_place:
+  lodsw
+  or    ax, ax
+  jz    in_none
+  mov   base, ax
+  call  is_card
+  jc    in_place
+in_there:
+  call  name_card
+  mov   ah, 9
+  int   21h
+  mov   ax, base                    ; its segment, whose last digit is 0 for every setting
+  mov   bx, offset hex_digits
+  mov   di, offset hex_out
+  mov   cx, 4
+in_hexout:
+  rol   ax, 1
+  rol   ax, 1
+  rol   ax, 1
+  rol   ax, 1
+  push  ax
+  and   al, 0Fh
+  xlat
+  mov   [di], al
+  inc   di
+  pop   ax
+  loop  in_hexout
+  mov   dx, offset hex_out
+  mov   ah, 9
+  int   21h
+  pop   es
+  pop   bx
+  jmp   short in_ready
+in_none:
+  pop   es
+  pop   bx
+  jmp   in_absent
+in_ready:
+else
   ; print the port
   mov   dx, offset msg_hello
   mov   ah, 9
@@ -1451,24 +1707,34 @@ in_scanned:
   mov   al, CSR_RESET
   outr  C400_CTL
   xor   al, al
-  out   dx, al
+  wrdx
   inr   C400_CTL
   test  al, CSR_53C80_REG
   jz    in_absent
   mov   al, MODE_EOP_INT
   outr  R_MODE
-  in    al, dx
+  rddx
   cmp   al, MODE_EOP_INT
   jne   in_absent
   xor   al, al
-  out   dx, al
-  in    al, dx
+  wrdx
+  rddx
   or    al, al
   jnz   in_absent
+endif
   ; no bus reset: targets keep their state (a DaynaPORT the BlueSCSI has enabled)
   call  chip_reset
   push  es
   push  bx
+ifdef MEMIO
+  mov   ax, 3513h
+  int   21h
+  mov   word ptr old13, bx
+  mov   word ptr old13+2, es
+  mov   dx, offset int13
+  mov   ax, 2513h
+  int   21h
+endif
   mov   ax, 352Fh
   int   21h
   mov   word ptr old2f, bx
@@ -1495,6 +1761,72 @@ in_absent:
   mov   word ptr es:[bx+10h], cs
   ret
 init endp
+
+ifdef MEMIO
+; Is our chip in the window at base? CF clear = yes. Memory that is not ours must come out unchanged,
+; so nothing is written before the chip's idle state has been read, and RAM gets its bytes back.
+is_card proc near
+  push  ds
+  push  bx
+  mov   ds, base
+  mov   al, ds:[C400_CTL]
+  cmp   al, 0FFh
+  je    ic_no
+  test  al, CSR_53C80_REG
+  jz    ic_no
+  cmp   byte ptr ds:[R_ICR], 0
+  jne   ic_no
+  mov   bh, ds:[R_MODE]             ; the Rancho's BIOS leaves parity checking on (20h)
+  test  bh, MODE_ARB or MODE_DMA
+  jnz   ic_no
+  mov   al, bh
+  xor   al, MODE_EOP_INT            ; the mode register keeps what is written
+  mov   ds:[R_MODE], al
+  cmp   ds:[R_MODE], al
+  mov   ds:[R_MODE], bh
+  jne   ic_no
+  cmp   ds:[R_MODE], bh
+  jne   ic_no
+  mov   ah, ds:[R_DATA]             ; data out is not driven, so it does not read back; RAM does
+  mov   al, ah
+  xor   al, 55h
+  mov   ds:[R_DATA], al
+  mov   bl, ds:[R_DATA]
+  mov   ds:[R_DATA], ah
+  cmp   bl, al
+  je    ic_no
+  clc
+  jmp   short ic_out
+ic_no:
+  stc
+ic_out:
+  pop   bx
+  pop   ds
+  ret
+is_card endp
+
+; DX = the name for the BIOS in the window.
+name_card proc near
+  push  ds
+  mov   ds, base
+  mov   dx, offset name_none
+  cmp   word ptr ds:[0], 0AA55h
+  jne   nc_out
+  mov   dx, offset name_rancho
+  cmp   word ptr ds:[5], 'TR'       ; RTBios
+  je    nc_out
+  mov   dx, offset name_long
+  cmp   word ptr ds:[10h], 'CL'     ; LCS6821
+  je    nc_out
+  mov   dx, offset name_corel
+  cmp   word ptr ds:[0BA7h], 'SL'   ; LS2000
+  je    nc_out
+  mov   dx, offset name_none
+nc_out:
+  pop   ds
+  ret
+name_card endp
+endif
 
 ; AL = ASCII hex digit -> AL = value, CF if not a digit.
 hexval proc near

@@ -24,6 +24,8 @@ param(
     [switch] $CutAlways,
     # Test only: cut on every target, for a bed that cannot put a disk and the network adapter on one ID.
     [switch] $CutAny,
+    # N53CX.MPD: the cards with the same chip in a memory window, polled.
+    [switch] $Mem,
     # A test build goes in its own folder so it is never mistaken for the one that ships.
     [string] $OutDir = 'build'
 )
@@ -32,6 +34,7 @@ $here = $PSScriptRoot
 $src  = Join-Path $here 'src'
 $out  = Join-Path $here $OutDir
 $defs = @()
+$name = if ($Mem) { 'N53CX' } else { 'T130X' }
 if ($Waits) { $defs += '-DT130_WAITS' }
 if ($Hold -ge 0) { if (-not $Waits -or $Probe -ge 0) { throw '-Hold needs -Waits and no -Probe' }; $defs += "-DT130_HOLD=$Hold" }
 if ($Probe -ge 0) { if (-not $Waits) { throw '-Probe needs -Waits' }; $defs += "-DT130_PROBE=$Probe" }
@@ -40,6 +43,7 @@ if ($MaxKB -lt 4 -or $MaxKB -gt 64 -or $MaxKB % 4) { throw '-MaxKB is 4 to 64, a
 $defs += "-DT130_MAX_KB=$MaxKB"
 if ($Cut) { $defs += "-DT130_CUT=$Cut" }
 if ($CutAlways) { if (-not $Cut) { throw '-CutAlways needs -Cut' }; $defs += '-DT130_CUT_ALWAYS' }
+if ($Mem) { if ($Waits) { throw '-Mem has no -Waits' }; $defs += '-DT130_MEM' }
 if ($CutAny) { if (-not $Cut) { throw '-CutAny needs -Cut' }; $defs += '-DT130_CUT_ANY' }
 $inc  = Join-Path $DdkRoot 'BLOCK\INC'
 $lib  = Join-Path $DdkRoot 'BLOCK\LIB'
@@ -54,13 +58,18 @@ $obj = Join-Path $out 't130x.obj'
     -fno-stack-protector -fno-asynchronous-unwind-tables @defs "-I$inc" -o $obj (Join-Path $src 't130x.c')
 if ($LASTEXITCODE -ne 0) { throw "gcc failed (exit $LASTEXITCODE)" }
 
-$mpd = Join-Path $out 'T130X.MPD'
+$mpd = Join-Path $out "$name.MPD"
 & $link -machine:i386 -align:0x200 -subsystem:native -base:0x10000 '-entry:DriverEntry@8' `
-    "-out:$mpd" "-map:$(Join-Path $out 'T130X.MAP')" $obj (Join-Path $lib 'scsiport.lib')
+    "-out:$mpd" "-map:$(Join-Path $out "$name.MAP")" $obj (Join-Path $lib 'scsiport.lib')
 if ($LASTEXITCODE -ne 0) { throw "LINK failed (exit $LASTEXITCODE)" }
+
+# What Windows 95's SCSIPORT.PDR exports; the linker accepts names it does not.
+$ok = 'CompleteRequest ConvertUlongToPhysicalAddress ConvertPhysicalAddressToUlong FreeDeviceBase GetDeviceBase ValidateRange GetLogicalUnit GetPhysicalAddress GetUncachedExtension GetVirtualAddress Initialize LogError MoveMemory Notification GetSrb ReadPortUchar ReadPortUshort ReadPortUlong StallExecution WritePortUchar WritePortUshort WritePortUlong ReadPortBufferUchar WritePortBufferUchar ReadPortBufferUshort WritePortBufferUshort ReadPortBufferUlong WritePortBufferUlong ReadRegisterBufferUchar WriteRegisterBufferUchar ReadRegisterUchar WriteRegisterUchar IoMapTransfer FlushDma GetBusData SetBusDataByOffset'.Split(' ')
+$bad = [regex]::Matches([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($mpd)), 'ScsiPort(\w+)') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notin $ok }
+if ($bad) { Remove-Item $mpd; throw "Windows 95 does not export: ScsiPort$($bad -join ', ScsiPort')" }
 
 $head  = git -C $here rev-parse --short HEAD
 $dirty = if (git -C $here status --porcelain -- .) { 'DIRTY' } else { 'clean' }
 $md5   = (Get-FileHash $mpd -Algorithm MD5).Hash
-Write-Host ("T130X.MPD {0} B md5 {1}  tree {2} {3}  {4}" -f (Get-Item $mpd).Length, $md5, $head, $dirty, ($defs -join ' '))
+Write-Host ("$name.MPD {0} B md5 {1}  tree {2} {3}  {4}" -f (Get-Item $mpd).Length, $md5, $head, $dirty, ($defs -join ' '))
 Add-Content (Join-Path $here 'build_ledger.tsv') ("{0}`t{1}`t{2}`t{3}`t{4}" -f (Get-Date -Format s), $head, $dirty, $md5, ($defs -join ' '))

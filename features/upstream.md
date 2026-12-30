@@ -75,11 +75,11 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 `version/next` is 86Box's branch for its next version; the SCSI cards are there, not yet in `master`. None of the five has been checked by us
 against a real card.
 
-**Open (2026-12-30), a correction of our own mistake:** [#10724](https://github.com/86Box/86Box/pull/10724) offers the CE-Infosys 3Plus in 16-bit slots only. In #10686 we
+**Merged 2026-12-30, a correction of our own mistake:** [#10724](https://github.com/86Box/86Box/pull/10724) offers the CE-Infosys 3Plus in 16-bit slots only. In #10686 we
 said the card also works in an 8-bit slot, because the emulated one did. Vortex286, who traced the real board, pointed out that one of its two memory
 chips has no path to an 8-bit slot, so the real card cannot.
 
-All 32 show state MERGED on GitHub, and so do the five ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
+All 33 show state MERGED on GitHub, and so do the five ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
 ### Results
 

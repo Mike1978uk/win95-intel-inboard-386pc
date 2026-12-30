@@ -13,6 +13,9 @@ DEVICE=C:\T130ASPI.SYS          ; card at 340h
 DEVICE=C:\T130ASPI.SYS /P:350   ; another base port
 ```
 
+The same source builds `N53CASPI.SYS` (`MEMIO=1`), for cards with this chip in a window of memory: Rancho RT1000B, Longshine LCS-6821N, Corel LS2000.
+To use that one, read [`dist/n53c400/`](../../dist/n53c400/README.md).
+
 Resident size: about 3 KB. It finds no card: prints so and stays inactive (renames its device so
 another ASPI manager can be found).
 

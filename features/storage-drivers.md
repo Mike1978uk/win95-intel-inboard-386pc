@@ -20,6 +20,8 @@ Last checked against the work: 2026-12-30
 | [TMCASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCASPI.SYS) · [TMCTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCTEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same cards (preview: runs on one real TMC-850) | `DEVICE=C:\TMCASPI.SYS` in a DOS-only boot entry ([README](../dist/tmc850_st01/README.md)) |
 | [WD33X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.MPD) · [WD33X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.INF) | Ours | Windows 95 driver for WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI cards (emulator only) | [Steps](../dist/wd33c93/README.md#install) |
 | [WD33ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33ASPI.SYS) · [WD33TEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33TEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same three cards (emulator only) | `DEVICE=C:\WD33ASPI.SYS` in `CONFIG.SYS` |
+| [N53CX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.MPD) · [N53CX.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.INF) | Ours | Windows 95 driver for Rancho RT1000B, Longshine LCS-6821N and Corel LS2000 SCSI cards (emulator only) | [Steps](../dist/n53c400/README.md#install) |
+| [N53CASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CASPI.SYS) · [N53CTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CTEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same three cards, on an 8088 or better (emulator only) | `DEVICE=C:\N53CASPI.SYS` in `CONFIG.SYS` |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
 
 md5 as downloaded (LF), and in a Windows checkout (CRLF):
@@ -123,6 +125,7 @@ Numbers are quoted above beside each piece, each with its source.
 - DOS SCSI driver: [`dist/t130b_aspi/`](../dist/t130b_aspi/README.md).
 - TMC-850 and Seagate ST01: [`dist/tmc850_st01/`](../dist/tmc850_st01/README.md); source [`drivers/tmc_mpd/`](../drivers/tmc_mpd/README.md) (Windows 95), [`drivers/tmc_aspi/`](../drivers/tmc_aspi/README.md) (DOS); Microsoft's driver for the ST01, [`drivers/st01/`](../drivers/st01/README.md).
 - WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit: [`dist/wd33c93/`](../dist/wd33c93/README.md); source [`drivers/wd33_mpd/`](../drivers/wd33_mpd/README.md) (Windows 95), [`drivers/wd33_aspi/`](../drivers/wd33_aspi/README.md) (DOS).
+- Rancho RT1000B, Longshine LCS-6821N, Corel LS2000: [`dist/n53c400/`](../dist/n53c400/README.md); source [`drivers/t130b_mpd/`](../drivers/t130b_mpd/README.md) (Windows 95), [`drivers/t130b_aspi/`](../drivers/t130b_aspi/README.md) (DOS), shared with the T130B.
 - SCSI cache reader: [`dist/scsicache/`](../dist/scsicache/README.md).
 
 ## How it was done

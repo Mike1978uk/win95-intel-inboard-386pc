@@ -14,6 +14,12 @@ use ASPI.
 | Runs on | 386 or better | WDATXT-FASST: 8088 or better. The other two: 286 or better |
 | Memory | | about 4 KB |
 
+**Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/WD33C93.ZIP), or single files below.
+
+**Windows Defender may warn.** On 2026-12-30 it called our `WD33X.MPD` "Trojan:Win32/Wacatac.B!ml" on one user's PC. The "!ml" marks a guess by machine
+learning, not a known virus. Defender on our PC (definitions 1.469.40.0) finds nothing in it. Check the md5 under [Files](#files); built again from the source here,
+`WD33X.MPD` comes out the same but for the 4 bytes of its build date and checksum.
+
 ## The cards
 
 | | WDATXT-FASST | CE-Infosys 3Plus | Maynard 16-bit SCSI Adapter |

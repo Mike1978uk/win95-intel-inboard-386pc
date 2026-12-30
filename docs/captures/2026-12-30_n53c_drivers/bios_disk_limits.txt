@@ -1,0 +1,72 @@
+What each card's own BIOS makes of a disk (INT 13h function 8, then one block read at each quarter), 386 in 86Box.
+The Rancho disk held its own block numbers, so "holds marker" proves the right block came back.
+
+=== Rancho RT1000B, BIOS 8.10R, 2 GB disk
+disk 80: 1008 cylinders, 66 heads, 62 sectors = 2014 MB
+  block 1031183: read, holds marker 1031183
+  block 2062367: read, holds marker 2062367
+  block 3093551: read, holds marker 3093551
+  block 4124735: read, holds marker 4124735
+disk 81: none
+
+=== Rancho RT1000B, BIOS 8.20R, 2 GB disk (size only)
+disk 80: 1008 cylinders, 66 heads, 62 sectors = 2014 MB
+disk 81: none
+
+=== Longshine LCS-6821N, BIOS 1.04, 492 MB disk
+disk 80: 988 cylinders, 30 heads, 34 sectors = 492 MB
+  block 251939: read, holds marker 0
+  block 503879: read, holds marker 0
+  block 755819: read, holds marker 0
+  block 1007759: read, holds marker 0
+disk 81: 988 cylinders, 30 heads, 34 sectors = 492 MB
+  block 251939: error, holds marker 0
+  block 503879: error, holds marker 0
+  block 755819: error, holds marker 0
+  block 1007759: error, holds marker 0
+
+=== Longshine LCS-6821N, BIOS 1.04, 984 MB disk
+disk 80: 964 cylinders, 39 heads, 27 sectors = 495 MB
+  block 253772: error, holds marker 0
+  block 507545: error, holds marker 0
+  block 761318: error, holds marker 0
+  block 1015091: error, holds marker 0
+disk 81: 964 cylinders, 39 heads, 27 sectors = 495 MB
+  block 253772: error, holds marker 0
+  block 507545: error, holds marker 0
+  block 761318: error, holds marker 0
+  block 1015091: error, holds marker 0
+
+=== Corel LS2000, BIOS 1.65, 492 MB disk
+disk 80: 983 cylinders, 64 heads, 16 sectors = 491 MB
+  block 251647: read, holds marker 0
+  block 503295: read, holds marker 0
+  block 754943: read, holds marker 0
+  block 1006591: read, holds marker 0
+disk 81: 1023 cylinders, 256 heads, 0 sectors = 0 MB
+
+=== Corel LS2000, BIOS 1.65, 984 MB disk
+disk 80: 983 cylinders, 64 heads, 32 sectors = 983 MB
+  block 503295: read, holds marker 0
+  block 1006591: read, holds marker 0
+  block 1509887: read, holds marker 0
+  block 2013183: read, holds marker 0
+disk 81: 1023 cylinders, 256 heads, 0 sectors = 0 MB
+
+With a 2 GB disk the Corel gave 1006 cylinders, 64 heads, 0 sectors, and the Longshine did not reach DOS in 60 s.
+
+Started from the SCSI disk itself (no floppy), 8088 XT, 32 MB disk:
+=== Rancho 8.10R
+disk 80: 1007 cylinders, 2 heads, 32 sectors = 31 MB
+  block 16111: read, holds marker 0
+  block 32223: read, holds marker 0
+  block 48335: read, holds marker 0
+  block 64447: read, holds marker 0
+disk 81: none
+=== Rancho 8.20R
+disk 80: 1007 cylinders, 2 heads, 32 sectors = 31 MB
+  block 16111: read, holds marker 0
+  block 32223: read, holds marker 0
+  block 48335: read, holds marker 0
+  block 64447: read, holds marker 0
+disk 81: none

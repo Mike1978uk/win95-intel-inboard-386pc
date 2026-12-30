@@ -5,6 +5,9 @@
 slow Zip, and Zip, Jaz, MO and CD reads checked on the card ([done list](../../docs/worklist_done.md)). Not tested: long
 soak, any other SCSI card.
 
+The same source builds `N53CX.MPD` (`build.ps1 -Mem -SpcSg -Cut 16`), for cards with this chip in a window of memory: Rancho RT1000B, Longshine
+LCS-6821N, Corel LS2000. To use that one, read [`dist/n53c400/`](../../dist/n53c400/README.md).
+
 Issue [#61](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/61), for #50 (BlueSCSI DaynaPORT).
 Plan and status: `docs/t130b_miniport_plan.md`.
 

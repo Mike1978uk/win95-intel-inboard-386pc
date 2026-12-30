@@ -15,6 +15,10 @@
  *   base+4  host buffer, read and written as words
  *   base+8..base+F  the 53C80 registers
  *
+ * T130_MEM builds N53CX.MPD instead, for the cards that put the same chip in a 16 KB memory window
+ * (Rancho RT1000B, Longshine LCS-6821N, Corel LS2000). Those cards need not have an interrupt
+ * fitted, so it uses none: while a command is parked a timer looks at the 53C80's interrupt latch.
+ *
  * The interrupt level must never be 0 with a handler: SCSIPORT would connect IRQ 0, the timer. */
 #include "port.h"
 
@@ -40,9 +44,18 @@
 #define OUR_ID          7
 
 /* 53C400 */
+#ifdef T130_MEM
+#define CARD_SIZE       0x4000
+#define REGS            0x3880
+#define C400_CTL        0x3980
+#define C400_BLK        0x3981
+#define C400_BUF        0x3900          /* 128 bytes, any of which is the buffer port */
+#else
+#define REGS            8
 #define C400_CTL        0
 #define C400_BLK        1
 #define C400_BUF        4
+#endif
 #define CSR_RESET       0x80    /* w */
 #define CSR_53C80_REG   0x80    /* r: block transfer stopped, 53C80 registers usable */
 #define CSR_TRANS_DIR   0x40    /* 1 = from the SCSI bus to the host */
@@ -50,13 +63,13 @@
 #define CSR_HOST_BUF_NOT_RDY 0x04
 
 /* 53C80 */
-#define R_DATA          8       /* r: current SCSI data, w: output data */
-#define R_ICR           9
-#define R_MODE          10
-#define R_TCR           11
-#define R_BUS           12      /* r: current bus status, w: select enable */
-#define R_BAS           13      /* r: bus and status, w: start DMA send */
-#define R_RPI           15      /* r: reset parity/interrupt, w: start DMA initiator receive */
+#define R_DATA          REGS       /* r: current SCSI data, w: output data */
+#define R_ICR           (REGS + 1)
+#define R_MODE          (REGS + 2)
+#define R_TCR           (REGS + 3)
+#define R_BUS           (REGS + 4)      /* r: current bus status, w: select enable */
+#define R_BAS           (REGS + 5)      /* r: bus and status, w: start DMA send */
+#define R_RPI           (REGS + 7)      /* r: reset parity/interrupt, w: start DMA initiator receive */
 
 #define ICR_RST         0x80
 #define ICR_AIP         0x40
@@ -114,6 +127,9 @@ typedef struct {
     UCHAR type[8][8];
     NEXUS nexus[8][8];
     ULONG parked;                       /* nexuses waiting */
+#ifdef T130_MEM
+    ULONG tick, waited;                 /* timer period and time since the last doorbell READ was parked, us */
+#endif
     BOOLEAN armed;                      /* select enable and the IRQ gate are on */
     BOOLEAN busy;                       /* StartIo or the handler owns the chip */
     ULONG irq;                          /* the level SCSIPORT was given */
@@ -213,14 +229,31 @@ static inline UCHAR rd( DEVEXT *d, ULONG r )
 {
     UCHAR v;
 
+#ifdef T130_MEM
+    v = *(volatile UCHAR *)(d->base + r);
+#else
     __asm__ volatile( "inb %w1, %0" : "=a"( v ) : "Nd"( (USHORT)(d->base + r) ) );
+#endif
     return( v );
 }
 
 static inline void wr( DEVEXT *d, ULONG r, UCHAR v )
 {
+#ifdef T130_MEM
+    *(volatile UCHAR *)(d->base + r) = v;
+#else
     __asm__ volatile( "outb %0, %w1" : : "a"( v ), "Nd"( (USHORT)(d->base + r) ) );
+#endif
 }
+
+/* One 128-byte block between the 53C400's buffer and a request's data. */
+#ifdef T130_MEM
+#define BLOCK_IN( d, p )    ScsiPortReadRegisterBufferUchar( (PUCHAR)((d)->base + C400_BUF), (PUCHAR)(p), 128 )
+#define BLOCK_OUT( d, p )   ScsiPortWriteRegisterBufferUchar( (PUCHAR)((d)->base + C400_BUF), (PUCHAR)(p), 128 )
+#else
+#define BLOCK_IN( d, p )    ScsiPortReadPortBufferUshort( (PUSHORT)((d)->base + C400_BUF), (PUSHORT)(p), 64 )
+#define BLOCK_OUT( d, p )   ScsiPortWritePortBufferUshort( (PUSHORT)((d)->base + C400_BUF), (PUSHORT)(p), 64 )
+#endif
 
 /* Wait until (register & mask) == want and return the value read, or -1 when time runs out, so
  * the caller needs no second read for the other bits. Bounded in time, not in reads: a read costs
@@ -246,6 +279,16 @@ static BOOLEAN wait( DEVEXT *d, ULONG r, UCHAR mask, UCHAR want, ULONG us )
     return( waitv( d, r, mask, want, us ) >= 0 );
 }
 
+#ifdef T130_MEM
+/* Some 86Box versions report the 53C80 as handed back throughout a block transfer, so that flag
+ * alone does not say the target stopped: it has only when it leaves the phase set in R_TCR.
+ * Called only with the flag set, when the 53C80 registers may be read. */
+static BOOLEAN still_data( DEVEXT *d )
+{
+    return( (rd( d, R_BUS ) & 0x5C) == (0x40 | (rd( d, R_TCR ) & 7) << 2) );
+}
+#endif
+
 /* Wait for the host buffer: TRUE when a block is ready, FALSE when the block transfer has
  * stopped (the 53C80 is handed back: the target left the data phase) or time ran out. */
 static BOOLEAN block_ready( DEVEXT *d, ULONG us )
@@ -257,7 +300,11 @@ static BOOLEAN block_ready( DEVEXT *d, ULONG us )
         s = rd( d, C400_CTL );
         ++d->n_polls;
         if( !(s & CSR_HOST_BUF_NOT_RDY) ) { ++d->n_blocks; WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( TRUE ); }
+#ifdef T130_MEM
+        if( (s & CSR_53C80_REG) && !still_data( d ) ) { WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( FALSE ); }
+#else
         if( s & CSR_53C80_REG ) { WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( FALSE ); }
+#endif
         if( i >= 64 ) ScsiPortStallExecution( 10 );
     }
     WNOTE( i, i > 64 ? i - 64 : 0 );
@@ -343,7 +390,7 @@ static ULONG blocks_in( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
     while( got < blocks ) {
         SITE( got ? W_BLKN : W_BLK1 );
         if( !block_ready( d, us ) ) break;
-        ScsiPortReadPortBufferUshort( (PUSHORT)(d->base + C400_BUF), (PUSHORT)(p + got * 128), 64 );
+        BLOCK_IN( d, p + got * 128 );
         ++got;
     }
     if( got < blocks ) {
@@ -371,7 +418,7 @@ static ULONG blocks_out( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
     while( put < blocks ) {
         SITE( put ? W_BLKN : W_BLK1 );
         if( !block_ready( d, us ) ) break;
-        ScsiPortWritePortBufferUshort( (PUSHORT)(d->base + C400_BUF), (PUSHORT)(p + put * 128), 64 );
+        BLOCK_OUT( d, p + put * 128 );
         ++put;
     }
     /* The chip holds up to two blocks it has taken but not yet sent; only the 53C80 becoming
@@ -695,7 +742,12 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
                 if( d->type[srb->TargetId][srb->Lun] == 3 ) d->dp_bytes[in ? 1 : 0][0] += n;
                 /* Bytes left after the blocks go by PIO: the 53C400 must leave block mode first, or
                  * it keeps feeding the 53C80 from its buffer (T130.MPD's repeated tail bytes). */
+#ifdef T130_MEM
+                /* Whole blocks that follow stay in block mode; some 86Box versions reset the bus too. */
+                if( !in && x->done < len && len - x->done < 128 ) {
+#else
                 if( !in && x->done < len ) {
+#endif
                     wr( d, C400_CTL, CSR_RESET );
                     wr( d, C400_CTL, 0 );
                 }
@@ -791,6 +843,12 @@ static UCHAR settle( DEVEXT *d, NEXUS *x, UCHAR s )
  * no one polls and the bus stays free for other targets. */
 #define BELL_TIMEOUT_US 2000000         /* complete a parked doorbell READ empty after this */
 
+#ifdef T130_MEM
+/* A drive that disconnects is mostly back within a few ms; after that the bus is left alone more. */
+#define POLL_FIRST_US   1000
+#define POLL_LAST_US    16000
+#endif
+
 static BOOLEAN bell_read( PSCSI_REQUEST_BLOCK srb )
 {
     return( srb->Cdb[0] == 0x08 && (srb->Cdb[5] & 0x10) && (srb->SrbFlags & SRB_FLAGS_DATA_IN) );
@@ -828,7 +886,12 @@ static void bell_tick( DEVEXT *d )
         return;
     }
 #endif
+#ifdef T130_MEM
+    d->tick = POLL_FIRST_US;
+    tick_soon( d, d->tick );
+#else
     ScsiPortNotification( RequestTimerCall, d, bell_timer, BELL_TIMEOUT_US );
+#endif
 }
 
 static void note( DEVEXT *d, UCHAR c )
@@ -869,6 +932,9 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
         x->len = len;
         ++d->n_parks;
         note( d, 'P' );
+#ifdef T130_MEM
+        d->waited = 0;
+#endif
         x->status = s;                  /* what to complete it with if no frame comes */
         s = PARKED;
         bell_tick( d );
@@ -1187,6 +1253,25 @@ static void bell_timer( PVOID ext )
         return;
     }
 #endif
+#ifdef T130_MEM
+    if( !d->parked ) return;
+    d->waited += d->tick;
+    if( !(rd( d, R_BAS ) & BAS_IRQ) && d->waited < BELL_TIMEOUT_US ) {
+        if( d->tick < POLL_LAST_US ) d->tick *= 2;
+        ScsiPortNotification( RequestTimerCall, d, bell_timer, d->tick );
+        return;
+    }
+    if( reselection( d ) ) {
+        d->busy = TRUE;
+        disarm( d );
+        ++d->n_resel;
+        reconnect( d );
+        arm( d );
+        d->busy = FALSE;
+        if( d->parked ) bell_tick( d );
+        return;
+    }
+#endif
     d->busy = TRUE;
     ++d->n_timer;
     if( d->armed && (rd( d, R_BAS ) & BAS_IRQ) ) {
@@ -1215,6 +1300,10 @@ static void bell_timer( PVOID ext )
     }
     arm( d );
     d->busy = FALSE;
+#ifdef T130_MEM
+    d->waited = 0;
+    if( d->parked ) bell_tick( d );
+#endif
 }
 
 /* Private CDB C7 57 ('W') LUN LL LL FF, sent through another LU's queue of the same target: WRITE(6)
@@ -1435,7 +1524,11 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
 #endif
     arm( d );
     d->busy = FALSE;
+#ifdef T130_MEM
+    if( d->parked || CUT_PENDING( d ) ) bell_tick( d );
+#else
     if( CUT_PENDING( d ) ) bell_tick( d );
+#endif
     /* The next request for this LU may come now unless a disconnected command holds it; a
      * parked doorbell READ gives way to it. */
     ScsiPortNotification( NextRequest, d, NULL );
@@ -1450,6 +1543,7 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
     return( TRUE );
 }
 
+#ifndef T130_MEM
 static BOOLEAN interrupt( PVOID ext )
 {
     DEVEXT *d = ext;
@@ -1492,6 +1586,7 @@ static BOOLEAN interrupt( PVOID ext )
     d->busy = FALSE;
     return( TRUE );
 }
+#endif
 
 static BOOLEAN reset_bus( PVOID ext, ULONG path )
 {
@@ -1527,6 +1622,36 @@ static BOOLEAN initialize( PVOID ext )
     return( TRUE );
 }
 
+#ifdef T130_MEM
+/* The addresses the jumpers of these cards can give; N53CASPI.SYS looks at the same ones. */
+static const ULONG places[] = { 0xD8000, 0xC8000, 0xCC000, 0xD0000, 0xD4000, 0xDC000, 0xE0000, 0xE4000 };
+
+/* Reads come first, and what is written is put back: another card's memory may be here. */
+static BOOLEAN card_at( DEVEXT *d, PPORT_CONFIGURATION_INFORMATION ci, ULONG where )
+{
+    SCSI_PHYSICAL_ADDRESS a;
+    UCHAR mode, data;
+    BOOLEAN ok;
+
+    a.HighPart = 0;
+    a.LowPart = where;
+    d->base = (ULONG)ScsiPortGetDeviceBase( d, ci->AdapterInterfaceType, ci->SystemIoBusNumber, a, CARD_SIZE, FALSE );
+    if( d->base == 0 ) return( FALSE );
+    if( !(rd( d, C400_CTL ) & CSR_53C80_REG) || rd( d, R_ICR ) != 0 ) return( FALSE );
+    mode = rd( d, R_MODE );             /* the Rancho's BIOS leaves parity checking on (20h) */
+    if( mode & (MODE_ARB | MODE_DMA) ) return( FALSE );
+    wr( d, R_MODE, (UCHAR)(mode ^ MODE_EOP_INT) );
+    ok = rd( d, R_MODE ) == (UCHAR)(mode ^ MODE_EOP_INT);
+    wr( d, R_MODE, mode );
+    if( !ok || rd( d, R_MODE ) != mode ) return( FALSE );
+    /* The data register reads the bus, not what was written: that tells the chip from RAM. */
+    data = rd( d, R_DATA );
+    wr( d, R_DATA, (UCHAR)(data ^ 0x5A) );
+    ok = rd( d, R_DATA ) == data;
+    wr( d, R_DATA, data );
+    return( ok );
+}
+#else
 /* "PORT=0x340" from the Settings tab, if given. */
 static ULONG parse_base( PCHAR s )
 {
@@ -1551,12 +1676,30 @@ static ULONG parse_base( PCHAR s )
     }
     return( 0 );
 }
+#endif
 
 static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
                            PPORT_CONFIGURATION_INFORMATION ci, PBOOLEAN again )
 {
     DEVEXT *d = ext;
     ULONG   t, l;
+#ifdef T130_MEM
+    ULONG   where;
+
+    *again = FALSE;
+    if( !ci->NumberOfAccessRanges || ci->AccessRanges == NULL ) return( SP_RETURN_ERROR );
+    /* SCSIPORT passes a memory range on only if it is marked as RAM, and one from an install file
+     * or from Device Manager is not: the address is then 0 and the card has to be looked for. */
+    where = (*ci->AccessRanges)[0].RangeStart.LowPart;
+    if( where ) {
+        if( !card_at( d, ci, where ) ) return( SP_RETURN_NOT_FOUND );
+    } else {
+        for( t = 0; t < sizeof( places ) / sizeof( places[0] ) && !card_at( d, ci, places[t] ); ++t ) ;
+        if( t == sizeof( places ) / sizeof( places[0] ) ) return( SP_RETURN_NOT_FOUND );
+        where = places[t];
+    }
+    d->tick = POLL_FIRST_US;
+#else
 
     *again = FALSE;
     d->base = parse_base( args );
@@ -1574,14 +1717,22 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
     if( rd( d, R_MODE ) != MODE_EOP_INT ) return( SP_RETURN_NOT_FOUND );
     wr( d, R_MODE, 0 );
     if( rd( d, R_MODE ) != 0 ) return( SP_RETURN_NOT_FOUND );
+#endif
     chip_reset( d );
 
     for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) d->type[t][l] = TYPE_UNKNOWN;
 
+#ifdef T130_MEM
+    (*ci->AccessRanges)[0].RangeStart.LowPart = where;
+    (*ci->AccessRanges)[0].RangeStart.HighPart = 0;
+    (*ci->AccessRanges)[0].RangeLength = CARD_SIZE;
+    (*ci->AccessRanges)[0].RangeInMemory = TRUE;
+#else
     (*ci->AccessRanges)[0].RangeStart.LowPart = d->base;
     (*ci->AccessRanges)[0].RangeStart.HighPart = 0;
     (*ci->AccessRanges)[0].RangeLength = 16;
     (*ci->AccessRanges)[0].RangeInMemory = FALSE;
+#endif
     ci->NumberOfBuses = 1;
     ci->InitiatorBusId[0] = OUR_ID;
     /* Nothing else gets the bus during a request, and the card moves about 0.45 MB/s: 64 KB keeps
@@ -1592,7 +1743,11 @@ static ULONG find_adapter( PVOID ext, PVOID context, PVOID bus, PCHAR args,
 #else
     ci->NumberOfPhysicalBreaks = 16;
 #endif
+#ifdef T130_MEM
+    ci->BusInterruptLevel = 0;
+#else
     if( ci->BusInterruptLevel == 0 ) ci->BusInterruptLevel = DEFAULT_IRQ;
+#endif
     ci->BusInterruptVector = ci->BusInterruptLevel;
     d->irq = ci->BusInterruptLevel;
     ci->InterruptMode = Latched;
@@ -1626,7 +1781,9 @@ ULONG DriverEntry( PVOID driver, PVOID path )
     h.AdapterInterfaceType = Isa;
     h.HwInitialize = initialize;
     h.HwStartIo = start_io;
+#ifndef T130_MEM
     h.HwInterrupt = interrupt;
+#endif
     h.HwFindAdapter = find_adapter;
     h.HwResetBus = reset_bus;
     h.DeviceExtensionSize = sizeof( DEVEXT );

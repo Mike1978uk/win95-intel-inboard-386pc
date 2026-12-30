@@ -1,0 +1,281 @@
+=== Rancho, 386, our 86Box
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3621 KB/s
+  read, waiting for every byte  3621 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3530 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+
+=== Longshine, 386, our 86Box
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3621 KB/s
+  read, waiting for every byte  3621 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3530 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+
+=== Corel, 386, our 86Box
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3621 KB/s
+  read, waiting for every byte  3621 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3530 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 0000
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+
+=== Rancho, 8088, /QUICK, our 86Box
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  write                          246 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+
+=== Longshine, 8088, /QUICK, our 86Box
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  write                          246 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+
+=== Longshine, 386, stock 86Box
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3545 KB/s
+  read, waiting for every byte  3545 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3540 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+
+=== Corel, 386, stock 86Box
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3545 KB/s
+  read, waiting for every byte  3545 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3540 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 0000
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+
+=== T130B with the published T130ASPI.SYS (ASPITST only), 386, stock 86Box
+Manager: T130ASPI        Trantor T130B   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+READ(10) failed, SRB status 04 13 FF
+FAIL
+
+DONE
+
+=== The published build: N53CASPI.SYS 4,191 bytes, md5 86a114d52d02ff62dc3eb35f2d96703f. N53CTEST /WRITE, then ASPITST
+--- 386, our 86Box
+=== m_rt
+  read, normal                  3621 KB/s
+  read, waiting for every byte  3621 KB/s
+  write                         3530 KB/s
+PASS
+PASS
+=== m_lcs
+  read, normal                  3621 KB/s
+  read, waiting for every byte  3621 KB/s
+  write                         3530 KB/s
+PASS
+PASS
+=== m_cor
+  read, normal                  3621 KB/s
+  read, waiting for every byte  3621 KB/s
+  write                         3530 KB/s
+PASS
+PASS
+--- 386, stock 86Box
+=== k_lcs
+  read, normal                  3545 KB/s
+  read, waiting for every byte  3545 KB/s
+  write                         3540 KB/s
+PASS
+PASS
+=== k_cor
+  read, normal                  3545 KB/s
+  read, waiting for every byte  3545 KB/s
+  write                         3540 KB/s
+PASS
+PASS
+--- 8088, our 86Box; x_corq has the patched Corel ROM
+=== mx_rt
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  write                          246 KB/s
+PASS
+PASS
+=== mx_lcs
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  write                          246 KB/s
+PASS
+PASS
+=== x_corq
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  write                          246 KB/s
+PASS
+PASS

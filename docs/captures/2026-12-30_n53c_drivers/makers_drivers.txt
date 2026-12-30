@@ -1,0 +1,53 @@
+v_rt finished after 31 s
+x_corp finished after 48 s
+vx_rt finished after 62 s
+vx_lcs TIMED OUT
+v_lcs TIMED OUT
+=== v_rt
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3770 KB/s
+  read, waiting for every byte  3770 KB/s
+  odd starts, lengths and commands  right
+PASS
+Manager: RTI ASPI 1.00   RT1000 8Bit   
+ID 00 LUN 00: type EE εεεεεεεεεεεεεεεεεεεεεεεε
+  short read: clean (got 00F3 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+PASS
+
+DONE
+=== v_lcs
+(no output)
+NOT DONE
+=== vx_rt
+No ASPI driver.
+No SCSIMGR
+DONE
+=== vx_lcs
+(no output)
+NOT DONE
+=== x_corp
+disk 80: 947 cylinders, 17 heads, 4 sectors = 31 MB
+  block 16098: read, holds marker 0
+  block 32197: read, holds marker 0
+  block 48296: read, holds marker 0
+  block 64395: read, holds marker 0
+disk 81: 1023 cylinders, 256 heads, 0 sectors = 0 MB
+
+DONE
+
+
+[exited with code 0]

@@ -1,0 +1,49 @@
+; SCSI cards with the NCR 53C400 chip in a 16 KB memory window on Windows 95: N53CX.MPD.
+; The driver uses no interrupt, so it does not matter whether the card has one set.
+
+[Version]
+signature="$CHICAGO$"
+Class=SCSIAdapter
+Provider=%Inboard%
+LayoutFile=LAYOUT.INF
+
+[Manufacturer]
+%Inboard%=CARDS
+
+[CARDS]
+%RANCHO%=N53CX
+%LONGSHINE%=N53CX
+%COREL%=N53CX
+%OTHER%=N53CX
+
+[N53CX]
+CopyFiles=@N53CX.MPD
+AddReg=N53CX.Reg
+LogConfig=N53CX.Mem
+
+[N53CX.Reg]
+HKR,,DevLoader,,*IOS
+HKR,,DontLoadIfConflict,,"Y"
+HKR,,PortDriver,,N53CX.MPD
+; The driver uses no interrupt.
+HKR,,Polling,,1
+
+[N53CX.Mem]
+ConfigPriority=HARDRECONFIG
+MemConfig=D8000-DBFFF,C8000-CBFFF,CC000-CFFFF,D0000-D3FFF,D4000-D7FFF,DC000-DFFFF,E0000-E3FFF,E4000-E7FFF
+
+[DestinationDirs]
+DefaultDestDir=12
+
+[SourceDisksFiles]
+N53CX.MPD=1
+
+[SourceDisksNames]
+1="N53CX driver",,
+
+[Strings]
+Inboard="Win95 on Inboard project"
+RANCHO="Rancho RT1000B SCSI (N53CX)"
+LONGSHINE="Longshine LCS-6821N SCSI (N53CX)"
+COREL="Corel LS2000 SCSI (N53CX)"
+OTHER="NCR 53C400 SCSI card, memory window (N53CX)"

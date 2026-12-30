@@ -25,6 +25,19 @@ typedef unsigned char   BYTE;
 typedef unsigned short  WORD;
 typedef unsigned long   DWORD;
 
+/* N53CTEST.EXE is this program with a smaller command in the odd cases: 86Box takes 1.7 ms for each
+ * byte a 53C80 card moves by itself. */
+#ifdef N53C
+#define NAME    "N53CTEST"
+#define ODD     2
+#define ODDTEXT "1024"
+#else
+#define NAME    "WD33TEST"
+#define ODD     16
+#define ODDTEXT "8192"
+#endif
+#define ODDBYTES (ODD * 512)
+
 #define CHUNK   64u                     /* blocks in one command: 32 KB */
 #define BYTES   (CHUNK * 512u)
 #define READS   16u                     /* 512 KB */
@@ -137,7 +150,7 @@ static void speed( const char *what, DWORD bytes )
  * reads in between. a holds blocks 0 to 63. */
 static int odd_cases( int id )
 {
-    static const WORD   lens[] = { 1, 2, 3, 11, 12, 13, 255, 256, 257, 511, 513, 4095, 8191 };
+    static const WORD   lens[] = { 1, 2, 3, 11, 12, 13, 255, 256, 257, 511, 513, ODDBYTES / 2 - 1, ODDBYTES - 1 };
     static BYTE         bios1[512], bios2[512];
     BYTE                c[10];
     BYTE far            *p;
@@ -148,7 +161,7 @@ static int odd_cases( int id )
 
     memset( c, 0, sizeof( c ) );
     c[0] = 0x28;
-    c[8] = 16;
+    c[8] = ODD;
     /* one of the 64 KB lines of the bus lies in b or not; go round it in small steps if it does */
     edge = (((DWORD)FP_SEG( b ) << 4) + FP_OFF( b ) + 0xFFFFUL) & 0xFFFF0000UL;
     edge -= ((DWORD)FP_SEG( b ) << 4) + FP_OFF( b );
@@ -156,7 +169,7 @@ static int odd_cases( int id )
     for( i = 0; i < 24; ++i ) {
         p = b + (WORD)edge - 520 + i * 43;
         _fmemset( b, 0x33, BYTES );
-        if( !run( id, 0x08, 8192, p, c, 10 ) || _fmemcmp( p, a, 8192 ) || p[-1] != 0x33 || p[8192] != 0x33 ) {
+        if( !run( id, 0x08, ODDBYTES, p, c, 10 ) || _fmemcmp( p, a, ODDBYTES ) || p[-1] != 0x33 || p[ODDBYTES] != 0x33 ) {
             printf( "  start %u: wrong\n", i );
             ++bad;
         }
@@ -166,12 +179,12 @@ static int odd_cases( int id )
         _fmemset( b, 0x33, BYTES );
         run( id, 0x08, n, b + 1, c, 10 );
         if( srb.status == 1 || _fmemcmp( b + 1, a, n ) || b[0] != 0x33 || b[n + 1] != 0x33 ) {
-            printf( "  %u of 8192 bytes: wrong (%02X %02X)\n", n, srb.status, srb.ha_stat );
+            printf( "  %u of " ODDTEXT " bytes: wrong (%02X %02X)\n", n, srb.status, srb.ha_stat );
             ++bad;
         }
     }
     _fmemset( b, 0x33, BYTES );
-    if( !run( id, 0x00, 8192, b, c, 10 ) || _fmemcmp( b, a, 8192 ) ) { printf( "  no direction given: wrong\n" ); ++bad; }
+    if( !run( id, 0x00, ODDBYTES, b, c, 10 ) || _fmemcmp( b, a, ODDBYTES ) ) { printf( "  no direction given: wrong\n" ); ++bad; }
     memset( c, 0, sizeof( c ) );
     c[0] = 0x12;
     c[4] = 36;
@@ -223,7 +236,7 @@ int main( int argc, char **argv )
     DWORD               blocks, lba, tf = 0, ts = 0;
 
     if( argc < 2 || argv[1][0] < '0' || argv[1][0] > '6' ) {
-        printf( "WD33TEST id [/WRITE] [/QUICK]\n" );
+        printf( NAME " id [/WRITE] [/QUICK]\n" );
         return( 2 );
     }
     id = argv[1][0] - '0';

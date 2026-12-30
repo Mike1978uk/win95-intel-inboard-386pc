@@ -1,0 +1,281 @@
+=== rt, 386
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3561 KB/s
+  read, waiting for every byte  3561 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3478 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+=== lcs, 386
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3561 KB/s
+  read, waiting for every byte  3561 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3478 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+=== cor, 386
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3561 KB/s
+  read, waiting for every byte  3561 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3478 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 0000
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+=== t130, 386
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3561 KB/s
+  read, waiting for every byte  3561 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  write                         3478 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+=== rt, 8088, /QUICK
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  write                          246 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+=== lcs, 8088, /QUICK
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   219 KB/s
+  read, waiting for every byte   207 KB/s
+  write                          246 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+=== t130, 8088, /QUICK
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  write                          246 KB/s
+PASS
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+DONE
+=== rt, 8088, odd lengths (build before the names were corrected)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+PASS
+
+DONE
+=== lcs, 8088, odd lengths (build before the names were corrected)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+PASS
+
+DONE
+=== t130, 8088, odd lengths (build before the names were corrected)
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                   254 KB/s
+  read, waiting for every byte   254 KB/s
+  (the drive does not take a device reset)
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+PASS
+
+DONE
+=== T130B with T130ASPI.SYS, 386, for comparison
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  1566 KB/s
+  read, waiting for every byte  1566 KB/s
+  (no BIOS disk)
+  odd starts, lengths and commands  right
+  command 28 at block 64000: status 04, adapter 11, drive FF, sense 0/00
+  write                            0 KB/s
+FAIL
+Manager: T130ASPI        Trantor T130B   
+ID 00 LUN 00: none, HA status 11
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: none, HA status 11
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+PASS
+
+DONE

@@ -96,6 +96,8 @@ drivers/tmc_mpd/TMCX.INF -text
 dist/tmc850_st01/TMCX.INF -text
 drivers/wd33_mpd/WD33X.INF -text
 dist/wd33c93/WD33X.INF -text
+drivers/t130b_mpd/N53CX.INF -text
+dist/n53c400/N53CX.INF -text
 *.REG  text eol=crlf
 *.reg  text eol=crlf
 
