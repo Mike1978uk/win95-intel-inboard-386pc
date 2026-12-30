@@ -3,13 +3,13 @@
 Work done for this machine that is useful to everyone goes back to the project it came from. So far
 that is four projects: the 86Box emulator, the V9x Remote Agent, the Watt-32 TCP/IP stack, and next,
 the BlueSCSI firmware. Each row links the upstream repository and the submission; state checked on
-GitHub on 2026-12-29.
+GitHub on 2026-12-30.
 
-Last checked against the work: 2026-12-29
+Last checked against the work: 2026-12-30
 
 | Project | Repository | What we contributed | State |
 |---|---|---|---|
-| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 30 pull requests merged, plus 3 for ROMs ([below](#86box)) |
+| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 32 pull requests merged, plus 5 for ROMs; one correction open ([below](#86box)) |
 | **V9x Remote Agent**, remote control for Windows 9x and DOS | [michaeldale/V9x-Remote-Agent](https://github.com/michaeldale/V9x-Remote-Agent) | The DOS agent (run programs and copy files on a DOS PC over the network), and a tray option that stops needless redraws | 2 pull requests, shipped in 0.19.0 and 0.20.0 ([below](#v9x-remote-agent)) |
 | **Watt-32**, a TCP/IP stack for DOS | [gvanem/Watt-32](https://github.com/gvanem/Watt-32) | A bug report with the cause: a buffer 46 bytes short broke DOS's memory chain | Fixed upstream ([below](#watt-32)) |
 | **BlueSCSI v2**, SCSI device emulator firmware | [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) | Firmware patches (list on the [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware)): several devices behind one SCSI ID, faster network transfers, a doorbell so the PC need not poll, remote reboot, USB host | Not yet offered; the several-devices patch goes first ([below](#bluescsi-v2)) |
@@ -27,7 +27,7 @@ Every submission is recorded here the session it is made, with its link and stat
 
 The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card.
 
-**Status:** Shipped and merged; four SCSI cards, a SCSI network adapter and a network fix merged 2026-12-28 and 29. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
+**Status:** Shipped and merged; five SCSI cards, a SCSI network adapter and a network fix merged 2026-12-28 to 30. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
 ### Why it mattered
 
@@ -69,15 +69,17 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 | [#10682](https://github.com/86Box/86Box/pull/10682), ROM in [roms #740](https://github.com/86Box/roms/pull/740) | The Western Digital WDATXT-FASST SCSI card, from Vortex286's board tracing ([tests](../docs/captures/2026-12-29_wdatxt_86box/README.md)) | 2026-12-29, `version/next` |
 | [#10626](https://github.com/86Box/86Box/pull/10626), ROM in [roms #736](https://github.com/86Box/roms/pull/736) | The Future Domain TMC-840 SCSI card ([tests](../docs/captures/2026-12-28_tmc840_86box/README.md)) | 2026-12-29, `version/next` |
 | [#10619](https://github.com/86Box/86Box/pull/10619) | The Dayna DaynaPORT SCSI/Link, an Ethernet adapter on the SCSI bus ([tests](../docs/captures/2026-12-28_daynaport_upstream/README.md)) | 2026-12-29, `version/next` |
+| [#10686](https://github.com/86Box/86Box/pull/10686), ROM in [roms #741](https://github.com/86Box/roms/pull/741) | The CE-Infosys 3Plus SCSI card, from Vortex286's board tracing ([tests](../docs/captures/2026-12-29_cei3plus_86box/README.md)). Corrected by #10724, below | 2026-12-30, `version/next` |
 | [#10625](https://github.com/86Box/86Box/pull/10625) | Four build and test errors that failed every pull request to `version/next` | 2026-12-29, `version/next` |
 
-`version/next` is 86Box's branch for its next version; the SCSI cards were not yet in `master` on 2026-12-28. None of the four has been checked by us
+`version/next` is 86Box's branch for its next version; the SCSI cards are there, not yet in `master`. None of the five has been checked by us
 against a real card.
 
-**Open (2026-12-30):** [#10686](https://github.com/86Box/86Box/pull/10686), ROM in [roms #741](https://github.com/86Box/roms/pull/741): the CE-Infosys 3Plus SCSI card, from Vortex286's board
-tracing ([tests](../docs/captures/2026-12-29_cei3plus_86box/README.md)).
+**Open (2026-12-30), a correction of our own mistake:** [#10724](https://github.com/86Box/86Box/pull/10724) offers the CE-Infosys 3Plus in 16-bit slots only. In #10686 we
+said the card also works in an 8-bit slot, because the emulated one did. Vortex286, who traced the real board, pointed out that one of its two memory
+chips has no path to an 8-bit slot, so the real card cannot.
 
-All 31 show state MERGED on GitHub, and so do the four ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
+All 32 show state MERGED on GitHub, and so do the five ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
 ### Results
 
@@ -86,9 +88,9 @@ All 31 show state MERGED on GitHub, and so do the four ROM requests. Also report
 
 ### Try it
 
-[Emulator build](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip): Windows 64-bit, ROMs and config included; add a disk image from the [releases](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases). Or use current upstream 86Box and choose the Inboard 386/PC machine. One local difference: delivering IRQ 9 as IRQ 2 on a machine with no second interrupt controller is in the fork only (`pic.c`, [#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42)); without it the emulated 3C509B at IRQ 9 never interrupts on the XT.
+[Emulator build](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/win95-desktop-v1/86Box-Inboard-emulator-win64.zip): Windows 64-bit, ROMs and config included; add a disk image from the [releases](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases). Or use current upstream 86Box and choose the Inboard 386/PC machine. A network card on IRQ 9 needs 86Box from 2026-12-28 or later ([#10603](https://github.com/86Box/86Box/pull/10603), [#42](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/42)); before it the emulated 3C509B never interrupts on the XT.
 
-**ROMs.** [`roms/`](../roms/README.md) is in 86Box's folder layout: the 86Box ROM set unchanged, plus ROMs read from this project's real cards: the ATI Mach8 BIOS (`roms/video/ATI_MACH8.bin`), Mach8 EEPROM images, Sergey Kiselev's Multi-Floppy BIOS and the XT-CF card ROM, and the BIOSes for the [three SCSI cards we added](../roms/README.md#scsi-cards-we-added-to-86box) ([dump list](../docs/rom_and_eeprom_dumps.md)). The README states the Mach8 BIOS dump as a real hardware dump not known to be available elsewhere online; that is the project's own statement, not independently checked.
+**ROMs.** [`roms/`](../roms/README.md) is in 86Box's folder layout: the 86Box ROM set unchanged, plus ROMs read from this project's real cards: the ATI Mach8 BIOS (`roms/video/ATI_MACH8.bin`), Mach8 EEPROM images, Sergey Kiselev's Multi-Floppy BIOS and the XT-CF card ROM, and the BIOSes for the [SCSI cards we added](../roms/README.md#scsi-cards-we-added-to-86box) ([dump list](../docs/rom_and_eeprom_dumps.md)). The README states the Mach8 BIOS dump as a real hardware dump not known to be available elsewhere online; that is the project's own statement, not independently checked.
 
 ### How it was done
 
@@ -97,7 +99,7 @@ All 31 show state MERGED on GitHub, and so do the four ROM requests. Also report
 
 ### Not done yet / not tested
 
-- The TMC-850M, TMC-840 and ST01 models: against a real card.
+- The five SCSI card models (TMC-850M, TMC-840, ST01, WDATXT-FASST, CEI 3Plus): against a real card.
 - The LS-120 on LPT2 and the vendor DOS driver were not tested for [#8078](https://github.com/86Box/86Box/pull/8078).
 - Other 1980s XT BIOS revisions on the Inboard are untested.
 

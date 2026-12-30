@@ -15,11 +15,16 @@ this repository) and [VCF, "WD7000-ASC dos drivers and tools?"](https://forum.vc
 | SCSI clock | 10 MHz | 10 MHz |
 | BIOS | 3.33 of 1987-1989, have it: `atxtboot.rom`, 8 KB, checksum right, md5 `042f0ce4...` | 3.11 of 1993, have it: 8 KB used, checksum right. Needs a V20 or better |
 | Drivers | SST 3.35 for DOS, CD-ROM included, ran on Vortex286's card | none found; the BIOS text names an "Infosys device driver" |
-| Real card | works, Vortex286's | has the card (photos); whether it works is not stated |
+| Real card | works in a real PC, Vortex286's (12-30) | Vortex286 has one, never tested (12-30) |
+| Slot | 8-bit | 16-bit only: the high memory chip has no path to the low half of the bus (12-30) |
 
 - The WD83C580A datasheet confirms the control bits. Its wait-state output is not connected on this card.
 - WDATXT BIOS: looks for the chip at 340h, 350h and 360h, each a different kind of card (post 11). It uses `INS`/`OUTS` if the processor has them.
-- CEI, unsure in the notes themselves: command bits 2, 3 and 12, and how the 8-bit version differs.
+- CEI command bits, from [Vortex286's replies of 12-30](https://www.vogons.org/viewtopic.php?t=112093&start=100): bit 2 is always clear and, with bit 3, chooses which memory chip starts; bit 12 is set once,
+  at 0BFBh of the BIOS; a test with 1234h decides between 8 and 16 bits.
+- WDATXT, same replies: BIOS 3.33 loses the high byte of the count in DMA mode (put right in 3.35), so a driver must always set all three. W1 13-14 and 15-16 are
+  "reserved" but can be read at base+8, bits 6 and 7. BIOS 3.33 and 3.35 look for this card at 340h and a WD7000 at 350h.
+- Third card with this chip: the **Maynard 16-bit SCSI Adapter**, in 86Box already (its model: WNT50). Our drivers cover all three.
 
 **Verdict:** WDATXT-FASST **go** for 86Box, first of the two. CEI 3Plus **go** as the second; everything needed to start is here. Windows 95 drivers
 come after each card starts from its own BIOS in the emulator.

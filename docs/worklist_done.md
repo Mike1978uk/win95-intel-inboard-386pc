@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **CEI 3Plus in 86Box (Vortex286, owner; 12-30)** - merged: [#10686](https://github.com/86Box/86Box/pull/10686), BIOS [roms #741](https://github.com/86Box/roms/pull/741). -> docs/captures/2026-12-29_cei3plus_86box/README.md
+
 - [x] **CF card upkeep** (12-29) - no write stalls (longest 0.23 s of 768), defrag gains 0.1%, erasing free space not worth building. -> docs/captures/2026-12-29_cf_writes/README.md
 
 - [x] **Retro over 12-24 to 12-29, and a "what is new" page** (12-29) -> docs/retrospective_2026_12_29.md, features/whats_new.md

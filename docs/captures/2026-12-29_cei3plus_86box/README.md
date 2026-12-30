@@ -24,9 +24,10 @@ The 340h/IRQ 11 and 320h/IRQ 15 rows were run again on the final build: copies m
 
 - **350h:** the BIOS tries only 320h, 330h and 340h when it runs from ROM. 350h is for software that brings its own driver.
 - **Processor:** the BIOS uses 80186 instructions (PUSHA, PUSH immediate), so a V20, 80186, 286 or better. Not an 8088.
-- **8-bit slot:** the card and its BIOS support it, with IRQ 5 only (10, 11 and 15 are on the 16-bit part of the slot).
-- **IBM XT:** the BIOS times its delays with port 61h bit 4, which the AT toggles and an XT does not, so it waits forever
-  after the search. The code says a real XT does the same; ask Vortex286. Skipping that delay (one byte at 15CBh, plus the
+- **8-bit slot: no** (corrected 2026-12-30). The BIOS has code for one, but [Vortex286](https://www.vogons.org/viewtopic.php?t=112093&start=100) found that the high memory chip has no path to the low half
+  of the bus, so this card cannot work there. The code is probably for a sister card. 86Box correction: [#10724](https://github.com/86Box/86Box/pull/10724).
+- **IBM XT** (emulated only; the real card needs a 16-bit slot): the BIOS times its delays with port 61h bit 4, which the AT toggles and an XT does not, so it waits forever
+  after the search. Vortex286: port 61h is read by a function at 15CBh. Skipping that delay (one byte at 15CBh, plus the
   checksum) is what the last row tests. The copy is for testing only and is not offered.
 - **Starting from the disk:** the BIOS leaves that to the PC. The XT's own BIOS then goes to BASIC, so an XT needs a DOS floppy.
 - 86Box can filter cards by slot, not by processor, so nothing stops someone choosing it with an 8088.
@@ -35,8 +36,8 @@ The 340h/IRQ 11 and 320h/IRQ 15 rows were run again on the final build: copies m
 
 - Transfer rate 1.5 MB/s: not measured on this board.
 - Bit 4 of the command register keeps the PC away from the chip, and in an 8-bit slot a byte written to base+5 lands in the low
-  half. Vortex286 suggested both with a question mark; the BIOS's slot test only makes sense that way, and it passes.
-- Command bits 2 (start at the odd byte) and 12 follow the notes. The BIOS does not use bit 2, so it is untested.
+  half. The BIOS's slot test needs that; removed in #10724 with the 8-bit slot.
+- Command bits 2 and 12. Vortex286, 12-30: bit 2 is always clear and, with bit 3, chooses the memory chip that starts; bit 12 is set once, at 0BFBh.
 
 ## Test set-up traps
 
