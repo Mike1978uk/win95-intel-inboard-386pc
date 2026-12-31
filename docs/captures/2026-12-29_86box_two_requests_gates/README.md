@@ -43,6 +43,8 @@ The byte offsets of that DIFF were not recorded, and the 3x repeat was not run.
 | B3 8514/ULTRA add-on probes | same | M8SRC4E missing | same as base except M8SSV4, M8STAT (timing samples) | B_M8SSV4_8514ultra_*.BIN |
 | B3 IBM 8514/A probes | same | stalls at "Starting MS-DOS", 0 outputs | stalls, 5 outputs: no result | B3_8514a_*_stall.png |
 
+**Corrected 12-31: the fix is right. `M8SSV4` ran straight after `M8A2`, which left a line slope set; on its own all 36 cases match ([why](../2026-12-31_mach8_strokes/README.md)).** As seen then:
+
 M8SSV4: with LINEDRAW_OPT 08h all 18 cases match the card on base and B. With 00h, base differs in 13 cases and B in all 17 non-empty cases. The draft's "All 36 cases now match the card" does **not** hold on this branch. The planned second run of M8SSV4 alone was cut off: not rerun.
 
 Source question: **yes**, the third fix (`case 0xc6ee` in `mach_accel_out_fifo`, `vid_ati_mach8.c`) has no card-type test, so it reaches Mach32 and the 8514/ULTRA add-on. The other two fixes are limited to `ATI_GRAPHICS_ULTRA`. M8SSV4 output changes on Mach32 and the add-on too.

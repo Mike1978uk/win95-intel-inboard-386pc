@@ -52,8 +52,8 @@ This was written with AI help (Claude) and checked against my own card.
 ## Results so far, 12-29
 
 `docs/captures/2026-12-29_86box_two_requests_gates/README.md`. T130B: passes on the T130B and Longshine; the Rancho hangs without our change and
-works with it, and DOS and our new drivers then run on it (12-30). **Mach8: do not send yet.** "All 36 cases now match the card" is not true on this branch: with LINEDRAW_OPT 08h they match,
-with 00h they do not. That fix also reaches the Mach32 and the 8514/ULTRA add-on. Windows 95 not run for either request.
+works with it, and DOS and our new drivers then run on it (12-30). **Mach8: the third fix is right (12-31):** all 36 cases match the card when
+the test runs on its own, as it did there (`docs/captures/2026-12-31_mach8_strokes/`). It also reaches the Mach32 and the 8514/ULTRA add-on, which the text says. Windows 95 not run for either request.
 
 ## Before any is opened
 
