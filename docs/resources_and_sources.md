@@ -1074,6 +1074,12 @@ READMEs, file lists and some headers read; nothing built or run.
 - **Licences:** BlueSCSI is GPL-3. MIT parts can go in; GPL-2 files need "or any later version", checked file by file.
 - **Risk on the 5160:** Jemm is untried here, and EMM386 halts at `0128:009B` (docs/issue_tiered_action_plan.md).
 
+## NCR 53C90 family, the "ESP" (rasz_pl's question, read 2026-12-31)
+
+- [NCR 53C94/95/96 data sheet, Feb 1990](https://cdn.hackaday.io/files/18974811783616/NCR_53C94_53C95_53C96_Data_Sheet_Feb90.pdf): registers, commands and set-up values; named the chip from a
+  BIOS listing. Does not explain a read-back of DFh from configuration 2.
+- [NetBSD esp(4)](https://man.netbsd.org/esp.4) and Linux `esp_scsi`: drivers for the same family. Neither names rasz_pl's board.
+
 ## From the work list (moved 12-29)
 
 Item text as it stood before it was cut to what is left.

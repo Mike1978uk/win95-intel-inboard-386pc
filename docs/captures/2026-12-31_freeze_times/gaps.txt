@@ -1,0 +1,50 @@
+put True
+ 10 s  cpu   1 %  quiet 10
+run 1 none : 30 s: 0 gaps over 100 ms, longest 0 ms, 0 ms in all
+run 1 C:\WINDOWS\TEMP\SGC.TMP : 30 s: 143 gaps over 100 ms, longest 351 ms, 23357 ms in all
+run 1 G:\SGG.TMP : 30 s: 126 gaps over 100 ms, longest 871 ms, 22152 ms in all
+run 2 none : 30 s: 0 gaps over 100 ms, longest 0 ms, 0 ms in all
+run 2 C:\WINDOWS\TEMP\SGC.TMP : 30 s: 126 gaps over 100 ms, longest 390 ms, 21603 ms in all
+run 2 G:\SGG.TMP : 30 s: 126 gaps over 100 ms, longest 580 ms, 21661 ms in all
+  direct 65536 bytes, buffer +   1:   32 reads,  372 KB/s, worst 397 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  369 KB/s, worst 105 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  343 KB/s, worst 411 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST C:\WINDOWS\TEMP\SGC.TMP, 2 MB
+  written in 64 KB pieces: 252 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  130 KB/s, worst 388 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  342 KB/s, worst 312 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  288 KB/s, worst 400 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  398 KB/s, worst 243 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  421 KB/s, worst 91 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  447 KB/s, worst 177 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST G:\SGG.TMP, 2 MB
+  written in 64 KB pieces: 190 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,   98 KB/s, worst 334 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  244 KB/s, worst 505 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  325 KB/s, worst 381 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  327 KB/s, worst 497 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  320 KB/s, worst 287 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  337 KB/s, worst 413 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST C:\WINDOWS\TEMP\SGC.TMP, 2 MB
+  written in 64 KB pieces: 232 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  130 KB/s, worst 389 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  338 KB/s, worst 488 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  286 KB/s, worst 397 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  439 KB/s, worst 183 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  420 KB/s, worst 93 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  444 KB/s, worst 202 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST G:\SGG.TMP, 2 MB
+  written in 64 KB pieces: 178 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  102 KB/s, worst 290 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  228 KB/s, worst 608 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  319 KB/s, worst 534 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  311 KB/s, worst 548 ms, over 0.5 s 1, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  306 KB/s, worst 341 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  321 KB/s, worst 501 ms, over 0.5 s 1, wrong 0
+  PASS
+
+[exited with code 0]

@@ -98,8 +98,9 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **BlueSCSI features on every card we drive (owner, 12-30)** *local* - network adapter, dock and the rest on the TMC and WD33C93 cards, as on the T130B; the list goes with any offer to BlueSCSI.
 - [ ] **Rancho RT1000B, Longshine LCS-6821N, Corel LS2000 drivers, DOS and Windows 95 (owner, 12-30)** *local* - version 1 out, 86Box only. Next: a real card, removal, tapes, a SCSI disk in Windows with the card's own BIOS on. -> dist/n53c400/README.md, docs/captures/2026-12-30_n53c_drivers/README.md
 - [ ] **Trantor T130 with our T130B drivers (12-30)** *local* - its manual says I/O ports at one of four addresses, like the T130B; 86Box models it in memory. Look for a tester, then tell 86Box. -> docs/research_53c400_memory_cards_2026_12_30.md
-- [ ] **Look for replies and testers (owner, 12-30)** *local* - each session: `python tools/watch_downloads.py`, then the pages. Defender calls `WD33X.MPD` a trojan by guesswork: the report to Microsoft is open in a tab at its sign-in (owner). -> docs/replies_to_check.md
+- [ ] **Look for replies and testers (owner, 12-30)** *local* - each session: `python tools/watch_downloads.py`, then the pages. `WD33X.MPD` reported to Microsoft as a false alarm 12-31: tell Vortex286 their answer. -> docs/replies_to_check.md
 - [ ] **All our SCSI drivers side by side (owner, 12-30)** *local* - one table of cards and what each can do, each driver at the best its card allows; then a skill for the next one. Next cards: -> docs/research_isa_scsi_cards_2026_12_30.md
+- [ ] **Published drivers: missing fixes, and one run each in standard 86Box (12-31 retro)** *local* - list drivers that share code with a newer one and what each lacks; T130X version 8 under Windows included. Test beds: clear old logs, check SCSI IDs first. -> docs/retrospective_2026_12_31.md
 - [ ] **Two more 86Box requests: T130B and Mach8 (owner, 12-29)** *local* - Mach8: the third fix does not match the card with LINEDRAW_OPT 00h; find why. T130B: Windows 95 and the remaining gates; then offer 86Box's storage page a link to ours (features/storage-drivers.md). -> docs/draft_86box_two_prs_2026_12_29.md
 - [ ] **T130B BIOS on a plain 8088 XT (12-29)** *local* - in 86Box it hangs at the first write to the SCSI disk, with and without our change. -> docs/captures/2026-12-29_inboard_bed_floppy/
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
@@ -155,7 +156,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Disks and floppy
 
-- [ ] **#57 xtide_mpd (was #52)** *bed* - retry and soft reset, media-change counter, real sense, wedged-drive recovery (X4(E)), review finding 1. -> docs/captures/2026-12-21_xtide_read_cost/README.md
+- [ ] **#57 xtide_mpd (was #52)** *bed* - retry and soft reset, media-change counter, real sense, wedged-drive recovery (X4(E)), review finding 1. Owner 12-31, if worth it: cut long requests so Windows is held up for less at a time, on the T130X too, whose stops are longest (0.87 s) (docs/captures/2026-12-31_freeze_times/). -> docs/captures/2026-12-21_xtide_read_cost/README.md
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built; owner 12-20: a bed session later.
 - [ ] **Defrag of Zip, Jaz and MO disks (owner, 12-28)** *local* - they have moving heads, so it may help; CF does not need it. -> docs/captures/2026-12-29_cf_writes/README.md
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF. Owner 12-20: keep (FAT32 or alternatives; CH376 leads in docs/resources_and_sources.md, dfmcwhir repos).
@@ -182,5 +183,5 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ## Tools
 
-- [ ] **From the 12-29 retro** *local* - dock serial and status replies as blocked reads; how long the XT-IDE and T130X drivers freeze Windows (`GAPS`, unattended); a pretend BlueSCSI for bed tests of sound and tray; PC tests for the page converter. -> docs/retrospective_2026_12_29.md
+- [ ] **From the 12-29 retro** *local* - dock serial and status replies as blocked reads; a pretend BlueSCSI for bed tests of sound and tray; PC tests for the page converter. -> docs/retrospective_2026_12_29.md
 - [ ] **X28 DOS agent** (*local*) - C4 live tail, stray connection, Esc at the keyboard; leaves no XMS for DOS/32A programs (12-02: M8SHOW `fatal 4003`, .COM probes fine).

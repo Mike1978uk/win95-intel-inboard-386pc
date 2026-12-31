@@ -8,7 +8,7 @@ Detail stays in the linked pages.
 | | Current | Later | Open |
 |---|---|---|---|
 | Start | 62 | 34 | 96 |
-| End | (open) | | |
+| End | 61 | 34 | 95 |
 
 **Closed:**
 
@@ -17,9 +17,16 @@ Detail stays in the linked pages.
 
 **Added:**
 
+- Published drivers: missing fixes, and one run each in standard 86Box (from the retro).
+- Cutting long disk requests added to the XT-IDE item.
+
 **Delivered:**
 
 - One kind of page for each SCSI card, cards grouped together on the front pages; releases corrected.
 - Rancho thread: the T130B added to the first post; rasz_pl's unknown chip answered (NCR 53C90 family).
 - T130B drivers: DOS version 3, Windows version 8. The DOS one works in standard 86Box, where the published one failed; both proved on the 5160 at the same speed as before.
 - XT-IDE driver: own VOGONS thread and a zip on Releases, so downloads are counted. Home-page line on three older posts.
+- `WD33X.MPD` reported to Microsoft as a false alarm; Vortex286 told.
+- How long the disk drivers hold Windows up, measured: 72-78% of the time during heavy disk work, either disk.
+- Downloads: `T130B.ZIP` replaced, so its count starts again at 0 (it was 5).
+- [Retro](retrospective_2026_12_31.md).
