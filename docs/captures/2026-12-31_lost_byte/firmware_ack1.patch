@@ -1,0 +1,70 @@
+diff --git a/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target.cpp b/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target.cpp
+index 3cad4b28..bcf3b99f 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target.cpp
++++ b/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target.cpp
+@@ -812,9 +812,11 @@ static int pio_add_scsi_accel_async_write_program()
+     assert( delay <= 0xF);
+     rewrote_instructions[2] |= pio_encode_delay(delay);
+     // wait 1 gpio ACK      side 1      ; Wait for ACK to be inactive
+-    rewrote_instructions[3] = pio_encode_wait_gpio(true, SCSI_IN_ACK) | pio_encode_sideset(1, 1);
++    rewrote_instructions[3] = pio_encode_wait_gpio(true, SCSI_IN_ACK) | pio_encode_sideset(1, 1) | pio_encode_delay(7);
++    rewrote_instructions[4] = pio_encode_wait_gpio(true, SCSI_IN_ACK) | pio_encode_sideset(1, 1);
+     // wait 0 gpio ACK      side 0      ; Assert REQ, wait for ACK low
+-    rewrote_instructions[4] = pio_encode_wait_gpio(false, SCSI_IN_ACK) | pio_encode_sideset(1, 0);
++    rewrote_instructions[5] = pio_encode_wait_gpio(false, SCSI_IN_ACK) | pio_encode_sideset(1, 0) | pio_encode_delay(7);
++    rewrote_instructions[6] = pio_encode_wait_gpio(false, SCSI_IN_ACK) | pio_encode_sideset(1, 0);
+ 
+     g_scsi_dma.pio_removed_async_write = false;
+     return pio_add_program(SCSI_DMA_PIO, &rewrote_program);
+diff --git a/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio b/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio
+index 8591ee22..a7939acb 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio
++++ b/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio
+@@ -52,8 +52,12 @@
+     pull ifempty block   side 1      ; Get data from TX FIFO
+     out pins, 9          side 1      ; Write data and parity bit
+     out null, 23         side 1  [0] ;[REQ_DLY-2]      ; Discard unused bits, wait for data preset time
+-    wait 1 gpio ACK      side 1      ; Wait for ACK to be inactive
+-    wait 0 gpio ACK      side 0      ; Assert REQ, wait for ACK low
++; Each wait is made twice, 8 cycles apart. ACK is still active when the data lines switch, and
++; a brief disturbance on it would otherwise count as a handshake: the initiator misses a byte.
++    wait 1 gpio ACK      side 1  [7] ; Wait for ACK to be inactive
++    wait 1 gpio ACK      side 1      ; and still inactive
++    wait 0 gpio ACK      side 0  [7] ; Assert REQ, wait for ACK low
++    wait 0 gpio ACK      side 0      ; and still low
+ 
+ ; Read from SCSI bus using sync or async handshake.
+ ; Data is returned as 32-bit words:
+diff --git a/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio.h b/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio.h
+index 6a953a7f..ea8d540f 100644
+--- a/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio.h
++++ b/lib/BlueSCSI_platform_RP2MCU/scsi_accel_target_RP2MCU.pio.h
+@@ -43,22 +43,24 @@ static inline pio_sm_config scsi_parity_program_get_default_config(uint offset)
+ // ---------------------- //
+ 
+ #define scsi_accel_async_write_wrap_target 0
+-#define scsi_accel_async_write_wrap 4
++#define scsi_accel_async_write_wrap 6
+ 
+ static const uint16_t scsi_accel_async_write_program_instructions[] = {
+             //     .wrap_target
+     0x90e0, //  0: pull   ifempty block   side 1     
+     0x7009, //  1: out    pins, 9         side 1     
+     0x7077, //  2: out    null, 23        side 1     
+-    0x308a, //  3: wait   1 gpio, 10      side 1     
+-    0x200a, //  4: wait   0 gpio, 10      side 0     
++    0x378a, //  3: wait   1 gpio, 10      side 1 [7] 
++    0x308a, //  4: wait   1 gpio, 10      side 1     
++    0x270a, //  5: wait   0 gpio, 10      side 0 [7] 
++    0x200a, //  6: wait   0 gpio, 10      side 0     
+             //     .wrap
+ };
+ 
+ #if !PICO_NO_HARDWARE
+ static const struct pio_program scsi_accel_async_write_program = {
+     .instructions = scsi_accel_async_write_program_instructions,
+-    .length = 5,
++    .length = 7,
+     .origin = -1,
+ };
+ 

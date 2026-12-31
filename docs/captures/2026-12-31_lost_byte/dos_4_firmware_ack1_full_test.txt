@@ -1,0 +1,13 @@
+ID 0: type 7  NECITSU M2512A          1408
+ID 1: nothing (11)
+ID 2: type 5  NAKAMICHMJ-5.16S        1.07
+ID 3: type 0  IOMEGA  ZIP 100         E.08
+ID 4: type 0  iomega  jaz 2GB         E.17
+ID 5: type 0  BLUESCSIHARDDRIVE       1.0 
+ID 6: type 6  UMAX    Astra 610S      V1.3
+ID 5: 4194432 blocks of 512
+  read, normal                   581 KB/s
+  read, waiting for every byte   565 KB/s
+  odd starts, lengths and commands  right
+  write                          558 KB/s
+PASS

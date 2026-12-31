@@ -11,7 +11,10 @@
 3. ~~Microsoft report~~ SUBMITTED 12-31 11:28, pending: https://www.microsoft.com/en-us/wdsi/submission/40002af6-68e7-4ed2-a773-f1d8bcec7e62 (owner's sign-in). Their cloud scan says `Trojan:Win32/Wacatac.C!ml`. Reply to Vortex286 drafted in chat, posted p=1465746.
 4. ~~XT-IDE thread~~ POSTED 12-31: https://www.vogons.org/viewtopic.php?t=113620; home-page line added to three posts. `XTIDE.ZIP` is on Releases (`xtide-driver`). Its 64 KB figure corrected to about 140 ms 12-31.
 0. **FIRST: Yamaha CD-RW (ID 1) missing on the 5160** since start 824, 12-31 11:49, in DOS and Windows; there at start 823. Owner asked to check its power.
-0b. **NEXT: why the BlueSCSI and T130B lose a byte** ([finding](captures/2026-12-31_lost_byte/README.md)). First try: a firmware test build whose `scsi_accel_async_write` looks at ACK twice before
+0a. **THE 5160 NEEDS A RESTART AT THE MACHINE (12-31, about 14:00).** Agent gone, ping and file sharing answer. Look at the screen first. The BlueSCSI runs test firmware `ack1`
+    (0 losses in 400 rounds). Its SD card holds `ack2`, copied but not checked: **the BlueSCSI installs it at its next power-up.** If it does not come back: `C:\bs\P2H21_files10.uf2`, by hand.
+    Then: read-back of 1 MB with `TBGET` again on the firmware that is running, to see whether the stall repeats. Built with `/c/bs/build_p2h21bt.sh`, not `build_p2h21.sh`.
+0b. ~~Why the BlueSCSI and T130B lose a byte~~ CAUSE FOUND 12-31, firmware not final. Was: **why the BlueSCSI and T130B lose a byte** ([finding](captures/2026-12-31_lost_byte/README.md)). First try: a firmware test build whose `scsi_accel_async_write` looks at ACK twice before
     going on (one change; `WIDEDIAG 5 100 43` in DOS counts the losses, 18 in 400 rounds without it). Not `req_delay_cc`: it needs SpeedGrade Custom, which changes the clock Wi-Fi and USB run on.
     Upstream BlueSCSI checked 12-31: only build housekeeping since our base (12-04), no report of this.
 0c. **Also open:** publish `N53CASPI.SYS` (built, passes on 386 and 8088 beds) once `N53CX.MPD` has a Windows bed; 86Box's `+6`/`+7` for the T130B (real card has proved it, both ways): draft for the owner;

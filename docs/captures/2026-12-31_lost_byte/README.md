@@ -26,5 +26,21 @@ The old contents go back after every round and are checked.
 - Version 9 with bytes lost on purpose, in 86Box: 99 reads done again, 0 wrong ([output](bed_windows_x4_b.txt)). With four losses in a row, Windows asks again itself.
 - 86Box never loses a byte.
 
-Not known yet: where it is lost. The position in the 128-byte buffer varies, so a full buffer is not the cause. The BlueSCSI takes one low sample of ACK as the answer to a byte
-(`scsi_accel_async_write`), so a disturbance on that line would skip one. Not shown.
+## Cause: the BlueSCSI's handshake
+
+`scsi_accel_async_write` puts the next byte on the bus while the PC still holds ACK, then takes one sample of ACK as its release. When nearly all the data lines switch
+at once, as from `FA` to `01`, a disturbance on ACK would look like that release, and the PC would miss a byte.
+
+Test firmware `ack1` ([change](firmware_ack1.patch)) samples ACK twice, 8 cycles apart, both ways. Same machine, same driver, same test:
+
+| BlueSCSI firmware | Reads the driver had to send again, of 400 rounds | Read / write KB/s |
+|---|---|---|
+| before (`files10`) | 18 | 581 / 559 |
+| `ack1` | **0** ([output](dos_4_firmware_ack1.txt)) | 581 / 558 ([output](dos_4_firmware_ack1_full_test.txt)) |
+
+One run of each. That the lost byte is in this handshake is shown; that a disturbance on ACK is the reason fits, but nobody has seen it on a scope.
+
+**Not for use yet.** With `ack1` running, reading a 1 MB file back from the SD card under Windows (`TBGET`) never finished: Windows kept answering ping, our agent stopped
+and the 5160 needed a restart (12-31, 14:00). The same step had worked on the firmware before, but a freeze on 12-24, on older firmware,
+left the same signs ([watch list](../../watch_list.md)). One case, cause unknown; it has to be explained or repeated without a fault first.
+`ack2` ([change](firmware_ack2.patch)), which guards only the release of ACK, is built and copied to the SD card but its copy was not checked and it has not run.

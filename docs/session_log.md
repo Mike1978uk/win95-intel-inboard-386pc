@@ -36,4 +36,6 @@ Detail stays in the linked pages.
 - T130B drivers again: DOS version 4, Windows version 9. 32-bit moves (DOS reads 445 to 581 KB/s, writes 434 to 559), and a [lost byte](captures/2026-12-31_lost_byte/README.md)
   is noticed and read again; the older DOS version could hand it over as good. `T130B.ZIP` replaced at 2 downloads, so its count starts again.
 - Boot drive speed: driver at about 90% of the bus limit, two Windows settings tried and put back, slow opens in big folders found ([figures](captures/2026-12-31_xtide_speed/README.md)).
+- The [lost byte](captures/2026-12-31_lost_byte/README.md) traced to the BlueSCSI's handshake: test firmware loses none in 400 rounds, 18 before. Not final: the 5160 stalled once while it ran.
+- Future Domain and Seagate DOS driver version 5, 32-bit reads, 86Box only; `TMC850.ZIP` replaced at 3 downloads. Its test program timed too coarsely; corrected, and the older figures marked.
 - 61 old test folders deleted, 24.9 GB freed.
