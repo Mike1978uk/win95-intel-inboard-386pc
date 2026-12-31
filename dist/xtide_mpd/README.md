@@ -1,6 +1,8 @@
 # XT-IDE and XT-CF disk driver for Windows 95 (`XTIDEMP.MPD`)
 
 **Made by:** Ours.
+**Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/xtide-driver/XTIDE.ZIP), or the files below. It worked, or it did not?
+[Tell us](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues).
 **Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-12-21. md5 below.
 
 The XT-IDE and Lo-tech XT-CF are 8-bit disk cards for IBM PC/XT-class machines. Windows 95 has no
