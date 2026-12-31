@@ -1,6 +1,7 @@
 # SCSI drivers for the Trantor T130B card (`T130X.MPD`, `T130ASPI.SYS`)
 
-**Latest:** Windows driver **version 8**, 2026-12-31; DOS driver **version 3**, 2026-12-31 ([versions](#versions)).
+**Latest:** Windows driver **version 9**, 2026-12-31; DOS driver **version 4**, 2026-12-31 ([versions](#versions)).
+**Please update if you use an older DOS version:** it can, rarely, read a byte short and not say so ([details](../../docs/captures/2026-12-31_lost_byte/README.md)).
 
 **Status:** Shipped. Both run on a real T130B, in an IBM 5160 with an Intel Inboard 386/PC, where the Windows driver is in daily use.
 
@@ -55,7 +56,8 @@ Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `C
 On the real card, every byte compared:
 
 - Windows 95: large reads 403-417 KB/s from a BlueSCSI disk ([test](../../docs/captures/2026-12-23_t130x_large_requests/README.md)). Zip, Jaz, magneto-optical and CD reads were right too.
-- Latest versions, Windows and DOS: [BlueSCSI disk written and read without a wrong byte, all seven devices answer, DOS network over the same card](../../docs/captures/2026-12-31_t130b_drivers/README.md).
+- Latest versions: DOS, [400 rounds of 32 KB written and read back, all right, 18 short reads caught](../../docs/captures/2026-12-31_lost_byte/README.md); Windows, 12 MB read, all right.
+- Versions 8 and 3: [BlueSCSI disk written and read without a wrong byte, all seven devices answer, DOS network over the same card](../../docs/captures/2026-12-31_t130b_drivers/README.md).
 - DOS: [all seven devices and all five discs of a CD changer answer](../../docs/captures/2026-12-28_dos_visit/README.md). It also runs on an 8088 XT in 86Box.
 
 **Not tested:** any other T130B, a real 8088, writing CDs, tape drives.
@@ -79,16 +81,17 @@ Stay with Adaptec's Windows driver if you only have disks and it works for you: 
 
 | File | Size | md5 |
 |---|---|---|
-| `T130X.MPD` | 13,312 | `b74328dfec75d76889f13843b3daf72d` |
+| `T130X.MPD` | 14,336 | `c5143a9987f9f1f17e0c547c95008d3a` |
 | `T130X.INF` | 1,351 | `cf28606dc1b670a81a4a0e2b99c029b3` |
-| `T130ASPI.SYS` | 3,470 | `d8301ab91056f934653679baf248d0d1` |
+| `T130ASPI.SYS` | 4,016 | `8d6dc09201040f93ea948fc8895c9531` |
 | `ASPITST.COM` | 9,482 | `9ca1d8b25c5738fecc7d861971fc5772` |
 
 ## Versions
 
 | Windows driver, `T130X.MPD` | Size | md5 starts | What changed |
 |---|---|---|---|
-| **8, 2026-12-31 (latest)** | 13,312 | `b74328df` | Block transfers no longer stop early in standard 86Box; fewer card resets while writing |
+| **9, 2026-12-31 (latest)** | 14,336 | `c5143a99` | 32 bits at a time where the card allows it; a disk read that loses a byte is done again |
+| 8, 2026-12-31 | 13,312 | `b74328df` | Block transfers no longer stop early in standard 86Box; fewer card resets while writing |
 | 7, 2026-12-28 | 13,312 | `81ac0137` | Devices that open with a long SCSI message work |
 | 6, 2026-12-28 | 13,312 | `7dfab616` | Long disk requests give the network a turn |
 | 5, 2026-12-24 | 11,776 | `37be00c4` | Files to a BlueSCSI go in blocks: 1 MB in 11 s, was 98 s |
@@ -99,7 +102,8 @@ Stay with Adaptec's Windows driver if you only have disks and it works for you: 
 
 | DOS driver, `T130ASPI.SYS` | Size | md5 starts | What changed |
 |---|---|---|---|
-| **3, 2026-12-31 (latest)** | 3,470 | `d8301ab9` | Works in standard 86Box; a drive that holds the bus after a reset is let go |
+| **4, 2026-12-31 (latest)** | 4,016 | `8d6dc092` | A disk read that loses a byte is done again; 32 bits at a time on a 386 or later: reads 445 to 581 KB/s, writes 434 to 559 |
+| 3, 2026-12-31 | 3,470 | `d8301ab9` | Works in standard 86Box; a drive that holds the bus after a reset is let go |
 | 2, 2026-12-28 | 3,396 | `ef773b4b` | Devices that open with a long SCSI message work |
 | 1, 2026-12-11 | 3,350 | `b166b203` | First version |
 

@@ -1,0 +1,104 @@
+start 4
+driver at 826
+read, mode now 3
+read, mode now 3
+read, mode now 3
+disk 5, 4194432 blocks, mode byte at 0043 is 3
+round 0
+round 1
+round 2
+round 3
+39: write 32 bits, read 32 bits, block 4194368: differs
+    first read : 11205 bytes differ, 21562 to 32767, in 88 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+round 40
+round 80
+83: write 32 bits, read 32 bits, block 4194112: differs
+    first read : 1990 bytes differ, 30778 to 32767, in 16 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+90: write 16 bits, read 32 bits, block 4194048: differs
+    first read : 1991 bytes differ, 30777 to 32767, in 16 pieces of 128
+      want C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+      got  C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+91: write 32 bits, read 32 bits, block 4194112: differs
+    first read : 12229 bytes differ, 20538 to 32767, in 96 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 12102 bytes differ, 20538 to 32639, in 95 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+114: write 16 bits, read 32 bits, block 4194048: differs
+    first read : 7368 bytes differ, 25400 to 32767, in 58 pieces of 128
+      want C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2
+      got  C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2 A9
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+round 120
+145: write 32 bits, read 16 bits, block 4193984: differs
+    first read : 24219 bytes differ, 8549 to 32767, in 190 pieces of 128
+      want DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2 A9 B0 B7
+      got  DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2 A9 B0 B7 BE
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+151: write 32 bits, read 32 bits, block 4194368: differs
+    first read : 23493 bytes differ, 9274 to 32767, in 184 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+155: write 32 bits, read 32 bits, block 4194112: differs
+    first read : 28613 bytes differ, 4154 to 32767, in 224 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+round 160
+191: write 32 bits, read 32 bits, block 4194368: differs
+    first read : 9158 bytes differ, 23610 to 32767, in 72 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+195: write 32 bits, read 32 bits, block 4194112: differs
+    first read : 14278 bytes differ, 18490 to 32767, in 112 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+round 200
+round 240
+255: write 32 bits, read 32 bits, block 4194368: differs
+    first read : 25541 bytes differ, 7226 to 32767, in 200 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+round 280
+round 320
+332: write 16 bits, read 16 bits, block 4194176: differs
+    first read : 31689 bytes differ, 1079 to 32767, in 248 pieces of 128
+      want D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2 A9
+      got  D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2 A9 B0
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+347: write 32 bits, read 32 bits, block 4194112: differs
+    first read : 12229 bytes differ, 20538 to 32767, in 96 pieces of 128
+      want BB C2 C9 D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94
+      got  BB C2 C9 D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+round 360
+write 16, read 16: 1 wrong of 100
+write 32, read 16: 1 wrong of 100
+write 16, read 32: 2 wrong of 100
+write 32, read 32: 9 wrong of 100
+FINISHED

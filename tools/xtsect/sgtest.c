@@ -1,13 +1,15 @@
 /* SGTEST.EXE - large and oddly placed disk requests, timed and checked byte for byte (#57).
  *
  *   SGTEST <file> [MB] [keep]      e.g. SGTEST G:\SGTEST.TMP 4
+ *   SGTEST <file> [MB] pairs      a pattern with every pair of bytes 7 apart, FA 01 among them
  *   SGTEST <file> check            read a kept file back (after a restart, or by another driver)
  *
  * Writes a pattern in 64 KB pieces, then reads it back past the disk cache (NO_BUFFERING), so
  * each ReadFile reaches the miniport as it was asked for. The buffer is page-aligned, then off
  * by a sector, then by an odd count: scattered pages must be split at the right byte, and an odd
  * split falls inside a word transfer. Every byte is compared; the pattern never repeats, so a
- * wrong, stale or shifted sector shows. The last pass goes through the cache.
+ * wrong, stale or shifted sector shows. It seldom has FA 01, where a T130B can lose a byte: `pairs`
+ * has it every 256 bytes. The last pass goes through the cache.
  * Exit code: 0 all bytes right, 1 wrong bytes, 2 could not run.
  * Appends to C:\WINDOWS\TEMP\SGTEST.TXT. The file is deleted unless `keep` is given. */
 #include <windows.h>
@@ -19,6 +21,7 @@ static BYTE room[BIG + 8192];
 static LARGE_INTEGER qpf;
 static HANDLE out_con, out_file;
 static DWORD wrong;
+static int pairs;
 
 void *memset( void *d, int c, unsigned n )
 {
@@ -52,6 +55,12 @@ static DWORD us_since( LARGE_INTEGER *t0 )
 static DWORD want( DWORD at )
 {
     DWORD v = at * 2654435761u + 0x9E3779B9u;
+    int   i;
+
+    if( pairs ) {
+        for( v = 0, i = 3; i >= 0; --i ) v = v << 8 | (BYTE)((at + i) * 7 + (at >> 8) * 13 + (at >> 16));
+        return( v );
+    }
     return( v ^ (v >> 15) );
 }
 
@@ -123,11 +132,12 @@ void entry( void )
     while( *(a = word( &c )) ) {
         if( *a >= '1' && *a <= '9' ) for( mb = 0; *a >= '0' && *a <= '9'; ++a ) mb = mb * 10 + (*a - '0');
         else if( lstrcmpiA( a, "keep" ) == 0 ) keep = 1;
+        else if( lstrcmpiA( a, "pairs" ) == 0 ) pairs = 1;
         else if( lstrcmpiA( a, "check" ) == 0 ) only = keep = 1;
     }
-    if( !*file || mb > 64 ) { say( "SGTEST <file> [MB] [keep|check]\r\n" ); ExitProcess( 2 ); }
+    if( !*file || mb > 64 ) { say( "SGTEST <file> [MB] [pairs] [keep|check]\r\n" ); ExitProcess( 2 ); }
     total = mb << 20;
-    say( "SGTEST %s, %lu MB%s\r\n", file, mb, only ? ", kept file" : "" );
+    say( "SGTEST %s, %lu MB%s%s\r\n", file, mb, pairs ? ", pairs" : "", only ? ", kept file" : "" );
     if( only ) {
         h = CreateFileA( file, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL );
         if( h == INVALID_HANDLE_VALUE ) { say( "  no such file\r\n" ); ExitProcess( 2 ); }

@@ -1,10 +1,10 @@
 # DOS SCSI driver for the Trantor T130B (`T130ASPI.SYS`)
 
 **Status:** Shipped. Tested on an IBM 5160 with an Intel Inboard 386/PC, and on an 8088 PC/XT in
-86Box, 2026-12-11; this version (3) on both on 2026-12-31. md5 of each file below.
+86Box, 2026-12-11; this version (4) on both on 2026-12-31. md5 of each file below.
 
 Lets DOS programs use the Trantor T130B SCSI card through the standard ASPI interface. Written in
-8086 assembly: it runs on an 8088 and stays resident in about 3 KB. It replaces Trantor's own DOS
+8086 assembly: it runs on an 8088, moves data 32 bits at a time on a 386 or later, and stays resident in under 4 KB. It replaces Trantor's own DOS
 driver (`MA13B.SYS`) mainly to reach every LUN behind one SCSI ID, so a BlueSCSI with a disk on
 LUN 0 and a network adapter on LUN 1 works. `MA13B.SYS` serves disks well; it hangs on a reply
 shorter than asked, which a network adapter sends.
@@ -55,7 +55,7 @@ Delete the `DEVICE=` line from `CONFIG.SYS` and restart.
 
 | File | Size | md5 |
 |---|---|---|
-| `T130ASPI.SYS` | 3,470 | `d8301ab91056f934653679baf248d0d1` |
+| `T130ASPI.SYS` | 4,016 | `8d6dc09201040f93ea948fc8895c9531` |
 | `ASPITST.COM` | 9,482 | `9ca1d8b25c5738fecc7d861971fc5772` |
 
 `ASPITST.COM [lun]` is the test program. It lists every device the driver sees, checks that a reply
@@ -64,7 +64,11 @@ read of the first disk. It ends with `PASS` and exit code 0.
 
 ## Changed on 2026-12-31
 
-Works in standard 86Box, where disk reads or writes failed before. A drive that keeps hold of the SCSI bus after it is reset no longer upsets the commands that
+**Version 4.** Version 3 and older could, rarely, lose a byte in a disk read and hand the data over as good. The driver now notices, reads again up to eight times, and
+reports an error if that fails. On a 386 or later it moves 32 bits at a time if the card takes it, which it checks with the first disk read: 581 KB/s read and 559
+written on the 5160, from 445 and 434. An 8088 works as before ([tests](../../docs/captures/2026-12-31_lost_byte/README.md)).
+
+**Version 3.** Works in standard 86Box, where disk reads or writes failed before. A drive that keeps hold of the SCSI bus after it is reset no longer upsets the commands that
 follow ([tests](../../docs/captures/2026-12-31_t130b_drivers/README.md)).
 
 ## Changed on 2026-12-28
@@ -78,11 +82,12 @@ Devices that open with a long SCSI message, often about transfer speed, now work
 | Machine | Test | Result |
 |---|---|---|
 | IBM 5160, Inboard 386/PC, BlueSCSI v2 on the T130B | `ASPITST` on LUN 0 and LUN 1 | PASS |
+| same, version 4 (12-31) | 400 rounds of 32 KB written, read back and put back; `N53CTEST 5 /WRITE`; `ASPITST` | all right, 18 short reads caught and done again; PASS, all 7 devices; 581 KB/s read, 559 KB/s written |
 | same, version 3 (12-31) | `N53CTEST 5 /WRITE`: odd starts and lengths, a device reset, 256 KB written and put back; `ASPITST`; DHCP and ping | PASS, all 7 devices; 445 KB/s read, 434 KB/s written; 10 of 10 replies, 53 ms |
 | same, version 2 (12-28) | `ASPITST` on LUN 0 to 5: MO, CD-RW, 5-disc CD changer, Zip, Jaz, BlueSCSI, scanner; DHCP and ping | PASS, all 7 devices and all 5 discs answer; 4 of 4 replies |
 | same | Mike Brutman's DaynaPORT packet driver (`DP.COM`, LUN 1) with mTCP: DHCP, then ping to the router | lease at the first attempt, 4 of 4 replies, about 54 ms |
 | same | Windows 95 started with the packet driver still resident | desktop usable; SCSI in compatibility mode, as described above |
-| 86Box, IBM XT (1986), 8088 at 4.77 MHz, 640 KB | `ASPITST` on LUN 0 and LUN 1; `MEM /C` | PASS; 3,008 bytes resident |
+| 86Box, IBM XT (1986), 8088 at 4.77 MHz, 640 KB | `ASPITST` on LUN 0 and LUN 1; `MEM /C` (version 1); `N53CTEST 2 /WRITE` (version 4) | PASS; 3,008 bytes resident in version 1 |
 | 86Box, Inboard 386 | `ASPITST`; `DP.COM` with mTCP DHCP and ping | PASS; lease, 4 of 4 replies |
 
 Not tested: a real 8088 machine; DOS programs other than `ASPITST` and `DP.COM`. The other drives only

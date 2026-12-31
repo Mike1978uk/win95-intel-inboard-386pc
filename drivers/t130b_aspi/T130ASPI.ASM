@@ -107,6 +107,12 @@ SS_INVALID_CMD  equ 80h
 SS_INVALID_HA   equ 81h
 SS_NO_DEVICE    equ 82h
 
+; how blocks move: 16 bits at a time until the processor, and on the T130B the card, allow 32
+WIDE_NO         equ 0
+WIDE_UNTESTED   equ 1               ; a 386 or later; the card has not been asked yet
+WIDE_TESTING    equ 2
+WIDE_YES        equ 3
+
 HA_OK           equ 00h
 HA_TIMEOUT      equ 09h
 HA_SEL_TIMEOUT  equ 11h
@@ -230,6 +236,14 @@ cur_icr         db 0                ; ATN bit held through a PIO phase
 p_drop          db 0                ; drop ATN before ACKing the last byte out
 tw_ms           dw 0                ; budget of the current wait, ms
 
+wide            db WIDE_NO
+ifndef MEMIO
+wide_tries      db 32
+wide_sum1       dw 0                ; checksum of a sector: order counts
+wide_sum2       dw 0
+endif
+n_again         dw 0                ; disk reads sent again because bytes were lost
+again_left      db 0
 types           db 64 dup(0FFh)     ; peripheral type per target*8+LUN, from INQUIRY as it passes
 inq_buf         db 8 dup(0)
 junk            db 128 dup(0)
@@ -540,11 +554,20 @@ es_not_in:
   jne   es_dir_done
   mov   x_dir, 2
 es_dir_done:
+  mov   again_left, 8
+es_go:
   push  es
   push  bx
   call  xexec
   pop   bx
   pop   es
+  call  bytes_lost
+  jnc   es_moved
+  inc   n_again
+  dec   again_left
+  jnz   es_go
+  mov   x_ha, HA_OVERRUN
+es_moved:
   ; INQUIRY data passing by gives the type for block-mode decisions
   cmp   x_cdb, 12h
   jne   es_no_inq
@@ -560,6 +583,16 @@ es_dir_done:
   pop   bx
   pop   es
 es_no_inq:
+ifndef MEMIO
+  cmp   wide, WIDE_UNTESTED
+  jne   es_no_test
+  push  es
+  push  bx
+  call  wide_test
+  pop   bx
+  pop   es
+es_no_test:
+endif
   ; CHECK CONDITION: fetch the sense into the SRB, after the CDB
   cmp   x_tstat, 02h
   jne   es_status
@@ -579,6 +612,172 @@ es_status:
 es_ret:
   ret
 exec_srb endp
+
+; CF set when a disk READ that ended with good status brought less than its blocks hold. A byte lost
+; in the handshake leaves the last 128-byte block short, and every byte after the loss is one place
+; early: the data must not be handed over. Blocks of a disk are 512 bytes or a multiple.
+bytes_lost proc near
+  push  bx
+  mov   al, x_ha
+  or    al, x_tstat
+  jnz   bl_no
+  mov   ah, x_cdb+8                 ; AX = blocks asked for * 256
+  mov   al, x_cdb+7
+  cmp   x_cdb, 28h
+  je    bl_read
+  cmp   x_cdb, 08h
+  jne   bl_no
+  mov   ah, x_cdb+4
+  xor   al, al
+  or    ah, ah
+  jnz   bl_read
+  inc   al                          ; READ(6) of 0 is 256 blocks
+bl_read:
+  mov   bl, x_tgt
+  mov   cl, 3
+  shl   bl, cl
+  add   bl, x_lun
+  xor   bh, bh
+  test  types[bx], 0F8h
+  jnz   bl_no
+  cmp   types[bx], 0
+  je    bl_disk
+  cmp   types[bx], 7
+  jne   bl_no
+bl_disk:
+  mov   bx, x_len
+  test  bx, 511
+  jnz   bl_count
+  test  x_done, 511
+  jnz   bl_yes
+bl_count:
+  or    al, al                      ; 64 KB and more: the length is the limit
+  jnz   bl_least
+  xor   al, al
+  shl   ax, 1
+  jc    bl_least
+  cmp   ax, bx
+  jae   bl_least
+  mov   bx, ax
+bl_least:
+  cmp   x_done, bx
+  jb    bl_yes
+bl_no:
+  clc
+  pop   bx
+  ret
+bl_yes:
+  stc
+  pop   bx
+  ret
+bytes_lost endp
+
+ifndef MEMIO
+; After a disk READ(10) that worked, so that no unit attention is taken from the program: read its
+; first sector again 32 bits at a time, over the copy the caller already has, and keep to that way if
+; the checksum is the same. Else read it once more 16 bits at a time, which puts the right data back.
+wide_test proc near
+  cmp   x_cdb, 28h
+  jne   wt_ret
+  mov   al, x_ha
+  or    al, x_tstat
+  or    al, x_cdb+7
+  jnz   wt_ret
+  mov   bl, x_tgt
+  mov   cl, 3
+  shl   bl, cl
+  add   bl, x_lun
+  xor   bh, bh
+  cmp   types[bx], 0
+  jne   wt_ret
+  mov   ah, x_cdb+8
+  or    ah, ah
+  jz    wt_ret
+  xor   al, al
+  shl   ax, 1
+  jc    wt_ret
+  cmp   ax, x_len                   ; 512-byte sectors only
+  jne   wt_ret
+  cmp   x_done, ax
+  jne   wt_ret
+  dec   wide_tries
+  jnz   wt_try
+  mov   wide, WIDE_NO
+wt_ret:
+  ret
+wt_try:
+  call  wide_sum
+  cmp   cx, 16                      ; too much alike to prove anything: try the next read
+  jb    wt_ret
+  mov   wide_sum1, ax
+  mov   wide_sum2, dx
+  push  word ptr x_cdb+8
+  push  x_len
+  push  x_done
+  mov   x_cdb+8, 1
+  mov   x_len, 512
+  mov   wide, WIDE_TESTING
+  call  xexec
+  mov   al, x_ha
+  or    al, x_tstat
+  jnz   wt_bad
+  cmp   wide, WIDE_TESTING
+  jne   wt_bad
+  call  wide_sum
+  cmp   ax, wide_sum1
+  jne   wt_bad
+  cmp   dx, wide_sum2
+  jne   wt_bad
+  mov   wide, WIDE_YES
+  jmp   short wt_done
+wt_bad:
+  mov   wide, WIDE_NO
+  call  xexec                       ; its status goes to the caller if this read fails
+wt_done:
+  pop   x_done
+  pop   x_len
+  pop   word ptr x_cdb+8
+  ret
+wide_test endp
+
+; Checksum the first 512 bytes at x_bufseg:x_bufoff into DX:AX. CX = how many of the 32-bit pieces
+; have an upper half unlike the first one's.
+wide_sum proc near
+  push  bx
+  push  si
+  push  di
+  push  bp
+  push  es
+  mov   si, x_bufoff
+  mov   es, x_bufseg
+  xor   ax, ax
+  xor   dx, dx
+  xor   bp, bp
+  mov   di, es:[si+2]
+  mov   cx, 128
+ws_loop:
+  add   ax, es:[si]
+  rol   ax, 1
+  add   dx, ax
+  mov   bx, es:[si+2]
+  add   ax, bx
+  rol   ax, 1
+  add   dx, ax
+  cmp   bx, di
+  je    ws_same
+  inc   bp
+ws_same:
+  add   si, 4
+  loop  ws_loop
+  mov   cx, bp
+  pop   es
+  pop   bp
+  pop   di
+  pop   si
+  pop   bx
+  ret
+wide_sum endp
+endif
 
 ; REQUEST SENSE into the SRB's sense area (ES:BX = SRB, AL = sense length).
 auto_sense proc near
@@ -1050,18 +1249,29 @@ bi_loop:
   atreg C400_BUF
   mov   cx, 64
 ifdef MEMIO
+  cmp   wide, WIDE_YES
   push  ds
   push  si
   mov   si, dx
   mov   ds, base
+  jne   bi_word
+  mov   cx, 32
+  db    66h                         ; rep movsd
+bi_word:
   rep   movsw
   pop   si
   pop   ds
 else
+  cmp   wide, WIDE_TESTING
+  jb    bi_word
+  mov   cx, 32
+  db    66h, 0F3h, 6Dh              ; rep insd
+  jmp   short bi_got
 bi_word:
   in    ax, dx
   stosw
   loop  bi_word
+bi_got:
 endif
   inc   bp
   jmp   short bi_loop
@@ -1078,6 +1288,30 @@ bi_whole:
   mov   ah, CSR_53C80_REG
   mov   al, CSR_53C80_REG
   call  twait
+ifndef MEMIO
+  jnc   bi_ended
+  cmp   wide, WIDE_TESTING
+  jne   bi_ended
+  ; The card gave fewer bytes than were read: take the rest, or the target never finishes.
+  mov   wide, WIDE_NO
+bi_drain:
+  call  block_ready
+  jc    bi_drained
+  atreg C400_BUF
+  mov   cx, 64
+bi_drop:
+  in    ax, dx
+  loop  bi_drop
+  dec   bx
+  jnz   bi_drain
+bi_drained:
+  mov   tw_ms, 10
+  atreg C400_CTL
+  mov   ah, CSR_53C80_REG
+  mov   al, CSR_53C80_REG
+  call  twait
+bi_ended:
+endif
   xor   al, al
   outr  R_MODE
   inr   R_RPI
@@ -1118,27 +1352,47 @@ bo_loop:
   atreg C400_BUF
   mov   cx, 64
 ifdef MEMIO
+  mov   ax, base
+  cmp   wide, WIDE_YES
   push  ds
   push  es
   push  si
   mov   si, di
   mov   di, dx
-  mov   ax, base
   push  es
   pop   ds
   mov   es, ax
-  cld
+  cld                               ; and the push, pop and mov above keep the comparison
+  jne   bo_word
+  mov   cx, 32
+  db    66h                         ; rep movsd
+bo_word:
   rep   movsw
   mov   di, si
   pop   si
   pop   es
   pop   ds
 else
+  cmp   wide, WIDE_YES
+  jne   bo_word
+  push  ds
+  push  si
+  push  es
+  pop   ds
+  mov   si, di
+  mov   cx, 32
+  cld
+  db    66h, 0F3h, 6Fh              ; rep outsd
+  mov   di, si
+  pop   si
+  pop   ds
+  jmp   short bo_put
 bo_word:
   mov   ax, es:[di]
   out   dx, ax
   add   di, 2
   loop  bo_word
+bo_put:
 endif
   inc   bp
   jmp   short bo_loop
@@ -1696,6 +1950,32 @@ else
 endif
   ; no bus reset: targets keep their state (a DaynaPORT the BlueSCSI has enabled)
   call  chip_reset
+  ; An 8086 always has flag bits 12-15 set, a 286 in real mode always has 12-14 clear.
+  pushf
+  pushf
+  pop   ax
+  and   ah, 0Fh
+  push  ax
+  popf
+  pushf
+  pop   ax
+  and   ah, 0F0h
+  cmp   ah, 0F0h
+  je    in_cpu
+  or    ah, 70h
+  push  ax
+  popf
+  pushf
+  pop   ax
+  test  ah, 70h
+  jz    in_cpu
+ifdef MEMIO
+  mov   wide, WIDE_YES              ; every address of the window is the buffer
+else
+  mov   wide, WIDE_UNTESTED
+endif
+in_cpu:
+  popf
   push  es
   push  bx
 ifdef MEMIO

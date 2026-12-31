@@ -46,10 +46,11 @@ buffers 1, 512 and 2047 bytes off a page, and once through the cache, checking e
 KB/s, the slowest read and how many took over half a second.
 
 ```
-SGTEST <file> [MB] [keep|check]
+SGTEST <file> [MB] [pairs] [keep|check]
 ```
 
-`keep` leaves the file; `check` only reads one left by `keep`, so a restart can come between them.
+`pairs` writes a pattern with `FA 01` every 256 bytes, where a T130B can lose a byte
+([why](../../docs/captures/2026-12-31_lost_byte/README.md)). `keep` leaves the file; `check` only reads one left by `keep`, so a restart can come between them.
 Exit 0 pass, 1 wrong bytes, 2 could not run. Appends to `C:\WINDOWS\TEMP\SGTEST.TXT`. Built as above,
 from `sgtest.c`.
 

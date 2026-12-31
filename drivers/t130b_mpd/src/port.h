@@ -28,6 +28,8 @@
 #undef ScsiPortWritePortUchar
 #undef ScsiPortReadPortBufferUshort
 #undef ScsiPortWritePortBufferUshort
+#undef ScsiPortReadPortBufferUlong
+#undef ScsiPortWritePortBufferUlong
 #undef ScsiPortReadRegisterBufferUchar
 #undef ScsiPortWriteRegisterBufferUchar
 #undef ScsiPortGetDeviceBase
@@ -43,6 +45,10 @@ VOID  ScsiPortReadPortBufferUshort( PUSHORT, PUSHORT, ULONG )
     __asm__( "_ScsiPortReadPortBufferUshort@12" );
 VOID  ScsiPortWritePortBufferUshort( PUSHORT, PUSHORT, ULONG )
     __asm__( "_ScsiPortWritePortBufferUshort@12" );
+VOID  ScsiPortReadPortBufferUlong( PULONG, PULONG, ULONG )
+    __asm__( "_ScsiPortReadPortBufferUlong@12" );
+VOID  ScsiPortWritePortBufferUlong( PULONG, PULONG, ULONG )
+    __asm__( "_ScsiPortWritePortBufferUlong@12" );
 VOID  ScsiPortReadRegisterBufferUchar( PUCHAR, PUCHAR, ULONG )
     __asm__( "_ScsiPortReadRegisterBufferUchar@12" );
 VOID  ScsiPortWriteRegisterBufferUchar( PUCHAR, PUCHAR, ULONG )

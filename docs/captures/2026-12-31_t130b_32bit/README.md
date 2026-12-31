@@ -11,6 +11,6 @@
 - The card answers at `base+6` and `+7` as at `+4`: eight single reads (16-bit) gave the same bytes as one 8-sector read (32-bit); odd starts and lengths right.
 - 86Box answers at `+4` and `+5` only, so a bed cannot test this until its T130B is changed.
 - Part of the gain is the loop: the published driver reads word by word with `in`/`stosw`, the test one uses a string instruction. Not separated.
-- Not tested: writes, Windows, other T130B cards. Test driver not published; the 5160 is back on version 3.
+- Writes and Windows followed the same day, with a fault that is older than this change: [a lost byte](../2026-12-31_lost_byte/README.md).
 - The Yamaha CD-RW (ID 1) did not answer from the first device list on, before any 32-bit read, and is missing in Windows with the published driver too.
   It was there at the start before. Cause not known.

@@ -12,7 +12,7 @@
  *
  * I/O map (T130B, as T130.MPD and Linux's g_NCR5380 use it):
  *   base+0  53C400 control (w) / status (r)     base+1  block counter
- *   base+4  host buffer, read and written as words
+ *   base+4  host buffer, 16 or 32 bits at a time
  *   base+8..base+F  the 53C80 registers
  *
  * T130_MEM builds N53CX.MPD instead, for the cards that put the same chip in a 16 KB memory window
@@ -116,6 +116,7 @@ typedef struct {
     UCHAR   status;
     BOOLEAN overrun;
     BOOLEAN waiting;                    /* disconnected, waiting for reselection */
+    UCHAR   tries;                      /* how often again() may still send it */
     BOOLEAN bell;                       /* parked doorbell READ: waiting for the target's doorbell */
     ULONG   len;                        /* its full length: result() cut it to the empty reply */
 } NEXUS;
@@ -135,15 +136,26 @@ typedef struct {
     ULONG irq;                          /* the level SCSIPORT was given */
     /* Counters, read with the private CDB C7 54 ('T'); see stats(). */
     ULONG n_isr, n_ours, n_rings, n_parks, n_timer, n_timeouts, n_gave_way, n_resel, n_forwards;
+    ULONG n_again;                      /* disk reads sent again because bytes were lost */
     ULONG n_latched;                    /* timer found a ring the interrupt never delivered */
     ULONG dp_bytes[2][2];               /* DaynaPORT data bytes: [out, in][block, PIO] */
+#ifdef T130_MEM
+    ULONG   mid[32];                    /* one block on its way between the card and a request */
+#else
+    UCHAR   wide;                       /* WIDE_*: whether blocks move by 32-bit port accesses */
+    UCHAR   wide_tries;
+    BOOLEAN raw;                        /* wide_test()'s own reads, into its flat buffers */
+    BOOLEAN stuck;                      /* a block transfer did not end with its last block */
+    SCSI_REQUEST_BLOCK wide_srb;
+    ULONG   wide_a[128], wide_b[128];
+#endif
     ULONG n_cmds, n_blocks, n_polls;    /* commands run, 128-byte blocks moved, status reads waiting for them */
     UCHAR stray[4];                     /* BAS, bus, 53C400 at the last call that was not ours */
     UCHAR idle[4];                      /* data, ICR, mode, TCR at the last doorbell timeout */
     ULONG n_held;                       /* timeouts that found a data line or BSY/SEL held */
     UCHAR log[32];                      /* last events, one letter each, oldest first from log_at */
     ULONG log_at;
-#ifdef T130_SPC_SG
+#if defined( T130_SPC_SG ) || !defined( T130_MEM )
     PSCSI_REQUEST_BLOCK own;            /* our REQUEST SENSE while it runs; its buffer is flat */
 #endif
 #ifdef T130_WAITS
@@ -248,11 +260,62 @@ static inline void wr( DEVEXT *d, ULONG r, UCHAR v )
 
 /* One 128-byte block between the 53C400's buffer and a request's data. */
 #ifdef T130_MEM
-#define BLOCK_IN( d, p )    ScsiPortReadRegisterBufferUchar( (PUCHAR)((d)->base + C400_BUF), (PUCHAR)(p), 128 )
-#define BLOCK_OUT( d, p )   ScsiPortWriteRegisterBufferUchar( (PUCHAR)((d)->base + C400_BUF), (PUCHAR)(p), 128 )
+/* By way of memory of ours: Windows 95 has only a bytewise call between a window and an SRB's
+ * data, and bytes cost the bus nearly twice what 32-bit accesses do. The second copy does not
+ * touch the bus. */
+static void block_in( DEVEXT *d, PUCHAR p )
+{
+    const void *from = (const void *)(d->base + C400_BUF);
+    void *to = d->mid;
+    ULONG n = 32;
+
+    __asm__ volatile( "cld; rep movsl" : "+S"( from ), "+D"( to ), "+c"( n ) : : "memory" );
+    ScsiPortReadRegisterBufferUchar( (PUCHAR)d->mid, p, 128 );
+}
+
+static void block_out( DEVEXT *d, PUCHAR p )
+{
+    const void *from = d->mid;
+    void *to = (void *)(d->base + C400_BUF);
+    ULONG n = 32;
+
+    ScsiPortWriteRegisterBufferUchar( (PUCHAR)d->mid, p, 128 );
+    __asm__ volatile( "cld; rep movsl" : "+S"( from ), "+D"( to ), "+c"( n ) : : "memory" );
+}
+#define BLOCK_IN( d, p )    block_in( d, p )
+#define BLOCK_OUT( d, p )   block_out( d, p )
 #else
-#define BLOCK_IN( d, p )    ScsiPortReadPortBufferUshort( (PUSHORT)((d)->base + C400_BUF), (PUSHORT)(p), 64 )
-#define BLOCK_OUT( d, p )   ScsiPortWritePortBufferUshort( (PUSHORT)((d)->base + C400_BUF), (PUSHORT)(p), 64 )
+enum { WIDE_UNTESTED, WIDE_NO, WIDE_TESTING, WIDE_YES };
+
+/* The bus splits a 32-bit access into byte cycles at base+4 to base+7. All four are the buffer on
+ * the T130B, but 86Box answers at the first two only, so wide_test() asks the card. */
+static void block_in( DEVEXT *d, PUCHAR p )
+{
+    ULONG n;
+
+    if( d->raw ) {
+        /* Not an SRB's data: SCSIPORT's buffer calls must not see it. */
+        if( d->wide == WIDE_TESTING ) {
+            n = 32;
+            __asm__ volatile( "cld; rep insl" : "+D"( p ), "+c"( n ) : "d"( d->base + C400_BUF ) : "memory" );
+        } else {
+            n = 64;
+            __asm__ volatile( "cld; rep insw" : "+D"( p ), "+c"( n ) : "d"( d->base + C400_BUF ) : "memory" );
+        }
+    } else if( d->wide == WIDE_YES ) {
+        ScsiPortReadPortBufferUlong( (PULONG)(d->base + C400_BUF), (PULONG)p, 32 );
+    } else {
+        ScsiPortReadPortBufferUshort( (PUSHORT)(d->base + C400_BUF), (PUSHORT)p, 64 );
+    }
+}
+
+static void block_out( DEVEXT *d, PUCHAR p )
+{
+    if( d->wide == WIDE_YES ) ScsiPortWritePortBufferUlong( (PULONG)(d->base + C400_BUF), (PULONG)p, 32 );
+    else ScsiPortWritePortBufferUshort( (PUSHORT)(d->base + C400_BUF), (PUSHORT)p, 64 );
+}
+#define BLOCK_IN( d, p )    block_in( d, p )
+#define BLOCK_OUT( d, p )   block_out( d, p )
 #endif
 
 /* Wait until (register & mask) == want and return the value read, or -1 when time runs out, so
@@ -392,7 +455,20 @@ static ULONG blocks_in( DEVEXT *d, PUCHAR p, ULONG blocks, ULONG us )
         wr( d, C400_CTL, 0 );
     }
     SITE( W_END );
+#ifdef T130_MEM
     wait( d, C400_CTL, CSR_53C80_REG, CSR_53C80_REG, 10000 );
+#else
+    if( !wait( d, C400_CTL, CSR_53C80_REG, CSR_53C80_REG, 10000 ) && d->raw && d->wide == WIDE_TESTING ) {
+        /* The card gave fewer bytes than were read: take the rest, or the target never finishes. */
+        UCHAR junk[128];
+        ULONG i;
+
+        d->stuck = TRUE;
+        d->wide = WIDE_NO;
+        for( i = 0; i < blocks && block_ready( d, 10000 ); ++i ) BLOCK_IN( d, junk );
+        wait( d, C400_CTL, CSR_53C80_REG, CSR_53C80_REG, 10000 );
+    }
+#endif
     wr( d, R_MODE, 0 );
     rd( d, R_RPI );
     return( got * 128 );
@@ -575,6 +651,28 @@ static void hard_reset( DEVEXT *d )
     d->parked = 0;
 }
 
+/* A disk READ that ended with good status but brought less than its blocks hold. A byte lost in the
+ * handshake leaves the last 128-byte block short, and every byte after the loss is one place early:
+ * the data must not be handed over. Blocks of a disk are 512 bytes or a multiple. */
+static BOOLEAN bytes_lost( DEVEXT *d, NEXUS *x )
+{
+    PSCSI_REQUEST_BLOCK srb = x->srb;
+    UCHAR type = d->type[srb->TargetId][srb->Lun];
+    ULONG from = 0, want, blocks;
+
+    if( type != 0 && type != 7 ) return( FALSE );
+    if( srb->Cdb[0] == 0x28 ) blocks = (ULONG)srb->Cdb[7] << 8 | srb->Cdb[8];
+    else if( srb->Cdb[0] == 0x08 ) blocks = srb->Cdb[4] ? srb->Cdb[4] : 256;
+    else return( FALSE );
+#ifdef T130_CUT
+    if( srb == d->cut ) from = d->cut_at;
+#endif
+    want = XFER_END( x ) - from;
+    if( !(want & 511) && (x->done & 511) ) return( TRUE );
+    if( want > blocks * 512 ) want = blocks * 512;
+    return( x->done - from < want );
+}
+
 static UCHAR result( DEVEXT *d, NEXUS *x )
 {
     PSCSI_REQUEST_BLOCK srb = x->srb;
@@ -593,6 +691,7 @@ static UCHAR result( DEVEXT *d, NEXUS *x )
     }
     if( x->status == 0xFF ) return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
     if( x->status != 0x00 ) return( SRB_STATUS_ERROR );
+    if( !x->overrun && bytes_lost( d, x ) ) return( SRB_STATUS_PARITY_ERROR );   /* see again() */
     if( x->done < XFER_END( x ) || x->overrun ) {
         srb->DataTransferLength = x->done;
         return( SRB_STATUS_DATA_OVERRUN );
@@ -932,6 +1031,26 @@ static UCHAR execute( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     return( settle( d, x, s ) );
 }
 
+/* Send a disk READ that lost bytes again. After three times Windows gets the error. */
+static UCHAR again( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, UCHAR s )
+{
+    NEXUS *x = &d->nexus[srb->TargetId][srb->Lun];
+
+    while( s == SRB_STATUS_PARITY_ERROR ) {
+        ++d->n_again;
+        if( !x->tries ) break;
+        --x->tries;
+        s = execute( d, srb );
+    }
+    return( s );
+}
+
+static UCHAR execute_sure( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+{
+    d->nexus[srb->TargetId][srb->Lun].tries = 3;
+    return( again( d, srb, execute( d, srb ) ) );
+}
+
 /* Complete a parked doorbell READ with the empty reply it already holds. */
 static void bell_release( DEVEXT *d, NEXUS *x )
 {
@@ -1024,7 +1143,7 @@ static void reconnect( DEVEXT *d )
     --d->parked;
     x->done = x->saved;                 /* reconnection restores the pointers */
     srb = x->srb;
-    s = settle( d, x, run( d, x, 0 ) );
+    s = again( d, srb, settle( d, x, run( d, x, 0 ) ) );
     if( s != PARKED ) complete( d, srb, s );
 }
 
@@ -1127,7 +1246,7 @@ static UCHAR cut_step( DEVEXT *d )
     /* A disconnected piece would be finished by reconnect(), which completes whole requests. */
     srb->SrbFlags |= SRB_FLAGS_DISABLE_DISCONNECT;
     d->cut_passes = 0;
-    s = execute( d, srb );
+    s = execute_sure( d, srb );
     srb->SrbFlags = flags;
     for( i = 0; i < 4; ++i ) srb->Cdb[2 + i] = d->cut_cdb[i];
     srb->Cdb[7] = d->cut_cnt[0];
@@ -1157,7 +1276,7 @@ static void cut_go( DEVEXT *d )
             cut_begin( d, srb );
             s = cut_step( d );
         } else {
-            s = execute( d, srb );
+            s = execute_sure( d, srb );
             /* Disconnected: the LU stays closed until reconnect() ends the request, or the next
              * one would take over its nexus. */
             if( s == PARKED ) d->reopen = FALSE;
@@ -1196,7 +1315,7 @@ static void resume_held( DEVEXT *d )
     wr( d, C400_CTL, 0 );
     wr( d, R_MODE, 0 );
     rd( d, R_RPI );
-    s = settle( d, x, run( d, x, 0 ) );
+    s = again( d, srb, settle( d, x, run( d, x, 0 ) ) );
     if( s != PARKED && s != HELD ) complete( d, srb, s );
     arm( d );
     if( d->parked || CUT_PENDING( d ) ) bell_tick( d );
@@ -1332,7 +1451,7 @@ static UCHAR forward_write( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 /* Private CDB C7 54: the counters and the chip's state, to any target, never sent on the bus. */
 static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
-    ULONG w[32];
+    ULONG w[34];
     PUCHAR b = (PUCHAR)w;
     int i;
 
@@ -1395,11 +1514,71 @@ static UCHAR stats( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
     w[29] = d->n_cmds;
     w[30] = d->n_blocks;
     w[31] = d->n_polls;
+#ifdef T130_MEM
+    w[32] = 0;
+#else
+    w[32] = d->wide | (ULONG)d->wide_tries << 8;
+#endif
+    w[33] = d->n_again;
     if( srb->DataTransferLength > sizeof( w ) ) srb->DataTransferLength = sizeof( w );
     SRB_PUT( srb, 0, w, srb->DataTransferLength );
     srb->ScsiStatus = 0;
     return( SRB_STATUS_SUCCESS );
 }
+
+#ifndef T130_MEM
+static UCHAR wide_read( DEVEXT *d, PSCSI_REQUEST_BLOCK srb, PULONG to )
+{
+    PSCSI_REQUEST_BLOCK r = &d->wide_srb;
+    PSCSI_REQUEST_BLOCK outer = d->own;
+    int   i;
+    UCHAR s;
+
+    memset( r, 0, sizeof( *r ) );
+    r->Length = sizeof( *r );
+    r->Function = SRB_FUNCTION_EXECUTE_SCSI;
+    r->PathId = srb->PathId;
+    r->TargetId = srb->TargetId;
+    r->Lun = srb->Lun;
+    r->CdbLength = 10;
+    for( i = 0; i < 6; ++i ) r->Cdb[i] = srb->Cdb[i];
+    r->Cdb[8] = 1;
+    r->DataBuffer = to;
+    r->DataTransferLength = 512;
+    r->SrbFlags = SRB_FLAGS_DATA_IN | SRB_FLAGS_DISABLE_DISCONNECT;
+    r->TimeOutValue = 5;
+    d->own = r;
+    d->raw = TRUE;
+    s = execute( d, r );
+    d->raw = FALSE;
+    d->own = outer;
+    return( s );
+}
+
+/* After a disk READ(10) that worked, so that no unit attention is taken from Windows: read its
+ * first sector again with 16-bit accesses and with 32-bit ones, and use those if it is the same.
+ * A sector whose upper halves are all alike proves nothing: the next read is tried instead. */
+static void wide_test( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
+{
+    ULONG blocks = (ULONG)srb->Cdb[7] << 8 | srb->Cdb[8];
+    ULONG i, differ = 0;
+
+    if( d->wide != WIDE_UNTESTED || srb->Cdb[0] != 0x28 || d->type[srb->TargetId][srb->Lun] != 0
+        || !blocks || srb->DataTransferLength != blocks * 512 ) return;
+    if( ++d->wide_tries > 32 ) {
+        d->wide = WIDE_NO;
+        return;
+    }
+    if( wide_read( d, srb, d->wide_a ) != SRB_STATUS_SUCCESS ) return;
+    for( i = 1; i < 128; ++i ) if( (d->wide_a[i] ^ d->wide_a[0]) & 0xFFFF0000 ) ++differ;
+    if( differ < 16 ) return;
+    d->stuck = FALSE;
+    d->wide = WIDE_TESTING;
+    if( wide_read( d, srb, d->wide_b ) != SRB_STATUS_SUCCESS ) d->stuck = TRUE;
+    for( i = 0; i < 128 && d->wide_a[i] == d->wide_b[i]; ++i ) ;
+    d->wide = (i == 128 && !d->stuck) ? WIDE_YES : WIDE_NO;
+}
+#endif
 
 static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
 {
@@ -1462,10 +1641,13 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
 #endif
 #ifdef T130_HOLD
             d->may_hold = TRUE;
-            s = execute( d, srb );
+            s = execute_sure( d, srb );
             d->may_hold = FALSE;
 #else
-            s = execute( d, srb );
+            s = execute_sure( d, srb );
+#endif
+#ifndef T130_MEM
+            if( s == SRB_STATUS_SUCCESS ) wide_test( d, srb );
 #endif
         }
         break;

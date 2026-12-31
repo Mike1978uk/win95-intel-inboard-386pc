@@ -559,10 +559,10 @@ static void run( int argc, char **argv )
     }
 
     if( t130x ) {
-        BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 128, 0 };
+        BYTE c_stats[6] = { 0xC7, 'T', 0, 0, 136, 0 };
         DWORD *w = (DWORD *)&obuf[HDR];
 
-        n = exec( dcb, c_stats, 6, 1, 128, &us );
+        n = exec( dcb, c_stats, 6, 1, 136, &us );
         if( n < 0 ) return;
         status( "T130X counters", us );
         if( w[11] != 0x58303154 ) {
@@ -589,6 +589,12 @@ static void run( int argc, char **argv )
             say( "  DaynaPORT bytes: out %lu block + %lu PIO, in %lu block + %lu PIO\r\n", w[25], w[26], w[27], w[28] );
         if( *(DWORD *)&obuf[4] >= 128 )
             say( "  commands %lu, blocks %lu, status reads waiting for a block %lu\r\n", w[29], w[30], w[31] );
+        if( *(DWORD *)&obuf[4] >= 132 ) {
+            static const char *const wide[4] = { "not tested yet", "16-bit, the card does not take 32", "testing", "32-bit" };
+            say( "  data moves: %s (disk reads used to find out: %lu)\r\n", wide[w[32] & 3], w[32] >> 8 );
+        }
+        if( *(DWORD *)&obuf[4] >= 136 )
+            say( "  disk reads sent again because bytes were lost: %lu\r\n", w[33] );
         return;
     }
 

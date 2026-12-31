@@ -8,7 +8,7 @@ Detail stays in the linked pages.
 | | Current | Later | Open |
 |---|---|---|---|
 | Start | 62 | 34 | 96 |
-| End | 62 | 34 | 96 |
+| End | 63 | 34 | 97 |
 
 **Closed:**
 
@@ -18,6 +18,8 @@ Detail stays in the linked pages.
 **Added:**
 
 - Published drivers: missing fixes, and one run each in standard 86Box (from the retro).
+- A byte lost while reading the BlueSCSI through the T130B: find the cause.
+
 - 32-bit transfers in our SCSI drivers.
 
 **Delivered:**
@@ -31,4 +33,6 @@ Detail stays in the linked pages.
 - Downloads: `T130B.ZIP` replaced, so its count starts again at 0 (it was 5).
 - [Retro](retrospective_2026_12_31.md).
 - T130B card proved to take 32-bit reads: 445 to 586 KB/s in DOS. Test only, not published.
+- T130B drivers again: DOS version 4, Windows version 9. 32-bit moves (DOS reads 445 to 581 KB/s, writes 434 to 559), and a [lost byte](captures/2026-12-31_lost_byte/README.md)
+  is noticed and read again; the older DOS version could hand it over as good. `T130B.ZIP` replaced at 2 downloads, so its count starts again.
 - 61 old test folders deleted, 24.9 GB freed.

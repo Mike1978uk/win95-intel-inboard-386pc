@@ -1,0 +1,53 @@
+===== l_c drivers/t130b_mpd/build_lose_burst/T130X.MPD 0
+-- WS.TXT
+START 
+
+-- DN.TXT
+3 devices from IOS:
+  DCB C0FE0850 bus 1 ID 0 LUN 0 type 00  XT-IDE  86B_HD00        
+  DCB C0FE3264 bus 1 ID 3 LUN 0 type 00  IOMEGA  ZIP 100         
+  DCB C0FE3CF4 bus 1 ID 6 LUN 0 type 00  86Box   86B_HD01        
+using DCB C0FE3CF4
+T130X counters: IOR 0 SRB 01 SCSI 00 xfer 136, 536 us, sense 00/00/00
+  IRQ 3: handler 0, ours 0, reselections 0, doorbells 0
+  READs parked 0, timer 0, timed out 0, gave way to a send 0, parked now 0, sends forwarded 0
+  BAS 08 bus 01 53C400 C4 armed 0
+  rings found latched by the timer 0; last stray call: BAS 00 bus 00 53C400 00 armed 0
+  events, oldest first: ................................
+  at the last timeout: data 00 ICR 00 mode 00 TCR 00; timeouts with the bus held 0
+  DaynaPORT bytes: out 0 block + 0 PIO, in 0 block + 0 PIO
+  commands 3416, blocks 222576, status reads waiting for a block 2094415
+  data moves: 32-bit (disk reads used to find out: 2)
+  disk reads sent again because bytes were lost: 99
+
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST E:\SG.TMP, 4 MB
+  written in 64 KB pieces: 1420 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads,  986 KB/s, worst 222 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 1543 KB/s, worst 210 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 1543 KB/s, worst 210 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 1428 KB/s, worst 233 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 2139 KB/s, worst 55 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 1372 KB/s, worst 210 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST F:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST G:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST H:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST I:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST J:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST K:\SG.TMP, 4 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[000002F7] Initing t130.mpd
+[00000307] Init Success t130.mpd

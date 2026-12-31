@@ -100,7 +100,8 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **Trantor T130 with our T130B drivers (12-30)** *local* - its manual says I/O ports at one of four addresses, like the T130B; 86Box models it in memory. Look for a tester, then tell 86Box. -> docs/research_53c400_memory_cards_2026_12_30.md
 - [ ] **Look for replies and testers (owner, 12-30)** *local* - each session: `python tools/watch_downloads.py`, then the pages. `WD33X.MPD` reported to Microsoft as a false alarm 12-31: tell Vortex286 their answer. -> docs/replies_to_check.md
 - [ ] **All our SCSI drivers side by side (owner, 12-30)** *local* - one table of cards and what each can do, each driver at the best its card allows; then a skill for the next one. Next cards: -> docs/research_isa_scsi_cards_2026_12_30.md
-- [ ] **32-bit transfers in our SCSI drivers** *local* - the T130B card takes them: DOS reads 445 to 586 KB/s (12-31). Next: Windows driver reads, then writes, DOS driver, then the Rancho group, which still moves bytes. -> docs/wide_transfers_scsi_2026_12_31.md
+- [ ] **A byte lost while reading the BlueSCSI through the T130B (12-31)** *local* - always `01` after `FA`, about 1 read in 100 of a pattern full of them, 16-bit too. Drivers now notice and read again. Find the cause: BlueSCSI's ACK sampling first, then cable and termination; other drives; other cards. -> docs/captures/2026-12-31_lost_byte/README.md
+- [ ] **32-bit transfers in our SCSI drivers** *local* - T130B: Windows and DOS drivers built and running on the 5160 and published (12-31). Next: the Rancho group (DOS passes on beds, Windows not run); then the WD33C93 and TMC DOS drivers; 86Box's T130B needs `+6`/`+7`. -> docs/wide_transfers_scsi_2026_12_31.md
 - [ ] **Published drivers: missing fixes, and one run each in standard 86Box (12-31 retro)** *local* - list drivers that share code with a newer one and what each lacks; T130X version 8 under Windows included. Test beds: clear old logs, check SCSI IDs first. -> docs/retrospective_2026_12_31.md
 - [ ] **Two more 86Box requests: T130B and Mach8 (owner, 12-29)** *local* - Mach8: the third fix does not match the card with LINEDRAW_OPT 00h; find why. T130B: Windows 95 and the remaining gates; then offer 86Box's storage page a link to ours (features/storage-drivers.md). -> docs/draft_86box_two_prs_2026_12_29.md
 - [ ] **T130B BIOS on a plain 8088 XT (12-29)** *local* - in 86Box it hangs at the first write to the SCSI disk, with and without our change. -> docs/captures/2026-12-29_inboard_bed_floppy/
@@ -157,7 +158,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Disks and floppy
 
-- [ ] **#57 xtide_mpd (was #52)** *bed* - retry and soft reset, media-change counter, real sense, wedged-drive recovery (X4(E)), review finding 1. -> docs/captures/2026-12-21_xtide_read_cost/README.md
+- [ ] **#57 xtide_mpd (was #52)** *bed* - retry and soft reset, media-change counter, real sense, wedged-drive recovery (X4(E)), review finding 1. **Speed (owner, 12-31: the boot drive serves the whole machine):** measure SET MULTIPLE mode, not used today. -> docs/captures/2026-12-21_xtide_read_cost/README.md
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built; owner 12-20: a bed session later.
 - [ ] **Defrag of Zip, Jaz and MO disks (owner, 12-28)** *local* - they have moving heads, so it may help; CF does not need it. -> docs/captures/2026-12-29_cf_writes/README.md
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF. Owner 12-20: keep (FAT32 or alternatives; CH376 leads in docs/resources_and_sources.md, dfmcwhir repos).

@@ -5,7 +5,7 @@ per instruction, whatever its width. Needs a 386: the drivers for 8088 machines 
 
 | Driver | Moves now | Could it be wider |
 |---|---|---|
-| `T130X.MPD`, `T130ASPI.SYS` (T130B, ports) | words, at `base+4` and `+5` | **yes: the card takes dword reads, 445 to 586 KB/s in DOS** ([test](captures/2026-12-31_t130b_32bit/README.md)). Windows 95 exports `ScsiPortReadPortBufferUlong` |
+| `T130X.MPD`, `T130ASPI.SYS` (T130B, ports) | words, at `base+4` and `+5` | **done 12-31**, both ways, versions 9 and 4: DOS 445 to 581 KB/s read, 434 to 559 written; Windows reads 250-390 to 281-448 ([test](captures/2026-12-31_lost_byte/README.md)) |
 | `N53CX.MPD` (Rancho, Longshine, Corel) | **bytes** (`ScsiPortReadRegisterBufferUchar`) | yes on paper: all 128 addresses of the window are the buffer. Windows 95 exports no wider call for memory, so do it as `TMCX.MPD` does |
 | `N53CASPI.SYS` (same cards, DOS) | words | dwords on a 386 |
 | `TMCX.MPD` (Future Domain, Seagate) | dwords | done |

@@ -1,0 +1,25 @@
+start 4
+driver at 826
+read, mode now 3
+read, mode now 3
+read, mode now 3
+disk 5, 4194432 blocks, mode byte at 0043 is 3
+round 0
+round 1
+round 2
+round 3
+round 40
+round 80
+round 120
+round 160
+round 200
+round 240
+round 280
+round 320
+round 360
+reads the driver sent again itself: 18
+write 16, read 16: 0 wrong, 0 reported as errors, of 100
+write 32, read 16: 0 wrong, 0 reported as errors, of 100
+write 16, read 32: 0 wrong, 0 reported as errors, of 100
+write 32, read 32: 0 wrong, 0 reported as errors, of 100
+FINISHED

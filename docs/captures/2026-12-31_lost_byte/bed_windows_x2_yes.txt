@@ -1,0 +1,38 @@
+===== w_yes drivers/t130b_mpd/build_wide/T130X.MPD 0
+-- WS.TXT
+START 
+
+-- DN.TXT
+cannot open \\.\DAYNAIOS, error 2 (is DAYNAIOS.VXD in IOSUBSYS?)
+
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST E:\SG.TMP, 4 MB
+  written in 64 KB pieces: 1345 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads, 1232 KB/s, worst 209 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 1644 KB/s, worst 45 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 1447 KB/s, worst 316 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 1451 KB/s, worst 372 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 2177 KB/s, worst 34 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 1484 KB/s, worst 47 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST F:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST G:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST H:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST I:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST J:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST K:\SG.TMP, 4 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[000002F6] Initing t130.mpd
+[00000305] Init Success t130.mpd

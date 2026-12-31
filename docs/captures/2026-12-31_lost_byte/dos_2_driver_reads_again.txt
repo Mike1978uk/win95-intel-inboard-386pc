@@ -1,0 +1,24 @@
+start 4
+driver at 826
+read, mode now 3
+read, mode now 3
+read, mode now 3
+disk 5, 4194432 blocks, mode byte at 0043 is 3
+round 0
+round 1
+round 2
+round 3
+round 40
+command 28 mode 0: status 04 12 00 sense 0/00
+56: write 16 bits, read 16 bits, block 4193920: differs
+    first read : 6088 bytes differ, 26679 to 32767, in 48 pieces of 128
+      want D0 D7 DE E5 EC F3 FA 01 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2 A9
+      got  D0 D7 DE E5 EC F3 FA 08 0F 16 1D 24 2B 32 39 40 47 4E 55 5C 63 6A 71 78 7F 86 8D 94 9B A2 A9 B0
+    again, 16  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+    again, 32  : 0 bytes differ, 0 to 0, in 0 pieces of 128
+reads the driver sent again itself: 5
+write 16, read 16: 1 wrong of 15
+write 32, read 16: 0 wrong of 15
+write 16, read 32: 0 wrong of 15
+write 32, read 32: 0 wrong of 15
+STOPPED
