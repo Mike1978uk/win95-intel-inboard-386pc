@@ -17,7 +17,7 @@ Which cards:
 - XT-IDE Rev 1, or Rev 2/3/4 set to "XTIDE rev1" in the XTIDE Universal BIOS: tested in 86Box only
 - XT-IDE Rev 2/3/4 in the default "Hi-Speed" setting: not supported
 
-Known limit: the processor moves the data, so a 64 KB request keeps it busy for about 80 ms on my machine. With a BlueSCSI network adapter the network slows down while the disk is busy; I have not measured it with an ordinary network card.
+Known limit: the processor moves the data, so a 64 KB request keeps it busy for about 140 ms on my machine. With a BlueSCSI network adapter the network slows down while the disk is busy; I have not measured it with an ordinary network card.
 
 Back up the disk first. I would like to hear from anyone with a real XT-IDE card, that is the part I can't test.
 
