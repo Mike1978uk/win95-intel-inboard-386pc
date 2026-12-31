@@ -79,6 +79,17 @@ Run later the same day:
 
 This is a repeatable lost reply, but on another driver than the one in the crash.
 
+**Fixed in source, 86Box only.** The driver now refuses as a disk does: CHECK CONDITION, "illegal request", with the reason (20h unknown
+command, 24h bad field) in the sense data. Same bed, same steps, `WRTEST` on the T130B's disk and then the unknown command:
+
+| `XTIDEMP.MPD` | Start | Answered |
+|---|---|---|
+| published, md5 `de0af89a` | 436 | 0 of 4 |
+| test build, md5 `5fb86f81`, same flags | 437 | 4 of 4, status 04 |
+
+(3 of 3 as well at start 435.) With the test build `SGTEST` 1 MB `pairs` passes with no wrong bytes, and Windows restarts from the Start menu.
+Why the old refusal gets lost is not known. **Not published:** it has to start the 5160 from its own disk first, with the old driver ready to go back.
+
 ## Not explained
 
 Why one reply took more than 5 seconds. The new `TBGET` prints the time if it happens again.

@@ -258,7 +258,7 @@ else
 endif
 	mov	hwInit.NeedPhysicalAddresses, FALSE
 	mov	hwInit.TaggedQueuing, FALSE
-	mov	hwInit.AutoRequestSense, FALSE
+	mov	hwInit.AutoRequestSense, TRUE
 	mov	hwInit.MultipleRequestPerLu, FALSE
 	mov	hwInit.ReceiveEvent, FALSE
 
@@ -434,7 +434,7 @@ else
 endif
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.NeedPhysicalAddresses, FALSE
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.TaggedQueuing, FALSE
-	mov	[esi].PORT_CONFIGURATION_INFORMATION.AutoRequestSense, FALSE
+	mov	[esi].PORT_CONFIGURATION_INFORMATION.AutoRequestSense, TRUE
 	mov	[esi].PORT_CONFIGURATION_INFORMATION.MultipleRequestPerLu, FALSE
 
 ;  RealModeInitialized - the one genuinely open field.
@@ -778,7 +778,8 @@ endif
 	cmp	al, SCSIOP_MODE_SELECT6
 	je	xsi_ok
 
-	jmp	xsi_badreq
+	mov	cl, 20h			; invalid command operation code
+	jmp	xsi_refuse
 
 ;----------------------------------------------------------------------------
 ;  READ(10) / WRITE(10). CDB is big-endian: LBA at [2..5], block count at
@@ -1037,7 +1038,27 @@ xsi_noselect:
 	mov	al, SRB_STATUS_SELECTION_TIMEOUT
 	jmp	xsi_complete
 xsi_badreq:
-	mov	al, SRB_STATUS_INVALID_REQUEST
+	mov	cl, 24h			; invalid field in CDB
+
+;  Refuse the way a disk does, CHECK CONDITION with sense (CL = ASC). With
+;  SRB_STATUS_INVALID_REQUEST and no sense, a program's ASPI command can stay
+;  pending for ever.
+xsi_refuse:
+	mov	[ebx].SCSI_REQUEST_BLOCK.DataTransferLength, 0
+	mov	[ebx].SCSI_REQUEST_BLOCK.ScsiStatus, 2
+	mov	al, SRB_STATUS_ERROR
+	mov	edi, [ebx].SCSI_REQUEST_BLOCK.SenseInfoBuffer
+	or	edi, edi
+	jz	xsi_complete
+	cmp	[ebx].SCSI_REQUEST_BLOCK.SenseInfoBufferLength, 14
+	jb	xsi_complete
+	mov	dword ptr [edi], 00050070h	; fixed format, ILLEGAL REQUEST
+	mov	dword ptr [edi+4], 06000000h	; six more bytes
+	mov	dword ptr [edi+8], 0
+	mov	byte ptr [edi+12], cl
+	mov	byte ptr [edi+13], 0
+	mov	[ebx].SCSI_REQUEST_BLOCK.SenseInfoBufferLength, 14
+	mov	al, SRB_STATUS_ERROR OR SRB_STATUS_AUTOSENSE_VALID
 	jmp	xsi_complete
 xsi_badfunc:
 	mov	al, SRB_STATUS_BAD_FUNCTION
