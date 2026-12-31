@@ -1334,6 +1334,8 @@ static int m8_fb16_flat( WORD c )
     return( last_i );
 }
 
+static int __far m8_fb16_two( WORD c, BYTE *fg, BYTE *bg, const BYTE **pat );
+
 /* The spans of a scanline list, filled by the engine, forgotten piece by piece; with `fine`, a
  * fine piece a span cuts at either end first goes out whole from RAM, as m8_fb16_send_edges.
  * Pieces in the list's box that no span touches keep their marks. */
@@ -1381,10 +1383,11 @@ static void m8_fb16_spans_done( WORD wStyle, WORD wCount, const short FAR *w, in
     }
 }
 
-/* A scanline list already drawn in RAM. In one colour the palette holds exactly it goes as engine
- * spans, which cost a few writes a row where its box as pixels costs a word per two pixels.
- * RAM is what decides: a pattern or a mix over mixed pixels is not one colour, so it is sent. */
-static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPRECT clip )
+/* A scanline list already drawn in RAM. In one colour the palette holds exactly, or dithers from
+ * two of its colours, it goes as engine spans, which cost a few writes a row where its box as
+ * pixels costs a word per two pixels. RAM is what decides: a pattern or a mix over mixed pixels is not one colour, so it is sent; with
+ * `open`, an access is open and its box is marked instead, as each call may be a single row. */
+static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPRECT clip, int open )
 {
     M8_FB16_RECT    box;
     const short FAR *xs;
@@ -1399,6 +1402,9 @@ static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPR
     int             one = 1;
     int             any = 0;
     int             ix;
+    BYTE            fg = 0;
+    BYTE            bg = 0;
+    const BYTE      *pat = NULL;
     WORD            c = 0;
     int             cl = clip != NULL ? clip->left : 0;
     int             ct = clip != NULL ? clip->top : 0;
@@ -1458,19 +1464,32 @@ static void m8_fb16_scan_sent( WORD wStyle, WORD wCount, const short FAR *w, LPR
     }
     /* USER fills the desktop's update region as scanlines: in the magic colour it is painted, and
      * the box's corner need not be in the region, so the flush's one-pixel check would miss it. */
+    ix = -1;
+    if( one && !m8_ov_hits( box.l, box.t, box.r, box.b ) ) {
+        ix = m8_fb16_flat( c );
+        if( ix < 0 && m8_fb16_two( c, &fg, &bg, &pat ) ) {
+            ix = fg;
+        }
+    }
     if( m8_bg_on && c == M8_BG_MAGIC ) {
         m8_bg_paint( box.l, box.t, box.r, box.b );
-        m8_fb16_flush( &box );
-        return;
+        ix = -1;
     }
-    ix = one ? m8_fb16_flat( c ) : -1;
     if( ix < 0 ) {
-        m8_fb16_flush( &box );
+        if( open ) {
+            m8_fb16_add( &box );
+        } else {
+            m8_fb16_flush( &box );
+        }
         return;
     }
     m8_cur_lift( box.l, box.t, box.r, box.b );
-    m8_hw_fill_begin( (BYTE)ix, M8_MIX_SRC_FRGD | M8_MIX_REPLACE );
-    m8_hw_scan_spans( wStyle == OS_POLYSCANLINE, wCount, w, cl, ct, cr, cb, NULL );
+    if( pat != NULL ) {
+        m8_hw_pattern_begin( fg, bg, M8_MIX_REPLACE, M8_MIX_REPLACE );
+    } else {
+        m8_hw_fill_begin( (BYTE)ix, M8_MIX_SRC_FRGD | M8_MIX_REPLACE );
+    }
+    m8_hw_scan_spans( wStyle == OS_POLYSCANLINE, wCount, w, cl, ct, cr, cb, pat );
     m8_leave();
     m8_fb16_spans_done( wStyle, wCount, w, cl, ct, cr, cb,
                         m8_fb16_any_fine( box.l, box.t, box.r, box.b ) );
@@ -1549,16 +1568,20 @@ WORD m8_fb16_output( LPPDEVICE lpDestDev, WORD wStyle, WORD wCount, LPPOINT lpPo
         rc = DIB_Output( lpDestDev, wStyle, wCount, lpPoints, lpPPen, lpPBrush, lpDrawMode,
                          lpClipRect );
         m8_fb16_lim_on = 0;
-        m8_fb16_scan_sent( wStyle, wCount, (const short FAR *)lpPoints, lpClipRect );
+        m8_fb16_scan_sent( wStyle, wCount, (const short FAR *)lpPoints, lpClipRect, 0 );
         return( rc );
     }
     if( (wStyle == OS_SCANLINES || wStyle == OS_POLYSCANLINE) && lpPoints != NULL &&
         wCount >= 1 && m8_fb16_depth > 0 && (LPVOID)lpDestDev == (LPVOID)m8_fb16_dev ) {
         /* Inside GDI's BEGINNSCAN/ENDNSCAN bracket the access is opened once, for the whole
-         * device, and the scanline calls open none: their spans are marked here instead. */
+         * device, and the scanline calls open none: their spans go, or are marked, here. */
         rc = DIB_Output( lpDestDev, wStyle, wCount, lpPoints, lpPPen, lpPBrush, lpDrawMode,
                          lpClipRect );
-        m8_fb16_scan_mark( wStyle, wCount, (const short FAR *)lpPoints );
+        if( m8_fb16_sel == m8_fb16_msel ) {
+            m8_fb16_scan_sent( wStyle, wCount, (const short FAR *)lpPoints, lpClipRect, 1 );
+        } else {
+            m8_fb16_scan_mark( wStyle, wCount, (const short FAR *)lpPoints );
+        }
         return( rc );
     }
     if( wStyle == OS_POLYLINE && lpPoints != NULL && wCount >= 2 && m8_fb16_depth == 0 &&
@@ -1814,6 +1837,20 @@ static void __far m8_fb16_out_far( int y, int l, int r )
     m8_fb16_row( m8_fb16_bgrow, y, l, r );
     m8_hw_write_rect( l, y, r - l, 1, m8_fb16_bgrow, (WORD)(r - l) );
 }
+static void __far m8_fb16_conv_far( BYTE FAR *dst, int y, int l, int n ) { m8_fb16_conv( dst, y, l, n ); }
+
+/* A row search only reads, but the DIB Engine opens the whole row for it: with nothing to mark,
+ * a flood fill does not send every row it looks at. */
+WORD __far m8_fb16_scanlr( LPPDEVICE lpDestDev, WORD X, WORD Y, DWORD dwPhysColor, WORD wStyle )
+{
+    WORD    rc;
+
+    m8_fb16_lim.l = m8_fb16_lim.r = 0;
+    m8_fb16_lim_on = 1;
+    rc = DIB_ScanLR( lpDestDev, X, Y, dwPhysColor, wStyle );
+    m8_fb16_lim_on = 0;
+    return( rc );
+}
 static void __far m8_fb16_rowdiff_far( void ) { M8_FB16_ROWDIFF( FP_OFF( &m8_fb16_rd ) ); }
 static void __far m8_fb16_row_far( BYTE FAR *dst, int y, int l, int r ) { m8_fb16_row( dst, y, l, r ); }
 static void __far m8_fb16_write_far( int x, int y, int w, int h, const BYTE FAR *src, WORD pitch )
@@ -1822,6 +1859,53 @@ static void __far m8_fb16_write_far( int x, int y, int w, int h, const BYTE FAR 
 }
 
 #pragma code_seg ( "M8DD_TEXT", "CODE" )
+
+/* The two index colours c dithers to, as the engine's 8x8 pattern (a set bit is *fg, bit 7 at x & 7
+ * = 0), or 0 when it takes more: a grey lies between two steps of the ramp. The last answer is kept. */
+static int __far m8_fb16_two( WORD c, BYTE *fg, BYTE *bg, const BYTE **pat )
+{
+    static WORD last_c;
+    static int  last_ok = -1;
+    static BYTE ix[2];
+    static BYTE bits[8];
+    BYTE        px[4];
+    int         n = 1;
+    int         y;
+    int         k;
+
+    if( last_ok < 0 || c != last_c ) {
+        last_c = c;
+        last_ok = 1;
+        for( k = 0; k < 4; ++k ) {
+            m8_fb16_src[k] = c;
+        }
+        for( y = 0; y < 4; ++y ) {
+            m8_fb16_conv_far( (BYTE FAR *)px, y, 0, 4 );
+            if( y == 0 ) {
+                ix[0] = ix[1] = px[0];
+            }
+            bits[y] = 0;
+            for( k = 0; k < 4; ++k ) {
+                if( px[k] == ix[0] ) {
+                    continue;
+                }
+                if( n == 1 ) {
+                    ix[1] = px[k];
+                    n = 2;
+                } else if( px[k] != ix[1] ) {
+                    last_ok = 0;
+                }
+                bits[y] |= 0x88 >> k;
+            }
+            bits[y + 4] = bits[y];
+        }
+    }
+    *bg = ix[0];
+    *fg = ix[1];
+    *pat = bits;
+    return( last_ok );
+}
+
 /* The same row a pixel at a time in C: FB16CHK's reference, so the check
  * does not trust the routine it checks. */
 static void m8_fb16_row_ref( BYTE FAR *dst, int y, int l, int r )

@@ -1,7 +1,7 @@
 /* M8X4.EXE - screen-to-screen copies at offsets that are not a multiple of 4, under the 16 bpp
  * mode (fb16.c, worklist X4): how many pixels each copy sends over the bus, from the driver's
  * counters (ExtEscape 0x4D3A). Flat colours (Win95's own) should go as engine copies, 0 pixels
- * sent; a gradient must still be sent. Run FB16CHK afterwards: 0 differ means the copies are exact.
+ * sent; a gradient must still be sent. The last line compares the card with RAM: 0 differ = exact.
  *
  *   M8X4 [label]     appends to C:\M8X4.TXT
  *
@@ -92,6 +92,21 @@ static void gradient( int x, int y )
     }
 }
 
+/* The card against the frame buffer (escape 4D3Bh, as FB16CHK), here because the repaint at the
+ * end would hide a wrong shape from a check made afterwards. */
+static void check( const char *what )
+{
+    DWORD   o[6];
+
+    memset( o, 0, sizeof( o ) );
+    GdiFlush();
+    if( ExtEscape( dc, 0x4D3B, 0, NULL, sizeof( o ), (LPSTR)o ) <= 0 ) {
+        fprintf( out, "%-22s check failed\n", what );
+        return;
+    }
+    fprintf( out, "%-22s %lu differ in %lu,%lu - %lu,%lu\n", what, o[0], o[1], o[2], o[3], o[4] );
+}
+
 int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show_ )
 {
     static const int    off[][2] = { { 1, 0 }, { 3, 1 }, { 5, 7 }, { 2, 2 }, { 4, 4 } };
@@ -154,6 +169,7 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show_ )
     show( "fill  after refine" );
     {
         static const POINT  tri[3] = { { 481, 23 }, { 661, 41 }, { 531, 143 } };
+        static const POINT  tri2[3] = { { 499, 31 }, { 633, 45 }, { 537, 121 } };
         HBRUSH  br = CreateSolidBrush( RGB( 192, 192, 192 ) );
         HGDIOBJ op = SelectObject( dc, GetStockObject( NULL_PEN ) );
         HGDIOBJ ob = SelectObject( dc, br );
@@ -164,10 +180,39 @@ int PASCAL WinMain( HINSTANCE inst, HINSTANCE prev, LPSTR cmd, int show_ )
         mark();
         Ellipse( dc, 483, 151, 663, 241 );
         show( "ellipse odd edges" );
-        SelectObject( dc, ob );
+        /* One channel between two levels: dithered from two colours. */
+        DeleteObject( SelectObject( dc, CreateSolidBrush( RGB( 96, 0, 0 ) ) ) );
+        mark();
+        Polygon( dc, tri2, 3 );
+        show( "polygon two colours" );
+        DeleteObject( SelectObject( dc, CreateSolidBrush( RGB( 255, 255, 225 ) ) ) );
+        mark();
+        Ellipse( dc, 501, 161, 647, 229 );
+        show( "ellipse two colours" );
+        /* Three channels between levels: more than two colours, so sent as pixels. */
+        DeleteObject( SelectObject( dc, CreateSolidBrush( RGB( 90, 150, 220 ) ) ) );
+        mark();
+        Ellipse( dc, 521, 171, 627, 219 );
+        show( "ellipse many colours" );
+        DeleteObject( SelectObject( dc, ob ) );
         SelectObject( dc, op );
+    }
+    /* GDI finds a flood fill's edges with ScanLR, which only reads: the pixels sent should be
+     * those of the 160x160 area filled, not of the rows read. */
+    {
+        HBRUSH  br = CreateSolidBrush( RGB( 192, 192, 192 ) );
+        HGDIOBJ ob;
+
+        fill( 480, 380, 700, 580, RGB( 0, 0, 0 ) );
+        fill( 500, 400, 660, 560, RGB( 255, 255, 255 ) );
+        ob = SelectObject( dc, br );
+        mark();
+        ExtFloodFill( dc, 580, 480, RGB( 255, 255, 255 ), FLOODFILLSURFACE );
+        show( "flood 160x160" );
+        SelectObject( dc, ob );
         DeleteObject( br );
     }
+    check( "before the repaint" );
     ReleaseDC( NULL, dc );
     /* It drew on the screen DC behind Windows' back: every window and the desktop repaint. */
     InvalidateRect( NULL, NULL, TRUE );

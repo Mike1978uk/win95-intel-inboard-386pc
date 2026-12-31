@@ -3627,6 +3627,9 @@ WORD WINAPI __loadds ScanLR( LPPDEVICE lpDestDev, WORD X, WORD Y, DWORD dwPhysCo
     }
     m8_px_touch_dest( lpDestDev, M8_PX_WHY_ENTRY );
     if( !m8_is_screen( lpDestDev ) ) {
+        if( m8_fb16 ) {
+            return( m8_fb16_scanlr( lpDestDev, X, Y, dwPhysColor, wStyle ) );
+        }
         return( DIB_ScanLR( lpDestDev, X, Y, dwPhysColor, wStyle ) );
     }
     if( m8_screen == NULL ) {

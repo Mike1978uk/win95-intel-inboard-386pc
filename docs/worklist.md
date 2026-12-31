@@ -22,7 +22,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Mach8 / 8514 half
 
-- [ ] **#49 Driver order** *bed* - left: device bitmaps, colour brushes, engine polygon fill, colour compare in ordinary Windows drawing. -> docs/mach8_driver_design.md
+- [ ] **#49 Driver order** *bed* - shapes about 2x and flood fill 5x at 16 bpp done 12-31 ([record](captures/2026-12-31_mach8_spans/README.md)); left: device bitmaps, colour brushes, engine polygon fill, colour compare in ordinary Windows drawing. -> docs/mach8_driver_design.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** *card trip* (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor. Same trip: the X49 640x400 letterbox look (86Box ignores V_DISP 400).
 - [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43, owner: next session) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
 

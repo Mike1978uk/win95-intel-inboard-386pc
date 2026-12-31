@@ -45,8 +45,8 @@ Notes:
 
 | File | What it is | MD5 |
 |---|---|---|
-| `M8DISP.DRV` | the display driver (16-bit); the 5160 runs this file as `M8X61.DRV` | `7CA460F7CFB1076CFFD5EC956A6F6291` |
-| `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `69DB1657BDA13D5879DC7F1DE86CC812` |
+| `M8DISP.DRV` | the display driver (16-bit); the 5160 runs this file as `M8X64.DRV` | `EE30221E7C67D7670065EC97E8DE2940` |
+| `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `1A05656E504147E820AD7A6A5D8106C0` |
 | `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither, only while nothing else runs | `1BE1269564B028114728C7E9232BB2E8` |
 | `M8FINE.VXD` | goes with `M8FINE.EXE`: the driver wakes it through this, so it does not ask on a timer | `A7A5BED7FF62C0CA9A34244798CD0F9B` |
 | `BGPAINT.REG` | sets the desktop colour to magenta (RGB 255 0 255) for the current user | |
@@ -54,15 +54,14 @@ Notes:
 | `ATIM8.REG` | puts ATI's driver back | |
 | `M8D3D.INI` | optional settings for DirectX programs; a template with the defaults, the card's own file is shorter (see below) | `712AC560AE93A9C00521E69955A3943A` |
 
-Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8DISP.DRV`: commit `ec35f820`, on the 5160 since 2026-12-31. It ends the
-blue screen after a change of colour depth ([record](../../docs/captures/2026-12-31_mach8_selectors/README.md)), and polygon and ellipse
-fills at 16 bpp reach the screen ([record](../../docs/captures/2026-12-20_x52_poly_bed/README.md)).
-`M8DD32.DLL`: the same commit builds it, apart from the link time (3 bytes at offset 136).
+Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). Both files on the 5160 since 2026-12-31. New in 16-bit colour: polygons 1.8x,
+ellipses 2.2x and flood fill 5x as fast, with the same pictures ([record](../../docs/captures/2026-12-31_mach8_spans/README.md)).
+The build before it ended the blue screen after a change of colour depth ([record](../../docs/captures/2026-12-31_mach8_selectors/README.md)).
 
 **Correction, 2026-12-31:** this page said the 5160 had run the 2026-12-20 file (`M8X60.DRV`, commit `b7f48466`). It had not: the file was on its
 disk, but Windows kept loading the build before it, `M8X59.DRV`. That file was published without having run there.
 `M8FINE.EXE` and `M8FINE.VXD` are built from `tools/fb16test/M8FINE.C` and `M8FINEV.ASM` (`build_fine.ps1`), in the
-same commit; on the 5160 since 2026-12-20. A rebuild of the EXE differs only in the PE link time (2 bytes at 88h). `M8DD32.DLL` has run on the 5160 since 2026-12-03 (boot 586). Source licence
+same commit; on the 5160 since 2026-12-20. A rebuild of the EXE differs only in the PE link time (2 bytes at 88h). `M8DD32.DLL` has run on the 5160 since 2026-12-03 (boot 586); later builds differ only in the link time. Source licence
 GPL-3.0-or-later ([`COPYING-GPL3.txt`](COPYING-GPL3.txt)); the driver frame is from boxv9x / vmdisp9x, MIT
 ([`LICENSE-MIT.txt`](LICENSE-MIT.txt)).
 
