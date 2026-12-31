@@ -24,7 +24,7 @@ What changes:
 5. On the T130B, a card reset no longer raises an interrupt. Trantor's Windows driver writes 80h to the control register and expects exactly 80h back. Since cc70d1b6b it reads 81h and gives up. That change is needed by the Rancho RT1000B, so the other cards keep it.
 6. The T130B now answers at ports +6 and +7 too, as the real card does, so 32-bit reads and writes work.
 
-1, 3 and 4 also affect the other cards that use it. Only the T130B has been compared with real hardware.
+1, 3 and 4 also affect the other cards that use the same chip. Only the T130B has been compared with real hardware.
 
 Tested in 86Box: Windows 95 with Trantor's driver and with my own, each with the new setting on and off; DOS with Trantor's drivers (disk and CD); the T130B, Longshine and Rancho cards starting from their own BIOS; and DOS on 386 machines with VGA, ET4000AX and Cirrus GD5428 and no SCSI card.
 

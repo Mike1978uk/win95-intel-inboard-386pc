@@ -3,6 +3,21 @@
 One entry per session, newest first: the work list before and after (`python tools/worklist_count.py`), what closed, what was added, what was delivered.
 Detail stays in the linked pages.
 
+## 2026-12-31, evening
+
+Open items: 100 at the start, 97 at the end.
+
+**Closed:** Mach8 blue screen after a colour-depth change; `M8DD32.DLL` from committed source; XT-IDE refused commands.
+
+**Delivered:**
+
+- Mach8 driver at 16-bit colour: shapes about 2x, flood fill 5x, on the 5160 and [published](captures/2026-12-31_mach8_spans/README.md).
+- XT-IDE driver that answers refused commands, and the print monitor that keeps its commands: proved on the 5160, [published](captures/2026-12-31_apix_crash/README.md).
+- Both [86Box requests](captures/2026-12-31_86box_two_requests/README.md) tested on final builds, wording approved, branches pushed; not opened yet. Four measured Mach8 behaviours that upstream had lost are back.
+- Our own 86Box: `version/next` merged (Windows start 137 s before and after), one palette on the Graphics Ultra as on the card.
+
+**Corrected:** our October pattern fix in 86Box read each word the wrong way round; `M8X60` had never been loaded on the 5160.
+
 ## 2026-12-31
 
 | | Current | Later | Open |
