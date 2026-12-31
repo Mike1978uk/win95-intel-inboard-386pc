@@ -1,0 +1,55 @@
+up True boot 822 -> 823 after 146 s
+C:\WINDOWS\TEMP\T130TRY.1 False
+C:\WINDOWS\TEMP\T130TRY.2 True
+ 39 s  cpu   2 %  quiet 9
+ 40 s  cpu   7 %  quiet 10
+
+exit 0
+SGTEST G:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 258 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  252 KB/s, worst 53 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  393 KB/s, worst 220 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  354 KB/s, worst 535 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  372 KB/s, worst 412 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  354 KB/s, worst 303 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  324 KB/s, worst 567 ms, over 0.5 s 1, wrong 0
+  PASS
+
+exit 0
+SGTEST G:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 280 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  251 KB/s, worst 53 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  374 KB/s, worst 493 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  369 KB/s, worst 492 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  384 KB/s, worst 214 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  370 KB/s, worst 92 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  322 KB/s, worst 540 ms, over 0.5 s 1, wrong 0
+  PASS
+
+
+[exited with code 0]
+exit 0
+SGTEST G:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 289 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  251 KB/s, worst 52 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  356 KB/s, worst 536 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  352 KB/s, worst 539 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  367 KB/s, worst 494 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  342 KB/s, worst 302 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  343 KB/s, worst 412 ms, over 0.5 s 0, wrong 0
+  PASS
+
+exit 0
+SGTEST G:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 293 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  253 KB/s, worst 52 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  356 KB/s, worst 539 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  347 KB/s, worst 537 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  372 KB/s, worst 397 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  369 KB/s, worst 105 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  343 KB/s, worst 411 ms, over 0.5 s 0, wrong 0
+  PASS
+
+flag left: False
+
+[exited with code 0]

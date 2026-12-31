@@ -279,7 +279,6 @@ static BOOLEAN wait( DEVEXT *d, ULONG r, UCHAR mask, UCHAR want, ULONG us )
     return( waitv( d, r, mask, want, us ) >= 0 );
 }
 
-#ifdef T130_MEM
 /* Some 86Box versions report the 53C80 as handed back throughout a block transfer, so that flag
  * alone does not say the target stopped: it has only when it leaves the phase set in R_TCR.
  * Called only with the flag set, when the 53C80 registers may be read. */
@@ -287,7 +286,6 @@ static BOOLEAN still_data( DEVEXT *d )
 {
     return( (rd( d, R_BUS ) & 0x5C) == (0x40 | (rd( d, R_TCR ) & 7) << 2) );
 }
-#endif
 
 /* Wait for the host buffer: TRUE when a block is ready, FALSE when the block transfer has
  * stopped (the 53C80 is handed back: the target left the data phase) or time ran out. */
@@ -300,11 +298,7 @@ static BOOLEAN block_ready( DEVEXT *d, ULONG us )
         s = rd( d, C400_CTL );
         ++d->n_polls;
         if( !(s & CSR_HOST_BUF_NOT_RDY) ) { ++d->n_blocks; WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( TRUE ); }
-#ifdef T130_MEM
         if( (s & CSR_53C80_REG) && !still_data( d ) ) { WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( FALSE ); }
-#else
-        if( s & CSR_53C80_REG ) { WNOTE( i + 1, i > 64 ? i - 64 : 0 ); return( FALSE ); }
-#endif
         if( i >= 64 ) ScsiPortStallExecution( 10 );
     }
     WNOTE( i, i > 64 ? i - 64 : 0 );
@@ -742,12 +736,8 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
                 if( d->type[srb->TargetId][srb->Lun] == 3 ) d->dp_bytes[in ? 1 : 0][0] += n;
                 /* Bytes left after the blocks go by PIO: the 53C400 must leave block mode first, or
                  * it keeps feeding the 53C80 from its buffer (T130.MPD's repeated tail bytes). */
-#ifdef T130_MEM
                 /* Whole blocks that follow stay in block mode; some 86Box versions reset the bus too. */
                 if( !in && x->done < len && len - x->done < 128 ) {
-#else
-                if( !in && x->done < len ) {
-#endif
                     wr( d, C400_CTL, CSR_RESET );
                     wr( d, C400_CTL, 0 );
                 }

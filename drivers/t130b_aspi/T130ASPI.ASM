@@ -628,18 +628,10 @@ reset_dev proc near
   mov   ah, BUS_REQ
   mov   al, BUS_REQ
   call  twait
-ifdef MEMIO
   jc    rd_held
-else
-  jc    rd_fail
-endif
   and   al, BUS_PHASE
   cmp   al, PH_MSG_OUT
-ifdef MEMIO
   jne   rd_held
-else
-  jne   rd_fail
-endif
   mov   msg_byte, 0Ch
   mov   cur_icr, ICR_ATN
   mov   p_drop, 1
@@ -650,25 +642,19 @@ endif
   mov   bl, PH_MSG_OUT
   call  pio
   call  wait_free
-ifdef MEMIO
   jc    rd_held
-endif
   call  chip_reset
   pop   bx
   pop   es
   mov   byte ptr es:[bx+SRB_STATUS], SS_COMP
   ret
-ifdef MEMIO
 ; The drive holds the bus: it does not know the message. Nothing else would answer until a bus reset.
 rd_held:
   call  bus_reset
   jmp   short rd_out
-endif
 rd_fail:
   call  chip_reset
-ifdef MEMIO
 rd_out:
-endif
   pop   bx
   pop   es
 rd_bad:
@@ -955,7 +941,6 @@ pio_out:
   ret
 pio endp
 
-ifdef MEMIO
 ; Some 86Box versions report the 53C80 as handed back throughout a block transfer, so that
 ; flag alone does not say the target stopped. CF clear = the target still drives the phase
 ; set in R_TCR. Called only with the flag set, when the 53C80 registers may be read.
@@ -977,7 +962,6 @@ sd_out:
   atreg C400_CTL
   ret
 still_data endp
-endif
 
 ; Wait for the host buffer: CF clear when a block is ready, set when the block transfer
 ; stopped (the target left the data phase) or 2 s ran out.
@@ -993,14 +977,10 @@ br_fast:
   test  al, CSR_HOST_BUF_NOT_RDY
   jz    br_yes
   test  al, CSR_53C80_REG
-ifdef MEMIO
   jz    br_fnext
   call  still_data
   jc    br_no
 br_fnext:
-else
-  jnz   br_no
-endif
   loop  br_fast
   call  pit_read
   mov   di, ax
@@ -1012,14 +992,10 @@ br_slow:
   test  al, CSR_HOST_BUF_NOT_RDY
   jz    br_yes
   test  al, CSR_53C80_REG
-ifdef MEMIO
   jz    br_snext
   call  still_data
   jc    br_no
 br_snext:
-else
-  jnz   br_no
-endif
   call  pit_read
   push  ax
   xchg  ax, di
@@ -1483,17 +1459,13 @@ xe_d_bout:
   ; bytes left after the blocks go by PIO: the 53C400 must leave block mode first, or
   ; it keeps feeding the 53C80 from its buffer
   mov   ax, x_done
-ifdef MEMIO
   ; More whole blocks follow in block mode, and some 86Box versions reset the bus too
   add   ax, 128
   jc    xe_d_bdone
-endif
   cmp   ax, x_len
-ifdef MEMIO
   jbe   xe_d_bdone
   sub   ax, 128
   cmp   ax, x_len
-endif
   jae   xe_d_bdone
   mov   al, CSR_RESET
   outr  C400_CTL

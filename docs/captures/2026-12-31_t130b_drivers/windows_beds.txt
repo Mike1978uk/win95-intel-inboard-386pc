@@ -1,0 +1,164 @@
+===== new3 drivers/t130b_mpd/build_stock/T130X.MPD 0
+-- WS.TXT
+START 
+
+-- WD.TXT
+MISSING
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST E:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST F:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST G:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST H:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST I:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST J:\SG.TMP, 2 MB
+  create failed, 3
+SGTEST K:\SG.TMP, 2 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[000002EE] Initing t130.mpd
+[00000302] Init Success t130.mpd
+===== new4 drivers/t130b_mpd/build_stock/T130X.MPD 0
+-- WS.TXT
+START 
+
+-- WD.TXT
+MISSING
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST E:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST F:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST G:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST H:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST I:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST J:\SG.TMP, 2 MB
+  create failed, 3
+SGTEST K:\SG.TMP, 2 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[000002EE] Initing t130.mpd
+[00000302] Init Success t130.mpd
+===== new5 drivers/t130b_mpd/build_stock/T130X.MPD 0
+-- WS.TXT
+START 
+
+-- WD.TXT
+MISSING
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST E:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST F:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST G:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST H:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST I:\SG.TMP, 2 MB
+  create failed, 21
+SGTEST J:\SG.TMP, 2 MB
+  create failed, 3
+SGTEST K:\SG.TMP, 2 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[000002EE] Initing t130.mpd
+[00000302] Init Success t130.mpd
+===== new6 drivers/t130b_mpd/build_stock/T130X.MPD 0
+-- WS.TXT
+START 
+
+-- WD.TXT
+MISSING
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST E:\SG.TMP, 4 MB
+  written in 64 KB pieces: 1033 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads, 1011 KB/s, worst 36 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 1255 KB/s, worst 93 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 1361 KB/s, worst 71 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 1369 KB/s, worst 74 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 1776 KB/s, worst 21 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 1264 KB/s, worst 74 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST F:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST G:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST H:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST I:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST J:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST K:\SG.TMP, 4 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[000002EE] Initing t130.mpd
+[000002FD] Init Success t130.mpd
+===== same3 drivers/t130b_mpd/build_same/T130X.MPD 0
+-- WS.TXT
+START 
+
+-- WD.TXT
+MISSING
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST E:\SG.TMP, 4 MB
+  written in 64 KB pieces: 1061 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads, 1026 KB/s, worst 99 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 1282 KB/s, worst 99 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 1390 KB/s, worst 70 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 1409 KB/s, worst 70 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 1763 KB/s, worst 36 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 1312 KB/s, worst 70 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST F:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST G:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST H:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST I:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST J:\SG.TMP, 4 MB
+  create failed, 21
+SGTEST K:\SG.TMP, 4 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[000002EE] Initing t130.mpd
+[000002FD] Init Success t130.mpd

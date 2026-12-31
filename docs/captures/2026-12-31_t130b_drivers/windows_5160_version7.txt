@@ -1,0 +1,30 @@
+visit exists False
+C:\DPTEST\T130ASPI.SYS True
+C:\WINDOWS\TEMP\SGTEST.EXE True
+ 32 s  cpu   1 %  quiet 9
+ 33 s  cpu   1 %  quiet 10
+
+exit 0
+SGTEST G:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 287 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  253 KB/s, worst 54 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  358 KB/s, worst 491 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  356 KB/s, worst 541 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  384 KB/s, worst 220 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  371 KB/s, worst 93 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  340 KB/s, worst 530 ms, over 0.5 s 1, wrong 0
+  PASS
+
+exit 0
+SGTEST G:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 287 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  251 KB/s, worst 54 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  382 KB/s, worst 394 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  378 KB/s, worst 405 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  387 KB/s, worst 213 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  341 KB/s, worst 287 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  338 KB/s, worst 490 ms, over 0.5 s 0, wrong 0
+  PASS
+
+
+[exited with code 0]
