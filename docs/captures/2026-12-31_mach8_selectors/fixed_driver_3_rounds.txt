@@ -1,0 +1,43 @@
+  driver 0: selector 3557 limit 303999, next in use: 1 1 0 1 0 1 1 1 1 0 1 1 1 1 1 0
+  driver 1: selector 30B7 limit 63, next in use: 1 1 0 1 1 0 1 1 1 0 1 0 0 1 1 0
+  driver 2: selector 3E27 limit 65535, next in use: 1 1 0 1 1 1 0 1 1 1 0 1 0 0 1 1
+  driver 0: selector 3557 limit 303999, next in use: 1 1 0 1 0 1 1 1 1 0 1 1 1 1 1 0
+  driver 1: selector 30B7 limit 63, next in use: 1 1 0 1 1 0 1 1 1 0 1 0 0 1 1 0
+  driver 2: selector 3E27 limit 65535, next in use: 1 1 0 1 1 1 0 1 1 1 0 1 0 0 1 1
+  driver 0: selector 3557 limit 303999, next in use: 1 1 0 1 0 1 1 1 1 0 1 1 1 1 1 0
+  driver 1: selector 30B7 limit 63, next in use: 1 1 0 1 1 0 1 1 1 0 1 0 0 1 1 0
+  driver 2: selector 3E27 limit 65535, next in use: 1 1 0 1 1 1 0 1 1 1 0 1 0 0 1 1
+drawn 3 times
+  driver 0: selector 3557 now free, 0 after it gone
+  driver 1: selector 30B7 now free, 0 after it gone
+  driver 2: selector 3E27 now free, 0 after it gone
+round 1: program 14815, depth 16, seen changed 16 times, now 16, 0 selectors lost
+  driver 0: selector 58B7 limit 303999, next in use: 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0
+  driver 1: selector 5827 limit 63, next in use: 1 1 0 1 1 0 1 1 1 1 1 1 1 1 1 1
+  driver 2: selector 4B6F limit 65535, next in use: 1 0 1 1 1 1 1 1 0 1 0 1 1 1 1 1
+  driver 0: selector 58B7 limit 303999, next in use: 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0
+  driver 1: selector 5827 limit 63, next in use: 1 1 0 1 1 0 1 1 1 1 1 1 1 1 1 1
+  driver 2: selector 4B6F limit 65535, next in use: 1 0 1 1 1 1 1 1 0 1 0 1 1 1 1 1
+  driver 0: selector 58B7 limit 303999, next in use: 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0
+  driver 1: selector 5827 limit 63, next in use: 1 1 0 1 1 0 1 1 1 1 1 1 1 1 1 1
+  driver 2: selector 4B6F limit 65535, next in use: 1 0 1 1 1 1 1 1 0 1 0 1 1 1 1 1
+drawn 3 times
+  driver 0: selector 58B7 now free, 0 after it gone
+  driver 1: selector 5827 now free, 0 after it gone
+  driver 2: selector 4B6F now free, 0 after it gone
+round 2: program 17111, depth 16, seen changed 10 times, now 16, 0 selectors lost
+  driver 0: selector 4D47 limit 303999, next in use: 0 1 1 0 0 1 0 1 0 0 1 1 1 1 0 0
+  driver 1: selector 5737 limit 63, next in use: 1 0 0 1 1 1 0 1 0 1 0 1 1 1 0 0
+  driver 2: selector 5767 limit 65535, next in use: 0 1 0 1 0 1 1 1 0 0 1 1 1 0 1 1
+  driver 0: selector 4D47 limit 303999, next in use: 0 1 1 0 0 1 0 1 0 0 1 1 1 1 0 0
+  driver 1: selector 5737 limit 63, next in use: 1 0 0 1 1 1 0 1 0 1 0 1 1 1 0 0
+  driver 2: selector 5767 limit 65535, next in use: 0 1 0 1 0 1 1 1 0 0 1 1 1 0 1 1
+  driver 0: selector 4D47 limit 303999, next in use: 0 1 1 0 0 1 0 1 0 0 1 1 1 1 0 0
+  driver 1: selector 5737 limit 63, next in use: 1 0 0 1 1 1 0 1 0 1 0 1 1 1 0 0
+  driver 2: selector 5767 limit 65535, next in use: 0 1 0 1 0 1 1 1 0 0 1 1 1 0 1 1
+drawn 3 times
+  driver 0: selector 4D47 now free, 0 after it gone
+  driver 1: selector 5737 now free, 0 after it gone
+  driver 2: selector 5767 now free, 0 after it gone
+round 3: program 17111, depth 16, seen changed 15 times, now 16, 0 selectors lost
+PASS: 0 lost

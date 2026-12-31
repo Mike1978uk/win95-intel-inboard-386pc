@@ -1,0 +1,18 @@
+  driver 0: selector 485F limit 303999, next in use: 1 1 0 1 0 1 1 1 0 1 1 0 1 1 1 1
+  driver 1: selector 28CF limit 63, next in use: 1 0 0 0 0 0 0 0 0 0 0 1 1 1 0 1
+  driver 2: selector 4257 limit 65535, next in use: 1 0 0 1 0 1 1 1 1 1 1 1 0 1 0 0
+  driver 0: selector 485F limit 303999, next in use: 1 1 0 1 0 1 1 1 0 1 1 0 1 1 1 1
+  driver 1: selector 28CF limit 63, next in use: 1 0 0 0 0 0 0 0 0 0 0 1 1 1 0 1
+  driver 2: selector 4257 limit 65535, next in use: 1 0 0 1 0 1 1 1 1 1 1 1 0 1 0 0
+  driver 0: selector 485F limit 303999, next in use: 1 1 0 1 0 1 1 1 0 1 1 0 1 1 1 1
+  driver 1: selector 28CF limit 63, next in use: 1 0 0 0 0 0 0 0 0 0 0 1 1 1 0 1
+  driver 2: selector 4257 limit 65535, next in use: 1 0 0 1 0 1 1 1 1 1 1 1 0 1 0 0
+drawn 3 times
+  driver 0: selector 485F now free, 3 after it gone
+  driver 1: selector 28CF now free, 0 after it gone
+  driver 2: selector 4257 now free, 0 after it gone
+  lost 486F (number 712): rights 0000
+  lost 487F (number 968): rights 0000
+  lost 4867 (number 1096): rights 0000
+round 1: program 6543, depth 16, seen changed 14 times, now 16, 6 selectors lost
+FAIL: 6 lost

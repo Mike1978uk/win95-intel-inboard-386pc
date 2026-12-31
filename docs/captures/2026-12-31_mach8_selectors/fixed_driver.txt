@@ -1,0 +1,15 @@
+  driver 0: selector 2EDF limit 303999, next in use: 0 1 1 1 0 1 1 1 1 0 1 1 1 0 1 1
+  driver 1: selector 36FF limit 63, next in use: 0 1 1 1 0 1 1 1 0 0 1 1 1 0 1 1
+  driver 2: selector 37D7 limit 65535, next in use: 0 1 1 1 0 1 1 1 0 0 1 1 1 0 1 1
+  driver 0: selector 2EDF limit 303999, next in use: 0 1 1 1 0 1 1 1 1 0 1 1 1 0 1 1
+  driver 1: selector 36FF limit 63, next in use: 0 1 1 1 0 1 1 1 0 0 1 1 1 0 1 1
+  driver 2: selector 37D7 limit 65535, next in use: 0 1 1 1 0 1 1 1 0 0 1 1 1 0 1 1
+  driver 0: selector 2EDF limit 303999, next in use: 0 1 1 1 0 1 1 1 1 0 1 1 1 0 1 1
+  driver 1: selector 36FF limit 63, next in use: 0 1 1 1 0 1 1 1 0 0 1 1 1 0 1 1
+  driver 2: selector 37D7 limit 65535, next in use: 0 1 1 1 0 1 1 1 0 0 1 1 1 0 1 1
+drawn 3 times
+  driver 0: selector 2EDF now free, 0 after it gone
+  driver 1: selector 36FF now free, 0 after it gone
+  driver 2: selector 37D7 now free, 0 after it gone
+round 1: program 18503, depth 16, seen changed 10 times, now 16, 0 selectors lost
+PASS: 0 lost

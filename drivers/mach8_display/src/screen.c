@@ -221,10 +221,20 @@ static int m8_strip_alloc( M8_STRIP *s, HGLOBAL *mem )
     return( 1 );
 }
 
+/* FreeSelector frees one selector for every 64 KB the limit covers (KRNL386
+ * 1:4C7D), and the drawing code raises the limits of single selectors past
+ * that: without the reset it frees the selectors after ours, which belong to
+ * other programs. */
+static void m8_sel_free( WORD sel )
+{
+    SetSelectorLimit( sel, 0 );
+    FreeSelector( sel );
+}
+
 static void m8_strip_free( M8_STRIP *s, HGLOBAL *mem )
 {
     if( s->sel != 0 ) {
-        FreeSelector( s->sel );
+        m8_sel_free( s->sel );
         s->sel = 0;
     }
     if( *mem != 0 ) {
@@ -5454,7 +5464,7 @@ void __far m8_screen_done( void )
     m8_cursor_hide();
     m8_hot.screen = NULL;
     if( m8_bc_sel != 0 ) {
-        FreeSelector( m8_bc_sel );
+        m8_sel_free( m8_bc_sel );
         m8_bc_sel = 0;
     }
     m8_strip_free( &m8_dst, &m8_dst_mem );
