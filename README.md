@@ -30,22 +30,39 @@ Each link has the download and the install steps.
 Written for this project, but nothing in them needs an XT or an Inboard. Most have run on our 5160 and in 86Box only, so
 **[tell us](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/new) how they do on your PC**. Windows 95 unless it says DOS.
 
+**SCSI and disk cards**
+
 | You have, or want | Go to |
 |---|---|
-| **A patterned wallpaper in little memory**, any graphics card | [Painted Desktop](dist/paintdesk/README.md) |
-| **A stuck DOS window closed** without switching off | [DOSEND](dist/dosend/README.md) |
-| **The right time**, from the internet | [TIMESYNC, over any network](dist/timesync/README.md) · [TBGET, from a BlueSCSI](dist/tbget/README.md) |
-| **An old DOS PC controlled over the network** | [Remote agent for DOS](dist/dos-agent/README.md), any network card with a packet driver |
+| **Trantor T130B SCSI card** | [Windows 95 and DOS drivers](dist/t130b/README.md), in daily use on our 5160; the DOS one also for an 8088 XT |
+| **Rancho RT1000B, Longshine LCS-6821N or Corel LS2000 SCSI card** | [Windows 95 and DOS drivers](dist/n53c400/README.md), the DOS one also for an 8088 XT; tested in 86Box only so far |
 | **Future Domain TMC-840 to 881, or Seagate ST01 / ST02 SCSI card** | [Windows 95 and DOS drivers](dist/tmc850_st01/README.md), run by Simon on a real TMC-850; the others tested in 86Box only · [which BIOS](dist/tmc850_st01/BIOS.md) · [ROMs for 86Box](roms/README.md#scsi-cards-we-added-to-86box) |
 | **Western Digital WDATXT-FASST, CE-Infosys 3Plus or Maynard 16-bit SCSI card** | [Windows 95 and DOS drivers](dist/wd33c93/README.md), tested in 86Box only so far |
-| **Rancho RT1000B, Longshine LCS-6821N or Corel LS2000 SCSI card** | [Windows 95 and DOS drivers](dist/n53c400/README.md), the DOS one also for an 8088 XT; tested in 86Box only so far |
-| **Trantor T130B SCSI card** | [Windows 95 and DOS drivers](dist/t130b/README.md), in daily use on our 5160; the DOS one also for an 8088 XT |
+| **XT-IDE or XT-CF card** | [Windows 95 disk driver](dist/xtide_mpd/README.md) |
+
+**BlueSCSI and USB**
+
+| You have, or want | Go to |
+|---|---|
 | **BlueSCSI v2 (Pico 2 W)** and a T130B | [Wi-Fi network and firmware](dist/daynaport/README.md) · [everything it can do](features/bluescsi.md) |
 | **USB on a PC that has none**, through that BlueSCSI | [USB cards as drives](dist/usbcards/README.md) · [dock sound](dist/docksnd/README.md) · [printing](dist/bsmon/README.md) · [dock printer and serial port in DOS](dist/dockdos/README.md) |
-| **XT-IDE or XT-CF card** | [Windows 95 disk driver](dist/xtide_mpd/README.md) |
+
+**Video, sound and keyboard**
+
+| You have, or want | Go to |
+|---|---|
 | **ATI Graphics Ultra (Mach8)** | [Display driver with DirectX](dist/mach8/README.md) · [3D demos](dist/demos/README.md) |
+| **A patterned wallpaper in little memory**, any graphics card | [Painted Desktop](dist/paintdesk/README.md) |
 | **Sound Blaster Pro**, for DirectX games | [DirectSound driver](dist/directsound/README.md) |
 | **ALPS GlidePoint Keypad** | [Keypad driver](dist/gpkey/README.md) |
+
+**Useful programs**
+
+| You have, or want | Go to |
+|---|---|
+| **The right time**, from the internet | [TIMESYNC, over any network](dist/timesync/README.md) · [TBGET, from a BlueSCSI](dist/tbget/README.md) |
+| **A stuck DOS window closed** without switching off | [DOSEND](dist/dosend/README.md) |
+| **An old DOS PC controlled over the network** | [Remote agent for DOS](dist/dos-agent/README.md), any network card with a packet driver |
 | **Small checks** | [SCSI cache settings](dist/scsicache/README.md) · [serial port tester](dist/comtest/README.md) |
 
 ### For an XT, or an Inboard 386/PC
@@ -72,9 +89,9 @@ Catching up? **[What is new](features/whats_new.md)**, one line each.
 | 💽 | **[XT-IDE 32-bit disk driver](features/xtide-driver.md)** | Windows 95 runs the 8-bit XT-IDE / XT-CF card in protected mode instead of through the BIOS. As far as we could find, the first ([search](docs/xtide_prior_art_2026_12_06.md)) | Shipped | [XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD) · [INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF) |
 | 🗄️ | **[SCSI, LS-120 and CD-ROM](features/storage-drivers.md)** | Every SCSI card we drive on one page, and a parallel-port LS-120 SuperDisk | Shipped / preview | [LS-120 INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) · [all files](features/storage-drivers.md#download-and-install) |
 | 📇 | **[Trantor T130B SCSI card](dist/t130b/README.md)** | One Windows 95 driver and one DOS driver, both run on a real card. The Windows one works by interrupt: a network frame read in 10.7-14 ms against 170-208 ms byte by byte | Shipped | [zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/T130B.ZIP) · [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) · [DOS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [DOS test](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) |
+| 📇 | **[Rancho RT1000B, Longshine LCS-6821N and Corel LS2000 SCSI cards](dist/n53c400/README.md)** | One Windows 95 driver and one DOS driver for three 8-bit cards with the T130B's chip. **They now work in an 8088 XT**, which the makers' own software did not manage; includes a modified Corel ROM that adds XT support | Emulator only | [zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/N53C400.ZIP) · [N53CX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.MPD) · [INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.INF) · [DOS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CASPI.SYS) · [DOS test](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CTEST.EXE) |
 | 📇 | **[Future Domain and Seagate ST01 SCSI cards](dist/tmc850_st01/README.md)** | One Windows 95 driver and one DOS driver for the TMC-840, 841, 850, 880, 881, ST01 and ST02. Both run on a real TMC-850; the TMC-840 and ST01 were tested in 86Box, where we added those three cards | Preview | [zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/TMC850.ZIP) · [TMCX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.MPD) · [INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.INF) · [DOS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCASPI.SYS) · [BIOS list](dist/tmc850_st01/BIOS.md) · [ROMs](roms/README.md#scsi-cards-we-added-to-86box) |
 | 📇 | **[Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard SCSI cards](dist/wd33c93/README.md)** | One Windows 95 driver and one DOS driver for three cards with the WD33C93 chip. We added the first two to 86Box, from @Vortex286's board tracing | Emulator only | [zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/WD33C93.ZIP) · [WD33X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.MPD) · [INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.INF) · [DOS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33ASPI.SYS) · [DOS test](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33TEST.EXE) |
-| 📇 | **[Rancho RT1000B, Longshine LCS-6821N and Corel LS2000 SCSI cards](dist/n53c400/README.md)** | One Windows 95 driver and one DOS driver for three 8-bit cards with the T130B's chip. **They now work in an 8088 XT**, which the makers' own software did not manage; includes a modified Corel ROM that adds XT support | Emulator only | [zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/N53C400.ZIP) · [N53CX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.MPD) · [INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.INF) · [DOS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CASPI.SYS) · [DOS test](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CTEST.EXE) |
 | 🎨 | **[Mach8 display driver](features/mach8-driver.md)** | Our own Windows 95 driver for the ATI Graphics Ultra: 1.045 times the speed of the driver Windows ships, pixel-identical in all 35 drawing tests; 16-bit colour | Preview | [M8DISP.DRV](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.DRV) · [DLL](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) · [REG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DISP.REG) |
 | 🎮 | **[DirectX, DirectXT and demos](features/directx.md)** | DirectDraw and Direct3D on the Mach8, dxdiag's tests pass, Doom 95 at 320x200, our own 3D demo at 36.78 fps on the real machine, and a DirectSound driver for the Sound Blaster Pro | Preview / shipped | [SBDS.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/directsound/SBDS.VXD) · [DirectDraw/3D](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/mach8/M8DD32.DLL) |
 | 🖼️ | **[Wallpaper and painted desktop](features/wallpaper.md)** | Choose a pattern, colours and text for any graphics card, from 38 KB of memory; or our Mach8 driver paints the desktop with no picture at all | Preview | [PAINTDSK.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/paintdesk/PAINTDSK.EXE) · [DXTWALL.BMP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/DXTWALL.BMP) · [script](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/tools/wallpaper/make_wallpaper.py) |

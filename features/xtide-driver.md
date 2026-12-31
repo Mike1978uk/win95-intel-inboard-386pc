@@ -4,7 +4,7 @@ A Windows 95 disk driver for 8-bit XT-IDE and Lo-tech XT-CF cards, the cards tha
 
 **Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-12-21 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
 
-Last checked against the work: 2026-12-29
+Last checked against the work: 2026-12-31
 
 ## Download and install
 
