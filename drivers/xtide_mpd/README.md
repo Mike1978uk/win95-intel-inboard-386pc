@@ -1,8 +1,8 @@
 # XTIDEMP.MPD - a Windows 95 SCSI miniport for the Lo-tech XT-CF / XT-IDE
 
 **Status:** Shipped; runs the real 5160's `C:` drive. To install it, use
-[`dist/xtide_mpd/`](../../dist/xtide_mpd/README.md) (published build md5 `de0af89a67d9cbbf44a7748a729f3944`,
-2026-12-21); this folder is the source. Issue [#21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21).
+[`dist/xtide_mpd/`](../../dist/xtide_mpd/README.md) (published build md5 `5fb86f81b6327f15e65712422b1b5e22`,
+2026-12-31); this folder is the source. Issue [#21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21).
 What it does and measured speeds: [XT-IDE driver](../../features/xtide-driver.md).
 
 It replaces the earlier port driver ([`docs/archive/xtide_pdr_retired/`](../../docs/archive/xtide_pdr_retired/README.md)),

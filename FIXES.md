@@ -170,8 +170,13 @@ side effects, but that install is past Setup, so the fix itself is proven in emu
 
 ### `XTIDEMP.MPD` — 32-bit disk access for the XT-CF / XT-IDE
 
-**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,728 bytes · md5 `de0af89a67d9cbbf44a7748a729f3944`
+**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,728 bytes · md5 `5fb86f81b6327f15e65712422b1b5e22`
 · **[⬇ XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF)**
+
+> ### 2026-12-31 revision - refused commands get an answer
+>
+> Supersedes md5 `de0af89a67d9cbbf44a7748a729f3944`. A command the driver does not take now ends as on a disk, with a
+> SCSI error and the reason. Before, a program asking through ASPI could wait for ever. Nothing else changes.
 
 > ### 2026-12-21 revision - requests up to 64 KB
 >

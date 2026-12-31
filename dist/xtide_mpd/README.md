@@ -3,7 +3,7 @@
 **Made by:** Ours.
 **Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/xtide-driver/XTIDE.ZIP), or the files below. It worked, or it did not?
 [Tell us](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues).
-**Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-12-21. md5 below.
+**Status:** Shipped. Runs the real 5160's `C:` drive; this build since 2026-12-31. md5 below.
 
 The XT-IDE and Lo-tech XT-CF are 8-bit disk cards for IBM PC/XT-class machines. Windows 95 has no
 driver for them, so it falls back to the old BIOS for every disk access, in slow "MS-DOS
@@ -43,15 +43,17 @@ in one request, not 4 KB.
 
 | File | Size | md5 |
 |---|---|---|
-| `XTIDEMP.MPD` | 9,728 | `de0af89a67d9cbbf44a7748a729f3944` |
+| `XTIDEMP.MPD` | 9,728 | `5fb86f81b6327f15e65712422b1b5e22` |
 | `XTIDEMP.INF` | | `527fd586915ca6db241d4dc15bf5e1ba` |
 
-Byte-identical to the copy on the 5160 (boot 734, 2026-12-21).
+Byte-identical to the copy on the 5160 (boot 842, 2026-12-31).
 
 ## How it was tested
 
 On the real 5160 with a Lo-tech XT-CF at port 300h: boots to the desktop, copies byte-identical,
-shuts down cleanly. This build: 4.5 MB of system files and a 2 MB written file read back
+shuts down cleanly. This build: a command the driver refuses now gets a proper SCSI error, 4 of 4,
+where the answer could be lost before ([capture](../../docs/captures/2026-12-31_apix_crash/README.md)); 1 MB read back
+byte-exact in six patterns. The build before it, the same otherwise: 4.5 MB of system files and a 2 MB written file read back
 byte-exact; 64 KB file reads 394 -> 457 KB/s
 ([capture](../../docs/captures/2026-12-21_xtide_read_cost/README.md)). The compatibility map was tested in emulation only
 ([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)).
