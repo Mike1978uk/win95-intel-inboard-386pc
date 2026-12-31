@@ -16,6 +16,8 @@ use ASPI.
 
 **Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/WD33C93.ZIP), or single files below.
 
+**Another card?** [Trantor T130B](../t130b/README.md) · [Rancho RT1000B, Longshine LCS-6821N, Corel LS2000](../n53c400/README.md) · [Future Domain TMC-840 to 881, Seagate ST01/ST02](../tmc850_st01/README.md)
+
 **Windows Defender may warn.** On 2026-12-30 it called our `WD33X.MPD` "Trojan:Win32/Wacatac.B!ml" on one user's PC. The "!ml" marks a guess by machine
 learning, not a known virus. Defender on our PC (definitions 1.469.40.0) finds nothing in it. Check the md5 under [Files](#files); built again from the source here,
 `WD33X.MPD` comes out the same but for the 4 bytes of its build date and checksum.
@@ -33,6 +35,13 @@ learning, not a known virus. Defender on our PC (definitions 1.469.40.0) finds n
 
 The best WDATXT-FASST setting for speed is "demand-driven" I/O on W1 (fast blocks).
 
+## Requirements
+
+- One of these cards, its ports clear of other cards. The 3Plus also needs a free interrupt in Windows.
+- Windows 95 on a 386 or better. DOS on an 8088 or better for the WDATXT-FASST, a 286 for the other two.
+- On a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for example), that driver's name must be in `IOS.INI`
+  ([how to](../../docs/ios_safelist_howto.md)). Without it Windows refuses every 32-bit disk driver.
+
 ## Install
 
 **Have a backup, and try it on a disk you can lose.** These have not run on a real card.
@@ -43,9 +52,6 @@ The best WDATXT-FASST setting for speed is "demand-driven" I/O on W1 (fast block
 2. Control Panel, Add New Hardware, No, SCSI controllers, Have Disk, that folder; pick your card by name.
 3. Check the ports it suggests against the card's jumpers, and for the 3Plus the interrupt. IRQ 5 is often a sound card's.
 4. Restart. Device Manager shows the card without a mark.
-
-On a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for example), that driver's name must be in `IOS.INI`
-([how to](../../docs/ios_safelist_howto.md)).
 
 **DOS**
 
@@ -62,7 +68,9 @@ On a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for ex
 Load it only for starts that stay in DOS: Windows 95 would run its SCSI disks through it.
 `WD33TEST 0 /WRITE` also writes to the last 256 KB of that disk, checks it, and puts back what was there.
 
-**Remove.** Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `CONFIG.SYS`.
+## Remove
+
+Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `CONFIG.SYS`.
 
 ## Limits
 
@@ -72,7 +80,7 @@ Load it only for starts that stay in DOS: Windows 95 would run its SCSI disks th
 - The 3Plus DOS driver knows BIOS 3.11 only, and says so if it finds another.
 - One card of these kinds in a PC.
 
-## Tests in 86Box
+## How it was tested
 
 Every byte compared, none wrong ([all results](../../docs/captures/2026-12-30_wd33c93_drivers/README.md)). These are the emulator's speeds; a real card will differ.
 

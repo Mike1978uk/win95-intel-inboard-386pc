@@ -1,4 +1,4 @@
-# Windows 95 SCSI driver for the Future Domain TMC-840, 850, 880 and the Seagate ST01/ST02 (`TMCX.MPD`)
+# Windows 95 SCSI driver for the Future Domain TMC-840, 841, 850, 880, 881 and the Seagate ST01/ST02 (`TMCX.MPD`)
 
 Our own SCSIPORT miniport. To use it, read [`dist/tmc850_st01/`](../../dist/tmc850_st01/README.md); this page is for changing it.
 

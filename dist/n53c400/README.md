@@ -6,8 +6,10 @@
 
 **Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/N53C400.ZIP), or single files below.
 
+**Another card?** [Trantor T130B](../t130b/README.md) · [Future Domain TMC-840 to 881, Seagate ST01/ST02](../tmc850_st01/README.md) · [Western Digital WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit](../wd33c93/README.md)
+
 8-bit ISA SCSI cards built on NCR's 53C400 chip, with one Windows 95 driver and one DOS driver for all three. It is the chip of the
-[Trantor T130B](../t130b_aspi/README.md), whose drivers these come from; the T130B is reached through ports, these cards through a 16 KB window of memory.
+[Trantor T130B](../t130b/README.md), whose drivers these come from; the T130B is reached through ports, these cards through a 16 KB window of memory.
 We found no Windows 95 driver from any of the three makers.
 
 ## In an XT (8088)
@@ -62,6 +64,14 @@ it starts the clock first and is otherwise the same; 19 of its 8,192 bytes diffe
 Keep the original ROM. The BIOS is Corel's work, version 1.65 of 1991; only the change is ours. Other versions have not been looked at. Without a ROM programmer: take the
 ROM out, and `N53CASPI.SYS` still runs CD-ROM drives and other devices, but there are no hard disks in DOS.
 
+## Requirements
+
+- One of these cards. Its memory address, set by jumpers, clear of other cards. Any interrupt setting.
+- Windows 95 on a 386 or better; DOS on an 8088 or better.
+- On a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for example), that driver's name must be in `IOS.INI`
+  ([how to](../../docs/ios_safelist_howto.md)). Without it Windows refuses every 32-bit disk driver.
+- The Corel in an IBM XT needs the [patched BIOS](#a-corel-in-an-ibm-xt).
+
 ## Install
 
 **Have a backup, and try it on a disk you can lose.** These have not run on a real card.
@@ -72,9 +82,6 @@ ROM out, and `N53CASPI.SYS` still runs CD-ROM drives and other devices, but ther
 2. Control Panel, Add New Hardware, No, SCSI controllers, Have Disk, that folder; pick your card by name.
 3. Windows suggests a memory range. Leave it, unless another card uses it: the driver looks for the card itself.
 4. Restart. Device Manager shows the card without a mark.
-
-On a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for example), that driver's name must be in `IOS.INI`
-([how to](../../docs/ios_safelist_howto.md)).
 
 **DOS**
 
@@ -87,9 +94,11 @@ With EMM386, keep it off the card's memory: `X=DC00-DFFF` on its line, for a car
 Load the driver only for starts that stay in DOS: Windows 95 would run its SCSI disks through it.
 `N53CTEST 0 /WRITE` also writes to the last 256 KB of that disk, checks it, and puts back what was there.
 
-**Remove.** Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `CONFIG.SYS`.
+## Remove
 
-## Tests in 86Box
+Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `CONFIG.SYS`.
+
+## How it was tested
 
 Every byte compared, none wrong ([all results](../../docs/captures/2026-12-30_n53c_drivers/README.md)). These are the emulator's speeds; a real card will be
 slower. NCR's data sheet gives 1.2 MB/s for the chip in a 6 MHz AT.

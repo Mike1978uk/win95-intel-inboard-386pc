@@ -9,6 +9,8 @@ driver (`MA13B.SYS`) mainly to reach every LUN behind one SCSI ID, so a BlueSCSI
 LUN 0 and a network adapter on LUN 1 works. `MA13B.SYS` serves disks well; it hangs on a reply
 shorter than asked, which a network adapter sends.
 
+**All about this card, Windows 95 included:** [T130B drivers](../t130b/README.md).
+
 **Download:** [with the Windows 95 driver, in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/scsi-drivers-2026-12-28), `T130B.ZIP`.
 
 ## Requirements

@@ -12,6 +12,8 @@ A network card with no ISA slot and no IRQ: a BlueSCSI v2 (Pico 2 W) answering a
 the Future Domain/Trantor T130B card, with WiFi to the LAN. Written for an IBM 5160 with an Intel Inboard
 386/PC, where the 3C509B it replaces held an ISA slot and IRQ 9.
 
+Only here for the SCSI card? The Windows 95 and DOS drivers for the T130B have [their own page](../t130b/README.md).
+
 Write-up: [daynaport_network_writeup.md](../../docs/daynaport_network_writeup.md).
 
 ## Licence and Source

@@ -2,13 +2,27 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with a chain of devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
-Last checked against the work: 2026-12-30
+Last checked against the work: 2026-12-31
 
-**Status:** Shipped for the T130B (our own `T130X.MPD`, or Adaptec's `T130.MPD`) and the LS-120; the parallel-port CD-ROM runs in the emulator only. Tested on one IBM 5160 with an Inboard 386/PC.
+**Status:** Shipped for the T130B (our own `T130X.MPD`, or Adaptec's `T130.MPD`) and the LS-120, on one IBM 5160 with an Inboard 386/PC. The Future Domain drivers are a preview, run on one real TMC-850;
+the Western Digital group, the Rancho group and the parallel-port CD-ROM have run in the emulator only.
+
+## The SCSI cards we drive
+
+Each page has the Windows 95 and the DOS driver, install steps, limits, versions and a comparison with the maker's own.
+
+| Card | Chip | Page | Zip | DOS driver runs on | Tested on |
+|---|---|---|---|---|---|
+| Trantor T130B | NCR 53C400, through ports | [T130B](../dist/t130b/README.md) | [T130B.ZIP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/T130B.ZIP) | 8088 | a real card |
+| Rancho RT1000B, Longshine LCS-6821N, Corel LS2000 | NCR 53C400, in memory | [Rancho group](../dist/n53c400/README.md) | [N53C400.ZIP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/N53C400.ZIP) | 8088 | 86Box |
+| Future Domain TMC-840, 841, 850, 880, 881; Seagate ST01, ST02 | TMC-950 and its relatives | [Future Domain and Seagate](../dist/tmc850_st01/README.md) | [TMC850.ZIP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/TMC850.ZIP) | 8088 | a real TMC-850; TMC-840 and ST01 in 86Box |
+| Western Digital WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit | WD33C93 | [Western Digital group](../dist/wd33c93/README.md) | [WD33C93.ZIP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/WD33C93.ZIP) | 8088; the 3Plus and Maynard need a 286 | 86Box |
+
+Every Windows 95 driver needs a 386 or better.
 
 ## Download and install
 
-**Our T130B, Future Domain and Seagate SCSI drivers in two zips:** [`TMC850.ZIP` and `T130B.ZIP`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/tag/scsi-drivers-2026-12-28) (2026-12-28). Or file by file:
+The zips are in the table above. Or file by file:
 
 | File | Made by | What it is | How to install |
 |---|---|---|---|
@@ -90,10 +104,10 @@ Not tested: a real 8088 machine, DOS programs other than the packet driver and t
 Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor asked about for mkarcher. Both are now in 86Box ([upstream list](upstream.md#86box)). The TMC-840, 841, 880 and 881 have the ST01's chip with two signals swapped; our drivers notice by themselves, tested on a TMC-840 we modelled ([tests](../docs/captures/2026-12-28_tmc840_86box/README.md)), not on a real one.
 
 - DOS: `TMCASPI.SYS`, one driver for all of them, for CD-ROM drives and other devices the card's BIOS does not run ([README](../drivers/tmc_aspi/README.md)).
-- Windows 95: `TMCX.MPD`, our own driver for all of them ([README](../drivers/tmc_mpd/README.md)). In 86Box it writes 916-919 KB/s against 751 for Microsoft's driver, and reads about level ([tests](../docs/captures/2026-12-28_tmcx/README.md)).
+- Windows 95: `TMCX.MPD`, our own driver for all of them ([README](../drivers/tmc_mpd/README.md)). In 86Box, on the ST01, it writes 1178-1519 KB/s against 751 for Microsoft's driver, and reads 1274-1328 against 1022-1033 ([tests](../docs/captures/2026-12-29_tmcx_read_speed/README.md)).
 - Microsoft's driver is the other choice: Windows 95 has it for the TMC-850, and `ST01MAKE.EXE` makes an ST01 one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
 
-The DOS driver runs on Simon's real TMC-850: reads 582-716 KB/s, writes 245, every byte right ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card since 12-28; its speed there is not measured yet.
+The DOS driver runs on Simon's real TMC-850: reads 582-716 KB/s, writes 245, every byte right ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card, the latest version since 12-31; its disk speed there is not measured yet.
 
 ### LS-120 SuperDisk ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))
 
@@ -119,10 +133,8 @@ Numbers are quoted above beside each piece, each with its source.
 
 ## Try it
 
-- T130B: [`drivers/trantor_t130b/`](../drivers/trantor_t130b/README.md) (the unaltered Trantor files and the edited install files; there is no `dist/` folder for it).
-- `T130X.MPD`: [`dist/daynaport/`](../dist/daynaport/README.md).
+- T130B, our drivers: [`dist/t130b/`](../dist/t130b/README.md). Adaptec's own, with our install files: [`drivers/trantor_t130b/`](../drivers/trantor_t130b/README.md).
 - LS-120: [`dist/ls120_vendor/`](../dist/ls120_vendor/README.md).
-- DOS SCSI driver: [`dist/t130b_aspi/`](../dist/t130b_aspi/README.md).
 - TMC-850 and Seagate ST01: [`dist/tmc850_st01/`](../dist/tmc850_st01/README.md); source [`drivers/tmc_mpd/`](../drivers/tmc_mpd/README.md) (Windows 95), [`drivers/tmc_aspi/`](../drivers/tmc_aspi/README.md) (DOS); Microsoft's driver for the ST01, [`drivers/st01/`](../drivers/st01/README.md).
 - WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit: [`dist/wd33c93/`](../dist/wd33c93/README.md); source [`drivers/wd33_mpd/`](../drivers/wd33_mpd/README.md) (Windows 95), [`drivers/wd33_aspi/`](../drivers/wd33_aspi/README.md) (DOS).
 - Rancho RT1000B, Longshine LCS-6821N, Corel LS2000: [`dist/n53c400/`](../dist/n53c400/README.md); source [`drivers/t130b_mpd/`](../drivers/t130b_mpd/README.md) (Windows 95), [`drivers/t130b_aspi/`](../drivers/t130b_aspi/README.md) (DOS), shared with the T130B.

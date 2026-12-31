@@ -3,7 +3,7 @@
 Since 2026-12-01, newest first. **Preview** and **Shipped** are as [the install index](../dist/README.md) says;
 **Tool** means it gives no status there. Tested on one IBM 5160 unless a line says otherwise: read the page before installing.
 
-Last checked against the work: 2026-12-29
+Last checked against the work: 2026-12-31
 
 | Date | What is new | What you need | Get it | Status |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Last checked against the work: 2026-12-29
 | 12-21 | The XT-IDE / XT-CF disk driver writes a little faster | An XT-IDE or XT-CF card | [Disk driver](../dist/xtide_mpd/README.md) | Shipped |
 | 12-14 | Windows sound through a USB laptop dock | BlueSCSI and a dock with a sound chip | [Dock sound](../dist/docksnd/README.md) | Preview |
 | 12-13 | A printer and serial port in DOS from the dock | BlueSCSI, a dock, our DOS SCSI driver | [DOCKDOS](../dist/dockdos/README.md) | Tool |
-| 12-11 | A small DOS SCSI driver for the T130B, runs on an 8088 | Trantor T130B | [DOS driver](../dist/t130b_aspi/README.md) | Tool |
+| 12-11 | A small DOS SCSI driver for the T130B, runs on an 8088 | Trantor T130B | [T130B drivers](../dist/t130b/README.md) | Shipped |
 | 12-10 | Print from Windows 95 to a network printer or a dock's printer | BlueSCSI; one network printer tried | [Printing](../dist/bsmon/README.md) | Preview |
 | 12-07 | Set the clock from the internet, for PCs with or without a clock chip | BlueSCSI with Wi-Fi, or any network | [TBGET](../dist/tbget/README.md), [TIMESYNC](../dist/timesync/README.md) | Tool |
 | 12-07 | Secure web pages fetched by the BlueSCSI for an old browser | BlueSCSI and our network driver | [Guide](../docs/bluescsi_extras_guide.md) | Preview |

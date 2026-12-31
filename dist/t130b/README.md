@@ -1,0 +1,107 @@
+# SCSI drivers for the Trantor T130B card (`T130X.MPD`, `T130ASPI.SYS`)
+
+**Latest:** Windows driver **version 7**, 2026-12-28; DOS driver **version 2**, 2026-12-28 ([versions](#versions)).
+
+**Status:** Shipped. Both run on a real T130B, in an IBM 5160 with an Intel Inboard 386/PC, where the Windows driver is in daily use.
+
+**Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/T130B.ZIP), or single files below.
+
+**Another card?** [Rancho RT1000B, Longshine LCS-6821N, Corel LS2000](../n53c400/README.md) · [Future Domain TMC-840 to 881, Seagate ST01/ST02](../tmc850_st01/README.md) · [Western Digital WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit](../wd33c93/README.md)
+
+An 8-bit ISA SCSI card with NCR's 53C400 chip, sold by Trantor and later Adaptec, with one Windows 95 driver and one DOS driver. Cards that have the same chip in a
+window of memory, the Rancho RT1000B, Longshine LCS-6821N and Corel LS2000, have [drivers of their own](../n53c400/README.md).
+
+| | Windows 95 | DOS |
+|---|---|---|
+| Files | [`T130X.MPD`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD), [`T130X.INF`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | [`T130ASPI.SYS`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS), test: [`ASPITST.COM`](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) |
+| Runs on | 386 or better | 8088 or better |
+| What it runs | disks, CD-ROM drives and other SCSI devices, in 32-bit mode | CD-ROM drives and other devices, for programs that use ASPI. Disks stay with the card's BIOS |
+| Interrupt | IRQ 3 | none used |
+| Card's ports | 340h, 240h, 350h or 250h | 340h, or the one given with `/P:` |
+
+A [BlueSCSI](../../features/bluescsi.md) on this card also gives the PC [a network adapter](../daynaport/README.md), [USB cards as drives](../usbcards/README.md),
+[printing](../bsmon/README.md) and [sound](../docksnd/README.md).
+
+## Requirements
+
+- A Trantor or Adaptec T130B. For Windows, its jumper on IRQ 3 and that interrupt free (COM2 uses it on most PCs).
+- On a PC that loads a driver of its own in `CONFIG.SYS` (an Intel Inboard, for example), that driver's name must be in `IOS.INI`
+  ([how to](../../docs/ios_safelist_howto.md)). Without it Windows refuses every 32-bit disk driver.
+
+**Have a backup.** We have run it on one card, ours.
+
+## Install
+
+**Windows 95**
+
+1. Copy `T130X.MPD` and `T130X.INF` to a folder or floppy.
+2. Control Panel, Add New Hardware, No, SCSI controllers, Have Disk, that folder.
+3. Restart. Device Manager shows the card without a mark, and its disks are in My Computer.
+
+**DOS**
+
+1. Copy `T130ASPI.SYS` to `C:\`.
+2. In `CONFIG.SYS`: `DEVICE=C:\T130ASPI.SYS`, or `DEVICE=C:\T130ASPI.SYS /P:350` for a card at 350h.
+3. Restart. It says where it found the card. `ASPITST` lists the devices and tests reading; it writes nothing.
+
+Load it only for starts that stay in DOS: Windows 95 would run its SCSI disks through it ([details](../t130b_aspi/README.md#windows-95)).
+
+## Remove
+
+Windows: Device Manager, the card, Remove, restart. DOS: take the line out of `CONFIG.SYS`.
+
+## How it was tested
+
+On the real card, every byte compared:
+
+- Windows 95: large reads 403-417 KB/s from a BlueSCSI disk ([test](../../docs/captures/2026-12-23_t130x_large_requests/README.md)). Zip, Jaz, magneto-optical and CD reads were right too.
+- Latest Windows version: [the same devices, and BlueSCSI and Jaz without a wrong byte](../../docs/captures/2026-12-28_t130b_long_message/README.md).
+- DOS: [all seven devices and all five discs of a CD changer answer](../../docs/captures/2026-12-28_dos_visit/README.md). It also runs on an 8088 XT in 86Box.
+
+**Not tested:** any other T130B, a real 8088, writing CDs, tape drives.
+
+**In 86Box:** the DOS driver's disk reads fail in 86Box as it is; the real card is right. A fixed driver is being tested.
+
+## Compared with the vendor's driver
+
+| | Ours | Trantor / Adaptec |
+|---|---|---|
+| Windows 95 | `T130X.MPD` | [`T130.MPD`](../../drivers/trantor_t130b/README.md) |
+| Replies shorter than asked | exact | the end of the reply is old data; a BlueSCSI network adapter does not work |
+| Drives that let go of the bus while they seek | yes, on IRQ 3 | not looked at |
+| DOS | `T130ASPI.SYS`, about 3 KB resident | `MA13B.SYS` |
+| Several devices behind one SCSI ID | yes | the first only |
+| Replies shorter than asked, in DOS | exact | hangs |
+
+Stay with Adaptec's Windows driver if you only have disks and it works for you: it has years of real use behind it, and it can run without an interrupt, which ours cannot.
+
+## Files
+
+| File | Size | md5 |
+|---|---|---|
+| `T130X.MPD` | 13,312 | `81ac013799fa9cddb70411720953fc5f` |
+| `T130X.INF` | 1,351 | `cf28606dc1b670a81a4a0e2b99c029b3` |
+| `T130ASPI.SYS` | 3,396 | `ef773b4b4a2689c0d7c351ffcb6bbe48` |
+| `ASPITST.COM` | 9,482 | `9ca1d8b25c5738fecc7d861971fc5772` |
+
+## Versions
+
+| Windows driver, `T130X.MPD` | Size | md5 starts | What changed |
+|---|---|---|---|
+| **7, 2026-12-28 (latest)** | 13,312 | `81ac0137` | Devices that open with a long SCSI message work |
+| 6, 2026-12-28 | 13,312 | `7dfab616` | Long disk requests give the network a turn |
+| 5, 2026-12-24 | 11,776 | `37be00c4` | Files to a BlueSCSI go in blocks: 1 MB in 11 s, was 98 s |
+| 4, 2026-12-23 | 11,776 | `dff6a738` | 64 KB disk requests: large reads about 44% faster |
+| 3, 2026-12-21 | 11,776 | `e201082a` | A Zip waits on the interrupt while it seeks |
+| 2, 2026-12-17 | 10,240 | `cd1e2d1a` | Sound for a USB dock goes in blocks |
+| 1, 2026-12-05 | 10,240 | `e7a789fd` | First version here |
+
+| DOS driver, `T130ASPI.SYS` | Size | md5 starts | What changed |
+|---|---|---|---|
+| **2, 2026-12-28 (latest)** | 3,396 | `ef773b4b` | Devices that open with a long SCSI message work |
+| 1, 2026-12-11 | 3,350 | `b166b203` | First version |
+
+## Source and thanks
+
+Windows: [`drivers/t130b_mpd/`](../../drivers/t130b_mpd/README.md). DOS: [`drivers/t130b_aspi/`](../../drivers/t130b_aspi/README.md); more on it in [its own page](../t130b_aspi/README.md).
+Written with the help of an LLM, Claude Code. MIT licence, like the rest of our own work.

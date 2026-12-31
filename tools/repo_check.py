@@ -81,7 +81,7 @@ SOURCES = {
                     'docs/dock_serial_parallel_2026_12_11.md', 'docs/dock_ports_dos_and_com2_plan.md',
                     'docs/dock_sound_plan.md'],
     'storage-drivers.md': ['drivers/trantor_t130b', 'drivers/t130b_mpd', 'drivers/t130b_aspi',
-                           'drivers/imation_ls120', 'drivers/xtide_cdrom', 'dist/t130b_aspi',
+                           'drivers/imation_ls120', 'drivers/xtide_cdrom', 'dist/t130b_aspi', 'dist/t130b', 'dist/n53c400', 'dist/wd33c93',
                            'dist/ls120_vendor', 'dist/tmc850_st01', 'drivers/tmc_aspi', 'drivers/tmc_mpd',
                            'drivers/st01'],
     'xtide-driver.md': ['drivers/xtide_mpd', 'dist/xtide_mpd'],

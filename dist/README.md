@@ -23,6 +23,7 @@ says what was and was not tested.
 | **Print to the BlueSCSI** - Windows 95 print ports for a network printer and for the USB dock's printer (`BSMON.DLL`) | [`bsmon/`](bsmon/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Sound through a USB dock, Windows 95** - a second wave-out device (`DOCKSND.DRV`, `DOCKSND.VXD`) | [`docksnd/`](docksnd/) | Preview; tested on the 5160; firmware in `daynaport/` |
 | **Sound Blaster Pro installer** - installs the SB Pro with the XT-safe sound driver (Have Disk). The tested route is to copy the fixed file from `post-install-fixes/` | [`havedisk-sbpro/`](havedisk-sbpro/) | Installed and played in 86Box; not on a real machine |
+| **SCSI card: Trantor T130B** - our own 32-bit driver, by interrupt (`T130X.MPD`); the DOS driver, for an 8088 or better, is on the same page | [`t130b/`](t130b/) | Shipped; both drivers run on a real T130B, ours |
 | **SCSI cards: Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02** - one 32-bit driver for all these 8-bit cards (`TMCX.MPD`); the DOS driver is in the same folder | [`tmc850_st01/`](tmc850_st01/) | Preview; both drivers run on a real TMC-850 (Simon's); the TMC-840 and ST01 tested in 86Box only |
 | **SCSI cards: Western Digital WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit** - one 32-bit driver for all three (`WD33X.MPD`); the DOS driver is in the same folder | [`wd33c93/`](wd33c93/) | Preview; tested in 86Box only |
 | **SCSI cards: Rancho RT1000B, Longshine LCS-6821N, Corel LS2000** - one 32-bit driver for all three (`N53CX.MPD`); the DOS driver, for an 8088 or better, is in the same folder | [`n53c400/`](n53c400/) | Preview; tested in 86Box only |
@@ -44,6 +45,8 @@ says what was and was not tested.
 |---|---|
 | **DOS SCSI driver for the Trantor T130B** - ASPI for DOS programs, 3 KB resident, runs on an 8088; reaches every LUN behind one SCSI ID (`T130ASPI.SYS`) | [`t130b_aspi/`](t130b_aspi/) |
 | **DOS SCSI driver for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 cards** - ASPI for CD-ROM drives and other devices the card's BIOS does not run; under 3 KB resident, runs on an 8088 (`TMCASPI.SYS`) | [`tmc850_st01/`](tmc850_st01/) |
+| **DOS SCSI driver for Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit cards** - ASPI, as above; the 3Plus and Maynard need a 286. 86Box only so far (`WD33ASPI.SYS`) | [`wd33c93/`](wd33c93/) |
+| **DOS SCSI driver for Rancho RT1000B, Longshine LCS-6821N and Corel LS2000 cards** - ASPI, as above; runs on an 8088. 86Box only so far (`N53CASPI.SYS`) | [`n53c400/`](n53c400/) |
 | **Faster memory refresh** - refreshes memory about 3.5 times less often than IBM's setting, freeing the bus (`REFR64.COM`) | [`refresh/`](refresh/) |
 | **Stuck DOS session rescue** - ends a DOS session stopped at `Abort, Retry, Fail?` or at a prompt, hidden or not, without a power-off (`DOSEND.EXE`, `DOSEND.VXD`, Windows 95) | [`dosend/`](dosend/) |
 | **SCSI cache settings reader** - lists each SCSI device's read and write cache (`SCSICACH.EXE`, Windows 95) | [`scsicache/`](scsicache/) |
