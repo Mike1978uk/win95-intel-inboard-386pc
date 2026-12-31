@@ -42,6 +42,7 @@ end to end.** Find what applies, read that, and add back what you learn.
 | A working binary exists for the hardware | **112** - disassemble it IN FULL, FIRST. `tools/pedis.py <file> sections\|imports\|all\|io` |
 | "It does not reproduce in the emulator" | **90** - that is a claim about the emulator. Check what it does not model |
 | `Init Failure` for a miniport, and the card is never touched | **166** - imports against the PDR's export table, then the address it was given |
+| A program faults in `AllocSelector` or `AllocSelectorArray`, or a crash hits the NEXT program | **168** - somebody freed selectors that were not theirs |
 | A fix did nothing | **74** prove the driver LOADED; **70** `stat` the binary against `git log`; **89** a binary that cannot be rebuilt is not evidence |
 | Two fix-and-run cycles have failed | **80** - stop fixing, start bisecting. **88** - bisect by REMOVING the component |
 | Two cycles produced no INFORMATION, not just no fix | **123** - build the readback channel before anything else. A bisect needs a signal to bisect on |
@@ -8758,3 +8759,15 @@ register the emulator logs, as the first act of `DriverEntry`.
 Windows 95 lets a program read above `C0000000h`, but going through it page by page with `IsBadReadPtr` ended in a blue screen `0E` in the
 bed. To read something a driver holds, ask the driver: a vendor command (`XTSTATS`, CDB `C0h`) or a `DeviceIoControl`.
 **Run any new probe in the bed first**; this one never reached the 5160.
+
+## Technique 168: `FreeSelector` frees by the limit, not one selector
+
+Windows 95's `KRNL386` reads the selector's limit and frees `(limit >> 16) + 1` selectors in a row. A 16-bit driver that raises the limit of a
+single selector with `SetSelectorLimit` and later frees it takes its neighbours' selectors too. The program that crashes is the next one to
+allocate, not the one at fault.
+
+- **In code:** `SetSelectorLimit( sel, 0 )` before `FreeSelector( sel )`, for every selector whose limit was ever raised.
+- **To find it:** hold a block of selectors, run the suspect, look for missing ones: `tools/selchk/`. It needs no crash, so the bed can show it.
+- **Make the test fail on the old driver first.** Three versions of `SELCHK` passed the faulty driver: Windows had refused the change of
+  colour depth, or nothing had been drawn through the raised selector. Windows 95 changes depth live only through DirectDraw.
+- Evidence: `docs/captures/2026-12-31_mach8_selectors/`.

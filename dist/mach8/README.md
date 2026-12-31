@@ -45,7 +45,7 @@ Notes:
 
 | File | What it is | MD5 |
 |---|---|---|
-| `M8DISP.DRV` | the display driver (16-bit); the card runs this file as `M8X60.DRV` | `2F9A25126678835F13DF91056D9FDC43` |
+| `M8DISP.DRV` | the display driver (16-bit); the 5160 runs this file as `M8X61.DRV` | `7CA460F7CFB1076CFFD5EC956A6F6291` |
 | `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `69DB1657BDA13D5879DC7F1DE86CC812` |
 | `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither, only while nothing else runs | `1BE1269564B028114728C7E9232BB2E8` |
 | `M8FINE.VXD` | goes with `M8FINE.EXE`: the driver wakes it through this, so it does not ask on a timer | `A7A5BED7FF62C0CA9A34244798CD0F9B` |
@@ -54,11 +54,13 @@ Notes:
 | `ATIM8.REG` | puts ATI's driver back | |
 | `M8D3D.INI` | optional settings for DirectX programs; a template with the defaults, the card's own file is shorter (see below) | `712AC560AE93A9C00521E69955A3943A` |
 
-Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8DISP.DRV`: commit `b7f48466`, polygon and ellipse
-fills at 16 bpp reach the screen (on the 5160 since 2026-12-20: bench pixels same as `M8X59` in every test;
-`docs/captures/2026-12-20_x52_poly_bed/README.md`). `M8DD32.DLL`: commit `7da34bc5` plus X52 work not
-committed when the card ran it (`docs/captures/2026-12-03_x52_card/README.md`); no commit reproduces it byte for byte,
-so its hash is of the card's copy.
+Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8DISP.DRV`: commit `ec35f820`, on the 5160 since 2026-12-31. It ends the
+blue screen after a change of colour depth ([record](../../docs/captures/2026-12-31_mach8_selectors/README.md)), and polygon and ellipse
+fills at 16 bpp reach the screen ([record](../../docs/captures/2026-12-20_x52_poly_bed/README.md)).
+`M8DD32.DLL`: the same commit builds it, apart from the link time (3 bytes at offset 136).
+
+**Correction, 2026-12-31:** this page said the 5160 had run the 2026-12-20 file (`M8X60.DRV`, commit `b7f48466`). It had not: the file was on its
+disk, but Windows kept loading the build before it, `M8X59.DRV`. That file was published without having run there.
 `M8FINE.EXE` and `M8FINE.VXD` are built from `tools/fb16test/M8FINE.C` and `M8FINEV.ASM` (`build_fine.ps1`), in the
 same commit; on the 5160 since 2026-12-20. A rebuild of the EXE differs only in the PE link time (2 bytes at 88h). `M8DD32.DLL` has run on the 5160 since 2026-12-03 (boot 586). Source licence
 GPL-3.0-or-later ([`COPYING-GPL3.txt`](COPYING-GPL3.txt)); the driver frame is from boxv9x / vmdisp9x, MIT
@@ -116,17 +118,16 @@ pixels would carry the colour the driver looks for. Magenta (255 0 255) is alway
 
 ## Measured
 
-M8BENCH, 36 drawing tests, on the 5160. The shipped 2026-12-20 build against the one before it (`M8X59`): pixels identical in every test, 0.976
-times its speed ([worklist_done.md](../../docs/worklist_done.md)). The 2026-12-03 build (`m8x52.drv`) against `m8x45.drv`
+M8BENCH, 36 drawing tests, on the 5160. The shipped 2026-12-31 build against `M8X59`: pixels identical in every test, 0.96
+times its speed ([figures](../../docs/captures/2026-12-31_mach8_selectors/bench_5160.txt)). Polygons and ellipses take twice as long, as they now reach the screen; `FB16CHK`: 0 pixels differ. The 2026-12-03 build (`m8x52.drv`) against `m8x45.drv`
 (2026-12-02), pixels identical in all 36, 0.975 times the speed (geometric mean) in one run: five tests faster,
 four slower, `mem_to_mem` 0.29 (its known slow mode), the rest 0.93 to 1.28
 ([bench_vs_x45i.txt](../../docs/captures/2026-12-03_x52_card/bench_vs_x45i.txt)). FB16CHK: 0 pixels differ.
 Earlier build, `1bf7109` against `4e3b64f` (2026-12-01): pixels identical in all 36, 1.039 times the speed.
 ## Known problems
 
-- **Blue screen after a full-screen program changes colour depth** (`fatal exception 0E at 0137:BFF9A07C`),
-  usually when the *next* program starts. Workaround: set the desktop to the program's mode first (for
-  example 640x480, 256 colours, for most DirectDraw samples), so no mode change happens.
+- Fixed 2026-12-31: a blue screen (`fatal exception 0E at 0137:BFF9A07C`) when the next program started after a
+  full-screen one had changed the colour depth. Update if your `M8DISP.DRV` is older. One 2026-11-15 case in 86Box, without a change of depth, is not explained.
 - Programs that draw their own pixels through Lock (the DirectX SDK's flip2d, for example) run at a few
   frames a second on an 8-bit bus.
 - Tested on one machine: IBM 5160, Inboard 386/PC with a 486 Blue Lightning at 83 MHz, 5 MB, and in 86Box.

@@ -22,8 +22,6 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Mach8 / 8514 half
 
-- [ ] **Blue screen after a colour-depth change** *card trip* (#58) - `0E at 0137:BFF9A07C` when the next full-screen program starts; before the Mach32 goes in. -> docs/directdraw_raise_bsod_2026_11_15.md
-- [ ] **`M8DD32.DLL` from committed source** *card trip* - the published one cannot be rebuilt; build, test, publish before the Mach32 goes in. -> dist/mach8/README.md
 - [ ] **#49 Driver order** *bed* - left: device bitmaps, colour brushes, engine polygon fill, colour compare in ordinary Windows drawing. -> docs/mach8_driver_design.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** *card trip* (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor. Same trip: the X49 640x400 letterbox look (86Box ignores V_DISP 400).
 - [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43, owner: next session) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
@@ -110,11 +108,12 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
 
 
+- [ ] **A command our XT-IDE driver refuses may get no answer (12-31)** *local* - 86Box, `XTSTATS` against the published `XTIDEMP.MPD`: the program waits for ever; ordinary commands are fine. Likely: it reports "invalid request" with no SCSI error. Try a proper error reply in the bed. -> docs/captures/2026-12-31_apix_crash/README.md
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - on hold (owner, 12-24): measure CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
 
 ### BlueSCSI firmware
 
-- [ ] **Blue screen in `APIX` (12-31)** *local* - our tools let go of a slow command; `TBGET.EXE` fixed. Left: run `BSMON.DLL`, `TBGETD.EXE` and the small tools, publish; reproduce it; what made the reply slow. -> docs/captures/2026-12-31_apix_crash/README.md
+- [ ] **Blue screen in `APIX` (12-31)** *local* - our tools let go of a slow command; all fixed and run (12-31). Left: print one page on the Epson with the new `BSMON.DLL`, publish it; reproduce it; what made the reply slow. -> docs/captures/2026-12-31_apix_crash/README.md
 - [ ] **Windows froze during a BlueSCSI file list (12-29)** *local* - mouse and keyboard dead, BlueSCSI still running; the firmware now logs commands that never end. Read its log if it happens again. -> docs/captures/2026-12-29_usb_drive/
 - [ ] **SD card write timed out once (12-29)** *local* - the BlueSCSI retries failed SD reads, not writes; the disk image is on that card. A plain retry is unsafe (during a disk write the buffer may already hold newer data): retry only when no transfer is streaming; offer it upstream.
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - goal ~160 KB back; `lean2` is on the 5160. Left: check print, serial and browser on it. -> docs/bluescsi_ram_plan.md

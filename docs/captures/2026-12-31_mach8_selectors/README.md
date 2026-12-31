@@ -30,3 +30,18 @@ The first three versions of the test passed the old driver wrongly: Windows had 
 
 `m8_sel_free` in `screen.c` sets the limit to 0 before it frees a selector.
 
+## On the 5160
+
+Installed as `M8X61.DRV` (start 837, `BOOTLOG.TXT` shows it loaded).
+
+- `SELCHK`: [one round](fixed_5160_1.txt), then [three](fixed_5160_3_rounds.txt), all pass, the limit at 303,999 each time. In two rounds one of the four selectors after the
+  driver's was gone; the old driver would have freed all four, so its owner most likely freed it.
+- Seven more round trips with `M8DDMODE` alone, another program started after each of the first five: no blue screen. With the old driver it came on the next program, starts 401, 402 and 404.
+  A trip takes about 54 s, and three were ended by my own time limit.
+- [Bench](bench_5160.txt) against `M8X59`: same pixels in all 36 tests, 0.96 times the speed. `FB16CHK`: 0 pixels differ.
+- Polygon and ellipse take twice as long. That is the 12-20 fix, which sends them to the screen: `M8X60.DRV`, which first had it, was never loaded. The bench labelled
+  `card_x601` names `m8x59.drv` in its header, and nobody read it.
+
+## Not explained
+
+The 2026-11-15 case in 86Box where 256 colours was refused and the same blue screen came ([table](../../directdraw_raise_bsod_2026_11_15.md)), and the damaged pen of 2026-12-02.

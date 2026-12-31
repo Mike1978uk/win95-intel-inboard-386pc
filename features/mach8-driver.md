@@ -4,7 +4,7 @@ The project's own Windows 95 display driver (`M8DISP.DRV`) for the ATI Graphics 
 
 Last checked against the work: 2026-12-29
 
-**Status:** Preview. The files in `dist/mach8/` are the exact ones running on the real 5160 (`M8DISP.DRV` and `M8FINE` since 2026-12-20, `M8DD32.DLL` since 2026-12-03). Read "Not done yet" first.
+**Status:** Preview. The files in `dist/mach8/` are the exact ones running on the real 5160 (`M8DISP.DRV` since 2026-12-31, `M8FINE` since 2026-12-20, `M8DD32.DLL` since 2026-12-03). Read "Not done yet" first.
 
 ## Download and install
 
@@ -53,7 +53,7 @@ All on the real 5160 unless stated.
 |---|---|---|
 | Speed against ATI's driver (`ATIM8.DRV`), 35 drawing tests, same card and boot setup, 2026-10-20/21 | 1.045 times ATI overall; pixels identical to ATI's in all 35 | [run table](../docs/captures/2026-10-21_card/README.md) (`card_dash2`), [worklist entry](../docs/worklist_done.md) |
 | 2026-12-03 build against the one before it, 36 tests | Pixels identical in all 36; 0.975 times the speed (five tests faster, four slower, one at 0.29) | [bench](../docs/captures/2026-12-03_x52_card/bench_vs_x45i.txt), [dist README](../dist/mach8/README.md) |
-| 2026-12-20 build (the published one) against the one before it | Pixels identical in every test; 0.976 times the speed | [dist README](../dist/mach8/README.md) |
+| 2026-12-31 build (the published one) against `M8X59` | Pixels identical in every test; 0.96 times the speed, polygons and ellipses at half as they now reach the screen | [figures](../docs/captures/2026-12-31_mach8_selectors/bench_5160.txt) |
 | Redraw after a fill on the fine-dithered desktop (200x120) | 7,680 pixels sent, was about 26,880 | [dist README](../dist/mach8/README.md) |
 | Painted background against a wallpaper bitmap | A few KB of driver code and data instead of about 2.3 MB of memory | [dist README](../dist/mach8/README.md) |
 
@@ -75,7 +75,7 @@ The 1.045x figure predates 16-bit colour and DirectX; the current build has not 
 
 From the [dist README](../dist/mach8/README.md), "Known problems":
 
-- Blue screen after a full-screen program changes colour depth (`fatal exception 0E at 0137:BFF9A07C`), usually when the next program starts. Workaround: set the desktop to the program's mode first. Open; no fix is recorded.
+- Fixed 2026-12-31: the blue screen (`0E at 0137:BFF9A07C`) after a full-screen program changed the colour depth ([record](../docs/captures/2026-12-31_mach8_selectors/README.md)).
 - Programs that draw their own pixels through DirectDraw Lock run at a few frames a second on an 8-bit bus.
 - Tested on one machine (the 5160 with a 486 Blue Lightning at 83 MHz, 5 MB) and in 86Box. Not tried on any other PC, and the 8514/ULTRA add-on has not been tried.
 - In progress: DirectDraw surfaces off-screen at 16-bit colour, icons and text kept off-screen, and a difference in the benchmark's line test with GDI short strokes, on the real card only ([work list](../docs/worklist.md), Graphics).

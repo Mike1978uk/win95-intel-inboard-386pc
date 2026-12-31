@@ -1,0 +1,15 @@
+  driver 0: selector 458F limit 303999, next in use: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1
+  driver 1: selector 45BF limit 63, next in use: 1 1 1 1 1 1 1 1 0 1 1 0 1 1 0 1
+  driver 2: selector 45D7 limit 65535, next in use: 1 1 1 1 1 0 1 1 0 1 1 0 1 1 0 1
+  driver 0: selector 458F limit 303999, next in use: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1
+  driver 1: selector 45BF limit 63, next in use: 1 1 1 1 1 1 1 1 0 1 1 0 1 1 0 1
+  driver 2: selector 45D7 limit 65535, next in use: 1 1 1 1 1 0 1 1 0 1 1 0 1 1 0 1
+  driver 0: selector 458F limit 303999, next in use: 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1
+  driver 1: selector 45BF limit 63, next in use: 1 1 1 1 1 1 1 1 0 1 1 0 1 1 0 1
+  driver 2: selector 45D7 limit 65535, next in use: 1 1 1 1 1 0 1 1 0 1 1 0 1 1 0 1
+drawn 3 times
+  driver 0: selector 458F now free, 1 after it gone
+  driver 1: selector 45BF now free, 0 after it gone
+  driver 2: selector 45D7 now free, 0 after it gone
+round 1: program 6687, depth 16, seen changed 8 times, now 16, 0 selectors lost
+PASS: 0 lost

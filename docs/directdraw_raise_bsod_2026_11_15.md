@@ -1,5 +1,9 @@
 # Fatal exception 0E at 0137:BFF9A07C after DirectDraw programs, 2026-11-15
 
+**2026-12-31, a cause found:** our driver freed other programs' selectors when a 16-bit desktop came back from 256 colours
+([record](captures/2026-12-31_mach8_selectors/README.md)). It fits the faults in `AllocSelectorArray`. It does not explain the bed row below
+where 256 colours was refused.
+
 ## What happens
 
 A blue screen, `A fatal exception 0E has occurred at 0137:BFF9A07C`, a second press giving

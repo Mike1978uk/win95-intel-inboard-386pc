@@ -6,6 +6,10 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **Blue screen after a colour-depth change** (12-31, #58) - our driver freed other programs' memory handles; fixed, published, 11 round trips on the 5160 without one. -> docs/captures/2026-12-31_mach8_selectors/README.md
+
+- [x] **`M8DD32.DLL` from committed source** (12-31) - it can be rebuilt: only the link time differs (3 bytes). -> dist/mach8/README.md
+
 - [x] **A byte lost while reading the BlueSCSI through the T130B** (12-31) - the BlueSCSI took a flicker on ACK for its release; it now checks twice (patch 0102, build `files11`): 0 of 400 rounds, 18 before, same speed. -> docs/captures/2026-12-31_lost_byte/README.md
 
 - [x] **T130B drivers: the fixes from the Rancho drivers** (12-31) - DOS version 3 and Windows version 8 out; DOS works in stock 86Box, 8088 and Inboard; 5160 disk, network and Windows right, same speed. -> docs/captures/2026-12-31_t130b_drivers/README.md

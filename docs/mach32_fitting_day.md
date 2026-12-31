@@ -10,7 +10,7 @@ Back up to `C:\M8BACK\`, then copy off the machine. A full CF image in the host 
 
 | What | Where (source) |
 |---|---|
-| Our driver (card's name `M8X60.DRV`), `M8DD32.DLL`, fallback `m8regs.drv` | `C:\WINDOWS\SYSTEM` (`docs/5160_tuned_config.md`) |
+| Our driver (card's name `M8X61.DRV`), `M8DD32.DLL`, fallback `m8regs.drv` | `C:\WINDOWS\SYSTEM` (`docs/5160_tuned_config.md`) |
 | `M8FINE.VXD`, `M8FINE.EXE`, `M8D3D.INI` | `SYSTEM`, the StartUp group, `C:\` (`dist/mach8/README.md`) |
 | ATI's `ati.vxd`, `atim8.drv`: the Mach32 install replaces `ati.vxd` | `C:\WINDOWS\SYSTEM` (`DXATI.INF [ATI32.Copy]`) |
 | `SYSTEM.INI` (`[display] bgpaint=1`), `WIN.INI` | `C:\WINDOWS` (`docs/5160_tuned_config.md`) |
@@ -107,7 +107,7 @@ COPY /Y C:\M8BACK\SYSTEM.INI
 COPY /Y C:\M8BACK\WIN.INI
 COPY /Y C:\M8BACK\ATI.VXD SYSTEM
 COPY /Y C:\M8BACK\ATIM8.DRV SYSTEM
-COPY /Y C:\M8BACK\M8X60.DRV SYSTEM
+COPY /Y C:\M8BACK\M8X61.DRV SYSTEM
 COPY /Y C:\M8BACK\M8DD32.DLL SYSTEM
 ```
 

@@ -39,6 +39,12 @@ The bed (86Box) models only some of these: a driver that passes the bed can stil
 | CMD: opcode 15:13, LSB_FIRST 12, 16-bit 9, CPU_WAIT 8, direction 7:5, DRAW 4, NIBBLE 1, write 0. NIBBLE is faster when no host data is involved. | 8-28 | Our five command words decode correctly. |
 | PIX_CNTL (BEE8 index A): COLOR_CMP_FN 5:3, MONO_SRC 7:6 (0 always 1, 2 PIX_TRANS, 3 blit source by mono read; RD_MASK picks the plane). | 8-23, 9-? | A000 for plain draws; A0C0 for the plane blit. |
 
+## Windows, not the card
+
+| Rule | Source | Driver |
+|---|---|---|
+| `FreeSelector` frees one selector for every 64 KB of the limit. | `KRNL386` 1:4C7D | Free through `m8_sel_free`, which sets the limit to 0 first. |
+
 ## Still to read (for planned work)
 
 - Dashed lines: LINEDRAW_OPT 9-22, direct linedraw 9-29, clip mode 3 patterned lines 9-34, pattern registers 9-46.

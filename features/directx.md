@@ -98,7 +98,7 @@ Display and DirectX layer: [`dist/mach8/`](../dist/mach8/) (needs the [Mach8 dri
 
 ## Not done yet / not tested
 
-- **DirectDraw blue screen:** after a full-screen program changes colour depth, Windows can stop with `0E at 0137:BFF9A07C`, usually when the next program starts. Seen on the real machine only (the same sequence in 86Box runs clean); open, cause unknown ([dist README](../dist/mach8/README.md), [notes](../docs/directdraw_raise_bsod_2026_11_15.md)). The card also failed 3 of 8 DirectDraw starts in a soak on 2026-12-02 ([watch list](../docs/watch_list.md)).
+- **DirectDraw blue screen:** fixed 2026-12-31. The display driver freed other programs' memory handles after a change of colour depth ([record](../docs/captures/2026-12-31_mach8_selectors/README.md)). Open: 3 of 8 DirectDraw starts failed in a soak on 2026-12-02, not repeated since ([watch list](../docs/watch_list.md)).
 - Programs that draw their own pixels through Lock run at a few frames a second.
 - Doom 95 with sound: intermittent hang; DirectSound is not yet cheaper while playing; a dxdiag Music-tab fault on the card only.
 - DirectInput (joysticks, mouse, keyboard paths): a test program is written, not yet run on the real machine; no tested DirectX game other than Doom 95 and SDK samples.

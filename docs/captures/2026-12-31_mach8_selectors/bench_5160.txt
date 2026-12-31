@@ -1,0 +1,41 @@
+== card_x601  driver m8x59.drv  800x600x16  2026-12-20 22:40  1000 ms
+== card_x61_1  driver m8x61.drv  800x600x16  2026-12-31 16:33  1000 ms
+test             card_x601 ops/s card_x61_1 ops/s     B/A  pixels
+text_sys                  150.9          347.4    2.30  same
+text_same                 296.1          293.1    0.99  same
+text_gui                  393.8          244.7    0.62  same  <--
+text_varied               179.6          178.7    0.99  same
+fill_small                372.8          395.5    1.06  same
+fill_large                  9.1            9.0    0.99  same
+fill_hatch                 59.4           58.4    0.98  same
+fill_xor                  114.6          116.4    1.02  same
+dstinvert                  32.4           22.5    0.69  same  <--
+blit_small                605.4          598.5    0.99  same
+blit_large                 40.1           40.0    1.00  same
+scroll                      8.3            8.5    1.02  same
+bmp_icon                  365.9          357.9    0.98  same
+bmp_card                  128.0          126.5    0.99  same
+bmp_changing              116.9          116.4    1.00  same
+bmp_large                   6.0            6.1    1.01  same
+dib_8bpp                   21.1           21.1    1.00  same
+stretch_dib                27.0           27.6    1.02  same
+stretchblt                 41.8           41.3    0.99  same
+mono_bmp                    9.3            9.2    0.99  same
+draw_icon                  82.3           82.5    1.00  same
+scr_to_mem                265.2          267.4    1.01  same
+mem_to_mem                316.4          296.7    0.94  same  <--
+drag_frame                 12.4           13.0    1.05  same
+lines                      97.5           97.2    1.00  same
+lines_hv                   46.8           47.7    1.02  same
+lines_dash                 86.8           90.1    1.04  same
+rubber_band               154.9          148.9    0.96  same
+setpixel                  954.2         1079.8    1.13  same
+getpixel                 1907.4         1845.1    0.97  same
+polygon                    15.8            7.8    0.49  same  <--
+rectangle                 109.8          108.5    0.99  same
+floodfill                   1.5            1.5    1.01  same
+cursor_move              1267.2         1314.4    1.04  same
+ellipse                    23.9            9.4    0.39  same  <--
+focus_rect                211.4          209.2    0.99  same
+card_x61_1 faster in 4, slower in 5; pixels differ in 0 tests
+geometric mean B/A 0.959
