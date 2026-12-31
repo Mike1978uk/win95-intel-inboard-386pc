@@ -1,0 +1,36 @@
+===== w5new drivers/t130b_mpd/build_memwide/N53CX.MPD 0
+-- WS.TXT
+START 
+
+-- DN.TXT
+3 devices from IOS:
+  DCB C1011494 bus 1 ID 0 LUN 0 type 00  XT-IDE  86B_HD00        
+  DCB C10115CC bus 1 ID 0 LUN 0 type 00  86Box   86B_HD01        
+  DCB C1011704 bus 1 ID 5 LUN 0 type 03  Dayna   SCSI/Link       
+no DaynaPORT found
+
+-- WE.TXT
+DONE 
+
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 4 MB
+  written in 64 KB pieces: 1215 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads, 1477 KB/s, worst 106 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 1813 KB/s, worst 80 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 1783 KB/s, worst 135 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 1589 KB/s, worst 126 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 2960 KB/s, worst 63 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 1639 KB/s, worst 149 ms, over 0.5 s 0, wrong 0
+  PASS
+SGTEST E:\SG.TMP, 4 MB
+  create failed, 5
+SGTEST F:\SG.TMP, 4 MB
+  create failed, 3
+SGTEST G:\SG.TMP, 4 MB
+  create failed, 3
+SGTEST H:\SG.TMP, 4 MB
+  create failed, 3
+
+-- BOOTLOG.TXT
+[00000324] Initing n53cx.mpd
+[0000033C] Init Success n53cx.mpd

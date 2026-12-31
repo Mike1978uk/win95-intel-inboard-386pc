@@ -1,0 +1,22 @@
+===== w5new drivers/t130b_mpd/build_memwide/N53CX.MPD 0
+-- WS.TXT
+START 
+
+-- DN.TXT
+MISSING
+-- WE.TXT
+MISSING
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 4 MB
+  written in 64 KB pieces: 1399 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads, 1633 KB/s, worst 78 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 1883 KB/s, worst 134 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 1789 KB/s, worst 285 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 1856 KB/s, worst 189 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 3400 KB/s, worst 12 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 1595 KB/s, worst 560 ms, over 0.5 s 1, wrong 0
+  PASS
+
+-- BOOTLOG.TXT
+[00000324] Initing n53cx.mpd
+[0000033C] Init Success n53cx.mpd

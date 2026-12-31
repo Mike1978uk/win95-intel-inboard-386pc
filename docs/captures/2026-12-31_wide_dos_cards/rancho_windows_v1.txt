@@ -1,0 +1,22 @@
+===== w5old dist/n53c400/N53CX.MPD 0
+-- WS.TXT
+START 
+
+-- DN.TXT
+MISSING
+-- WE.TXT
+MISSING
+-- WINDOWS/TEMP/SGTEST.TXT
+SGTEST D:\SG.TMP, 4 MB
+  written in 64 KB pieces: 1523 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads, 1700 KB/s, worst 27 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 1647 KB/s, worst 89 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 1486 KB/s, worst 263 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 1620 KB/s, worst 94 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 2630 KB/s, worst 65 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 1474 KB/s, worst 210 ms, over 0.5 s 0, wrong 0
+  PASS
+
+-- BOOTLOG.TXT
+[00000324] Initing n53cx.mpd
+[0000033C] Init Success n53cx.mpd

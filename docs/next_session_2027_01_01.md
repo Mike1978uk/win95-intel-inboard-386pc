@@ -17,8 +17,8 @@
 0b. ~~Why the BlueSCSI and T130B lose a byte~~ CAUSE FOUND 12-31, firmware not final. Was: **why the BlueSCSI and T130B lose a byte** ([finding](captures/2026-12-31_lost_byte/README.md)). First try: a firmware test build whose `scsi_accel_async_write` looks at ACK twice before
     going on (one change; `WIDEDIAG 5 100 43` in DOS counts the losses, 18 in 400 rounds without it). Not `req_delay_cc`: it needs SpeedGrade Custom, which changes the clock Wi-Fi and USB run on.
     Upstream BlueSCSI checked 12-31: only build housekeeping since our base (12-04), no report of this.
-0c. **Also open:** publish `N53CASPI.SYS` (built, passes on 386 and 8088 beds) once `N53CX.MPD` has a Windows bed; 86Box's `+6`/`+7` for the T130B (real card has proved it, both ways): draft for the owner;
-    offer our strip screenshots to the V9x agent's author: draft for the owner; tell Simon; XT-IDE: the driver has nothing left to give, big folders do ([figures](captures/2026-12-31_xtide_speed/README.md)).
+0c. **Also open:** ~~publish the Rancho group~~ done, version 2; 86Box's `+6`/`+7` for the T130B (real card has proved it, both ways): gates, then a draft for the owner;
+    waiting for the owner's yes: `draft_v9x_strips_2026_12_31.md` (Michael), `draft_simon_2026_12_31.md` (Simon); XT-IDE: the driver has nothing left to give, big folders do ([figures](captures/2026-12-31_xtide_speed/README.md)).
 0d. ~~32-bit reads in `T130X.MPD`~~ DONE 12-31, version 9 on the card; DOS version 4 in `C:\DPTEST`; old ones `C:\WINDOWS\TEMP\T130X.OLD`, `C:\DPTEST\T130ASPI.OLD`. Was: **32-bit reads in `T130X.MPD`** ([why](wide_transfers_scsi_2026_12_31.md)): `ScsiPortReadPortBufferUlong`, 32 per block, as a build option; roll-back armed; read-only checks first.
     Test driver source: [the change](captures/2026-12-31_t130b_32bit/test_driver.diff).
 4b. **Work list, unattended:** network with dock sound, more DaynaPORT frames per READ, long stops of `T130X.MPD` ([figures](captures/2026-12-31_freeze_times/README.md)),
