@@ -8,7 +8,7 @@ Detail stays in the linked pages.
 | | Current | Later | Open |
 |---|---|---|---|
 | Start | 62 | 34 | 96 |
-| End | 61 | 34 | 95 |
+| End | 62 | 34 | 96 |
 
 **Closed:**
 
@@ -18,7 +18,7 @@ Detail stays in the linked pages.
 **Added:**
 
 - Published drivers: missing fixes, and one run each in standard 86Box (from the retro).
-- Cutting long disk requests added to the XT-IDE item.
+- 32-bit transfers in our SCSI drivers.
 
 **Delivered:**
 
@@ -30,3 +30,5 @@ Detail stays in the linked pages.
 - How long the disk drivers hold Windows up, measured: 72-78% of the time during heavy disk work, either disk.
 - Downloads: `T130B.ZIP` replaced, so its count starts again at 0 (it was 5).
 - [Retro](retrospective_2026_12_31.md).
+- T130B card proved to take 32-bit reads: 445 to 586 KB/s in DOS. Test only, not published.
+- 61 old test folders deleted, 24.9 GB freed.

@@ -10,6 +10,9 @@
 2. ~~Reply to rasz_pl~~ POSTED 12-31 (p=1465738): NCR 53C90 family, board not identified. Watch for an answer.
 3. ~~Microsoft report~~ SUBMITTED 12-31 11:28, pending: https://www.microsoft.com/en-us/wdsi/submission/40002af6-68e7-4ed2-a773-f1d8bcec7e62 (owner's sign-in). Their cloud scan says `Trojan:Win32/Wacatac.C!ml`. Reply to Vortex286 drafted in chat, posted p=1465746.
 4. ~~XT-IDE thread~~ POSTED 12-31: https://www.vogons.org/viewtopic.php?t=113620; home-page line added to three posts. `XTIDE.ZIP` is on Releases (`xtide-driver`). Its 64 KB figure corrected to about 140 ms 12-31.
+0. **FIRST: Yamaha CD-RW (ID 1) missing on the 5160** since start 824, 12-31 11:49, in DOS and Windows; there at start 823. Owner asked to check its power.
+0b. **NEXT: 32-bit reads in `T130X.MPD`** ([why](wide_transfers_scsi_2026_12_31.md)): `ScsiPortReadPortBufferUlong`, 32 per block, as a build option; roll-back armed; read-only checks first.
+    Test driver source: [the change](captures/2026-12-31_t130b_32bit/test_driver.diff).
 4b. **Work list, unattended:** network with dock sound, more DaynaPORT frames per READ, long stops of `T130X.MPD` ([figures](captures/2026-12-31_freeze_times/README.md)),
    the `86box_next` merge (staged and built, not committed; compare Windows start-up time first).
 5. **V9x Remote Agent 0.21.0:** has real exit codes and long folder listings, not our screenshot strips. Rebase `strips-780210c` on it, or take the PC scripts only.

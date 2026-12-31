@@ -73,6 +73,7 @@ GAPS <seconds> <report file>
 
 Reads Windows' clock without pause and notes every gap over 100 ms: time in which no program ran. Start it beside the thing under test. A driver that waits
 inside itself shows as long gaps; a program that waits for a slow drive does not. Some gaps of 100-500 ms are normal while other programs work.
+Below that it counts the stops of 2 ms and more by length, by the performance counter.
 The build line is at the top of `gaps.c`. Used for the [slow-drive tests](../../docs/captures/2026-12-28_tmcx_slow_drives/README.md).
 
 ## CFCHECK.EXE - do writes ever stall

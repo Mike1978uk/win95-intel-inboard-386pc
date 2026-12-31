@@ -1,0 +1,19 @@
+--- published
++++ test
+@@ -1058,10 +1058,16 @@
+   pop   si
+   pop   ds
+ else
++  cmp   bx, 32
++  jb    bi_word
++  mov   cx, 32
++  db    66h, 0F3h, 6Dh      ; rep insd
++  jmp   short bi_got
+ bi_word:
+   in    ax, dx
+   stosw
+   loop  bi_word
++bi_got:
+ endif
+   inc   bp
+   jmp   short bi_loop

@@ -1,0 +1,11 @@
+12 s: 59 gaps over 100 ms, longest 182 ms, 7987 ms in all
+  under   5 ms:    75 stops,    218 ms
+  under  10 ms:     5 stops,     30 ms
+  under  20 ms:     0 stops,      0 ms
+  under  35 ms:     0 stops,      0 ms
+  under  50 ms:     0 stops,      0 ms
+  under  70 ms:    22 stops,   1507 ms
+  under 100 ms:    21 stops,   1501 ms
+  under 200 ms:    16 stops,   1979 ms
+  longer      :     0 stops,      0 ms
+END

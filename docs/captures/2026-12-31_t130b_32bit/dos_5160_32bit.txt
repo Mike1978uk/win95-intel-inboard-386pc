@@ -1,0 +1,44 @@
+--- W1
+ID 0: type 7  NECITSU M2512A          1408
+ID 1: nothing (11)
+ID 2: type 5  NAKAMICHMJ-5.16S        1.07
+ID 3: type 0  IOMEGA  ZIP 100         E.08
+ID 4: type 0  iomega  jaz 2GB         E.17
+ID 5: type 0  BLUESCSIHARDDRIVE       1.0 
+ID 6: type 6  UMAX    Astra 610S      V1.3
+ID 5: 4194432 blocks of 512
+  read, normal                   586 KB/s
+  read, waiting for every byte   573 KB/s
+  odd starts, lengths and commands  right
+PASS
+--- W2
+Manager: T130ASPI        Trantor T130B   
+ID 00 LUN 00: type 07 NECITSU M2512A          
+  short read: clean (got 002C bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 NAKAMICHMJ-5.16S        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 00: type 00 IOMEGA  ZIP 100         
+  short read: clean (got 007A bytes)
+ID 04 LUN 00: type 00 iomega  jaz 2GB         
+  short read: clean (got 0088 bytes)
+ID 05 LUN 00: type 00 BLUESCSIHARDDRIVE       
+  short read: more than the header says, from byte 0038 0000000000000000
+ID 06 LUN 00: type 06 UMAX    Astra 610S      
+  short read: more than the header says, from byte 0094 0000000000004200
+Disk ID 05: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+--- W3
+ID 0: type 7  NECITSU M2512A          1408
+ID 1: nothing (11)
+ID 2: type 5  NAKAMICHMJ-5.16S        1.07
+ID 3: type 0  IOMEGA  ZIP 100         E.08
+ID 4: type 0  iomega  jaz 2GB         E.17
+ID 5: type 0  BLUESCSIHARDDRIVE       1.0 
+ID 6: type 6  UMAX    Astra 610S      V1.3
+ID 5: 4194432 blocks of 512
+  read, normal                   586 KB/s
+  read, waiting for every byte   571 KB/s
+  odd starts, lengths and commands  right
+PASS
