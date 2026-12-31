@@ -6,6 +6,9 @@
  * 64 KB pieces and sorts each ReadFile's time into 1 ms bins. A cluster at ~10 ms steps means
  * file I/O pays the same per-request wait XTSECT shows through INT 25h. With T, the run holds
  * timeBeginPeriod(1), so the same command shows what a faster VMM tick changes.
+ *
+ * Then the reads that read-ahead can hurt or cannot help: 4 KB pieces in scattered order, one
+ * byte per page of a mapped view (how programs load), and one piece already in the cache.
  * Appends to C:\WINDOWS\TEMP\RDTIME.TXT and deletes the scratch file. */
 
 #include <windows.h>
@@ -88,6 +91,67 @@ static void read_pass( DWORD piece, DWORD total )
     say( "\r\n" );
 }
 
+static void report( const char *what, DWORD calls, DWORD us )
+{
+    say( "  %s: %lu calls, %lu ms, %lu us each\r\n", what, calls, us / 1000, calls ? us / calls : 0 );
+}
+
+/* The same blocks every run: an odd step visits each block of a power-of-two count once. */
+static void scattered_pass( DWORD total, DWORD calls )
+{
+    DWORD i, at = 0, got, blocks = total / 4096;
+    LARGE_INTEGER t;
+    HANDLE h = CreateFileA( SCRATCH, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL );
+
+    if( h == INVALID_HANDLE_VALUE ) return;
+    QueryPerformanceCounter( &t );
+    for( i = 0; i < calls; i++ ) {
+        at = (at + 389) % blocks;
+        SetFilePointer( h, at * 4096, NULL, FILE_BEGIN );
+        if( !ReadFile( h, buf, 4096, &got, NULL ) || got != 4096 ) break;
+    }
+    report( "scattered 4 KB", i, us_since( &t ) );
+    CloseHandle( h );
+}
+
+static void cached_pass( DWORD calls )
+{
+    DWORD i, got;
+    LARGE_INTEGER t;
+    HANDLE h = CreateFileA( SCRATCH, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL );
+
+    if( h == INVALID_HANDLE_VALUE ) return;
+    ReadFile( h, buf, 4096, &got, NULL );
+    QueryPerformanceCounter( &t );
+    for( i = 0; i < calls; i++ ) {
+        SetFilePointer( h, 0, NULL, FILE_BEGIN );
+        ReadFile( h, buf, 4096, &got, NULL );
+    }
+    report( "cached 4 KB", calls, us_since( &t ) );
+    CloseHandle( h );
+}
+
+static void mapped_pass( DWORD total, DWORD step, const char *what )
+{
+    DWORD i, at = 0, pages = total / 4096, calls = pages / 2;
+    volatile BYTE *v, x;
+    LARGE_INTEGER t;
+    HANDLE m, h = CreateFileA( SCRATCH, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL );
+
+    if( h == INVALID_HANDLE_VALUE ) return;
+    m = CreateFileMappingA( h, NULL, PAGE_READONLY, 0, 0, NULL );
+    v = m ? MapViewOfFile( m, FILE_MAP_READ, 0, 0, 0 ) : NULL;
+    if( v ) {
+        QueryPerformanceCounter( &t );
+        for( i = 0; i < calls; i++, at = (at + step) % pages ) x = v[at * 4096];
+        (void)x;
+        report( what, calls, us_since( &t ) );
+        UnmapViewOfFile( (void *)v );
+    }
+    if( m ) CloseHandle( m );
+    CloseHandle( h );
+}
+
 void entry( void )
 {
     char *cmd = GetCommandLineA(), *label, *arg;
@@ -134,6 +198,10 @@ void entry( void )
     read_pass( 4096, total );
     read_pass( BIG, total );
     read_pass( 4096, total );
+    scattered_pass( total, 512 );
+    mapped_pass( total, 1, "mapped, in order" );
+    mapped_pass( total, 389, "mapped, scattered" );
+    cached_pass( 512 );
     DeleteFileA( SCRATCH );
 out:
     if( tick ) timeEndPeriod( 1 );

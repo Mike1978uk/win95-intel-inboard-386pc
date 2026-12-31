@@ -1,0 +1,12 @@
+RDTIME off2, 4 MB, tick default, QPC 1193180 Hz
+   4096-byte reads: 1024 calls, 4096 KB in 12105 ms = 338 KB/s, max 50414 us
+    ms bin:count 1:1 10:760 11:34 12:6 13:78 14:83 15:25 16:6 17:7 18:6 19:10 20:1 22:3 24:1 26:1 39+:2
+  65536-byte reads: 64 calls, 4096 KB in 9012 ms = 454 KB/s, max 176440 us
+    ms bin:count 39+:64
+   4096-byte reads: 1024 calls, 4096 KB in 11685 ms = 350 KB/s, max 67781 us
+    ms bin:count 1:45 5:1 7:1 10:732 11:31 12:5 13:55 14:85 15:29 16:8 17:7 18:6 19:10 21:1 22:3 23:2 24:1 39+:2
+  scattered 4 KB: 512 calls, 6013 ms, 11744 us each
+  mapped, in order: 512 calls, 7139 ms, 13943 us each
+  mapped, scattered: 512 calls, 5794 ms, 11317 us each
+  cached 4 KB: 512 calls, 791 ms, 1546 us each
+

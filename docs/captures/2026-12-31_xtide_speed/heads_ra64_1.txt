@@ -1,0 +1,6 @@
+91 files over 70 KB
+  header only: 30 files, open 14788 us, read 21813 us each
+  first 8 KB in 512s: 30 files, open 22438 us, read 26621 us each
+  first 16 KB in 4 KB: 30 files, open 32884 us, read 65649 us each
+  first 64 KB in 4 KB: 1 files, open 38307 us, read 345879 us each
+

@@ -1,0 +1,22 @@
+C:\WINDOWS\SYSTEM: 814 files, listed in 492 ms
+  file    1: first open 11450 us, then 4417 us (with close)
+  file  204: first open 11429 us, then 4426 us (with close)
+  file  407: first open 35124 us, then 4367 us (with close)
+  file  610: first open 48742 us, then 4129 us (with close)
+  file  814: first open 81776 us, then 2924 us (with close)
+  no such file: 48305 us
+C:\WINDOWS: 245 files, listed in 170 ms
+  file    1: first open 11401 us, then 4257 us (with close)
+  file   62: first open 15401 us, then 4135 us (with close)
+  file  123: first open 37560 us, then 3332 us (with close)
+  file  184: first open 44015 us, then 3023 us (with close)
+  file  245: first open 54355 us, then 2928 us (with close)
+  no such file: 18713 us
+C:\WINDOWS\COMMAND: 40 files, listed in 54 ms
+  file    1: first open 11516 us, then 4661 us (with close)
+  file   10: first open 30397 us, then 3420 us (with close)
+  file   20: first open 12643 us, then 4299 us (with close)
+  file   30: first open 13200 us, then 4376 us (with close)
+  file   40: first open 13713 us, then 4416 us (with close)
+  no such file: 5392 us
+

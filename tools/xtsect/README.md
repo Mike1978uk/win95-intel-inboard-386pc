@@ -7,6 +7,7 @@
 | `DRVTIME` | how long each drive takes to answer |
 | `EXPTIME` | how long Explorer takes to open and scroll a folder |
 | `GAPS` | how long Windows is frozen while something else runs |
+| `RDTIME` | reading a file in small, large, scattered and cached pieces |
 | `CFCHECK` | whether single writes ever stall |
 
 ## XTSECT.EXE - per-command cost of the disk driver (#57)

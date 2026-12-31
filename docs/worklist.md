@@ -158,7 +158,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Disks and floppy
 
-- [ ] **#57 xtide_mpd (was #52)** *bed* - retry and soft reset, media-change counter, real sense, wedged-drive recovery (X4(E)), review finding 1. **Speed (owner, 12-31: the boot drive serves the whole machine):** measure SET MULTIPLE mode, not used today. -> docs/captures/2026-12-21_xtide_read_cost/README.md
+- [ ] **#57 xtide_mpd (was #52)** *bed* - retry and soft reset, media-change counter, real sense, wedged-drive recovery (X4(E)), review finding 1. **Speed (owner, 12-31):** the driver is at about 90% of what the bus allows; SET MULTIPLE is no use here (the CF takes one sector per block). What is left is outside the driver: opening files in big folders (50-80 ms in `SYSTEM`); try often-used files first, on a bed. -> docs/captures/2026-12-31_xtide_speed/README.md -> docs/captures/2026-12-21_xtide_read_cost/README.md
 - [ ] **#18 Floppy DMA above 1 MB** - repro bed never built; owner 12-20: a bed session later.
 - [ ] **Defrag of Zip, Jaz and MO disks (owner, 12-28)** *local* - they have moving heads, so it may help; CF does not need it. -> docs/captures/2026-12-29_cf_writes/README.md
 - [ ] **#51 Filesystem** - CHKDSK, then metadata share counted in xtide_mpd; leads FAT16 clusters, CH376 file-level, WINUDF. Owner 12-20: keep (FAT32 or alternatives; CH376 leads in docs/resources_and_sources.md, dfmcwhir repos).

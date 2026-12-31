@@ -1,0 +1,12 @@
+RDTIME ra64_3, 4 MB, tick default, QPC 1193180 Hz
+   4096-byte reads: 1024 calls, 4096 KB in 11487 ms = 356 KB/s, max 187576 us
+    ms bin:count 1:913 2:35 3:1 4:8 10:1 22:1 39+:65
+  65536-byte reads: 64 calls, 4096 KB in 8942 ms = 458 KB/s, max 172536 us
+    ms bin:count 39+:64
+   4096-byte reads: 1024 calls, 4096 KB in 11090 ms = 369 KB/s, max 186541 us
+    ms bin:count 1:918 2:30 3:1 4:8 6:3 7:1 10:2 39+:61
+  scattered 4 KB: 512 calls, 5985 ms, 11690 us each
+  mapped, in order: 512 calls, 8231 ms, 16077 us each
+  mapped, scattered: 512 calls, 5796 ms, 11320 us each
+  cached 4 KB: 512 calls, 830 ms, 1621 us each
+
