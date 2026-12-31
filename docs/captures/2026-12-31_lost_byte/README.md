@@ -37,7 +37,6 @@ Test firmware `ack1` ([change](firmware_ack1.patch)) samples ACK twice, 8 cycles
 |---|---|---|
 | before (`files10`) | 18 | 581 / 559 |
 | `ack1` | **0** ([output](dos_4_firmware_ack1.txt)) | 581 / 558 ([output](dos_4_firmware_ack1_full_test.txt)) |
-
 | `ack2`, chosen | **0** ([output](dos_5_firmware_ack2.txt)) | 581 / 563 ([output](dos_5_firmware_ack2_full_test.txt)) |
 
 One run of each. That the lost byte is in this handshake is shown; that a disturbance on ACK is the reason fits, but nobody has seen it on a scope.
