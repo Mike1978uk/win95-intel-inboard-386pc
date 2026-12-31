@@ -1,34 +1,47 @@
-# Next session (written 2026-12-31, kept current through the day)
+# Next session (written 2026-12-31, 15:55, for a clean start the same day)
 
 **Agents:** Opus does drivers and diagnosis; Haiku every commit and push; Sonnet research and write-ups; no Fable unless the owner says so.
+Tokens count double until 3 January (owner). Earlier detail of 12-31: [session log](session_log.md).
 
-## Open actions (nothing here is lost if the conversation is compacted)
+## State of the machines
 
-1. ~~New T130B drivers~~ DONE and published 12-31 (`f0f69ba5`). The 5160 runs both; old ones kept as `C:\DPTEST\T130ASPI.OLD` and `C:\WINDOWS\TEMP\T130X.OLD`.
-   The trial lines stay in its `AUTOEXEC.BAT` (after the MWEB line) and do nothing until `C:\WINDOWS\TEMP\T130TRY.1` exists. For screenshots use
-   `RiderProjects\V9x-Remote-Agent\scripts\v9xctl.ps1 -EndpointHost`; the 0.12.0 script's fail.
-2. ~~Reply to rasz_pl~~ POSTED 12-31 (p=1465738): NCR 53C90 family, board not identified. Watch for an answer.
-3. ~~Microsoft report~~ SUBMITTED 12-31 11:28, pending: https://www.microsoft.com/en-us/wdsi/submission/40002af6-68e7-4ed2-a773-f1d8bcec7e62 (owner's sign-in). Their cloud scan says `Trojan:Win32/Wacatac.C!ml`. Reply to Vortex286 drafted in chat, posted p=1465746.
-4. ~~XT-IDE thread~~ POSTED 12-31: https://www.vogons.org/viewtopic.php?t=113620; home-page line added to three posts. `XTIDE.ZIP` is on Releases (`xtide-driver`). Its 64 KB figure corrected to about 140 ms 12-31.
-0. **FIRST: Yamaha CD-RW (ID 1) missing on the 5160** since start 824, 12-31 11:49, in DOS and Windows; there at start 823. Owner asked to check its power.
-0a. **THE 5160 NEEDS A RESTART AT THE MACHINE (12-31, about 14:00).** Agent gone, ping and file sharing answer. Look at the screen first. The BlueSCSI runs test firmware `ack1`
-    (0 losses in 400 rounds). Its SD card holds `ack2`, copied but not checked: **the BlueSCSI installs it at its next power-up.** If it does not come back: `C:\bs\P2H21_files10.uf2`, by hand.
-    Then: read-back of 1 MB with `TBGET` again on the firmware that is running, to see whether the stall repeats. Built with `/c/bs/build_p2h21bt.sh`, not `build_p2h21.sh`.
-0b. ~~Why the BlueSCSI and T130B lose a byte~~ CAUSE FOUND 12-31, firmware not final. Was: **why the BlueSCSI and T130B lose a byte** ([finding](captures/2026-12-31_lost_byte/README.md)). First try: a firmware test build whose `scsi_accel_async_write` looks at ACK twice before
-    going on (one change; `WIDEDIAG 5 100 43` in DOS counts the losses, 18 in 400 rounds without it). Not `req_delay_cc`: it needs SpeedGrade Custom, which changes the clock Wi-Fi and USB run on.
-    Upstream BlueSCSI checked 12-31: only build housekeeping since our base (12-04), no report of this.
-0c. **Also open:** ~~publish the Rancho group~~ done, version 2; 86Box's `+6`/`+7` for the T130B (real card has proved it, both ways): gates, then a draft for the owner;
-    waiting for the owner's yes: `draft_v9x_strips_2026_12_31.md` (Michael), `draft_simon_2026_12_31.md` (Simon); XT-IDE: the driver has nothing left to give, big folders do ([figures](captures/2026-12-31_xtide_speed/README.md)).
-0d. ~~32-bit reads in `T130X.MPD`~~ DONE 12-31, version 9 on the card; DOS version 4 in `C:\DPTEST`; old ones `C:\WINDOWS\TEMP\T130X.OLD`, `C:\DPTEST\T130ASPI.OLD`. Was: **32-bit reads in `T130X.MPD`** ([why](wide_transfers_scsi_2026_12_31.md)): `ScsiPortReadPortBufferUlong`, 32 per block, as a build option; roll-back armed; read-only checks first.
-    Test driver source: [the change](captures/2026-12-31_t130b_32bit/test_driver.diff).
-4b. **Work list, unattended:** network with dock sound, more DaynaPORT frames per READ, long stops of `T130X.MPD` ([figures](captures/2026-12-31_freeze_times/README.md)),
-   the `86box_next` merge (staged and built, not committed; compare Windows start-up time first).
-5. **V9x Remote Agent 0.21.0:** has real exit codes and long folder listings, not our screenshot strips. Rebase `strips-780210c` on it, or take the PC scripts only.
-6. **Old public links:** `dist/swapcomp` and `drivers/xtide_pdr` no longer exist and may be linked from old posts; offer a pointer page.
-7. ~~Old test folders~~ DELETED 12-31 with the owner's yes. Kept: `86box_basegate`, the standard 86Box for tests. Branch `wdatxt-fasst` is only in `86box_upstream`.
-8. **Session end 12-31:** records and retro done, beds closed. Not run: `repo_check.py --issues`.
+- **5160:** on, Windows, start 835, agent on .71 and .62. Normal `CONFIG.SYS`. `C:\TBGET.EXE` is version 2; the old one is `C:\WINDOWS\TEMP\TBGET.OLD`.
+- **BlueSCSI:** runs test firmware `ack2` (installed at the owner's full shut-down, clean log). Recovery by hand: `C:\bs\P2H21_files10.uf2`.
+- **Firmware tree** `C:/bs/src`, branch `usb-pegasus`: the `ack2` change is **not committed**. `ack1` is `C:\bs\ack1.patch`; both patches are also in
+  [the lost-byte record](captures/2026-12-31_lost_byte/README.md). Build: `cmake -DBLUESCSI_BUILD_NAME=<name> /c/bs/P2H21bt`, then `/c/bs/build_p2h21bt.sh`.
+- No emulated machines running. Chrome tabs are left open for the owner.
+- Test scripts: `C:\Users\lycet\AppData\Local\Temp\claude\s\893439545763\scratchpad\t130\visit7.ps1` (DOS lost-byte test), `...\scratchpad\apix\bed.py` (Rancho Windows bed). A clean-up may remove them.
 
-## Done 12-31
+## Do first
 
-- One kind of page per SCSI card, cards grouped together on the front pages, releases corrected (`224285c9`, `d01916cd`, `517eed94`).
-- Rancho first post now mentions the T130B with its link. Session counts and deliverables: [session log](session_log.md); retro: [12-31](retrospective_2026_12_31.md).
+1. **Lost byte: choose the firmware.** `ack1` lost none in 400 rounds (18 before). Run the same DOS test on `ack2` with `visit7.ps1`, put `CONFIG.SYS` back, compare speed.
+   Then commit one of them in `C:/bs/src`, export the patch to `bluescsi/firmware/`, and draft an upstream report for the owner.
+2. **Blue screen in `APIX`:** [record](captures/2026-12-31_apix_crash/README.md). `TBGET.EXE` version 2 is published. Not reproduced; why a reply took over 5 seconds is not known.
+   Left: run the new `BSMON.DLL` (print a page; ask first, one sheet by hand), `TBGETD.EXE` in the DOS visit of item 1, `-put`, `-flash` and `-reboot` with version 2; then publish.
+   `tools/bs_flash.ps1` gives `TBGET` time limits; ending it while it waits can still crash Windows.
+3. **Yamaha CD-RW (ID 1):** missing since start 824. The owner did a full shut-down at 15:35, so look whether it is back.
+
+## Waiting for answers
+
+- Michael Dale: [screenshot strips offered, Mach8 and DirectX links](https://github.com/michaeldale/V9x-Remote-Agent/pull/2#issuecomment-8258492308). If yes, rebase `strips-780210c` on 0.21.0. Also reachable on VOGONS.
+- Simon (VCF messages): DOS driver version 5 and the new `TMCTEST`, sent 15:29.
+- rasz_pl (p=1465738), and Microsoft's [false-alarm report](https://www.microsoft.com/en-us/wdsi/submission/40002af6-68e7-4ed2-a773-f1d8bcec7e62) (owner's sign-in), then tell Vortex286.
+
+## Mach8, before the Mach32 goes in (owner asked for this list)
+
+One visit with the owner at the monitor, in this order:
+
+1. Blue screen `0E at 0137:BFF9A07C` after a full-screen program changes colour depth. Published as a known problem, no fix recorded.
+2. Bus and clock settings (B2-B5). 3. 640x400: pixel clock halved, letterbox (X45, X49).
+4. Page flips and scrolling on the VGA half (X50, X51): code to write first. 5. Lock read-back and GetDC rows (X18, X31). 6. IndyCar 500 `CUSTOM.GRA` (X30).
+7. Rebuild `M8DD32.DLL` from committed source, test, publish: the published one cannot be rebuilt.
+
+Mostly in the emulator: Explorer scrolling, #49 leftovers, 16-bit off-screen surfaces, the third Mach8 fix for 86Box.
+
+## Also open
+
+- 86Box: `+6`/`+7` for the T130B (uncommitted in `86box_next`): gates G1-G11, then a draft for the owner and a row in `features/upstream.md`.
+- Network with dock sound; more DaynaPORT frames per READ; long stops of `T130X.MPD` ([figures](captures/2026-12-31_freeze_times/README.md)); `86box_next` merge (compare Windows start-up time first).
+- Files from the SD card read a byte at a time (97 s a MB): the driver could use blocks if the last, short reply is handled.
+- Big folders on C: slow opens ([figures](captures/2026-12-31_xtide_speed/README.md)); try the reorder on a bed copy, ask first.
+- Old public links: `dist/swapcomp` and `drivers/xtide_pdr` no longer exist; offer pointer pages.

@@ -8,7 +8,7 @@ Detail stays in the linked pages.
 | | Current | Later | Open |
 |---|---|---|---|
 | Start | 62 | 34 | 96 |
-| End | 63 | 34 | 97 |
+| End | 66 | 34 | 100 |
 
 **Closed:**
 
@@ -21,6 +21,7 @@ Detail stays in the linked pages.
 - A byte lost while reading the BlueSCSI through the T130B: find the cause.
 
 - 32-bit transfers in our SCSI drivers.
+- Blue screen in `APIX`; the Mach8 colour-depth blue screen; `M8DD32.DLL` from committed source.
 
 **Delivered:**
 
@@ -39,4 +40,6 @@ Detail stays in the linked pages.
 - The [lost byte](captures/2026-12-31_lost_byte/README.md) traced to the BlueSCSI's handshake: test firmware loses none in 400 rounds, 18 before. Not final: the 5160 stalled once while it ran.
 - Rancho, Longshine and Corel drivers version 2, DOS and Windows: 32-bit moves, a lost byte is noticed; 86Box only. `N53C400.ZIP` replaced at 5 downloads.
 - Future Domain and Seagate DOS driver version 5, 32-bit reads, 86Box only; `TMC850.ZIP` replaced at 3 downloads. Its test program timed too coarsely; corrected, and the older figures marked.
+- The 14:00 stall was a [blue screen in Windows' ASPI layer](captures/2026-12-31_apix_crash/README.md), most likely set off by our `TBGET`; `TBGET.EXE` version 2 published. The same fix made in the print monitor and seven other programs, not run yet.
+- Sent: Simon (VCF, new DOS driver and test program), Michael Dale ([GitHub](https://github.com/michaeldale/V9x-Remote-Agent/pull/2#issuecomment-8258492308), screenshots, Mach8 and DirectX links).
 - 61 old test folders deleted, 24.9 GB freed.

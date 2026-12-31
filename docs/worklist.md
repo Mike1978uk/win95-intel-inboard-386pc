@@ -22,6 +22,8 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Mach8 / 8514 half
 
+- [ ] **Blue screen after a colour-depth change** *card trip* (#58) - `0E at 0137:BFF9A07C` when the next full-screen program starts; before the Mach32 goes in. -> docs/directdraw_raise_bsod_2026_11_15.md
+- [ ] **`M8DD32.DLL` from committed source** *card trip* - the published one cannot be rebuilt; build, test, publish before the Mach32 goes in. -> dist/mach8/README.md
 - [ ] **#49 Driver order** *bed* - left: device bitmaps, colour brushes, engine polygon fill, colour compare in ordinary Windows drawing. -> docs/mach8_driver_design.md
 - [ ] **X45 columns: CLOCK_SEL divide-by-2** *card trip* (#58) - no engine stretch on the Mach8 (guide, ATIM8, XFree86 read 12-02); try the pixel clock /2 on the 8514 side at 640x400, owner watching the monitor. Same trip: the X49 640x400 letterbox look (86Box ignores V_DISP 400).
 - [ ] **B2-B5 28800 and Mach8 bus knobs** *card trip* (#43, owner: next session) - one probe per field, M8BUS then soak; combine winners with TEST.COM. -> docs/mach8_card_coverage.md
@@ -113,6 +115,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### BlueSCSI firmware
 
+- [ ] **Blue screen in `APIX` (12-31)** *local* - our tools let go of a slow command; `TBGET.EXE` fixed. Left: run `BSMON.DLL`, `TBGETD.EXE` and the small tools, publish; reproduce it; what made the reply slow. -> docs/captures/2026-12-31_apix_crash/README.md
 - [ ] **Windows froze during a BlueSCSI file list (12-29)** *local* - mouse and keyboard dead, BlueSCSI still running; the firmware now logs commands that never end. Read its log if it happens again. -> docs/captures/2026-12-29_usb_drive/
 - [ ] **SD card write timed out once (12-29)** *local* - the BlueSCSI retries failed SD reads, not writes; the disk image is on that card. A plain retry is unsafe (during a disk write the buffer may already hold newer data): retry only when no transfer is streaming; offer it upstream.
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - goal ~160 KB back; `lean2` is on the 5160. Left: check print, serial and browser on it. -> docs/bluescsi_ram_plan.md
