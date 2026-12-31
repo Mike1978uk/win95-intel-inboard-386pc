@@ -188,7 +188,7 @@ In [the work list](../docs/worklist.md):
 
 ### Firmware patches ([`bluescsi/firmware/`](../bluescsi/firmware/))
 
-Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published build holds 0001-0101.
+Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published build holds 0001-0102.
 
 | Patches | Cover |
 |---|---|
@@ -199,6 +199,7 @@ Against [BlueSCSI v2](https://github.com/BlueSCSI/BlueSCSI-v2). The published bu
 | 0051-0089 | Second dock, Bluetooth headset, sound, tray support, update checks, guards, memory |
 | 0094-0095 | Dock comes back after unplugging, a silent dock is reset |
 | 0096-0101 | USB cards as drives, less memory held |
+| 0102 | A disk read no longer loses a byte now and then |
 
 Patch by patch: [history](../docs/bluescsi_history.md#firmware-patches-bluescsifirmware). Apply order and builds:
 [firmware README](../bluescsi/firmware/README.md).

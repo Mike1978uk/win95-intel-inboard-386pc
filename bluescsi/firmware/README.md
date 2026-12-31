@@ -10,7 +10,7 @@ Apply in order to upstream `main` at `14cf3498`:
 1. `git am 0001-*.patch ... 0009-*.patch`
 2. `git merge 22c061d2` - jcs's TLS device, [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464).
    `CMakeLists.txt` and `network.c` conflict; `git apply merge-464-resolution.patch`, then `git add` and commit.
-3. `git am 0010-*.patch ... 0101-*.patch`, all in number order: the published build
+3. `git am 0010-*.patch ... 0102-*.patch`, all in number order: the published build
 
 Through 0015 the result is identical to the tree `BlueSCSI_Pico_2_DaynaPORT_wifi_tls.bin` was built from
 (checked 2026-12-07). 0016 adds the browser proxy's lwIP address and 0018 a plain HTTP proxy on it (`docs/browser_design_2026_12_06.md`,
@@ -89,6 +89,7 @@ Build `btui17` (md5 ae9bad2a) has 0083-0089, on the card 2026-12-24
 
 0095: a dock that stops answering is reset; a device description damaged on the way is read again; one reset at start-up or after a plug-in when a device is missing. Needs `tinyusb-0.21-config-reread-and-lock.patch` (after the other 0.21 patches), which also stops the BlueSCSI halting at the fifth USB restart. Build `replug7` (.bin md5 e3c6065b), on the card 2026-12-27, published in `../../dist/daynaport/` (`../../docs/captures/2026-12-27_dock_tests/README.md`)
 0096: the dock, sound and browser buffers take memory only while in use
-0097-0101: USB card readers: cards read, offered to the host, up to three readers, a silent reader's port restarted, writing (`../../docs/captures/2026-12-29_usb_write/README.md`). The build changes two places in SdFat (`CMakeLists.txt`). Build `files10` (.bin md5 14671828) is this source, on the card 2026-12-29, published in `../../dist/daynaport/`
+0097-0101: USB card readers: cards read, offered to the host, up to three readers, a silent reader's port restarted, writing (`../../docs/captures/2026-12-29_usb_write/README.md`). The build changes two places in SdFat (`CMakeLists.txt`). Build `files10` (.bin md5 14671828) is this source, on the card 2026-12-29
+0102: the release of ACK is checked twice before the next byte goes out, so an initiator no longer misses one (`../../docs/captures/2026-12-31_lost_byte/README.md`). Build `files11` (.bin md5 1125904b) is this source, on the card 2026-12-31, published in `../../dist/daynaport/`
 0096: dock and sound buffers and the browser's sessions are held only while in use. 0097: USB sticks and card readers, read-only, logged but not yet offered to the 5160. 0097 needs `tinyusb-0.21-msc-units.patch` (after the other 0.21 patches). Build `stick7` (.bin md5 9fe1a6bc), on the card 2026-12-29 (`../../docs/captures/2026-12-29_usb_cards/README.md`)
 0094: a dock unplugged and plugged back in comes back; `DockReset=1` resets it from the host; the LAN is told when the 5160 moves between Wi-Fi and the wire.

@@ -38,9 +38,11 @@ Test firmware `ack1` ([change](firmware_ack1.patch)) samples ACK twice, 8 cycles
 | before (`files10`) | 18 | 581 / 559 |
 | `ack1` | **0** ([output](dos_4_firmware_ack1.txt)) | 581 / 558 ([output](dos_4_firmware_ack1_full_test.txt)) |
 
+| `ack2`, chosen | **0** ([output](dos_5_firmware_ack2.txt)) | 581 / 563 ([output](dos_5_firmware_ack2_full_test.txt)) |
+
 One run of each. That the lost byte is in this handshake is shown; that a disturbance on ACK is the reason fits, but nobody has seen it on a scope.
 
-**Not for use yet.** With `ack1` running, reading a 1 MB file back from the SD card under Windows (`TBGET`) never finished: Windows kept answering ping, our agent stopped
-and the 5160 needed a restart (12-31, 14:00). The same step had worked on the firmware before, but a freeze on 12-24, on older firmware,
-left the same signs ([watch list](../../watch_list.md)). One case, cause unknown; it has to be explained or repeated without a fault first.
-`ack2` ([change](firmware_ack2.patch)), which guards only the release of ACK, is built and copied to the SD card but its copy was not checked and it has not run.
+**`ack2` is the one we keep** ([change](firmware_ack2.patch)): it checks only the release of ACK, where the fault is, and loses no speed. Published as build `files11`,
+patch 0102, in [`dist/daynaport/`](../../../dist/daynaport/). The 5160 runs it.
+
+The 5160's stall while `ack1` ran (12-31, 14:00) was a blue screen in Windows' ASPI layer, most likely set off by our own `TBGET` ([record](../2026-12-31_apix_crash/README.md)), not by the firmware.

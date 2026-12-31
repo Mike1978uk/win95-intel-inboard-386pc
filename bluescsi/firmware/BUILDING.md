@@ -1,8 +1,8 @@
 # Building the published firmware
 
-`BlueSCSI_Pico_2_DaynaPORT.bin` / `.uf2` in [`dist/daynaport/`](../../dist/daynaport/), build `files10`
-(.bin md5 `e3c6065bab535bef5588fa6b01273d93`, .uf2 md5 `474be419a50e9ad4c5a9571be928f156`), FW Version
-`2026.08.18-dev Dec 29 2026 18:55:06 build files10`.
+`BlueSCSI_Pico_2_DaynaPORT.bin` / `.uf2` in [`dist/daynaport/`](../../dist/daynaport/), build `files11`
+(.bin md5 `1125904bd39603547cf26f29458f16f0`, .uf2 md5 `c476f2aa9c54b032afb72907daf2c6cf`), FW Version
+`2026.08.18-dev Dec 31 2026 16:07:54 build files11`.
 
 A clean rebuild from this page was not tried. The patch steps were: on a scratch clone they give source identical to
 the build tree's commit `681a66df` (2026-12-28). The three TinyUSB patches likewise give the four source files the
@@ -39,7 +39,7 @@ BlueSCSI, on `14cf3498`:
 
 1. `git am 0001-*.patch ... 0009-*.patch`
 2. `git merge 22c061d2`, then `git apply merge-464-resolution.patch`, `git add` and commit.
-3. `git am` for `0010` to `0101`, in number order.
+3. `git am` for `0010` to `0102`, in number order.
 
 TinyUSB, on a clean clone of tag `0.21.0`, `git apply` in this order:
 
@@ -56,7 +56,7 @@ TinyUSB, on a clean clone of tag `0.21.0`, `git apply` in this order:
 ```
 cmake -S <BlueSCSI> -B <build> -G Ninja -DPICO_BOARD=pico2_w -DBLUESCSI_TARGET=Pico_2_DaynaPORT \
   -DCMAKE_BUILD_TYPE=Release -DBLUESCSI_USB_HOST=ON -DBLUESCSI_BT=ON -DBLUESCSI_COLD_IN_FLASH=ON \
-  -DBLUESCSI_SCSI_TIMING=ON -DBLUESCSI_BUILD_NAME=files10 -DPICO_TINYUSB_PATH=<tinyusb>
+  -DBLUESCSI_SCSI_TIMING=ON -DBLUESCSI_BUILD_NAME=files11 -DPICO_TINYUSB_PATH=<tinyusb>
 cmake --build <build> --parallel
 ```
 

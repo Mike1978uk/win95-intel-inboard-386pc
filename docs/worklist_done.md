@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **A byte lost while reading the BlueSCSI through the T130B** (12-31) - the BlueSCSI took a flicker on ACK for its release; it now checks twice (patch 0102, build `files11`): 0 of 400 rounds, 18 before, same speed. -> docs/captures/2026-12-31_lost_byte/README.md
+
 - [x] **T130B drivers: the fixes from the Rancho drivers** (12-31) - DOS version 3 and Windows version 8 out; DOS works in stock 86Box, 8088 and Inboard; 5160 disk, network and Windows right, same speed. -> docs/captures/2026-12-31_t130b_drivers/README.md
 
 - [x] **One SCSI page** (12-31, owner) - every card on features/storage-drivers.md, one kind of page per card. The link offer to 86Box moved to the requests item. -> features/storage-drivers.md

@@ -23,7 +23,7 @@ The firmware (`.uf2`, `.bin`) is [BlueSCSI v2](https://github.com/BlueSCSI/BlueS
 [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
 
 Source: upstream `main` at `14cf3498`, the merge of [BlueSCSI-v2#464](https://github.com/BlueSCSI/BlueSCSI-v2/pull/464)
-(`22c061d2`) and patches 0001-0101 in [`bluescsi/firmware/`](../../bluescsi/firmware/). Build recipe, with the SDK,
+(`22c061d2`) and patches 0001-0102 in [`bluescsi/firmware/`](../../bluescsi/firmware/). Build recipe, with the SDK,
 compiler, options and TinyUSB patches: [`BUILDING.md`](../../bluescsi/firmware/BUILDING.md).
 
 ## Requirements
@@ -118,7 +118,7 @@ Not tested: a separate subnet for the second card; DHCP on both; any card other 
 
 | File | What it is |
 |---|---|
-| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0101` (`bluescsi/firmware/`), USB host build `files10`: cards in a USB reader as drives ([`usbcards/`](../usbcards/)); a dock unplugged or switched off comes back by itself ([seven pulls](../../docs/captures/2026-12-27_dock_tests/README.md)). With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
+| `BlueSCSI_Pico_2_DaynaPORT.bin`, `.uf2` | BlueSCSI v2 firmware with patches `0001`-`0102` (`bluescsi/firmware/`), USB host build `files11`: disk reads no longer lose a byte now and then ([tests](../../docs/captures/2026-12-31_lost_byte/README.md)); cards in a USB reader as drives ([`usbcards/`](../usbcards/)); a dock unplugged or switched off comes back by itself ([seven pulls](../../docs/captures/2026-12-27_dock_tests/README.md)). With USB host on, its USB port runs the dock: use BOOTSEL to copy a `.uf2` |
 | `T130X.MPD`, `T130X.INF` | our T130B SCSI driver: block transfers, wake by interrupt, 64 KB disk requests, and the network gets a turn during long reads of the BlueSCSI's disk ([figures](../../docs/captures/2026-12-28_t130x_network_first/README.md)) (`drivers/t130b_mpd/`). Published build 2026-12-28, md5 `81ac0137`: it now also copes with devices that open with a long SCSI message ([tests](../../docs/captures/2026-12-28_t130b_long_message/README.md)) ([earlier builds](../../docs/t130x_published_builds_history.md)). A CD-RW went missing on two starts, both after driver trials with heavy disk use, cause unknown; if a drive goes missing, power it off and on |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |

@@ -154,6 +154,7 @@ no code was taken from it.
 | 0091-0092 | 12 KB more free memory; running out of memory no longer halts the BlueSCSI |
 | 0093 | Finds the network printer when its address changed ([capture](captures/2026-12-27_dock_tests/README.md)) |
 | 0094 | A dock unplugged and plugged back in comes back; the host can reset it; the LAN is told when the 5160 moves between Wi-Fi and the wire. Build `replug4`, on the 5160 2026-12-27, not published ([capture](captures/2026-12-27_dock_tests/README.md)) |
+| 0102 | Checks twice that ACK was released, so a disk read no longer loses a byte ([capture](captures/2026-12-31_lost_byte/README.md)) |
 | 0095 | Silent dock reset, damaged device descriptions read again ([capture](captures/2026-12-27_dock_tests/README.md)) |
 
 TinyUSB patches, alongside the firmware patches:
