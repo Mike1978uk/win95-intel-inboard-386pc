@@ -66,7 +66,7 @@ Run later the same day:
 | `SCSICACH` | 5160 and 86Box | all devices listed; published as version 2 |
 | `LUNSCAN`, `DAYNAPRB`, `C400PRB`, `WRTEST` | 86Box | good |
 | `XTSTATS` | 86Box | see below; its counters need a special build of the disk driver, not tried |
-| `BSMON.DLL` | 5160 | the printer was off: one message after 16 s, as intended. Not published until a page has printed |
+| `BSMON.DLL` | 5160 | the printer was off: one message after 16 s, as intended. Printer on, at a new address: WordPad page printed, taken after 14 s. Published |
 
 ## A reply that never comes, 86Box
 
@@ -88,7 +88,10 @@ command, 24h bad field) in the sense data. Same bed, same steps, `WRTEST` on the
 | test build, md5 `5fb86f81`, same flags | 437 | 4 of 4, status 04 |
 
 (3 of 3 as well at start 435.) With the test build `SGTEST` 1 MB `pairs` passes with no wrong bytes, and Windows restarts from the Start menu.
-Why the old refusal gets lost is not known. **Not published:** it has to start the 5160 from its own disk first, with the old driver ready to go back.
+Why the old refusal gets lost is not known.
+
+**On the 5160, published.** Starts 841 and 842 from its own disk, with a restart on the new driver between them. The unknown command is refused 5 of 5
+(status 04), `SGTEST` 1 MB `pairs` has no wrong bytes, and all eight devices are listed as before. The old driver was not asked the same on the 5160.
 
 ## Not explained
 

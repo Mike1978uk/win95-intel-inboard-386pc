@@ -1,7 +1,7 @@
 # Print to the BlueSCSI (`BSMON.DLL`)
 
 **Status:** Tested on an IBM 5160 with an Intel Inboard 386/PC, Windows 95, Trantor T130B, 2026-12-10 to
-2026-12-27. md5 of each file below.
+2026-12-31. md5 of each file below.
 
 A Windows 95 print monitor that adds two printer ports through a BlueSCSI on the SCSI card:
 
@@ -60,7 +60,7 @@ Delete the printers, then `BSMINST -remove`.
 
 | File | Size | md5 |
 |---|---|---|
-| `BSMON.DLL` | 35,840 | `37ee58cafc639cde7f512bf79afc1c33` |
+| `BSMON.DLL` | 36,352 | `2c052b9b171403435bc2e5b85c4ea330` |
 | `BSMINST.EXE` | 32,256 | `43b32e6461ec9808f0c6f5af98852519` |
 
 ## How it was tested
@@ -71,6 +71,7 @@ Delete the printers, then `BSMINST -remove`.
 | same | printer off | failed job in under 100 s |
 | same, 2026-12-27 | printer moved to a new address since it was set up | found and printed; Windows told 16 s after sending |
 | same, 2026-12-27 | printer off | one message, 15 s after sending ([picture](../../docs/captures/2026-12-27_dock_tests/printer_off_message.png)) |
+| same, 2026-12-31 | this `BSMON.DLL`: printer at a new address again; printer off | WordPad page printed, taken 14 s after sending; one message |
 | same, 2026-12-11 | WordPad job on `DOCK:` through the Epson FX-80 driver to a Brother M-1009 | reached the printer; the printer's error lamp lit on the driver's opening codes (the printer, not the port) |
 | same, 2026-12-17/18 | WordPad text page on `DOCK:` (Generic / Text Only) through a Targus ACP45EUZ to a Brother M-1109 | clean page, all 2,653 bytes; no paper: waits, resumes when loaded |
 | same, 2026-12-17 | `DOCK:` job with the dock unplugged | one message, job dropped, no retry |

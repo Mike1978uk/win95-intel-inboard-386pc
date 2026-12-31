@@ -1,6 +1,6 @@
 # BlueSCSI print port for Windows 95 (`BSMON.DLL`)
 
-**Status:** Preview, tested on the project's IBM 5160, Windows 95, Trantor T130B, 2026-12-10 to 2026-12-27.
+**Status:** Preview, tested on the project's IBM 5160, Windows 95, Trantor T130B, 2026-12-10 to 2026-12-31.
 To install it, use [`dist/bsmon/`](../../dist/bsmon/README.md); this folder is the source.
 
 A port monitor that adds two printer ports, `BLUESCSI:` (network printer) and `DOCK:` (printer on the USB dock).
