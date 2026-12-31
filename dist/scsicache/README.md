@@ -3,7 +3,7 @@
 Shows whether the write cache and read cache are on for every SCSI device Windows 95 can see.
 
 **Made by:** Ours.
-**Status:** Ran on the real 5160; example output is in `docs/captures/2026-10-21_scsicache/`.
+**Status:** Version 2, 2026-12-31: waits for a slow reply instead of letting go of the command. Ran on the real 5160 with eight devices; example output is in `docs/captures/2026-10-21_scsicache/`.
 
 ## Install
 
@@ -15,7 +15,7 @@ Shows whether the write cache and read cache are on for every SCSI device Window
 
 | File | md5 |
 |---|---|
-| `SCSICACH.EXE` | `f8a7e2e81b324b5c4c7e931c7261745d` |
+| `SCSICACH.EXE` | `911d5a94e4ffb11c6ef4c73fb1f0a84e` |
 
 ## Remove
 
@@ -29,4 +29,4 @@ Run `SCSICACH.EXE`; it writes `C:\SCSICACH.TXT`, one line per device. A device w
 page reports `no page 8` with its sense key and ASC.
 
 Source: [`tools/scsicache/scsicach.c`](../../tools/scsicache/scsicach.c), Open Watcom
-(`wcl386 -bt=nt -l=nt`; the full command line is not recorded). Example output from the 5160: `docs/captures/2026-10-21_scsicache/`.
+(`wcl386 -q -bt=nt -l=nt -os -s -w4 -fe=SCSICACH.EXE scsicach.c`). Example output from the 5160: `docs/captures/2026-10-21_scsicache/`.

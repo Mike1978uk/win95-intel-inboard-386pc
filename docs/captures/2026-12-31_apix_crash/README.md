@@ -57,7 +57,27 @@ device answers late, let go while it is out.
 97 s is the normal speed for a file *from* the SD card: `T130X.MPD` reads it a byte at a time on purpose, as the last reply is
 shorter than asked. The 11 s in the `TBGET` page is for sending.
 
-`BSMON.DLL`, `TBGETD.EXE` and the other tools compile; they have not been run, and are not published.
+Run later the same day:
+
+| Program | Where | Result |
+|---|---|---|
+| `TBGET` | 5160 | list, copy both ways, `-flash`, `-reboot`: good |
+| `TBGETD` | 5160, DOS | list, copy both ways: good, published as version 2 |
+| `SCSICACH` | 5160 and 86Box | all devices listed; published as version 2 |
+| `LUNSCAN`, `DAYNAPRB`, `C400PRB`, `WRTEST` | 86Box | good |
+| `XTSTATS` | 86Box | see below; its counters need a special build of the disk driver, not tried |
+| `BSMON.DLL` | 5160 | the printer was off: one message after 16 s, as intended. Not published until a page has printed |
+
+## A reply that never comes, 86Box
+
+`XTSTATS` sends the XT-IDE driver a command it does not know. Published `XTIDEMP.MPD` (md5 `de0af89a`), bed `vm_5160_dbg`:
+
+- Often no reply at all: 5 of 5 straight after `WRTEST` on the T130B's disk, also after one `INQUIRY` there. The old `XTSTATS` shows status 00 after its 5 seconds.
+- At other times a refusal (status 04) in about 3 s. The same command to the T130B adapter was refused properly the one time it was sent straight after `WRTEST`.
+- An `INQUIRY` to the XT-IDE disk at the same point is answered.
+- The driver finishes the command with `SRB_STATUS_INVALID_REQUEST` and no SCSI error. A disk would answer with an error and a reason, so that is the first thing to try. Not proven.
+
+This is a repeatable lost reply, but on another driver than the one in the crash.
 
 ## Not explained
 
