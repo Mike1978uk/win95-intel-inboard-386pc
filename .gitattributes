@@ -98,6 +98,9 @@ drivers/wd33_mpd/WD33X.INF -text
 dist/wd33c93/WD33X.INF -text
 drivers/t130b_mpd/N53CX.INF -text
 dist/n53c400/N53CX.INF -text
+dist/daynaport/*.INF -text
+dist/ls120_vendor/120PPD95.INF -text
+dist/xtide_mpd/XTIDEMP.INF -text
 *.REG  text eol=crlf
 *.reg  text eol=crlf
 
