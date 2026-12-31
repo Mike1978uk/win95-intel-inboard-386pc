@@ -55,9 +55,8 @@ static void say( const char *fmt, ... )
 
 static void wait_srb( volatile BYTE *status )
 {
-    DWORD t0 = GetTickCount();
-
-    while( *status == 0 && GetTickCount() - t0 < 5000 ) {
+    /* No time limit: APIX.VXD keeps a pointer in the SRB until it completes (tools/aspihold). */
+    while( *status == 0 ) {
         Sleep( 0 );
     }
 }

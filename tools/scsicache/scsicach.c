@@ -39,8 +39,6 @@ static ASPI_SEND send_srb;
 /* One command, polled to completion: no event or post routine to set up. */
 static int exec( int ha, int t, BYTE *cdb, int cdblen, BYTE *buf, DWORD len, SRB_EXEC *s )
 {
-    DWORD start = GetTickCount();
-
     memset( s, 0, sizeof( *s ) );
     s->Cmd = SC_EXEC_SCSI_CMD;
     s->HaId = (BYTE)ha;
@@ -53,7 +51,8 @@ static int exec( int ha, int t, BYTE *cdb, int cdblen, BYTE *buf, DWORD len, SRB
     memcpy( s->CDB, cdb, cdblen );
     send_srb( s );
     /* ASPI completes the request asynchronously: re-read Status every poll. */
-    while( *(volatile BYTE *)&s->Status == SS_PENDING && GetTickCount() - start < 10000 ) {
+    /* No time limit: APIX.VXD keeps a pointer in the SRB until it completes (tools/aspihold). */
+    while( *(volatile BYTE *)&s->Status == SS_PENDING ) {
         Sleep( 10 );
     }
     return( s->Status == SS_COMP );

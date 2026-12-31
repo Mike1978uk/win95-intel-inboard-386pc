@@ -109,7 +109,8 @@ static int exec( int ha, int t, int lun, BYTE *cdb, BYTE dir, BYTE *buf, DWORD l
     s->CDB[1] = (BYTE)((s->CDB[1] & 0x1F) | (lun << 5));
     QueryPerformanceCounter( &t0 );
     send_srb( s );
-    while( *(volatile BYTE *)&s->Status == SS_PENDING && us_since( &t0 ) < 5000000 ) {
+    /* No time limit: APIX.VXD keeps a pointer in the SRB until it completes (tools/aspihold). */
+    while( *(volatile BYTE *)&s->Status == SS_PENDING ) {
         Sleep( 0 );
     }
     if( us != NULL ) {

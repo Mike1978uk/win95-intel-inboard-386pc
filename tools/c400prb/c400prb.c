@@ -68,8 +68,6 @@ static void say( const char *fmt, ... )
 
 static int exec( int ha, int t, int lun, const BYTE *cdb, int cdblen, DWORD len, SRB_EXEC *s )
 {
-    DWORD t0 = GetTickCount();
-
     memset( buf, MARK, sizeof( buf ) );
     memset( s, 0, sizeof( *s ) );
     s->Cmd = SC_EXEC_SCSI_CMD;
@@ -85,7 +83,8 @@ static int exec( int ha, int t, int lun, const BYTE *cdb, int cdblen, DWORD len,
     /* T130.MPD sends no IDENTIFY, so CDB byte 1 carries the LUN. */
     s->CDB[1] = (BYTE)((s->CDB[1] & 0x1F) | (lun << 5));
     send_srb( s );
-    while( *(volatile BYTE *)&s->Status == SS_PENDING && GetTickCount() - t0 < 10000 ) {
+    /* No time limit: APIX.VXD keeps a pointer in the SRB until it completes (tools/aspihold). */
+    while( *(volatile BYTE *)&s->Status == SS_PENDING ) {
         Sleep( 0 );
     }
     return( s->Status );

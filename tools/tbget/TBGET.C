@@ -80,10 +80,12 @@ typedef struct {
 typedef void (__far __cdecl *ASPI_SEND)( void __far * );
 #define TICKS()     (*(volatile DWORD __far *)MK_FP( 0x40, 0x6C ) * 55)
 #define IDLE()
+#define IDLE_SLOW()
 #else
 typedef DWORD (__cdecl *ASPI_SEND)( void * );
 #define TICKS()     GetTickCount()
 #define IDLE()      Sleep( 0 )
+#define IDLE_SLOW() Sleep( 50 )
 #endif
 
 static ASPI_SEND    send_srb;
@@ -145,14 +147,27 @@ static ASPI_SEND find_aspi( void )
 #endif
 }
 
-static DWORD    wait_ms = 5000;
+static DWORD    wait_ms = 5000;     /* until the user is told */
 
+/* No time limit: Windows' ASPI layer (APIX.VXD) keeps a pointer inside the SRB until the command
+ * completes, and a blue screen follows if the SRB is reused or the program has ended by then. */
 static void wait_srb( volatile BYTE *status )
 {
     DWORD t0 = TICKS();
+    int   slow = 0;
 
-    while( *status == 0 && TICKS() - t0 < wait_ms ) {
-        IDLE();
+    while( *status == 0 ) {
+        if( slow ) {
+            IDLE_SLOW();
+        } else if( TICKS() - t0 < wait_ms ) {
+            IDLE();
+        } else {
+            slow = 1;
+            say( "no answer after %lu s, still waiting (do not end this program)\n", wait_ms / 1000 );
+        }
+    }
+    if( slow ) {
+        say( "answered after %lu ms\n", TICKS() - t0 );
     }
 }
 
@@ -474,5 +489,5 @@ int main( int argc, char **argv )
     fclose( f );
     say( "%s: %lu of %lu bytes\n", argv[4], got, size );
     finish();
-    return( 0 );
+    return( got != size );
 }

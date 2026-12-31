@@ -61,8 +61,6 @@ static void say( const char *fmt, ... )
 
 static int exec( int ha, int t, int lun, BYTE *cdb, int cdblen, BYTE dir, BYTE *buf, DWORD len, SRB_EXEC *s )
 {
-    DWORD t0 = GetTickCount();
-
     memset( s, 0, sizeof( *s ) );
     s->Cmd = 2;
     s->HaId = (BYTE)ha;
@@ -76,7 +74,8 @@ static int exec( int ha, int t, int lun, BYTE *cdb, int cdblen, BYTE dir, BYTE *
     memcpy( s->CDB, cdb, cdblen );
     s->CDB[1] = (BYTE)((s->CDB[1] & 0x1F) | (lun << 5));
     send_srb( s );
-    while( *(volatile BYTE *)&s->Status == 0 && GetTickCount() - t0 < 20000 ) Sleep( 0 );
+    /* No time limit: APIX.VXD keeps a pointer in the SRB until it completes (tools/aspihold). */
+    while( *(volatile BYTE *)&s->Status == 0 ) Sleep( 0 );
     return( s->Status );
 }
 

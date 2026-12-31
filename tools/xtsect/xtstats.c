@@ -61,7 +61,7 @@ void entry( void )
     ASPI_SEND send_srb;
     HINSTANCE dll;
     SRB_EXEC  s;
-    DWORD     v[32], t0;
+    DWORD     v[32];
     int       ha = 0, zero = 0, i;
     char      *p = GetCommandLineA();
 
@@ -94,8 +94,8 @@ void entry( void )
     s.CDB[0] = 0xC0;
     s.CDB[1] = (BYTE)zero;
     send_srb( &s );
-    t0 = GetTickCount();
-    while( s.Status == 0 && GetTickCount() - t0 < 5000 ) Sleep( 0 );
+    /* No time limit: APIX.VXD keeps a pointer in the SRB until it completes (tools/aspihold). */
+    while( *(volatile BYTE *)&s.Status == 0 ) Sleep( 0 );
     if( s.Status != 1 ) {
         say( "C0h failed: status %02X ha %02X tg %02X (driver without -Stats?)\n", s.Status,
              s.HaStat, s.TargStat );

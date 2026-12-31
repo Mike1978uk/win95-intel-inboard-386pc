@@ -1,15 +1,28 @@
 # BlueSCSI Toolbox from Windows 95 and DOS (`TBGET.EXE`, `TBGETD.EXE`)
 
-**Status:** Tested on the project's IBM 5160, Trantor T130B, 2026-12-24
+**Latest:** `TBGET.EXE` version 2, 2026-12-31; `TBGETD.EXE` version 1, 2026-12-24
+
+**Status:** Tested on the project's IBM 5160, Trantor T130B. Version 2 of `TBGET.EXE` has listed and copied files from the SD card there;
+sending, `-flash` and `-reboot` have not been run with it.
 
 | File | For | md5 |
 |---|---|---|
-| `TBGET.EXE` | Windows 95 | `3247613f887ca17c9325d6fa0952e848` |
+| `TBGET.EXE` | Windows 95 | `c7312ca5c95d0ebe68eee6c2a522e8f8` |
 | `TBGETD.EXE` | DOS, 8088 or later, with an ASPI driver | `1d23624d12fc988c08a8281d6e581291` |
 
 Talks to a BlueSCSI v2 through Windows 95's 32-bit ASPI layer (`WNASPI32.DLL`), or a DOS ASPI driver: copies files to and from
 its SD card, restarts it, and reads its internet clock. The DOS Toolbox client finds no device from an
 MS-DOS Prompt on this machine; `TBGET.EXE` runs under Windows, `TBGETD.EXE` in DOS without Windows. Source: [`tools/tbget/TBGET.C`](../../tools/tbget/TBGET.C).
+
+## Versions
+
+| File | Version | Date | Size | md5 | Change |
+|---|---|---|---|---|---|
+| `TBGET.EXE` | 2 | 2026-12-31 | 38,912 | `c7312ca5c95d0ebe68eee6c2a522e8f8` | Waits for a slow reply instead of giving up after 5 seconds, which most likely caused a blue screen in `APIX` ([record](../../docs/captures/2026-12-31_apix_crash/README.md)). A copy that stops early returns exit code 1 |
+| `TBGET.EXE` | 1 | 2026-12-24 | 38,912 | not kept here | First with `-flash` |
+| `TBGETD.EXE` | 1 | 2026-12-24 | 22,524 | `1d23624d12fc988c08a8281d6e581291` | First with `-flash`. Still gives up after 5 seconds |
+
+If `TBGET` says it is still waiting, leave it: do not end it or close its window.
 
 ## Requirements
 
@@ -43,7 +56,7 @@ TBGET ha t -settime           the same, then set the Windows clock from it
 ```
 
 `TBGETD` takes the same words except `-time` and `-settime`; the adapter is `0` on our machine. After `-flash`, use
-`-reboot`. If the network runs through the BlueSCSI, restart the PC afterwards in DOS. 1 MB took 11 s in Windows
+`-reboot`. If the network runs through the BlueSCSI, restart the PC afterwards in DOS. Sending 1 MB took 11 s in Windows
 (`T130X.MPD` of 2026-12-24) and 50 s in DOS ([results](../../docs/captures/2026-12-24_dock_sound_4k/README.md)).
 
 `-time` and `-settime` wait up to two minutes for the BlueSCSI to fetch the time after power-up. To set

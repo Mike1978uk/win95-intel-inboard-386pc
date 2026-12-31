@@ -108,26 +108,46 @@ static void say( const char *fmt, ... )
     }
 }
 
-/* Callers hold `lock`. The SRB completes asynchronously; a target that never answers
- * becomes a failed command after 5 s instead of a hung spooler thread. */
+/* What Windows works on. Its ASPI layer (APIX.VXD) keeps a pointer inside the SRB until the
+ * command completes and blue-screens if the SRB is gone or reused by then, so neither the SRB nor
+ * the data may be a caller's: both stay here, untouched, until Status changes. */
+static SRB_EXEC live;
+static BYTE     live_data[4096];
+static int      live_sent;
+
+/* Callers hold `lock`. A target that does not answer becomes a failed command after 5 s instead
+ * of a hung spooler thread; every later command fails until the late one has completed. */
 static int cmd( BYTE *cdb, BYTE cdblen, BYTE lun, BYTE flags, BYTE *buf, DWORD len, SRB_EXEC *s )
 {
     DWORD   t0;
 
     memset( s, 0, sizeof( *s ) );
-    s->Cmd = 2;
-    s->HaId = (BYTE)adapter;
-    s->Flags = flags;
-    s->Target = (BYTE)target;
-    s->Lun = lun;
-    s->BufLen = len;
-    s->BufPointer = buf;
-    s->SenseLen = 14;
-    s->CDBLen = cdblen;
-    memcpy( s->CDB, cdb, cdblen );
-    send_srb( s );
-    for( t0 = GetTickCount(); *(volatile BYTE *)&s->Status == 0 && GetTickCount() - t0 < 5000; )
-        Sleep( 10 );
+    if( len > sizeof( live_data ) || (live_sent && *(volatile BYTE *)&live.Status == 0) )
+        return( 0 );
+    memset( &live, 0, sizeof( live ) );
+    live.Cmd = 2;
+    live.HaId = (BYTE)adapter;
+    live.Flags = flags;
+    live.Target = (BYTE)target;
+    live.Lun = lun;
+    live.BufLen = len;
+    live.BufPointer = live_data;
+    live.SenseLen = 14;
+    live.CDBLen = cdblen;
+    memcpy( live.CDB, cdb, cdblen );
+    if( flags & 0x10 )
+        memcpy( live_data, buf, len );
+    live_sent = 1;
+    send_srb( &live );
+    for( t0 = GetTickCount(); *(volatile BYTE *)&live.Status == 0; Sleep( 10 ) ) {
+        if( GetTickCount() - t0 >= 5000 ) {
+            say( "no answer after 5 s, command %02X", cdb[0] );
+            return( 0 );
+        }
+    }
+    *s = live;
+    if( !(flags & 0x10) )
+        memcpy( buf, live_data, len );
     return( s->Status == 1 );
 }
 
