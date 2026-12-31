@@ -1,14 +1,14 @@
 # BlueSCSI Toolbox from Windows 95 and DOS (`TBGET.EXE`, `TBGETD.EXE`)
 
-**Latest:** `TBGET.EXE` version 2, 2026-12-31; `TBGETD.EXE` version 1, 2026-12-24
+**Latest:** `TBGET.EXE` version 2, 2026-12-31; `TBGETD.EXE` version 2, 2026-12-31
 
-**Status:** Tested on the project's IBM 5160, Trantor T130B. Version 2 of `TBGET.EXE` has listed and copied files from the SD card there;
-sending, `-flash` and `-reboot` have not been run with it.
+**Status:** Tested on the project's IBM 5160, Trantor T130B. On 2026-12-31 version 2 of both listed the SD card and copied
+files from it and to it, each compared with the original. `TBGET.EXE` also did `-del`, `-flash` and `-reboot`; `TBGETD.EXE` version 2 has not done those.
 
 | File | For | md5 |
 |---|---|---|
 | `TBGET.EXE` | Windows 95 | `c7312ca5c95d0ebe68eee6c2a522e8f8` |
-| `TBGETD.EXE` | DOS, 8088 or later, with an ASPI driver | `1d23624d12fc988c08a8281d6e581291` |
+| `TBGETD.EXE` | DOS, 8088 or later, with an ASPI driver | `6fe8c493d8ba8c38785049f36b759e04` |
 
 Talks to a BlueSCSI v2 through Windows 95's 32-bit ASPI layer (`WNASPI32.DLL`), or a DOS ASPI driver: copies files to and from
 its SD card, restarts it, and reads its internet clock. The DOS Toolbox client finds no device from an
@@ -20,7 +20,8 @@ MS-DOS Prompt on this machine; `TBGET.EXE` runs under Windows, `TBGETD.EXE` in D
 |---|---|---|---|---|---|
 | `TBGET.EXE` | 2 | 2026-12-31 | 38,912 | `c7312ca5c95d0ebe68eee6c2a522e8f8` | Waits for a slow reply instead of giving up after 5 seconds, which most likely caused a blue screen in `APIX` ([record](../../docs/captures/2026-12-31_apix_crash/README.md)). A copy that stops early returns exit code 1 |
 | `TBGET.EXE` | 1 | 2026-12-24 | 38,912 | not kept here | First with `-flash` |
-| `TBGETD.EXE` | 1 | 2026-12-24 | 22,524 | `1d23624d12fc988c08a8281d6e581291` | First with `-flash`. Still gives up after 5 seconds |
+| `TBGETD.EXE` | 2 | 2026-12-31 | 22,932 | `6fe8c493d8ba8c38785049f36b759e04` | Waits for a slow reply, as `TBGET.EXE` does |
+| `TBGETD.EXE` | 1 | 2026-12-24 | 22,524 | `1d23624d12fc988c08a8281d6e581291` | First with `-flash` |
 
 If `TBGET` says it is still waiting, leave it: do not end it or close its window.
 
