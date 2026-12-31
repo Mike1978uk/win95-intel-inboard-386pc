@@ -51,7 +51,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Model (86Box) fixes
 
-- [ ] **A3 Model fixes from A1/A2** - the model keeps two palettes and pixel masks where the card has one chip (~20 lines, docs/mach8_dac_2026_12_29.md); M8A2 bed (fork `1de1577b4`) = card in all but SUBSYS_STAT bit 0 (latch timing): fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
+- [ ] **A3 Model fixes from A1/A2** - one palette and mask for both halves, and `M8A2` exact, in our own 86Box (12-31), to be offered: docs/mach8_dac_2026_12_29.md. Fixed-pattern fill, FFh reads outside the scissors, blit wrap, monitor ID done (12-03). Open: A6 8514/A crawl (`[M8P]` trace per 1x1 fill, `tools/a6_finish.sh`); gate Mach32 M8CONF tests 3-6/54 to Graphics Ultra. -> docs/captures/2026-10-11_m8probes/, docs/captures/2026-10-10_a6/
 
 ### Later
 
@@ -102,18 +102,17 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **All our SCSI drivers side by side (owner, 12-30)** *local* - one table of cards and what each can do, each driver at the best its card allows; then a skill for the next one. Next cards: -> docs/research_isa_scsi_cards_2026_12_30.md
 - [ ] **32-bit transfers in our SCSI drivers** *local* - T130B: Windows and DOS drivers built and running on the 5160 and published (12-31). Future Domain DOS driver done, version 5, 86Box only (12-31). WD33C93: nothing to gain. Rancho group done, version 2 both, 86Box only (12-31). Left: offer 86Box the T130B's `+6`/`+7`. -> docs/wide_transfers_scsi_2026_12_31.md
 - [ ] **Published drivers: missing fixes, and one run each in standard 86Box (12-31 retro)** *local* - list drivers that share code with a newer one and what each lacks; T130X version 8 under Windows included. Test beds: clear old logs, check SCSI IDs first. -> docs/retrospective_2026_12_31.md
-- [ ] **Two more 86Box requests: T130B and Mach8 (owner, 12-29)** *local* - Mach8: the third fix is right (12-31, the test order was wrong); left: Windows 95 and the vertical blank check. T130B: Windows 95 and the remaining gates; then offer 86Box's storage page a link to ours (features/storage-drivers.md). -> docs/draft_86box_two_prs_2026_12_29.md
+- [ ] **Two more 86Box requests: T130B and Mach8 (owner, 12-29)** *local* - both tested on their final builds (12-31), the Mach8 one also brings back four measured behaviours upstream had lost. Left: owner looks through Settings by hand and approves the wording; then offer 86Box's storage page a link to ours (features/storage-drivers.md). -> docs/draft_86box_two_prs_2026_12_29.md
 - [ ] **T130B BIOS on a plain 8088 XT (12-29)** *local* - in 86Box it hangs at the first write to the SCSI disk, with and without our change. -> docs/captures/2026-12-29_inboard_bed_floppy/
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
 
 
-- [ ] **A command our XT-IDE driver refuses may get no answer (12-31)** *card trip* - fixed in source: it now answers with a proper SCSI error (86Box: 0 of 4 before, 4 of 4 after). Left: start the 5160 with it, owner present and the old driver ready to go back, then publish. -> docs/captures/2026-12-31_apix_crash/README.md
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - on hold (owner, 12-24): measure CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
 
 ### BlueSCSI firmware
 
-- [ ] **Blue screen in `APIX` (12-31)** *local* - our tools let go of a slow command; all fixed and run (12-31). Left: print one page on the Epson with the new `BSMON.DLL`, publish it; reproduce it; what made the reply slow. -> docs/captures/2026-12-31_apix_crash/README.md
+- [ ] **Blue screen in `APIX` (12-31)** *local* - our tools let go of a slow command; all fixed and run (12-31). The new `BSMON.DLL` printed on the Epson and is published. Left: reproduce it; what made the reply slow. -> docs/captures/2026-12-31_apix_crash/README.md
 - [ ] **Windows froze during a BlueSCSI file list (12-29)** *local* - mouse and keyboard dead, BlueSCSI still running; the firmware now logs commands that never end. Read its log if it happens again. -> docs/captures/2026-12-29_usb_drive/
 - [ ] **SD card write timed out once (12-29)** *local* - the BlueSCSI retries failed SD reads, not writes; the disk image is on that card. A plain retry is unsafe (during a disk write the buffer may already hold newer data): retry only when no transfer is streaming; offer it upstream.
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - goal ~160 KB back; `lean2` is on the 5160. Left: check print, serial and browser on it. -> docs/bluescsi_ram_plan.md
