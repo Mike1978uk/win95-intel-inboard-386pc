@@ -1,0 +1,93 @@
+===== ib ours new  launch rc 0
+-- R1 ID 0: nothing (11)
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 20808 blocks of 512
+  read, normal                  4072 KB/s
+  read, waiting for every byte  4072 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3977 KB/s
+PASS
+
+-- R2 Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: none, HA status 11
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 00 86Box   86B_HD01        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 02: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+-- R3 DONE 
+
+===== ib ours old  launch rc 0
+-- R1 ID 0: nothing (11)
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 20808 blocks of 512
+  read, normal                  3951 KB/s
+  read, waiting for every byte  3951 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                         3849 KB/s
+PASS
+
+-- R2 Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: none, HA status 11
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 00 86Box   86B_HD01        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 02: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+-- R3 DONE 
+
+===== 8088 ours new  launch rc 0
+-- R1 ID 0: nothing (11)
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 20808 blocks of 512
+  read, normal                   248 KB/s
+  read, waiting for every byte   248 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  write                          240 KB/s
+PASS
+
+-- R2 Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: none, HA status 11
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 00 86Box   86B_HD01        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 02: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+-- R3 DONE 
+

@@ -107,7 +107,7 @@ Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor a
 - Windows 95: `TMCX.MPD`, our own driver for all of them ([README](../drivers/tmc_mpd/README.md)). In 86Box, on the ST01, it writes 1178-1519 KB/s against 751 for Microsoft's driver, and reads 1274-1328 against 1022-1033 ([tests](../docs/captures/2026-12-29_tmcx_read_speed/README.md)).
 - Microsoft's driver is the other choice: Windows 95 has it for the TMC-850, and `ST01MAKE.EXE` makes an ST01 one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
 
-The DOS driver runs on Simon's real TMC-850: reads 582-716 KB/s, writes 245, every byte right ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card, the latest version since 12-31; its disk speed there is not measured yet.
+The DOS driver runs on Simon's real TMC-850: every byte right, reads very roughly 582-716 KB/s, writes 245 (the test program of the day timed too coarsely; corrected 12-31) ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card, the latest version since 12-31; its disk speed there is not measured yet.
 
 ### LS-120 SuperDisk ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))
 

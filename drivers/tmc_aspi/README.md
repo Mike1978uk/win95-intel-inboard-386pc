@@ -40,8 +40,10 @@ For Windows use [our Windows driver](../../dist/tmc850_st01/README.md).
 
 ## Tested
 
-**On a real card:** Simon's IBM 5150 with an Inboard 386/PC, a TMC-950 card and a 36 GB IBM disk, 2026-12-28: reads 582-716 KB/s, writes 245 KB/s, every byte
-right ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)). That was the build before the last change (below).
+**On a real card:** Simon's IBM 5150 with an Inboard 386/PC, a TMC-950 card and a 36 GB IBM disk, 2026-12-28: reads very roughly 582-716 KB/s, writes 245 KB/s
+(`TMCTEST` timed too coarsely then, corrected 12-31), every byte right ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)). That was the build before the last change (below).
+
+**Version 5, 12-31:** 32-bit moves when reading on a 386 or better; 86Box only ([tests](../../docs/captures/2026-12-31_wide_dos_cards/README.md)).
 
 Two changes since, 12-28, tested in 86Box only: a device that opens with a long SCSI message gets its answer in time; the TMC-840, 841, 880 and 881,
 which report two bus signals in each other's place, are recognised ([tests](../../docs/captures/2026-12-28_swapped_cards/README.md)).

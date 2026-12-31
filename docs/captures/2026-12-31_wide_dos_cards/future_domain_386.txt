@@ -1,0 +1,58 @@
+===== ib ours new  launch rc 0
+-- R1 ID 0: nothing (11)
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 20808 blocks of 512
+  read, normal                  1990 KB/s
+  read, waiting for every byte   275 KB/s
+  write                          488 KB/s
+PASS
+
+-- R2 Manager: TMCASPI         TMC-8xx / ST0x  
+ID 00 LUN 00: none, HA status 11
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 00 86Box   86B_HD01        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 02: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+-- R3 DONE 
+
+===== ib ours old  launch rc 0
+-- R1 ID 0: nothing (11)
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 20808 blocks of 512
+  read, normal                  1948 KB/s
+  read, waiting for every byte   275 KB/s
+  write                          488 KB/s
+PASS
+
+-- R2 Manager: TMCASPI         TMC-8xx / ST0x  
+ID 00 LUN 00: none, HA status 11
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 00 86Box   86B_HD01        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 02: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+
+-- R3 DONE 
+

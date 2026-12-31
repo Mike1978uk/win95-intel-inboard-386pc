@@ -46,7 +46,6 @@ typedef struct {
 static void (__cdecl far *aspi)( SRB far * );
 static SRB      srb;
 static BYTE far *a, *b, *keep;
-static DWORD    ticks;
 
 static DWORD now( void )
 {
@@ -55,8 +54,6 @@ static DWORD now( void )
 
 static int run( int id, int dir, DWORD len, BYTE far *buf, const BYTE *cdb, int n )
 {
-    DWORD       t;
-
     memset( &srb, 0, sizeof( srb ) );
     srb.cmd = 2;
     srb.id = (BYTE)id;
@@ -66,10 +63,8 @@ static int run( int id, int dir, DWORD len, BYTE far *buf, const BYTE *cdb, int 
     srb.sense_len = 14;
     srb.cdb_len = (BYTE)n;
     memcpy( srb.cdb, cdb, n );
-    t = now();
     aspi( &srb );
     while( *(volatile BYTE *)&srb.status == 0 );
-    ticks += now() - t;
     return( srb.status == 1 );
 }
 
@@ -94,10 +89,21 @@ static int rw( int op, int id, DWORD lba, BYTE far *buf, WORD extra )
     return( ok );
 }
 
-static void speed( const char *what, DWORD bytes )
+/* One command takes a fraction of a 55 ms clock tick, so many are timed as one run of 3 seconds. */
+static int timed( const char *what, int op, int id, DWORD lba, WORD spread, BYTE far *buf, WORD extra )
 {
-    if( ticks == 0 ) ticks = 1;
-    printf( "  %-28s %5lu KB/s\n", what, bytes / 1024UL * 182UL / 10UL / ticks );
+    DWORD       t = now(), took;
+    WORD        n = 0;
+
+    while( now() == t );
+    t = now();
+    do {
+        if( !rw( op, id, lba + (DWORD)(n % spread) * CHUNK, buf, extra ) ) return( 0 );
+        ++n;
+        took = now() - t;
+    } while( took < 55 );
+    printf( "  %-28s %5lu KB/s\n", what, (DWORD)n * (BYTES / 1024u) * 182UL / 10UL / took );
+    return( 1 );
 }
 
 int main( int argc, char **argv )
@@ -105,7 +111,7 @@ int main( int argc, char **argv )
     static const BYTE   inq[6] = { 0x12, 0, 0, 0, 36, 0 }, cap[10] = { 0x25 };
     int                 h, i, id, bad = 0;
     WORD                k, n;
-    DWORD               blocks, lba, tf = 0, ts = 0;
+    DWORD               blocks, lba;
 
     if( argc < 2 || argv[1][0] < '0' || argv[1][0] > '6' ) {
         printf( "TMCTEST id [/WRITE]\n" );
@@ -158,38 +164,28 @@ int main( int argc, char **argv )
         lba = (DWORD)n * CHUNK;
         _fmemset( a, 0x11, BYTES );
         _fmemset( b, 0x22, BYTES + 100 );
-        ticks = 0;
         if( !rw( 0x28, id, lba, a, 0 ) ) { ++bad; break; }
-        tf += ticks;
-        ticks = 0;
         if( !rw( 0x28, id, lba, b, 100 ) ) { ++bad; break; }
-        ts += ticks;
         if( _fmemcmp( a, b, BYTES ) ) { printf( "  block %lu: the two reads differ\n", lba ); ++bad; }
         for( k = 0; k < 100; ++k ) if( b[BYTES + k] != 0x22 ) { printf( "  written past the data\n" ); ++bad; break; }
     }
-    ticks = tf;
-    speed( "read, normal", (DWORD)n * BYTES );
-    ticks = ts;
-    speed( "read, waiting for every byte", (DWORD)n * BYTES );
+    if( !bad && (!timed( "read, normal", 0x28, id, 0, READS, a, 0 ) || !timed( "read, waiting for every byte", 0x28, id, 0, READS, b, 100 )) ) ++bad;
 
     if( argc > 2 && !stricmp( argv[2], "/WRITE" ) ) {
-        tf = 0;
         for( n = 0; n < WRITES && !bad; ++n ) {
             fputc( '.', stderr );
             lba = blocks - (DWORD)WRITES * CHUNK + (DWORD)n * CHUNK;
             if( !rw( 0x28, id, lba, keep, 0 ) ) { ++bad; break; }
             for( k = 0; k < BYTES; ++k ) a[k] = (BYTE)(k * 7 + (k >> 8) * 13 + n);
-            ticks = 0;
-            if( !rw( 0x2A, id, lba, a, 0 ) ) ++bad;
-            tf += ticks;
+            if( n == 0 ) {
+                if( !timed( "write", 0x2A, id, lba, 1, a, 0 ) ) ++bad;
+            } else if( !rw( 0x2A, id, lba, a, 0 ) ) ++bad;
             if( !rw( 0x28, id, lba, b, 100 ) || _fmemcmp( a, b, BYTES ) ) { printf( "  block %lu: not what was written\n", lba ); ++bad; }
             if( !rw( 0x2A, id, lba, keep, 0 ) || !rw( 0x28, id, lba, b, 100 ) || _fmemcmp( keep, b, BYTES ) ) {
                 printf( "  block %lu: the old contents did not go back\n", lba );
                 ++bad;
             }
         }
-        ticks = tf;
-        speed( "write", (DWORD)n * BYTES );
     }
     fputc( '\n', stderr );
     printf( bad ? "FAIL\n" : "PASS\n" );

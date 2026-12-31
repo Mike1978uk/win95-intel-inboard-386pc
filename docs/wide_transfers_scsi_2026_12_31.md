@@ -9,7 +9,8 @@ per instruction, whatever its width. Needs a 386: the drivers for 8088 machines 
 | `N53CX.MPD` (Rancho, Longshine, Corel) | **bytes** (`ScsiPortReadRegisterBufferUchar`) | yes on paper: all 128 addresses of the window are the buffer. Windows 95 exports no wider call for memory, so do it as `TMCX.MPD` does |
 | `N53CASPI.SYS` (same cards, DOS) | words | dwords on a 386 |
 | `TMCX.MPD` (Future Domain, Seagate) | dwords | done |
-| `WD33X.MPD` (WD33C93) | bytes from the chip's one data port, words where the card has them | not looked at per card |
+| `TMCASPI.SYS` (same cards, DOS) | words | **done 12-31**, dwords on a 386, version 5: 1948 to 1990 KB/s in 86Box, which does not charge for the bus ([test](captures/2026-12-31_wide_dos_cards/README.md)). No real card yet |
+| `WD33X.MPD`, `WD33ASPI.SYS` (WD33C93) | bytes from the chip's one data port, words where the card has them | no: on the WDATXT-FASST the next port is the status register, on the 3Plus a wider access runs past the data port (read from the code, 12-31) |
 | `XTIDEMP.MPD` (XT-CF, stride 2) | words | no: `base+2` is the error register |
 | `XTIDEMP.MPD` (stride 1) | bytes | no: `base+1` is the error register |
 

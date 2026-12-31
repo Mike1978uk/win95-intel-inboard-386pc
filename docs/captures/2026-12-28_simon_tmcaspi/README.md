@@ -14,3 +14,6 @@ Driver of the morning of 12-28: 3,008 bytes, md5 `97448eff6270eab4b03f8257987c4c
   It is not the driver's slow way after a lost byte, which would stay at about 240 until the next start.
 - **Writes are as slow as careful reads because the DOS driver always waits for every byte of a write**: a slip there would reach the disk.
 - Not covered: a CD-ROM drive, the Windows driver, the newer DOS driver (3,018 bytes; one change, to the answer to long messages).
+
+**Correction 12-31:** this `TMCTEST` added up single commands timed with the PC's 55 ms clock; each took about one tick, so the speeds here are rough. The byte comparison is not
+affected. The new `TMCTEST` times three seconds at a time.

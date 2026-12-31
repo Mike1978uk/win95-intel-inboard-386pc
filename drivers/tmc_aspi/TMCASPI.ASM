@@ -132,6 +132,7 @@ wired           db 0                ; MSG and C/D: 0 not known yet, 1 in their p
 atn_ident       db 0                ; IDENTIFY still to be sent
 msg_reply       db 0                ; message owed at the next MESSAGE OUT, 0 = none
 msg_byte        db 0
+cpu386          db 0                ; 1 = the processor has 32-bit moves
 x_fast          db 0                ; this command may move blocks without waiting
 slow_ids        db 0                ; bit per target that paused inside a block
 tw_ms           dw 0                ; budget of the current wait, ms
@@ -936,8 +937,17 @@ block_in proc near
   add   si, DATA_OFF
   mov   cx, (512 - 2 * EDGE) / 2
   cld
+  cmp   cpu386, 0
   mov   ds, card
+  jne   bi_wide
   rep   movsw
+  jmp   short bi_moved
+bi_wide:
+  ; 32 bits at a time cost fewer bus cycles a byte on an 8-bit slot behind a 386 board
+  shr   cx, 1
+  db    66h                         ; rep movsd
+  rep   movsw
+bi_moved:
   push  cs
   pop   ds
   mov   cx, EDGE
@@ -1265,6 +1275,28 @@ want_seg        dw 0
 segs            dw 0C800h, 0CA00h, 0CC00h, 0CE00h, 0DC00h, 0DE00h, 0E800h, 0EA00h, 0
 
 init proc near
+  ; An 8086 always has flag bits 12-15 set, a 286 in real mode always has 12-14 clear.
+  pushf
+  pushf
+  pop   ax
+  and   ah, 0Fh
+  push  ax
+  popf
+  pushf
+  pop   ax
+  and   ah, 0F0h
+  cmp   ah, 0F0h
+  je    in_cpu
+  or    ah, 70h
+  push  ax
+  popf
+  pushf
+  pop   ax
+  test  ah, 70h
+  jz    in_cpu
+  mov   cs:cpu386, 1
+in_cpu:
+  popf
   ; command line: "/S:hhhh" sets the segment
   push  es
   push  bx
