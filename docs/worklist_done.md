@@ -6,6 +6,10 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **32-bit transfers in our SCSI drivers** (01-01) - T130B on the 5160; Future Domain and Rancho groups in 86Box; the T130B's `+6`/`+7` are in 86Box too. -> docs/wide_transfers_scsi_2026_12_31.md
+
+- [x] **Two more 86Box requests: T130B and Mach8** (01-01) - both merged: [#10841](https://github.com/86Box/86Box/pull/10841), [#10842](https://github.com/86Box/86Box/pull/10842). -> docs/captures/2026-12-31_86box_two_requests/README.md
+
 - [x] **Blue screen after a colour-depth change** (12-31, #58) - our driver freed other programs' memory handles; fixed, published, 11 round trips on the 5160 without one. -> docs/captures/2026-12-31_mach8_selectors/README.md
 
 - [x] **`M8DD32.DLL` from committed source** (12-31) - it can be rebuilt: only the link time differs (3 bytes). -> dist/mach8/README.md

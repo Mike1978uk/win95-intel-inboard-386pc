@@ -9,7 +9,7 @@ Last checked against the work: 2027-01-01
 
 | Project | Repository | What we contributed | State |
 |---|---|---|---|
-| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 33 pull requests merged, plus 5 for ROMs ([below](#86box)) |
+| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 35 pull requests merged, plus 5 for ROMs ([below](#86box)) |
 | **V9x Remote Agent**, remote control for Windows 9x and DOS | [michaeldale/V9x-Remote-Agent](https://github.com/michaeldale/V9x-Remote-Agent) | The DOS agent (run programs and copy files on a DOS PC over the network), and a tray option that stops needless redraws | 2 pull requests, shipped in 0.19.0 and 0.20.0 ([below](#v9x-remote-agent)) |
 | **Watt-32**, a TCP/IP stack for DOS | [gvanem/Watt-32](https://github.com/gvanem/Watt-32) | A bug report with the cause: a buffer 46 bytes short broke DOS's memory chain | Fixed upstream ([below](#watt-32)) |
 | **BlueSCSI v2**, SCSI device emulator firmware | [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) | Firmware patches (list on the [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware)): several devices behind one SCSI ID, faster network transfers, a doorbell so the PC need not poll, remote reboot, USB host | Not yet offered; the several-devices patch goes first ([below](#bluescsi-v2)) |
@@ -72,7 +72,7 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 | [#10686](https://github.com/86Box/86Box/pull/10686), ROM in [roms #741](https://github.com/86Box/roms/pull/741) | The CE-Infosys 3Plus SCSI card, from Vortex286's board tracing ([tests](../docs/captures/2026-12-29_cei3plus_86box/README.md)). Corrected by #10724, below | 2026-12-30, `version/next` |
 | [#10625](https://github.com/86Box/86Box/pull/10625) | Four build and test errors that failed every pull request to `version/next` | 2026-12-29, `version/next` |
 
-**Open since 2027-01-01:** [#10841](https://github.com/86Box/86Box/pull/10841) makes the Trantor T130B behave like the real card, and [#10842](https://github.com/86Box/86Box/pull/10842)
+**Merged 2027-01-01, `version/next`:** [#10841](https://github.com/86Box/86Box/pull/10841) makes the Trantor T130B behave like the real card, and [#10842](https://github.com/86Box/86Box/pull/10842)
 brings ATI Graphics Ultra (Mach8) fixes measured on ours ([tests of both](../docs/captures/2026-12-31_86box_two_requests/README.md)).
 
 `version/next` is 86Box's branch for its next version; the SCSI cards are there, not yet in `master`. None of the five has been checked by us
@@ -82,7 +82,7 @@ against a real card.
 said the card also works in an 8-bit slot, because the emulated one did. Vortex286, who traced the real board, pointed out that one of its two memory
 chips has no path to an 8-bit slot, so the real card cannot.
 
-All 33 show state MERGED on GitHub, and so do the five ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
+All 35 show state MERGED on GitHub, and so do the five ROM requests. Also reported from here and fixed by 86Box without a PR from us: [#7805](https://github.com/86Box/86Box/issues/7805), the Machine settings dialog rounding 5120 KB to 4096 (found by @andrew-hoffman; fixed by OBattler). Details of each: [README Upstream section](../docs/archive/README_2026_12_06.md#upstream). Mach8 detail: [mach8-driver.md](mach8-driver.md).
 
 ### Results
 
