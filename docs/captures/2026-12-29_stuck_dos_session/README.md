@@ -21,3 +21,5 @@ Test: `frametest.ps1 <path to V9xProtocol.ps1>`, on the PC only.
 
 **Not covered:** any other DOS program is still cut off if the network drops while it runs. To do: cut a connection on purpose in a bed, see whether the
 session sticks, and have the agent leave DOS programs to finish. Then offer both to the V9x Remote Agent project.
+
+**2027-01-01:** a session stuck with no cut connection, so that is not the only cause: [run](../2027-01-01_sound_disk_network/README.md).

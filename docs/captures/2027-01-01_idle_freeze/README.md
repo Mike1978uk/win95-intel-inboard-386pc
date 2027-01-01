@@ -12,8 +12,10 @@ Mouse and keyboard dead, both networks (BlueSCSI .71 and 3Com .62) silent. Resta
 | 23:34 | the same `TBGET 1 5` works | our side |
 
 - **Not the file list.** Windows ran for about two minutes after it ended, and it froze with no command of ours running.
-- **12-29:** the agent logged "Idle" at 13:11:22 and no connection before the restart at 13:36. So Windows may have been frozen before
-  `TBGET` was sent at 13:28. Not proven: a line written just before a freeze could be lost.
+- **12-29:** at about 13:27 the 5160 accepted our connection, then never replied, and the agent did not log it. So Windows stopped at about
+  that moment; whether `TBGET` started is not known.
+- **Not a stuck DOS session, as far as we can tell:** on 01-01 nothing we ran in that start opened one, and with one stuck later the same evening
+  Windows and the network carried on.
 - **BlueSCSI log of that start:** no bus reset after the first, no command stuck for over 3 s, last line at 22:23. It restarted with the
   5160, so anything it had not yet saved is gone.
 - **It is not every time:** in the agent's log since 12-11, Windows was idle for 10 minutes or more and still answered 52 times.
@@ -21,4 +23,4 @@ Mouse and keyboard dead, both networks (BlueSCSI .71 and 3Com .62) silent. Resta
 
 Loaded while idle: `DNTRAY`, `M8FINE`, `SYSTRAY`, the agent.
 
-Next time: note the taskbar clock and the BlueSCSI's lights before restarting.
+Next time: note the taskbar clock and the 3Com's link light before restarting. The BlueSCSI's blue light is switched off in its settings, so it shows nothing.

@@ -1,0 +1,26 @@
+== sound alone
+23:39:18
+alone at rest: 110 commands in 27 s = 4.0/s; SPIN  10 12078 20 11970 
+alone playing: 378 commands in 29 s = 12.8/s; SPIN  10 9662 20 10357 
+alone dock status: 
+alone player: open device 1 in the file's format: 0 | all buffers returned after 100514 ms; position 1102500 bytes | close: 0
+23:41:43
+
+== sound, disk and network together
+23:43:46 sound starts
+
+both: to 5160 15 KB/s, from 5160 25 KB/s, same True
+8 devices from IOS:
+command timing: IOR 0 SRB 01 SCSI 00 xfer 304, 646413 us, sense 00/00/00
+  over 216562 ms
+  answered in 50 us 0, 200 us 4330, 1 ms 1746, 5 ms 56, 20 ms 0, longer 0
+  longest pass, us: USB 357, network 246, print 4006, log 6056, SD check 126
+  slot 1: 3193 commands; mean/longest us: to answer 222/4454 (1C), to act 60/6492 (0E), whole 5222/80194 (08)
+  slot 5: 2939 commands; mean/longest us: to answer 160/3379 (28), to act 28/195 (28), whole 35105/43300 (28)
+
+WARNING: the copy loop is still running on the 5160
+23:48:43 disk and network done
+23:48:50
+open device 1 in the file's format: 0 | all buffers returned after 166075 ms; position 1102500 bytes | close: 0
+
+

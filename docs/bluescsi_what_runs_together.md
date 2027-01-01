@@ -108,7 +108,7 @@ Memory is in the table above.
 | Dock serial + dock printer | Alone | DOS serves both at once; only the serial side was exercised | [12-13](captures/2026-12-13_dockdos_com2_card/README.md) |
 | Dock serial + secure | Alone | | |
 | Dock printer + secure | Alone | | |
-| Dock sound + disk + wired network | Together, old firmware | Sound about 63 %, network 124. Before the 12-14 fix; not repeated | [12-14](captures/2026-12-14_dock_sound/README.md) |
+| Dock sound + disk + wired network | Together, sound breaks up | Sound about 60 % (gaps heard), disk about 217, network 15 / 25. 12-14 on old firmware: sound about 63 % | [01-01](captures/2027-01-01_sound_disk_network/README.md), [12-14](captures/2026-12-14_dock_sound/README.md) |
 | USB card reader + dock sound | Together (card being mounted and pulled, not copied from) | `stick7`: all cards read; no break in the last run. A reader that hangs disturbs sound | [12-29](captures/2026-12-29_usb_cards/README.md) |
 | USB card drive + wired network | Together, no rates | Listing and copying worked with the network on | [12-29](captures/2026-12-29_usb_drive/README.md) |
 | USB card drive + disk, Wi-Fi, headset, dock serial, dock printer or secure | Alone | | |
