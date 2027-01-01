@@ -1,0 +1,64 @@
+diff --git a/src/scsi/scsi_wd33c93.c b/src/scsi/scsi_wd33c93.c
+index c90bf4529..0785b7e80 100644
+--- a/src/scsi/scsi_wd33c93.c
++++ b/src/scsi/scsi_wd33c93.c
+@@ -18,6 +18,7 @@
+  */
+ #include <stdio.h>
+ #include <stdint.h>
++#include <stdlib.h>
+ #include <string.h>
+ #include <stdarg.h>
+ #define HAVE_STDARG_H
+@@ -289,6 +290,8 @@ wd33c93_ack_pulse(wd33c93_t *wd, uint8_t data)
+     }
+ }
+ 
++static uint8_t wd33c93_mci(int bus);
++
+ static uint8_t
+ wd33c93_cdb_length(wd33c93_t *wd)
+ {
+@@ -313,9 +316,21 @@ wd33c93_cdb_length(wd33c93_t *wd)
+     }
+ }
+ 
++/* TEST BUILD ONLY: with WD_NOATN=1 the target never sees ATN. */
++static int
++wd33c93_noatn(void)
++{
++    static int v = -1;
++
++    if (v < 0)
++        v = getenv("WD_NOATN") != NULL;
++    return v;
++}
++
+ static int
+ wd33c93_select(wd33c93_t *wd, uint8_t cc)
+ {
++    const uint8_t cc_chip = cc;
+     uint8_t dest = wd->regs[WD_DEST_ID] & WD_DEST_MASK;
+     int     bus;
+ 
+@@ -339,6 +354,10 @@ wd33c93_select(wd33c93_t *wd, uint8_t cc)
+         wd->scsibus.bus_out = 0;
+     }
+ 
++    if (wd33c93_noatn())
++        cc = (cc == WD_CMD_SELECT_ATN_TRANSFER) ? 0x09 : ((cc == WD_CMD_SELECT_ATN) ? 0x07 : cc);
++    (void) cc_chip;
++
+     wd->regs[WD_AUX_STATUS] |= WD_ASR_BSY;
+ 
+     /* Only the target ID goes into the data lines: the engine picks the
+@@ -813,7 +832,8 @@ wd33c93_run(wd33c93_t *wd, uint8_t cc)
+ 
+         if ((cc == WD_CMD_SELECT_ATN_TRANSFER) && !wd33c93_send_identify(wd)) {
+             wd->regs[WD_AUX_STATUS] &= ~(WD_ASR_BSY | WD_ASR_CIP);
+-            wd33c93_csr_push(wd, WD_CSR_UNEXPECTED_PHASE);
++            wd->level2 = 0;
++            wd33c93_csr_push(wd, WD_CSR_UNEXPECTED_PHASE | wd33c93_mci(wd->scsibus.bus_out));
+             wd33c93_update_irq(wd);
+             wd->state = WD_STATE_IDLE;
+             return;

@@ -1,10 +1,11 @@
 ; WD33ASPI.SYS - DOS ASPI driver for SCSI cards with the Western Digital WD33C93 chip:
 ; Western Digital WDATXT-FASST, CE-Infosys 3Plus SCSI, Maynard 16-bit SCSI Adapter.
 ;
-;   DEVICE=C:\WD33ASPI.SYS [/A:340] [/D:5] [/P]
+;   DEVICE=C:\WD33ASPI.SYS [/A:340] [/D:5] [/P] [/N]
 ;     /A: port of the card, when it is not found
 ;     /D: DMA channel for the Maynard card, 5 to 7; without it the CPU moves the bytes
-;     /P  the CPU moves the bytes on the WDATXT-FASST too, whatever its jumpers say
+;     /P  the CPU moves the bytes on the WDATXT-FASST and the 3Plus too, whatever the jumpers say
+;     /N  never raise ATN at selection
 ;
 ; Answers DOS ASPI calls (SCSIMGR$), for CD-ROM drives, network adapters and other
 ; devices the card's BIOS does not handle. Commands run to the end before the call
@@ -125,6 +126,15 @@ hdr             dd -1
                 dw offset interrupt
                 db 'SCSIMGR$'
 
+; What the chip said, for WD33TEST, which reads it here at offset 12h.
+diag            db 'WD33', 2        ; mark, layout
+fail_stat       db 0                ; last command that failed: why the chip stopped (register 17h)
+fail_phase      db 0                ;   and how far it was (register 10h)
+saved_stat      db 0                ; the same for the last command that was rescued
+saved_phase     db 0
+saved_count     db 0
+no_atn          db 0                ; bit per target that is selected without ATN
+
 ; ---------------------------------------------------------------- resident data
 
 rq_ptr          dd 0
@@ -181,7 +191,10 @@ have_msg        db 0                ; COMMAND COMPLETE seen
 ext_left        db 0                ; bytes of an extended message still to come, 0FFh = its length
 msg_reply       db 0                ; message owed at the next MESSAGE OUT, 0 = none
 sent_ident      db 0
-sent_cdb        db 0
+sent_cdb        db 0                ; 1 sent, 2 left to the chip to send
+x_retry         db 0                ; the drive never had the whole command, so it may be sent again
+stat_now        db 0
+force_cpu       db 0
 x_fast          db 0                ; this command may move blocks without waiting
 slow_ids        db 0                ; bit per target that paused inside a block
 patience        dw 0                ; seconds without progress before giving up
@@ -220,6 +233,8 @@ int_not_init:
   cmp   al, 3
   jne   int_done
   ; IOCTL input: hand back the ASPI entry point
+  call  sst_check
+  les   bx, rq_ptr
   push  es
   push  bx
   les   di, es:[bx+0Eh]
@@ -228,9 +243,14 @@ int_not_init:
   pop   bx
   pop   es
   mov   word ptr es:[bx+12h], 4
+  cmp   shut, 0
+  je    int_done
+  mov   word ptr es:[bx+3], 810Ch   ; general failure; who ignores it gets errors from the entry point
+  jmp   short int_ret
 int_done:
   les   bx, rq_ptr
   mov   word ptr es:[bx+3], 0100h   ; done, no error
+int_ret:
   pop   es
   pop   ds
   pop   di
@@ -241,6 +261,79 @@ int_done:
   pop   ax
   ret
 interrupt endp
+
+; SSTBIO.SYS loaded after us has the WDATXT-FASST: say so once and answer nothing but errors.
+; The chain is walked again only when a driver has been added to it.
+sst_check proc near
+  cmp   kind, K_WDATXT
+  jne   sk_ret
+  les   bx, nul_dev
+  mov   ax, es
+  or    ax, bx
+  jz    sk_ret
+  mov   ax, es:[bx]
+  mov   dx, es:[bx+2]
+  cmp   ax, word ptr newest
+  jne   sk_walk
+  cmp   dx, word ptr newest+2
+  je    sk_ret
+sk_walk:
+  mov   word ptr newest, ax
+  mov   word ptr newest+2, dx
+  call  sst_chain
+  jnc   sk_ret
+  cmp   shut, 0
+  jne   sk_ret
+  mov   shut, 1
+  cld
+  mov   si, offset msg_sst
+sk_say:
+  lodsb
+  cmp   al, '$'
+  je    sk_ret
+  int   29h
+  jmp   sk_say
+sk_ret:
+  ret
+sst_check endp
+
+newest          dd 0                ; the device next to it when the chain was last walked
+shut            db 0                ; 1 = SSTBIO.SYS has the card
+
+; CF when SSTBIO.SYS is in DOS's chain of device drivers. Newer drivers stand nearer its start.
+sst_chain proc near
+  push  es
+  les   bx, nul_dev
+  mov   ax, es
+  or    ax, bx
+  jz    sc_no
+  mov   dx, 100
+sc_next:
+  les   bx, es:[bx]
+  cmp   bx, 0FFFFh
+  je    sc_no
+  lea   di, [bx+0Ah]
+  mov   si, offset sst_name
+  mov   cx, 4
+  cld
+  repe  cmpsw
+  je    sc_yes
+  dec   dx
+  jnz   sc_next
+sc_no:
+  pop   es
+  clc
+  ret
+sc_yes:
+  pop   es
+  stc
+  ret
+sst_chain endp
+
+nul_dev         dd 0                ; DOS's first device, 0 = not found
+sst_name        db 'SSTSSTBI'
+msg_sst         db '  SSTBIO.SYS is loaded and drives the same card: WD33ASPI not active.', 13, 10
+                db '  Use one of the two: take the other out of CONFIG.SYS.', 13, 10, 7, '$'
 
 ; ---------------------------------------------------------------- ASPI entry: far call, SRB far pointer on the stack
 
@@ -258,8 +351,10 @@ aspi_entry proc far
   pushf
   push  cs
   pop   ds
+  call  sst_check
   les   bx, [bp+6]
   mov   al, busy
+  or    al, shut
   or    al, win_up
   or    al, in13
   jz    ae_free
@@ -929,6 +1024,8 @@ ms_real:
   jz    ms_go
   cmp   kind, K_CEI
   jne   ms_not_cei
+  cmp   force_cpu, 0
+  jne   ms_go
   mov   c_mode, M_BUFFER
   jmp   short ms_go
 ms_not_cei:
@@ -1010,7 +1107,10 @@ ms_dest:
   mov   ax, R_PHASE
   mov   ah, bh
   call  wr_reg
+  call  atn_bit
   mov   al, C_SEL_XFER
+  jz    ms_issue
+  inc   al                          ; the same command without ATN
 ms_issue:
   call  issue
   mov   al, c_mode
@@ -1032,6 +1132,51 @@ ms_kick:
 ms_ret:
   ret
 move_start endp
+
+; ZF clear when the target is to be selected without ATN. AL = its bit.
+atn_bit proc near
+  push  cx
+  mov   cl, x_tgt
+  mov   al, 1
+  shl   al, cl
+  pop   cx
+  test  no_atn, al
+  ret
+atn_bit endp
+
+; Without an IDENTIFY message the drive takes the LUN from the command.
+lun_in_cdb proc near
+  mov   ah, x_lun
+  mov   cl, 5
+  shl   ah, cl
+  mov   al, x_cdb+1
+  and   al, 1Fh
+  or    al, ah
+  mov   x_cdb+1, al
+  ret
+lun_in_cdb endp
+
+; Note why the chip stopped, and whether the drive had the whole command: it cannot have begun
+; one it did not get, so that one may be sent again.
+note_fail proc near
+  push  ax
+  mov   al, stat_now
+  mov   fail_stat, al
+  mov   al, R_PHASE
+  call  rd_reg
+  mov   fail_phase, al
+  cmp   sent_cdb, 2
+  jne   nf_ret
+  sub   al, 30h                     ; from 30h on it counts the bytes sent
+  jb    nf_unsent
+  cmp   al, x_cdblen
+  jae   nf_ret
+nf_unsent:
+  mov   x_retry, 1
+nf_ret:
+  pop   ax
+  ret
+note_fail endp
 
 ; CX cut to what is left of the 64 K page AX points into.
 page_fit proc near
@@ -1358,6 +1503,7 @@ ws_int:
   call  move_stop
   mov   al, R_STATUS
   call  rd_reg
+  mov   stat_now, al
   clc
 ws_out:
   pop   bp
@@ -1460,6 +1606,30 @@ xexec proc near
   and   x_bufoff, 0Fh
   call  may_fast
   call  xrun
+  cmp   x_retry, 0
+  je    xx_first
+  call  atn_bit
+  jnz   xx_ret                      ; it was without ATN already
+  or    no_atn, al
+  mov   al, fail_stat
+  mov   ah, fail_phase
+  push  ax
+  call  xrun
+  pop   ax
+  cmp   x_ha, HA_OK
+  je    xx_rescued
+  push  ax
+  call  atn_bit                     ; no better: back to the usual way, and keep the first answer
+  not   al
+  and   no_atn, al
+  pop   ax
+  mov   fail_stat, al
+  mov   fail_phase, ah
+  ret
+xx_rescued:
+  call  rescued
+  ret
+xx_first:
   cmp   x_fast, 0
   je    xx_ret
   cmp   x_ha, HA_TIMEOUT            ; a write short of a byte ends so: the drive waits for it
@@ -1484,6 +1654,14 @@ xx_ret:
   ret
 xexec endp
 
+; AL = why the chip stopped, AH = how far it was: the command went through all the same.
+rescued proc near
+  mov   saved_stat, al
+  mov   saved_phase, ah
+  inc   saved_count
+  ret
+rescued endp
+
 xrun proc near
   push  bp
   xor   ax, ax
@@ -1500,6 +1678,8 @@ xrun proc near
   mov   msg_reply, al
   mov   sent_ident, al
   mov   sent_cdb, al
+  mov   x_retry, al
+  mov   stat_now, al
   mov   x_ha, HA_OK
   mov   x_tstat, 0FFh
   ; long commands: a tape that winds, a drive that formats
@@ -1533,6 +1713,10 @@ xr_free:
   call  wr_reg
   cmp   x_reset, 0
   jne   xr_steps
+  call  atn_bit
+  jz    xr_atn
+  call  lun_in_cdb
+xr_atn:
   ; the chip knows the length of a command by its group; others go one phase at a time
   mov   al, x_cdb
   mov   cl, 5
@@ -1554,7 +1738,7 @@ xr_cdb:
   out   dx, al
   loop  xr_cdb
   mov   sent_ident, 1
-  mov   sent_cdb, 1
+  mov   sent_cdb, 2
   mov   bx, (G_FRESH shl 8) or 2
   mov   al, x_dir
   or    al, al
@@ -1579,6 +1763,8 @@ xe_loop:
   call  wait_stop
   jnc   xe_stopped
 xe_dead:
+  call  move_stop
+  call  note_fail
   call  bus_reset
   mov   x_ha, HA_TIMEOUT
   jmp   xe_out
@@ -1615,6 +1801,7 @@ xe_left:
   cmp   sent_ident, 0
   jne   xe_fin
 xe_left_early:
+  call  note_fail
   mov   x_ha, HA_BUS_FREE
   jmp   xe_out
 xe_3:
@@ -1644,6 +1831,7 @@ xe_5:
   cmp   ah, 88h
   je    xe_phase
 xe_bad:
+  call  note_fail
   call  bus_reset
   mov   x_ha, HA_PHASE_ERR
   jmp   xe_out
@@ -1655,8 +1843,33 @@ xe_phase:
   jbe   xe_data
   cmp   al, 2
   jne   xe_not_cmd
+  cmp   x_reset, 0
+  jne   xe_bad                      ; it did not take the message; x_cdb is an old command
   cmp   sent_cdb, 0
+  je    xe_cmd
+  cmp   sent_cdb, 2
   jne   xe_bad                      ; asks for a longer command than it was given
+  mov   al, R_PHASE
+  call  rd_reg
+  cmp   al, 20h
+  ja    xe_bad
+  ; the chip stopped before the command: a message came between, or the drive does not heed ATN
+  mov   ah, al
+  push  ax
+  mov   al, stat_now
+  call  rescued
+  pop   ax
+  cmp   al, 10h
+  ja    xe_had_ident
+  mov   sent_ident, 0               ; should it ask for the message later
+  call  lun_in_cdb
+  call  atn_bit
+  or    no_atn, al
+xe_had_ident:
+  xor   ax, ax
+  mov   x_done, ax
+  mov   x_saved, ax
+xe_cmd:
   mov   sent_cdb, 1
   mov   c_off, offset x_cdb
   mov   c_seg, cs
@@ -2214,8 +2427,14 @@ in_scan1:
   cmp   al, 'P'
   jne   in_not_p
   mov   cs:want_cpu, 1
+  mov   cs:force_cpu, 1
   jmp   in_scan
 in_not_p:
+  cmp   al, 'N'
+  jne   in_not_n
+  mov   cs:no_atn, 0FFh
+  jmp   in_scan
+in_not_n:
   mov   ah, al
   lodsb
   cmp   al, ':'
@@ -2248,6 +2467,8 @@ in_scanned:
   pop   ds
   mov   dx, offset msg_hello
   call  say
+  call  find_sst
+  adc   sst_in, 0
   mov   ax, 1                       ; an 80186 and later take the shift count modulo 32
   mov   cl, 33
   shl   ax, cl
@@ -2256,6 +2477,7 @@ in_scanned:
   or    ax, ax
   jz    in_search
   call  probe
+  call  sst_has_it
   jmp   short in_probed
 in_search:
   mov   si, offset ports
@@ -2266,11 +2488,15 @@ in_next:
   jz    in_probed
   push  si
   call  probe
+  call  sst_has_it
   pop   si
   jc    in_next
 in_probed:
   jnc   in_present
 in_absent:
+  mov   dx, offset msg_sst
+  test  sst_in, 2
+  jnz   in_refuse
   mov   dx, offset msg_absent
 in_refuse:
   call  say
@@ -2311,6 +2537,53 @@ in_end:
   mov   word ptr es:[bx+10h], cs
   ret
 init endp
+
+; After a probe: a WDATXT-FASST that SSTBIO.SYS drives counts as no card. Another card is still ours.
+sst_has_it proc near
+  jc    sh_ret
+  cmp   kind, K_WDATXT
+  clc
+  jne   sh_ret
+  cmp   sst_in, 0
+  je    sh_ret                      ; CF clear
+  or    sst_in, 2
+  stc
+sh_ret:
+  ret
+sst_has_it endp
+
+sst_in          db 0                ; 1 SSTBIO.SYS is loaded, 2 and has the card we found
+
+; CF when SSTBIO.SYS is loaded. It drives the same chip, and the card's control register cannot be
+; read, so what SSTBIO.SYS has set there could not be put back after our commands.
+find_sst proc near
+  push  es
+  mov   ah, 52h
+  int   21h                         ; ES:BX = DOS's tables; the NUL device, first of all, is in them
+  add   bx, 22h
+  call  is_nul
+  je    fs_walk
+  add   bx, 6                       ; DOS 3.0
+  call  is_nul
+  jne   fs_no
+fs_walk:
+  mov   word ptr nul_dev, bx
+  mov   word ptr nul_dev+2, es
+  pop   es
+  jmp   sst_chain
+fs_no:
+  pop   es
+  clc
+  ret
+find_sst endp
+
+is_nul proc near
+  cmp   word ptr es:[bx+0Ah], 'UN'
+  jne   iu_ret
+  cmp   word ptr es:[bx+0Ch], ' L'
+iu_ret:
+  ret
+is_nul endp
 
 ; How much of the driver the card found needs.
 keep_size proc near

@@ -87,6 +87,7 @@ typedef struct {
     UCHAR   keep[4];                    /* the BIOS's control, timeout, source ID, transfer time */
     UCHAR   type[8][8];                 /* device type per target and LUN, from INQUIRY as it passes */
     UCHAR   slow;                       /* bit per target that paused in a block */
+    UCHAR   no_atn;                     /* bit per target that is selected without ATN */
 
     PSCSI_REQUEST_BLOCK srb;            /* the command in progress */
     PSCSI_REQUEST_BLOCK next;           /* a request that came meanwhile */
@@ -97,6 +98,9 @@ typedef struct {
     UCHAR   was;                        /* the result REQUEST SENSE was sent for */
     UCHAR   status;
     BOOLEAN have_status, complete, identified, cdb_sent, overrun, fast;
+    BOOLEAN by_chip;                    /* the chip was to send the command */
+    BOOLEAN unsent;                     /* the target never had all of it, so it may be sent again */
+    BOOLEAN again;                      /* and this is that second time */
     UCHAR   reply;                      /* message owed at the next MESSAGE OUT */
     UCHAR   msg;
     int     ext_left;                   /* bytes of an extended message to come, -1 = its length */
@@ -404,7 +408,7 @@ static void move_start( DEVEXT *d, BOOLEAN in, UCHAR how )
         issue( d, C_XFER );
     } else {
         wr( d, R_PHASE, how );
-        issue( d, C_SEL_XFER );
+        issue( d, (d->no_atn & (1 << d->srb->TargetId)) ? C_SEL_XFER + 1 : C_SEL_XFER );
     }
     if( d->buffer ) ctl( d, CEI_RUN );
 }
@@ -456,6 +460,12 @@ static BOOLEAN may_fast( DEVEXT *d )
             && d->len && !(d->len % BLOCK) && (op == 0x08 || op == 0x28 || op == 0xA8) );
 }
 
+/* Without an IDENTIFY message the target takes the LUN from the command. */
+static void lun_in_cdb( DEVEXT *d )
+{
+    d->cdb[1] = (UCHAR)((d->cdb[1] & 0x1F) | (d->srb->Lun << 5));
+}
+
 /* Send the command in cdb to the SRB's target. */
 static BOOLEAN begin( DEVEXT *d )
 {
@@ -465,6 +475,7 @@ static BOOLEAN begin( DEVEXT *d )
     d->done = d->saved = 0;
     d->status = 0xFF;
     d->have_status = d->complete = d->identified = d->cdb_sent = d->overrun = d->junk = FALSE;
+    d->by_chip = d->unsent = FALSE;
     d->reply = 0;
     d->ext_left = 0;
     if( !chip_take( d ) ) {
@@ -473,9 +484,10 @@ static BOOLEAN begin( DEVEXT *d )
     }
     wr( d, R_LUN, srb->Lun );
     if( group_len[d->cdb[0] >> 5] == d->cdb_len ) {
+        if( d->no_atn & (1 << srb->TargetId) ) lun_in_cdb( d );
         outb( d->base, R_CDB );
         for( i = 0; i < d->cdb_len; ++i ) outb( d->base + 1, d->cdb[i] );
-        d->identified = d->cdb_sent = TRUE;
+        d->identified = d->cdb_sent = d->by_chip = TRUE;
         move_start( d, d->sensing || (srb->SrbFlags & SRB_FLAGS_DATA_IN) != 0, G_FRESH );
     } else {
         d->n = d->left = 0;             /* one phase at a time */
@@ -529,8 +541,15 @@ static UCHAR result( DEVEXT *d )
     return( SRB_STATUS_SUCCESS );
 }
 
+/* The command failed. The chip counts the command bytes it has sent from 30h on. */
+static void note_unsent( DEVEXT *d )
+{
+    if( d->by_chip && rd( d, R_PHASE ) < 0x30 + d->cdb_len ) d->unsent = TRUE;
+}
+
 static UCHAR give_up( DEVEXT *d, UCHAR s )
 {
+    note_unsent( d );
     bus_reset( d );
     return( s );
 }
@@ -554,7 +573,10 @@ static UCHAR stopped( DEVEXT *d )
         return( SRB_STATUS_SELECTION_TIMEOUT );
     case 0x41:
     case 0x85:                          /* the target left the bus */
-        if( !d->complete ) d->status = 0xFF;
+        if( !d->complete ) {
+            d->status = 0xFF;
+            note_unsent( d );
+        }
         return( result( d ) );
     case 0x21:                          /* SAVE DATA POINTER, taken by the chip */
         d->saved = d->done;
@@ -580,7 +602,19 @@ static UCHAR stopped( DEVEXT *d )
         move_start( d, in, s == 0x48 ? G_MORE : G_INFO );
         break;
     case 2:                             /* COMMAND */
-        if( d->cdb_sent ) return( give_up( d, SRB_STATUS_PHASE_SEQUENCE_FAILURE ) );
+        if( d->cdb_sent ) {
+            v = rd( d, R_PHASE );
+            if( !d->by_chip || v > 0x20 ) return( give_up( d, SRB_STATUS_PHASE_SEQUENCE_FAILURE ) );
+            /* The chip stopped before the command: a message came between, or the target does not
+             * heed ATN. */
+            d->by_chip = FALSE;
+            if( v <= 0x10 ) {
+                d->identified = FALSE;  /* should it ask for the message later */
+                d->no_atn |= (UCHAR)(1 << d->srb->TargetId);
+                lun_in_cdb( d );
+            }
+            d->done = d->saved = 0;
+        }
         d->cdb_sent = d->cdb_out = TRUE;
         d->in = FALSE;
         d->n = d->left = d->cdb_len;
@@ -647,7 +681,17 @@ static UCHAR run( DEVEXT *d )
 static UCHAR finish( DEVEXT *d, UCHAR s )
 {
     PSCSI_REQUEST_BLOCK srb = d->srb;
+    UCHAR bit = (UCHAR)(1 << srb->TargetId);
 
+    if( d->again ) {
+        d->again = FALSE;
+        if( d->unsent ) d->no_atn &= (UCHAR)~bit;       /* no better without ATN */
+    } else if( d->unsent && !(d->no_atn & bit) ) {
+        d->no_atn |= bit;
+        d->again = TRUE;
+        if( !d->sensing ) srb->DataTransferLength = d->len;
+        return( begin( d ) ? PENDING : SRB_STATUS_TIMEOUT );
+    }
     if( d->sensing ) {
         if( s == SRB_STATUS_SUCCESS && d->done ) {
             srb->SenseInfoBufferLength = (UCHAR)d->done;
@@ -758,7 +802,7 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
             d->len = srb->DataTransferLength;
             memcpy( d->cdb, srb->Cdb, srb->CdbLength );
             d->cdb_len = srb->CdbLength;
-            d->sensing = FALSE;
+            d->sensing = d->again = FALSE;
             d->rang = FALSE;
             d->tick = TICK_MIN_US;
             d->fast = may_fast( d );

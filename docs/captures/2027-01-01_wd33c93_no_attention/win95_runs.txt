@@ -1,0 +1,90 @@
+WDATXT-FASST, fast blocks, IBM XT with Inboard 386/PC. First line: the driver put in.
+
+== version 1, drive ignores attention: no D:, no E:
+wrote C:\WINDOWS\SYSTEM\IOSUBSYS\WD33X.MPD: 8704 bytes, 1 clusters, first 47835, md5 e1b6e9bd70d545cae49302afb947edbc  readback OK
+SGTEST D:\SGTEST.TMP, 1 MB
+create failed, 3
+Protocol error: Guest error 7 (Win32 3): directory list failed
+Protocol error: Guest error 7 (Win32 3): directory list failed
+
+== version 2, drive ignores attention (25 s after start-up, still settling)
+wrote C:\WINDOWS\SYSTEM\IOSUBSYS\WD33X.MPD: 9216 bytes, 1 clusters, first 47835, md5 c98e0150a2cfc7367ce274920314bd5d  readback OK
+SGTEST D:\SGTEST.TMP, 1 MB
+written in 64 KB pieces: 970 KB/s
+direct  4096 bytes, buffer +   0:  256 reads,  865 KB/s, worst 138 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   0:   16 reads, 1514 KB/s, worst 134 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer + 512:   16 reads, 1528 KB/s, worst 115 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   1:   16 reads, 1497 KB/s, worst 87 ms, over 0.5 s 0, wrong 0
+direct 24576 bytes, buffer +2047:   42 reads, 1639 KB/s, worst 111 ms, over 0.5 s 0, wrong 0
+cached 65536 bytes, buffer +   0:   16 reads, 2311 KB/s, worst 30 ms, over 0.5 s 0, wrong 0
+PASS
+
+== version 2, normal drive (60 s after start-up)
+wrote C:\WINDOWS\SYSTEM\IOSUBSYS\WD33X.MPD: 9216 bytes, 1 clusters, first 47835, md5 c98e0150a2cfc7367ce274920314bd5d  readback OK
+SGTEST D:\SGTEST.TMP, 1 MB
+written in 64 KB pieces: 1809 KB/s
+direct  4096 bytes, buffer +   0:  256 reads, 1469 KB/s, worst 7 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   0:   16 reads, 2767 KB/s, worst 33 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer + 512:   16 reads, 2790 KB/s, worst 32 ms, over 0.5 s 0, wrong 0
+direct 65536 bytes, buffer +   1:   16 reads, 2782 KB/s, worst 32 ms, over 0.5 s 0, wrong 0
+direct 24576 bytes, buffer +2047:   42 reads, 2545 KB/s, worst 14 ms, over 0.5 s 0, wrong 0
+cached 65536 bytes, buffer +   0:   16 reads, 2332 KB/s, worst 31 ms, over 0.5 s 0, wrong 0
+PASS
+
+3Plus, Compaq Deskpro 386, 16 MHz.
+
+== version 2, drive ignores attention
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 352 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,  321 KB/s, worst 217 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,  415 KB/s, worst 323 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,  399 KB/s, worst 352 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,  408 KB/s, worst 370 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,  396 KB/s, worst 145 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,  428 KB/s, worst 172 ms, over 0.5 s 0, wrong 0
+  PASS
+
+ Volume in drive E is            
+ Volume Serial Number is 5973-79F7
+ Directory of E:\
+
+F1       BIN        60,001  12-28-26  8:35p F1.BIN
+F2       BIN        60,002  12-28-26  8:35p F2.BIN
+F3       BIN        60,003  12-28-26  8:35p F3.BIN
+F4       BIN        60,004  12-28-26  8:35p F4.BIN
+F5       BIN        60,005  12-28-26  8:35p F5.BIN
+F6       BIN        60,006  12-28-26  8:35p F6.BIN
+F7       BIN        60,007  12-28-26  8:35p F7.BIN
+F8       BIN        60,008  12-28-26  8:35p F8.BIN
+F9       BIN        60,009  12-28-26  8:35p F9.BIN
+         9 file(s)        540,045 bytes
+         0 dir(s)               0 bytes free
+finished 
+
+== version 2, normal drive
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 349 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,  335 KB/s, worst 89 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,  443 KB/s, worst 208 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,  441 KB/s, worst 159 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,  416 KB/s, worst 357 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,  397 KB/s, worst 227 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,  424 KB/s, worst 238 ms, over 0.5 s 0, wrong 0
+  PASS
+
+ Volume in drive E is            
+ Volume Serial Number is 5973-79F7
+ Directory of E:\
+
+F1       BIN        60,001  12-28-26  8:35p F1.BIN
+F2       BIN        60,002  12-28-26  8:35p F2.BIN
+F3       BIN        60,003  12-28-26  8:35p F3.BIN
+F4       BIN        60,004  12-28-26  8:35p F4.BIN
+F5       BIN        60,005  12-28-26  8:35p F5.BIN
+F6       BIN        60,006  12-28-26  8:35p F6.BIN
+F7       BIN        60,007  12-28-26  8:35p F7.BIN
+F8       BIN        60,008  12-28-26  8:35p F8.BIN
+F9       BIN        60,009  12-28-26  8:35p F9.BIN
+         9 file(s)        540,045 bytes
+         0 dir(s)               0 bytes free
+finished 

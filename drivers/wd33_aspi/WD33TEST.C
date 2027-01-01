@@ -59,6 +59,13 @@ typedef struct {
 } SRB;
 #pragma pack()
 
+/* WD33ASPI.SYS keeps the chip's last words at offset 12h of its segment. */
+typedef struct {
+    char        mark[4];
+    BYTE        layout, fail_stat, fail_phase, saved_stat, saved_phase, saved_count, no_atn;
+} DIAG;
+
+static DIAG far *diag;                  /* NULL: another driver */
 static void (__cdecl far *aspi)( SRB far * );
 static SRB      srb;
 static BYTE far *a, *b, *keep;
@@ -97,6 +104,11 @@ static DWORD now( void )
     return( (t << 16) + (WORD)(0u - c) );
 }
 
+static void chip_said( void )
+{
+    if( diag && srb.ha_stat ) printf( "  chip %02X at %02X", diag->fail_stat, diag->fail_phase );
+}
+
 static int run( int id, int dir, DWORD len, BYTE far *buf, const BYTE *cdb, int n )
 {
     DWORD       t;
@@ -133,8 +145,12 @@ static int rw( int op, int id, DWORD lba, BYTE far *buf, WORD extra )
         ok = run( id, op == 0x2A ? 0x10 : 0x08, (DWORD)BYTES + extra, buf, c, 10 );
         if( ok || srb.tgt_stat != 2 || (srb.cdb[10 + 2] & 15) != 6 ) break;  /* once more after a unit attention */
     }
-    if( !ok ) printf( "  command %02X at block %lu: status %02X, adapter %02X, drive %02X, sense %X/%02X\n",
-                      op, lba, srb.status, srb.ha_stat, srb.tgt_stat, srb.cdb[12] & 15, srb.cdb[22] );
+    if( !ok ) {
+        printf( "  command %02X at block %lu: status %02X, adapter %02X, drive %02X, sense %X/%02X",
+                op, lba, srb.status, srb.ha_stat, srb.tgt_stat, srb.cdb[12] & 15, srb.cdb[22] );
+        chip_said();
+        printf( "\n" );
+    }
     return( ok );
 }
 
@@ -260,7 +276,13 @@ int main( int argc, char **argv )
         s.ds = FP_SEG( &aspi );
         intdosx( &r, &r, &s );
         _dos_close( h );
+        if( r.x.cflag || aspi == NULL ) {
+            printf( "The ASPI driver is not active.\n" );
+            return( 2 );
+        }
     }
+    diag = (DIAG far *)MK_FP( FP_SEG( aspi ), 0x12 );
+    if( _fmemcmp( diag->mark, "WD33", 4 ) || diag->layout != 2 ) diag = NULL;
     timer_mode( 2 );
     atexit( timer_back );
     a = _fmalloc( BYTES + 100 );
@@ -274,8 +296,15 @@ int main( int argc, char **argv )
         _fmemset( a, 0, 36 );
         if( run( i, 0x08, 36, a, inq, 6 ) || (srb.tgt_stat == 2 && run( i, 0x08, 36, a, inq, 6 )) )
             printf( "ID %d: type %d  %.28Fs\n", i, a[0] & 31, a + 8 );
-        else printf( "ID %d: nothing (%02X)\n", i, srb.ha_stat );
+        else {
+            printf( "ID %d: nothing (%02X)", i, srb.ha_stat );
+            if( srb.ha_stat != 0x11 ) chip_said();
+            printf( "\n" );
+        }
     }
+    if( diag && diag->saved_count )
+        printf( "  rescued %u, last: chip %02X at %02X\n", diag->saved_count, diag->saved_stat, diag->saved_phase );
+    if( diag && diag->no_atn ) printf( "  selected without ATN, one bit per ID: %02X\n", diag->no_atn );
     if( !run( id, 0x08, 8, a, cap, 10 ) && !run( id, 0x08, 8, a, cap, 10 ) ) {
         printf( "ID %d does not give its size.\nFAIL\n", id );
         return( 1 );

@@ -22,11 +22,11 @@ His PC, his drives and the 3Plus's IRQ are not stated.
 - `WD33X.MPD` starts commands the same way, so expect it to fail too.
 - 86Box passes the same driver, so the model is kinder than the card, or his drive is stricter than 86Box's.
 
-Next: a test build that prints the chip's status (17h) and phase (10h) registers, and can select without attention.
+Repeated in 86Box and fixed in version 2 the same day: [record](../2027-01-01_wd33c93_no_attention/README.md). Left: a run on his card.
 
 ## `SSTBIO.SYS`
 
-Likely cause, not proven: both drive one chip. Ours writes 0 to the card's control register, which can only be written, so the setting `SSTBIO.SYS` left there
+Repeated in 86Box with version 3.35. Likely cause, not proven: both drive one chip. Ours writes 0 to the card's control register, which can only be written, so the setting `SSTBIO.SYS` left there
 (interrupt, DMA) is lost and cannot be put back.
 
 ## 3Plus switches, as he found them (1 = towards the numbers)
