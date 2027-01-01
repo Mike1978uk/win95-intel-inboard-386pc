@@ -10,7 +10,7 @@ At the start of each session: run the numbers first; if a count has moved, or it
 | [VOGONS, TMC-8xx and ST01 drivers](https://www.vogons.org/viewtopic.php?t=113592) | testers | 2027-01-01 |
 | [VOGONS, XT-IDE driver](https://www.vogons.org/viewtopic.php?t=113620) | anyone with a real XT-IDE card | 2027-01-01 |
 | VCF direct messages | Simon: TMC-850; our message of 12-31 is the last | 2027-01-01 |
-| 86Box | [#10841](https://github.com/86Box/86Box/pull/10841), merged 01-01: TC1995 asked about the Trantor T128; [answered 01-01](https://github.com/86Box/86Box/pull/10841#issuecomment-8293399473); they have none. We offered to improve the model from its BIOS | 2027-01-01 |
+| 86Box | [#10841](https://github.com/86Box/86Box/pull/10841), merged 01-01: TC1995 asked about the Trantor T128; [answered 01-01](https://github.com/86Box/86Box/pull/10841#issuecomment-8293399473); they have none. We will improve the model from its BIOS, told it may be a while | 2027-01-01 |
 
 ```
 python tools/watch_downloads.py

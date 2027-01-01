@@ -101,7 +101,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **Look for replies and testers (owner, 12-30)** *local* - each session: `python tools/watch_downloads.py`, then the pages. `WD33X.MPD` reported to Microsoft as a false alarm 12-31: tell Vortex286 their answer. -> docs/replies_to_check.md
 - [ ] **All our SCSI drivers side by side (owner, 12-30)** *local* - one table of cards and what each can do, each driver at the best its card allows; then a skill for the next one. Next cards: -> docs/research_isa_scsi_cards_2026_12_30.md
 - [ ] **Published drivers: missing fixes, and one run each in standard 86Box (12-31 retro)** *local* - list drivers that share code with a newer one and what each lacks; T130X version 8 under Windows included. Test beds: clear old logs, check SCSI IDs first. -> docs/retrospective_2026_12_31.md
-- [ ] **86Box after the merges (01-01)** *local* - Trantor T128 (#10841): no card, but its BIOS shows most of what the model needs (docs/research_t128_2027_01_01.md); offered to TC1995, waiting; take upstream's T130B reset fix into `86box_next`; offer 86Box's storage page a link to ours.
+- [ ] **86Box after the merges (01-01)** *local* - take upstream's T130B reset fix into `86box_next`; offer 86Box's storage page a link to ours.
 - [ ] **T130B BIOS on a plain 8088 XT (12-29)** *local* - in 86Box it hangs at the first write to the SCSI disk, with and without our change. -> docs/captures/2026-12-29_inboard_bed_floppy/
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
@@ -112,7 +112,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ### BlueSCSI firmware
 
 - [ ] **Blue screen in `APIX` (12-31)** *local* - our tools let go of a slow command; all fixed and run (12-31). The new `BSMON.DLL` printed on the Epson and is published. Left: reproduce it; what made the reply slow. -> docs/captures/2026-12-31_apix_crash/README.md
-- [ ] **Windows froze during a BlueSCSI file list (12-29)** *local* - mouse and keyboard dead, BlueSCSI still running; the firmware now logs commands that never end. Read its log if it happens again. -> docs/captures/2026-12-29_usb_drive/
+- [ ] **Windows freezes while idle (12-29, 01-01)** *local* - mouse, keyboard and both networks dead; not the BlueSCSI file list, as first thought. Next: get the exact time of the next one. -> docs/captures/2027-01-01_idle_freeze/
 - [ ] **SD card write timed out once (12-29)** *local* - the BlueSCSI retries failed SD reads, not writes; the disk image is on that card. A plain retry is unsafe (during a disk write the buffer may already hold newer data): retry only when no transfer is streaming; offer it upstream.
 - [ ] **BlueSCSI RAM tightening (owner, 12-14)** *local* - goal ~160 KB back; `lean2` is on the 5160. Left: check print, serial and browser on it. -> docs/bluescsi_ram_plan.md
 - [ ] **#50 BlueSCSI upstream offers (owner, 12-11)** - (also: `DP.COM -l` LUN option to Brutman after the LUN offer) first the LUN patch alone (use: DaynaPORT and jcs's TLS behind the disk's ID), split against current `main`, owner approves the text; the dock (USB host) patches as a second offer once serial, printer and the second dock are done; then the note to Brutman. -> features/upstream.md
@@ -165,6 +165,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 ### Later
 
 - [ ] **Dawicontrol MACH 1 and MACH 2 (Vortex286, 01-01)** *local* - parked by the owner until someone with a card asks: the maker still has DOS and Windows drivers. If taken up: 86Box model, then our DOS and Windows drivers. -> docs/research_dawicontrol_2027_01_01.md
+- [ ] **Trantor T128 in 86Box (TC1995, 01-01)** *local* - low priority (owner): no card, but its BIOS shows most of what the model needs; offered on #10841 and TC1995 said yes, told it may be a while. -> docs/research_t128_2027_01_01.md
 - [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates. Sending isochronous data works (dock sound); receiving at a webcam's rate does not exist yet. -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06)** - next: real stereo material with no Wi-Fi set (owner's ears); then gamepad, tethering, mic. -> docs/bluetooth_plan.md
 - [ ] **#50 Bluetooth headset from DOS alone (owner, 12-28)** - for a PC with a BlueSCSI and no dock or Windows. First run `DOCKWAV.COM` on the card to a headset already paired; then pairing from `bluescsi.ini` with no address needed. -> docs/dos_windows_driver_pairing.md

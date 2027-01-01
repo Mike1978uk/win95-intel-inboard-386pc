@@ -35,7 +35,8 @@ the damage is probably on the card. To confirm on a PC.
 ## Seen on the way
 
 - **Windows froze about 13:28** (mouse and keyboard dead, both networks gone) as `TBGET 1 5` was run over the network. The BlueSCSI
-  did not restart, even across the power switch (the dock feeds it), and logged no error. Cause not known. From `files3`
+  did not restart, even across the power switch (the dock feeds it), and logged no error. Cause not known; it may have
+  frozen before the command (see [01-01](../2027-01-01_idle_freeze/README.md)). From `files3`
   the firmware logs bus resets and any command not ended after 3 s.
 - **One write to the BlueSCSI's own SD card timed out** while the firmware image was sent (`writeSectors(..., 16) failed: 5`);
   the image was refused and the second try passed. Writes are not retried in the firmware. None in earlier captures.
