@@ -11,7 +11,7 @@ The picture is also here as a normal wallpaper for any PC, with scripts to make 
 **Status:** Painted background: preview, part of the Mach8 driver ([`dist/mach8/`](../dist/mach8/)), in daily use on the 5160 since
 2026-12-01. Wallpaper and scripts: shipped.
 
-Last checked against the work: 2026-12-29
+Last checked against the work: 2027-01-01
 
 ## Painted Desktop: choose your own, on any graphics card
 

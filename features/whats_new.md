@@ -3,7 +3,7 @@
 Since 2026-12-01, newest first. **Preview** and **Shipped** are as [the install index](../dist/README.md) says;
 **Tool** means it gives no status there. Tested on one IBM 5160 unless a line says otherwise: read the page before installing.
 
-Last checked against the work: 2026-12-31
+Last checked against the work: 2027-01-01
 
 | Date | What is new | What you need | Get it | Status |
 |---|---|---|---|---|

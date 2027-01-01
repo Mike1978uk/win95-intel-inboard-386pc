@@ -2,10 +2,10 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with a chain of devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
-Last checked against the work: 2026-12-31
+Last checked against the work: 2027-01-01
 
 **Status:** Shipped for the T130B (our own `T130X.MPD`, or Adaptec's `T130.MPD`) and the LS-120, on one IBM 5160 with an Inboard 386/PC. The Future Domain drivers are a preview, run on one real TMC-850;
-the Western Digital group, the Rancho group and the parallel-port CD-ROM have run in the emulator only.
+the Western Digital group's DOS driver, version 1, has run on one real WDATXT-FASST. Its version 2 and Windows driver, the Rancho group and the parallel-port CD-ROM have run in the emulator only.
 
 ## The SCSI cards we drive
 
@@ -29,11 +29,11 @@ The zips are in the table above. Or file by file:
 | [T130X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.MPD) · [T130X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/daynaport/T130X.INF) | Ours | Our own interrupt-driven T130B SCSI driver (shipped) | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Card on IRQ 3. Replaces Trantor's driver below; use one or the other |
 | [T130.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130.MPD) · [T130-XT-IRQ3.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT-IRQ3.INF) · [T130-XT.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/drivers/trantor_t130b/T130-XT.INF) | Adaptec's driver, unchanged; install files edited by us | Adaptec's own T130B driver with install files for an XT | Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart. Use `T130-XT-IRQ3.INF` with the card jumpered to IRQ 3, or `T130-XT.INF` if no IRQ is free (slower, polled). Put only one of the two INFs beside `T130.MPD` |
 | [SD120PPD.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/SD120PPD.MPD) · [120PPD95.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/ls120_vendor/120PPD95.INF) | Imation's driver, one byte patched by us so it probes only the master drive; install file edited by us | Imation's LS-120 SuperDisk driver for the parallel port, set up for an XT | Change `PORT=0x378` in the INF if your port differs. Control Panel, Add New Hardware, **No** to the search, SCSI controllers, Have Disk, point at the folder holding both files; restart, choosing *Imation SuperDisk Drive - Parallel Port* |
-| [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, 3 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
+| [T130ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/T130ASPI.SYS) · [ASPITST.COM](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/t130b_aspi/ASPITST.COM) | Ours | DOS SCSI driver (ASPI) for the T130B; runs on an 8088, under 4 KB resident | `DEVICE=C:\T130ASPI.SYS` in a DOS-only boot entry; never in a boot that starts Windows 95 ([README](../dist/t130b_aspi/README.md)) |
 | [TMCX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.MPD) · [TMCX.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCX.INF) | Ours | Windows 95 driver for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 SCSI cards (preview: runs on one real TMC-850) | Control Panel, Add New Hardware, **No**, SCSI controllers, Have Disk; pick your card; restart ([README](../dist/tmc850_st01/README.md)) |
 | [TMCASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCASPI.SYS) · [TMCTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/tmc850_st01/TMCTEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same cards (preview: runs on one real TMC-850) | `DEVICE=C:\TMCASPI.SYS` in a DOS-only boot entry ([README](../dist/tmc850_st01/README.md)) |
-| [WD33X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.MPD) · [WD33X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.INF) | Ours | Windows 95 driver for WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI cards (emulator only) | [Steps](../dist/wd33c93/README.md#install) |
-| [WD33ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33ASPI.SYS) · [WD33TEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33TEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same three cards (run on a real WDATXT-FASST) | `DEVICE=C:\WD33ASPI.SYS` in `CONFIG.SYS` |
+| [WD33X.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.MPD) · [WD33X.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33X.INF) | Ours | Windows 95 driver for WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI cards (preview; emulator only) | [Steps](../dist/wd33c93/README.md#install) |
+| [WD33ASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33ASPI.SYS) · [WD33TEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/wd33c93/WD33TEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same three cards (preview; version 1 ran on a real WDATXT-FASST, version 2 in the emulator only) | `DEVICE=C:\WD33ASPI.SYS` in `CONFIG.SYS` |
 | [N53CX.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.MPD) · [N53CX.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CX.INF) | Ours | Windows 95 driver for Rancho RT1000B, Longshine LCS-6821N and Corel LS2000 SCSI cards (emulator only) | [Steps](../dist/n53c400/README.md#install) |
 | [N53CASPI.SYS](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CASPI.SYS) · [N53CTEST.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/n53c400/N53CTEST.EXE) | Ours | DOS SCSI driver (ASPI) for the same three cards, on an 8088 or better (emulator only) | `DEVICE=C:\N53CASPI.SYS` in `CONFIG.SYS` |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's read and write cache settings; changes nothing | Run it; it writes `C:\SCSICACH.TXT` |
@@ -92,10 +92,11 @@ Since then, on the real machine: the MO disconnects and reselects ([capture](../
 
 ### DOS SCSI driver for the T130B (`T130ASPI.SYS`)
 
-Trantor's DOS driver (`MA13B.SYS`) serves disks well but sees only LUN 0, and hangs on a reply shorter than asked, which the DaynaPORT sends. `T130ASPI.SYS` is a replacement in 8086 assembly, 3,008 bytes resident. It reaches every LUN behind one SCSI ID, ends short replies cleanly, and stands aside while Windows 95 runs, so a DOS program left resident cannot drive the card under Windows' own driver.
+Trantor's DOS driver (`MA13B.SYS`) serves disks well but sees only LUN 0, and hangs on a reply shorter than asked, which the DaynaPORT sends. `T130ASPI.SYS` is a replacement in 8086 assembly, under 4 KB resident. It reaches every LUN behind one SCSI ID, ends short replies cleanly, and stands aside while Windows 95 runs, so a DOS program left resident cannot drive the card under Windows' own driver.
 
 - On the real machine, 2026-12-11: its test program passed on LUN 0 and LUN 1 of the BlueSCSI; the packet driver on LUN 1 got a DHCP lease at the first attempt and 4 of 4 pings to the router, about 54 ms.
 - On an 8088 PC/XT at 4.77 MHz in 86Box, same day: the test program passed on LUN 0 and LUN 1.
+- Version 4, on the real machine, 2026-12-31: 32 bits at a time on a 386 or later, 581 KB/s read and 559 written; a read that loses a byte is noticed and done again ([record](../docs/captures/2026-12-31_lost_byte/README.md)).
 
 Not tested: a real 8088 machine, DOS programs other than the packet driver and the test program. [README](../dist/t130b_aspi/README.md).
 
@@ -108,6 +109,11 @@ Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor a
 - Microsoft's driver is the other choice: Windows 95 has it for the TMC-850, and `ST01MAKE.EXE` makes an ST01 one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
 
 The DOS driver runs on Simon's real TMC-850: every byte right, reads very roughly 582-716 KB/s, writes 245 (the test program of the day timed too coarsely; corrected 12-31) ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card, the latest version since 12-31; its disk speed there is not measured yet.
+
+### Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard cards
+
+Three cards with the WD33C93 chip, one DOS and one Windows 95 driver. Vortex286 ran the DOS driver on real cards on 2027-01-01: it works on the WDATXT-FASST; on the 3Plus no drive was found
+([results](../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)). A drive that ignores the attention signal gives the same in 86Box, and version 2 handles it ([record](../docs/captures/2027-01-01_wd33c93_no_attention/README.md)). Not yet tried on the real 3Plus.
 
 ### LS-120 SuperDisk ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))
 

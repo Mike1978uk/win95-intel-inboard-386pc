@@ -106,7 +106,6 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **T130B BIOS on a plain 8088 XT (12-29)** *local* - in 86Box it hangs at the first write to the SCSI disk, with and without our change. -> docs/captures/2026-12-29_inboard_bed_floppy/
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
-- [ ] **Dawicontrol MACH 1 and MACH 2 in 86Box (Vortex286, 01-01)** *local* - both WD33C93 family; their BIOSes give the ports, the maker still has DOS and Windows 95 drivers. Model it, try the maker's drivers, then look for a tester. -> docs/research_dawicontrol_2027_01_01.md
 
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - on hold (owner, 12-24): measure CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
@@ -166,6 +165,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### Later
 
+- [ ] **Dawicontrol MACH 1 and MACH 2 (Vortex286, 01-01)** *local* - parked by the owner until someone with a card asks: the maker still has DOS and Windows drivers. If taken up: 86Box model, then our DOS and Windows drivers. -> docs/research_dawicontrol_2027_01_01.md
 - [ ] **#50 USB webcam on the BlueSCSI (owner, 12-07)** - Sonix 0C45:64AB enumerates. Sending isochronous data works (dock sound); receiving at a webcam's rate does not exist yet. -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **#50 Bluetooth on the BlueSCSI (owner, 12-06)** - next: real stereo material with no Wi-Fi set (owner's ears); then gamepad, tethering, mic. -> docs/bluetooth_plan.md
 - [ ] **#50 Bluetooth headset from DOS alone (owner, 12-28)** - for a PC with a BlueSCSI and no dock or Windows. First run `DOCKWAV.COM` on the card to a headset already paired; then pairing from `bluescsi.ini` with no address needed. -> docs/dos_windows_driver_pairing.md

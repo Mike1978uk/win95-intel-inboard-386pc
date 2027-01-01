@@ -21,7 +21,7 @@ MS-DOS Prompt on this machine; `TBGET.EXE` runs under Windows, `TBGETD.EXE` in D
 | `TBGET.EXE` | 2 | 2026-12-31 | 38,912 | `c7312ca5c95d0ebe68eee6c2a522e8f8` | Waits for a slow reply instead of giving up after 5 seconds, which most likely caused a blue screen in `APIX` ([record](../../docs/captures/2026-12-31_apix_crash/README.md)). A copy that stops early returns exit code 1 |
 | `TBGET.EXE` | 1 | 2026-12-24 | 38,912 | not kept here | First with `-flash` |
 | `TBGETD.EXE` | 2 | 2026-12-31 | 22,932 | `6fe8c493d8ba8c38785049f36b759e04` | Waits for a slow reply, as `TBGET.EXE` does |
-| `TBGETD.EXE` | 1 | 2026-12-24 | 22,524 | `1d23624d12fc988c08a8281d6e581291` | First with `-flash` |
+| `TBGETD.EXE` | 1 | 2026-12-24 | 22,524 | not kept here | First with `-flash` |
 
 If `TBGET` says it is still waiting, leave it: do not end it or close its window.
 
