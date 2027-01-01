@@ -2,7 +2,8 @@
 
 **Latest:** Windows driver **version 1**, 2026-12-30; DOS driver **version 1**, 2026-12-30 ([versions](#versions)).
 
-**Status:** Preview, emulator only. Tested in 86Box with all three cards. **Neither driver has run on a real card yet.**
+**Status:** Preview. The DOS driver runs on a real **WDATXT-FASST** ([results](../../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md), Vortex286, 2027-01-01). On a real **3Plus** it finds the card but
+**every command to a drive fails**: do not use either driver on that card yet. The Maynard, and the Windows driver on any card, have run in 86Box only.
 
 ISA SCSI cards built on Western Digital's WD33C93 chip, with one Windows 95 driver and one DOS driver for all three. The Windows driver runs disks, CD-ROM
 drives and other SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does not run: CD-ROM drives and other devices, for programs that
@@ -44,7 +45,7 @@ The best WDATXT-FASST setting for speed is "demand-driven" I/O on W1 (fast block
 
 ## Install
 
-**Have a backup, and try it on a disk you can lose.** These have not run on a real card.
+**Have a backup, and try it on a disk you can lose.**
 
 **Windows 95**
 
@@ -66,6 +67,7 @@ The best WDATXT-FASST setting for speed is "demand-driven" I/O on W1 (fast block
 | `/D:5` | Maynard: DMA channel, 5 to 7 |
 
 Load it only for starts that stay in DOS: Windows 95 would run its SCSI disks through it.
+Do not load it together with the card's own `SSTBIO.SYS`: DOS then stops with "Bad or missing command interpreter".
 `WD33TEST 0 /WRITE` also writes to the last 256 KB of that disk, checks it, and puts back what was there.
 
 ## Remove
@@ -105,7 +107,9 @@ Every byte compared, none wrong ([all results](../../docs/captures/2026-12-30_wd
 - A drive made to pause every 300 bytes: noticed, done again slowly, no byte wrong, DOS and Windows.
 - A CD-ROM on the WDATXT-FASST under Windows: two files identical to the disc.
 
-**Not tested:** any real card; tapes and removable drives; a DOS CD-ROM driver on top; EMM386; removing the Windows driver; network adapters (DaynaPORT);
+**On a real WDATXT-FASST, DOS:** reads 213-221 KB/s, writes 218-237, much the same by DMA 3, a byte at a time and fast blocks.
+
+**Not tested:** a real Maynard; the Windows driver on any real card; tapes and removable drives; a DOS CD-ROM driver on top; EMM386; removing the Windows driver; network adapters (DaynaPORT);
 Windows 98.
 
 ## Compared with the vendor's driver
@@ -137,7 +141,7 @@ CE-Infosys's or Maynard's own.
 | Driver | Version | Size | md5 starts | What changed | Tested |
 |---|---|---|---|---|---|
 | `WD33X.MPD` | **1, 2026-12-30 (latest)** | 8,704 | `e1b6e9bd` | First version | 86Box |
-| `WD33ASPI.SYS` | **1, 2026-12-30 (latest)** | 5,480 | `40aab3a7` | First version | 86Box |
+| `WD33ASPI.SYS` | **1, 2026-12-30 (latest)** | 5,480 | `40aab3a7` | First version | 86Box; a real WDATXT-FASST. Fails on a real 3Plus |
 
 ## Source and thanks
 

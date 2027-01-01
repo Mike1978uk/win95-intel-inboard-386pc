@@ -15,7 +15,7 @@ this repository) and [VCF, "WD7000-ASC dos drivers and tools?"](https://forum.vc
 | SCSI clock | 10 MHz | 10 MHz |
 | BIOS | 3.33 of 1987-1989, have it: `atxtboot.rom`, 8 KB, checksum right, md5 `042f0ce4...` | 3.11 of 1993, have it: 8 KB used, checksum right. Needs a V20 or better |
 | Drivers | SST 3.35 for DOS, CD-ROM included, ran on Vortex286's card | none found; the BIOS text names an "Infosys device driver" |
-| Real card | works in a real PC, Vortex286's (12-30) | Vortex286 has one, never tested (12-30) |
+| Real card | works in a real PC, Vortex286's (12-30); our DOS driver runs on it (01-01) | Vortex286's: our DOS driver finds it, commands fail (01-01, [notes](captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)) |
 | Slot | 8-bit | 16-bit only: the high memory chip has no path to the low half of the bus (12-30) |
 
 - The WD83C580A datasheet confirms the control bits. Its wait-state output is not connected on this card.

@@ -1,0 +1,44 @@
+# WD33C93 DOS driver on real cards (2027-01-01)
+
+Vortex286, [VOGONS reply 123](https://www.vogons.org/viewtopic.php?t=112093&start=120), `WD33ASPI.SYS` version 1 and `WD33TEST`.
+
+| Card | Result | Read, normal / waiting / write, KB/s |
+|---|---|---|
+| WDATXT-FASST, DMA 3 | works | 221 / 213 / 218 |
+| WDATXT-FASST, a byte at a time | works | 216 / 216 / 237 |
+| WDATXT-FASST, fast blocks | works | 217 / 217 / 220 |
+| WDATXT-FASST with `SSTBIO.SYS` loaded too | DOS stops: "Bad or missing command interpreter" | - |
+| CEI 3Plus | found at 320h, 330h and 340h; every command to a drive fails | - |
+
+His PC, his drives and the 3Plus's IRQ are not stated.
+
+## 3Plus: "nothing (14)" with a drive, "nothing (11)" without
+
+- 11 is a clean selection timeout: the chip, the card's interrupt and our way of watching it work.
+- 14 is our "phase error": the chip stopped with a status we do not handle, or the drive asked for the command when we thought it was sent. The code itself is not shown.
+- **Not proven, best candidate:** the drive does not answer our attention signal with a message phase, and goes straight to the command. The card's BIOS always selects
+  without attention (chip command 09h), and so does the OS/2 driver's first scan; ours always uses it (08h). But the OS/2 driver also uses 08h for later commands.
+- Other differences from both: the OS/2 driver sets chip register 1 to 4Ch, the BIOS and ours to 48h; the BIOS sets register 11h to 60h, ours to 20h.
+- `WD33X.MPD` starts commands the same way, so expect it to fail too.
+- 86Box passes the same driver, so the model is kinder than the card, or his drive is stricter than 86Box's.
+
+Next: a test build that prints the chip's status (17h) and phase (10h) registers, and can select without attention.
+
+## `SSTBIO.SYS`
+
+Likely cause, not proven: both drive one chip. Ours writes 0 to the card's control register, which can only be written, so the setting `SSTBIO.SYS` left there
+(interrupt, DMA) is lost and cannot be put back.
+
+## 3Plus switches, as he found them (1 = towards the numbers)
+
+| SW 1-2 | Port | SW 3-4 | IRQ | Reads at +4 |
+|---|---|---|---|---|
+| 01 | 330h | 11 | 5 | 9Ch |
+| 10 | 340h | 01 | 10 | 9Dh |
+| 11 | 320h | 10 | 11 | 9Eh |
+| 00 | he says 300h | 00 | 15 | 9Fh |
+
+The IRQ codes match ours. For 00 we keep 350h: BIOS 3.11 looks at 320h, 330h and 340h only and gives the "address conflict" message when it finds no card there,
+and CE-Infosys's OS/2 disk has a profile for 350h. One run with `/A:350` would settle it.
+
+SW 5-8, BIOS address: 1000 CC00, 0100 D400, 0101 C800, 0010 D800, 0000 DC00; 1100 and 0001 do not start (video or EMS there).

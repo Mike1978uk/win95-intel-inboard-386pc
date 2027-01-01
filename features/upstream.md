@@ -3,9 +3,9 @@
 Work done for this machine that is useful to everyone goes back to the project it came from. So far
 that is four projects: the 86Box emulator, the V9x Remote Agent, the Watt-32 TCP/IP stack, and next,
 the BlueSCSI firmware. Each row links the upstream repository and the submission; state checked on
-GitHub on 2026-12-30.
+GitHub on 2027-01-01.
 
-Last checked against the work: 2026-12-30
+Last checked against the work: 2027-01-01
 
 | Project | Repository | What we contributed | State |
 |---|---|---|---|
@@ -71,6 +71,9 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 | [#10619](https://github.com/86Box/86Box/pull/10619) | The Dayna DaynaPORT SCSI/Link, an Ethernet adapter on the SCSI bus ([tests](../docs/captures/2026-12-28_daynaport_upstream/README.md)) | 2026-12-29, `version/next` |
 | [#10686](https://github.com/86Box/86Box/pull/10686), ROM in [roms #741](https://github.com/86Box/roms/pull/741) | The CE-Infosys 3Plus SCSI card, from Vortex286's board tracing ([tests](../docs/captures/2026-12-29_cei3plus_86box/README.md)). Corrected by #10724, below | 2026-12-30, `version/next` |
 | [#10625](https://github.com/86Box/86Box/pull/10625) | Four build and test errors that failed every pull request to `version/next` | 2026-12-29, `version/next` |
+
+**Open since 2027-01-01:** [#10841](https://github.com/86Box/86Box/pull/10841) makes the Trantor T130B behave like the real card, and [#10842](https://github.com/86Box/86Box/pull/10842)
+brings ATI Graphics Ultra (Mach8) fixes measured on ours ([tests of both](../docs/captures/2026-12-31_86box_two_requests/README.md)).
 
 `version/next` is 86Box's branch for its next version; the SCSI cards are there, not yet in `master`. None of the five has been checked by us
 against a real card.
