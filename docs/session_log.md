@@ -3,6 +3,19 @@
 One entry per session, newest first: the work list before and after (`python tools/worklist_count.py`), what closed, what was added, what was delivered.
 Detail stays in the linked pages.
 
+## 2027-01-01
+
+Open items: 97 at the start, 98 so far.
+
+**Added:** Dawicontrol MACH 1 and MACH 2 in 86Box.
+
+**Delivered:**
+
+- Both 86Box requests opened: [#10841](https://github.com/86Box/86Box/pull/10841), [#10842](https://github.com/86Box/86Box/pull/10842).
+- First real-card results for the WD33C93 DOS driver (Vortex286). His 3Plus failure repeated in 86Box and fixed in version 2, DOS and Windows ([record](captures/2027-01-01_wd33c93_no_attention/README.md)).
+  `WD33C93.ZIP` replaced at 4 downloads, so its count starts again.
+- The Dawicontrol cards: port map read from the maker's BIOS ([notes](research_dawicontrol_2027_01_01.md)).
+
 ## 2026-12-31, evening
 
 Open items: 100 at the start, 97 at the end.

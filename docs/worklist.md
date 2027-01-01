@@ -94,7 +94,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 
 ### SCSI card and T130X driver
 - [ ] **Version numbers on every driver (owner, 12-29)** *local* - `TMCX.MPD` and `TMCASPI.SYS` have a Versions table; give the other `dist/` pages one, and put the number inside each driver at its next build (Windows Properties, DOS start-up line). -> .claude/skills/repo-hygiene/SKILL.md section 11
-- [ ] **WD33C93 drivers, DOS and Windows 95 (Vortex286, owner, 12-30)** *local* - version 1 out; DOS runs on a real WDATXT-FASST, fails on a real 3Plus (01-01). Next: a 3Plus test build that shows the chip's status, then the same fix in `WD33X.MPD`. -> docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md
+- [ ] **WD33C93 drivers, DOS and Windows 95 (Vortex286, owner, 12-30)** *local* - his 3Plus result repeated in 86Box with a drive that ignores the attention signal; fixed in version 2, both drivers (01-01). Left: one run on his 3Plus. -> docs/captures/2027-01-01_wd33c93_no_attention/README.md
 - [ ] **BlueSCSI features on every card we drive (owner, 12-30)** *local* - network adapter, dock and the rest on the TMC and WD33C93 cards, as on the T130B; the list goes with any offer to BlueSCSI.
 - [ ] **Rancho RT1000B, Longshine LCS-6821N, Corel LS2000 drivers, DOS and Windows 95 (owner, 12-30)** *local* - version 2 out (12-31), 86Box only. Next: a real card, removal, tapes, a SCSI disk in Windows with the card's own BIOS on. -> dist/n53c400/README.md, docs/captures/2026-12-30_n53c_drivers/README.md
 - [ ] **Trantor T130 with our T130B drivers (12-30)** *local* - its manual says I/O ports at one of four addresses, like the T130B; 86Box models it in memory. Look for a tester, then tell 86Box. -> docs/research_53c400_memory_cards_2026_12_30.md
@@ -106,6 +106,7 @@ Faults seen now and then, with nothing to do until they happen again: [watch lis
 - [ ] **T130B BIOS on a plain 8088 XT (12-29)** *local* - in 86Box it hangs at the first write to the SCSI disk, with and without our change. -> docs/captures/2026-12-29_inboard_bed_floppy/
 - [ ] **Tape drives (owner, 12-29)** *local* - neither `TMCX.MPD` nor `T130X.MPD` has run one. Add a SCSI tape drive to the emulator, then back up and restore with both drivers, from Windows and DOS.
 - [ ] **Other people's cards (owner, 12-27)** *local* - the way Simon's went: model the card in 86Box, check it against the owner's with a DOS probe, write the driver, publish it with a comparison to the vendor's. After the TMC-950; next card not chosen. Simon suggests the Adaptec 6260. -> docs/aic6260_8bit_2026_12_27.md
+- [ ] **Dawicontrol MACH 1 and MACH 2 in 86Box (Vortex286, 01-01)** *local* - both WD33C93 family; their BIOSes give the ports, the maker still has DOS and Windows 95 drivers. Model it, try the maker's drivers, then look for a tester. -> docs/research_dawicontrol_2027_01_01.md
 
 
 - [ ] **T130X: IRQ 3 instead of polling (owner, 12-21)** *local* - on hold (owner, 12-24): measure CD-RW and scanner waits (`DNTEST t130w`), hold them too if they hold the bus. -> docs/captures/2026-12-21_t130x_waits/README.md
