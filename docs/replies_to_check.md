@@ -6,11 +6,11 @@ At the start of each session: run the numbers first; if a count has moved, or it
 |---|---|---|
 | [VOGONS, Inboard thread](https://www.vogons.org/viewtopic.php?t=112093&start=100) | Vortex286: real-card results came 01-01 (reply 123), our answer drafted | 2027-01-01 |
 | [VOGONS, Rancho, Longshine and Corel drivers](https://www.vogons.org/viewtopic.php?t=113614) | rasz_pl: chip question answered 12-31; anyone with one of the three cards | 2027-01-01 |
-| [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard | 2027-01-01 |
+| [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard; Vortex286 asked for one 3Plus run with version 2 ([our reply](https://www.vogons.org/viewtopic.php?p=1466026#p1466026), in the Inboard thread) | 2027-01-01 |
 | [VOGONS, TMC-8xx and ST01 drivers](https://www.vogons.org/viewtopic.php?t=113592) | testers | 2027-01-01 |
 | [VOGONS, XT-IDE driver](https://www.vogons.org/viewtopic.php?t=113620) | anyone with a real XT-IDE card | 2027-01-01 |
 | VCF direct messages | Simon: TMC-850; our message of 12-31 is the last | 2027-01-01 |
-| 86Box | [#10841](https://github.com/86Box/86Box/pull/10841), merged 01-01: TC1995 asks about the Trantor T128; reply drafted | 2027-01-01 |
+| 86Box | [#10841](https://github.com/86Box/86Box/pull/10841), merged 01-01: TC1995 asked about the Trantor T128; [answered 01-01](https://github.com/86Box/86Box/pull/10841#issuecomment-8293399473), asking if they have one | 2027-01-01 |
 
 ```
 python tools/watch_downloads.py
