@@ -162,6 +162,10 @@ arguments at load time and will silently corrupt the surrounding command.
 - **DOS and Windows keep pace** (owner, 2026-12-28): every feature we build works from both, as far as the hardware
   allows. The DOS side may be as plain as a `bluescsi.ini` setting plus a small driver. A feature that ships on one
   side only gets the other side on the work list, or one line saying why not. Table: `docs/dos_windows_driver_pairing.md`.
+- **Wider than our machine** (owner, 2027-01-02): every capability is designed for, and tried on, other people's hardware
+  too, unless it is made for a named card (Mach8, Mach32). An extra software layer to get there is fine. Its page pairs
+  what we deliver with everything it depends on (firmware, driver, card) and lists the hardware: works, does not, not tried.
+  BlueSCSI features are not offered upstream before that table is filled in.
 - Patch scripts can silently no-op — always confirm `Patched: N` with N > 0.
 - Never propose disabling `INBRDPC.SYS` as a test variable; it is required, not optional.
 - Closing the loop with a contributor whose input was verified, shipped, or disproved is

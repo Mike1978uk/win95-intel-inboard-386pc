@@ -139,6 +139,10 @@ FPU · 5 MB RAM · Lo-tech XT-CF (boot disk) · ATI Graphics Ultra (Mach8) · So
 Trantor T130B SCSI with a BlueSCSI v2, Zip, CD changer, MO, CD-RW and tape · 3Com 3C509B network card (kept as a fallback with no default gateway; the BlueSCSI is the main network) · Targus USB dock on the BlueSCSI (wired Ethernet, printer, serial) · Sergey Kiselev's
 floppy BIOS for 1.44 MB and 1.2 MB drives. Current set-up: [`docs/5160_tuned_config.md`](docs/5160_tuned_config.md).
 
+It has also run on an IBM 5150 with the same accelerator ([#10](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/10)), and on
+maniek86's [M8SBC-486](https://maniek86.xyz/projects/m8sbc_486_win95.php), a 486 board designed from scratch with the XT's single interrupt
+controller and no DMA.
+
 ## What is being worked on
 
 | List | What is in it |

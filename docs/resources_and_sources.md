@@ -948,6 +948,16 @@ what Andrew offered it for. **Unread** means exactly that: listed, not yet evalu
   shrunk to 500 MB, Inboard-specific parts removed; credits the single-PIC changes as "the final unexpected
   piece". Disk in legacy (INT 13h) mode, so our XT-CF miniport is not in use there. Not a contact yet - ask
   before treating it as one.
+  - Sources: [maniekx86/M8SBC-486](https://github.com/maniekx86/M8SBC-486) (schematics, FPGA chipset, BIOS; the BIOS
+    folder is MIT). Page and code read 2027-01-02, newest commit 2026-10-11.
+  - What it shows: a third machine, neither an XT nor an Inboard, runs the single-interrupt-controller Windows 95
+    with 4 MB, no DMA, a serial mouse, Trident graphics, NE2000 and TCP/IP, Office 95 and an LPT printer.
+  - Same lessons as ours: their Windows crashes were a BIOS disk routine that did not keep the caller's registers;
+    `HIMEM` corrupted memory on the board and QEMM does not; their BIOS says "no second interrupt controller" in the
+    INT 15h AH=C0h table, and unpatched Windows 95 still crashed.
+  - Read in their disk BIOS, not run: `ide_send_chs` saves 16-bit AX-DX but works in EAX-EDX, so the upper halves are
+    lost; and a drive still showing the last error is refused before the next command, which is the only thing that
+    clears it (`ide_setup_lba`). The second may be part of "some CF cards still refuse to work".
 - **Reddit, r/vintagecomputing, [comment pf8a52u](https://www.reddit.com/r/vintagecomputing/comments/1vg70dt/comment/pf8a52u/?context=1)**
   on our "Windows 95 finally running on an Intel Inboard" post - owner-reported as another use of the code.
   Reddit blocks fetching from here; content not read.
