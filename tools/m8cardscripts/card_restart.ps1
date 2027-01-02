@@ -22,7 +22,9 @@ function Clear-Card([string]$Ctl, [string]$Target) {
     $r = & $run 'UDTEST.EXE' "detach $d" 60
     if ($null -eq $r -or $r.TimedOut -or $r.Stdout -notmatch ' 0\s*$') { return "drive ${d}: would not go: $($r.Stdout)" }
   }
-  $s = & $run 'DOSEND.EXE' 'list' 20
+  # closes the hidden session Windows keeps after a console program is ended by force, then lists the rest.
+  # Keep it last: a DOS or console program started after it can crash Windows
+  $s = & $run 'DOSEND.EXE' 'spare' 40
   if ($null -eq $s -or $s.TimedOut -or $s.ExitCode -ne 0) { return "DOS sessions open: $($s.Stdout)" }
   ''
 }

@@ -9,7 +9,7 @@ a session stuck on an empty drive has not been tried there. Windows 95 retail; a
 
 | File | md5 |
 |---|---|
-| `DOSEND.EXE` | `316fef6981f0e0a141aa6c894236dc95` |
+| `DOSEND.EXE` | `fda840ccba181540a4942ee9b4dcf8ac` |
 | `DOSEND.VXD` | `c1a8648385dd46a10536883e4aeb4db0` |
 
 A DOS program or batch file that hits an empty drive stops at `Abort, Retry, Fail?`. If its
@@ -31,6 +31,7 @@ while the program runs and then removed.
 | `DOSEND fail all` | Types F, the answer to `Abort, Retry, Fail?`, up to 8 times |
 | `DOSEND exit all` | Types EXIT and Enter, for a session left at a prompt |
 | `DOSEND end all` | F, then EXIT, going round again while that frees some |
+| `DOSEND spare` | Closes the hidden session left when a console program was ended by force, and no other. **Only as the last step before shutting down**, if Windows says "You must quit this program" with no program in sight: a DOS program started afterwards can crash Windows ([why it happens](../../docs/captures/2027-01-02_spare_dos_session/README.md)) |
 
 Use a number from `list` in place of `all` for one session. The exit code is the number of
 sessions left, or 255 if the driver did not load.

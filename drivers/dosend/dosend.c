@@ -5,6 +5,8 @@
  *   DOSEND fail <id>  types F: the answer to "Abort, Retry, Fail?"
  *   DOSEND exit <id>  types EXIT and Enter: leaves a command prompt
  *   DOSEND end <id>   F, then EXIT, until it has gone
+ *   DOSEND spare      closes the hidden session Windows keeps ready for the next DOS program, and no
+ *                     other. Last step before a shutdown: a DOS program started after it can crash Windows
  *   <id> may be "all".  Exit code: sessions left, 255 when the driver would not load.
  *
  * A Windows program, not a console one: a console program needs a DOS session of its own, which is
@@ -78,6 +80,55 @@ static BOOL end_one( DWORD id, char what )
     return( FALSE );
 }
 
+/* Windows 95 keeps one DOS session ready for the next console program: a DOS window that is hidden and
+ * has no title. It stops a shutdown, which asks for it to be quit. Ending its host process, or sending
+ * it WM_QUIT, leaves it half closed and no DOS program can start: it must be closed and told Yes. */
+#define SPARE_WAIT_MS 10000
+
+static HWND spare;
+
+static BOOL CALLBACK find_spare( HWND w, LPARAM unused )
+{
+    char cls[8], title[4];
+    (void)unused;
+    GetClassNameA( w, cls, sizeof( cls ) );
+    if( lstrcmpiA( cls, "tty" ) || IsWindowVisible( w ) ) return( TRUE );
+    title[0] = 0;
+    GetWindowTextA( w, title, sizeof( title ) );
+    if( title[0] ) return( TRUE );
+    spare = w;
+    return( FALSE );
+}
+
+static BOOL CALLBACK say_yes( HWND w, LPARAM pid )
+{
+    char  cls[8];
+    DWORD owner = 0;
+    GetWindowThreadProcessId( w, &owner );
+    if( owner != (DWORD)pid ) return( TRUE );
+    GetClassNameA( w, cls, sizeof( cls ) );
+    if( !lstrcmpA( cls, "#32770" ) && GetDlgItem( w, IDYES ) ) PostMessageA( w, WM_COMMAND, IDYES, 0 );
+    return( TRUE );
+}
+
+static void close_spares( void )
+{
+    DWORD pid, t0;
+    int   i;
+
+    for( i = 0; i < MAX_VMS; i++ ) {
+        spare = NULL;
+        EnumWindows( find_spare, 0 );
+        if( !spare ) return;
+        GetWindowThreadProcessId( spare, &pid );
+        PostMessageA( spare, WM_CLOSE, 0, 0 );
+        for( t0 = GetTickCount(); IsWindow( spare ) && GetTickCount() - t0 < SPARE_WAIT_MS; Sleep( 100 ) )
+            EnumWindows( say_yes, (LPARAM)pid );
+        if( IsWindow( spare ) ) { say( "the spare session would not close\r\n" ); return; }
+        say( "spare session closed\r\n" );
+    }
+}
+
 static const char *word( const char *p, char *out, int max )
 {
     int i = 0;
@@ -119,6 +170,11 @@ static int run( void )
         if( !verb[0] ) MessageBoxA( NULL, line, "End DOS sessions", MB_OK | MB_ICONSTOP );
         return( 255 );
     }
+    if( verb[0] == 's' ) {
+        close_spares();
+        Sleep( 500 );                   /* the session ends a little after its window */
+        verb[0] = 'l';
+    }
     n = list();
     if( !verb[0] ) {
         wsprintfA( line, n ? "%d DOS session(s) open. End them all?\n\nAnything unsaved in them is lost."
@@ -129,7 +185,7 @@ static int run( void )
     }
     what = verb[0] == 'e' && verb[1] == 'x' ? 'x' : verb[0];
     if( what != 'l' && what != 'f' && what != 'x' && what != 'e' ) {
-        say( "DOSEND list | fail <id> | exit <id> | end <id>   (id or \"all\")\r\n" );
+        say( "DOSEND list | fail <id> | exit <id> | end <id> | spare   (id or \"all\")\r\n" );
         return( n );
     }
     for( i = 0; i < n; i++ ) {
