@@ -15,6 +15,8 @@ Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches a
 
 - 86Box drops a card it cannot start from the bed's settings without a word: old `86Box.exe`, or the card's BIOS missing from the bed's ROMs. Check `scsicard_1` after a run.
 - A test that loses bytes must fail with the check off.
+- On a 386 clone bed the Future Domain cards showed no drives; not looked into. The Inboard XT bed works.
+- Kept for the next item: `vm_w_tmcnew` (Windows, TMC card, published driver). No bed is open.
 
 **Bigger, one per session:** XT-IDE error recovery; a pretend BlueSCSI in 86Box, then the card table; image of the 5160's disk.
 

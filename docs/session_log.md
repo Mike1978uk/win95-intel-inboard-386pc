@@ -25,6 +25,7 @@ Open items: 45 at the start, 48 at the end.
 - XT-IDE driver for cards in the default "Hi-Speed" setting: [works in 86Box](captures/2027-01-02_xtide_hispeed/README.md), same speed as before on the 5160, published; `XTIDE.ZIP` replaced at 3 downloads.
 - maniek86's homebrew 486 board, which runs our Windows 95: page and sources read ([notes](resources_and_sources.md), section 11); named on the front page.
 - DOS drivers for the Future Domain, Seagate and WD33C93 cards: a lost byte is noticed on slow reads too ([tests](captures/2027-01-02_lost_byte_check/README.md)). `TMC850.ZIP` and `WD33C93.ZIP` replaced at 1 download each.
+- Simon and [Vortex286](https://www.vogons.org/viewtopic.php?p=1466153#p1466153) told about the new DOS drivers.
 - Michael Dale told that both of his fixes work here ([reply](https://github.com/michaeldale/V9x-Remote-Agent/pull/4#issuecomment-8310303248)).
 - Michael Dale merged the screenshot strips for his next release; his two fixes tried here, same speed on the 5160.
 
