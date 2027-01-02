@@ -3,14 +3,14 @@
 Work done for this machine that is useful to everyone goes back to the project it came from. So far
 that is four projects: the 86Box emulator, the V9x Remote Agent, the Watt-32 TCP/IP stack, and next,
 the BlueSCSI firmware. Each row links the upstream repository and the submission; state checked on
-GitHub on 2027-01-01.
+GitHub on 2027-01-02.
 
-Last checked against the work: 2027-01-01
+Last checked against the work: 2027-01-02
 
 | Project | Repository | What we contributed | State |
 |---|---|---|---|
-| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, and fixes to the XT, the Inboard and the ATI Mach8, all measured against the real cards | 35 pull requests merged, plus 5 for ROMs ([below](#86box)) |
-| **V9x Remote Agent**, remote control for Windows 9x and DOS | [michaeldale/V9x-Remote-Agent](https://github.com/michaeldale/V9x-Remote-Agent) | The DOS agent (run programs and copy files on a DOS PC over the network), and a tray option that stops needless redraws | 2 pull requests, shipped in 0.19.0 and 0.20.0 ([below](#v9x-remote-agent)) |
+| **86Box**, the PC emulator | [86Box/86Box](https://github.com/86Box/86Box) | The Intel Inboard 386/PC itself, the 3Com 3C509B network card, a parallel-port LS-120 SuperDisk and CD-ROM, five SCSI cards, a SCSI network adapter, and fixes to the XT, the Inboard, the ATI Mach8 and the T130B, measured against the real cards | 35 pull requests merged, plus 5 for ROMs ([below](#86box)) |
+| **V9x Remote Agent**, remote control for Windows 9x and DOS | [michaeldale/V9x-Remote-Agent](https://github.com/michaeldale/V9x-Remote-Agent) | The DOS agent (run programs and copy files on a DOS PC over the network), and a tray option that stops needless redraws | 2 pull requests, shipped in 0.19.0 and 0.20.0; a third agreed and being prepared ([below](#v9x-remote-agent)) |
 | **Watt-32**, a TCP/IP stack for DOS | [gvanem/Watt-32](https://github.com/gvanem/Watt-32) | A bug report with the cause: a buffer 46 bytes short broke DOS's memory chain | Fixed upstream ([below](#watt-32)) |
 | **BlueSCSI v2**, SCSI device emulator firmware | [BlueSCSI/BlueSCSI-v2](https://github.com/BlueSCSI/BlueSCSI-v2) | Firmware patches (list on the [BlueSCSI page](bluescsi.md#firmware-patches-bluescsifirmware)): several devices behind one SCSI ID, faster network transfers, a doorbell so the PC need not poll, remote reboot, USB host | Not yet offered; the several-devices patch goes first ([below](#bluescsi-v2)) |
 
@@ -27,7 +27,7 @@ Every submission is recorded here the session it is made, with its link and stat
 
 The Intel Inboard 386/PC is part of [86Box](https://github.com/86Box/86Box), the open-source PC emulator. This project ported the hardware model, fixed what real-machine measurement showed wrong, and added a parallel-port drive, a network card and the ATI Mach8 video card.
 
-**Status:** Shipped and merged; five SCSI cards, a SCSI network adapter and a network fix merged 2026-12-28 to 30. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
+**Status:** Shipped and merged; five SCSI cards, a SCSI network adapter and a network fix merged 2026-12-28 to 30, and T130B and Mach8 changes on 2027-01-01. The emulator build in the releases is a fork that predates some upstream changes; test on current upstream 86Box where you can (see Try it).
 
 ### Why it mattered
 
@@ -75,7 +75,7 @@ The model is in this project's fork at [`86box_full/src/device/inboard386.c`](..
 **Merged 2027-01-01, `version/next`:** [#10841](https://github.com/86Box/86Box/pull/10841) makes the Trantor T130B behave like the real card, and [#10842](https://github.com/86Box/86Box/pull/10842)
 brings ATI Graphics Ultra (Mach8) fixes measured on ours ([tests of both](../docs/captures/2026-12-31_86box_two_requests/README.md)).
 
-`version/next` is 86Box's branch for its next version; the SCSI cards are there, not yet in `master`. None of the five has been checked by us
+`version/next` is 86Box's branch for its next version; the SCSI cards and the 2027-01-01 changes are there, not yet in `master`. None of the five has been checked by us
 against a real card.
 
 **Merged 2026-12-30, a correction of our own mistake:** [#10724](https://github.com/86Box/86Box/pull/10724) offers the CE-Infosys 3Plus in 16-bit slots only. In #10686 we
@@ -110,12 +110,13 @@ All 35 show state MERGED on GitHub, and so do the five ROM requests. Also report
 
 Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) controls a Windows 9x
 PC over the network. This project uses it to run benchmarks on the 5160 unattended, and built its DOS
-version. Both changes were applied in his main repository with co-author credit.
+version. The first two changes were applied in his main repository with co-author credit.
 
 | Submission | State | What it does |
 |---|---|---|
 | [PR #1](https://github.com/michaeldale/V9x-Remote-Agent/pull/1) | Shipped in [0.19.0](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.19.0), 2026-11-18 | `tray_flash=0` keeps the tray icon still while busy. On the 5160 each icon change was a taskbar repaint across the 8-bit bus: 53 redraws in 20 s busy, 2 with the option set |
 | [PR #2](https://github.com/michaeldale/V9x-Remote-Agent/pull/2) | Shipped in [0.20.0](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.20.0), 2026-11-29; [0.20.1](https://github.com/michaeldale/V9x-Remote-Agent/releases/tag/v0.20.1) the same day | The DOS agent: runs a program with the agent unloaded so the program has the machine, then restarts; reads memory, ports, screen and keyboard; reboots. 0.20.1 tested on the 5160 ([results](../docs/captures/2026-11-30_v9x_dos_0201_card/README.md)); binaries in [`dist/dos-agent/`](../dist/dos-agent/README.md) |
+| Screenshots in strips ([branch](https://github.com/Mike1978uk/V9x-Remote-Agent/tree/screenshot-strips)) | Offered 2026-12-31; [he asked for a pull request](https://github.com/michaeldale/V9x-Remote-Agent/pull/2#issuecomment-8294975878) 2027-01-02, on 0.21.0 and without the capability bit. Being prepared | Sends a screenshot a few rows at a time. On the 5160 a full one takes 4.5-7.6 s against about 29 |
 
 ## Watt-32
 

@@ -102,7 +102,7 @@ Not tested: a real 8088 machine, DOS programs other than the packet driver and t
 
 ### Future Domain TMC-840, TMC-850 and Seagate ST01 cards
 
-Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor asked about for mkarcher. Both are now in 86Box ([upstream list](upstream.md#86box)). The TMC-840, 841, 880 and 881 have the ST01's chip with two signals swapped; our drivers notice by themselves, tested on a TMC-840 we modelled ([tests](../docs/captures/2026-12-28_tmc840_86box/README.md)), not on a real one.
+Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor asked about for mkarcher. Both are now in 86Box's next version ([upstream list](upstream.md#86box)). The TMC-840, 841, 880 and 881 have the ST01's chip with two signals swapped; our drivers notice by themselves, tested on a TMC-840 we modelled ([tests](../docs/captures/2026-12-28_tmc840_86box/README.md)), not on a real one.
 
 - DOS: `TMCASPI.SYS`, one driver for all of them, for CD-ROM drives and other devices the card's BIOS does not run ([README](../drivers/tmc_aspi/README.md)).
 - Windows 95: `TMCX.MPD`, our own driver for all of them ([README](../drivers/tmc_mpd/README.md)). In 86Box, on the ST01, it writes 1178-1519 KB/s against 751 for Microsoft's driver, and reads 1274-1328 against 1022-1033 ([tests](../docs/captures/2026-12-29_tmcx_read_speed/README.md)).

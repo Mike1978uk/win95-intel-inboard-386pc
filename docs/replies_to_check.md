@@ -5,13 +5,14 @@ At the start of each session: run the numbers first; if a count has moved, or it
 | Where | Who or what | Last looked |
 |---|---|---|
 | [VOGONS, Inboard thread](https://www.vogons.org/viewtopic.php?t=112093&start=100) | Vortex286: our answer of 01-01 (reply 124) is the last | 2027-01-02 |
-| [VOGONS, Rancho, Longshine and Corel drivers](https://www.vogons.org/viewtopic.php?t=113614) | maxtherabbit (12-31) has a ROMless 16-bit card with a similar NCR chip: [asked which card and chip, 01-02](https://www.vogons.org/viewtopic.php?p=1466034#p1466034) | 2027-01-02 |
-| [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard; Vortex286 asked for one 3Plus run with version 2 ([our reply](https://www.vogons.org/viewtopic.php?p=1466026#p1466026), in the Inboard thread) | 2027-01-02 |
+| [VOGONS, Rancho, Longshine and Corel drivers](https://www.vogons.org/viewtopic.php?t=113614) | maxtherabbit (12-31) has a ROMless 16-bit card with a similar NCR chip: [asked which card and chip, 01-02](https://www.vogons.org/viewtopic.php?p=1466034#p1466034); replied 01-02 00:23: card not to hand, will post a photo if found. rasz_pl (01-02 02:50) agrees it is a 53C94 and points to a [Zenith/Data Technology 6280SZ](https://www.ebay.com/itm/192320253401) SCSI/ESDI card. Nothing owed | 2027-01-02 |
+| [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard; Vortex286 asked for one 3Plus run with version 2 ([our reply](https://www.vogons.org/viewtopic.php?p=1466026#p1466026), in the Inboard thread); no answer since our version 2 post of 01-01 | 2027-01-02 |
 | [VOGONS, TMC-8xx and ST01 drivers](https://www.vogons.org/viewtopic.php?t=113592) | testers | 2027-01-02 |
 | [VOGONS, XT-IDE driver](https://www.vogons.org/viewtopic.php?t=113620) | anyone with a real XT-IDE card | 2027-01-02 |
 | VCF direct messages | Simon: TMC-850; our message of 12-31 is the last. Open: why the full Winstone 96 run stopped in the database test (12-29), and which driver version was in use | 2027-01-02 |
 | No thread yet | Testers we would like: a real ST01/ST02 (Disruptor, for mkarcher's card, with and without 0 wait states), a TMC-830 (ask Vortex286), a Trantor T130 (then tell 86Box: its manual says I/O ports, the model uses memory) | - |
-| 86Box | [#10841](https://github.com/86Box/86Box/pull/10841), merged 01-01: TC1995 asked about the Trantor T128; [answered 01-01](https://github.com/86Box/86Box/pull/10841#issuecomment-8293399473); they have none. We will improve the model from its BIOS, told it may be a while | 2027-01-02 |
+| [V9x Remote Agent PR #2](https://github.com/michaeldale/V9x-Remote-Agent/pull/2) | Michael Dale: [yes to a pull request](https://github.com/michaeldale/V9x-Remote-Agent/pull/2#issuecomment-8294975878) for the strip screenshots (01-02), moved to 0.21.0 and without the capability bit. Being prepared | 2027-01-02 |
+| 86Box | [#10841](https://github.com/86Box/86Box/pull/10841), merged 01-01: TC1995 asked about the Trantor T128; [answered 01-01](https://github.com/86Box/86Box/pull/10841#issuecomment-8293399473); they have none. We will improve the model from its BIOS, told it may be a while. Their last word: "You can try :)"; our reply sent, nothing owed | 2027-01-02 |
 
 ```
 python tools/watch_downloads.py

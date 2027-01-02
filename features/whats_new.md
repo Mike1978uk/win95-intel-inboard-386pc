@@ -17,7 +17,7 @@ Last checked against the work: 2027-01-01
 | 12-28 | The network keeps moving better during long disk copies, with one SCSI card driving both | Trantor T130B and BlueSCSI | [Network over SCSI](../dist/daynaport/README.md) | Shipped |
 | 12-28 | A Blue Lightning CPU's cache and double clock switched on at start-up | Inboard 386/PC with that CPU | [BLCPU.SYS](../dist/blcpu/README.md) | Shipped |
 | 12-28 | A way out of a DOS window stuck on a prompt, without switching off | Windows 95 | [DOSEND](../dist/dosend/README.md) | Tool |
-| 12-28 | The 86Box emulator itself gained these SCSI cards and the SCSI network adapter | A current 86Box | [What we gave back](upstream.md) | Merged into 86Box |
+| 12-28 | The 86Box emulator itself gained these SCSI cards and the SCSI network adapter | 86Box's next version (`version/next`) | [What we gave back](upstream.md) | Merged into 86Box |
 | 12-27 | Windows' volume control works on the dock and headset; a printer that moved is found, a failed page says so | BlueSCSI; a USB dock or headset for sound | [Sound](../dist/docksnd/README.md), [printing](../dist/bsmon/README.md) | Preview |
 | 12-22 | Sound on a Bluetooth headset, set up from the tray icon | BlueSCSI on a Pico 2 W and a headset | [Details](bluescsi.md#bluetooth-headset) | Preview |
 | 12-21 | The XT-IDE / XT-CF disk driver writes a little faster | An XT-IDE or XT-CF card | [Disk driver](../dist/xtide_mpd/README.md) | Shipped |

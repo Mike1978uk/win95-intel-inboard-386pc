@@ -51,7 +51,8 @@ The size limits are the BIOS's, so they hold for DOS and for starting Windows. W
 **On a real XT the Rancho's BIOS may behave differently:** the maker of a [replica card](https://github.com/roberto314/Rancho-RT1000-SCSI-8-Bit) reports that
 neither version starts on an 8088 or V20. If you have the real card in an XT, please tell us.
 
-**In 86Box itself** the Rancho stops at "Starting MS-DOS" without a correction of ours that is not in 86Box yet. The Longshine and Corel work in it as it is, tested in DOS.
+**In 86Box itself** the Rancho stopped at "Starting MS-DOS" (2026-12-30) without corrections of ours. They are now merged into 86Box's next version
+([#10841](https://github.com/86Box/86Box/pull/10841), 2027-01-01), tested there with the Rancho starting from its own BIOS. The Longshine and Corel worked before it, tested in DOS.
 
 ### A Corel in an IBM XT
 

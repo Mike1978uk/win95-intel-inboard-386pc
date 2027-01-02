@@ -62,7 +62,8 @@ On the real card, every byte compared:
 
 **Not tested:** any other T130B, a real 8088, writing CDs, tape drives.
 
-**In 86Box:** the DOS driver works from version 3, on an 8088 XT and an Inboard 386 ([test](../../docs/captures/2026-12-31_t130b_drivers/README.md)). Version 2 fails there. Windows 95 is tested only in our own 86Box build.
+**In 86Box:** the DOS driver works from version 3, on an 8088 XT and an Inboard 386 ([test](../../docs/captures/2026-12-31_t130b_drivers/README.md)). Version 2 fails there. Our changes to the T130B model are merged into 86Box's next version
+([#10841](https://github.com/86Box/86Box/pull/10841), 2027-01-01); Windows 95 with this driver and with Trantor's was tested with them.
 
 ## Compared with the vendor's driver
 
