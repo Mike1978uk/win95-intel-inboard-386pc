@@ -1080,6 +1080,12 @@ READMEs, file lists and some headers read; nothing built or run.
   BIOS listing. Does not explain a read-back of DFh from configuration 2.
 - [NetBSD esp(4)](https://man.netbsd.org/esp.4) and Linux `esp_scsi`: drivers for the same family. Neither names rasz_pl's board.
 
+## Niklas Richardson's projects (owner's friend, read 2027-01-01)
+
+- [ai-tooling](https://github.com/niklasrichardson/ai-tooling) (MIT): we borrowed the handover under 250 words and the read-only plan check before a risky build.
+- [PS/2 Toolbox](https://niklasrichardson.github.io/ps2-toolbox/): IBM part numbers, memory and Micro Channel adapters, works offline. For the owner's PS/2s; nothing for the 5160. No licence stated.
+- [session-queue](https://github.com/niklasrichardson/session-queue) (MIT): passes work between AI sessions. Not used: agents inside one session cover it.
+
 ## From the work list (moved 12-29)
 
 Item text as it stood before it was cut to what is left.

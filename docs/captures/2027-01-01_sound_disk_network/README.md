@@ -14,3 +14,4 @@ The disk held the SCSI bus about 48 % of the time (2,939 x 35.1 ms), so the bus 
 
 **A DOS session was left behind.** The copy loop was started with `exec -Detach`, ended by its own flag file, and nothing cut its connection. Its
 window went and the copying stopped, but `WINOA386` stayed: 2-5 % processor in all, and `DOSEND end all` could not end it (status 8802h).
+At the next shutdown Windows said a program had not closed, then showed a blue screen (text not recorded), and the owner had to switch it off.
