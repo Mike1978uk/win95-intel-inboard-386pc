@@ -101,7 +101,6 @@ typedef struct {
     BOOLEAN by_chip;                    /* the chip was to send the command */
     BOOLEAN unsent;                     /* the target never had all of it, so it may be sent again */
     BOOLEAN again;                      /* and this is that second time */
-    UCHAR   tries;                      /* left for a disk read that loses bytes */
     UCHAR   reply;                      /* message owed at the next MESSAGE OUT */
     UCHAR   msg;
     int     ext_left;                   /* bytes of an extended message to come, -1 = its length */
@@ -337,10 +336,6 @@ static ULONG cpu_block( DEVEXT *d, UCHAR *p )
     return( BLOCK );
 }
 
-#ifdef WD33_LOSE
-static ULONG lose;
-#endif
-
 /* Move what can be moved now. FALSE when nothing could. */
 static BOOLEAN cpu_move( DEVEXT *d )
 {
@@ -352,10 +347,6 @@ static BOOLEAN cpu_move( DEVEXT *d )
         get( d, at, n );
         m = d->fast && !(d->left % BLOCK) ? cpu_block_out( d, (UCHAR *)d->buf ) : cpu_out( d, (UCHAR *)d->buf, n );
     } else {
-#ifdef WD33_LOSE
-        /* Test build: one piece in WD33_LOSE of a disk's data loses its first byte, as a slip would. */
-        if( n > 1 && !d->junk && d->type[d->srb->TargetId][d->srb->Lun] == 0 && !(++lose % WD33_LOSE) ) cpu_in( d, (UCHAR *)d->buf, 1 );
-#endif
         m = d->fast && !(d->left % BLOCK) ? cpu_block( d, (UCHAR *)d->buf ) : cpu_in( d, (UCHAR *)d->buf, n );
         if( m && !d->junk ) put( d, at, m );
     }
@@ -464,9 +455,6 @@ static BOOLEAN may_fast( DEVEXT *d )
     PSCSI_REQUEST_BLOCK srb = d->srb;
     UCHAR t = d->type[srb->TargetId][srb->Lun], op = d->cdb[0] & ~0x02;   /* READ and WRITE differ in this bit */
 
-#ifdef WD33_LOSE
-    return( FALSE );                    /* only bytes that wait can be lost on purpose */
-#endif
     return( d->kind == WDATXT && (d->jumpers & (J_DMA | J_BLIND)) == J_BLIND && !d->sensing
             && !(d->slow & (1 << srb->TargetId)) && (t == 0 || t == 7)
             && d->len && !(d->len % BLOCK) && (op == 0x08 || op == 0x28 || op == 0xA8) );
@@ -533,22 +521,6 @@ static void message( DEVEXT *d )
     issue( d, C_NEG_ACK );
 }
 
-/* A disk READ of whole blocks that ended well but brought fewer bytes than its blocks hold, or had some
- * left over. Every byte after the one that slipped is then in the wrong place: the data must not be
- * handed over. Blocks of a disk are 512 bytes or a multiple. */
-static BOOLEAN bytes_lost( DEVEXT *d )
-{
-    UCHAR t = d->type[d->srb->TargetId][d->srb->Lun];
-    ULONG want;
-
-    if( t != 0 && t != 7 ) return( FALSE );
-    if( d->cdb[0] == 0x28 ) want = ((ULONG)d->cdb[7] << 8 | d->cdb[8]) * 512;
-    else if( d->cdb[0] == 0x08 ) want = (d->cdb[4] ? d->cdb[4] : 256) * 512;
-    else return( FALSE );
-    if( d->overrun ) return( d->len >= want );          /* less was asked for: some left over is right */
-    return( d->done < (d->len < want ? d->len : want) );
-}
-
 static UCHAR result( DEVEXT *d )
 {
     PSCSI_REQUEST_BLOCK srb = d->srb;
@@ -562,7 +534,6 @@ static UCHAR result( DEVEXT *d )
     }
     if( d->status == 0xFF ) return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
     if( d->status != 0x00 ) return( SRB_STATUS_ERROR );
-    if( bytes_lost( d ) ) return( SRB_STATUS_PARITY_ERROR );        /* see finish() */
     if( d->done < d->len || d->overrun ) {
         srb->DataTransferLength = d->done;
         return( SRB_STATUS_DATA_OVERRUN );
@@ -728,14 +699,6 @@ static UCHAR finish( DEVEXT *d, UCHAR s )
         }
         return( d->was );
     }
-    /* After these Windows gets the error. */
-    if( s == SRB_STATUS_PARITY_ERROR && d->tries ) {
-        --d->tries;
-        d->slow |= bit;
-        d->fast = FALSE;
-        srb->DataTransferLength = d->len;
-        return( begin( d ) ? PENDING : SRB_STATUS_TIMEOUT );
-    }
     if( d->fast && (d->overrun || s == SRB_STATUS_DATA_OVERRUN) ) {
         d->slow |= (UCHAR)(1 << srb->TargetId);
         d->fast = FALSE;
@@ -840,7 +803,6 @@ static BOOLEAN start_io( PVOID ext, PSCSI_REQUEST_BLOCK srb )
             memcpy( d->cdb, srb->Cdb, srb->CdbLength );
             d->cdb_len = srb->CdbLength;
             d->sensing = d->again = FALSE;
-            d->tries = 3;
             d->rang = FALSE;
             d->tick = TICK_MIN_US;
             d->fast = may_fast( d );

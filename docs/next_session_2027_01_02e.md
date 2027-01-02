@@ -2,25 +2,20 @@
 
 Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches and writes up; no Fable unless the owner says so.
 
-**First:** replies ([list](replies_to_check.md)). Nothing owed.
+**First:** replies ([list](replies_to_check.md)). Waiting for the owner: a message to Simon about the new DOS driver; whether to thank maniek86.
 
 **State**
 
 - 5160: new XT-IDE driver (`D8E73FF5`, back: `C:\WINDOWS\TEMP\XTIDEMP.BAK`), display driver `M8X65.DRV`, remote agent 0.21.0.
-- Published: the XT-IDE driver with Hi-Speed cards, the Mach8 restart fix.
+- Published today: that XT-IDE driver, the Mach8 restart fix, DOS drivers `TMCASPI.SYS` 6 and `WD33ASPI.SYS` 3 ([tests](captures/2027-01-02_lost_byte_check/README.md)).
 
-**In hand: lost-byte check in the TMC and WD33 drivers**
-
-- Written in `TMCX.MPD`, `TMCASPI.SYS`, `WD33X.MPD`, `WD33ASPI.SYS`. Not published.
-- `build.ps1 -Lose n` makes a test build that loses bytes on purpose, always reading byte by byte. The same build with the check off must fail, or the test proves nothing.
-- Results so far: [capture](captures/2027-01-02_lost_byte_check/README.md).
-- `WD33X.MPD` needs a Windows bed with a WDATXT (`scsicard_1 = wdatxt`) and a Have Disk install.
-- Then publish all four, zips too.
+**Next, same work-list item (published drivers side by side):** `T130ASPI` refusing calls during a BIOS disk call; `TMCASPI` resetting the bus for a stuck drive.
 
 **Traps**
 
-- `86Box.exe` older than a card drops that card from the bed's settings without a word. Rebuild first.
+- 86Box drops a card it cannot start from the bed's settings without a word: old `86Box.exe`, or the card's BIOS missing from the bed's ROMs. Check `scsicard_1` after a run.
+- A test that loses bytes must fail with the check off.
 
-**Bigger, one per session:** XT-IDE error recovery; BlueSCSI features on every SCSI card; image of the 5160's disk.
+**Bigger, one per session:** XT-IDE error recovery; a pretend BlueSCSI in 86Box, then the card table; image of the 5160's disk.
 
 Work list: [worklist.md](worklist.md).

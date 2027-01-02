@@ -1,10 +1,10 @@
 # SCSI drivers for Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit cards (`WD33X.MPD`, `WD33ASPI.SYS`)
 
-**Latest:** Windows driver **version 2**, 2027-01-01; DOS driver **version 2**, 2027-01-01 ([versions](#versions)).
+**Latest:** Windows driver **version 2**, 2027-01-01; DOS driver **version 3**, 2027-01-02 ([versions](#versions)).
 
 **Status:** Preview. Version 1 of the DOS driver runs on a real **WDATXT-FASST** ([results](../../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md), Vortex286, 2027-01-01).
 On a real **3Plus** it found the card, but every command to a drive failed. Version 2 fixes a fault that gives the same answers in 86Box
-([how](../../docs/captures/2027-01-01_wd33c93_no_attention/README.md)); **it has not run on a real card yet**. The Maynard, and the Windows driver on any card, have run in 86Box only.
+([how](../../docs/captures/2027-01-01_wd33c93_no_attention/README.md)); **neither version 2 nor 3 has run on a real card yet**. The Maynard, and the Windows driver on any card, have run in 86Box only.
 
 ISA SCSI cards built on Western Digital's WD33C93 chip, with one Windows 95 driver and one DOS driver for all three. The Windows driver runs disks, CD-ROM
 drives and other SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does not run: CD-ROM drives and other devices, for programs that
@@ -140,8 +140,8 @@ CE-Infosys's or Maynard's own.
 |---|---|---|
 | `WD33X.MPD` | 9,216 | `c98e0150a2cfc7367ce274920314bd5d` |
 | `WD33X.INF` | 1,473 | `bcc4ac93421e079ae590333199eb4e6b` |
-| `WD33ASPI.SYS` | 6,157 | `adf0c79c1cef5b56b19be374901a7690` |
-| `WD33TEST.EXE` | 18,678 | `db29082342059a960b837ba1db1cdc54` |
+| `WD33ASPI.SYS` | 6,315 | `6876761748ab86a74091cb773eae8e45` |
+| `WD33TEST.EXE` | 19,282 | `1fa0d09edabd9cc361e80499a3c54965` |
 
 ## Versions
 
@@ -149,7 +149,8 @@ CE-Infosys's or Maynard's own.
 |---|---|---|---|---|---|
 | `WD33X.MPD` | **2, 2027-01-01 (latest)** | 9,216 | `c98e0150` | Drives that ignore the attention signal work | 86Box |
 | `WD33X.MPD` | 1, 2026-12-30 | 8,704 | `e1b6e9bd` | First version | 86Box |
-| `WD33ASPI.SYS` | **2, 2027-01-01 (latest)** | 6,157 | `adf0c79c` | Drives that ignore the attention signal work; stays out when `SSTBIO.SYS` has the card; `/N`; `WD33TEST` shows what the chip said | 86Box |
+| `WD33ASPI.SYS` | **3, 2027-01-02 (latest)** | 6,315 | `68767617` | A disk read that loses bytes on the slow way is noticed and run again; before, the DOS driver could hand over shifted data. Same speed. `WD33TEST` also tries a write with too little data | 86Box, [all three cards](../../docs/captures/2027-01-02_lost_byte_check/README.md) |
+| `WD33ASPI.SYS` | 2, 2027-01-01 | 6,157 | `adf0c79c` | Drives that ignore the attention signal work; stays out when `SSTBIO.SYS` has the card; `/N`; `WD33TEST` shows what the chip said | 86Box |
 | `WD33ASPI.SYS` | 1, 2026-12-30 | 5,480 | `40aab3a7` | First version | 86Box; a real WDATXT-FASST. Fails on a real 3Plus |
 
 ## Source and thanks

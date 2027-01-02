@@ -1,0 +1,58 @@
+== TMCX losing bytes, check on (9882) and off (9881)
+=== 9882 timedout False exit 0
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 213 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,   73 KB/s, worst 150 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,   50 KB/s, worst 2367 ms, over 0.5 s 12, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,   49 KB/s, worst 2372 ms, over 0.5 s 12, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,   50 KB/s, worst 2366 ms, over 0.5 s 13, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,   82 KB/s, worst 604 ms, over 0.5 s 8, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,   41 KB/s, worst 2369 ms, over 0.5 s 15, wrong 0
+  PASS
+
+=== 9881 timedout False exit 0
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 209 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,   72 KB/s, worst 179 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,   45 KB/s, worst 2367 ms, over 0.5 s 14, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,   45 KB/s, worst 2368 ms, over 0.5 s 14, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,   45 KB/s, worst 2367 ms, over 0.5 s 14, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,   73 KB/s, worst 595 ms, over 0.5 s 9, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,   41 KB/s, worst 2367 ms, over 0.5 s 15, wrong 0
+  PASS
+
+== WD33X: normal build (9885), losing bytes with check on (9883) and off (9884)
+=== 9885 timedout False exit 0
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 1802 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads, 1426 KB/s, worst 6 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads, 2828 KB/s, worst 29 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads, 2805 KB/s, worst 29 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads, 2805 KB/s, worst 30 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads, 2618 KB/s, worst 13 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads, 2265 KB/s, worst 39 ms, over 0.5 s 0, wrong 0
+  PASS
+
+=== 9883 timedout False exit 0
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 268 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,  213 KB/s, worst 86 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,  268 KB/s, worst 531 ms, over 0.5 s 2, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,  286 KB/s, worst 530 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,  267 KB/s, worst 533 ms, over 0.5 s 2, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,  283 KB/s, worst 201 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,  221 KB/s, worst 534 ms, over 0.5 s 2, wrong 0
+  PASS
+
+=== 9884 timedout False exit 0
+SGTEST D:\SGTEST.TMP, 1 MB
+  written in 64 KB pieces: 263 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,  218 KB/s, worst 37 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,  261 KB/s, worst 532 ms, over 0.5 s 2, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,  268 KB/s, worst 530 ms, over 0.5 s 1, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,  279 KB/s, worst 531 ms, over 0.5 s 1, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,  276 KB/s, worst 209 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,  221 KB/s, worst 534 ms, over 0.5 s 2, wrong 0
+  PASS
+
+

@@ -1373,10 +1373,11 @@ cpu_in proc near
   je    pi_first
   jmp   pi_block
 pi_first:
+ifndef LOSE
   cmp   word_in, 0
   je    pi_loop
   jmp   pi_word
-ifdef LOSE
+else
 ; Test build: one piece of data in LOSE loses a byte, as a slip would.
   cmp   x_len, 512
   jb    pi_loop

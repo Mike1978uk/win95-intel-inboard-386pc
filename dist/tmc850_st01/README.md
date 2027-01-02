@@ -1,6 +1,6 @@
 # SCSI drivers for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 cards (`TMCX.MPD`, `TMCASPI.SYS`)
 
-**Latest:** Windows driver **version 5**, 2027-01-02; DOS driver **version 5**, 2026-12-31 ([what changed](#versions)).
+**Latest:** Windows driver **version 5**, 2027-01-02; DOS driver **version 6**, 2027-01-02 ([what changed](#versions)).
 
 **Status:** Preview. Both drivers run on a real TMC-850 card, Simon's, 2026-12-28: DOS with every byte compared ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)),
 Windows 95 with the Winstone 96 benchmark, version 4 included. All other tests were in 86Box; the latest version of each driver has run only there.
@@ -73,7 +73,7 @@ In 86Box, Windows 95 on an XT with an Inboard 386/PC and a 2 GB disk, 2026-12-28
 [DOS tests](../../docs/captures/2026-12-28_tmcaspi/README.md)):
 
 - Both cards, both drivers: 1 MB written, read back in several ways, every byte compared, none wrong.
-- Cards made to lose bytes on purpose: noticed, done again, none wrong. Much slower from then on, until the next start.
+- Cards made to lose bytes on purpose: noticed, done again, none wrong. Much slower from then on, until the next start. DOS version 6 checks the slow reads too ([test](../../docs/captures/2027-01-02_lost_byte_check/README.md)).
 - Windows driver installed with Have Disk, and removed while running.
 - A CD-ROM drive on the ST01 under Windows: a 4 MB file came off identical.
 - A CD-ROM drive made to take 3 seconds over every read, with a disk on the same card at work: the longest freeze of Windows was 0.45 s. The first version
@@ -113,7 +113,7 @@ has not been timed on a card.
 |---|---|---|
 | `TMCX.MPD` (Windows 95 driver) | 8,192 | `93c20103712462c55ff4b4351e968411` |
 | `TMCX.INF` (Windows 95 install file) | 1,333 | `adc1edf1ed587c33aebbb6b857b0aa37` |
-| `TMCASPI.SYS` (DOS driver) | 3,138 | `a9f0054bb34cee13c22fa635aa50066f` |
+| `TMCASPI.SYS` (DOS driver) | 3,296 | `660eb21f87fdbe6f3720eeea76f6cee4` |
 | `TMCTEST.EXE` (DOS test; reads unless you add `/WRITE`) | 15,272 | `0b13aff26756b8236f49fa9e2645a7b8` |
 
 ## Versions
@@ -130,7 +130,8 @@ The links always give the latest. The drivers do not show a number themselves ye
 
 | DOS driver, `TMCASPI.SYS` | Size | md5 starts | What changed |
 |---|---|---|---|
-| **5, 2026-12-31 (latest)** | 3,138 | `a9f0054b` | Reads 32 bits at a time on a 386 or better; an 8088 or 286 works as before. 86Box only: 1990 KB/s against 1948 ([test](../../docs/captures/2026-12-31_wide_dos_cards/README.md)) |
+| **6, 2027-01-02 (latest)** | 3,296 | `660eb21f` | A disk read that loses bytes on the slow way is noticed and run again; before, the DOS driver could hand over shifted data. Same speed ([test](../../docs/captures/2027-01-02_lost_byte_check/README.md)). 86Box only |
+| 5, 2026-12-31 | 3,138 | `a9f0054b` | Reads 32 bits at a time on a 386 or better; an 8088 or 286 works as before. 86Box only: 1990 KB/s against 1948 ([test](../../docs/captures/2026-12-31_wide_dos_cards/README.md)) |
 | 4, 2026-12-29 | 3,086 | `527a2e9f` | Names the TMC-840 family when it starts |
 | 3, 2026-12-28 23:06 | 3,053 | `1f014038` | Runs the TMC-840, 841, 880 and 881 too |
 | 2, 2026-12-28 21:18 | 3,018 | `e97e7e18` | Answers drives that open with a long SCSI message in time |

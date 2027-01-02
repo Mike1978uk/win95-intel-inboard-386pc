@@ -2,11 +2,10 @@
     build.ps1 - compile and link TMCX.MPD. Same tools as drivers/t130b_mpd/build.ps1: MSYS2 gcc with
     -mrtd (stdcall by default, as miniports expect) and the Win95 DDK's LINK and SCSIPORT.LIB.
 #>
-# -Lose n: a test build that loses a byte in one piece of n, to see the driver read again. Never publish it.
-param( [string] $DdkRoot = 'C:\Users\lycet\OneDrive\Desktop\XT_project\Windows95_ddk', [int] $Lose = 0 )
+param( [string] $DdkRoot = 'C:\Users\lycet\OneDrive\Desktop\XT_project\Windows95_ddk' )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
-$out  = Join-Path $here ($Lose ? 'build_lose' : 'build')
+$out  = Join-Path $here 'build'
 $link = Join-Path $DdkRoot 'MSVC20\LINK.EXE'
 $gcc  = 'C:\msys64\mingw32\bin\gcc.exe'
 foreach ($p in @($link, $gcc)) { if (-not (Test-Path $p)) { throw "missing: $p" } }
@@ -14,7 +13,7 @@ New-Item -ItemType Directory -Force $out | Out-Null
 $env:PATH = "C:\msys64\mingw32\bin;$env:PATH"
 $obj = Join-Path $out 'tmcx.obj'
 & $gcc -c -Os -Wall -Werror -mrtd -march=i386 -mno-sse -ffreestanding -fno-builtin `
-    @($Lose ? "-DTMC_LOSE=$Lose" : @()) -fno-stack-protector -fno-asynchronous-unwind-tables "-I$(Join-Path $DdkRoot 'BLOCK\INC')" -o $obj (Join-Path $here 'src\tmcx.c')
+    -fno-stack-protector -fno-asynchronous-unwind-tables "-I$(Join-Path $DdkRoot 'BLOCK\INC')" -o $obj (Join-Path $here 'src\tmcx.c')
 if ($LASTEXITCODE -ne 0) { throw "gcc failed (exit $LASTEXITCODE)" }
 $mpd = Join-Path $out 'TMCX.MPD'
 & $link -machine:i386 -align:0x200 -subsystem:native -base:0x10000 '-entry:DriverEntry@8' `

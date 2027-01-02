@@ -18,9 +18,9 @@ Start points: [retrospective 12-31](retrospective_2026_12_31.md), [SCSI card res
 | `n53c400/N53CX.MPD` | RT1000B, LCS-6821N, LS2000 | Windows | `t130b_mpd` (`-Mem`) | `075fa12792439ed288c0bea7bbfbcdc3` | none | 3 | 01-02 |
 | `n53c400/N53CASPI.SYS` | same | DOS | `t130b_aspi` (`MEMIO`) | `a1c3ee4ec89219764b9375ad2057088d` | none | 3 | 01-02 |
 | `tmc850_st01/TMCX.MPD` | TMC-840/850/880, ST01/ST02 | Windows | `tmc_mpd` | `93c20103712462c55ff4b4351e968411` | none | 5 | 01-02 |
-| `tmc850_st01/TMCASPI.SYS` | same | DOS | `tmc_aspi` | `a9f0054bb34cee13c22fa635aa50066f` | none | 5 | 12-31 |
+| `tmc850_st01/TMCASPI.SYS` | same | DOS | `tmc_aspi` | `660eb21f87fdbe6f3720eeea76f6cee4` | none | 6 | 01-02 |
 | `wd33c93/WD33X.MPD` | WDATXT-FASST, 3Plus, Maynard | Windows | `wd33_mpd` | `c98e0150a2cfc7367ce274920314bd5d` | none | 2 | 01-01 |
-| `wd33c93/WD33ASPI.SYS` | same | DOS | `wd33_aspi` | `adf0c79c1cef5b56b19be374901a7690` | none | 2 | 01-01 |
+| `wd33c93/WD33ASPI.SYS` | same | DOS | `wd33_aspi` | `6876761748ab86a74091cb773eae8e45` | none | 3 | 01-02 |
 
 ### Other storage
 
@@ -58,7 +58,7 @@ N53CX is T and N53CASPI is TA, built with the memory-window switch.
 | Disconnect / reselect | yes (T:801-802, 880-888, 1107-1148) | no (TA:13-14) | yes (M:436, 486-492, 562-604) | no (MA:18-19) | no (W:13, 514) | no (WA:20, 2018-2019) |
 | SCSI bus parity checked | not found | not found | not found; generated only (M:316) | not found; generated only (MA:771) | not found | not found |
 | Retry | disk read, 3 more (T:1035-1052) | disk read, 8 runs (TA:557-569) | slip: run again slowly (M:533-538) | slip: run again slowly (MA:1014-1033) | without ATN (W:689-693); fast to slow (W:702-707) | without ATN (WA:1609-1631); fast to slow (WA:1633-1652) |
-| Lost-byte check and re-read | every disk READ(6)/(10) (T:657-674, 694) | every disk READ(6)/(10) (TA:619-673) | fast blocks only (M:256-265, 533) | fast reads only (MA:1016-1027) | fast only (W:453-461, 662-665, 702) | fast only (WA:1554-1595, 1633-1645) |
+| Lost-byte check and re-read | every disk READ(6)/(10) (T:657-674, 694) | every disk READ(6)/(10) (TA:619-673) | fast blocks; else Windows reads again | every disk READ(6)/(10), since version 6 | fast blocks; else Windows reads again | every disk READ(6)/(10), since version 3 |
 | Long (extended) message | read whole, rejected (T:889-901) | read whole, rejected (TA:1643-1662) | read whole, rejected (M:493-505) | read whole, rejected (MA:1139-1167) | counted, rejected (W:506-521) | counted, rejected (WA:1982-2022) |
 | Timeout method | loop count with 10 us stalls (T:324-343, 355-369); SCSIPORT timer for doorbell (T:1329) | PIT timer (TA:884-931, 1167-1220) | loop count with stalls (M:135-146, 162-175) | PIT timer (MA:564-623) | loop count with stalls (W:187-197, 649-675); some bare counts (W:181, 281) | PIT delay plus loop counts (WA:806-831, 1431-1459) |
 | Network gets a turn | long disk requests cut (T:1185-1303); send passes a parked read (T:1422-1449) | not found | not found | not found | not found | not found |
@@ -69,7 +69,7 @@ N53CX is T and N53CASPI is TA, built with the memory-window switch.
 
 | Has it | Commit | Lacks it | What differs |
 |---|---|---|---|
-| T:657-674, 1035-1052; TA:619-673 | `053165a4` | TMCX, TMCASPI, WD33X, WD33ASPI | Short disk read caught whatever the transfer mode. Siblings check only in fast mode. |
+| T:657-674, 1035-1052; TA:619-673 | `053165a4` | TMCX, TMCASPI, WD33X, WD33ASPI | Short disk read caught whatever the transfer mode. Siblings check only in fast mode. **Done 01-02** for DOS; not needed in Windows, which reads again itself ([test](captures/2027-01-02_lost_byte_check/README.md)). |
 | W:607-616, 689-693; WA:1856-1867, 1609-1631 | `b17d096b` | T130 and TMC families | Drive that ignores ATN: selected again without it. |
 | M:456-461; MA:1215-1219 | `c15066c0`, `5091cccd`; `841e8f22` | T130X/N53CX (T:821-826), T130ASPI/N53CASPI (TA:1736-1745) | Target asks for more data out than given: bus reset instead of sending filler. Also W:598-599, WA:1955-1960 (`cc8361bb`). |
 | M:708, 714; W:837, 847 | `5091cccd`; `cc8361bb` | T130X (T:1763-1783) | `reset_bus` asks SCSIPORT for the next request if one was owed. T130X ships with bus hold (T:1675-1681, no `NextRequest` while held); its `reset_bus` has none. |

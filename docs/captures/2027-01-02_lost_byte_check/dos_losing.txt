@@ -1,0 +1,52 @@
+== TMCASPI: loses a byte on purpose, check off (vm_d_tctl), check on (vm_d_tfix)
+
+
+=== vm_d_tctl finished
+ID 1: type 0  86Box   86B_HD01        3.50
+ID 3: type 5  86Box   86B_CD00        3.50
+ID 1: 64512 blocks of 512
+  block 128: the two reads differ
+  block 256: the two reads differ
+  block 448: the two reads differ
+  block 576: the two reads differ
+  block 768: the two reads differ
+  block 896: the two reads differ
+FAIL
+=== vm_d_tfix finished
+ID 1: type 0  86Box   86B_HD01        3.50
+ID 3: type 5  86Box   86B_CD00        3.50
+ID 1: 64512 blocks of 512
+  read, normal                    17 KB/s
+  read, waiting for every byte    19 KB/s
+  write                           63 KB/s
+PASS
+
+
+
+== WD33ASPI on a WDATXT-FASST: the same, check off (vm_d_wctl), check on (vm_d_wfix)
+=== vm_d_wctl finished
+ID 1: type 0  86Box   86B_HD01        3.50
+ID 3: type 5  86Box   86B_CD00        3.50
+ID 1: 64512 blocks of 512
+  block 128: the two reads differ
+  block 256: the two reads differ
+  block 448: the two reads differ
+  block 576: the two reads differ
+  block 768: the two reads differ
+  block 896: the two reads differ
+  read, normal                    61 KB/s
+  read, waiting for every byte    61 KB/s
+  write                            0 KB/s
+FAIL
+=== vm_d_wfix finished
+ID 1: type 0  86Box   86B_HD01        3.50
+ID 3: type 5  86Box   86B_CD00        3.50
+ID 1: 64512 blocks of 512
+  read, normal                    42 KB/s
+  read, waiting for every byte    61 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 512 of 512 bytes kept
+  write                          128 KB/s
+PASS
+
