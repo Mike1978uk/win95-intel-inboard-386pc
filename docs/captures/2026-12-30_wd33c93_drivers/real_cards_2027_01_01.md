@@ -73,3 +73,14 @@ The IRQ codes match ours. For 00 we keep 350h: BIOS 3.11 looks at 320h, 330h and
 and CE-Infosys's OS/2 disk has a profile for 350h. One run with `/A:350` would settle it.
 
 SW 5-8, BIOS address: 1000 CC00, 0100 D400, 0101 C800, 0010 D800, 0000 DC00; 1100 and 0001 do not start (video or EMS there).
+
+## The 3Plus BIOS needs no `PhaseChangeDelay`, our driver does (2027-01-02)
+
+[Vortex286, reply 130](https://www.vogons.org/viewtopic.php?t=112093&start=120): the BIOS works with `EnableSCSI2=1` and no such line, which in the BlueSCSI source means a delay of 0. Our driver then stops with
+chip status 1Ah at phase 46h. Read from BIOS 3.11, two differences; which one matters is not known, and 86Box does not show the fault:
+
+- **When the chip stops early** (status 48h, 49h or 4Bh), the BIOS sets register 10h to 45h and the count to 0, and issues 08h again: the chip collects the status and the closing message itself (BIOS 156Eh).
+  Ours does that only for 48h and 49h; at 4Bh it fetches each byte with a command of its own, and 1Ah comes from such a command.
+- **Register 11h:** 60h in the BIOS, 20h in ours, so the BIOS allows more time per byte.
+
+Next: a test driver that does both as the BIOS does, checked in 86Box on all three cards.

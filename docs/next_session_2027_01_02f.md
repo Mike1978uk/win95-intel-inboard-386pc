@@ -2,14 +2,14 @@
 
 Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches and writes up; no Fable unless the owner says so.
 
-**First:** replies ([list](replies_to_check.md)): Vortex286 (asked whether the 3Plus BIOS finds the BlueSCSI with no `PhaseChangeDelay`), maniek86 (discussion 4).
+**First:** replies ([list](replies_to_check.md)): Vortex286 (answered: the 3Plus BIOS needs no `PhaseChangeDelay`; ours to answer), maniek86 (discussion 4).
 
 **State**
 
-- 5160: `T130X` 11, `XTIDEMP` 10, `T130ASPI` 6, boot 855, both disks tested. Back: `T130X.OLD`, `XTIDEMP.BAK` in `C:\WINDOWS\TEMP`; the guards are disarmed.
+- 5160: `T130X` 11, `XTIDEMP` 10, `T130ASPI` 6, boot 857, lighter agent `lighter-card1`, both disks tested. Back: `T130X.OLD`, `XTIDEMP.BAK` in `C:\WINDOWS\TEMP`; the guards are disarmed.
 - Published: four DOS SCSI drivers, version numbers in five Windows drivers, `TICKTEST`, all five ZIPs.
 
-**Next:** the lighter V9x agent on the 5160, owner there (branch `lighter-agent` in `V9x-lighter`, [results](captures/2027-01-02_lighter_v9x_agent/README.md)); then its pull request, draft waits for the owner. Or #50 dock sound.
+**Next:** the 3Plus driver as its BIOS does it ([findings](captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)); the lighter agent's pull request (branch `lighter-agent` in `V9x-lighter`), draft waits for the owner. Or #50 dock sound.
 
 **Traps**
 

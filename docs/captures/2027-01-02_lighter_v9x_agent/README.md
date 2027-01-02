@@ -1,6 +1,6 @@
 # A lighter V9x Remote Agent, 2027-01-02
 
-Three changes to Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) 0.21.0, tried in copies of `vm_5160_dbg`. Not on the 5160 yet.
+Three changes to Michael Dale's [V9x Remote Agent](https://github.com/michaeldale/V9x-Remote-Agent) 0.21.0, tried in copies of `vm_5160_dbg`, then installed on the 5160 the same evening.
 
 | Change | Before | After |
 |---|---|---|
@@ -9,6 +9,20 @@ Three changes to Michael Dale's [V9x Remote Agent](https://github.com/michaeldal
 | The start of a program runs on a thread of its own | the time limit began only after the start | it covers the start too |
 
 Everyday commands: 13 checks, the same answers from both ([current](checks_current.txt), [lighter](checks_lighter.txt)). An update in place from 0.17.0 works.
+
+## On the 5160
+
+Build `lighter-card1`: the three changes plus our screenshots in strips, which the 5160 already had (114,176 bytes instead of 627,200). Installed over the network in 14 s, and it came back
+after a restart through the Start menu. Same checks before and after, one run each ([before](5160_current.txt), [after](5160_lighter.txt)):
+
+| | Before | Lighter |
+|---|---|---|
+| Ping, median of 15 | 147 ms | 135 ms |
+| `VER` | 5.8 s, then 4.3 s | 5.6 s, then 4.2 s |
+| Screenshot | failed once ("helper failed"), worked on the next try | worked, 2 of 2 |
+
+Same answers otherwise. The old agent had been up three hours and the new one half a minute, so the ping figures prove no gain. No hung start was tried here: the test can blue-screen Windows.
+Back: `V9XAGNT.SAV` and `V9XSHOT.SAV` in `C:\V9XREMOTE`, copied over the `.EXE` files from DOS.
 
 ## A DOS program whose start hangs
 
