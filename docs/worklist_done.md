@@ -6,6 +6,10 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **The blue screen on restart, `0D at 033F:...`** (done 01-02) - our Mach8 driver used a closed screen; fixed, on the 5160, published. -> docs/captures/2027-01-02_mach8_after_disable/README.md
+
+- [x] **V9x agent closing the hidden DOS session at a restart** (answered 01-02) - not needed: the crash was our display driver. Kept on a local branch. -> docs/captures/2027-01-02_spare_dos_session/README.md
+
 - [x] **The same write fix in the Rancho, Longshine, Corel, Future Domain and Seagate drivers** (done 01-02) - published; 86Box only. -> docs/captures/2027-01-02_short_write/README.md
 
 - [x] **Tray program closes itself when there is no BlueSCSI (owner)** (done 01-02) - no icon, no memory used; in 86Box without one, on the 5160 with one.

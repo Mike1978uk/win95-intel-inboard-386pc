@@ -42,6 +42,7 @@ end to end.** Find what applies, read that, and add back what you learn.
 | A working binary exists for the hardware | **112** - disassemble it IN FULL, FIRST. `tools/pedis.py <file> sections\|imports\|all\|io` |
 | "It does not reproduce in the emulator" | **90** - that is a claim about the emulator. Check what it does not model |
 | `Init Failure` for a miniport, and the card is never touched | **166** - imports against the PDR's export table, then the address it was given |
+| A blue screen now and then, `0D at 033F:...` or any address nobody can name | **169** - read what the selector points at, then call that code directly |
 | A program faults in `AllocSelector` or `AllocSelectorArray`, or a crash hits the NEXT program | **168** - somebody freed selectors that were not theirs |
 | A fix did nothing | **74** prove the driver LOADED; **70** `stat` the binary against `git log`; **89** a binary that cannot be rebuilt is not evidence |
 | Two fix-and-run cycles have failed | **80** - stop fixing, start bisecting. **88** - bisect by REMOVING the component |
@@ -8771,3 +8772,17 @@ allocate, not the one at fault.
 - **Make the test fail on the old driver first.** Three versions of `SELCHK` passed the faulty driver: Windows had refused the change of
   colour depth, or nothing had been drawn through the raised selector. Windows 95 changes depth live only through DirectDraw.
 - Evidence: `docs/captures/2026-12-31_mach8_selectors/`.
+
+## Technique 169: name a rare blue screen's code from its address, then call it directly
+
+`0D at 033F:000004F8` was on photos for a month as "not tied to anything". One run of `tools/selwho` named it in a minute.
+
+1. **Name it.** `SELWHO 33F` in the bed prints the selector's base and limit and saves the segment. Search the system files for its bytes: one
+   file matches. System DLLs load early, so the selector is the same from one start to the next. Check that the address is the start of an instruction.
+2. **Read that instruction's pointer back to its caller.** Here it was the driver's own screen record, empty after `Disable`.
+3. **Do not wait for it to happen again.** It came 2 times in 29 restarts, so a clean run of ten proves nothing. Put the code in the same state and call it:
+   `tools/drvnull` loads a second copy of the driver, never enabled, and makes the same calls. The old driver fails every time.
+4. **Fix every entry of the same kind.** `SetPalette` had been fixed alone two months earlier.
+
+A change that only removes the trigger looks like a fix: closing the DOS session first gave 32 good restarts of 32 with the fault still in the driver.
+Evidence: `docs/captures/2027-01-02_mach8_after_disable/`.

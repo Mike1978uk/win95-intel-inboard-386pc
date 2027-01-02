@@ -10,6 +10,23 @@ Fewer lines, not less work: most items now hold several jobs (owner).
 Added to existing items: WarpStream as the video target, a player for any card, our own CD writer.
 Full text of the old items: [list before the merge](archive/worklist_before_merge_2027_01_02.md).
 
+### Afternoon
+
+Open items: 45 at the start, 45 at the end.
+
+**Closed:** the blue screen on restart, seen since December; the short-write fix in the other five SCSI drivers; the tray program without a BlueSCSI.
+
+**Delivered:**
+
+- Mach8 driver version 10: no blue screen when Windows shuts down or restarts ([cause](captures/2027-01-02_mach8_after_disable/README.md)). On the 5160.
+- `N53CX`, `N53CASPI`, `TMCX` with the short-write fix, and the tray program, in the repository and the release. The release counts for `N53C400.ZIP` (2) and `TMC850.ZIP` (3) start again.
+- XT-IDE driver for cards in the default "Hi-Speed" setting: [works in 86Box](captures/2027-01-02_xtide_hispeed/README.md), not published yet.
+- Michael Dale merged the screenshot strips for his next release; his two fixes tried here, same speed on the 5160.
+
+**Corrected:** our pages said the XT-IDE driver declines a "Hi-Speed" card. Windows stops starting instead. The pages warn now.
+
+**Problems:** the first answer to the blue screen, closing the DOS session first, only hid it: 32 good restarts of 32 with the fault still there.
+
 ### Later the same day
 
 Open items: 44 at the start, 45 at the end.

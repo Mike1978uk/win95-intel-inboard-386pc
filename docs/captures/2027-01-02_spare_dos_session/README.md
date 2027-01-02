@@ -23,6 +23,10 @@ V9x Remote Agent does at its time limit, the session stays: hidden, no title, st
 
 So an agent should close it only when asked to restart or shut down, not after each program.
 
+**The blue screen on an agent restart was our display driver**, not the session itself ([cause and fix](../2027-01-02_mach8_after_disable/README.md)).
+A trial agent that closes the session first restarted 32 of 32 times and the unchanged one 27 of 29, all with the old display driver.
+With the driver fixed the agent does not need the change, so it was not offered to Michael Dale. It is kept on the local branch `close-spare-session`.
+
 **What makes it worse**
 
 - `WM_QUIT`, or ending `WINOA386.MOD`: the session stays half closed (481Ah) and no DOS program starts again.
