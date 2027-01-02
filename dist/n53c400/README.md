@@ -1,6 +1,6 @@
 # SCSI drivers for Rancho RT1000B, Longshine LCS-6821N and Corel LS2000 cards (`N53CX.MPD`, `N53CASPI.SYS`)
 
-**Latest:** Windows driver **version 3**, 2027-01-02; DOS driver **version 3**, 2027-01-02 ([versions](#versions)).
+**Latest:** Windows driver **version 4**, 2027-01-02; DOS driver **version 4**, 2027-01-02 ([versions](#versions)).
 
 **Status:** Preview, emulator only. Tested in 86Box with all three cards. **Neither driver has run on a real card yet.**
 
@@ -138,9 +138,9 @@ The makers' packages also have disk, CD-ROM and tape programs, which ours has no
 
 | File | Size | md5 |
 |---|---|---|
-| `N53CX.MPD` | 12,800 | `075fa12792439ed288c0bea7bbfbcdc3` |
+| `N53CX.MPD` | 13,824 | `f8fce8514362659e5c6f153a2e5d7522` |
 | `N53CX.INF` | 1,090 | `e66b67ac9e8bda07a4b506195d080fa5` |
-| `N53CASPI.SYS` | 4,417 | `a1c3ee4ec89219764b9375ad2057088d` |
+| `N53CASPI.SYS` | 4,458 | `38e46c3b4e38ea6f3641da2a6a5310f2` |
 | `N53CTEST.EXE` | 19,282 | `342ac1b45ab1bd2de77a38953dbb80aa` |
 | `corel-xt/LS2K165X.BIN` | 8,192 | `237762835cdf061c862e18972a6367cd` |
 | `corel-xt/CORELXT.EXE` | 13,454 | `a16fcc92354289c54730c640313ae916` |
@@ -149,10 +149,12 @@ The makers' packages also have disk, CD-ROM and tape programs, which ours has no
 
 | Driver | Version | Size | md5 starts | What changed | Tested |
 |---|---|---|---|---|---|
-| `N53CX.MPD` | **3, 2027-01-02 (latest)** | 12,800 | `075fa127` | A write with too little data no longer spoils the next sector ([test](../../docs/captures/2027-01-02_short_write/README.md)) | 86Box only |
+| `N53CX.MPD` | **4, 2027-01-02 (latest)** | 13,824 | `f8fce851` | Windows shows its version: right-click the file, Properties, Version. Otherwise as version 3 ([test](../../docs/captures/2027-01-02_driver_versions/README.md)) | 86Box only |
+| `N53CX.MPD` | 3, 2027-01-02 | 12,800 | `075fa127` | A write with too little data no longer spoils the next sector ([test](../../docs/captures/2027-01-02_short_write/README.md)) | 86Box only |
 | `N53CX.MPD` | 2, 2026-12-31 | 12,800 | `d3735492` | Moves data 32 bits at a time. Notices if a byte is lost in a disk read and reads again, a fault seen on a real [T130B](../t130b/README.md), whose code this driver shares ([test](../../docs/captures/2026-12-31_wide_dos_cards/README.md)) | 86Box only |
 | `N53CX.MPD` | 1, 2026-12-30 | 12,288 | `5340622a` | First | 86Box only |
-| `N53CASPI.SYS` | **3, 2027-01-02 (latest)** | 4,417 | `a1c3ee4e` | The same write fix, same speed, on a 386 and an 8088 ([test](../../docs/captures/2027-01-02_short_write/README.md)) | 86Box only |
+| `N53CASPI.SYS` | **4, 2027-01-02 (latest)** | 4,458 | `38e46c3b` | Drives that ignore the attention signal find their LUN; the driver shows its version when it starts ([test](../../docs/captures/2027-01-02_dos_drivers_shared_card/README.md)) | 86Box only |
+| `N53CASPI.SYS` | 3, 2027-01-02 | 4,417 | `a1c3ee4e` | The same write fix, same speed, on a 386 and an 8088 ([test](../../docs/captures/2027-01-02_short_write/README.md)) | 86Box only |
 | `N53CASPI.SYS` | 2, 2026-12-31 | 4,402 | `c2383d32` | Moves data 32 bits at a time on a 386; an 8088 or 286 works as before. Notices if a byte is lost in a disk read and reads again, a fault seen on a real [T130B](../t130b/README.md), whose code this driver shares ([test](../../docs/captures/2026-12-31_wide_dos_cards/README.md)) | 86Box only |
 | `N53CASPI.SYS` | 1, 2026-12-30 | 4,191 | `86a114d5` | First | 86Box only |
 

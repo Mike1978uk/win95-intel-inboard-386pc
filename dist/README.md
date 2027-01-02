@@ -75,6 +75,7 @@ The DOS drivers are ASPI: for CD-ROM drives and other devices the card's BIOS do
 
 | What it does | Folder |
 |---|---|
+| **SCSI BIOS and driver test** - does a DOS SCSI driver get in the way of its card's own BIOS? Reads only (`TICKTEST.EXE`, DOS) | [`ticktest/`](ticktest/) |
 | **Stuck DOS session rescue** - ends a DOS session stopped at `Abort, Retry, Fail?` or at a prompt, hidden or not, without a power-off (`DOSEND.EXE`, `DOSEND.VXD`, Windows 95) | [`dosend/`](dosend/) |
 | **Remote control agent for DOS** - run programs and copy files on the machine over the network (`V9XAGNT.EXE`) | [`dos-agent/`](dos-agent/) |
 | **Internet clock sync** - sets the Windows clock from an SNTP server and stores it in a battery clock (`TIMESYNC.EXE`, Windows 95) | [`timesync/`](timesync/) |

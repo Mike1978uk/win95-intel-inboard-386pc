@@ -1,10 +1,9 @@
 # SCSI drivers for Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit cards (`WD33X.MPD`, `WD33ASPI.SYS`)
 
-**Latest:** Windows driver **version 2**, 2027-01-01; DOS driver **version 3**, 2027-01-02 ([versions](#versions)).
+**Latest:** Windows driver **version 3**, 2027-01-02; DOS driver **version 4**, 2027-01-02 ([versions](#versions)).
 
 **Status:** Preview. Version 1 of the DOS driver runs on a real **WDATXT-FASST** ([results](../../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md), Vortex286, 2027-01-01).
-On a real **3Plus** it found the card, but every command to a drive failed. Version 2 fixes a fault that gives the same answers in 86Box
-([how](../../docs/captures/2027-01-01_wd33c93_no_attention/README.md)); **neither version 2 nor 3 has run on a real card yet**. The Maynard, and the Windows driver on any card, have run in 86Box only.
+Versions 1 and 3 run on a real **3Plus** with a BlueSCSI v2 (Vortex286, 2027-01-02). The Maynard, and the Windows driver on any card, have run in 86Box only.
 
 ISA SCSI cards built on Western Digital's WD33C93 chip, with one Windows 95 driver and one DOS driver for all three. The Windows driver runs disks, CD-ROM
 drives and other SCSI devices in 32-bit mode. The DOS driver adds what the card's own BIOS does not run: CD-ROM drives and other devices, for programs that
@@ -17,6 +16,9 @@ use ASPI.
 | Memory | | about 4 KB |
 
 **Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/WD33C93.ZIP), or single files below.
+
+**BlueSCSI on a 3Plus:** set `EnableSCSI2=0` under `[SCSI]` in `bluescsi.ini`. Without it neither the card's BIOS nor our driver finds the drive
+([results](../../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)).
 
 **Another card?** [Trantor T130B](../t130b/README.md) · [Rancho RT1000B, Longshine LCS-6821N, Corel LS2000](../n53c400/README.md) · [Future Domain TMC-840 to 881, Seagate ST01/ST02](../tmc850_st01/README.md)
 
@@ -138,20 +140,22 @@ CE-Infosys's or Maynard's own.
 
 | File | Size | md5 |
 |---|---|---|
-| `WD33X.MPD` | 9,216 | `c98e0150a2cfc7367ce274920314bd5d` |
+| `WD33X.MPD` | 10,240 | `5d3c66528f1648cd8e600194a7149b15` |
 | `WD33X.INF` | 1,473 | `bcc4ac93421e079ae590333199eb4e6b` |
-| `WD33ASPI.SYS` | 6,315 | `6876761748ab86a74091cb773eae8e45` |
+| `WD33ASPI.SYS` | 6,327 | `31786b1b94fb4dea2113591c1c9cbcda` |
 | `WD33TEST.EXE` | 19,282 | `1fa0d09edabd9cc361e80499a3c54965` |
 
 ## Versions
 
 | Driver | Version | Size | md5 starts | What changed | Tested |
 |---|---|---|---|---|---|
-| `WD33X.MPD` | **2, 2027-01-01 (latest)** | 9,216 | `c98e0150` | Drives that ignore the attention signal work | 86Box |
+| `WD33X.MPD` | **3, 2027-01-02 (latest)** | 10,240 | `5d3c6652` | Windows shows its version: right-click the file, Properties, Version. Otherwise as version 2 ([test](../../docs/captures/2027-01-02_driver_versions/README.md)) | 86Box |
+| `WD33X.MPD` | 2, 2027-01-01 | 9,216 | `c98e0150` | Drives that ignore the attention signal work | 86Box |
 | `WD33X.MPD` | 1, 2026-12-30 | 8,704 | `e1b6e9bd` | First version | 86Box |
-| `WD33ASPI.SYS` | **3, 2027-01-02 (latest)** | 6,315 | `68767617` | A disk read that loses bytes on the slow way is noticed and run again; before, the DOS driver could hand over shifted data. Same speed. `WD33TEST` also tries a write with too little data | 86Box, [all three cards](../../docs/captures/2027-01-02_lost_byte_check/README.md) |
+| `WD33ASPI.SYS` | **4, 2027-01-02 (latest)** | 6,327 | `31786b1b` | The driver shows its version when it starts; otherwise as version 3 ([test](../../docs/captures/2027-01-02_dos_drivers_shared_card/README.md)) | 86Box, WDATXT-FASST |
+| `WD33ASPI.SYS` | 3, 2027-01-02 | 6,315 | `68767617` | A disk read that loses bytes on the slow way is noticed and run again; before, the DOS driver could hand over shifted data. Same speed. `WD33TEST` also tries a write with too little data | A real 3Plus with a BlueSCSI v2; 86Box, [all three cards](../../docs/captures/2027-01-02_lost_byte_check/README.md) |
 | `WD33ASPI.SYS` | 2, 2027-01-01 | 6,157 | `adf0c79c` | Drives that ignore the attention signal work; stays out when `SSTBIO.SYS` has the card; `/N`; `WD33TEST` shows what the chip said | 86Box |
-| `WD33ASPI.SYS` | 1, 2026-12-30 | 5,480 | `40aab3a7` | First version | 86Box; a real WDATXT-FASST. Fails on a real 3Plus |
+| `WD33ASPI.SYS` | 1, 2026-12-30 | 5,480 | `40aab3a7` | First version | 86Box; a real WDATXT-FASST; a real 3Plus with a BlueSCSI v2 |
 
 ## Source and thanks
 

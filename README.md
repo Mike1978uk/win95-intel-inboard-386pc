@@ -37,7 +37,7 @@ Written for this project, but nothing in them needs an XT or an Inboard. Most ha
 | **Trantor T130B SCSI card** | [Windows 95 and DOS drivers](dist/t130b/README.md), in daily use on our 5160; the DOS one also for an 8088 XT |
 | **Rancho RT1000B, Longshine LCS-6821N or Corel LS2000 SCSI card** | [Windows 95 and DOS drivers](dist/n53c400/README.md), the DOS one also for an 8088 XT; tested in 86Box only so far |
 | **Future Domain TMC-840 to 881, or Seagate ST01 / ST02 SCSI card** | [Windows 95 and DOS drivers](dist/tmc850_st01/README.md), run by Simon on a real TMC-850; the others tested in 86Box only · [which BIOS](dist/tmc850_st01/BIOS.md) · [ROMs for 86Box](roms/README.md#scsi-cards-we-added-to-86box) |
-| **Western Digital WDATXT-FASST, CE-Infosys 3Plus or Maynard 16-bit SCSI card** | [Windows 95 and DOS drivers](dist/wd33c93/README.md); the DOS one has run on a real WDATXT-FASST, the rest in 86Box only |
+| **Western Digital WDATXT-FASST, CE-Infosys 3Plus or Maynard 16-bit SCSI card** | [Windows 95 and DOS drivers](dist/wd33c93/README.md); the DOS one has run on a real WDATXT-FASST and a real 3Plus, the rest in 86Box only |
 | **XT-IDE or XT-CF card** | [Windows 95 disk driver](dist/xtide_mpd/README.md) |
 
 **BlueSCSI and USB**

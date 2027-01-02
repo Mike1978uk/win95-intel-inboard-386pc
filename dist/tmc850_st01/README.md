@@ -1,6 +1,6 @@
 # SCSI drivers for Future Domain TMC-840, 841, 850, 880, 881 and Seagate ST01, ST02 cards (`TMCX.MPD`, `TMCASPI.SYS`)
 
-**Latest:** Windows driver **version 5**, 2027-01-02; DOS driver **version 6**, 2027-01-02 ([what changed](#versions)).
+**Latest:** Windows driver **version 6**, 2027-01-02; DOS driver **version 7**, 2027-01-02 ([what changed](#versions)).
 
 **Status:** Preview. Both drivers run on a real TMC-850 card, Simon's, 2026-12-28: DOS with every byte compared ([results](../../docs/captures/2026-12-28_simon_tmcaspi/README.md)),
 Windows 95 with the Winstone 96 benchmark, version 4 included. All other tests were in 86Box; the latest version of each driver has run only there.
@@ -111,18 +111,19 @@ has not been timed on a card.
 
 | File | Size | md5 |
 |---|---|---|
-| `TMCX.MPD` (Windows 95 driver) | 8,192 | `93c20103712462c55ff4b4351e968411` |
+| `TMCX.MPD` (Windows 95 driver) | 9,216 | `f18e924b44f31027407091918de6ca25` |
 | `TMCX.INF` (Windows 95 install file) | 1,333 | `adc1edf1ed587c33aebbb6b857b0aa37` |
-| `TMCASPI.SYS` (DOS driver) | 3,296 | `660eb21f87fdbe6f3720eeea76f6cee4` |
+| `TMCASPI.SYS` (DOS driver) | 3,340 | `37df9d655d51b91ff68131c863a2b64d` |
 | `TMCTEST.EXE` (DOS test; reads unless you add `/WRITE`) | 15,272 | `0b13aff26756b8236f49fa9e2645a7b8` |
 
 ## Versions
 
-The links always give the latest. The drivers do not show a number themselves yet: tell them apart by md5, or by the date in the zip.
+The links always give the latest. The DOS driver shows its number when it starts, from version 7; the Windows driver in its file properties, from version 6. Older ones: by md5, or by the date in the zip.
 
 | Windows driver, `TMCX.MPD` | Size | md5 starts | What changed |
 |---|---|---|---|
-| **5, 2027-01-02 (latest)** | 8,192 | `93c20103` | A write with too little data no longer spoils the next sector; same speed ([test](../../docs/captures/2027-01-02_short_write/README.md)). 86Box only |
+| **6, 2027-01-02 (latest)** | 9,216 | `f18e924b` | Windows shows its version: right-click the file, Properties, Version. Otherwise as version 5 ([test](../../docs/captures/2027-01-02_driver_versions/README.md)). 86Box only |
+| 5, 2027-01-02 | 8,192 | `93c20103` | A write with too little data no longer spoils the next sector; same speed ([test](../../docs/captures/2027-01-02_short_write/README.md)). 86Box only |
 | 4, 2026-12-29 | 8,192 | `8025e375` | Reads about 27% faster in 86Box: it no longer waits for each of the last 16 bytes of a block. Runs on Simon's real TMC-850 (12-31) |
 | 3, 2026-12-28 23:06 | 8,192 | `9d12fae6` | Runs the TMC-840, 841, 880 and 881 too |
 | 2, 2026-12-28 21:18 | 8,192 | `e0bef030` | Windows no longer freezes while a slow drive works |
@@ -130,7 +131,8 @@ The links always give the latest. The drivers do not show a number themselves ye
 
 | DOS driver, `TMCASPI.SYS` | Size | md5 starts | What changed |
 |---|---|---|---|
-| **6, 2027-01-02 (latest)** | 3,296 | `660eb21f` | A disk read that loses bytes on the slow way is noticed and run again; before, the DOS driver could hand over shifted data. Same speed ([test](../../docs/captures/2027-01-02_lost_byte_check/README.md)). 86Box only |
+| **7, 2027-01-02 (latest)** | 3,340 | `37df9d65` | A drive that keeps the bus after a device reset no longer takes every other drive away; a command sent longer than it needs to be is accepted; drives that ignore the attention signal find their LUN; the driver shows its version when it starts ([test](../../docs/captures/2027-01-02_dos_drivers_shared_card/README.md)). 86Box only |
+| 6, 2027-01-02 | 3,296 | `660eb21f` | A disk read that loses bytes on the slow way is noticed and run again; before, the DOS driver could hand over shifted data. Same speed ([test](../../docs/captures/2027-01-02_lost_byte_check/README.md)). 86Box only |
 | 5, 2026-12-31 | 3,138 | `a9f0054b` | Reads 32 bits at a time on a 386 or better; an 8088 or 286 works as before. 86Box only: 1990 KB/s against 1948 ([test](../../docs/captures/2026-12-31_wide_dos_cards/README.md)) |
 | 4, 2026-12-29 | 3,086 | `527a2e9f` | Names the TMC-840 family when it starts |
 | 3, 2026-12-28 23:06 | 3,053 | `1f014038` | Runs the TMC-840, 841, 880 and 881 too |

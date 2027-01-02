@@ -1,6 +1,6 @@
 # XT-IDE and XT-CF disk driver for Windows 95 (`XTIDEMP.MPD`)
 
-**Latest:** 2027-01-02, works with XT-IDE cards in their default "Hi-Speed" setting ([versions](#versions)).
+**Latest:** **version 10**, 2027-01-02. Works with XT-IDE cards in their default "Hi-Speed" setting ([versions](#versions)).
 **Made by:** Ours.
 **Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/xtide-driver/XTIDE.ZIP), or the files below. It worked, or it did not?
 [Tell us](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues).
@@ -44,15 +44,16 @@ in one request, not 4 KB.
 
 | File | Size | md5 |
 |---|---|---|
-| `XTIDEMP.MPD` | 10,752 | `d8e73ff5e70afb850daf9f9f9d4bd0a7` |
+| `XTIDEMP.MPD` | 11,776 | `317b64814a22b97bdb2cbd8ce45c8a48` |
 | `XTIDEMP.INF` | | `527fd586915ca6db241d4dc15bf5e1ba` |
 
-Byte-identical to the copy on the 5160 (boots 851 and 852, 2027-01-02).
+Byte-identical to the copy on the 5160 (boot 855, 2027-01-02).
 
 ## Versions
 
 | Date | Size | md5 | What changed | Tested on |
 |---|---|---|---|---|
+| **Version 10**, 2027-01-02 (latest) | 11,776 | `317b6481` | Windows shows its version: right-click the file, Properties, Version. Otherwise the same ([test](../../docs/captures/2027-01-02_driver_versions/README.md)) | 5160 with a Lo-tech XT-CF; XT-IDE "Compatibility" in 86Box |
 | 2027-01-02 | 10,752 | `d8e73ff5` | XT-IDE cards in "Hi-Speed" | 5160 with a Lo-tech XT-CF; all three card types in 86Box |
 | 2026-12-31 | 9,728 | `5fb86f81` | refused commands get a proper SCSI error | 5160 |
 | 2026-12-21 | | `de0af89a` | requests up to 64 KB | 5160 |

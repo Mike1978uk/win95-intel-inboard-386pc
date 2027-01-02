@@ -1,7 +1,7 @@
 # DOS SCSI driver for the Trantor T130B (`T130ASPI.SYS`)
 
 **Status:** Shipped. Tested on an IBM 5160 with an Intel Inboard 386/PC, and on an 8088 PC/XT in
-86Box, 2026-12-11; version 4 on both on 2026-12-31. This version (5) in 86Box only, 2027-01-02. md5 of each file below.
+86Box, 2026-12-11; this version (6) on both on 2027-01-02. md5 of each file below.
 
 Lets DOS programs use the Trantor T130B SCSI card through the standard ASPI interface. Written in
 8086 assembly: it runs on an 8088, moves data 32 bits at a time on a 386 or later, and stays resident in under 4 KB. It replaces Trantor's own DOS
@@ -55,7 +55,7 @@ Delete the `DEVICE=` line from `CONFIG.SYS` and restart.
 
 | File | Size | md5 |
 |---|---|---|
-| `T130ASPI.SYS` | 4,031 | `9ae5631a7d58d223ce49b488d4b8d67f` |
+| `T130ASPI.SYS` | 4,182 | `3b29da64baedf6ef5e5968bcd0750d8f` |
 | `ASPITST.COM` | 9,482 | `9ca1d8b25c5738fecc7d861971fc5772` |
 
 `ASPITST.COM [lun]` is the test program. It lists every device the driver sees, checks that a reply
@@ -63,6 +63,10 @@ shorter than asked leaves the buffer clean, and checks that 8 single-block reads
 read of the first disk. It ends with `PASS` and exit code 0.
 
 ## Changed on 2027-01-02
+
+**Version 6.** With the card's own BIOS running a disk, a program that uses this driver from the timer, as a network driver does, could hang the PC. While a BIOS disk
+call is under way the driver now answers "error, try again" ([test](../../docs/captures/2027-01-02_dos_drivers_shared_card/README.md)). It does this only if it finds a Trantor BIOS, so without one nothing changes.
+A drive that ignores the attention signal now finds its LUN in the command. The driver shows its version when it starts.
 
 **Version 5.** If a drive asks for more data than a write supplies, the driver resets the bus and reports the error. Older versions sent zeros, which ended on the next sector ([test](../../docs/captures/2027-01-02_short_write/README.md)).
 
@@ -86,6 +90,7 @@ Devices that open with a long SCSI message, often about transfer speed, now work
 | Machine | Test | Result |
 |---|---|---|
 | IBM 5160, Inboard 386/PC, BlueSCSI v2 on the T130B | `ASPITST` on LUN 0 and LUN 1 | PASS |
+| same, version 6 (01-02) | `ASPITST`, `N53CTEST 5` (reading); [`TICKTEST`](../../tools/ticktest/TICKTEST.C): SCSI reads from the timer during reads from the CF card | PASS, all 7 devices; 584 KB/s read; 364 timer reads, none wrong, none refused |
 | same, version 4 (12-31) | 400 rounds of 32 KB written, read back and put back; `N53CTEST 5 /WRITE`; `ASPITST` | all right, 18 short reads caught and done again; PASS, all 7 devices; 581 KB/s read, 559 KB/s written |
 | same, version 3 (12-31) | `N53CTEST 5 /WRITE`: odd starts and lengths, a device reset, 256 KB written and put back; `ASPITST`; DHCP and ping | PASS, all 7 devices; 445 KB/s read, 434 KB/s written; 10 of 10 replies, 53 ms |
 | same, version 2 (12-28) | `ASPITST` on LUN 0 to 5: MO, CD-RW, 5-disc CD changer, Zip, Jaz, BlueSCSI, scanner; DHCP and ping | PASS, all 7 devices and all 5 discs answer; 4 of 4 replies |
