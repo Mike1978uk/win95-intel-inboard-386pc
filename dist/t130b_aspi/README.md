@@ -1,7 +1,7 @@
 # DOS SCSI driver for the Trantor T130B (`T130ASPI.SYS`)
 
 **Status:** Shipped. Tested on an IBM 5160 with an Intel Inboard 386/PC, and on an 8088 PC/XT in
-86Box, 2026-12-11; this version (4) on both on 2026-12-31. md5 of each file below.
+86Box, 2026-12-11; version 4 on both on 2026-12-31. This version (5) in 86Box only, 2027-01-02. md5 of each file below.
 
 Lets DOS programs use the Trantor T130B SCSI card through the standard ASPI interface. Written in
 8086 assembly: it runs on an 8088, moves data 32 bits at a time on a 386 or later, and stays resident in under 4 KB. It replaces Trantor's own DOS
@@ -55,12 +55,16 @@ Delete the `DEVICE=` line from `CONFIG.SYS` and restart.
 
 | File | Size | md5 |
 |---|---|---|
-| `T130ASPI.SYS` | 4,016 | `8d6dc09201040f93ea948fc8895c9531` |
+| `T130ASPI.SYS` | 4,031 | `9ae5631a7d58d223ce49b488d4b8d67f` |
 | `ASPITST.COM` | 9,482 | `9ca1d8b25c5738fecc7d861971fc5772` |
 
 `ASPITST.COM [lun]` is the test program. It lists every device the driver sees, checks that a reply
 shorter than asked leaves the buffer clean, and checks that 8 single-block reads match one 8-block
 read of the first disk. It ends with `PASS` and exit code 0.
+
+## Changed on 2027-01-02
+
+**Version 5.** If a drive asks for more data than a write supplies, the driver resets the bus and reports the error. Older versions sent zeros, which ended on the next sector ([test](../../docs/captures/2027-01-02_short_write/README.md)).
 
 ## Changed on 2026-12-31
 

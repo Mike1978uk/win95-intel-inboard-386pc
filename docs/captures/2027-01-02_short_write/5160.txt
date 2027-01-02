@@ -1,0 +1,4 @@
+5160, T130X.MPD 399ab310, restart 846 -> 847, 2027-01-02
+13 drives before and after: the same
+1 MB of random bytes to the BlueSCSI disk 23 s, back 10 s: identical
+Both networks answered during the start

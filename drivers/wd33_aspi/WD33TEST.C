@@ -244,6 +244,36 @@ static int odd_cases( int id )
     return( bad );
 }
 
+/* A write of two blocks with data for one: the drive asks for more than there is, and what the
+ * driver does then must not change the second block. keep holds the CHUNK blocks at lba. */
+static int short_write( int id, DWORD lba )
+{
+    BYTE        c[10];
+    WORD        k, same = 0;
+
+    for( k = 0; k < BYTES; ++k ) a[k] = (BYTE)(k * 5 + 0x41);
+    if( !rw( 0x2A, id, lba, a, 0 ) ) return( 1 );
+    memset( c, 0, sizeof( c ) );
+    c[0] = 0x2A;
+    c[2] = (BYTE)(lba >> 24);
+    c[3] = (BYTE)(lba >> 16);
+    c[4] = (BYTE)(lba >> 8);
+    c[5] = (BYTE)lba;
+    c[8] = 2;
+    run( id, 0x10, 512, a, c, 10 );
+    printf( "  short write: status %02X, adapter %02X; ", srb.status, srb.ha_stat );
+    memset( c, 0, sizeof( c ) );
+    run( id, 0, 0, b, c, 6 );           /* takes the unit attention a bus reset leaves */
+    if( rw( 0x28, id, lba, b, 0 ) )
+        for( k = 512; k < 1024; ++k ) if( b[k] == a[k] ) ++same;
+    printf( "next block: %u of 512 bytes kept\n", same );
+    if( !rw( 0x2A, id, lba, keep, 0 ) || !rw( 0x28, id, lba, b, 100 ) || _fmemcmp( keep, b, BYTES ) ) {
+        printf( "  block %lu: the old contents did not go back\n", lba );
+        return( 1 );
+    }
+    return( same != 512 );
+}
+
 int main( int argc, char **argv )
 {
     static const BYTE   inq[6] = { 0x12, 0, 0, 0, 36, 0 }, cap[10] = { 0x25 };
@@ -311,7 +341,7 @@ int main( int argc, char **argv )
     }
     blocks = ((DWORD)a[0] << 24 | (DWORD)a[1] << 16 | (WORD)(a[2] << 8) | a[3]) + 1;
     printf( "ID %d: %lu blocks of %u\n", id, blocks, (WORD)(a[6] << 8) | a[7] );
-    if( ((WORD)(a[6] << 8) | a[7]) != 512 || blocks < 8192 ) {
+    if( ((WORD)(a[6] << 8) | a[7]) != 512 || blocks < 2048 ) {
         printf( "Not a disk this program can use.\n" );
         return( 2 );
     }
@@ -353,6 +383,7 @@ int main( int argc, char **argv )
                 ++bad;
             }
         }
+        if( !bad && !quick ) bad += short_write( id, lba );
         ticks = tf;
         speed( "write", (DWORD)n * BYTES );
     }

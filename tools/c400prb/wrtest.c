@@ -1,7 +1,10 @@
 /* WRTEST: write a pattern to a scratch disk through WNASPI32 and read it back (#61).
  * DESTRUCTIVE to the LBAs it names: only for a scratch disk, never one holding data.
  *
- *   WRTEST ha target lun first_lba
+ *   WRTEST ha target lun first_lba [over]
+ *
+ * over: a WRITE of two sectors with data for one. The drive asks for more than it is given; what
+ * the driver sends then must not end on the disk.
  *
  * Writes 1, 3 and 8 sectors (512, 1536 and 4096 bytes: whole 128-byte blocks), then a
  * 12-byte MODE SELECT header (a short write by PIO), reading each write back and comparing.
@@ -136,6 +139,28 @@ static void round_trip( int ha, int t, int lun, DWORD lba, int count, BYTE seed 
     if( bad || ws != 1 || rs != 1 ) ++fails;
 }
 
+static void over( int ha, int t, int lun, DWORD lba )
+{
+    BYTE     cdb[6];
+    SRB_EXEC s;
+    DWORD    i, tries, zero = 0, same = 0;
+    int      st;
+
+    round_trip( ha, t, lun, lba, 2, 0x66 );     /* wbuf: what both sectors hold now */
+    cdb[0] = 0x0A; cdb[1] = (BYTE)(lba >> 16); cdb[2] = (BYTE)(lba >> 8); cdb[3] = (BYTE)lba; cdb[4] = 2; cdb[5] = 0;
+    st = exec( ha, t, lun, cdb, 6, 0x10, wbuf, 512, &s );
+    say( "WRITE 2 sectors with data for 1: status %02X host %02X target %02X\r\n", st, s.HaStat, s.TargStat );
+    cdb[0] = 0x08;
+    for( tries = 1; tries <= 4; ++tries ) {     /* unit attention after a bus reset */
+        memset( rbuf, 0xA5, sizeof( rbuf ) );
+        st = exec( ha, t, lun, cdb, 6, 0x08, rbuf, 1024, &s );
+        if( st == 1 ) break;
+    }
+    for( i = 512; i < 1024; ++i ) { if( !rbuf[i] ) ++zero; if( rbuf[i] == wbuf[i] ) ++same; }
+    say( "read back: status %02X after %lu tries; second sector: %lu bytes kept, %lu zero\r\n", st, tries, same, zero );
+    if( st != 1 || same != 512 ) ++fails;
+}
+
 static void run( int argc, char **argv )
 {
     HINSTANCE dll = LoadLibraryA( "WNASPI32.DLL" );
@@ -153,6 +178,7 @@ static void run( int argc, char **argv )
     say( "WRTEST %d:%d:%d from LBA %lu\r\n", ha, t, lun, lba );
     cdb[0] = 0x08; cdb[1] = (BYTE)(lba >> 16); cdb[2] = (BYTE)(lba >> 8); cdb[3] = (BYTE)lba; cdb[4] = 12; cdb[5] = 0;
     if( exec( ha, t, lun, cdb, 6, 0x08, keep, sizeof( keep ), &s ) != 1 ) { say( "cannot save the sectors: stopping\r\n" ); return; }
+    if( argc > 5 ) over( ha, t, lun, lba );
     round_trip( ha, t, lun, lba, 1, 0x11 );
     round_trip( ha, t, lun, lba + 1, 3, 0x22 );
     round_trip( ha, t, lun, lba + 4, 8, 0x33 );

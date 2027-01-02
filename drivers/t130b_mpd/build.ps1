@@ -20,7 +20,7 @@ param(
     [int] $MaxKB = 64,
     # Send long disk requests in pieces of this many KB while the network is in use (0 off).
     [int] $Cut = 0,
-    # Test only: cut without waiting for network traffic, for a bed that has none.
+    # Cut without waiting for network traffic. The published T130X.MPD is built with this.
     [switch] $CutAlways,
     # Test only: cut on every target, for a bed that cannot put a disk and the network adapter on one ID.
     [switch] $CutAny,

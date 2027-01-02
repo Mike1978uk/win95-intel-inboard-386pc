@@ -820,6 +820,13 @@ static UCHAR run( DEVEXT *d, NEXUS *x, UCHAR atn )
         case PH_DATA_OUT:
             if( (phase == PH_DATA_IN) != in || x->done >= len ) {
                 /* More than asked for, or the wrong way: keep the bus moving and say so. */
+                if( phase == PH_DATA_OUT && d->type[srb->TargetId][srb->Lun] != 3 ) {
+                    /* Bytes made up here would end on a disk. A processor (3) has no medium, and a
+                     * reset would end its network READ. */
+                    hard_reset( d );
+                    srb->DataTransferLength = x->done;
+                    return( SRB_STATUS_DATA_OVERRUN );
+                }
                 memset( junk, 0, sizeof( junk ) );
                 pio( d, phase, junk, sizeof( junk ), us, atn, FALSE );
                 x->overrun = TRUE;
@@ -1764,6 +1771,9 @@ static BOOLEAN reset_bus( PVOID ext, ULONG path )
 {
     DEVEXT *d = ext;
     ULONG t, l;
+#ifdef T130_HOLD
+    BOOLEAN owed = d->held != NULL;     /* no request is asked for while the bus is held */
+#endif
 
     bus_reset( d );
     for( t = 0; t < 8; ++t ) for( l = 0; l < 8; ++l ) {
@@ -1779,6 +1789,9 @@ static BOOLEAN reset_bus( PVOID ext, ULONG path )
     d->reopen = FALSE;
 #endif
     ScsiPortCompleteRequest( d, (UCHAR)path, SP_UNTAGGED, SP_UNTAGGED, SRB_STATUS_BUS_RESET );
+#ifdef T130_HOLD
+    if( owed ) ScsiPortNotification( NextRequest, d, NULL );
+#endif
     return( TRUE );
 }
 

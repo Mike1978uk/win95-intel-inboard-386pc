@@ -1,9 +1,9 @@
 # SCSI drivers for the Trantor T130B card (`T130X.MPD`, `T130ASPI.SYS`)
 
-**Latest:** Windows driver **version 9**, 2026-12-31; DOS driver **version 4**, 2026-12-31 ([versions](#versions)).
+**Latest:** Windows driver **version 10**, 2027-01-02; DOS driver **version 5**, 2027-01-02 ([versions](#versions)).
 **Please update if you use an older DOS version:** it can, rarely, read a byte short and not say so ([details](../../docs/captures/2026-12-31_lost_byte/README.md)).
 
-**Status:** Shipped. Both run on a real T130B, in an IBM 5160 with an Intel Inboard 386/PC, where the Windows driver is in daily use.
+**Status:** Shipped. DOS version 5 has run in 86Box only, version 4 on the real card. Both run on a real T130B, in an IBM 5160 with an Intel Inboard 386/PC, where the Windows driver is in daily use.
 
 **Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/T130B.ZIP), or single files below.
 
@@ -82,16 +82,17 @@ Stay with Adaptec's Windows driver if you only have disks and it works for you: 
 
 | File | Size | md5 |
 |---|---|---|
-| `T130X.MPD` | 14,336 | `c5143a9987f9f1f17e0c547c95008d3a` |
+| `T130X.MPD` | 14,848 | `399ab3107ced77a6f01f334fb65683ab` |
 | `T130X.INF` | 1,351 | `cf28606dc1b670a81a4a0e2b99c029b3` |
-| `T130ASPI.SYS` | 4,016 | `8d6dc09201040f93ea948fc8895c9531` |
+| `T130ASPI.SYS` | 4,031 | `9ae5631a7d58d223ce49b488d4b8d67f` |
 | `ASPITST.COM` | 9,482 | `9ca1d8b25c5738fecc7d861971fc5772` |
 
 ## Versions
 
 | Windows driver, `T130X.MPD` | Size | md5 starts | What changed |
 |---|---|---|---|
-| **9, 2026-12-31 (latest)** | 14,336 | `c5143a99` | 32 bits at a time where the card allows it; a disk read that loses a byte is done again |
+| **10, 2027-01-02 (latest)** | 14,848 | `399ab310` | A write with too little data no longer spoils the next sector ([test](../../docs/captures/2027-01-02_short_write/README.md)); SCSI carries on after a bus reset during network use |
+| 9, 2026-12-31 | 14,336 | `c5143a99` | 32 bits at a time where the card allows it; a disk read that loses a byte is done again |
 | 8, 2026-12-31 | 13,312 | `b74328df` | Block transfers no longer stop early in standard 86Box; fewer card resets while writing |
 | 7, 2026-12-28 | 13,312 | `81ac0137` | Devices that open with a long SCSI message work |
 | 6, 2026-12-28 | 13,312 | `7dfab616` | Long disk requests give the network a turn |
@@ -103,7 +104,8 @@ Stay with Adaptec's Windows driver if you only have disks and it works for you: 
 
 | DOS driver, `T130ASPI.SYS` | Size | md5 starts | What changed |
 |---|---|---|---|
-| **4, 2026-12-31 (latest)** | 4,016 | `8d6dc092` | A disk read that loses a byte is done again; 32 bits at a time on a 386 or later: reads 445 to 581 KB/s, writes 434 to 559 |
+| **5, 2027-01-02 (latest)** | 4,031 | `9ae5631a` | A write with too little data no longer spoils the next sector ([test](../../docs/captures/2027-01-02_short_write/README.md)) |
+| 4, 2026-12-31 | 4,016 | `8d6dc092` | A disk read that loses a byte is done again; 32 bits at a time on a 386 or later: reads 445 to 581 KB/s, writes 434 to 559 |
 | 3, 2026-12-31 | 3,470 | `d8301ab9` | Works in standard 86Box; a drive that holds the bus after a reset is let go |
 | 2, 2026-12-28 | 3,396 | `ef773b4b` | Devices that open with a long SCSI message work |
 | 1, 2026-12-11 | 3,350 | `b166b203` | First version |

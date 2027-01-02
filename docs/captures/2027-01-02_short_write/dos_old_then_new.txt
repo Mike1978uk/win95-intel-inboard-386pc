@@ -1,0 +1,30 @@
+ID 0: type 5  86Box   86B_CD00        3.50
+ID 1: type 5  86Box   86B_CD01        3.50
+ID 2: type 5  86Box   86B_CD02        3.50
+ID 3: type 0  IOMEGA  ZIP 100         E.08
+ID 4: type 5  86Box   86B_CD03        3.50
+ID 5: type 3  Dayna   SCSI/Link       2.0f
+ID 6: type 0  86Box   86B_HD01        3.50
+ID 6: 4080 blocks of 512
+  read, normal                   841 KB/s
+  read, waiting for every byte   838 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 2 of 512 bytes kept
+  write                          729 KB/s
+FAIL
+ID 0: type 5  86Box   86B_CD00        3.50
+ID 1: type 5  86Box   86B_CD01        3.50
+ID 2: type 5  86Box   86B_CD02        3.50
+ID 3: type 0  IOMEGA  ZIP 100         E.08
+ID 4: type 5  86Box   86B_CD03        3.50
+ID 5: type 3  Dayna   SCSI/Link       2.0f
+ID 6: type 0  86Box   86B_HD01        3.50
+ID 6: 4080 blocks of 512
+  read, normal                   832 KB/s
+  read, waiting for every byte   834 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 512 of 512 bytes kept
+  write                          697 KB/s
+PASS

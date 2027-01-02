@@ -1734,7 +1734,14 @@ xe_d_pio:
   add   x_done, ax
   jmp   xe_phase
 xe_d_junk:
-  ; more than asked for, or the wrong way: keep the bus moving and say so
+  ; more than asked for, or the wrong way
+  cmp   bl, PH_DATA_OUT
+  jne   xe_d_in
+  call  bus_reset                   ; bytes made up here would end on the target's medium
+  mov   x_ha, HA_OVERRUN
+  jmp   xe_out
+xe_d_in:
+  ; keep the bus moving and say so
   push  cs
   pop   es
   mov   di, offset junk
