@@ -19,7 +19,7 @@ Found with [`SELWHO 33F`](../../../tools/selwho/selwho.c), which reads what a se
 
 ## Shown
 
-Waiting for it is slow: 2 blue screens in 31 restarts with a session left open. [`DRVNULL`](../../../tools/drvnull/DRVNULL.C) makes the same calls
+Waiting for it is slow: 2 blue screens in 29 restarts with a session left open, in 86Box. [`DRVNULL`](../../../tools/drvnull/DRVNULL.C) makes the same calls
 at once, on a second copy of the driver that was never switched on and so has no screen either.
 
 | Driver | Result |
@@ -33,5 +33,10 @@ The five entries (`thunks.asm`) answer 0 when there is no screen. Deleting an ob
 They moved to the driver's second code segment, because the first had 23 bytes left.
 
 [Bench in the bed](bench_bed.txt), 256 colours, against the published build: same pixels in all 36 tests, 0.996 times the speed.
+
+## On the 5160
+
+Installed as `M8X65.DRV`, commit `6a8d92c5` (start 849), then shut down and started again with it (850). [Bench](bench_5160.txt), 16-bit colour, two runs each against the published build: same pixels in all 36 tests,
+0.999 times the speed. A run straight after the start had two text tests at half speed; the two after it did not.
 
 `SetPalette` had the same fault and was fixed on its own in November (`84be69f1`). The other entries were not looked at then.

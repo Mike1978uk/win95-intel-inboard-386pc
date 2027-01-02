@@ -1,0 +1,415 @@
+== card_x64_2  driver m8x64.drv  800x600x16  2026-12-31 18:44  1000 ms
+caps  poly 0008  curve 0000  line 0023  raster ffffeeb9  text 2004
+setup dc at 247269 ms
+setup card at 247356 ms
+setup card2 at 247428 ms
+setup icon at 247476 ms
+setup large at 247537 ms
+setup saves at 247696 ms
+setup cursor at 247755 ms
+setup done at 247789 ms
+started 1/36 text_sys at 247806 ms
+text_sys             310.86 ops/s    3.217 ms/op  hash 5c44e885  #1  pad 0820  med 351.58
+started 2/36 text_same at 249842 ms
+text_same            258.72 ops/s    3.865 ms/op  hash 846b2085  #2  pad 0820  med 288.65
+started 3/36 text_gui at 251761 ms
+text_gui             300.39 ops/s    3.329 ms/op  hash f2d5f065  #3  pad 0820  med 300.39
+started 4/36 text_varied at 253961 ms
+text_varied          175.88 ops/s    5.686 ms/op  hash 19106b7d  #4  pad 0820  med 182.34
+started 5/36 fill_small at 255881 ms
+fill_small           387.50 ops/s    2.581 ms/op  hash 052547ac  #5  pad 0820  med 393.74
+started 6/36 fill_large at 257697 ms
+fill_large             9.14 ops/s  109.353 ms/op  hash 8f0cdec5  #6  pad 0820  med 9.14
+started 7/36 fill_hatch at 259836 ms
+fill_hatch            57.86 ops/s   17.282 ms/op  hash bf405585  #7  pad 0820  med 57.86
+started 8/36 fill_xor at 261763 ms
+fill_xor             131.06 ops/s    7.630 ms/op  hash 7ef975d5  #8  pad 0820  med 115.69
+started 9/36 dstinvert at 263462 ms
+dstinvert             33.25 ops/s   30.075 ms/op  hash 3e0edd6d  #9  pad 0820  med 33.25
+started 10/36 blit_small at 265275 ms
+blit_small           604.10 ops/s    1.655 ms/op  hash 0d2b3285  #10  pad 0820  med 601.21
+started 11/36 blit_large at 267037 ms
+blit_large            40.24 ops/s   24.849 ms/op  hash 0d2b3285  #11  pad 0820  med 40.24
+started 12/36 scroll at 268846 ms
+scroll                 8.51 ops/s  117.488 ms/op  hash 0d2b3285  #12  pad 0820  med 8.51
+started 13/36 bmp_icon at 271537 ms
+bmp_icon             300.86 ops/s    3.324 ms/op  hash 4fae39c1  #13  pad 0820  med 346.89
+started 14/36 bmp_card at 273515 ms
+bmp_card             112.81 ops/s    8.865 ms/op  hash 53854761  #14  pad 0820  med 112.81
+started 15/36 bmp_changing at 275383 ms
+bmp_changing         113.44 ops/s    8.816 ms/op  hash e6ea2244  #15  pad 0820  med 118.89
+started 16/36 bmp_large at 277415 ms
+bmp_large              6.17 ops/s  162.123 ms/op  hash 0d2b3285  #16  pad 0820  med 6.17
+started 17/36 dib_8bpp at 279503 ms
+dib_8bpp              20.90 ops/s   47.850 ms/op  hash fe7114a6  #17  pad 0820  med 20.90
+started 18/36 stretch_dib at 281649 ms
+stretch_dib           25.72 ops/s   38.880 ms/op  hash 606197f1  #18  pad 0820  med 25.72
+started 19/36 stretchblt at 283623 ms
+stretchblt            42.80 ops/s   23.366 ms/op  hash 417eb06d  #19  pad 0820  med 42.80
+started 20/36 mono_bmp at 285490 ms
+mono_bmp               9.19 ops/s  108.872 ms/op  hash 0d2b3285  #20  pad 0820  med 9.19
+started 21/36 draw_icon at 287743 ms
+draw_icon             77.93 ops/s   12.833 ms/op  hash b96a2bb7  #21  pad 0820  med 81.72
+started 22/36 scr_to_mem at 289665 ms
+scr_to_mem           265.80 ops/s    3.762 ms/op  hash 0d2b3285  #22  pad 0820  med 270.45
+started 23/36 mem_to_mem at 291478 ms
+mem_to_mem           273.38 ops/s    3.658 ms/op  hash 147d30f8  #23  pad 0820  med 319.58
+started 24/36 drag_frame at 293349 ms
+drag_frame            12.33 ops/s   81.075 ms/op  hash 0d2b3285  #24  pad 0820  med 12.33
+started 25/36 lines at 295876 ms
+lines                 94.65 ops/s   10.566 ms/op  hash 97b1a91e  #25  pad 0820  med 95.82
+started 26/36 lines_hv at 297964 ms
+lines_hv              46.80 ops/s   21.365 ms/op  hash 58130f52  #26  pad 0820  med 46.80
+started 27/36 lines_dash at 300048 ms
+lines_dash            84.90 ops/s   11.779 ms/op  hash 9e8f3fe3  #27  pad 0820  med 85.67
+started 28/36 rubber_band at 301916 ms
+rubber_band          156.89 ops/s    6.374 ms/op  hash 123749fd  #28  pad 0820  med 160.65
+started 29/36 setpixel at 303677 ms
+setpixel            1095.58 ops/s    0.913 ms/op  hash 43345591  #29  pad 0820  med 1097.37
+started 30/36 getpixel at 305487 ms
+getpixel            2272.53 ops/s    0.440 ms/op  hash 0d2b3285  #30  pad 0820  med 2323.50
+started 31/36 polygon at 307299 ms
+polygon               13.81 ops/s   72.400 ms/op  hash 401290c5  #31  pad 0820  med 13.81
+started 32/36 rectangle at 309661 ms
+rectangle            107.66 ops/s    9.288 ms/op  hash e1082ece  #32  pad 0820  med 107.06
+started 33/36 floodfill at 311474 ms
+floodfill              7.52 ops/s  132.962 ms/op  hash 86538cf5  #33  pad 0820  med 7.52
+started 34/36 cursor_move at 313617 ms
+cursor_move         1145.28 ops/s    0.873 ms/op  hash 0d2b3285  #34  pad 0820  med 1087.29
+started 35/36 ellipse at 315319 ms
+ellipse               20.57 ops/s   48.603 ms/op  hash b19fc76c  #35  pad 0820  med 20.57
+started 36/36 focus_rect at 317627 ms
+focus_rect           211.44 ops/s    4.729 ms/op  hash 14ad90a6  #36  pad 0820  med 210.19
+
+== card_x64_3  driver m8x64.drv  800x600x16  2026-12-31 18:46  1000 ms
+caps  poly 0008  curve 0000  line 0023  raster ffffeeb9  text 2004
+setup dc at 411915 ms
+setup card at 411915 ms
+setup card2 at 412168 ms
+setup icon at 412225 ms
+setup large at 412278 ms
+setup saves at 412827 ms
+setup cursor at 412885 ms
+setup done at 412885 ms
+started 1/36 text_sys at 412885 ms
+text_sys             276.27 ops/s    3.620 ms/op  hash 5c44e885  #1  pad 0820  med 348.95
+started 2/36 text_same at 414973 ms
+text_same            265.42 ops/s    3.768 ms/op  hash 846b2085  #2  pad 0820  med 299.19
+started 3/36 text_gui at 416903 ms
+text_gui             357.91 ops/s    2.794 ms/op  hash f2d5f065  #3  pad 0820  med 400.48
+started 4/36 text_varied at 418841 ms
+text_varied          168.32 ops/s    5.941 ms/op  hash 19106b7d  #4  pad 0820  med 176.88
+started 5/36 fill_small at 420689 ms
+fill_small           392.93 ops/s    2.545 ms/op  hash 052547ac  #5  pad 0820  med 391.32
+started 6/36 fill_large at 422498 ms
+fill_large             9.20 ops/s  108.722 ms/op  hash 8f0cdec5  #6  pad 0820  med 9.20
+started 7/36 fill_hatch at 424622 ms
+fill_hatch            58.94 ops/s   16.967 ms/op  hash bf405585  #7  pad 0820  med 58.94
+started 8/36 fill_xor at 426560 ms
+fill_xor             133.67 ops/s    7.481 ms/op  hash 7ef975d5  #8  pad 0820  med 114.46
+started 9/36 dstinvert at 428263 ms
+dstinvert             33.90 ops/s   29.499 ms/op  hash 3e0edd6d  #9  pad 0820  med 33.90
+started 10/36 blit_small at 430079 ms
+blit_small           604.87 ops/s    1.653 ms/op  hash 0d2b3285  #10  pad 0820  med 608.05
+started 11/36 blit_large at 431837 ms
+blit_large            40.14 ops/s   24.912 ms/op  hash 0d2b3285  #11  pad 0820  med 40.14
+started 12/36 scroll at 433647 ms
+scroll                 8.59 ops/s  116.349 ms/op  hash 0d2b3285  #12  pad 0820  med 8.59
+started 13/36 bmp_icon at 436339 ms
+bmp_icon             314.26 ops/s    3.182 ms/op  hash 4fae39c1  #13  pad 0820  med 376.08
+started 14/36 bmp_card at 438377 ms
+bmp_card             119.36 ops/s    8.378 ms/op  hash 53854761  #14  pad 0820  med 131.48
+started 15/36 bmp_changing at 440294 ms
+bmp_changing         114.16 ops/s    8.759 ms/op  hash e6ea2244  #15  pad 0820  med 119.27
+started 16/36 bmp_large at 442217 ms
+bmp_large              5.96 ops/s  167.896 ms/op  hash 0d2b3285  #16  pad 0820  med 5.96
+started 17/36 dib_8bpp at 444304 ms
+dib_8bpp              21.19 ops/s   47.203 ms/op  hash fe7114a6  #17  pad 0820  med 21.19
+started 18/36 stretch_dib at 446285 ms
+stretch_dib           27.50 ops/s   36.370 ms/op  hash 606197f1  #18  pad 0820  med 27.50
+started 19/36 stretchblt at 448303 ms
+stretchblt            43.30 ops/s   23.097 ms/op  hash 417eb06d  #19  pad 0820  med 43.30
+started 20/36 mono_bmp at 450237 ms
+mono_bmp               9.23 ops/s  108.342 ms/op  hash 0d2b3285  #20  pad 0820  med 9.23
+started 21/36 draw_icon at 452435 ms
+draw_icon             77.76 ops/s   12.860 ms/op  hash b96a2bb7  #21  pad 0820  med 77.76
+started 22/36 scr_to_mem at 454192 ms
+scr_to_mem           270.78 ops/s    3.693 ms/op  hash 0d2b3285  #22  pad 0820  med 274.57
+started 23/36 mem_to_mem at 455950 ms
+mem_to_mem           290.82 ops/s    3.439 ms/op  hash 147d30f8  #23  pad 0820  med 324.74
+started 24/36 drag_frame at 457821 ms
+drag_frame            13.16 ops/s   75.960 ms/op  hash 0d2b3285  #24  pad 0820  med 13.16
+started 25/36 lines at 460400 ms
+lines                 94.53 ops/s   10.579 ms/op  hash 97b1a91e  #25  pad 0820  med 96.64
+started 26/36 lines_hv at 462487 ms
+lines_hv              46.91 ops/s   21.316 ms/op  hash 58130f52  #26  pad 0820  med 46.91
+started 27/36 lines_dash at 464574 ms
+lines_dash            85.95 ops/s   11.635 ms/op  hash 9e8f3fe3  #27  pad 0820  med 88.81
+started 28/36 rubber_band at 466557 ms
+rubber_band          156.64 ops/s    6.384 ms/op  hash 123749fd  #28  pad 0820  med 159.39
+started 29/36 setpixel at 468312 ms
+setpixel            1045.50 ops/s    0.956 ms/op  hash 43345591  #29  pad 0820  med 1085.87
+started 30/36 getpixel at 470178 ms
+getpixel            2170.46 ops/s    0.461 ms/op  hash 0d2b3285  #30  pad 0820  med 2287.77
+started 31/36 polygon at 471881 ms
+polygon               13.98 ops/s   71.509 ms/op  hash 401290c5  #31  pad 0820  med 13.98
+started 32/36 rectangle at 474243 ms
+rectangle            108.29 ops/s    9.234 ms/op  hash e1082ece  #32  pad 0820  med 110.23
+started 33/36 floodfill at 476077 ms
+floodfill              7.69 ops/s  130.093 ms/op  hash 86538cf5  #33  pad 0820  med 7.69
+started 34/36 cursor_move at 478198 ms
+cursor_move         1239.32 ops/s    0.807 ms/op  hash 0d2b3285  #34  pad 0820  med 1279.46
+started 35/36 ellipse at 479904 ms
+ellipse               20.62 ops/s   48.486 ms/op  hash b19fc76c  #35  pad 0820  med 20.62
+started 36/36 focus_rect at 482153 ms
+focus_rect           213.83 ops/s    4.677 ms/op  hash 14ad90a6  #36  pad 0820  med 213.96
+
+== card_x651  driver m8x65.drv  800x600x16  2027-01-02 14:46  1000 ms
+caps  poly 0008  curve 0000  line 0023  raster ffffeeb9  text 2004
+setup dc at 169870 ms
+setup card at 169870 ms
+setup card2 at 170261 ms
+setup icon at 170294 ms
+setup large at 170352 ms
+setup saves at 170739 ms
+setup cursor at 170805 ms
+setup done at 170805 ms
+started 1/36 text_sys at 170913 ms
+text_sys             234.85 ops/s    4.258 ms/op  hash 5c44e885  #1  pad 0820  med 234.85
+started 2/36 text_same at 173104 ms
+text_same            162.72 ops/s    6.146 ms/op  hash 846b2085  #2  pad 0820  med 131.64
+started 3/36 text_gui at 175106 ms
+text_gui             347.93 ops/s    2.874 ms/op  hash f2d5f065  #3  pad 0820  med 389.39
+started 4/36 text_varied at 177001 ms
+text_varied          169.68 ops/s    5.893 ms/op  hash 19106b7d  #4  pad 0820  med 176.31
+started 5/36 fill_small at 178810 ms
+fill_small           392.48 ops/s    2.548 ms/op  hash 052547ac  #5  pad 0820  med 394.37
+started 6/36 fill_large at 180623 ms
+fill_large             9.11 ops/s  109.780 ms/op  hash 8f0cdec5  #6  pad 0820  med 9.11
+started 7/36 fill_hatch at 182764 ms
+fill_hatch            54.96 ops/s   18.196 ms/op  hash bf405585  #7  pad 0820  med 54.96
+started 8/36 fill_xor at 184632 ms
+fill_xor             131.77 ops/s    7.589 ms/op  hash 7ef975d5  #8  pad 0820  med 111.56
+started 9/36 dstinvert at 186428 ms
+dstinvert             33.63 ops/s   29.733 ms/op  hash 3e0edd6d  #9  pad 0820  med 33.63
+started 10/36 blit_small at 188261 ms
+blit_small           566.19 ops/s    1.766 ms/op  hash 0d2b3285  #10  pad 0820  med 556.01
+started 11/36 blit_large at 190016 ms
+blit_large            39.77 ops/s   25.143 ms/op  hash 0d2b3285  #11  pad 0820  med 39.77
+started 12/36 scroll at 191828 ms
+scroll                 8.50 ops/s  117.590 ms/op  hash 0d2b3285  #12  pad 0820  med 8.50
+started 13/36 bmp_icon at 194523 ms
+bmp_icon             291.57 ops/s    3.430 ms/op  hash 4fae39c1  #13  pad 0820  med 346.78
+started 14/36 bmp_card at 196448 ms
+bmp_card             114.48 ops/s    8.735 ms/op  hash 53854761  #14  pad 0820  med 114.48
+started 15/36 bmp_changing at 198368 ms
+bmp_changing         113.95 ops/s    8.776 ms/op  hash e6ea2244  #15  pad 0820  med 119.56
+started 16/36 bmp_large at 200291 ms
+bmp_large              6.04 ops/s  165.585 ms/op  hash 0d2b3285  #16  pad 0820  med 6.04
+started 17/36 dib_8bpp at 202488 ms
+dib_8bpp              20.77 ops/s   48.139 ms/op  hash fe7114a6  #17  pad 0820  med 20.77
+started 18/36 stretch_dib at 204408 ms
+stretch_dib           26.97 ops/s   37.073 ms/op  hash 606197f1  #18  pad 0820  med 26.97
+started 19/36 stretchblt at 206390 ms
+stretchblt            42.68 ops/s   23.428 ms/op  hash 417eb06d  #19  pad 0820  med 42.68
+started 20/36 mono_bmp at 208254 ms
+mono_bmp               9.35 ops/s  106.943 ms/op  hash 0d2b3285  #20  pad 0820  med 9.35
+started 21/36 draw_icon at 210454 ms
+draw_icon             78.56 ops/s   12.729 ms/op  hash b96a2bb7  #21  pad 0820  med 82.01
+started 22/36 scr_to_mem at 212324 ms
+scr_to_mem           264.87 ops/s    3.775 ms/op  hash 0d2b3285  #22  pad 0820  med 271.04
+started 23/36 mem_to_mem at 214022 ms
+mem_to_mem           285.00 ops/s    3.509 ms/op  hash 147d30f8  #23  pad 0820  med 317.78
+started 24/36 drag_frame at 215947 ms
+drag_frame            12.42 ops/s   80.545 ms/op  hash 0d2b3285  #24  pad 0820  med 12.42
+started 25/36 lines at 218475 ms
+lines                 94.63 ops/s   10.568 ms/op  hash 97b1a91e  #25  pad 0820  med 93.44
+started 26/36 lines_hv at 220564 ms
+lines_hv              46.83 ops/s   21.354 ms/op  hash 58130f52  #26  pad 0820  med 46.83
+started 27/36 lines_dash at 222646 ms
+lines_dash            83.00 ops/s   12.049 ms/op  hash 9e8f3fe3  #27  pad 0820  med 82.52
+started 28/36 rubber_band at 224515 ms
+rubber_band          157.47 ops/s    6.350 ms/op  hash 123749fd  #28  pad 0820  med 163.06
+started 29/36 setpixel at 226272 ms
+setpixel            1007.56 ops/s    0.993 ms/op  hash 43345591  #29  pad 0820  med 1011.13
+started 30/36 getpixel at 228085 ms
+getpixel            2341.35 ops/s    0.427 ms/op  hash 0d2b3285  #30  pad 0820  med 2338.13
+started 31/36 polygon at 229790 ms
+polygon               13.96 ops/s   71.647 ms/op  hash 401290c5  #31  pad 0820  med 13.96
+started 32/36 rectangle at 232150 ms
+rectangle            107.20 ops/s    9.329 ms/op  hash e1082ece  #32  pad 0820  med 108.40
+started 33/36 floodfill at 233963 ms
+floodfill              7.57 ops/s  132.150 ms/op  hash 86538cf5  #33  pad 0820  med 7.57
+started 34/36 cursor_move at 236108 ms
+cursor_move         1289.30 ops/s    0.776 ms/op  hash 0d2b3285  #34  pad 0820  med 1297.52
+started 35/36 ellipse at 237820 ms
+ellipse               20.83 ops/s   48.019 ms/op  hash b19fc76c  #35  pad 0820  med 20.83
+started 36/36 focus_rect at 240009 ms
+focus_rect           213.66 ops/s    4.680 ms/op  hash 14ad90a6  #36  pad 0820  med 214.05
+
+== card_x652  driver m8x65.drv  800x600x16  2027-01-02 14:48  1000 ms
+caps  poly 0008  curve 0000  line 0023  raster ffffeeb9  text 2004
+setup dc at 284238 ms
+setup card at 284294 ms
+setup card2 at 284579 ms
+setup icon at 284613 ms
+setup large at 284669 ms
+setup saves at 284831 ms
+setup cursor at 284889 ms
+setup done at 284889 ms
+started 1/36 text_sys at 284941 ms
+text_sys             278.95 ops/s    3.585 ms/op  hash 5c44e885  #1  pad 0820  med 350.36
+started 2/36 text_same at 286979 ms
+text_same            264.49 ops/s    3.781 ms/op  hash 846b2085  #2  pad 0820  med 296.17
+started 3/36 text_gui at 288841 ms
+text_gui             338.63 ops/s    2.953 ms/op  hash f2d5f065  #3  pad 0820  med 377.59
+started 4/36 text_varied at 290764 ms
+text_varied          174.26 ops/s    5.739 ms/op  hash 19106b7d  #4  pad 0820  med 181.80
+started 5/36 fill_small at 292647 ms
+fill_small           371.96 ops/s    2.688 ms/op  hash 052547ac  #5  pad 0820  med 380.81
+started 6/36 fill_large at 294445 ms
+fill_large             9.13 ops/s  109.565 ms/op  hash 8f0cdec5  #6  pad 0820  med 9.13
+started 7/36 fill_hatch at 296532 ms
+fill_hatch            55.88 ops/s   17.895 ms/op  hash bf405585  #7  pad 0820  med 55.88
+started 8/36 fill_xor at 298568 ms
+fill_xor             132.49 ops/s    7.548 ms/op  hash 7ef975d5  #8  pad 0820  med 114.15
+started 9/36 dstinvert at 300270 ms
+dstinvert             33.47 ops/s   29.882 ms/op  hash 3e0edd6d  #9  pad 0820  med 33.47
+started 10/36 blit_small at 302086 ms
+blit_small           607.77 ops/s    1.645 ms/op  hash 0d2b3285  #10  pad 0820  med 601.49
+started 11/36 blit_large at 303838 ms
+blit_large            39.76 ops/s   25.150 ms/op  hash 0d2b3285  #11  pad 0820  med 39.76
+started 12/36 scroll at 305665 ms
+scroll                 8.39 ops/s  119.162 ms/op  hash 0d2b3285  #12  pad 0820  med 8.39
+started 13/36 bmp_icon at 308453 ms
+bmp_icon             318.28 ops/s    3.142 ms/op  hash 4fae39c1  #13  pad 0820  med 376.50
+started 14/36 bmp_card at 310379 ms
+bmp_card             116.21 ops/s    8.605 ms/op  hash 53854761  #14  pad 0820  med 126.77
+started 15/36 bmp_changing at 312305 ms
+bmp_changing         112.70 ops/s    8.873 ms/op  hash e6ea2244  #15  pad 0820  med 118.68
+started 16/36 bmp_large at 314276 ms
+bmp_large              5.93 ops/s  168.604 ms/op  hash 0d2b3285  #16  pad 0820  med 5.93
+started 17/36 dib_8bpp at 316313 ms
+dib_8bpp              20.95 ops/s   47.727 ms/op  hash fe7114a6  #17  pad 0820  med 20.95
+started 18/36 stretch_dib at 318344 ms
+stretch_dib           27.22 ops/s   36.740 ms/op  hash 606197f1  #18  pad 0820  med 27.22
+started 19/36 stretchblt at 320373 ms
+stretchblt            42.74 ops/s   23.397 ms/op  hash 417eb06d  #19  pad 0820  med 42.74
+started 20/36 mono_bmp at 322241 ms
+mono_bmp               9.17 ops/s  109.028 ms/op  hash 0d2b3285  #20  pad 0820  med 9.17
+started 21/36 draw_icon at 324439 ms
+draw_icon             77.44 ops/s   12.913 ms/op  hash b96a2bb7  #21  pad 0820  med 82.11
+started 22/36 scr_to_mem at 326251 ms
+scr_to_mem           258.46 ops/s    3.869 ms/op  hash 0d2b3285  #22  pad 0820  med 264.36
+started 23/36 mem_to_mem at 328009 ms
+mem_to_mem           270.94 ops/s    3.691 ms/op  hash 147d30f8  #23  pad 0820  med 298.61
+started 24/36 drag_frame at 329877 ms
+drag_frame            12.95 ops/s   77.223 ms/op  hash 0d2b3285  #24  pad 0820  med 12.95
+started 25/36 lines at 332349 ms
+lines                 94.58 ops/s   10.573 ms/op  hash 97b1a91e  #25  pad 0820  med 96.38
+started 26/36 lines_hv at 334437 ms
+lines_hv              46.67 ops/s   21.427 ms/op  hash 58130f52  #26  pad 0820  med 46.67
+started 27/36 lines_dash at 336525 ms
+lines_dash            80.90 ops/s   12.361 ms/op  hash 9e8f3fe3  #27  pad 0820  med 79.72
+started 28/36 rubber_band at 338392 ms
+rubber_band          155.89 ops/s    6.415 ms/op  hash 123749fd  #28  pad 0820  med 157.10
+started 29/36 setpixel at 340150 ms
+setpixel            1093.42 ops/s    0.915 ms/op  hash 43345591  #29  pad 0820  med 1100.39
+started 30/36 getpixel at 342004 ms
+getpixel            2326.68 ops/s    0.430 ms/op  hash 0d2b3285  #30  pad 0820  med 2368.33
+started 31/36 polygon at 343724 ms
+polygon               13.98 ops/s   71.532 ms/op  hash 401290c5  #31  pad 0820  med 13.98
+started 32/36 rectangle at 346096 ms
+rectangle            107.84 ops/s    9.273 ms/op  hash e1082ece  #32  pad 0820  med 107.80
+started 33/36 floodfill at 347895 ms
+floodfill              7.69 ops/s  130.017 ms/op  hash 86538cf5  #33  pad 0820  med 7.69
+started 34/36 cursor_move at 350038 ms
+cursor_move         1287.83 ops/s    0.777 ms/op  hash 0d2b3285  #34  pad 0820  med 1306.30
+started 35/36 ellipse at 351799 ms
+ellipse               20.65 ops/s   48.437 ms/op  hash b19fc76c  #35  pad 0820  med 20.65
+started 36/36 focus_rect at 353993 ms
+focus_rect           215.32 ops/s    4.644 ms/op  hash 14ad90a6  #36  pad 0820  med 215.11
+
+== card_x653  driver m8x65.drv  800x600x16  2027-01-02 14:50  1000 ms
+caps  poly 0008  curve 0000  line 0023  raster ffffeeb9  text 2004
+setup dc at 360677 ms
+setup card at 360695 ms
+setup card2 at 360811 ms
+setup icon at 360860 ms
+setup large at 360985 ms
+setup saves at 361135 ms
+setup cursor at 361192 ms
+setup done at 361192 ms
+started 1/36 text_sys at 361192 ms
+text_sys             302.96 ops/s    3.301 ms/op  hash 5c44e885  #1  pad 0820  med 346.39
+started 2/36 text_same at 363335 ms
+text_same            253.40 ops/s    3.946 ms/op  hash 846b2085  #2  pad 0820  med 282.61
+started 3/36 text_gui at 365254 ms
+text_gui             336.65 ops/s    2.970 ms/op  hash f2d5f065  #3  pad 0820  med 377.20
+started 4/36 text_varied at 367122 ms
+text_varied          171.32 ops/s    5.837 ms/op  hash 19106b7d  #4  pad 0820  med 180.93
+started 5/36 fill_small at 368990 ms
+fill_small           394.08 ops/s    2.538 ms/op  hash 052547ac  #5  pad 0820  med 397.05
+started 6/36 fill_large at 370803 ms
+fill_large             9.09 ops/s  110.012 ms/op  hash 8f0cdec5  #6  pad 0820  med 9.09
+started 7/36 fill_hatch at 372945 ms
+fill_hatch            57.24 ops/s   17.472 ms/op  hash bf405585  #7  pad 0820  med 57.24
+started 8/36 fill_xor at 374872 ms
+fill_xor             130.96 ops/s    7.636 ms/op  hash 7ef975d5  #8  pad 0820  med 113.12
+started 9/36 dstinvert at 376571 ms
+dstinvert             33.32 ops/s   30.013 ms/op  hash 3e0edd6d  #9  pad 0820  med 33.32
+started 10/36 blit_small at 378384 ms
+blit_small           603.54 ops/s    1.657 ms/op  hash 0d2b3285  #10  pad 0820  med 612.47
+started 11/36 blit_large at 380141 ms
+blit_large            38.50 ops/s   25.975 ms/op  hash 0d2b3285  #11  pad 0820  med 38.50
+started 12/36 scroll at 381954 ms
+scroll                 8.61 ops/s  116.077 ms/op  hash 0d2b3285  #12  pad 0820  med 8.61
+started 13/36 bmp_icon at 384646 ms
+bmp_icon             306.75 ops/s    3.260 ms/op  hash 4fae39c1  #13  pad 0820  med 357.11
+started 14/36 bmp_card at 386571 ms
+bmp_card             116.20 ops/s    8.606 ms/op  hash 53854761  #14  pad 0820  med 124.98
+started 15/36 bmp_changing at 388437 ms
+bmp_changing         112.49 ops/s    8.890 ms/op  hash e6ea2244  #15  pad 0820  med 117.69
+started 16/36 bmp_large at 390417 ms
+bmp_large              5.61 ops/s  178.328 ms/op  hash 0d2b3285  #16  pad 0820  med 5.61
+started 17/36 dib_8bpp at 392560 ms
+dib_8bpp              21.21 ops/s   47.140 ms/op  hash fe7114a6  #17  pad 0820  med 21.21
+started 18/36 stretch_dib at 394537 ms
+stretch_dib           27.44 ops/s   36.445 ms/op  hash 606197f1  #18  pad 0820  med 27.44
+started 19/36 stretchblt at 396512 ms
+stretchblt            42.58 ops/s   23.488 ms/op  hash 417eb06d  #19  pad 0820  med 42.58
+started 20/36 mono_bmp at 398379 ms
+mono_bmp               9.23 ops/s  108.381 ms/op  hash 0d2b3285  #20  pad 0820  med 9.23
+started 21/36 draw_icon at 400577 ms
+draw_icon             78.51 ops/s   12.737 ms/op  hash b96a2bb7  #21  pad 0820  med 82.86
+started 22/36 scr_to_mem at 402337 ms
+scr_to_mem           252.47 ops/s    3.961 ms/op  hash 0d2b3285  #22  pad 0820  med 260.49
+started 23/36 mem_to_mem at 404038 ms
+mem_to_mem           283.31 ops/s    3.530 ms/op  hash 147d30f8  #23  pad 0820  med 322.74
+started 24/36 drag_frame at 405910 ms
+drag_frame            12.92 ops/s   77.393 ms/op  hash 0d2b3285  #24  pad 0820  med 12.92
+started 25/36 lines at 408432 ms
+lines                 93.54 ops/s   10.691 ms/op  hash 97b1a91e  #25  pad 0820  med 92.52
+started 26/36 lines_hv at 410520 ms
+lines_hv              47.32 ops/s   21.134 ms/op  hash 58130f52  #26  pad 0820  med 47.32
+started 27/36 lines_dash at 412607 ms
+lines_dash            82.76 ops/s   12.083 ms/op  hash 9e8f3fe3  #27  pad 0820  med 81.53
+started 28/36 rubber_band at 414482 ms
+rubber_band          154.31 ops/s    6.480 ms/op  hash 123749fd  #28  pad 0820  med 158.66
+started 29/36 setpixel at 416234 ms
+setpixel            1052.75 ops/s    0.950 ms/op  hash 43345591  #29  pad 0820  med 1077.45
+started 30/36 getpixel at 418101 ms
+getpixel            2288.51 ops/s    0.437 ms/op  hash 0d2b3285  #30  pad 0820  med 2350.97
+started 31/36 polygon at 419807 ms
+polygon               13.81 ops/s   72.413 ms/op  hash 401290c5  #31  pad 0820  med 13.81
+started 32/36 rectangle at 422221 ms
+rectangle            108.51 ops/s    9.216 ms/op  hash e1082ece  #32  pad 0820  med 106.65
+started 33/36 floodfill at 424036 ms
+floodfill              7.58 ops/s  131.869 ms/op  hash 86538cf5  #33  pad 0820  med 7.58
+started 34/36 cursor_move at 426289 ms
+cursor_move         1280.61 ops/s    0.781 ms/op  hash 0d2b3285  #34  pad 0820  med 1303.45
+started 35/36 ellipse at 427991 ms
+ellipse               20.65 ops/s   48.431 ms/op  hash b19fc76c  #35  pad 0820  med 20.65
+started 36/36 focus_rect at 430241 ms
+focus_rect           209.56 ops/s    4.772 ms/op  hash 14ad90a6  #36  pad 0820  med 210.83
+

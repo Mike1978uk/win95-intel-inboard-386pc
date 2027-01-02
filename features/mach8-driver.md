@@ -2,9 +2,9 @@
 
 The project's own Windows 95 display driver (`M8DISP.DRV`) for the ATI Graphics Ultra, an 8514/A-style accelerator card of 1991-92 vintage. It draws with the card's hardware engine, sends only what changed across the 8-bit bus, and adds 16-bit colour (a dithered stand-in, see below), DirectDraw and Direct3D; the dist README says ATI's own driver has no DirectDraw or Direct3D HAL.
 
-Last checked against the work: 2027-01-01
+Last checked against the work: 2027-01-02
 
-**Status:** Preview. The files in `dist/mach8/` are the exact ones running on the real 5160 (`M8DISP.DRV` and `M8DD32.DLL` since 2026-12-31, `M8FINE` since 2026-12-20). Read "Not done yet" first.
+**Status:** Preview. The files in `dist/mach8/` are the exact ones running on the real 5160 (`M8DISP.DRV` since 2027-01-02, `M8DD32.DLL` since 2026-12-31, `M8FINE` since 2026-12-20). Read "Not done yet" first.
 
 ## Download and install
 
@@ -54,7 +54,7 @@ All on the real 5160 unless stated.
 | Speed against ATI's driver (`ATIM8.DRV`), 35 drawing tests, same card and boot setup, 2026-10-20/21 | 1.045 times ATI overall; pixels identical to ATI's in all 35 | [run table](../docs/captures/2026-10-21_card/README.md) (`card_dash2`), [worklist entry](../docs/worklist_done.md) |
 | 2026-12-03 build against the one before it, 36 tests | Pixels identical in all 36; 0.975 times the speed (five tests faster, four slower, one at 0.29) | [bench](../docs/captures/2026-12-03_x52_card/bench_vs_x45i.txt), [dist README](../dist/mach8/README.md) |
 | First 2026-12-31 build (`M8X61`) against `M8X59` | Pixels identical in every test; 0.96 times the speed, polygons and ellipses at half as they now reach the screen | [figures](../docs/captures/2026-12-31_mach8_selectors/bench_5160.txt) |
-| The published build (`M8X64`) against `M8X61`, 16-bit colour | Same pictures in all 36 tests; polygons 1.8 times, ellipses 2.2 times, flood fill 5 times as fast | [record](../docs/captures/2026-12-31_mach8_spans/README.md) |
+| The build before the published one (`M8X64`) against `M8X61`, 16-bit colour | Same pictures in all 36 tests; polygons 1.8 times, ellipses 2.2 times, flood fill 5 times as fast | [record](../docs/captures/2026-12-31_mach8_spans/README.md) |
 | Redraw after a fill on the fine-dithered desktop (200x120) | 7,680 pixels sent, was about 26,880 | [dist README](../dist/mach8/README.md) |
 | Painted background against a wallpaper bitmap | A few KB of driver code and data instead of about 2.3 MB of memory | [dist README](../dist/mach8/README.md) |
 
@@ -76,6 +76,7 @@ The 1.045x figure predates 16-bit colour and DirectX; the current build has not 
 
 From the [dist README](../dist/mach8/README.md), "Known problems":
 
+- Fixed 2027-01-02: a blue screen (`0D at 033F:...`) now and then while Windows shuts down or restarts ([record](../docs/captures/2027-01-02_mach8_after_disable/README.md)).
 - Fixed 2026-12-31: the blue screen (`0E at 0137:BFF9A07C`) after a full-screen program changed the colour depth ([record](../docs/captures/2026-12-31_mach8_selectors/README.md)).
 - Programs that draw their own pixels through DirectDraw Lock run at a few frames a second on an 8-bit bus.
 - Tested on one machine (the 5160 with a 486 Blue Lightning at 83 MHz, 5 MB) and in 86Box. Not tried on any other PC, and the 8514/ULTRA add-on has not been tried.

@@ -5,6 +5,7 @@ draws on the card's engine, sends far less over the 8-bit bus, and adds DirectDr
 
 **Made by:** Ours, built on the vmdisp9x driver frame (MIT licence).
 **Status:** Preview. These are the exact files running on the project's 5160. Read "Known problems" first.
+**Latest:** version 10, 2027-01-02. It ends a blue screen on shutting down or restarting. [Which version have I got?](#versions)
 
 A Windows 95 display driver for the **ATI Graphics Ultra (Mach8, 38800)**, written for an IBM 5160 with an
 Intel Inboard 386/PC, where every byte crosses an 8-bit ISA bus. It draws with the Mach8's 8514/A engine
@@ -45,7 +46,7 @@ Notes:
 
 | File | What it is | MD5 |
 |---|---|---|
-| `M8DISP.DRV` | the display driver (16-bit); the 5160 runs this file as `M8X64.DRV` | `EE30221E7C67D7670065EC97E8DE2940` |
+| `M8DISP.DRV` | the display driver (16-bit); the 5160 runs this file as `M8X65.DRV` | `470EC52FD3AE58E208082338290D4615` |
 | `M8DD32.DLL` | DirectDraw / Direct3D HAL (32-bit), loaded by the driver | `1A05656E504147E820AD7A6A5D8106C0` |
 | `M8FINE.EXE` | optional, 16-bit colour: resends still screen areas with a finer dither, only while nothing else runs | `1BE1269564B028114728C7E9232BB2E8` |
 | `M8FINE.VXD` | goes with `M8FINE.EXE`: the driver wakes it through this, so it does not ask on a timer | `A7A5BED7FF62C0CA9A34244798CD0F9B` |
@@ -54,7 +55,8 @@ Notes:
 | `ATIM8.REG` | puts ATI's driver back | |
 | `M8D3D.INI` | optional settings for DirectX programs; a template with the defaults, the card's own file is shorter (see below) | `712AC560AE93A9C00521E69955A3943A` |
 
-Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). Both files on the 5160 since 2026-12-31. New in 16-bit colour: polygons 1.8x,
+Built from `drivers/mach8_display/src` (`build.ps1`, Open Watcom). `M8DISP.DRV` is on the 5160 since 2027-01-02: it ends the blue screen when
+Windows shuts down or restarts ([record](../../docs/captures/2027-01-02_mach8_after_disable/README.md)). Since 2026-12-31, in 16-bit colour: polygons 1.8x,
 ellipses 2.2x and flood fill 5x as fast, with the same pictures ([record](../../docs/captures/2026-12-31_mach8_spans/README.md)).
 The build before it ended the blue screen after a change of colour depth ([record](../../docs/captures/2026-12-31_mach8_selectors/README.md)).
 
@@ -125,12 +127,28 @@ four slower, `mem_to_mem` 0.29 (its known slow mode), the rest 0.93 to 1.28
 Earlier build, `1bf7109` against `4e3b64f` (2026-12-01): pixels identical in all 36, 1.039 times the speed.
 ## Known problems
 
+- Fixed 2027-01-02: now and then a blue screen (`fatal exception 0D at 033F:000004F8`, `:00000783` or `:000007EA`) while Windows shuts down or
+  restarts, most often after a DOS program was ended by force ([record](../../docs/captures/2027-01-02_mach8_after_disable/README.md)).
 - Fixed 2026-12-31: a blue screen (`fatal exception 0E at 0137:BFF9A07C`) when the next program started after a
   full-screen one had changed the colour depth. Update if your `M8DISP.DRV` is older. One 2026-11-15 case in 86Box, without a change of depth, is not explained.
 - Programs that draw their own pixels through Lock (the DirectX SDK's flip2d, for example) run at a few
   frames a second on an 8-bit bus.
 - Tested on one machine: IBM 5160, Inboard 386/PC with a 486 Blue Lightning at 83 MHz, 5 MB, and in 86Box.
   Not tried on any other PC or card.
+
+## Versions
+
+`M8DISP.DRV` has no number in the file yet: tell versions apart by size or MD5.
+
+| Version | Date | Size | MD5 | What changed | Tested on |
+|---|---|---|---|---|---|
+| 10 | 2027-01-02 | 94,304 | `470EC52F` | No blue screen on shutting down or restarting | The 5160, 86Box |
+| 9 | 2026-12-31 | 94,208 | `EE30221E` | Polygons, ellipses and flood fill faster in 16-bit colour | The 5160 |
+| 8 | 2026-12-31 | 93,664 | `7CA460F7` | No blue screen after a change of colour depth | The 5160 |
+| 4 to 7 | 2026-12-20 | 93,008 to 93,648 | `3CD4C3D7`, `449D6A5B`, `96E0CB04`, `2F9A2512` | `M8FINE` woken by the driver; polygons reach the screen | 86Box only |
+| 3 | 2026-12-05 | 92,896 | `C48B30DA` | The build of 2026-12-03 | The 5160 |
+| 2 | 2026-12-01 | 90,112 | `1ADFE015` | Painted background | The 5160 |
+| 1 | 2026-11-17, 11-22 | 72,608, 78,496 | `3BE3D088`, `022233E2` | First releases | The 5160 |
 
 ## For the project
 
