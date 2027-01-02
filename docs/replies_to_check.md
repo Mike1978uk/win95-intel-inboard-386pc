@@ -5,7 +5,7 @@ At the start of each session: run the numbers first; if a count has moved, or it
 | Where | Who or what | Last looked |
 |---|---|---|
 | [VOGONS, Inboard thread](https://www.vogons.org/viewtopic.php?t=112093&start=100) | Vortex286: our answer of 01-01 (reply 124) is the last | 2027-01-02 |
-| [VOGONS, Rancho, Longshine and Corel drivers](https://www.vogons.org/viewtopic.php?t=113614) | maxtherabbit (12-31) has a ROMless 16-bit card with a similar NCR chip: [reply drafted](draft_vogons_maxtherabbit_2027_01_02.md), not posted | 2027-01-02 |
+| [VOGONS, Rancho, Longshine and Corel drivers](https://www.vogons.org/viewtopic.php?t=113614) | maxtherabbit (12-31) has a ROMless 16-bit card with a similar NCR chip: [asked which card and chip, 01-02](https://www.vogons.org/viewtopic.php?p=1466034#p1466034) | 2027-01-02 |
 | [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard; Vortex286 asked for one 3Plus run with version 2 ([our reply](https://www.vogons.org/viewtopic.php?p=1466026#p1466026), in the Inboard thread) | 2027-01-02 |
 | [VOGONS, TMC-8xx and ST01 drivers](https://www.vogons.org/viewtopic.php?t=113592) | testers | 2027-01-02 |
 | [VOGONS, XT-IDE driver](https://www.vogons.org/viewtopic.php?t=113620) | anyone with a real XT-IDE card | 2027-01-02 |

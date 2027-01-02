@@ -19,7 +19,7 @@
 - Plan check before risky builds; handovers under 250 words.
 
 **Waiting on the owner**
-- Approve the [reply to maxtherabbit](draft_vogons_maxtherabbit_2027_01_02.md).
+- Sort the 62 current items first (do, drop, only if asked)? Suggested 01-02; bring a suggestion for each.
 - Edit the first post of the [WD33C93 thread](https://www.vogons.org/viewtopic.php?t=113611)? It still says "not on a real card".
 - Read the [lost-byte report](draft_bluescsi_lost_byte_2026_12_31.md) and the [retro](retrospective_2026_12_31b.md).
 - May `86box_noatn/` be removed?
