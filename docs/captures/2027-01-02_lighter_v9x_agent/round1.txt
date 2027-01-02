@@ -1,0 +1,69 @@
+== trial_tb1
+19:49:58 start ping: yes base-0210
+19:50:32 sleep 60 (limit 3): host exit 32 after 13.9 s, timed out True, agent ms 8270, pid 4294706505
+19:50:37 list (limit 20): host exit 0 after 1.0 s, timed out False, agent ms 385, pid 4294706053
+19:50:37 hidden sessions 1
+19:50:38 quit FFFC0445 (limit 20): host exit 0 after 0.7 s, timed out False, agent ms 482, pid 4294728629
+19:50:40 after quit ping: yes base-0210
+19:51:06 shell VER (limit 10): host exit 20 after 25.7 s, timed out , agent ms , out ''
+19:51:07 after hang ping: yes base-0210
+19:51:16 list (limit 20): host exit 0 after 0.9 s, timed out False, agent ms 595, pid 4294728933
+19:51:41 shell VER (limit 10): host exit 20 after 25.3 s, timed out , agent ms , out ''
+19:51:41 second hang ping: yes base-0210
+19:51:42 restart asked: exit 41 
+19:51:49 bed closed
+== trial_tb2
+19:49:59 start ping: yes base-0210
+19:50:36 sleep 60 (limit 3): host exit 32 after 16.9 s, timed out True, agent ms 10841, pid 4294705691
+19:50:41 list (limit 20): host exit 0 after 1.2 s, timed out False, agent ms 622, pid 4294727811
+19:50:41 hidden sessions 1
+19:50:42 quit FFFC04B3 (limit 20): host exit 0 after 0.9 s, timed out False, agent ms 426, pid 4294712675
+19:50:44 after quit ping: yes base-0210
+19:51:20 shell VER (limit 10): host exit 20 after 35.3 s, timed out , agent ms , out ''
+19:51:20 after hang ping: yes base-0210
+19:51:30 list (limit 20): host exit 0 after 1.6 s, timed out False, agent ms 1255, pid 4294728935
+19:51:55 shell VER (limit 10): host exit 20 after 25.7 s, timed out , agent ms , out ''
+19:51:56 second hang ping: yes base-0210
+19:51:57 restart asked: exit 41 
+19:52:03 bed closed
+== trial_tf1
+19:50:03 start ping: yes lighter-TEST
+19:50:43 shell VER (limit 40): host exit 0 after 20.4 s, timed out False, agent ms 13589, out 'Windows 95. [Version 4.00.950]'
+19:50:52 shell ECHO ~ (limit 8): host exit 32 after 8.9 s, timed out True, agent ms 8011, out ''
+19:50:52 after ping: yes lighter-TEST
+19:50:57 shell VER (limit 40): host exit 0 after 4.7 s, timed out False, agent ms 4684, out 'Windows 95. [Version 4.00.950]'
+19:51:26 shell ECHO ~ (limit 60): host exit 0 after 29.1 s, timed out False, agent ms 28820, out '~'
+19:51:50 shell VER (limit 40): host exit 0 after 3.8 s, timed out False, agent ms 3735, out 'Windows 95. [Version 4.00.950]'
+19:51:50 list (limit 20): host exit 0 after 0.6 s, timed out False, agent ms 401, pid 4294715499
+19:51:50 
+19:51:53 bed closed
+== trial_tl1
+19:49:58 start ping: yes lighter-3
+19:50:32 sleep 60 (limit 3): host exit 32 after 14.0 s, timed out True, agent ms 8111, pid 4294705923
+19:50:37 list (limit 20): host exit 0 after 1.2 s, timed out False, agent ms 603, pid 4294712383
+19:50:37 hidden sessions 1
+19:50:38 quit FFFC1617 (limit 20): host exit 0 after 1.0 s, timed out False, agent ms 575, pid 4294706727
+19:50:40 after quit ping: yes lighter-3
+19:50:51 shell VER (limit 10): host exit 32 after 10.7 s, timed out True, agent ms 10051, out ''
+19:50:51 after hang ping: yes lighter-3
+19:51:01 list (limit 20): host exit 0 after 1.3 s, timed out False, agent ms 656, pid 4294756551
+19:51:11 shell VER (limit 10): host exit 32 after 10.5 s, timed out True, agent ms 10053, out ''
+19:51:11 second hang ping: yes lighter-3
+19:51:18 restart asked: exit 42 
+19:51:24 bed closed
+== trial_tl2
+19:49:58 start ping: yes lighter-3
+19:50:39 sleep 60 (limit 3): host exit 32 after 20.5 s, timed out True, agent ms 10052, pid 4294706019
+19:50:44 list (limit 20): host exit 0 after 1.6 s, timed out False, agent ms 955, pid 4294710179
+19:50:44 hidden sessions 1
+19:50:45 quit FFFC16CF (limit 20): host exit 0 after 1.1 s, timed out False, agent ms 384, pid 4294710179
+19:50:48 after quit ping: yes lighter-3
+19:50:59 shell VER (limit 10): host exit 32 after 10.5 s, timed out True, agent ms 10025, out ''
+19:50:59 after hang ping: yes lighter-3
+19:51:08 list (limit 20): host exit 0 after 1.1 s, timed out False, agent ms 720, pid 4294756375
+19:51:19 shell VER (limit 10): host exit 32 after 10.8 s, timed out True, agent ms 10053, out ''
+19:51:20 second hang ping: yes lighter-3
+19:51:25 restart asked: exit 42 
+19:51:32 bed closed
+
+[exited with code 0]

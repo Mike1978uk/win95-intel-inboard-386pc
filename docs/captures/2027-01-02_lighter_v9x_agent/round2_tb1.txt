@@ -1,0 +1,9 @@
+19:54:41 start ping: yes base-0210
+19:55:15 sleep 60 (limit 3): host exit 32 after 14.4 s, timed out True, agent ms 4451, pid 4294706343
+19:55:26 sleep 60 (limit 1): host exit 32 after 6.8 s, timed out True, agent ms 4049, pid 4294728007
+19:55:32 list (limit 20): host exit 0 after 1.1 s, timed out False, agent ms 731, pid 4294712151
+19:55:32 hidden sessions 1
+19:56:08 quit FFFC0CC3 (limit 20): host exit 20 after 35.4 s, timed out , agent ms , pid 
+19:56:47 after quit ping: NO ANSWER
+19:57:02  
+19:57:03 bed closed

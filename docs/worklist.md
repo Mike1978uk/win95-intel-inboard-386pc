@@ -27,7 +27,7 @@ The `### Later` items come after these, unless a stage needs one.
 
 ## Do first
 
-- [ ] **A lighter V9x Remote Agent (owner, 01-02)** *local* - idle cost measured 01-02: none. Left: 513 KB of its 627 KB file is empty buffers, each command opens the log on disk twice, and a DOS program whose start hangs is never timed out. One at a time; offer to Michael Dale. -> docs/captures/2027-01-02_spare_dos_session/README.md
+- [ ] **A lighter V9x Remote Agent (owner, 01-02)** *local* - built and tried in 86Box 01-02: 112 KB instead of 625, one log open per line, a time limit for hung starts. Left: try it on the 5160 with the owner there, then the pull request (owner approves the text). -> docs/captures/2027-01-02_lighter_v9x_agent/README.md
 - [ ] **#50 Dock sound breaks up when disk and network are busy** - find out why the disk wins. Then: Wi-Fi with dock sound, `DOCKWAV.COM` from DOS, and the 22 KB/s cap. -> docs/bluescsi_what_runs_together.md, docs/dock_sound_plan.md
 - [ ] **A skill for the next driver** *local* - the side by side check is done; write down what every new driver must have, so the next one starts with it. -> docs/published_drivers_side_by_side_2027_01_02.md, docs/retrospective_2026_12_31.md
 

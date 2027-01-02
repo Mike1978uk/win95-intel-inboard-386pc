@@ -1,0 +1,16 @@
+19:54:39 start ping: yes base-0210
+19:55:17 sleep 60 (limit 3): host exit 32 after 17.7 s, timed out True, agent ms 10632, pid 4294706407
+19:55:26 sleep 60 (limit 1): host exit 32 after 5.1 s, timed out True, agent ms 4471, pid 4294706703
+19:55:32 list (limit 20): host exit 0 after 0.6 s, timed out False, agent ms 446, pid 4294712443
+19:55:32 hidden sessions 2
+19:55:32 quit FFFC0967 (limit 20): host exit 0 after 0.4 s, timed out False, agent ms 321, pid 4294712347
+19:55:33 quit FFFC071F (limit 20): host exit 0 after 0.8 s, timed out False, agent ms 570, pid 4294712587
+19:55:35 after quit ping: yes base-0210
+19:56:01 shell VER (limit 10): host exit 20 after 25.4 s, timed out , agent ms , out ''
+19:56:01 after hang ping: yes base-0210
+19:56:11 list (limit 20): host exit 0 after 1.4 s, timed out False, agent ms 711, pid 4294754371
+19:56:36 shell VER (limit 10): host exit 20 after 25.3 s, timed out , agent ms , out ''
+19:56:36 second hang ping: yes base-0210
+19:56:37 restart asked: exit 41 
+19:56:44 AGENT.INI 2148, AGENT.LOG 251574, AGENT.OLD 262174
+19:56:45 bed closed

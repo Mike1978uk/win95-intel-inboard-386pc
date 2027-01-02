@@ -1,0 +1,16 @@
+19:54:39 start ping: yes lighter-3
+19:55:17 sleep 60 (limit 3): host exit 32 after 17.4 s, timed out True, agent ms 10397, pid 4294705213
+19:55:26 sleep 60 (limit 1): host exit 32 after 4.8 s, timed out True, agent ms 4098, pid 4294712785
+19:55:31 list (limit 20): host exit 0 after 0.6 s, timed out False, agent ms 444, pid 4294728257
+19:55:31 hidden sessions 2
+19:55:32 quit FFFC29B1 (limit 20): host exit 0 after 0.5 s, timed out False, agent ms 416, pid 4294728257
+19:55:32 quit FFFC1699 (limit 20): host exit 0 after 0.8 s, timed out False, agent ms 700, pid 4294728257
+19:55:35 after quit ping: yes lighter-3
+19:55:45 shell VER (limit 10): host exit 32 after 10.6 s, timed out True, agent ms 10056, out ''
+19:55:46 after hang ping: yes lighter-3
+19:55:55 list (limit 20): host exit 0 after 1.5 s, timed out False, agent ms 779, pid 4294760981
+19:56:06 shell VER (limit 10): host exit 32 after 10.6 s, timed out True, agent ms 10000, out ''
+19:56:06 second hang ping: yes lighter-3
+19:58:57 restart asked: exit 42 
+19:58:59 AGENT.INI 2148, AGENT.LOG 23724, AGENT.OLD 262170
+19:58:59 bed closed

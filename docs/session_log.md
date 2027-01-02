@@ -17,6 +17,7 @@ Open items: 48 at the start, 48 at the end.
 - A version number in the five Windows disk drivers ([how](captures/2027-01-02_driver_versions/README.md)); `T130X` 11 and `XTIDEMP` 10 run on the 5160.
 - [`TICKTEST`](../dist/ticktest/README.md), a test for a driver and a card's BIOS at once.
 - The five ZIPs replaced: `T130B` and `N53C400` at 2 downloads, `TMC850`, `WD33C93` and `XTIDE` at 1.
+- A lighter V9x agent, 86Box only so far: 112 KB instead of 625, and a hung DOS start now times out ([tests](captures/2027-01-02_lighter_v9x_agent/README.md)).
 - maniek86 told of two faults in the M8SBC-486 disk BIOS ([post](https://github.com/maniekx86/M8SBC-486/discussions/4)).
 
 **Corrected:** the 3Plus fault was not a drive that ignores ATN. Vortex286 has a BlueSCSI, and `EnableSCSI2=0` makes even version 1 work; he then found `PhaseChangeDelay=27` is enough, and faster

@@ -2,14 +2,14 @@
 
 Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches and writes up; no Fable unless the owner says so.
 
-**First:** replies ([list](replies_to_check.md)): Vortex286 (3Plus works with `PhaseChangeDelay=27` or more; answer to his reply 128), maniek86 (discussion 4).
+**First:** replies ([list](replies_to_check.md)): Vortex286 (asked whether the 3Plus BIOS finds the BlueSCSI with no `PhaseChangeDelay`), maniek86 (discussion 4).
 
 **State**
 
 - 5160: `T130X` 11, `XTIDEMP` 10, `T130ASPI` 6, boot 855, both disks tested. Back: `T130X.OLD`, `XTIDEMP.BAK` in `C:\WINDOWS\TEMP`; the guards are disarmed.
 - Published: four DOS SCSI drivers, version numbers in five Windows drivers, `TICKTEST`, all five ZIPs.
 
-**Next:** a lighter V9x agent, or #50 dock sound while disk and network are busy. Both are under "Do first".
+**Next:** the lighter V9x agent on the 5160, owner there (branch `lighter-agent` in `V9x-lighter`, [results](captures/2027-01-02_lighter_v9x_agent/README.md)); then its pull request, draft waits for the owner. Or #50 dock sound.
 
 **Traps**
 

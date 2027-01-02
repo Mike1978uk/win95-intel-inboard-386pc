@@ -1,0 +1,10 @@
+19:54:40 start ping: yes lighter-3
+19:55:17 sleep 60 (limit 3): host exit 32 after 17.5 s, timed out True, agent ms 11157, pid 4294706025
+19:55:26 sleep 60 (limit 1): host exit 32 after 5.3 s, timed out True, agent ms 4702, pid 4294712093
+19:55:32 list (limit 20): host exit 0 after 0.5 s, timed out False, agent ms 369, pid 4294963365
+19:55:32 hidden sessions 2
+19:55:32 quit FFFC1A45 (limit 20): host exit 0 after 0.5 s, timed out False, agent ms 399, pid 4294712349
+19:56:10 quit FFFC045D (limit 20): host exit 20 after 37.5 s, timed out , agent ms , pid 
+19:56:38 after quit ping: NO ANSWER
+19:56:41  
+19:56:41 bed closed
