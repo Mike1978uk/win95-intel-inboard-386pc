@@ -17,8 +17,8 @@ use ASPI.
 
 **Download:** [everything in one zip](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/WD33C93.ZIP), or single files below.
 
-**BlueSCSI on a 3Plus:** set `EnableSCSI2=0` under `[SCSI]` in `bluescsi.ini`. Without it neither the card's BIOS nor our driver finds the drive
-([results](../../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)).
+**BlueSCSI on a 3Plus:** put `PhaseChangeDelay=30` under `[SCSI]` in `bluescsi.ini`, or our driver does not find the drive. On the one card tried, 27 was the lowest value that worked;
+if yours still fails, go up by 5 or 10, as [BlueSCSI advises for these chips](https://github.com/BlueSCSI/BlueSCSI-v2/wiki/Compatibility). `EnableSCSI2=0` works too, but is slower. The WDATXT-FASST did not need it. [Vortex286's tests](../../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)
 
 **Another card?** [Trantor T130B](../t130b/README.md) · [Rancho RT1000B, Longshine LCS-6821N, Corel LS2000](../n53c400/README.md) · [Future Domain TMC-840 to 881, Seagate ST01/ST02](../tmc850_st01/README.md)
 

@@ -4,7 +4,7 @@ At the start of each session: run the numbers first; if a count has moved, or it
 
 | Where | Who or what | Last looked |
 |---|---|---|
-| [VOGONS, Inboard thread](https://www.vogons.org/viewtopic.php?t=112093&start=100) | Vortex286: [our reply of 01-02](https://www.vogons.org/viewtopic.php?p=1466164#p1466164) (reply 127, `EnableSCSI2=0` for a BlueSCSI on the 3Plus) is the last; nothing owed | 2027-01-02 |
+| [VOGONS, Inboard thread](https://www.vogons.org/viewtopic.php?t=112093&start=100) | Vortex286: [our reply of 01-02](https://www.vogons.org/viewtopic.php?p=1466164#p1466164) (reply 127); he answered with reply 128, **our answer is drafted, waits for the owner** | 2027-01-02 |
 | [VOGONS, Rancho, Longshine and Corel drivers](https://www.vogons.org/viewtopic.php?t=113614) | maxtherabbit (12-31) has a ROMless 16-bit card with a similar NCR chip: [asked which card and chip, 01-02](https://www.vogons.org/viewtopic.php?p=1466034#p1466034); replied 01-02 00:23: card not to hand, will post a photo if found. rasz_pl (01-02 02:50) agrees it is a 53C94 and points to a [Zenith/Data Technology 6280SZ](https://www.ebay.com/itm/192320253401) SCSI/ESDI card. Nothing owed | 2027-01-02 |
 | [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard; Vortex286 ran versions 1 and 3 on a 3Plus, 01-02 (answered in the Inboard thread) | 2027-01-02 |
 | [VOGONS, TMC-8xx and ST01 drivers](https://www.vogons.org/viewtopic.php?t=113592) | testers | 2027-01-02 |

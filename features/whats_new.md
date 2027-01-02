@@ -9,7 +9,7 @@ Last checked against the work: 2027-01-02
 |---|---|---|---|---|
 | 01-02 | Our five Windows disk drivers show their version: right-click the file, Properties, Version. The DOS ones show it when they start | The card each is for | [Storage drivers](storage-drivers.md) | As each page says |
 | 01-02 | Trantor T130B DOS driver 6: no hang when the card's BIOS and a network driver use the card together. Future Domain and Seagate DOS driver 7: a stuck drive no longer takes the others away | One of those cards | [T130B](../dist/t130b/README.md), [Future Domain and Seagate](../dist/tmc850_st01/README.md) | Shipped; Preview |
-| 01-02 | The WD33C93 DOS driver runs on a real CE-Infosys 3Plus (Vortex286). With a BlueSCSI, set `EnableSCSI2=0` | One of those cards | [SCSI drivers](../dist/wd33c93/README.md) | Preview |
+| 01-02 | The WD33C93 DOS driver runs on a real CE-Infosys 3Plus (Vortex286). With a BlueSCSI, set `PhaseChangeDelay=30` | One of those cards | [SCSI drivers](../dist/wd33c93/README.md) | Preview |
 | 01-02 | The XT-IDE disk driver works with cards in their default "Hi-Speed" setting; the one before stopped Windows starting on them | An XT-IDE Rev 2, 3 or 4; tried in the 86Box emulator only. Lo-tech XT-CF: no change | [Disk driver](../dist/xtide_mpd/README.md) | Shipped |
 | 01-02 | No more blue screen now and then when Windows shuts down or restarts with our Mach8 display driver | ATI Graphics Ultra (Mach8) | [Mach8 driver](../dist/mach8/README.md) | Preview |
 | 01-02 | T130B SCSI drivers, Windows 95 and DOS: a write with too little data no longer spoils the next sector | Trantor T130B | [SCSI drivers](../dist/t130b/README.md) | Shipped |

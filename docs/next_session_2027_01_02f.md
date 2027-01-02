@@ -2,7 +2,7 @@
 
 Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches and writes up; no Fable unless the owner says so.
 
-**First:** replies ([list](replies_to_check.md)): Vortex286 (3Plus works with `EnableSCSI2=0`, our reply of 01-02), maniek86 (discussion 4).
+**First:** replies ([list](replies_to_check.md)): Vortex286 (3Plus works with `PhaseChangeDelay=27` or more; answer to his reply 128), maniek86 (discussion 4).
 
 **State**
 

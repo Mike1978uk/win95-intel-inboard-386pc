@@ -27,7 +27,21 @@ His PC, his drives and the 3Plus's IRQ are not stated.
 - `1A at 46`: after the data, the chip says the drive is in the command phase, where it should be in status or message.
 - BlueSCSI [knows of trouble with these chips](https://github.com/BlueSCSI/BlueSCSI-v2/wiki/Compatibility#a-note-on-the-amwd-33c93-ab-scsi-chips), and advises a 15 us `PhaseChangeDelay` instead of
   `EnableSCSI2=0`. But in its source (read 01-02) `EnableSCSI2=0` also brings a 100 us pause at each phase change, 400 us before data and 1 ms at selection.
-  Not tried: `EnableSCSI2=1` with `PhaseChangeDelay=100`, which would tell a pause from the rest.
+  The pause at the phase change turned out to be the one that matters, below.
+
+### The pause is what helps ([reply 128](https://www.vogons.org/viewtopic.php?t=112093&start=120), 2027-01-02)
+
+Driver version 3, `EnableSCSI2=1`:
+
+| `PhaseChangeDelay`, us | Result | Read, normal / waiting / write, KB/s |
+|---|---|---|
+| 25 | the card's BIOS crashes while it looks for drives | - |
+| 26 | works, but the short-write test is followed by a failed read, `chip 1A at 46` | 1044 / 1022 / 959 |
+| 27 | works, the lowest value that does | 1052 / 1017 / 959 |
+
+- Faster than `EnableSCSI2=0` (966 / 836 / 757), so this is the setting we now give: 30, a little above his lowest. 30 itself was not run.
+- He says the WDATXT-FASST does not need it (his runs of 01-01 had `EnableSCSI2=1`) and the WD7000 does.
+- **Open:** he also says the 3Plus's BIOS is not affected, yet it failed at 5, 10, 15 and 25. That fits only if it works with no delay set. If so, our driver does something the BIOS does not.
 
 ## First reading, before that (01-01): "nothing (14)" with a drive, "nothing (11)" without
 

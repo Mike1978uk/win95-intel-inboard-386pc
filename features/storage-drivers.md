@@ -113,7 +113,7 @@ The DOS driver runs on Simon's real TMC-850: every byte right, reads very roughl
 
 ### Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard cards
 
-Three cards with the WD33C93 chip, one DOS and one Windows 95 driver. Vortex286 ran the DOS driver on real cards on 2027-01-01: it works on the WDATXT-FASST, and on the 3Plus once the BlueSCSI behind it has `EnableSCSI2=0`
+Three cards with the WD33C93 chip, one DOS and one Windows 95 driver. Vortex286 ran the DOS driver on real cards on 2027-01-01: it works on the WDATXT-FASST, and on the 3Plus once the BlueSCSI behind it has `PhaseChangeDelay=30`
 ([results](../docs/captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)). Since version 2, drives that ignore the attention signal work too ([record](../docs/captures/2027-01-01_wd33c93_no_attention/README.md)).
 
 ### LS-120 SuperDisk ([#22](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/22))

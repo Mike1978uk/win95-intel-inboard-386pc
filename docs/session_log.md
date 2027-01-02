@@ -19,7 +19,7 @@ Open items: 48 at the start, 48 at the end.
 - The five ZIPs replaced: `T130B` and `N53C400` at 2 downloads, `TMC850`, `WD33C93` and `XTIDE` at 1.
 - maniek86 told of two faults in the M8SBC-486 disk BIOS ([post](https://github.com/maniekx86/M8SBC-486/discussions/4)).
 
-**Corrected:** the 3Plus fault was not a drive that ignores ATN. Vortex286 has a BlueSCSI, and `EnableSCSI2=0` makes even version 1 work
+**Corrected:** the 3Plus fault was not a drive that ignores ATN. Vortex286 has a BlueSCSI, and `EnableSCSI2=0` makes even version 1 work; he then found `PhaseChangeDelay=27` is enough, and faster
 ([results](captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)). Only WD33C93 cards are affected; the 5160 is not. [Told and thanked](https://www.vogons.org/viewtopic.php?p=1466164#p1466164).
 
 ### Morning
