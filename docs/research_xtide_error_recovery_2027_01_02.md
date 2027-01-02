@@ -106,10 +106,10 @@ Not read: Linux media change / unit attention handling for ATA disks.
 |---|---|---|
 | Lo-tech XT-CF (ours) | `base+1Ch` (31Ch) | TR:68-69 and stride 2; XUB `IdeIO.asm` gives the same for XT-CF |
 | XT-IDE rev 1 / Compatibility | `base+0Eh` (30Eh) | XUB `IdeIO.asm`, control block at base+8, register 6 |
-| XT-IDE Hi-Speed | `base+07h` (307h) | Same, then A3/A0 swapped (derived, not tested) |
+| XT-IDE Hi-Speed | `base+07h` (307h) | Same, then A3/A0 swapped. Confirmed in 86Box, 01-02: IDENTIFY written there resets the disk |
 
 - Our driver reads Alternate Status at `base+1Ch` on the real card. It defines `XTR_DEVCTRL` but never
   writes it, so a Device Control write is untested on our hardware.
 - `base+0Eh` is Status/Command on XT-CF but Device Control on a stride-1 map, so a write made for the
   wrong map can assert SRST (note at TR:160-170).
-- The register-map doc records that Hi-Speed is not implemented in our driver.
+- Hi-Speed is in the driver source since 01-02 ([results](captures/2027-01-02_xtide_hispeed/README.md)).

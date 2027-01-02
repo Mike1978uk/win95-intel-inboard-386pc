@@ -17,14 +17,15 @@ which reached the disk and then hung Windows at shutdown. Why a miniport: [costi
 pwsh -File drivers/xtide_mpd/build.ps1
 ```
 
-MASM 6.11c and the DDK's LINK 2.60, against `BLOCK/LIB/SCSIPORT.LIB`. `-Stride 1|2` pins the register map,
+MASM 6.11c and the DDK's LINK 2.60, against `BLOCK/LIB/SCSIPORT.LIB`. `-Stride 1|2|3` pins the register map,
 `-WriteTest` enables the write self-test (off by default: on a single-disk machine it writes to the boot volume).
 Every build prints its commit and appends to `build_ledger.tsv`.
 
 ## Not tested
 
 Any XT-IDE card. The "Compatibility" layout (stride 1) passed in 86Box only
-([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)); the "Hi-Speed" layout is not supported
-([register maps](../../docs/xtide_register_maps.md)). Testers wanted: [drafts](../../docs/xtide_submission_drafts.md).
+([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)); the "Hi-Speed" layout is in the source since
+2027-01-02 and passed in 86Box only; the published build stops Windows starting on it ([results](../../docs/captures/2027-01-02_xtide_hispeed/README.md),
+[register maps](../../docs/xtide_register_maps.md)). Testers wanted: [drafts](../../docs/xtide_submission_drafts.md).
 
 First hardware pass, evidence and early open questions: [`docs/xtide_mpd_history.md`](../../docs/xtide_mpd_history.md).

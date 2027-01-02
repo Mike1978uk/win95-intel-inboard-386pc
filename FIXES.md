@@ -310,11 +310,10 @@ maps, not two, and this driver expresses two of them
   physical card**, which is the outstanding ask. Previously this said the path had never
   executed — in emulation or on hardware. Stock 86Box's `xtide` device does model this map, so it
   is testable in the VM without a card.
-- ❌ **Hi-Speed map** — the *default* on XT-IDE Rev 2/3/4. **Not supported.** It comes from swapping
-  the A3 and A0 address lines, which permutes the registers instead of scaling them, and
-  `base + index * stride` cannot express a permutation. Expected to be declined by the read-only
-  stride probe rather than misdriven, since that probe compares Status against Alternate Status and
-  writes nothing — but that has never been observed on such a card.
+- ❌ **Hi-Speed map** — the *default* on XT-IDE Rev 2/3/4. **Do not install this build on one: Windows
+  stops while starting** (86Box, 2027-01-02; this page said it would decline the card). Set the card to
+  `XTIDE rev1` first. A build that supports Hi-Speed works in 86Box and is being tested:
+  [results](docs/captures/2027-01-02_xtide_hispeed/README.md).
 
 If you have an XT-IDE or XT-CF card on a Windows 95 machine, this is the test the project cannot
 run itself — please report the result on

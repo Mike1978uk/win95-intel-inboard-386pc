@@ -33,8 +33,9 @@ in one request, not 4 KB.
 
 - Windows 95 and a **Lo-tech XT-CF**, or an **XT-IDE in its compatibility map** (Rev 1, or Rev 2/3/4
   set to device type `XTIDE rev1` in the XTIDE Universal BIOS).
-- **Not supported:** the XT-IDE Rev 2/3/4 default "Hi-Speed" map. The driver should decline it
-  rather than misdrive it, but that has never been seen on a real card.
+- **Do not install it on an XT-IDE Rev 2/3/4 in its default "Hi-Speed" setting: Windows stops while
+  starting** (seen in 86Box). Set the card to `XTIDE rev1` first. A build that supports Hi-Speed works
+  in 86Box and is being tested ([results](../../docs/captures/2027-01-02_xtide_hispeed/README.md)).
 - On an Intel Inboard 386/PC only: `inbrdpc.sys` must be listed under `[SafeList]` in
   `C:\WINDOWS\IOS.INI` first, or Windows refuses every driver of this kind
   ([#17](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/17)).

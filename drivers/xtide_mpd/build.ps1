@@ -14,8 +14,8 @@
 
 [CmdletBinding()]
 param(
-    # Pin the register stride instead of autodetecting. 2 = Lo-tech XT-CF.
-    [ValidateSet(0, 1, 2)] [int] $Stride = 0,
+    # Pin the register map instead of autodetecting. 2 = Lo-tech XT-CF, 3 = Hi-Speed.
+    [ValidateSet(0, 1, 2, 3)] [int] $Stride = 0,
 
     # Set PORT_CONFIGURATION_INFORMATION.RealModeInitialized. The open question
     # in docs/scsi_miniport_costing.md - flip this first if the miniport loads

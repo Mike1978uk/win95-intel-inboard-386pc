@@ -1,0 +1,36 @@
+== Hi-Speed
+0: xtidemp
+   ID 0 type 0 XT-IDE  86B_HD00        
+SGTEST C:\WINDOWS\TEMP\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 463 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads, 1336 KB/s, worst 14 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads, 2209 KB/s, worst 34 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads, 2221 KB/s, worst 34 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads, 2199 KB/s, worst 36 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads, 2138 KB/s, worst 15 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads, 2001 KB/s, worst 37 ms, over 0.5 s 0, wrong 0
+  PASS
+== Compatibility
+0: xtidemp
+   ID 0 type 0 XT-IDE  86B_HD00        
+SGTEST C:\WINDOWS\TEMP\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 443 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  447 KB/s, worst 19 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads,  582 KB/s, worst 124 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads,  580 KB/s, worst 133 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads,  582 KB/s, worst 125 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads,  564 KB/s, worst 57 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads,  527 KB/s, worst 125 ms, over 0.5 s 0, wrong 0
+  PASS
+== XT-CF (stride 2, 8-bit)
+0: xtidemp
+   ID 0 type 0 XT-IDE  86B_HD00        
+SGTEST C:\WINDOWS\TEMP\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 1487 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads, 1317 KB/s, worst 29 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads, 2202 KB/s, worst 37 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads, 2197 KB/s, worst 35 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads, 2209 KB/s, worst 34 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads, 2100 KB/s, worst 23 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads, 1996 KB/s, worst 37 ms, over 0.5 s 0, wrong 0
+  PASS

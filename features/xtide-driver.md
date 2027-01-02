@@ -4,7 +4,7 @@ A Windows 95 disk driver for 8-bit XT-IDE and Lo-tech XT-CF cards, the cards tha
 
 **Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-12-21 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
 
-Last checked against the work: 2026-12-31
+Last checked against the work: 2027-01-02
 
 ## Download and install
 
@@ -72,7 +72,7 @@ Files and install steps: [`dist/xtide_mpd/`](../dist/xtide_mpd/). You need Windo
 ## Not done yet / not tested
 
 - Any XT-IDE card. The "Compatibility" layout passed in 86Box only ([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)).
-- The XT-IDE Rev 2/3/4 default "Hi-Speed" layout is not supported. The driver should decline it rather than misdrive it, but that has never been seen on a real card.
+- **Do not install it on an XT-IDE Rev 2/3/4 in its default "Hi-Speed" setting: Windows stops while starting** (seen in 86Box). Set the card to `XTIDE rev1` first. A build that supports it works in 86Box and is being tested ([results](../docs/captures/2027-01-02_xtide_hispeed/README.md)).
 - Sustained heavy write load, and CPU time returned to Windows during long commits, were not measured.
 
 ## Links

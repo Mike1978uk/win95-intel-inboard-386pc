@@ -50,42 +50,27 @@ Everything in between differs.
 
 ## What `XTIDEMP.MPD` implements
 
-`XTIDE_SetPorts` computes every port as `base + index × XTIDE_Stride`, with the stride 1 or 2
-(`drivers/xtide_mpd/src/XTIDETR.ASM`). That expresses:
+All three, chosen by the driver itself since version 2027-01-02:
 
-- ✅ **Compatibility**, as stride 1, with the high data byte at the fixed `base+8` (`XT_HILATCH`).
-- ✅ **Lo-tech XT-CF**, as stride 2. Shipped, and hardware-confirmed 2026-09-06.
-- ❌ **Hi-Speed** — cannot be expressed by any stride. Not implemented.
+| Map | `XTIDE_Stride` | Tested |
+|---|---|---|
+| Compatibility | 1, latch at `base+8` | 86Box |
+| Lo-tech XT-CF | 2, no latch | The real 5160 (the build before); 86Box |
+| Hi-Speed | 3 (`XT_MAP_HISPEED`), latch at `base+1` | 86Box |
 
-So the shipped driver supports two of the three maps, and the one it does not support is the
-**default on every XT-IDE Rev 2/3/4 card**. This was not known when the driver was written, and the
-submission drafts said so incorrectly before today.
+Results: [Hi-Speed, 2027-01-02](captures/2027-01-02_xtide_hispeed/README.md).
 
-### What should happen on a Hi-Speed card
+### Telling the maps apart
 
-`XTIDE_DetectStride` reads Status and Alternate Status — the same register on any correct ATA map —
-and compares them, writing nothing. On a Hi-Speed card:
+Status and Alternate Status are one register, so a right map reads the same from both. That picks out the XT-CF.
 
-- **stride 1 candidate**: Status at `307`, which is unmapped there, against Alt Status at `30E`,
-  which is the real one. Expected to mismatch and be rejected.
-- **stride 2 candidate**: Status at `30E` reads correctly, but Alt Status at `base+1Ch` falls
-  outside a 16-port decode and floats to `FFh`, which the probe rejects explicitly.
+It does not separate the other two. Swapping A0 and A3 exchanges offsets 7 and 0Eh, so Status and Alternate Status
+**change places with each other**, and the comparison passes on both maps. The driver then writes to Sector Count, Sector
+Number and Cylinder High and reads them back. They hold only the next command's address, and on the wrong map two of the three do not answer.
 
-So the expected outcome is that **the driver declines the card** rather than driving it wrongly.
-That is the safe failure and it is by construction, but it has never been observed.
-
-**The residual risk, named rather than assumed away:** a card decoding partially would alias
-`base+1Ch` down to `base+0Ch` — which on the Hi-Speed map is LBA High. The probe would then compare
-Status against LBA High and pass only if those two happened to be equal. Unlikely, not impossible.
-This project measured the 5160's own 8259 aliasing across `0x20-0x3F`, so partial decode is not a
-theoretical worry here (see [`xt_io_aliasing_gotcha.md`](xt_io_aliasing_gotcha.md)).
-
-### If Hi-Speed is worth supporting
-
-It is a small change and not a rewrite: replace the multiply in `XTIDE_SetPorts` with a lookup
-table per map, and add a third candidate to `XTIDE_DetectStride`. The probe stays read-only. Not
-done, because there is no card here to test it on — which is precisely what the submission asks
-for.
+**Corrected 2027-01-02.** This page said that `307` is unmapped on a Hi-Speed card and that the driver would therefore decline
+it. `307` is Alternate Status there. Drivers before 2027-01-02 took the card for a Compatibility one and wrote IDENTIFY
+(`0ECh`) to `307`, which is Device Control on a write: bit 2 holds the disk in reset, and Windows stops while starting.
 
 ---
 

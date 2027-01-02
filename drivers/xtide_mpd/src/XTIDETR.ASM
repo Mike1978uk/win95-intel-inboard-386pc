@@ -74,6 +74,12 @@ XTR_DEVCTRL	equ	14		; write
 ;  cylinder low, not a latch.
 XT_HILATCH	equ	8
 
+;  XTIDE_Stride value for the "Hi-Speed" map, the default of an XT-IDE Rev 2, 3
+;  or 4. It is not a stride: A0 and A3 are swapped, so register N is at offset
+;  (N and 6) with bits 0 and 3 exchanged. The latch is then at base+1, beside
+;  the data port. docs/xtide_register_maps.md.
+XT_MAP_HISPEED	equ	3
+
 ATA_IDENTIFY	equ	0ECh
 ATA_FLUSH_CACHE	equ	0E7h
 ATA_READ	equ	020h		; READ SECTOR(S), the 28-bit PIO command
@@ -105,7 +111,7 @@ DRVHD_SLAVE	equ	0B0h		; DEV bit set
 ;----------------------------------------------------------------------------
 XT_TR_AUTO	equ	0
 XT_TR_PIO8	equ	1		; 8-bit: every byte through the data port
-XT_TR_LATCH	equ	2		; 16-bit: low at data, high at base+8
+XT_TR_LATCH	equ	2		; 16-bit: low at data, high at the latch
 
 XT_SPIN		equ	400000		; status poll limit; no timer at init
 
@@ -157,24 +163,15 @@ ID_MIN_RUN	equ	4		; and they must include one unbroken run
 ;============================================================================
 	.DATA
 
-;  Register stride. 1 = standard taskfile, 2 = A0 undecoded (this card).
-;  0 = autodetect, and see XTIDE_DetectStride for why that is now safe.
+;  Register map. 1 = standard taskfile, 2 = A0 undecoded (this card),
+;  3 = Hi-Speed (XT_MAP_HISPEED), 0 = autodetect.
 ;
-;  The earlier note here said autodetection was out of the question, and the
-;  reason it gave was correct: probing stride 2 by WRITING on stride-1
-;  hardware puts the IDENTIFY opcode into base+0Eh, which is DEVICE CONTROL
-;  there. 0ECh has bit 2 set, so that asserts SRST and leaves it asserted - a
-;  hung drive, on somebody else's machine, caused by a probe.
-;
-;  XTIDE_DetectStride writes nothing. It reads two ports that must hold the
-;  same register on a correct map and compares them, so the objection does not
-;  apply to it. An explicit -DXT_STRIDE=1 or 2 still skips detection entirely.
-;  Default is AUTODETECT. A shipped driver has to work on both card families,
-;  not just the one it was developed against, and the probe is read-only so it
-;  costs nothing to try. -DXT_STRIDE=1 or 2 pins it when a test needs one map
-;  held still.
+;  Never send a command to find the map out. On the wrong one it lands in
+;  DEVICE CONTROL: 0ECh has bit 2 set, so it asserts SRST and leaves the drive
+;  held in reset. XTIDE_DetectStride settles the map first, without a command.
+;  -DXT_STRIDE=1, 2 or 3 pins it when a test needs one map held still.
 ifndef XT_STRIDE
-XT_STRIDE	equ	0		; 0 = autodetect, 1 = classic XTIDE, 2 = XT-CF
+XT_STRIDE	equ	0		; autodetect
 endif
 public XTIDE_Stride
 XTIDE_Stride		dd	XT_STRIDE
@@ -378,24 +375,23 @@ endif
 
 
 ;----------------------------------------------------------------------------
-; XTIDE_DetectStride - settle the register stride by reading, never writing.
+; XTIDE_DetectStride - settle the register map without sending a command.
 ;
 ;   In:   BX = base I/O address
-;   Out:  CF=0 and XTIDE_Stride set to 1 or 2; CF=1 if neither map holds up
+;   Out:  CF=0 and XTIDE_Stride set to 1, 2 or 3; CF=1 if no map holds up
 ;   Uses: EAX, ECX, EDX
 ;
-;   Status (base+07*stride) and Alternate Status (base+14*stride) are the SAME
-;   register on any correct ATA map. So read both under a candidate stride and
-;   compare: they agree on the right one and, measured on the real card, do not
-;   on the wrong one - 92h against 50h (technique 78 addendum). Two IN
-;   instructions per candidate, no writes, so a wrong guess cannot leave a
-;   drive reset or a latch loaded.
+;   Status and Alternate Status are the SAME register on any correct ATA map, so
+;   read both under a candidate map and compare. That tells stride 2 from the
+;   other two: 92h against 50h, measured on the real card (technique 78).
 ;
-;   Stride 1 is tried first deliberately. On stride-1 hardware it succeeds
-;   before anything reads base+1Ch, which is outside the card's decode; on
-;   stride-2 hardware both of its addresses are inside the decode anyway. So
-;   no candidate ever reads off the end of a card that a later candidate would
-;   have matched.
+;   It cannot tell stride 1 from Hi-Speed. Status and Alternate Status are at
+;   base+7 and base+0Eh on both, the other way round, so the comparison passes
+;   on either. XTIDE_ConfirmMap settles those two.
+;
+;   Stride 2 comes last deliberately: on the other cards base+1Ch is outside the
+;   decode, and no candidate should read off the end of a card that another one
+;   would have matched.
 ;
 ;   All-ones and all-zeroes are rejected: an undecoded port floats to 0FFh on
 ;   this bus and two floating reads agree with each other, which would let a
@@ -406,7 +402,16 @@ XTIDE_DetectStride:
 
 	mov	XTIDE_Stride, 1
 	call	xds_try
+	jc	xds_not1
+	call	XTIDE_ConfirmMap
 	jnc	xds_ok
+xds_not1:
+	mov	XTIDE_Stride, XT_MAP_HISPEED
+	call	xds_try
+	jc	xds_not3
+	call	XTIDE_ConfirmMap
+	jnc	xds_ok
+xds_not3:
 	mov	XTIDE_Stride, 2
 	call	xds_try
 	jnc	xds_ok
@@ -439,6 +444,57 @@ xds_no:
 ;  end XTIDE_DetectStride
 
 ;----------------------------------------------------------------------------
+; XTIDE_ConfirmMap - do three address registers hold what is written to them?
+;
+;   Out:  CF=0 if all three read back, CF=1 otherwise
+;   Uses: EAX, ECX, EDX
+;
+;   Sector Count, Sector Number and Cylinder High only hold the address of the
+;   next command, and every command sets them again. On the wrong map the last
+;   two fall on control-block addresses 2 and 4, which no drive decodes.
+;
+;   Three different values, all written before the first is read: a port nobody
+;   drives can return the last byte that was on the bus, and that is then never
+;   the one expected.
+;----------------------------------------------------------------------------
+XTIDE_ConfirmMap:
+
+	call	XTIDE_WaitNotBusy	; a busy drive ignores these writes
+	jc	xcm_no
+	test	al, ST_DRQ		; mid-transfer: leave its registers alone
+	jnz	xcm_no
+
+	mov	edx, XTIDE_pSecCnt
+	mov	al, 55h
+	out	dx, al
+	mov	edx, XTIDE_pSecNum
+	mov	al, 0A3h
+	out	dx, al
+	mov	edx, XTIDE_pCylHi
+	mov	al, 3Ch
+	out	dx, al
+
+	mov	edx, XTIDE_pSecCnt
+	in	al, dx
+	cmp	al, 55h
+	jne	xcm_no
+	mov	edx, XTIDE_pSecNum
+	in	al, dx
+	cmp	al, 0A3h
+	jne	xcm_no
+	mov	edx, XTIDE_pCylHi
+	in	al, dx
+	cmp	al, 3Ch
+	jne	xcm_no
+	clc
+	ret
+xcm_no:
+	stc
+	ret
+
+;  end XTIDE_ConfirmMap
+
+;----------------------------------------------------------------------------
 ; XTIDE_SetPorts - derive every port address from the base and the stride.
 ;
 ;   In:   BX = base I/O address
@@ -448,6 +504,8 @@ XTIDE_SetPorts:
 
 	movzx	eax, bx
 	mov	ecx, XTIDE_Stride
+	cmp	ecx, XT_MAP_HISPEED
+	je	xsp_hispeed
 
 	mov	edx, eax		; the latch is a fixed card address,
 	add	edx, XT_HILATCH		; never strided
@@ -477,6 +535,28 @@ XTIDE_SetPorts:
 	add	eax, ecx		; +13
 	add	eax, ecx		; +14 alternate status
 	mov	XTIDE_pAltStatus, eax
+	ret
+
+xsp_hispeed:
+	mov	XTIDE_pData, eax
+	inc	eax
+	mov	XTIDE_pHiLatch, eax	; +1
+	inc	eax
+	mov	XTIDE_pSecCnt, eax	; +2
+	add	eax, 2
+	mov	XTIDE_pCylLo, eax	; +4
+	add	eax, 2
+	mov	XTIDE_pDrvHd, eax	; +6
+	inc	eax
+	mov	XTIDE_pAltStatus, eax	; +7
+	inc	eax
+	mov	XTIDE_pError, eax	; +8
+	add	eax, 2
+	mov	XTIDE_pSecNum, eax	; +0Ah
+	add	eax, 2
+	mov	XTIDE_pCylHi, eax	; +0Ch
+	add	eax, 2
+	mov	XTIDE_pStatus, eax	; +0Eh
 	ret
 
 ;  end XTIDE_SetPorts
@@ -688,7 +768,7 @@ xcp_busy:
 ;   BIOS puts it there) and every byte comes through the data port.
 ;
 ;   LATCH: for cards that have a high-byte latch. Reading the data port
-;   returns the low byte AND latches the high byte, read from base+8.
+;   returns the low byte AND latches the high byte, read from XTIDE_pHiLatch.
 ;   Low-then-high on reads; writes are the other way round (high first, then
 ;   low commits the word) - phase 2 problem, and easy to get backwards.
 ;----------------------------------------------------------------------------
@@ -701,6 +781,7 @@ ifdef XT_SPC_SG
 	je	xrd_direct
 	cmp	XTIDE_Stride, 2
 	jne	xrd_spc_bytes
+xrd_spc_words:
 	invoke	ScsiPortReadPortBufferUshort, XTIDE_pData, edi, 256
 	add	edi, 512
 	ret
@@ -759,6 +840,26 @@ endif
 	ret
 
 xrd_latch:
+	cmp	XTIDE_Stride, XT_MAP_HISPEED
+	jne	xrd_latch_bytes
+;  The latch is at base+1, and a word read on an 8-bit card takes base first:
+;  the low byte, which fills the latch, then the latch. One access for both.
+;  Writes cannot do this: the low byte commits the word, so the high one must
+;  already be in the latch.
+ifdef XT_SPC_SG
+	cmp	XTIDE_SpcBuf, 0
+	jne	xrd_spc_words
+endif
+	push	es
+	mov	ax, ds
+	mov	es, ax
+	cld
+	mov	edx, XTIDE_pData
+	mov	ecx, 256
+	rep	insw
+	pop	es
+	ret
+xrd_latch_bytes:
 ifdef XT_SPC_SG
 	cmp	XTIDE_SpcBuf, 0
 	je	xrd_latch_go
@@ -1757,6 +1858,10 @@ xp_ports:
 	jmp	xp_ok
 
 xp_auto:
+;  Only latched cards have the Hi-Speed map, and an 8-bit attempt would take
+;  half of each word.
+	cmp	XTIDE_Stride, XT_MAP_HISPEED
+	je	xp_latch
 	mov	XTIDE_TryTransport, XT_TR_PIO8	; measured first on this card
 	call	XTIDE_TryIdentify
 	jnc	xp_ok
@@ -1767,6 +1872,7 @@ xp_auto:
 	stc
 	je	xp_exit
 
+xp_latch:
 	mov	XTIDE_TryTransport, XT_TR_LATCH
 	call	XTIDE_TryIdentify
 	jc	xp_exit
@@ -1845,7 +1951,7 @@ xp_noread:
 	jmp	xp_exit
 
 xp_nostride:
-	mov	XTIDE_FailCode, 11	; neither stride made Status and AltStatus agree
+	mov	XTIDE_FailCode, 11	; no register map held up
 	jmp	xp_exit
 
 xp_nobase:
