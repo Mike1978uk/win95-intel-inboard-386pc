@@ -7,6 +7,7 @@ Detail lives in the linked doc. Codes in brackets are the old item names; their 
 Done items move to `docs/worklist_done.md` in the commit that lands them, with any leftover as its own short item.
 Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for speed (`tools\m8_card_cycle.ps1`).
 Retro, always: after each batch of releases, one whole-machine retro (Sonnet) carries every new technique to the other parts - do more with less.
+BlueSCSI firmware review, with every retro (owner, 01-02): read our code for what can be smaller, faster or removed; record free memory, image size and speed before and after. First one: stage 4, before sound and video are added. -> docs/bluescsi_ram_plan.md
 Ideas (owner, 01-02): an idea of the owner's is never dropped, or folded into another item, without the owner's yes, and it keeps its own name on this list.
 No gain is too small (owner). Leads for the next retro: locked memory (measured 12-03, no clear gain), timer cost, background disk cost, BIOS in the processor's cache. -> docs/captures/2026-12-03_locked_ram_bed/README.md
 Each session: [replies to look for](replies_to_check.md). Faults with nothing to do until they happen again: [watch list](watch_list.md).
