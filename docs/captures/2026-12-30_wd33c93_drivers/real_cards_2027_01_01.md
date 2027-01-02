@@ -12,7 +12,24 @@ Vortex286, [VOGONS reply 123](https://www.vogons.org/viewtopic.php?t=112093&star
 
 His PC, his drives and the 3Plus's IRQ are not stated.
 
-## 3Plus: "nothing (14)" with a drive, "nothing (11)" without
+## 3Plus: the cause is the BlueSCSI's SCSI-2 setting (Vortex286, 2027-01-02)
+
+[Reply 126](https://www.vogons.org/viewtopic.php?t=112093&start=120): the drive is a BlueSCSI v2. With `EnableSCSI2=0` in its `bluescsi.ini` both versions of our driver work:
+
+| Driver | `EnableSCSI2` | Result | Read, normal / waiting / write, KB/s |
+|---|---|---|---|
+| version 1 | 0 | works | 943 / 944 / 836 |
+| version 3 | 0 | works; write with too little data: next block kept | 966 / 836 / 757 |
+| version 3 | 1 | `nothing (14)  chip 1A at 46` | - |
+
+- The card's own BIOS finds no drive either with `EnableSCSI2=1`, so it is not our driver alone. `PhaseChangeDelay` 5, 10 and 15 did not help the BIOS.
+- **Version 1 works, so the drive does heed ATN.** The cause proposed below was wrong for this card; the version 2 change stays, as other drives may need it.
+- `1A at 46`: after the data, the chip says the drive is in the command phase, where it should be in status or message.
+- BlueSCSI [knows of trouble with these chips](https://github.com/BlueSCSI/BlueSCSI-v2/wiki/Compatibility#a-note-on-the-amwd-33c93-ab-scsi-chips), and advises a 15 us `PhaseChangeDelay` instead of
+  `EnableSCSI2=0`. But in its source (read 01-02) `EnableSCSI2=0` also brings a 100 us pause at each phase change, 400 us before data and 1 ms at selection.
+  Not tried: `EnableSCSI2=1` with `PhaseChangeDelay=100`, which would tell a pause from the rest.
+
+## First reading, before that (01-01): "nothing (14)" with a drive, "nothing (11)" without
 
 - 11 is a clean selection timeout: the chip, the card's interrupt and our way of watching it work.
 - 14 is our "phase error": the chip stopped with a status we do not handle, or the drive asked for the command when we thought it was sent. The code itself is not shown.

@@ -5,6 +5,25 @@ Detail stays in the linked pages.
 
 ## 2027-01-02
 
+### Evening
+
+Open items: 48 at the start, 48 at the end.
+
+**Closed:** our published drivers, checked side by side. Its leftover, a skill for the next driver, is its own item. maniek86 thanked.
+
+**Delivered:**
+
+- DOS drivers `T130ASPI` 6, `N53CASPI` 4, `TMCASPI` 7, `WD33ASPI` 4 ([tests](captures/2027-01-02_dos_drivers_shared_card/README.md)): a hang with the T130B's BIOS, and a stuck drive that took the others away. `T130ASPI` 6 proved on the 5160.
+- A version number in the five Windows disk drivers ([how](captures/2027-01-02_driver_versions/README.md)); `T130X` 11 and `XTIDEMP` 10 run on the 5160.
+- [`TICKTEST`](../dist/ticktest/README.md), a test for a driver and a card's BIOS at once.
+- The five ZIPs replaced: `T130B` and `N53C400` at 2 downloads, `TMC850`, `WD33C93` and `XTIDE` at 1.
+- maniek86 told of two faults in the M8SBC-486 disk BIOS ([post](https://github.com/maniekx86/M8SBC-486/discussions/4)).
+
+**Corrected:** the 3Plus fault was not a drive that ignores ATN. Vortex286 has a BlueSCSI, and `EnableSCSI2=0` makes even version 1 work
+([results](captures/2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)). Only WD33C93 cards are affected; the 5160 is not.
+
+### Morning
+
 Open items: 98 at the start, 44 after the sort with the owner: 9 finished or answered and moved out, the rest merged by area (the sort had buried some of the owner's ideas: preservation of old disks and network disks got their own items back, and three parked ideas joined the list), 5 dropped or folded into the retro rule. 1 waits for a keep or drop.
 Fewer lines, not less work: most items now hold several jobs (owner).
 Added to existing items: WarpStream as the video target, a player for any card, our own CD writer.

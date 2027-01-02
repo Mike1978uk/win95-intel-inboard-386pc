@@ -1,6 +1,7 @@
 # Published drivers side by side (2027-01-02)
 
 Read from source, `dist/` and git. Nothing built or run. Differences are listed, not judged.
+**Since then (01-02):** table 1 has the newer builds. The missing fixes are in, each driver ran in standard 86Box, and each carries its version: [DOS](captures/2027-01-02_dos_drivers_shared_card/README.md), [Windows](captures/2027-01-02_driver_versions/README.md). Line numbers below are of the older sources.
 Start points: [retrospective 12-31](retrospective_2026_12_31.md), [SCSI card research](research_isa_scsi_cards_2026_12_30.md),
 [DOS and Windows pairs](dos_windows_driver_pairing.md).
 
@@ -13,20 +14,20 @@ Start points: [retrospective 12-31](retrospective_2026_12_31.md), [SCSI card res
 
 | File (`dist/`) | Card | OS | Source (`drivers/`) | md5 | In file | Page | Date |
 |---|---|---|---|---|---|---|---|
-| `daynaport/T130X.MPD` | Trantor T130B | Windows | `t130b_mpd` | `399ab3107ced77a6f01f334fb65683ab` | none | 10 | 01-02 |
-| `t130b_aspi/T130ASPI.SYS` | Trantor T130B | DOS | `t130b_aspi` | `9ae5631a7d58d223ce49b488d4b8d67f` | none | 5 | 01-02 |
-| `n53c400/N53CX.MPD` | RT1000B, LCS-6821N, LS2000 | Windows | `t130b_mpd` (`-Mem`) | `075fa12792439ed288c0bea7bbfbcdc3` | none | 3 | 01-02 |
-| `n53c400/N53CASPI.SYS` | same | DOS | `t130b_aspi` (`MEMIO`) | `a1c3ee4ec89219764b9375ad2057088d` | none | 3 | 01-02 |
-| `tmc850_st01/TMCX.MPD` | TMC-840/850/880, ST01/ST02 | Windows | `tmc_mpd` | `93c20103712462c55ff4b4351e968411` | none | 5 | 01-02 |
-| `tmc850_st01/TMCASPI.SYS` | same | DOS | `tmc_aspi` | `660eb21f87fdbe6f3720eeea76f6cee4` | none | 6 | 01-02 |
-| `wd33c93/WD33X.MPD` | WDATXT-FASST, 3Plus, Maynard | Windows | `wd33_mpd` | `c98e0150a2cfc7367ce274920314bd5d` | none | 2 | 01-01 |
-| `wd33c93/WD33ASPI.SYS` | same | DOS | `wd33_aspi` | `6876761748ab86a74091cb773eae8e45` | none | 3 | 01-02 |
+| `daynaport/T130X.MPD` | Trantor T130B | Windows | `t130b_mpd` | `0663fffd55094c6d197f2d8f97900905` | 11 | 11 | 01-02 |
+| `t130b_aspi/T130ASPI.SYS` | Trantor T130B | DOS | `t130b_aspi` | `3b29da64baedf6ef5e5968bcd0750d8f` | 6 | 6 | 01-02 |
+| `n53c400/N53CX.MPD` | RT1000B, LCS-6821N, LS2000 | Windows | `t130b_mpd` (`-Mem`) | `f8fce8514362659e5c6f153a2e5d7522` | 4 | 4 | 01-02 |
+| `n53c400/N53CASPI.SYS` | same | DOS | `t130b_aspi` (`MEMIO`) | `38e46c3b4e38ea6f3641da2a6a5310f2` | 4 | 4 | 01-02 |
+| `tmc850_st01/TMCX.MPD` | TMC-840/850/880, ST01/ST02 | Windows | `tmc_mpd` | `f18e924b44f31027407091918de6ca25` | 6 | 6 | 01-02 |
+| `tmc850_st01/TMCASPI.SYS` | same | DOS | `tmc_aspi` | `37df9d655d51b91ff68131c863a2b64d` | 7 | 7 | 01-02 |
+| `wd33c93/WD33X.MPD` | WDATXT-FASST, 3Plus, Maynard | Windows | `wd33_mpd` | `5d3c66528f1648cd8e600194a7149b15` | 3 | 3 | 01-02 |
+| `wd33c93/WD33ASPI.SYS` | same | DOS | `wd33_aspi` | `31786b1b94fb4dea2113591c1c9cbcda` | 4 | 4 | 01-02 |
 
 ### Other storage
 
 | File (`dist/`) | Device | OS | Source | md5 | In file | Date |
 |---|---|---|---|---|---|---|
-| `xtide_mpd/XTIDEMP.MPD` | XT-IDE / XT-CF | Windows | `drivers/xtide_mpd` | `d8e73ff5e70afb850daf9f9f9d4bd0a7` | none | 01-02 |
+| `xtide_mpd/XTIDEMP.MPD` | XT-IDE / XT-CF | Windows | `drivers/xtide_mpd` | `317b64814a22b97bdb2cbd8ce45c8a48` | 10 | 01-02 |
 | `usbcards/USBDRV.VXD` | USB cards on a BlueSCSI | Windows | `drivers/usbdrive` | `90f3214e0c35be0e61698710eebf37cd` | 1.0 | 12-29 |
 | `ls120_vendor/SD120PPD.MPD` | LS-120, parallel (vendor, patched) | Windows | `drivers/imation_ls120` | `4fafb2e9f0163635c5ffdea385988925` | 1.0.0.0 | 10-04 |
 | `post-install-fixes/HSFLOP_XTDMA.PDR` | floppy (Microsoft, patched) | Windows | none; `vxd-patches/floppy` | `8e695d00c20c6e43084d91d8ed111c52` | 4.0.0.950 | 08-25 |

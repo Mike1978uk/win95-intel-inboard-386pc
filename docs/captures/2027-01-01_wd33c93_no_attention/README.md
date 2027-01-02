@@ -3,6 +3,9 @@
 Why: on Vortex286's real 3Plus, `WD33ASPI.SYS` version 1 finds the card but answers `nothing (14)` for every ID with a drive and `nothing (11)` for the
 empty ones ([his results](../2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)). Everything here is 86Box only.
 
+**Later (01-02):** this was not the cause on that card. The drive is a BlueSCSI, and `EnableSCSI2=0` makes even version 1 work
+([his results](../2026-12-30_wd33c93_drivers/real_cards_2027_01_01.md)). The fix below still stands for drives that do ignore ATN.
+
 ## Reproduced
 
 A host raises ATN when it selects a drive, and the drive then asks for an IDENTIFY message. 86Box's drives always do, so they never showed this.
