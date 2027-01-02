@@ -1,0 +1,58 @@
+== TMCX.MPD version 4
+WRTEST 1 (tmcx) ID 0 LUN 0 from LBA 2000000
+2 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+WRITE 2 sectors with data for 1: status 01 host 12 target 00
+read back: status 01 after 1 tries; second sector: 2 bytes kept, 512 zero
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+3 sector(s) at LBA 2000001: write 01 read 01, 0 bytes differ
+8 sector(s) at LBA 2000004: write 01 read 01, 0 bytes differ
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+MODE SELECT 12 bytes: status 01 target 00
+1 sector(s) at LBA 2000002: write 01 read 01, 0 bytes differ
+restore 12 sectors: status 01
+restored check (first 8 sectors): same
+FAIL
+== TMCX.MPD version 5
+WRTEST 1 (tmcx) ID 0 LUN 0 from LBA 2000000
+2 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+WRITE 2 sectors with data for 1: status 01 host 12 target 00
+read back: status 01 after 1 tries; second sector: 512 bytes kept, 2 zero
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+3 sector(s) at LBA 2000001: write 01 read 01, 0 bytes differ
+8 sector(s) at LBA 2000004: write 01 read 01, 0 bytes differ
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+MODE SELECT 12 bytes: status 01 target 00
+1 sector(s) at LBA 2000002: write 01 read 01, 0 bytes differ
+restore 12 sectors: status 01
+restored check (first 8 sectors): same
+PASS
+== speed, side by side: version 4
+SGTEST D:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 598 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  543 KB/s, worst 122 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads, 1149 KB/s, worst 70 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads, 1154 KB/s, worst 65 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads, 1146 KB/s, worst 71 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads, 1125 KB/s, worst 33 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads, 1056 KB/s, worst 65 ms, over 0.5 s 0, wrong 0
+  PASS
+== version 5
+SGTEST D:\SGTEST.TMP, 2 MB
+  written in 64 KB pieces: 1528 KB/s
+  direct  4096 bytes, buffer +   0:  512 reads,  812 KB/s, worst 16 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   32 reads, 1157 KB/s, worst 72 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   32 reads, 1164 KB/s, worst 63 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   32 reads, 1155 KB/s, worst 71 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:   85 reads, 1130 KB/s, worst 27 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   32 reads, 1058 KB/s, worst 65 ms, over 0.5 s 0, wrong 0
+  PASS
+== version 5, card made to lose bytes while writing (TMC_STALLW=4999)
+SGTEST D:\SGTEST2.TMP, 1 MB
+  written in 64 KB pieces: 280 KB/s
+  direct  4096 bytes, buffer +   0:  256 reads,   76 KB/s, worst 102 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   16 reads,  104 KB/s, worst 839 ms, over 0.5 s 12, wrong 0
+  direct 65536 bytes, buffer + 512:   16 reads,  105 KB/s, worst 793 ms, over 0.5 s 12, wrong 0
+  direct 65536 bytes, buffer +   1:   16 reads,  105 KB/s, worst 799 ms, over 0.5 s 12, wrong 0
+  direct 24576 bytes, buffer +2047:   42 reads,  103 KB/s, worst 309 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   16 reads,   84 KB/s, worst 794 ms, over 0.5 s 15, wrong 0
+  PASS

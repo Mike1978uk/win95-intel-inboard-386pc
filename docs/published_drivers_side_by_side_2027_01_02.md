@@ -13,11 +13,11 @@ Start points: [retrospective 12-31](retrospective_2026_12_31.md), [SCSI card res
 
 | File (`dist/`) | Card | OS | Source (`drivers/`) | md5 | In file | Page | Date |
 |---|---|---|---|---|---|---|---|
-| `daynaport/T130X.MPD` | Trantor T130B | Windows | `t130b_mpd` | `c5143a9987f9f1f17e0c547c95008d3a` | none | 9 | 12-31 |
-| `t130b_aspi/T130ASPI.SYS` | Trantor T130B | DOS | `t130b_aspi` | `8d6dc09201040f93ea948fc8895c9531` | none | 4 | 12-31 |
-| `n53c400/N53CX.MPD` | RT1000B, LCS-6821N, LS2000 | Windows | `t130b_mpd` (`-Mem`) | `d3735492a62cde9d070a479fef98b0af` | none | 2 | 12-31 |
-| `n53c400/N53CASPI.SYS` | same | DOS | `t130b_aspi` (`MEMIO`) | `c2383d324a593bc792539198beca4c9d` | none | 2 | 12-31 |
-| `tmc850_st01/TMCX.MPD` | TMC-840/850/880, ST01/ST02 | Windows | `tmc_mpd` | `8025e375ee7e123d4995264ba7a5ef61` | none | 4 | 12-29 |
+| `daynaport/T130X.MPD` | Trantor T130B | Windows | `t130b_mpd` | `399ab3107ced77a6f01f334fb65683ab` | none | 10 | 01-02 |
+| `t130b_aspi/T130ASPI.SYS` | Trantor T130B | DOS | `t130b_aspi` | `9ae5631a7d58d223ce49b488d4b8d67f` | none | 5 | 01-02 |
+| `n53c400/N53CX.MPD` | RT1000B, LCS-6821N, LS2000 | Windows | `t130b_mpd` (`-Mem`) | `075fa12792439ed288c0bea7bbfbcdc3` | none | 3 | 01-02 |
+| `n53c400/N53CASPI.SYS` | same | DOS | `t130b_aspi` (`MEMIO`) | `a1c3ee4ec89219764b9375ad2057088d` | none | 3 | 01-02 |
+| `tmc850_st01/TMCX.MPD` | TMC-840/850/880, ST01/ST02 | Windows | `tmc_mpd` | `93c20103712462c55ff4b4351e968411` | none | 5 | 01-02 |
 | `tmc850_st01/TMCASPI.SYS` | same | DOS | `tmc_aspi` | `a9f0054bb34cee13c22fa635aa50066f` | none | 5 | 12-31 |
 | `wd33c93/WD33X.MPD` | WDATXT-FASST, 3Plus, Maynard | Windows | `wd33_mpd` | `c98e0150a2cfc7367ce274920314bd5d` | none | 2 | 01-01 |
 | `wd33c93/WD33ASPI.SYS` | same | DOS | `wd33_aspi` | `adf0c79c1cef5b56b19be374901a7690` | none | 2 | 01-01 |

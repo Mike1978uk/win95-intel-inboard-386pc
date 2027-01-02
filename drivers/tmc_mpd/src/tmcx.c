@@ -453,9 +453,8 @@ static UCHAR run( DEVEXT *d, NEXUS *x )
             left = srb->DataTransferLength - x->done;
             if( !left || (phase == PH_DATA_IN) != ((srb->SrbFlags & SRB_FLAGS_DATA_IN) != 0) ) {
                 x->overrun = TRUE;
-                /* After a slip the command runs again and puts right what these zeros write;
-                 * otherwise they would stay on the medium. */
-                if( phase == PH_DATA_OUT && !x->fast ) {
+                /* Bytes made up here would end on the medium. */
+                if( phase == PH_DATA_OUT ) {
                     hard_reset( d );
                     return( SRB_STATUS_DATA_OVERRUN );
                 }
@@ -535,6 +534,8 @@ static UCHAR settle( DEVEXT *d, NEXUS *x, UCHAR s )
         d->slow |= (UCHAR)(1 << x->srb->TargetId);
         x->fast = FALSE;
         s = start( d, x );
+        /* A reset leaves the target with a unit attention, which refuses the first command after it. */
+        if( s == SRB_STATUS_ERROR && x->status == 0x02 ) s = start( d, x );
     }
     if( s == PARKED ) {
         x->waiting = TRUE;

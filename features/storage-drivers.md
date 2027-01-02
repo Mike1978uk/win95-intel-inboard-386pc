@@ -2,7 +2,7 @@
 
 The other storage on the real 5160: a Trantor T130B SCSI card with a chain of devices, our own driver for that card, a parallel-port LS-120 SuperDisk, and a parallel-port CD-ROM modelled in 86Box. The boot disk is covered separately in [xtide-driver.md](xtide-driver.md).
 
-Last checked against the work: 2027-01-01
+Last checked against the work: 2027-01-02
 
 **Status:** Shipped for the T130B (our own `T130X.MPD`, or Adaptec's `T130.MPD`) and the LS-120, on one IBM 5160 with an Inboard 386/PC. The Future Domain drivers are a preview, run on one real TMC-850;
 the Western Digital group's DOS driver, version 1, has run on one real WDATXT-FASST. Its version 2 and Windows driver, the Rancho group and the parallel-port CD-ROM have run in the emulator only.
@@ -18,7 +18,8 @@ Each page has the Windows 95 and the DOS driver, install steps, limits, versions
 | Future Domain TMC-840, 841, 850, 880, 881; Seagate ST01, ST02 | TMC-950 and its relatives | [Future Domain and Seagate](../dist/tmc850_st01/README.md) | [TMC850.ZIP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/TMC850.ZIP) | 8088 | a real TMC-850; TMC-840 and ST01 in 86Box |
 | Western Digital WDATXT-FASST, CE-Infosys 3Plus, Maynard 16-bit | WD33C93 | [Western Digital group](../dist/wd33c93/README.md) | [WD33C93.ZIP](https://github.com/Mike1978uk/win95-intel-inboard-386pc/releases/download/scsi-drivers-2026-12-28/WD33C93.ZIP) | 8088; the 3Plus and Maynard need a 286 | a real WDATXT-FASST (DOS); the rest 86Box |
 
-Every Windows 95 driver needs a 386 or better.
+Every Windows 95 driver needs a 386 or better. Since 2027-01-02 none of them spoils the next sector when a program sends too little data
+([test](../docs/captures/2027-01-02_short_write/README.md)); the T130B's are the only ones with that fix run on a real card so far, the Windows one.
 
 ## Download and install
 
@@ -108,7 +109,7 @@ Two 8-bit cards other people use: Simon's TMC-850 and the ST01 that @Disruptor a
 - Windows 95: `TMCX.MPD`, our own driver for all of them ([README](../drivers/tmc_mpd/README.md)). In 86Box, on the ST01, it writes 1178-1519 KB/s against 751 for Microsoft's driver, and reads 1274-1328 against 1022-1033 ([tests](../docs/captures/2026-12-29_tmcx_read_speed/README.md)).
 - Microsoft's driver is the other choice: Windows 95 has it for the TMC-850, and `ST01MAKE.EXE` makes an ST01 one from the reader's own Windows 95 ([README](../drivers/st01/README.md)).
 
-The DOS driver runs on Simon's real TMC-850: every byte right, reads very roughly 582-716 KB/s, writes 245 (the test program of the day timed too coarsely; corrected 12-31) ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card, the latest version since 12-31; its disk speed there is not measured yet.
+The DOS driver runs on Simon's real TMC-850: every byte right, reads very roughly 582-716 KB/s, writes 245 (the test program of the day timed too coarsely; corrected 12-31) ([results](../docs/captures/2026-12-28_simon_tmcaspi/README.md)). The Windows driver runs on the same card, version 4 since 12-31; its disk speed there is not measured yet.
 
 ### Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard cards
 

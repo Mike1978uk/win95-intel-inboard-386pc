@@ -1,7 +1,11 @@
 /* WRTEST: write a pattern to a scratch disk through WNASPI32 and read it back (#61).
  * DESTRUCTIVE to the LBAs it names: only for a scratch disk, never one holding data.
  *
- *   WRTEST ha target lun first_lba [over]
+ *   WRTEST                                       lists the adapters and their disks, writes nothing
+ *   WRTEST ha driver target lun first_lba [over]
+ *
+ * driver: the adapter's name as the list shows it. Nothing is written if adapter ha has another
+ * name: the numbers move when a card is missing, and C: may be on the next one.
  *
  * over: a WRITE of two sectors with data for one. The drive asks for more than it is given; what
  * the driver sends then must not end on the disk.
@@ -161,8 +165,44 @@ static void over( int ha, int t, int lun, DWORD lba )
     if( st != 1 || same != 512 ) ++fails;
 }
 
+/* The adapter's own name (its miniport's file name), 16 characters. */
+static int adapter( int ha, char *name )
+{
+    BYTE b[64];
+    int  i;
+
+    memset( b, 0, sizeof( b ) );
+    b[2] = (BYTE)ha;
+    send_srb( b );                              /* SC_HA_INQUIRY */
+    if( b[1] != 1 ) return( 0 );
+    for( i = 0; i < 16; ++i ) name[i] = (char)b[26 + i];
+    for( name[16] = 0; i && (name[i - 1] == ' ' || !name[i - 1]); ) name[--i] = 0;
+    return( b[8] );
+}
+
+static void list( void )
+{
+    BYTE     cdb[6] = { 0x12, 0, 0, 0, 36, 0 };
+    char     name[17];
+    SRB_EXEC s;
+    int      ha, n, t;
+
+    for( ha = 0, n = 1; ha < n; ++ha ) {
+        n = adapter( ha, name );
+        if( !n ) return;
+        say( "%d: %s\r\n", ha, name );
+        for( t = 0; t < 7; ++t ) {
+            memset( rbuf, 0, 37 );
+            if( exec( ha, t, 0, cdb, 6, 0x08, rbuf, 36, &s ) != 1 || rbuf[0] == 0x7F ) continue;
+            rbuf[32] = 0;
+            say( "   ID %d type %d %s\r\n", t, rbuf[0] & 0x1F, (char *)rbuf + 8 );
+        }
+    }
+}
+
 static void run( int argc, char **argv )
 {
+    char      name[17];
     HINSTANCE dll = LoadLibraryA( "WNASPI32.DLL" );
     BYTE      ms[12] = { 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 2, 0 };    /* header + block descriptor: 512-byte blocks */
     BYTE      sel[6] = { 0x15, 0x10, 0, 0, 12, 0 };               /* MODE SELECT(6), PF, 12 bytes */
@@ -171,14 +211,19 @@ static void run( int argc, char **argv )
     int       ha, t, lun;
     DWORD     lba;
 
-    if( argc < 5 ) { say( "usage: WRTEST ha target lun first_lba\r\n" ); return; }
-    ha = num( argv[1] ); t = num( argv[2] ); lun = num( argv[3] ); lba = (DWORD)num( argv[4] );
     send_srb = dll ? (ASPI_SEND)GetProcAddress( dll, "SendASPI32Command" ) : NULL;
     if( send_srb == NULL ) { say( "no WNASPI32\r\n" ); return; }
-    say( "WRTEST %d:%d:%d from LBA %lu\r\n", ha, t, lun, lba );
+    if( argc == 1 ) { list(); return; }
+    if( argc < 6 ) { say( "usage: WRTEST ha driver target lun first_lba [over]\r\n" ); return; }
+    ha = num( argv[1] ); t = num( argv[3] ); lun = num( argv[4] ); lba = (DWORD)num( argv[5] );
+    name[0] = 0;
+    adapter( ha, name );
+    if( lstrcmpiA( name, argv[2] ) ) { say( "adapter %d is '%s', not '%s': stopping\r\n", ha, name, argv[2] ); return; }
+    if( lba > 0x1FFFF0 ) { say( "a 6-byte command reaches block 2097151 at most\r\n" ); return; }
+    say( "WRTEST %d (%s) ID %d LUN %d from LBA %lu\r\n", ha, name, t, lun, lba );
     cdb[0] = 0x08; cdb[1] = (BYTE)(lba >> 16); cdb[2] = (BYTE)(lba >> 8); cdb[3] = (BYTE)lba; cdb[4] = 12; cdb[5] = 0;
     if( exec( ha, t, lun, cdb, 6, 0x08, keep, sizeof( keep ), &s ) != 1 ) { say( "cannot save the sectors: stopping\r\n" ); return; }
-    if( argc > 5 ) over( ha, t, lun, lba );
+    if( argc > 6 ) over( ha, t, lun, lba );
     round_trip( ha, t, lun, lba, 1, 0x11 );
     round_trip( ha, t, lun, lba + 1, 3, 0x22 );
     round_trip( ha, t, lun, lba + 4, 8, 0x33 );

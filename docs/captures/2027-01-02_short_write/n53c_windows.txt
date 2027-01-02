@@ -1,0 +1,37 @@
+== N53CX.MPD version 2
+WRTEST 1 (loaded as tmcx) ID 0 LUN 0 from LBA 2000000
+2 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+WRITE 2 sectors with data for 1: status 01 host 12 target 00
+read back: status 01 after 1 tries; second sector: 2 bytes kept, 512 zero
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+3 sector(s) at LBA 2000001: write 01 read 01, 0 bytes differ
+8 sector(s) at LBA 2000004: write 01 read 01, 0 bytes differ
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+MODE SELECT 12 bytes: status 01 target 00
+1 sector(s) at LBA 2000002: write 01 read 01, 0 bytes differ
+restore 12 sectors: status 01
+restored check (first 8 sectors): same
+FAIL
+== N53CX.MPD version 3
+WRTEST 1 (loaded as tmcx) ID 0 LUN 0 from LBA 2000000
+2 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+WRITE 2 sectors with data for 1: status 01 host 12 target 00
+read back: status 01 after 1 tries; second sector: 512 bytes kept, 2 zero
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+3 sector(s) at LBA 2000001: write 01 read 01, 0 bytes differ
+8 sector(s) at LBA 2000004: write 01 read 01, 0 bytes differ
+1 sector(s) at LBA 2000000: write 01 read 01, 0 bytes differ
+MODE SELECT 12 bytes: status 01 target 00
+1 sector(s) at LBA 2000002: write 01 read 01, 0 bytes differ
+restore 12 sectors: status 01
+restored check (first 8 sectors): same
+PASS
+SGTEST D:\SGTEST.TMP, 4 MB
+  written in 64 KB pieces: 1556 KB/s
+  direct  4096 bytes, buffer +   0: 1024 reads, 1765 KB/s, worst 7 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   0:   64 reads, 2150 KB/s, worst 41 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer + 512:   64 reads, 2142 KB/s, worst 42 ms, over 0.5 s 0, wrong 0
+  direct 65536 bytes, buffer +   1:   64 reads, 2156 KB/s, worst 34 ms, over 0.5 s 0, wrong 0
+  direct 24576 bytes, buffer +2047:  170 reads, 3526 KB/s, worst 11 ms, over 0.5 s 0, wrong 0
+  cached 65536 bytes, buffer +   0:   64 reads, 2076 KB/s, worst 35 ms, over 0.5 s 0, wrong 0
+  PASS

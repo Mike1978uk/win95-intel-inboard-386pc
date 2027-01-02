@@ -1,0 +1,48 @@
+== N53CASPI.SYS, version 2, 386 class
+ID 0: type 5  86Box   86B_CD00        3.50
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 64512 blocks of 512
+  read, normal                  4072 KB/s
+  read, waiting for every byte  4072 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 2 of 512 bytes kept
+  write                         3977 KB/s
+FAIL
+== N53CASPI.SYS, version 3, 386 class
+ID 0: type 5  86Box   86B_CD00        3.50
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 64512 blocks of 512
+  read, normal                  4072 KB/s
+  read, waiting for every byte  4072 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 512 of 512 bytes kept
+  write                         3977 KB/s
+PASS
+== N53CASPI.SYS, version 3, 8088
+ID 0: nothing (11)
+ID 1: nothing (11)
+ID 2: type 0  86Box   86B_HD01        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 2: 64512 blocks of 512
+  read, normal                   248 KB/s
+  read, waiting for every byte   248 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 512 of 512 bytes kept
+  write                          241 KB/s
+PASS
