@@ -7,6 +7,7 @@ Detail lives in the linked doc. Codes in brackets are the old item names; their 
 Done items move to `docs/worklist_done.md` in the commit that lands them, with any leftover as its own short item.
 Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for speed (`tools\m8_card_cycle.ps1`).
 Retro, always: after each batch of releases, one whole-machine retro (Sonnet) carries every new technique to the other parts - do more with less.
+No gain is too small (owner). Leads for the next retro: locked memory (measured 12-03, no clear gain), timer cost, background disk cost, BIOS in the processor's cache. -> docs/captures/2026-12-03_locked_ram_bed/README.md
 Each session: [replies to look for](replies_to_check.md). Faults with nothing to do until they happen again: [watch list](watch_list.md).
 
 ## Do first
@@ -40,11 +41,13 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 - [ ] **#50 BlueSCSI features on every SCSI card (owner, 12-29)** - network, sound, printing and USB cards on the TMC, ST01 and WD33C93 cards, in 86Box first; the T130B shortcuts in `TMCX.MPD` and `TMCASPI.SYS`. -> features/bluescsi.md
 - [ ] **#50 Remote control and files (owner, 12-11 to 12-13)** - one page on the BlueSCSI's own address: status, log, restart, firmware and disk images; then a light agent over SCSI, phone as keyboard and mouse, a light remote desktop, file shares. -> docs/bluescsi_remote_ideas_2026_12_13.md, docs/restart_hangs_2026_12_11.md
 - [ ] **#50 Bluetooth** - stereo by ear with no Wi-Fi set; a headset from DOS alone, paired from `bluescsi.ini`; then gamepad, tethering, microphone. -> docs/bluetooth_plan.md, docs/dos_windows_driver_pairing.md
+- [ ] **#50 Video and USB webcam (owner, 01-02)** - no helper PC: only video already in a format the 5160 or Pico can handle; look at ProtoWeb's WarpStream first. Webcam only if it has a low enough mode: the Sonix offers 320x240 at the BlueSCSI's USB speed, no smaller. -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **Music and game sound from the BlueSCSI (owner, 12-27)** *local* - MP3 files, then internet radio, through a Media Player device; can the Pico play AdLib music beside disk and network? -> docs/resources_and_sources.md
 
 ## SCSI cards and disks
 
 - [ ] **#50 DOS access to the SCSI drives (owner, 12-13)** - BlueSCSI disk, Zip, MO and CD changer from DOS. First Trantor's `TSCSI.SYS` on our `T130ASPI.SYS`; our own only if that fails. -> docs/dos_windows_driver_pairing.md
+- [ ] **CD writing and the scanner (owner, 01-02)** *local* - both must work. First measure how long each holds the bus (`DNTEST t130w`) and release it as for the Zip; then our own small CD writer, simpler and lighter than Nero or GEAR, Windows and DOS: whole-disc data, test write first. -> docs/captures/2026-12-21_t130x_waits/README.md
 - [ ] **86Box: SCSI follow-ups** *local* - take upstream's T130B reset fix into `86box_next`; offer 86Box's storage page a link to ours. Low priority: the Trantor T128 (TC1995 said yes), and the T130B BIOS hanging on a plain 8088. -> docs/research_t128_2027_01_01.md, docs/captures/2026-12-29_inboard_bed_floppy/
 - [ ] **#57 XT-IDE driver: error recovery** *bed* - the driver and its speed are done. Left: retry and reset, media-change counter, a stuck drive. -> docs/captures/2026-12-31_xtide_speed/README.md
 - [ ] **#18 Floppy DMA above 1 MB** - fix shipped. Left: one bed session on @andrew-hoffman's report (Monster Floppy, disk change, trashed disk).
@@ -83,8 +86,3 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 ## Drop? (owner to decide)
 
 - [ ] **16-colour modes at 800x600 and 1024x768** (D8c) - ATI's driver has them, ours does not.
-- [ ] **A screen mode per program** (X21) - switch resolution or colours when a chosen program starts.
-- [ ] **16-bit colour polish** (X34, X35) - smoother shading patterns and gradients.
-- [ ] **Online video and a USB webcam on the 5160** (#50) - video pages through a converter on another PC; the webcam needs new firmware. -> docs/video_via_pico_research_2026_12_07.md
-- [ ] **T130B driver: CD-RW and scanner by interrupt** - done for the Zip (12-21); the BlueSCSI is faster polled. These two were never measured; on hold since 12-24. -> docs/captures/2026-12-21_t130x_waits/README.md
-- [ ] **Small system speed-ups** (#57) - less locked memory, timer cost, background disk cost, BIOS in the processor's cache. Only locked memory was measured (12-03): no clear gain. -> docs/captures/2026-12-03_locked_ram_bed/README.md

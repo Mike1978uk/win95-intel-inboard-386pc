@@ -8,6 +8,12 @@ Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Do
 
 - [x] **P1-S and #57 "apply it everywhere" reminders** - dropped 01-02 (owner): the retro after each batch does this and is a rule.
 
+- [x] **X21 A screen mode per program** - dropped 01-02 (owner): excessive.
+
+- [x] **X34, X35 16-bit colour polish** - closed 01-02: the finer dither tool `M8FINE.EXE` covers still areas. Not built: a palette retuned to desktop colours, smoother gradients, the finer dither in 3D. -> dist/mach8/README.md
+
+- [x] **#57 Small system speed-ups** - moved 01-02 (owner) to the retro rule at the top of the work list.
+
 - [x] **D6 Windows on the card's VGA half** - dropped 01-02 (owner): the Mach8 driver works, no fallback needed.
 
 - [x] **WD33C93 drivers, DOS and Windows 95** (01-02) - three cards, version 2 published; the DOS one has run on a real WDATXT-FASST. Tester for the 3Plus: [replies](replies_to_check.md). -> dist/wd33c93/README.md
