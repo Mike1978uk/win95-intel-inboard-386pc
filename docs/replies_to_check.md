@@ -4,9 +4,9 @@ At the start of each session: run the numbers first; if a count has moved, or it
 
 | Where | Who or what | Last looked |
 |---|---|---|
-| [VOGONS, Inboard thread](https://www.vogons.org/viewtopic.php?t=112093&start=100) | Vortex286: [our note of 01-02](https://www.vogons.org/viewtopic.php?p=1466153#p1466153) (reply 125, DOS driver version 3) is the last | 2027-01-02 |
+| [VOGONS, Inboard thread](https://www.vogons.org/viewtopic.php?t=112093&start=100) | Vortex286: [our reply of 01-02](https://www.vogons.org/viewtopic.php?p=1466164#p1466164) (reply 127, `EnableSCSI2=0` for a BlueSCSI on the 3Plus) is the last; nothing owed | 2027-01-02 |
 | [VOGONS, Rancho, Longshine and Corel drivers](https://www.vogons.org/viewtopic.php?t=113614) | maxtherabbit (12-31) has a ROMless 16-bit card with a similar NCR chip: [asked which card and chip, 01-02](https://www.vogons.org/viewtopic.php?p=1466034#p1466034); replied 01-02 00:23: card not to hand, will post a photo if found. rasz_pl (01-02 02:50) agrees it is a 53C94 and points to a [Zenith/Data Technology 6280SZ](https://www.ebay.com/itm/192320253401) SCSI/ESDI card. Nothing owed | 2027-01-02 |
-| [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard; Vortex286 asked for one 3Plus run, now with version 3 ([our note](https://www.vogons.org/viewtopic.php?p=1466153#p1466153), in the Inboard thread); no answer yet | 2027-01-02 |
+| [VOGONS, WD33C93 drivers](https://www.vogons.org/viewtopic.php?t=113611) | anyone with a WDATXT-FASST, 3Plus or Maynard; Vortex286 ran versions 1 and 3 on a 3Plus, 01-02 (answered in the Inboard thread) | 2027-01-02 |
 | [VOGONS, TMC-8xx and ST01 drivers](https://www.vogons.org/viewtopic.php?t=113592) | testers | 2027-01-02 |
 | [VOGONS, XT-IDE driver](https://www.vogons.org/viewtopic.php?t=113620) | anyone with a real XT-IDE card | 2027-01-02 |
 | [M8SBC-486, discussion 4](https://github.com/maniekx86/M8SBC-486/discussions/4) | maniek86: thanked 01-02, told of two faults read in their disk BIOS; nothing asked | 2027-01-02 |
