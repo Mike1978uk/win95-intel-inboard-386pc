@@ -77,6 +77,7 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 - [ ] **Emulator timing closer to the 5160** *local* - memory cache hits, Mach8 busy time. -> docs/next_session_2026_12_03.md
 - [ ] **DOS agent** *local* - live tail, stray connection, Esc at the keyboard, no XMS left for DOS/32A programs (X28).
 - [ ] **Tape drives (owner: low priority, 01-02)** *local* - our SCSI drivers have never run one. Only if the owner refits the HP DAT drive; then a model in the emulator first.
+- [ ] **For fun: demo effects by exact timing (owner, 01-02)** *local* - graphics: split screens and colour bars part-way down the picture, as in Area 5150; sound: music from the PC speaker. DOS only (S5). -> docs/captures/2026-12-20_iochrdy/README.md
 
 ## Drop? (owner to decide)
 
@@ -86,5 +87,4 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 - [ ] **Online video and a USB webcam on the 5160** (#50) - video pages through a converter on another PC; the webcam needs new firmware. -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **T130B driver: CD-RW and scanner by interrupt** - done for the Zip (12-21); the BlueSCSI is faster polled. These two were never measured; on hold since 12-24. -> docs/captures/2026-12-21_t130x_waits/README.md
 - [ ] **Small system speed-ups** (#57) - less locked memory, timer cost, background disk cost, BIOS in the processor's cache. Only locked memory was measured (12-03): no clear gain. -> docs/captures/2026-12-03_locked_ram_bed/README.md
-- [ ] **Speaker and split-screen tricks** (S5) - demo-style effects by exact timing, DOS only.
 - [ ] **"Apply it everywhere" reminders** (P1-S, #57) - reuse each Mach8 gain elsewhere; the retros already do this. -> docs/cross_driver_levers_2026_11_01.md

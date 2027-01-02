@@ -19,7 +19,7 @@
 - Plan check before risky builds; handovers under 250 words.
 
 **Waiting on the owner**
-- The eight under "Drop?" on the work list; a dated kit without Windows, or an image; the Bluetooth licence; close issues #47, #57, #60?
+- The seven under "Drop?" on the work list; a dated kit without Windows, or an image; the Bluetooth licence; close issues #47, #57, #60?
 - Edit the first post of the [WD33C93 thread](https://www.vogons.org/viewtopic.php?t=113611)? It still says "not on a real card".
 - Read the [lost-byte report](draft_bluescsi_lost_byte_2026_12_31.md) and the [retro](retrospective_2026_12_31b.md).
 - May `86box_noatn/` be removed?
