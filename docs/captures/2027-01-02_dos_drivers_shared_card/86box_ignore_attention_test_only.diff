@@ -1,0 +1,32 @@
+diff --git a/src/scsi/scsi_device.c b/src/scsi/scsi_device.c
+index b53dd7f04..1a7b05291 100644
+--- a/src/scsi/scsi_device.c
++++ b/src/scsi/scsi_device.c
+@@ -332,6 +332,17 @@ scsi_bus_read(scsi_bus_t *scsi_bus)
+     return scsi_bus->bus_out;
+ }
+ 
++/* TEST BUILD ONLY: with BUS_NOATN=1 no target on any card sees ATN. */
++static int
++scsi_bus_noatn(void)
++{
++    static int v = -1;
++
++    if (v < 0)
++        v = getenv("BUS_NOATN") != NULL;
++    return v;
++}
++
+ void
+ scsi_bus_update(scsi_bus_t *scsi_bus, int bus)
+ {
+@@ -340,6 +351,9 @@ scsi_bus_update(scsi_bus_t *scsi_bus, int bus)
+     uint8_t        sel_data;
+     int            msglen;
+ 
++    if (scsi_bus_noatn())
++        bus &= ~BUS_ATN;
++
+     /*Start the SCSI command layer, which will also make the timings*/
+     if (bus & BUS_ARB)
+         scsi_bus->state = STATE_IDLE;

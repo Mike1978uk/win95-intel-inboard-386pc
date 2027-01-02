@@ -2145,7 +2145,12 @@ int2f endp
 ; INT 13h: the card's BIOS may be in the middle of a command when a timer program calls ASPI.
 int13 proc far
   inc   cs:in13
-  pushf
+  push  ax                          ; becomes the caller's flags: a BIOS that ends with IRET takes
+  push  bp                          ; them from here, and ours have interrupts off
+  mov   bp, sp
+  mov   ax, [bp+8]
+  xchg  ax, [bp+2]
+  pop   bp
   call  dword ptr cs:old13
   pushf
   dec   cs:in13
@@ -2484,7 +2489,7 @@ end_resident label byte
 
 ; ---------------------------------------------------------------- init (discarded after load)
 
-msg_hello       db 'WD33ASPI: DOS ASPI for WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI', 13, 10, '$'
+msg_hello       db 'WD33ASPI 4: DOS ASPI for WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI', 13, 10, '$'
 msg_wdatxt      db '  WDATXT-FASST at $'
 msg_cei         db '  3Plus SCSI at $'
 msg_maynard     db '  Maynard 16-bit SCSI at $'

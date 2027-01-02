@@ -1,0 +1,111 @@
+== first start: ASPITST, N53CTEST 5, TICKTEST 5 80, packet driver
+Manager: T130ASPI        Trantor T130B   
+ID 00 LUN 00: type 07 NECITSU M2512A          
+  short read: clean (got 002C bytes)
+ID 01 LUN 00: type 05 YAMAHA  CRW4416S        
+  short read: more than the header says, from byte 002C 0000000000000000
+ID 02 LUN 00: type 05 NAKAMICHMJ-5.16S        
+  short read: clean (got 0024 bytes)
+ID 03 LUN 00: type 00 IOMEGA  ZIP 100         
+  short read: clean (got 007A bytes)
+ID 04 LUN 00: type 00 iomega  jaz 2GB         
+  short read: clean (got 0088 bytes)
+ID 05 LUN 00: type 00 BLUESCSIHARDDRIVE       
+  short read: more than the header says, from byte 0038 0000000000000000
+ID 06 LUN 00: type 06 UMAX    Astra 610S      
+  short read: more than the header says, from byte 0094 0000000000004200
+Disk ID 05: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+ID 0: type 7  NECITSU M2512A          1408
+ID 1: type 5  YAMAHA  CRW4416S        1.0f
+ID 2: type 5  NAKAMICHMJ-5.16S        1.07
+ID 3: type 0  IOMEGA  ZIP 100         E.08
+ID 4: type 0  iomega  jaz 2GB         E.17
+ID 5: type 0  BLUESCSIHARDDRIVE       1.0 
+ID 6: type 6  UMAX    Astra 610S      V1.3
+ID 5: 4194432 blocks of 512
+  read, normal                   584 KB/s
+  read, waiting for every byte   569 KB/s
+  odd starts, lengths and commands  right
+PASS
+INT 13h comes back with interrupts on
+BIOS reads: 4922, wrong 0
+ASPI reads from the timer: 364, wrong 0, failed 0, refused 0
+PASS
+DaynaPORT SCSI/Link packet driver, version 2026-09-07
+  Copyright 2026 M Brutman (mbbrutman@gmail.com)
+
+SCSI manager entry point: 033A:016D
+Packet driver loaded at software int 0x61, SCSI_ID 5, LUN 1
+DOS idle int (0x28) hooked: no, SCSI posting: no
+MAC address: 00:80:19:8B:9E:8F
+== second start: packet driver, DHCP, ping, TICKTEST, ping
+DaynaPORT SCSI/Link packet driver, version 2026-09-07
+  Copyright 2026 M Brutman (mbbrutman@gmail.com)
+
+SCSI manager entry point: 033A:016D
+Packet driver loaded at software int 0x61, SCSI_ID 5, LUN 1
+DOS idle int (0x28) hooked: no, SCSI posting: no
+MAC address: 00:80:19:8B:9E:8F
+mTCP DHCP Client by M Brutman (mbbrutman@gmail.com) (C)opyright 2008-2023
+Version: Mar 31 2023
+
+Timeout per request: 10 seconds, Retry attempts: 3
+Requesting a 28800 second lease
+Sending DHCP requests, Press [ESC] to abort.
+
+DHCP request sent, attempt 1: Offer received, Acknowledged
+
+Good news everyone!
+
+HOSTNAME ibm5160
+DOMAIN 
+IPADDR 192.168.68.71
+NETMASK 255.255.252.0
+GATEWAY 192.168.68.1
+NAMESERVER 213.120.234.42
+LEASE_TIME 7200 seconds
+
+Warning: Your DHCP server may not have honored your hostname request.
+Requested hostname: "ibm5160", Assigned hostname: ""
+
+Settings written to 'C:\MWEB\MTCP.CFG'
+
+mTCP Ping by M Brutman (mbbrutman@gmail.com) (C)opyright 2009-2023
+Version: Mar 31 2023
+
+Sending ICMP packets to 192.168.68.1
+ICMP Packet payload is 32 bytes.
+
+Packet sequence number 0 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 1 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 2 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 3 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 4 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 5 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 6 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 7 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 8 received from 192.168.68.1 in 52.70 ms, ttl=64
+Packet sequence number 9 received from 192.168.68.1 in 52.70 ms, ttl=64
+
+Packets sent: 10, Replies received: 10, Replies lost: 0
+Average time for a reply: 52.70 ms (not counting lost packets)
+INT 13h comes back with interrupts on
+BIOS reads: 3047, wrong 0
+ASPI reads from the timer: 364, wrong 0, failed 0, refused 0
+PASS
+
+mTCP Ping by M Brutman (mbbrutman@gmail.com) (C)opyright 2009-2023
+Version: Mar 31 2023
+
+Sending ICMP packets to 192.168.68.1
+ICMP Packet payload is 32 bytes.
+
+Packet sequence number 0 received from 192.168.68.1 in 106.25 ms, ttl=64
+Packet sequence number 1 received from 192.168.68.1 in 107.10 ms, ttl=64
+Packet sequence number 2 received from 192.168.68.1 in 51.85 ms, ttl=64
+Packet sequence number 3 received from 192.168.68.1 in 52.70 ms, ttl=64
+
+Packets sent: 4, Replies received: 4, Replies lost: 0
+Average time for a reply: 79.47 ms (not counting lost packets)

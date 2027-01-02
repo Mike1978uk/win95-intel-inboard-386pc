@@ -201,11 +201,11 @@ hdr             dd -1
 rq_ptr          dd 0
 ifdef MEMIO
 base            dw 0                ; segment of the window
-in13            db 0                ; INT 13h calls under way: the card's BIOS may own the bus
-old13           dd 0
 else
 base            dw 340h
 endif
+in13            db 0                ; INT 13h calls under way: the card's BIOS may own the bus
+old13           dd 0
 busy            db 0
 ; Set while Windows runs: its own T130B driver owns the chip then, and a DOS client left
 ; resident (a packet driver polling from the timer) would collide with it.
@@ -318,9 +318,7 @@ aspi_entry proc far
   les   bx, [bp+6]
   mov   al, busy
   or    al, win_up
-ifdef MEMIO
   or    al, in13
-endif
   jz    ae_free
   mov   byte ptr es:[bx+SRB_STATUS], SS_ERR
   jmp   ae_out
@@ -1513,6 +1511,18 @@ msg_more proc near
   ret
 msg_more endp
 
+; The drive went on to the command without taking IDENTIFY: it finds the LUN in the command.
+lun_in_cdb proc near
+  mov   ah, x_lun
+  mov   cl, 5
+  shl   ah, cl
+  mov   al, x_cdb+1
+  and   al, 1Fh
+  or    al, ah
+  mov   x_cdb+1, al
+  ret
+lun_in_cdb endp
+
 ; Run the command in x_*: select, then every phase until COMMAND COMPLETE.
 xexec proc near
   push  bp
@@ -1588,6 +1598,10 @@ xe_not_msgout:
 xe_noatn:
   cmp   bl, PH_COMMAND
   jne   xe_not_cmd
+  cmp   atn_ident, 0
+  je    xe_cdb
+  call  lun_in_cdb
+xe_cdb:
   push  cs
   pop   es
   mov   di, offset x_cdb
@@ -1775,17 +1789,20 @@ i2_chain:
   jmp   dword ptr cs:old2f
 int2f endp
 
-ifdef MEMIO
 int13 proc far
   inc   cs:in13
-  pushf
+  push  ax                          ; becomes the caller's flags: a BIOS that ends with IRET takes
+  push  bp                          ; them from here, and ours have interrupts off
+  mov   bp, sp
+  mov   ax, [bp+8]
+  xchg  ax, [bp+2]
+  pop   bp
   call  dword ptr cs:old13
   pushf
   dec   cs:in13
   popf
   ret   2
 int13 endp
-endif
 
 end_resident label byte
 
@@ -1793,7 +1810,7 @@ end_resident label byte
 
 ifdef MEMIO
 SWITCH          equ 'S'
-msg_hello       db 'N53CASPI: DOS ASPI for Rancho RT1000B, Longshine LCS-6821N, Corel LS2000', 13, 10, '  $'
+msg_hello       db 'N53CASPI 4: DOS ASPI for Rancho RT1000B, Longshine LCS-6821N, Corel LS2000', 13, 10, '  $'
 msg_found       db 'h', 13, 10, '$'
 msg_absent      db 'no card found, not active. Its address can be given: /S:D800', 13, 10, '$'
 name_rancho     db 'Rancho RT1000B at $'
@@ -1803,7 +1820,7 @@ name_none       db '53C400 card, make not known, at $'
 places          dw 0D800h, 0C800h, 0CC00h, 0D000h, 0D400h, 0DC00h, 0E000h, 0E400h, 0
 else
 SWITCH          equ 'P'
-msg_hello       db 'T130ASPI: DOS ASPI for the Trantor T130B at $'
+msg_hello       db 'T130ASPI 6: DOS ASPI for the Trantor T130B at $'
 msg_found       db 'h', 13, 10, '$'
 msg_absent      db 'h - no 53C400 there, not active', 13, 10, '$'
 endif
@@ -1985,7 +2002,10 @@ in_cpu:
   popf
   push  es
   push  bx
-ifdef MEMIO
+ifndef MEMIO
+  call  find_bios
+  jc    in_no13
+endif
   mov   ax, 3513h
   int   21h
   mov   word ptr old13, bx
@@ -1993,7 +2013,7 @@ ifdef MEMIO
   mov   dx, offset int13
   mov   ax, 2513h
   int   21h
-endif
+in_no13:
   mov   ax, 352Fh
   int   21h
   mov   word ptr old2f, bx
@@ -2085,6 +2105,37 @@ nc_out:
   pop   ds
   ret
 name_card endp
+endif
+
+ifndef MEMIO
+; CF clear when a Trantor BIOS is in memory. Without one no INT 13h call uses the card, and a packet
+; driver is not refused while another disk works.
+find_bios proc near
+  push  es
+  mov   dx, 0C000h
+fb_rom:
+  mov   es, dx
+  cmp   word ptr es:[0], 0AA55h
+  jne   fb_next
+  xor   di, di
+  mov   cx, 0FDh                    ; the copyright line is in the first 256 bytes
+fb_look:
+  cmp   word ptr es:[di], 'rT'
+  jne   fb_step
+  cmp   word ptr es:[di+2], 'na'
+  je    fb_out                      ; CF clear
+fb_step:
+  inc   di
+  loop  fb_look
+fb_next:
+  add   dx, 80h                     ; BIOSes start at every 2 KB
+  cmp   dx, 0F000h
+  jb    fb_rom
+  stc
+fb_out:
+  pop   es
+  ret
+find_bios endp
 endif
 
 ; AL = ASCII hex digit -> AL = value, CF if not a digit.

@@ -597,19 +597,25 @@ reset_dev proc near
   call  select
   jc    rd_fail
   call  phase_wait
-  jc    rd_fail
+  jc    rd_held
   cmp   al, PH_MSG_OUT
-  jne   rd_fail
+  jne   rd_held
   mov   ah, 0Ch
   call  msg_out
   call  wait_free
+  jc    rd_held
   call  release
   pop   bx
   pop   es
   mov   byte ptr es:[bx+SRB_STATUS], SS_COMP
   ret
+; The drive holds the bus: it does not know the message. Nothing else would answer until a bus reset.
+rd_held:
+  call  bus_reset
+  jmp   short rd_out
 rd_fail:
   call  release
+rd_out:
   pop   bx
   pop   es
 rd_bad:
@@ -1132,6 +1138,18 @@ xx_ret:
   ret
 xexec endp
 
+; The drive went on to the command without taking IDENTIFY: it finds the LUN in the command.
+lun_in_cdb proc near
+  mov   ah, x_lun
+  mov   cl, 5
+  shl   ah, cl
+  mov   al, x_cdb+1
+  and   al, 1Fh
+  or    al, ah
+  mov   x_cdb+1, al
+  ret
+lun_in_cdb endp
+
 ; Select, then every phase until COMMAND COMPLETE.
 xrun proc near
   push  bp
@@ -1191,15 +1209,17 @@ xe_noatn:
   call  ctl_out
   cmp   bl, PH_COMMAND
   jne   xe_not_cmd
+  cmp   atn_ident, 0
+  je    xe_cdb
+  call  lun_in_cdb
+xe_cdb:
   push  cs
   pop   es
   mov   di, offset x_cdb
   mov   cl, x_cdblen
   xor   ch, ch
   call  pio_out
-  cmp   ax, cx
-  je    xe_phase
-  jmp   xe_bad_phase                ; asks for a longer command than it was given
+  jmp   xe_phase                    ; the drive knows its commands' lengths and may take fewer bytes
 xe_not_cmd:
   cmp   bl, PH_STATUS
   jne   xe_not_status
@@ -1349,7 +1369,12 @@ int2f endp
 ; INT 13h: the card's BIOS may be in the middle of a command when a timer program calls ASPI.
 int13 proc far
   inc   cs:in13
-  pushf
+  push  ax                          ; becomes the caller's flags: a BIOS that ends with IRET takes
+  push  bp                          ; them from here, and ours have interrupts off
+  mov   bp, sp
+  mov   ax, [bp+8]
+  xchg  ax, [bp+2]
+  pop   bp
   call  dword ptr cs:old13
   pushf
   dec   cs:in13
@@ -1361,7 +1386,7 @@ end_resident label byte
 
 ; ---------------------------------------------------------------- init (discarded after load)
 
-msg_hello       db 'TMCASPI: DOS ASPI for Future Domain TMC-840/850/880 and Seagate ST01/ST02', 13, 10, '$'
+msg_hello       db 'TMCASPI 7: DOS ASPI for Future Domain TMC-840/850/880 and Seagate ST01/ST02', 13, 10, '$'
 msg_950         db '  TMC-850 family card at $'
 msg_st01        db '  Seagate ST01/ST02 or TMC-840/880 card at $'
 msg_found       db 'h', 13, 10, '$'

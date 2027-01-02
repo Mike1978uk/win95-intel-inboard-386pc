@@ -1,0 +1,87 @@
+===== sp_t130 386 t130b  finished 43 s; scsicard_1 = t130b
+### ASPITST.COM 
+Manager: T130ASPI        Trantor T130B   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+### N53CTEST.EXE 0 /WRITE 
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  2840 KB/s
+  read, waiting for every byte  2840 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 512 of 512 bytes kept
+  write                         2917 KB/s
+PASS
+
+===== sp_lcs 386 lcs6821n  finished 53 s; scsicard_1 = lcs6821n
+### ASPITST.COM 
+Manager: N53CASPI        53C400 memory   
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+### N53CTEST.EXE 0 /WRITE 
+ID 0: type 0  86Box   86B_HD00        3.50
+ID 1: nothing (11)
+ID 2: type 5  86Box   86B_CD00        3.50
+ID 3: nothing (11)
+ID 4: nothing (11)
+ID 5: nothing (11)
+ID 6: nothing (11)
+ID 0: 64512 blocks of 512
+  read, normal                  3818 KB/s
+  read, waiting for every byte  3818 KB/s
+  (the drive does not take a device reset)
+  odd starts, lengths and commands  right
+  short write: status 04, adapter 12; next block: 512 of 512 bytes kept
+  write                         3717 KB/s
+PASS
+
+===== sp_wd 386 wdatxt  finished 63 s; scsicard_1 = wdatxt
+### ASPITST.COM 
+Manager: WD33ASPI        WD33C93 card    
+ID 00 LUN 00: type 00 86Box   86B_HD00        
+  short read: clean (got 0024 bytes)
+ID 01 LUN 00: none, HA status 11
+ID 02 LUN 00: type 05 86Box   86B_CD00        
+  short read: more than the header says, from byte 0024 0000000000000000
+ID 03 LUN 00: none, HA status 11
+ID 04 LUN 00: none, HA status 11
+ID 05 LUN 00: none, HA status 11
+ID 06 LUN 00: none, HA status 11
+Disk ID 00: sector 0 ends 55AA
+8 single reads = one 8-block read: OK
+PASS
+### TICKTEST.EXE 0 80 
+INT 13h comes back with interrupts on
+BIOS reads: 10367, wrong 0
+ASPI reads from the timer: 15, wrong 0, failed 0, refused 349
+PASS
+
+===== sp_tmc 386 tmc850m  DID NOT FINISH 89 s; scsicard_1 = tmc850m
+(no output)
