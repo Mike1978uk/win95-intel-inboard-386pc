@@ -7,6 +7,7 @@ Detail lives in the linked doc. Codes in brackets are the old item names; their 
 Done items move to `docs/worklist_done.md` in the commit that lands them, with any leftover as its own short item.
 Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for speed (`tools\m8_card_cycle.ps1`).
 Retro, always: after each batch of releases, one whole-machine retro (Sonnet) carries every new technique to the other parts - do more with less.
+Ideas (owner, 01-02): an idea of the owner's is never dropped, or folded into another item, without the owner's yes, and it keeps its own name on this list.
 No gain is too small (owner). Leads for the next retro: locked memory (measured 12-03, no clear gain), timer cost, background disk cost, BIOS in the processor's cache. -> docs/captures/2026-12-03_locked_ram_bed/README.md
 Each session: [replies to look for](replies_to_check.md). Faults with nothing to do until they happen again: [watch list](watch_list.md).
 
@@ -52,10 +53,11 @@ The `### Later` items come after these, unless a stage needs one.
 
 - [ ] **#50 Network speed** - more frames per READ, then compression, goal 166 KB/s upload; 1 bad frame in 4,907; receive filter leftovers. -> docs/daynaport_t130x_counters_2026_12_11.md, docs/captures/2026-12-06_rxchecks_card/README.md
 - [ ] **#50 BlueSCSI features on every SCSI card (owner, 12-29)** - network, sound, printing and USB cards on the TMC, ST01 and WD33C93 cards, in 86Box first; the T130B shortcuts in `TMCX.MPD` and `TMCASPI.SYS`. -> features/bluescsi.md
-- [ ] **#50 Remote control and files (owner, 12-11 to 12-13)** - one page on the BlueSCSI's own address: status, log, restart, firmware and disk images; then a light agent over SCSI, phone as keyboard and mouse, a light remote desktop, file shares. -> docs/bluescsi_remote_ideas_2026_12_13.md, docs/restart_hangs_2026_12_11.md
+- [ ] **#50 Remote control (owner, 12-11 to 12-13)** - one page on the BlueSCSI's own address, working while the 5160 is hung: status, log, restart, firmware, disk images; then a light agent over SCSI, phone as keyboard, mouse and gamepad, a light remote desktop. -> docs/bluescsi_remote_ideas_2026_12_13.md, docs/restart_hangs_2026_12_11.md
+- [ ] **#50 Disks and files over the network (owner, 12-13)** - a disk image on a PC that the 5160 sees as a plain SCSI disk, no new driver; CD and floppy images fetched by the BlueSCSI and swapped in; its own disk reachable from the PC; NetDrive under DOS works, timing left. -> docs/bluescsi_remote_ideas_2026_12_13.md (1b, 5)
 - [ ] **#50 Bluetooth** - stereo by ear with no Wi-Fi set; a headset from DOS alone, paired from `bluescsi.ini`; then gamepad, tethering, microphone. -> docs/bluetooth_plan.md, docs/dos_windows_driver_pairing.md
 - [ ] **#50 Video and USB webcam (owner, 01-02)** - WarpStream is the target for video in the browser. No helper PC: only video already in a format the 5160 or Pico can handle; first time the decoding of one WarpStream clip (176x144) on the 5160 with a DOS FFmpeg, no build needed; then play it in TCPMP and Windows Media Player; if those are too slow, our own player (owner): plain Windows drawing so it works on any card, faster through DirectDraw, extras for the Mach8 and Mach32. Could the BlueSCSI do the sound (see the music item)? Webcam only if it has a low enough mode: the Sonix offers 320x240 at the BlueSCSI's USB speed, no smaller. -> docs/research_video_players_2027_01_02.md, docs/video_via_pico_research_2026_12_07.md, docs/video_on_the_5160.md
-- [ ] **Music and game sound from the BlueSCSI (owner, 12-27)** *local* - order agreed 01-02: dock sound under load first, then MP3 files from the SD card through a Media Player device, internet radio, then sound for video. Does an MP3 decoder fit in its memory? Can the Pico play AdLib music beside disk and network? -> docs/resources_and_sources.md
+- [ ] **Music and game sound from the BlueSCSI (owner, 12-27)** *local* - order agreed 01-02: dock sound under load first, then MP3 files from the SD card through a Media Player device, internet radio, then sound for video. Does an MP3 decoder fit in its memory? MIDI files later; real CDs stay on the drive's cable to the Sound Blaster. Game sound with no sound card (owner, 12-28): can the Pico play AdLib music beside disk and network? -> docs/resources_and_sources.md
 
 ## SCSI cards and disks
 
@@ -63,9 +65,9 @@ The `### Later` items come after these, unless a stage needs one.
 - [ ] **Old drives to a modern PC: preservation and recovery (owner, 12-13; "killer use", 01-02)** *local* - read every sector of a disk through the 5160 and send the image to a PC: retries, a list of bad sectors, a checksum, never writes to the source. Zip, Jaz, MO and CD first; then LS-120, floppies, tape. Through ASPI, so it works with any SCSI card that has a driver. First proof: one Zip and one MO image opened on the PC. Later: writing an image back. Search for earlier tools before any public claim. -> docs/bluescsi_remote_ideas_2026_12_13.md (1b)
 - [ ] **CD writing and the scanner (owner, 01-02)** *local* - both must work. First measure how long each holds the bus (`DNTEST t130w`) and release it as for the Zip; then our own small CD writer, simpler and lighter than Nero or GEAR, Windows and DOS: builds one image file on the hard disk first, then writes it at 1x (owner: many small files were the problem under GEAR), test write first. -> docs/captures/2026-12-21_t130x_waits/README.md
 - [ ] **86Box: SCSI follow-ups** *local* - take upstream's T130B reset fix into `86box_next`; offer 86Box's storage page a link to ours. Low priority: the Trantor T128 (TC1995 said yes), and the T130B BIOS hanging on a plain 8088. -> docs/research_t128_2027_01_01.md, docs/captures/2026-12-29_inboard_bed_floppy/
-- [ ] **#57 XT-IDE driver: error recovery** *bed* - the driver and its speed are done. Left: retry and reset, media-change counter, a stuck drive. -> docs/captures/2026-12-31_xtide_speed/README.md
+- [ ] **#57 XT-IDE driver: error recovery** *bed* - the driver and its speed are done. Left: retry and reset, media-change counter, a stuck drive; then faster opening of files in big folders (often-used files first). -> docs/captures/2026-12-31_xtide_speed/README.md
 - [ ] **#18 Floppy DMA above 1 MB** - fix shipped. Left: one bed session on @andrew-hoffman's report (Monster Floppy, disk change, trashed disk).
-- [ ] **#51 Would another file system help?** - CHKDSK, then count the metadata share. Under about 10%, stop.
+- [ ] **#51 Would another file system help?** - CHKDSK, then count the metadata share. Under about 10%, stop. Leads kept (owner, 12-20): FAT32, CH376.
 
 ### Later
 
@@ -96,6 +98,12 @@ The `### Later` items come after these, unless a stage needs one.
 - [ ] **DOS agent** *local* - live tail, stray connection, Esc at the keyboard, no XMS left for DOS/32A programs (X28).
 - [ ] **Tape drives (owner: low priority, 01-02)** *local* - our SCSI drivers have never run one. Only if the owner refits the HP DAT drive, for which reading old tapes would be a reason; then a model in the emulator first.
 - [ ] **For fun: demo effects by exact timing (owner, 01-02)** *local* - graphics: split screens and colour bars part-way down the picture, as in Area 5150; sound: music from the PC speaker. DOS only (S5). -> docs/captures/2026-12-20_iochrdy/README.md
+
+## Ideas to keep (owner's; no work planned yet)
+
+- [ ] **A video call from the 5160 (11-05)** *local* - a small window each way, sending only the blocks that change. After WarpStream video and a webcam work. -> docs/video_on_the_5160.md
+- [ ] **Our own Windows 95 driver in place of `INBRDPC.SYS` once Windows runs (08-03)** *local* - so Windows no longer leans on 1987 DOS code after start-up. `INBRDPC.SYS` stays for starting up.
+- [ ] **Disk compression (09-10)** *local* - looked good on paper for this slow bus; parked because the usual kind needs a DOS driver in the disk path.
 
 ## Drop? (owner to decide)
 

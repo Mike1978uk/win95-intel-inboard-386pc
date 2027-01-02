@@ -2,7 +2,7 @@
 
 **Agents:** Opus does drivers and diagnosis; Haiku every commit and push; Sonnet research and write-ups; no Fable unless the owner says so.
 
-**Goal:** finish started work. [Work list](worklist.md): 40 items, but most now hold several jobs, so pick one part, finish it, log it.
+**Goal:** finish started work. [Work list](worklist.md): 44 items, but most now hold several jobs, so pick one part, finish it, log it.
 
 **Next** (stages: "Running order" on the work list, proposed)
 1. Stuck DOS sessions: make one stick in a bed, then fix it. [Run](captures/2027-01-01_sound_disk_network/README.md). Until then, no long DOS copies on the 5160.
