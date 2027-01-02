@@ -96,3 +96,24 @@ formats: 320x240 uncompressed and 320x240 MJPEG; isochronous settings 128, 256, 
 **Owner's leads, 12-07:** Invidious-style front ends (plain HTML, direct stream URLs, still H.264) for browsing and
 search through the proxy; ProtoWeb's WarpStream (a community retro proxy with pre-transcoded 2006-era YouTube
 videos for 90s hardware, archived catalogue only) as the no-helper option. Neither checked yet.
+
+## WarpStream, looked at 2027-01-02 (owner's link)
+
+http://www.warpstream.org, part of ProtoWeb. An old browser must use the proxy `wayback.protoweb.org:7851`; no helper PC of our own.
+Read from a PC through that proxy; nothing has been played on the 5160.
+
+- 128,430 videos, mostly 2006-2007, plus modern channels that gave permission (The 8-Bit Guy, LGR, CuriousMarc).
+- Players: RealPlayer 6+, Windows Media Player 6.4+, Flash 7+. Settings offer 56k, 128k, 192k and 300k.
+- Their stated minimum for Windows 95: 90 MHz Pentium, 128 MB, PCI graphics. The 5160 is below it.
+- Windows Media streams are ASF over HTTP (`/stream_asf?v=<id>&q=1..4`). First 64 KB of one video, from the ASF header:
+
+| Setting | Picture | Video | Sound (MP2) | Header's maximum |
+|---|---|---|---|---|
+| 56k (`q=1`) | 176x144 | MP43 (Microsoft MPEG-4 v3) | 16 kHz, 16 kbit/s | 216 kbit/s |
+| highest (`q=4`) | 352x288 | MP43 | 32 kHz, 64 kbit/s | 264 kbit/s |
+
+- Network: even the header's maximum is 27-33 KB/s; the 5160 takes 87 or more. Not the limit.
+- Drawing: 176x144 at 256 colours is about 97 ms a frame through the Mach8 (3.819 us/B), so at most 10 pictures a second; about half at 65,536 colours.
+- Decoding MPEG-4 on this processor: not measured, likely the limit. RealPlayer's stream was not looked at.
+
+Next: play one video at 56k on the 5160 in Windows Media Player 6.4, browser proxy set, and count pictures a second.
