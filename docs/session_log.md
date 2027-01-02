@@ -5,11 +5,11 @@ Detail stays in the linked pages.
 
 ## 2027-01-01
 
-Open items: 97 at the start, 97 so far.
+Open items: 97 at the start, 98 at the end.
 
 **Closed:** 32-bit transfers in our SCSI drivers; the two 86Box requests.
 
-**Added:** Dawicontrol MACH 1 and MACH 2 in 86Box.
+**Added:** Dawicontrol MACH 1 and MACH 2 in 86Box (parked); 86Box after the merges; Trantor T128 in 86Box (low priority).
 
 **Delivered:**
 
@@ -17,6 +17,12 @@ Open items: 97 at the start, 97 so far.
 - First real-card results for the WD33C93 DOS driver (Vortex286). His 3Plus failure repeated in 86Box and fixed in version 2, DOS and Windows ([record](captures/2027-01-01_wd33c93_no_attention/README.md)).
   `WD33C93.ZIP` replaced at 4 downloads, so its count starts again.
 - The Dawicontrol cards: port map read from the maker's BIOS ([notes](research_dawicontrol_2027_01_01.md)).
+- Trantor T128: its BIOS shows the card has no block buffer, unlike 86Box's model ([notes](research_t128_2027_01_01.md)).
+- Dock sound, disk and network at once on the 5160: sound loses notes, the disk wins ([run](captures/2027-01-01_sound_disk_network/README.md)).
+
+**Problems:** the 5160 froze while idle, cause unknown ([record](captures/2027-01-01_idle_freeze/README.md)); a DOS session stuck after the sound test blocked shutdown.
+
+**Corrected:** the 12-29 freeze was blamed on a BlueSCSI file list; the Yamaha CD-RW was wrongly reported missing (the tool used never lists CD drives).
 
 ## 2026-12-31, evening
 
