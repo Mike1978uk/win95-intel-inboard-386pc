@@ -135,6 +135,11 @@ msg_byte        db 0
 cpu386          db 0                ; 1 = the processor has 32-bit moves
 x_fast          db 0                ; this command may move blocks without waiting
 slow_ids        db 0                ; bit per target that paused inside a block
+again_left      db 0                ; runs left for a disk read that loses bytes
+ifdef LOSE
+lose_cnt        db 0
+lose_now        db 0
+endif
 tw_ms           dw 0                ; budget of the current wait, ms
 
 types           db 64 dup(0FFh)     ; peripheral type per target*8+LUN, from INQUIRY as it passes
@@ -437,11 +442,23 @@ es_not_in:
   jne   es_dir_done
   mov   x_dir, 2
 es_dir_done:
+  mov   again_left, 8
+es_go:
   push  es
   push  bx
   call  xexec
   pop   bx
   pop   es
+  call  bytes_lost
+  jnc   es_moved
+  mov   cl, x_tgt                   ; from now on this drive is read waiting for every byte
+  mov   al, 1
+  shl   al, cl
+  or    slow_ids, al
+  dec   again_left
+  jnz   es_go
+  mov   x_ha, HA_OVERRUN
+es_moved:
   ; INQUIRY data passing by gives the type, which decides how reads are done
   cmp   x_cdb, 12h
   jne   es_no_inq
@@ -476,6 +493,65 @@ es_status:
 es_ret:
   ret
 exec_srb endp
+
+; CF set when a disk READ that ended with good status brought less than its blocks hold. Every
+; byte after a lost one is one place early: the data must not be handed over. Blocks of a disk are 512
+; bytes or a multiple.
+bytes_lost proc near
+  push  bx
+  mov   al, x_ha
+  or    al, x_tstat
+  jnz   bl_no
+  mov   ah, x_cdb+8                 ; AX = blocks asked for * 256
+  mov   al, x_cdb+7
+  cmp   x_cdb, 28h
+  je    bl_read
+  cmp   x_cdb, 08h
+  jne   bl_no
+  mov   ah, x_cdb+4
+  xor   al, al
+  or    ah, ah
+  jnz   bl_read
+  inc   al                          ; READ(6) of 0 is 256 blocks
+bl_read:
+  mov   bl, x_tgt
+  mov   cl, 3
+  shl   bl, cl
+  add   bl, x_lun
+  xor   bh, bh
+  test  types[bx], 0F8h
+  jnz   bl_no
+  cmp   types[bx], 0
+  je    bl_disk
+  cmp   types[bx], 7
+  jne   bl_no
+bl_disk:
+  mov   bx, x_len
+  test  bx, 511
+  jnz   bl_count
+  test  x_done, 511
+  jnz   bl_yes
+bl_count:
+  or    al, al                      ; 64 KB and more: the length is the limit
+  jnz   bl_least
+  xor   al, al
+  shl   ax, 1
+  jc    bl_least
+  cmp   ax, bx
+  jae   bl_least
+  mov   bx, ax
+bl_least:
+  cmp   x_done, bx
+  jb    bl_yes
+bl_no:
+  clc
+  pop   bx
+  ret
+bl_yes:
+  stc
+  pop   bx
+  ret
+bytes_lost endp
 
 ; REQUEST SENSE into the SRB's sense area (ES:BX = SRB, AL = sense length).
 auto_sense proc near
@@ -819,6 +895,19 @@ pio_in proc near
   mov   bp, si
   add   bp, DATA_OFF
   cld
+ifdef LOSE
+; Test build: one piece of data in LOSE loses a byte, as a slip would.
+  cmp   bl, PH_DATA_IN
+  jne   pi_no_lose
+  cmp   x_len, 512
+  jb    pi_no_lose
+  inc   lose_cnt
+  cmp   lose_cnt, LOSE
+  jb    pi_no_lose
+  mov   lose_cnt, 0
+  mov   lose_now, 1
+pi_no_lose:
+endif
   mov   ds, card
   assume ds:nothing
 pi_loop:
@@ -834,6 +923,11 @@ pi_try:
   jne   pi_again
 pi_take:
   mov   al, ds:[bp]
+ifdef LOSE
+  cmp   cs:lose_now, 0
+  mov   cs:lose_now, 0
+  jne   pi_loop
+endif
   stosb
   dec   cx
   jmp   pi_loop
@@ -965,6 +1059,9 @@ block_in endp
 ; Set x_fast when the command is a disk read of whole 512-byte blocks.
 may_fast proc near
   mov   x_fast, 0
+ifdef LOSE
+  ret                               ; only bytes that wait can be lost on purpose
+endif
   mov   bl, x_tgt
   mov   cl, 3
   shl   bl, cl

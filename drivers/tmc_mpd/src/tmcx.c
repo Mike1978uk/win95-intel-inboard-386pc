@@ -85,6 +85,7 @@ typedef struct {
     BOOLEAN identify;                   /* IDENTIFY is still to be sent */
     BOOLEAN fast;                       /* may move blocks without waiting */
     BOOLEAN overrun;                    /* the target had more to move than was asked for */
+    UCHAR   tries;                      /* left for a disk read that loses bytes */
     BOOLEAN waiting;                    /* disconnected */
     BOOLEAN flat;                       /* our own REQUEST SENSE: one buffer, not SCSIPORT's */
 } NEXUS;
@@ -203,6 +204,10 @@ static ULONG bytes( DEVEXT *d, UCHAR phase, PUCHAR p, ULONG n )
     return( done );
 }
 
+#ifdef TMC_LOSE
+static ULONG lose;
+#endif
+
 /* The same between the bus and a command's data. */
 static ULONG srb_bytes( DEVEXT *d, NEXUS *x, UCHAR phase, ULONG n )
 {
@@ -211,6 +216,10 @@ static ULONG srb_bytes( DEVEXT *d, NEXUS *x, UCHAR phase, ULONG n )
     if( x->flat ) return( bytes( d, phase, (PUCHAR)x->srb->DataBuffer + x->done, n ) );
     if( n > sizeof( buf ) ) n = sizeof( buf );
     if( phase == PH_DATA_OUT ) SRB_GET( buf, x->srb, x->done, n );
+#ifdef TMC_LOSE
+    /* Test build: one piece in TMC_LOSE of a disk's data loses its first byte, as a slip would. */
+    if( phase == PH_DATA_IN && d->type[x->srb->TargetId][x->srb->Lun] == 0 && !(++lose % TMC_LOSE) ) bytes( d, phase, buf, 1 );
+#endif
     n = bytes( d, phase, buf, n );
     if( phase == PH_DATA_IN && n ) SRB_PUT( x->srb, x->done, buf, n );
     return( n );
@@ -257,6 +266,9 @@ static BOOLEAN may_fast( DEVEXT *d, PSCSI_REQUEST_BLOCK srb )
 {
     UCHAR t = d->type[srb->TargetId][srb->Lun], op = srb->Cdb[0];
 
+#ifdef TMC_LOSE
+    return( FALSE );                    /* only bytes that wait can be lost on purpose */
+#endif
     if( (d->slow & (1 << srb->TargetId)) ) return( FALSE );
     if( t != 0 && t != 4 && t != 5 && t != 7 ) return( FALSE );
     if( !srb->DataTransferLength || srb->DataTransferLength % BLOCK ) return( FALSE );
@@ -393,6 +405,23 @@ static void hard_reset( DEVEXT *d )
     d->held = NULL;
 }
 
+/* A disk READ of whole blocks that ended well but brought fewer bytes than its blocks hold, or had some
+ * left over. Every byte after the one that slipped is then in the wrong place: the data must not be
+ * handed over. Blocks of a disk are 512 bytes or a multiple. */
+static BOOLEAN bytes_lost( DEVEXT *d, NEXUS *x )
+{
+    PSCSI_REQUEST_BLOCK srb = x->srb;
+    UCHAR t = d->type[srb->TargetId][srb->Lun];
+    ULONG want;
+
+    if( x->flat || (t != 0 && t != 7) ) return( FALSE );
+    if( srb->Cdb[0] == 0x28 ) want = ((ULONG)srb->Cdb[7] << 8 | srb->Cdb[8]) * 512;
+    else if( srb->Cdb[0] == 0x08 ) want = (srb->Cdb[4] ? srb->Cdb[4] : 256) * 512;
+    else return( FALSE );
+    if( x->overrun ) return( x->len >= want );          /* less was asked for: some left over is right */
+    return( x->done < (x->len < want ? x->len : want) );
+}
+
 static UCHAR result( DEVEXT *d, NEXUS *x )
 {
     PSCSI_REQUEST_BLOCK srb = x->srb;
@@ -405,6 +434,7 @@ static UCHAR result( DEVEXT *d, NEXUS *x )
     }
     if( x->status == 0xFF ) return( SRB_STATUS_PHASE_SEQUENCE_FAILURE );
     if( x->status != 0x00 ) return( SRB_STATUS_ERROR );
+    if( bytes_lost( d, x ) ) return( SRB_STATUS_PARITY_ERROR );     /* see settle() */
     if( x->done < srb->DataTransferLength || x->overrun ) {
         srb->DataTransferLength = x->done;
         return( SRB_STATUS_DATA_OVERRUN );
@@ -537,6 +567,13 @@ static UCHAR settle( DEVEXT *d, NEXUS *x, UCHAR s )
         /* A reset leaves the target with a unit attention, which refuses the first command after it. */
         if( s == SRB_STATUS_ERROR && x->status == 0x02 ) s = start( d, x );
     }
+    /* After these Windows gets the error. */
+    while( s == SRB_STATUS_PARITY_ERROR && x->tries ) {
+        --x->tries;
+        d->slow |= (UCHAR)(1 << x->srb->TargetId);
+        x->fast = FALSE;
+        s = start( d, x );
+    }
     if( s == PARKED ) {
         x->waiting = TRUE;
         ++d->parked;
@@ -555,6 +592,7 @@ static UCHAR execute( DEVEXT *d, NEXUS *x )
 {
     x->len = x->srb->DataTransferLength;
     x->waiting = FALSE;
+    x->tries = 3;
     x->fast = !x->flat && may_fast( d, x->srb );
     return( settle( d, x, start( d, x ) ) );
 }
