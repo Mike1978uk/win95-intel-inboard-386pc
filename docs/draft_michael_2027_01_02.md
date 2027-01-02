@@ -1,4 +1,4 @@
-# Reply to Michael Dale on PR #4 (draft 2027-01-02, NOT posted)
+# Reply to Michael Dale on PR #4 ([posted 2027-01-02](https://github.com/michaeldale/V9x-Remote-Agent/pull/4#issuecomment-8310303248))
 
 ```
 Hi Michael,

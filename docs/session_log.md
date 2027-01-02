@@ -20,7 +20,8 @@ Open items: 45 at the start, 45 at the end.
 
 - Mach8 driver version 10: no blue screen when Windows shuts down or restarts ([cause](captures/2027-01-02_mach8_after_disable/README.md)). On the 5160.
 - `N53CX`, `N53CASPI`, `TMCX` with the short-write fix, and the tray program, in the repository and the release. The release counts for `N53C400.ZIP` (2) and `TMC850.ZIP` (3) start again.
-- XT-IDE driver for cards in the default "Hi-Speed" setting: [works in 86Box](captures/2027-01-02_xtide_hispeed/README.md), not published yet.
+- XT-IDE driver for cards in the default "Hi-Speed" setting: [works in 86Box](captures/2027-01-02_xtide_hispeed/README.md), same speed as before on the 5160, published; `XTIDE.ZIP` replaced at 3 downloads.
+- Michael Dale told that both of his fixes work here ([reply](https://github.com/michaeldale/V9x-Remote-Agent/pull/4#issuecomment-8310303248)).
 - Michael Dale merged the screenshot strips for his next release; his two fixes tried here, same speed on the 5160.
 
 **Corrected:** our pages said the XT-IDE driver declines a "Hi-Speed" card. Windows stops starting instead. The pages warn now.

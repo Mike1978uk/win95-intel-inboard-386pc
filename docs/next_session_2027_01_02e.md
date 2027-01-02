@@ -2,7 +2,7 @@
 
 Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches and writes up; no Fable unless the owner says so.
 
-**First:** replies ([list](replies_to_check.md)). Michael Dale's [reply](https://github.com/michaeldale/V9x-Remote-Agent/pull/4#issuecomment-8308253841): our answer is in [draft](draft_michael_2027_01_02.md), owner approves it.
+**First:** replies ([list](replies_to_check.md)). Michael Dale was answered 01-02; nothing owed.
 
 **State**
 
