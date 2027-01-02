@@ -33,7 +33,7 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 - [ ] **#50 Tray and Control Panel** - Bluetooth and sound choices, not-found and not-connected states, Wi-Fi join with a typed key; `BLUESCSI.CPL`; device modes with no restart; a plain DOS boot entry. -> docs/bluetooth_plan.md, docs/dock_serial_parallel_2026_12_11.md
 - [ ] **#50 USB cards: last tests and DOS** - reading and writing cards in Windows is done and published. Left: pull a card during a write, write to a FAT card on the 5160, and a DOS driver. -> docs/usb_storage_plan.md
 - [ ] **#50 Offers to BlueSCSI** - the LUN patch alone first, then the dock patches, the lost-byte report (draft ready for the owner), then the note to Brutman. Owner approves each text. -> features/upstream.md
-- [ ] **#50 A light browser for Windows and DOS (owner, 12-06)** - left: MicroWeb+ and IE on screen (owner), JPEG to GIF, TLS 1.3, pages over SCSI, Windows front end, PC tests for the page converter; one release set. -> docs/browser_design_2026_12_06.md
+- [ ] **#50 A light browser for Windows and DOS (owner, 12-06)** - left: MicroWeb+ and IE on screen (owner), JPEG to GIF, TLS 1.3, pages over SCSI, Windows front end, PC tests for the page converter; one release set. Video target: WarpStream (owner, 01-02), tried under "Video and USB webcam" first. -> docs/browser_design_2026_12_06.md
 
 ### Later
 
@@ -41,7 +41,7 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 - [ ] **#50 BlueSCSI features on every SCSI card (owner, 12-29)** - network, sound, printing and USB cards on the TMC, ST01 and WD33C93 cards, in 86Box first; the T130B shortcuts in `TMCX.MPD` and `TMCASPI.SYS`. -> features/bluescsi.md
 - [ ] **#50 Remote control and files (owner, 12-11 to 12-13)** - one page on the BlueSCSI's own address: status, log, restart, firmware and disk images; then a light agent over SCSI, phone as keyboard and mouse, a light remote desktop, file shares. -> docs/bluescsi_remote_ideas_2026_12_13.md, docs/restart_hangs_2026_12_11.md
 - [ ] **#50 Bluetooth** - stereo by ear with no Wi-Fi set; a headset from DOS alone, paired from `bluescsi.ini`; then gamepad, tethering, microphone. -> docs/bluetooth_plan.md, docs/dos_windows_driver_pairing.md
-- [ ] **#50 Video and USB webcam (owner, 01-02)** - no helper PC: only video already in a format the 5160 or Pico can handle; first try WarpStream's lowest stream on the 5160 (176x144, through ProtoWeb's proxy). Webcam only if it has a low enough mode: the Sonix offers 320x240 at the BlueSCSI's USB speed, no smaller. -> docs/video_via_pico_research_2026_12_07.md
+- [ ] **#50 Video and USB webcam (owner, 01-02)** - WarpStream is the target for video in the browser. No helper PC: only video already in a format the 5160 or Pico can handle; first try WarpStream's lowest stream on the 5160 (176x144, through ProtoWeb's proxy). Webcam only if it has a low enough mode: the Sonix offers 320x240 at the BlueSCSI's USB speed, no smaller. -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **Music and game sound from the BlueSCSI (owner, 12-27)** *local* - MP3 files, then internet radio, through a Media Player device; can the Pico play AdLib music beside disk and network? -> docs/resources_and_sources.md
 
 ## SCSI cards and disks
