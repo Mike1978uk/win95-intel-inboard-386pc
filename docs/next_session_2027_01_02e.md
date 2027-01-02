@@ -2,7 +2,7 @@
 
 Opus diagnoses and writes drivers; Haiku commits and pushes; Sonnet researches and writes up; no Fable unless the owner says so.
 
-**First:** replies ([list](replies_to_check.md)). Waiting for the owner: a message to Simon about the new DOS driver; whether to thank maniek86.
+**First:** replies ([list](replies_to_check.md)). Simon was told about DOS driver 6 on 01-02. Vortex286 was told about WD33C93 DOS driver 3 ([post](https://www.vogons.org/viewtopic.php?p=1466153#p1466153)). Waiting for the owner: whether to thank maniek86.
 
 **State**
 
