@@ -9,7 +9,7 @@
 2. Dock sound with disk and network busy: why the disk wins (same run).
 3. Our published drivers side by side.
 
-**Sound and video, agreed order:** item 2, MP3 from the SD card, internet radio, WarpStream video. The player must work on any card. [Notes](video_via_pico_research_2026_12_07.md); period players: `research_video_players_2027_01_02.md` (check it arrived).
+**Sound and video, agreed order:** item 2, MP3 from the SD card, internet radio, WarpStream video. The player must work on any card. [Notes](video_via_pico_research_2026_12_07.md); [players and first test](research_video_players_2027_01_02.md).
 
 **State**
 - 5160: start 845, left on; it [froze while idle](captures/2027-01-01_idle_freeze/README.md), cause unknown. Next time note the taskbar clock.
