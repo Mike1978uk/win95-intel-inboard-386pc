@@ -76,11 +76,10 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 
 - [ ] **Emulator timing closer to the 5160** *local* - memory cache hits, Mach8 busy time. -> docs/next_session_2026_12_03.md
 - [ ] **DOS agent** *local* - live tail, stray connection, Esc at the keyboard, no XMS left for DOS/32A programs (X28).
+- [ ] **Tape drives (owner: low priority, 01-02)** *local* - our SCSI drivers have never run one. Only if the owner refits the HP DAT drive; then a model in the emulator first.
 
 ## Drop? (owner to decide)
 
-- [ ] **Tape drives** - our drivers have never run one; the owner's HP DAT came out when the Jaz went in.
-- [ ] **Windows on the card's VGA half** (D6) - a fallback for when the Mach8 driver cannot run.
 - [ ] **16-colour modes at 800x600 and 1024x768** (D8c) - ATI's driver has them, ours does not.
 - [ ] **A screen mode per program** (X21) - switch resolution or colours when a chosen program starts.
 - [ ] **16-bit colour polish** (X34, X35) - smoother shading patterns and gradients.

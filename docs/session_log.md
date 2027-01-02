@@ -5,7 +5,7 @@ Detail stays in the linked pages.
 
 ## 2027-01-02
 
-Open items: 98 at the start, 44 after the sort with the owner: 9 finished or answered and moved out, the rest merged by area. 10 of the 44 wait for a keep or drop.
+Open items: 98 at the start, 43 after the sort with the owner: 9 finished or answered and moved out, the rest merged by area, 1 dropped. 8 of the 43 wait for a keep or drop.
 Full text of the old items: [list before the merge](archive/worklist_before_merge_2027_01_02.md).
 
 ## 2027-01-01
