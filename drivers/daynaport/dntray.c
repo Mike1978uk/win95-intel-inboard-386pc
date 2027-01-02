@@ -134,7 +134,7 @@ static char     pend_ssid[64];     /* a join waiting for its outcome */
 
 /* Written by the worker, read by the UI after WM_DONE. */
 static NET      cur;
-static int      linked, wired, paused, found = 1, scanned;
+static int      linked, wired, paused, scanned;
 static int      link_off;          /* FLAG_WIRED_OFF | FLAG_WIFI_OFF from the info reply */
 static int      radio_off;          /* for JOB_SOUND: the choice leaves the headset */
 static char     switch_req[24];    /* "Wired=0" etc., written by the UI while busy is 0 */
@@ -821,8 +821,7 @@ static void update_tray( void )
 
     if( !icons[level][blue][dot] ) icons[level][blue][dot] = make_icon( level, blue, dot );
     nid.hIcon = icons[level][blue][dot];
-    if( !found ) wsprintfA( nid.szTip, "DaynaPORT not found" );
-    else if( paused ) wsprintfA( nid.szTip, "DaynaPORT: paused" );
+    if( paused ) wsprintfA( nid.szTip, "DaynaPORT: paused" );
     else if( wired ) wsprintfA( nid.szTip, "DaynaPORT: wired Ethernet" );
     else if( linked ) wsprintfA( nid.szTip, "DaynaPORT: %.40s, %d dBm", cur.ssid, cur.rssi );
     else if( pend_ssid[0] ) wsprintfA( nid.szTip, "DaynaPORT: joining %.40s", pend_ssid );
@@ -1352,54 +1351,46 @@ static void show_menu( void )
     char  line[96];
     int   i, cmd;
 
-    if( !found ) {
-        AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "DaynaPORT not found" );
-    } else {
-        if( paused ) lstrcpyA( line, "Network paused" );
-        else if( wired ) lstrcpyA( line, "Connected: wired Ethernet" );
-        else if( linked ) wsprintfA( line, "Connected: %.40s (%d dBm, ch %u)", cur.ssid, cur.rssi, cur.channel );
-        else if( link_off & FLAG_WIFI_OFF ) lstrcpyA( line, "Not connected: Wi-Fi off" );
-        else if( cur.flags & FLAG_REFUSED ) wsprintfA( line, "Not connected: key for %.40s refused", cur.ssid );
-        else lstrcpyA( line, "Not connected" );
+    if( paused ) lstrcpyA( line, "Network paused" );
+    else if( wired ) lstrcpyA( line, "Connected: wired Ethernet" );
+    else if( linked ) wsprintfA( line, "Connected: %.40s (%d dBm, ch %u)", cur.ssid, cur.rssi, cur.channel );
+    else if( link_off & FLAG_WIFI_OFF ) lstrcpyA( line, "Not connected: Wi-Fi off" );
+    else if( cur.flags & FLAG_REFUSED ) wsprintfA( line, "Not connected: key for %.40s refused", cur.ssid );
+    else lstrcpyA( line, "Not connected" );
+    AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
+    if( pend_ssid[0] ) {
+        wsprintfA( line, "Joining %.40s: checking the key...", pend_ssid );
         AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
-        if( pend_ssid[0] ) {
-            wsprintfA( line, "Joining %.40s: checking the key...", pend_ssid );
+    }
+    AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+    AppendMenuA( m, MF_STRING, ID_PAUSE, paused ? "&Resume network" : "&Pause network" );
+    /* only what is there: the wired switch needs an adapter, on the dock or alone */
+    if( link_off & FLAG_WIRED_HERE )
+        AppendMenuA( m, MF_STRING | (link_off & FLAG_WIRED_OFF ? 0 : MF_CHECKED) | (busy ? MF_GRAYED : 0),
+                     ID_WIRED, "&Wired network" );
+    AppendMenuA( m, MF_STRING | (link_off & FLAG_WIFI_OFF ? 0 : MF_CHECKED) | (busy ? MF_GRAYED : 0),
+                 ID_WIFI, "Wi-&Fi" );
+    AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+    if( !(link_off & FLAG_WIFI_OFF) ) {     /* nothing to scan or join with the radio off */
+        if( nnets ) {
+            DWORD age = (GetTickCount() - scan_tick) / 60000;
+            if( age ) wsprintfA( line, "Seen %lu min ago:", age ); else lstrcpyA( line, "Seen just now:" );
             AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
         }
-        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
-        AppendMenuA( m, MF_STRING, ID_PAUSE, paused ? "&Resume network" : "&Pause network" );
-        /* only what is there: the wired switch needs an adapter, on the dock or alone */
-        if( link_off & FLAG_WIRED_HERE )
-            AppendMenuA( m, MF_STRING | (link_off & FLAG_WIRED_OFF ? 0 : MF_CHECKED) | (busy ? MF_GRAYED : 0),
-                         ID_WIRED, "&Wired network" );
-        AppendMenuA( m, MF_STRING | (link_off & FLAG_WIFI_OFF ? 0 : MF_CHECKED) | (busy ? MF_GRAYED : 0),
-                     ID_WIFI, "Wi-&Fi" );
-        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
-        if( !(link_off & FLAG_WIFI_OFF) ) {     /* nothing to scan or join with the radio off */
-            if( nnets ) {
-                DWORD age = (GetTickCount() - scan_tick) / 60000;
-                if( age ) wsprintfA( line, "Seen %lu min ago:", age ); else lstrcpyA( line, "Seen just now:" );
-                AppendMenuA( m, MF_STRING | MF_GRAYED, 0, line );
-            }
-            for( i = 0; i < nnets; i++ )        /* drawn by WM_DRAWITEM, with the dot */
-                AppendMenuA( m, MF_OWNERDRAW | (paused ? MF_GRAYED : 0), ID_NET + i, (LPCSTR)(INT_PTR)i );
-            if( scanned && !nnets ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "No networks found" );
-            AppendMenuA( m, MF_STRING | (busy || paused ? MF_GRAYED : 0), ID_SCAN,
-                         busy ? "Working..." : "&Scan for networks" );
-        }
+        for( i = 0; i < nnets; i++ )        /* drawn by WM_DRAWITEM, with the dot */
+            AppendMenuA( m, MF_OWNERDRAW | (paused ? MF_GRAYED : 0), ID_NET + i, (LPCSTR)(INT_PTR)i );
+        if( scanned && !nnets ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, "No networks found" );
+        AppendMenuA( m, MF_STRING | (busy || paused ? MF_GRAYED : 0), ID_SCAN,
+                     busy ? "Working..." : "&Scan for networks" );
     }
-    if( found ) {
-        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
-        sound_menu( m );
-        bt_menu( m );
-        card_menu( m );
-    }
-    if( found ) {
-        if( upd_pct >= 0 ) wsprintfA( line, "Updating BlueSCSI: %d%% sent", upd_pct );
-        AppendMenuA( m, MF_SEPARATOR, 0, NULL );
-        if( dock_port ) AppendMenuA( m, MF_STRING | (busy || upd_asking ? MF_GRAYED : 0), ID_DOCKRESET, "Reset USB &dock" );
-        AppendMenuA( m, MF_STRING | (busy || upd_asking ? MF_GRAYED : 0), ID_UPDATE, upd_pct >= 0 ? line : "&Update BlueSCSI..." );
-    }
+    AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+    sound_menu( m );
+    bt_menu( m );
+    card_menu( m );
+    if( upd_pct >= 0 ) wsprintfA( line, "Updating BlueSCSI: %d%% sent", upd_pct );
+    AppendMenuA( m, MF_SEPARATOR, 0, NULL );
+    if( dock_port ) AppendMenuA( m, MF_STRING | (busy || upd_asking ? MF_GRAYED : 0), ID_DOCKRESET, "Reset USB &dock" );
+    AppendMenuA( m, MF_STRING | (busy || upd_asking ? MF_GRAYED : 0), ID_UPDATE, upd_pct >= 0 ? line : "&Update BlueSCSI..." );
     if( last_error[0] ) AppendMenuA( m, MF_STRING | MF_GRAYED, 0, last_error );
 
     GetCursorPos( &p );
@@ -1644,9 +1635,11 @@ static DWORD find_dayna( void )
 
 void entry( void )
 {
+    typedef DWORD (WINAPI *OPENVXD)( HANDLE );
     WNDCLASSA c;
     MSG       msg;
-    DWORD     tid;
+    DWORD     tid, r0 = 0, got;
+    OPENVXD   open_vxd;
 
     /* No Exit item, so starting it again (Start menu, Run) opens the running copy's menu */
     CreateMutexA( NULL, TRUE, "DNTRAY" );
@@ -1655,6 +1648,11 @@ void entry( void )
         if( other ) PostMessageA( other, WM_TRAY, 0, WM_LBUTTONUP );
         ExitProcess( 0 );
     }
+
+    /* Without a BlueSCSI there is nothing to show or do, and one fitted later needs a restart. */
+    ios = CreateFileA( "\\\\.\\DAYNAIOS", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
+    dcb = ios == INVALID_HANDLE_VALUE ? 0 : find_dayna();
+    if( !dcb ) ExitProcess( 0 );
 
     memset( &c, 0, sizeof( c ) );
     c.lpfnWndProc = wnd_proc;
@@ -1678,32 +1676,19 @@ void entry( void )
     lstrcpyA( nid.szTip, "DaynaPORT" );
     Shell_NotifyIconA( NIM_ADD, &nid );
 
-    ios = CreateFileA( "\\\\.\\DAYNAIOS", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
     net = CreateFileA( "\\\\.\\DAYNANET", 0, 0, NULL, OPEN_EXISTING, 0, NULL );
-    dcb = ios == INVALID_HANDLE_VALUE ? 0 : find_dayna();
-    found = dcb != 0;
-
     job_event = CreateEventA( NULL, FALSE, FALSE, NULL );
-    if( found ) {
-        /* KERNEL32 exports OpenVxDHandle by name only on Windows 95 */
-        typedef DWORD (WINAPI *OPENVXD)( HANDLE );
-        OPENVXD open_vxd = (OPENVXD)GetProcAddress( GetModuleHandleA( "KERNEL32" ), "OpenVxDHandle" );
-        DWORD r0 = 0, got;
-
-        state_event = CreateEventA( NULL, FALSE, FALSE, NULL );
-        if( state_event && open_vxd ) r0 = open_vxd( state_event );
-        if( !r0 || !DeviceIoControl( ios, IOCTL_STATE_EV, &r0, 4, NULL, 0, &got, NULL ) ) {
-            if( state_event ) CloseHandle( state_event );
-            state_event = NULL;
-        }
+    /* KERNEL32 exports OpenVxDHandle by name only on Windows 95 */
+    open_vxd = (OPENVXD)GetProcAddress( GetModuleHandleA( "KERNEL32" ), "OpenVxDHandle" );
+    state_event = CreateEventA( NULL, FALSE, FALSE, NULL );
+    if( state_event && open_vxd ) r0 = open_vxd( state_event );
+    if( !r0 || !DeviceIoControl( ios, IOCTL_STATE_EV, &r0, 4, NULL, 0, &got, NULL ) ) {
+        if( state_event ) CloseHandle( state_event );
+        state_event = NULL;
     }
     CreateThread( NULL, 0, worker, NULL, 0, &tid );
-    if( found ) {
-        start( JOB_INFO );
-        SetTimer( wnd, 1, REFRESH_MS, NULL );
-    } else {
-        update_tray();
-    }
+    start( JOB_INFO );
+    SetTimer( wnd, 1, REFRESH_MS, NULL );
 
     while( GetMessageA( &msg, NULL, 0, 0 ) ) {
         TranslateMessage( &msg );

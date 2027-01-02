@@ -6,6 +6,10 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **The same write fix in the Rancho, Longshine, Corel, Future Domain and Seagate drivers** (done 01-02) - published; 86Box only. -> docs/captures/2027-01-02_short_write/README.md
+
+- [x] **Tray program closes itself when there is no BlueSCSI (owner)** (done 01-02) - no icon, no memory used; in 86Box without one, on the 5160 with one.
+
 - [x] **T130B drivers: a write with too little data spoiled the next sector** (done 01-02) - Windows and DOS, published; also SCSI carrying on after a bus reset. On the 5160. -> docs/captures/2027-01-02_short_write/README.md
 
 - [x] **Nero off the 5160 (owner)** (done 01-02) - uninstalled; its leftovers, 77 registry keys, removed; shorter start-up menu. Copy kept on the PC.

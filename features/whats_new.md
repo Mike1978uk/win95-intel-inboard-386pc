@@ -3,11 +3,13 @@
 Since 2026-12-01, newest first. **Preview** and **Shipped** are as [the install index](../dist/README.md) says;
 **Tool** means it gives no status there. Tested on one IBM 5160 unless a line says otherwise: read the page before installing.
 
-Last checked against the work: 2027-01-01
+Last checked against the work: 2027-01-02
 
 | Date | What is new | What you need | Get it | Status |
 |---|---|---|---|---|
 | 01-02 | T130B SCSI drivers, Windows 95 and DOS: a write with too little data no longer spoils the next sector | Trantor T130B | [SCSI drivers](../dist/t130b/README.md) | Shipped |
+| 01-02 | The same fix for the [Rancho, Longshine and Corel](../dist/n53c400/README.md) drivers, and the [Future Domain and Seagate](../dist/tmc850_st01/README.md) Windows one | One of those cards | Links at left | Preview; tested in 86Box only |
+| 01-02 | BlueSCSI tray icon closes itself when there is no BlueSCSI | BlueSCSI with our firmware | [DaynaPORT+](../dist/daynaport/README.md) | Shipped |
 | 01-01 | Version 2 of the WD33C93 SCSI drivers (WDATXT-FASST, CE-Infosys 3Plus, Maynard): drives that ignore the attention signal now work; the DOS one steps aside for the card's own driver | One of those cards | [SCSI drivers](../dist/wd33c93/README.md) | Preview; version 1 (DOS) ran on a real WDATXT-FASST, version 2 in 86Box only |
 | 12-30 | Windows 95 and DOS drivers for Rancho RT1000B, Longshine LCS-6821N and Corel LS2000 SCSI cards; the DOS one runs on an 8088 XT | One of those cards; tried in the 86Box emulator only | [SCSI drivers](../dist/n53c400/README.md) | Emulator only |
 | 12-30 | Windows 95 and DOS drivers for Western Digital WDATXT-FASST, CE-Infosys 3Plus and Maynard 16-bit SCSI cards | One of those cards; tried in the 86Box emulator only | [SCSI drivers](../dist/wd33c93/README.md) | Emulator only |

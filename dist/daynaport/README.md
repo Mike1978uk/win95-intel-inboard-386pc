@@ -4,7 +4,7 @@ Gives Windows 95 a network connection through a BlueSCSI board on the SCSI card,
 interrupt is used.
 
 **Made by:** Ours, except the BlueSCSI firmware (`.uf2`, `.bin`): BlueSCSI v2 firmware with our patches.
-**Status:** Shipped; in daily use on the 5160. These are the files on the project's 5160 on 2026-12-29. SHA-256 in `SHA256.TXT`. Use the firmware, `DNTRAY.EXE`
+**Status:** Shipped; in daily use on the 5160. These are the files on the project's 5160 on 2027-01-02. SHA-256 in `SHA256.TXT`. Use the firmware, `DNTRAY.EXE`
 and [`dist/docksnd/`](../docksnd/) as one set. What the firmware adds (proxy, printing, USB dock, Bluetooth): [`features/bluescsi.md`](../../features/bluescsi.md).
 If you built firmware from our patches 0051-0082, update: sending more than 1 KB at once to the dock's serial port overwrote the BlueSCSI's memory.
 
@@ -122,7 +122,7 @@ Not tested: a separate subnet for the second card; DHCP on both; any card other 
 | `T130X.MPD`, `T130X.INF` | our T130B SCSI driver: block transfers, wake by interrupt, 64 KB disk requests, and the network gets a turn during long reads of the BlueSCSI's disk ([figures](../../docs/captures/2026-12-28_t130x_network_first/README.md)) (`drivers/t130b_mpd/`). Version 10, 2027-01-02, md5 `399ab310` ([all versions](../t130b/README.md#versions)). A CD-RW went missing on two starts, both after driver trials with heavy disk use, cause unknown; if a drive goes missing, power it off and on |
 | `DAYNAIOS.VXD` | SCSI command layer, goes in `IOSUBSYS` |
 | `DAYNANET.VXD`, `DAYNANET.INF` | the NDIS 3.0 network driver |
-| `DNTRAY.EXE` | tray icon: network, sound, headset and updates in one menu (below) |
+| `DNTRAY.EXE` | tray icon: network, sound, headset and updates in one menu (below). Closes itself if no BlueSCSI is found at start |
 | `DNTEST.EXE` | diagnostics; refuses an unknown word |
 
 Sources: `drivers/t130b_mpd/`, `drivers/daynaport/`, `bluescsi/firmware/`.

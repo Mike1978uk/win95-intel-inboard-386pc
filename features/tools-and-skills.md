@@ -2,7 +2,7 @@
 
 The IBM 5160 is a 1983 design; this one carries upgrades from every decade since, up to a BlueSCSI that gives it USB, a standard that arrived over a decade after the machine. Testing on it is still slow: a bad driver hangs it and leaves no log. These are the tools that let the work be done from a modern PC: run programs and copy files on the real machine remotely, read its memory and ports, test changes in emulator test beds first, and keep the method written down.
 
-Last checked against the work: 2026-12-29
+Last checked against the work: 2027-01-02
 
 **Status:** In daily use for this project. The DOS agent binaries are published; the scripts are in the repo and assume this project's folder layout and machines.
 
@@ -11,7 +11,7 @@ Last checked against the work: 2026-12-29
 | File | Made by | What it is | How to install |
 |---|---|---|---|
 | [V9XAGNT.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XAGNT.EXE) · [AGENT.INI](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/AGENT.INI) · [WATTCP.CFG](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/WATTCP.CFG) · [V9XLOOP.BAT](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/V9XLOOP.BAT) · [DOS4GW.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dos-agent/DOS4GW.EXE) | Michael Dale's V9x Remote Agent; its DOS version is our contribution | Remote control of a DOS PC over the network: run programs, copy files | Copy to `C:\V9XREMOT\`, set `allowed_client=` in `AGENT.INI` and your address in `WATTCP.CFG`, load a packet driver, then `CALL C:\V9XREMOT\V9XLOOP.BAT` from `AUTOEXEC.BAT` ([steps](../dist/dos-agent/README.md#install)). Keep it on your own network: it has no password |
-| [DOSEND.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dosend/DOSEND.EXE) and [DOSEND.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dosend/DOSEND.VXD) | Ours | Ends a DOS session stuck at `Abort, Retry, Fail?` or at a prompt ([how](../dist/dosend/README.md)) | Keep both in one folder; run `DOSEND` |
+| [DOSEND.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dosend/DOSEND.EXE) and [DOSEND.VXD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/dosend/DOSEND.VXD) | Ours | Ends a DOS session stuck at `Abort, Retry, Fail?` or at a prompt ([how](../dist/dosend/README.md)) | Keep both in one folder; run `DOSEND`. `DOSEND spare` closes only the hidden session that blocks Start > Shut Down; use it just before shutting down |
 | [SCSICACH.EXE](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/scsicache/SCSICACH.EXE) | Ours | Lists each SCSI device's cache settings | Run it; it writes `C:\SCSICACH.TXT` |
 
 ## The problem

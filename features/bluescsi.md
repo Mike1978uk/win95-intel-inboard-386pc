@@ -7,7 +7,7 @@ drivers the same board also prints, plays sound, sets the clock and, with a USB 
 **Status:** Network shipped; the rest mostly preview. Tested on one machine: an IBM 5160 with an Intel Inboard 386/PC,
 Windows 95 and a Trantor T130B SCSI card.
 
-Last checked against the work: 2027-01-01
+Last checked against the work: 2027-01-02
 
 ## What you get
 
@@ -89,6 +89,7 @@ DaynaPORT ([detail](../docs/bluescsi_history.md#why-), [commands](../docs/daynap
 - Select sound device: sound card, dock or a paired headset.
 - Bluetooth headset: on or off, search, pair, forget, signal.
 - Update BlueSCSI.
+- No BlueSCSI when Windows starts: it closes itself, with no icon and no memory used.
 
 ## Sound and volume
 
