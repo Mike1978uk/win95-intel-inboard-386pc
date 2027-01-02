@@ -6,6 +6,10 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **T130B drivers: a write with too little data spoiled the next sector** (done 01-02) - Windows and DOS, published; also SCSI carrying on after a bus reset. On the 5160. -> docs/captures/2027-01-02_short_write/README.md
+
+- [x] **Nero off the 5160 (owner)** (done 01-02) - uninstalled; its leftovers, 77 registry keys, removed; shorter start-up menu. Copy kept on the PC.
+
 - [x] **P1-S and #57 "apply it everywhere" reminders** - dropped 01-02 (owner): the retro after each batch does this and is a rule.
 
 - [x] **X21 A screen mode per program** - dropped 01-02 (owner): excessive.

@@ -10,6 +10,25 @@ Fewer lines, not less work: most items now hold several jobs (owner).
 Added to existing items: WarpStream as the video target, a player for any card, our own CD writer.
 Full text of the old items: [list before the merge](archive/worklist_before_merge_2027_01_02.md).
 
+### Later the same day
+
+Open items: 44 at the start, 45 at the end.
+
+**Closed:** the T130B write fault (Windows and DOS); Nero off the 5160, with 77 registry keys its uninstaller left; stuck DOS sessions: cause found.
+
+**Added:** quiet mode for archiving and CD writing; a lighter V9x agent.
+
+**Delivered:**
+
+- `T130X.MPD` 10 and `T130ASPI.SYS` 5: a write with too little data no longer spoils the next sector ([tests](captures/2027-01-02_short_write/README.md)). Found by [comparing our drivers](published_drivers_side_by_side_2027_01_02.md). The Windows one runs on the 5160.
+- The hidden DOS session that blocks shutdown ([what it is](captures/2027-01-02_spare_dos_session/README.md)).
+- Screenshots in strips offered to the V9x Remote Agent ([pull request 4](https://github.com/michaeldale/V9x-Remote-Agent/pull/4)).
+- Background for XT-IDE error recovery ([notes](research_xtide_error_recovery_2027_01_02.md)).
+
+**Problems:** closing the hidden session and then using DOS again crashes Windows; it is safe only as the last step before a restart. The agent's own fix has to be built that way.
+
+**Corrected:** the agent's idle cost was called high; measured, it is nothing.
+
 ## 2027-01-01
 
 Open items: 97 at the start, 98 at the end.
