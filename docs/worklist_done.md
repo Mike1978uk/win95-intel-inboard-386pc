@@ -6,6 +6,16 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **WD33C93 drivers, DOS and Windows 95** (01-02) - three cards, version 2 published; the DOS one has run on a real WDATXT-FASST. Tester for the 3Plus: [replies](replies_to_check.md). -> dist/wd33c93/README.md
+
+- [x] **Rancho, Longshine and Corel drivers, DOS and Windows 95** (01-02) - version 2 published, 86Box only. Not tried: a real card, removal, tapes, a SCSI disk in Windows with the card's own BIOS on. -> dist/n53c400/README.md
+
+- [x] **Simon's TMC-950, and the other Future Domain and Seagate cards** (01-02) - in 86Box, drivers published and running on Simon's PC. Left with testers: a real ST01/ST02, a TMC-830. -> dist/tmc850_st01/README.md
+
+- [x] **USB cards in Windows 95, read and write** (01-02) - 16 MB to 256 GB, about 150 KB/s each way, published. The last tests are on the work list. -> dist/usbcards/README.md
+
+- [x] **Is defragmenting worth it?** (01-02) - no for the CF card: 0.1 %. Zip, Jaz and MO not measured; not worth a job of its own. -> docs/captures/2026-12-29_cf_writes/README.md
+
 - [x] **32-bit transfers in our SCSI drivers** (01-01) - T130B on the 5160; Future Domain and Rancho groups in 86Box; the T130B's `+6`/`+7` are in 86Box too. -> docs/wide_transfers_scsi_2026_12_31.md
 
 - [x] **Two more 86Box requests: T130B and Mach8** (01-01) - both merged: [#10841](https://github.com/86Box/86Box/pull/10841), [#10842](https://github.com/86Box/86Box/pull/10842). -> docs/captures/2026-12-31_86box_two_requests/README.md
