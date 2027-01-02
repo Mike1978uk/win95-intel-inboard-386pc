@@ -172,6 +172,7 @@ $lflags = @(
 Write-Host "LINK XTIDEMP.MPD" -ForegroundColor Cyan
 & $link @lflags @objs (Join-Path $lib 'scsiport.lib') (Join-Path $lib 'ntoskrnl.lib')
 if ($LASTEXITCODE -ne 0) { throw "LINK failed (exit $LASTEXITCODE)" }
+& (Join-Path $here '..\version_res.ps1') -Driver $mpd -Version 10 -Text 'XT-IDE and XT-CF disks'
 
 # ---- provenance -----------------------------------------------------------
 $md5   = (Get-FileHash -Algorithm MD5 $mpd).Hash.ToLower().Substring(0, 8)

@@ -19,6 +19,7 @@ $mpd = Join-Path $out 'WD33X.MPD'
 & $link -machine:i386 -align:0x200 -subsystem:native -base:0x10000 '-entry:DriverEntry@8' `
     "-out:$mpd" "-map:$(Join-Path $out 'WD33X.MAP')" $obj (Join-Path $DdkRoot 'BLOCK\LIB\scsiport.lib')
 if ($LASTEXITCODE -ne 0) { throw "LINK failed (exit $LASTEXITCODE)" }
+& (Join-Path $here '..\version_res.ps1') -Driver $mpd -Version 3 -Text 'WD33C93 SCSI: WDATXT-FASST, 3Plus, Maynard 16-bit'
 # What Windows 95's SCSIPORT.PDR exports; the linker accepts names it does not.
 $ok = 'CompleteRequest ConvertUlongToPhysicalAddress ConvertPhysicalAddressToUlong FreeDeviceBase GetDeviceBase ValidateRange GetLogicalUnit GetPhysicalAddress GetUncachedExtension GetVirtualAddress Initialize LogError MoveMemory Notification GetSrb ReadPortUchar ReadPortUshort ReadPortUlong StallExecution WritePortUchar WritePortUshort WritePortUlong ReadPortBufferUchar WritePortBufferUchar ReadPortBufferUshort WritePortBufferUshort ReadPortBufferUlong WritePortBufferUlong ReadRegisterBufferUchar WriteRegisterBufferUchar ReadRegisterUchar WriteRegisterUchar IoMapTransfer FlushDma GetBusData SetBusDataByOffset'.Split(' ')
 $bad = [regex]::Matches([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($mpd)), 'ScsiPort(\w+)') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notin $ok }

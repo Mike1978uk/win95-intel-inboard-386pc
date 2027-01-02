@@ -59,9 +59,11 @@ $obj = Join-Path $out 't130x.obj'
 if ($LASTEXITCODE -ne 0) { throw "gcc failed (exit $LASTEXITCODE)" }
 
 $mpd = Join-Path $out "$name.MPD"
+$number, $text = if ($Mem) { 4, '53C400 SCSI: Rancho RT1000B, Longshine LCS-6821N, Corel LS2000' } else { 11, 'Trantor T130B SCSI' }
 & $link -machine:i386 -align:0x200 -subsystem:native -base:0x10000 '-entry:DriverEntry@8' `
     "-out:$mpd" "-map:$(Join-Path $out "$name.MAP")" $obj (Join-Path $lib 'scsiport.lib')
 if ($LASTEXITCODE -ne 0) { throw "LINK failed (exit $LASTEXITCODE)" }
+& (Join-Path $here '..\version_res.ps1') -Driver $mpd -Version $number -Text $text
 
 # What Windows 95's SCSIPORT.PDR exports; the linker accepts names it does not.
 $ok = 'CompleteRequest ConvertUlongToPhysicalAddress ConvertPhysicalAddressToUlong FreeDeviceBase GetDeviceBase ValidateRange GetLogicalUnit GetPhysicalAddress GetUncachedExtension GetVirtualAddress Initialize LogError MoveMemory Notification GetSrb ReadPortUchar ReadPortUshort ReadPortUlong StallExecution WritePortUchar WritePortUshort WritePortUlong ReadPortBufferUchar WritePortBufferUchar ReadPortBufferUshort WritePortBufferUshort ReadPortBufferUlong WritePortBufferUlong ReadRegisterBufferUchar WriteRegisterBufferUchar ReadRegisterUchar WriteRegisterUchar IoMapTransfer FlushDma GetBusData SetBusDataByOffset'.Split(' ')
