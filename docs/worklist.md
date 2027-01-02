@@ -16,7 +16,7 @@ One stage at a time, one job per session, each with a clear finish. A new idea g
 
 1. **Steady:** stuck DOS sessions; dock sound with disk and network busy; XT-IDE error recovery.
 2. **Publish:** published drivers side by side; licences; the dated release; offers to BlueSCSI.
-3. **Drives:** DOS access to the SCSI drives; CD writing and the scanner; USB cards' last tests; #18; #51; 86Box SCSI follow-ups.
+3. **Drives:** DOS access to the SCSI drives; old drives to a modern PC; CD writing and the scanner; USB cards' last tests; #18; #51; 86Box SCSI follow-ups.
 4. **BlueSCSI:** memory saving (makes room for stage 5); dock leftovers; tray and Control Panel; any wireless printer.
 5. **Sound and video:** MP3 files; internet radio; the browser; WarpStream video.
 6. **Graphics:** finish Mach8 drawing; the monitor trip; DirectSound; Mach32; 86Box video follow-ups.
@@ -60,6 +60,7 @@ The `### Later` items come after these, unless a stage needs one.
 ## SCSI cards and disks
 
 - [ ] **#50 DOS access to the SCSI drives (owner, 12-13)** - BlueSCSI disk, Zip, MO and CD changer from DOS. First Trantor's `TSCSI.SYS` on our `T130ASPI.SYS`; our own only if that fails. -> docs/dos_windows_driver_pairing.md
+- [ ] **Old drives to a modern PC: preservation and recovery (owner, 12-13; "killer use", 01-02)** *local* - read every sector of a disk through the 5160 and send the image to a PC: retries, a list of bad sectors, a checksum, never writes to the source. Zip, Jaz, MO and CD first; then LS-120, floppies, tape. Through ASPI, so it works with any SCSI card that has a driver. First proof: one Zip and one MO image opened on the PC. Later: writing an image back. Search for earlier tools before any public claim. -> docs/bluescsi_remote_ideas_2026_12_13.md (1b)
 - [ ] **CD writing and the scanner (owner, 01-02)** *local* - both must work. First measure how long each holds the bus (`DNTEST t130w`) and release it as for the Zip; then our own small CD writer, simpler and lighter than Nero or GEAR, Windows and DOS: builds one image file on the hard disk first, then writes it at 1x (owner: many small files were the problem under GEAR), test write first. -> docs/captures/2026-12-21_t130x_waits/README.md
 - [ ] **86Box: SCSI follow-ups** *local* - take upstream's T130B reset fix into `86box_next`; offer 86Box's storage page a link to ours. Low priority: the Trantor T128 (TC1995 said yes), and the T130B BIOS hanging on a plain 8088. -> docs/research_t128_2027_01_01.md, docs/captures/2026-12-29_inboard_bed_floppy/
 - [ ] **#57 XT-IDE driver: error recovery** *bed* - the driver and its speed are done. Left: retry and reset, media-change counter, a stuck drive. -> docs/captures/2026-12-31_xtide_speed/README.md
@@ -93,7 +94,7 @@ The `### Later` items come after these, unless a stage needs one.
 
 - [ ] **Emulator timing closer to the 5160** *local* - memory cache hits, Mach8 busy time. -> docs/next_session_2026_12_03.md
 - [ ] **DOS agent** *local* - live tail, stray connection, Esc at the keyboard, no XMS left for DOS/32A programs (X28).
-- [ ] **Tape drives (owner: low priority, 01-02)** *local* - our SCSI drivers have never run one. Only if the owner refits the HP DAT drive; then a model in the emulator first.
+- [ ] **Tape drives (owner: low priority, 01-02)** *local* - our SCSI drivers have never run one. Only if the owner refits the HP DAT drive, for which reading old tapes would be a reason; then a model in the emulator first.
 - [ ] **For fun: demo effects by exact timing (owner, 01-02)** *local* - graphics: split screens and colour bars part-way down the picture, as in Area 5150; sound: music from the PC speaker. DOS only (S5). -> docs/captures/2026-12-20_iochrdy/README.md
 
 ## Drop? (owner to decide)
