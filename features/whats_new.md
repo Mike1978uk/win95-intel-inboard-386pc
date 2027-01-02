@@ -7,6 +7,7 @@ Last checked against the work: 2027-01-02
 
 | Date | What is new | What you need | Get it | Status |
 |---|---|---|---|---|
+| 01-02 | The XT-IDE disk driver works with cards in their default "Hi-Speed" setting; the one before stopped Windows starting on them | An XT-IDE Rev 2, 3 or 4; tried in the 86Box emulator only. Lo-tech XT-CF: no change | [Disk driver](../dist/xtide_mpd/README.md) | Shipped |
 | 01-02 | No more blue screen now and then when Windows shuts down or restarts with our Mach8 display driver | ATI Graphics Ultra (Mach8) | [Mach8 driver](../dist/mach8/README.md) | Preview |
 | 01-02 | T130B SCSI drivers, Windows 95 and DOS: a write with too little data no longer spoils the next sector | Trantor T130B | [SCSI drivers](../dist/t130b/README.md) | Shipped |
 | 01-02 | The same fix for the [Rancho, Longshine and Corel](../dist/n53c400/README.md) drivers, and the [Future Domain and Seagate](../dist/tmc850_st01/README.md) Windows one | One of those cards | Links at left | Preview; tested in 86Box only |

@@ -55,7 +55,7 @@ All three, chosen by the driver itself since version 2027-01-02:
 | Map | `XTIDE_Stride` | Tested |
 |---|---|---|
 | Compatibility | 1, latch at `base+8` | 86Box |
-| Lo-tech XT-CF | 2, no latch | The real 5160 (the build before); 86Box |
+| Lo-tech XT-CF | 2, no latch | The real 5160; 86Box |
 | Hi-Speed | 3 (`XT_MAP_HISPEED`), latch at `base+1` | 86Box |
 
 Results: [Hi-Speed, 2027-01-02](captures/2027-01-02_xtide_hispeed/README.md).

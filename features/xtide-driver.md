@@ -2,7 +2,7 @@
 
 A Windows 95 disk driver for 8-bit XT-IDE and Lo-tech XT-CF cards, the cards that give an IBM PC/XT a CompactFlash or IDE disk. It lets Windows run the disk in 32-bit protected mode instead of through the old BIOS. It runs the real machine's `C:` drive.
 
-**Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2026-12-21 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards are untested.
+**Status:** Shipped. Runs the real 5160's `C:` drive; the current build since 2027-01-02 ([README](../dist/xtide_mpd/README.md)). Tested on one card, a Lo-tech XT-CF. XT-IDE cards, in both of their settings, work in 86Box; no real one has been tried.
 
 Last checked against the work: 2027-01-02
 
@@ -57,7 +57,7 @@ Other figures:
 
 ## Try it
 
-Files and install steps: [`dist/xtide_mpd/`](../dist/xtide_mpd/). You need Windows 95 and either a Lo-tech XT-CF or an XT-IDE set to its "Compatibility" register layout (Rev 1, or Rev 2/3/4 set to device type `XTIDE rev1` in the XTIDE Universal BIOS). On an Intel Inboard 386/PC, one extra setting is needed first, listed in the README.
+Files and install steps: [`dist/xtide_mpd/`](../dist/xtide_mpd/). You need Windows 95 and either a Lo-tech XT-CF or an XT-IDE, Rev 1 to 4, in either of its settings. On an Intel Inboard 386/PC, one extra setting is needed first, listed in the README.
 
 **If you have a different XT-IDE card, please test it.** Only one XT-CF has run this driver. Report the result, working or not, in [a new issue](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/new); what to include is listed in [`dist/README.md`](../dist/README.md).
 
@@ -71,8 +71,7 @@ Files and install steps: [`dist/xtide_mpd/`](../dist/xtide_mpd/). You need Windo
 
 ## Not done yet / not tested
 
-- Any XT-IDE card. The "Compatibility" layout passed in 86Box only ([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)).
-- **Do not install it on an XT-IDE Rev 2/3/4 in its default "Hi-Speed" setting: Windows stops while starting** (seen in 86Box). Set the card to `XTIDE rev1` first. A build that supports it works in 86Box and is being tested ([results](../docs/captures/2027-01-02_xtide_hispeed/README.md)).
+- Any real XT-IDE card. "Compatibility" ([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)) and "Hi-Speed" passed in 86Box only. Downloads from before 2027-01-02 stop Windows starting on a card in "Hi-Speed" ([results](../docs/captures/2027-01-02_xtide_hispeed/README.md)).
 - Sustained heavy write load, and CPU time returned to Windows during long commits, were not measured.
 
 ## Links

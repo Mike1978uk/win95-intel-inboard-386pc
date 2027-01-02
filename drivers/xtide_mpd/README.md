@@ -1,8 +1,8 @@
 # XTIDEMP.MPD - a Windows 95 SCSI miniport for the Lo-tech XT-CF / XT-IDE
 
 **Status:** Shipped; runs the real 5160's `C:` drive. To install it, use
-[`dist/xtide_mpd/`](../../dist/xtide_mpd/README.md) (published build md5 `5fb86f81b6327f15e65712422b1b5e22`,
-2026-12-31); this folder is the source. Issue [#21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21).
+[`dist/xtide_mpd/`](../../dist/xtide_mpd/README.md) (published build md5 `d8e73ff5e70afb850daf9f9f9d4bd0a7`,
+2027-01-02); this folder is the source. Issue [#21](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/21).
 What it does and measured speeds: [XT-IDE driver](../../features/xtide-driver.md).
 
 It replaces the earlier port driver ([`docs/archive/xtide_pdr_retired/`](../../docs/archive/xtide_pdr_retired/README.md)),
@@ -24,8 +24,8 @@ Every build prints its commit and appends to `build_ledger.tsv`.
 ## Not tested
 
 Any XT-IDE card. The "Compatibility" layout (stride 1) passed in 86Box only
-([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)); the "Hi-Speed" layout is in the source since
-2027-01-02 and passed in 86Box only; the published build stops Windows starting on it ([results](../../docs/captures/2027-01-02_xtide_hispeed/README.md),
+([#24](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/24)); the "Hi-Speed" layout
+passed in 86Box only (2027-01-02); builds before that stop Windows starting on it ([results](../../docs/captures/2027-01-02_xtide_hispeed/README.md),
 [register maps](../../docs/xtide_register_maps.md)). Testers wanted: [drafts](../../docs/xtide_submission_drafts.md).
 
 First hardware pass, evidence and early open questions: [`docs/xtide_mpd_history.md`](../../docs/xtide_mpd_history.md).

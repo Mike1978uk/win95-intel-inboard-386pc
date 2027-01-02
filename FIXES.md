@@ -170,8 +170,13 @@ side effects, but that install is past Setup, so the fix itself is proven in emu
 
 ### `XTIDEMP.MPD` — 32-bit disk access for the XT-CF / XT-IDE
 
-**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 9,728 bytes · md5 `5fb86f81b6327f15e65712422b1b5e22`
+**[⬇ XTIDEMP.MPD](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.MPD)** · 10,752 bytes · md5 `d8e73ff5e70afb850daf9f9f9d4bd0a7`
 · **[⬇ XTIDEMP.INF](https://github.com/Mike1978uk/win95-intel-inboard-386pc/raw/master/dist/xtide_mpd/XTIDEMP.INF)**
+
+> ### 2027-01-02 revision - XT-IDE cards in "Hi-Speed"
+>
+> Supersedes md5 `5fb86f81`, which stopped Windows starting on them. Same speed on the 5160
+> ([results](docs/captures/2027-01-02_xtide_hispeed/README.md)).
 
 > ### 2026-12-31 revision - refused commands get an answer
 >
@@ -297,8 +302,8 @@ must be in `[SafeList]` in `WINDOWS\IOS.INI` first, or IOS declines every minipo
 
 ### Does this work on cards other than mine?
 
-Partly, and less than this section claimed before 2026-09-07. There are **three** XT-IDE register
-maps, not two, and this driver expresses two of them
+In 86Box, yes; on a real card only the Lo-tech XT-CF has been tried. There are **three** XT-IDE register
+maps, and this driver finds out which one a card uses
 ([`docs/xtide_register_maps.md`](docs/xtide_register_maps.md)):
 
 - ✅ **Lo-tech XT-CF**, A0 undecoded, register N at `base + 2N`. This is the card here, measured,
@@ -310,9 +315,8 @@ maps, not two, and this driver expresses two of them
   physical card**, which is the outstanding ask. Previously this said the path had never
   executed — in emulation or on hardware. Stock 86Box's `xtide` device does model this map, so it
   is testable in the VM without a card.
-- ❌ **Hi-Speed map** — the *default* on XT-IDE Rev 2/3/4. **Do not install this build on one: Windows
-  stops while starting** (86Box, 2027-01-02; this page said it would decline the card). Set the card to
-  `XTIDE rev1` first. A build that supports Hi-Speed works in 86Box and is being tested:
+- ⚠️ **Hi-Speed map** — the *default* on XT-IDE Rev 2/3/4. Works in 86Box since the build of 2027-01-02,
+  never run on a physical card. Every build before it stops Windows starting on one:
   [results](docs/captures/2027-01-02_xtide_hispeed/README.md).
 
 If you have an XT-IDE or XT-CF card on a Windows 95 machine, this is the test the project cannot

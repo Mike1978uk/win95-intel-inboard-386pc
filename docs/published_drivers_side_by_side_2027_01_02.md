@@ -26,7 +26,7 @@ Start points: [retrospective 12-31](retrospective_2026_12_31.md), [SCSI card res
 
 | File (`dist/`) | Device | OS | Source | md5 | In file | Date |
 |---|---|---|---|---|---|---|
-| `xtide_mpd/XTIDEMP.MPD` | XT-IDE / XT-CF | Windows | `drivers/xtide_mpd` | `5fb86f81b6327f15e65712422b1b5e22` | none | 12-31 |
+| `xtide_mpd/XTIDEMP.MPD` | XT-IDE / XT-CF | Windows | `drivers/xtide_mpd` | `d8e73ff5e70afb850daf9f9f9d4bd0a7` | none | 01-02 |
 | `usbcards/USBDRV.VXD` | USB cards on a BlueSCSI | Windows | `drivers/usbdrive` | `90f3214e0c35be0e61698710eebf37cd` | 1.0 | 12-29 |
 | `ls120_vendor/SD120PPD.MPD` | LS-120, parallel (vendor, patched) | Windows | `drivers/imation_ls120` | `4fafb2e9f0163635c5ffdea385988925` | 1.0.0.0 | 10-04 |
 | `post-install-fixes/HSFLOP_XTDMA.PDR` | floppy (Microsoft, patched) | Windows | none; `vxd-patches/floppy` | `8e695d00c20c6e43084d91d8ed111c52` | 4.0.0.950 | 08-25 |
@@ -92,7 +92,7 @@ Seen on the way:
   `build.ps1` calls `-CutAlways` test only. Earlier releases used the same flags
   ([12-28 note](captures/2026-12-28_t130b_long_message/README.md)). `N53CX.MPD` has no `-Waits`, `-Hold` or `-CutAlways`.
 - `drivers/t130b_mpd/README.md` still names md5 `81ac0137` (version 7).
-- `XTIDEMP.MPD` `5fb86f81` is not in `drivers/xtide_mpd/build_ledger.tsv`.
+- `XTIDEMP.MPD` `5fb86f81`, replaced on 01-02, is not in `drivers/xtide_mpd/build_ledger.tsv`.
 
 ## Not determined
 

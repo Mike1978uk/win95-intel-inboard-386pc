@@ -2,7 +2,7 @@
 
 DirectX (Microsoft's 1990s game layer: DirectDraw for 2D, Direct3D for 3D, DirectSound for audio) running on a 1983-design IBM 5160 with an Intel Inboard 386/PC and an ATI Graphics Ultra (Mach8) card. The project wrote a DirectDraw and Direct3D driver layer (`M8DD32.DLL`), a DirectSound driver (`SBDS.VXD`), a 320x200 route for Doom 95, and DOS demos.
 
-Last checked against the work: 2027-01-01
+Last checked against the work: 2027-01-02
 
 **Status:** Mixed, per item in the table below. The goal, in [issue #58](https://github.com/Mike1978uk/win95-intel-inboard-386pc/issues/58), is a machine that passes dxdiag's tests and runs DirectX 5-7 era games; it is not there yet.
 
@@ -98,6 +98,7 @@ Display and DirectX layer: [`dist/mach8/`](../dist/mach8/) (needs the [Mach8 dri
 
 ## Not done yet / not tested
 
+- **Blue screen when Windows shuts down or restarts:** fixed 2027-01-02 ([record](../docs/captures/2027-01-02_mach8_after_disable/README.md)).
 - **DirectDraw blue screen:** fixed 2026-12-31. The display driver freed other programs' memory handles after a change of colour depth ([record](../docs/captures/2026-12-31_mach8_selectors/README.md)). Open: 3 of 8 DirectDraw starts failed in a soak on 2026-12-02, not repeated since ([watch list](../docs/watch_list.md)).
 - Programs that draw their own pixels through Lock run at a few frames a second.
 - Doom 95 with sound: intermittent hang; DirectSound is not yet cheaper while playing; a dxdiag Music-tab fault on the card only.
