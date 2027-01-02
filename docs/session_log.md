@@ -6,6 +6,8 @@ Detail stays in the linked pages.
 ## 2027-01-02
 
 Open items: 98 at the start, 39 after the sort with the owner: 9 finished or answered and moved out, the rest merged by area, 5 dropped or folded into the retro rule. 1 waits for a keep or drop.
+Fewer lines, not less work: most items now hold several jobs (owner).
+Added to existing items: WarpStream as the video target, a player for any card, our own CD writer.
 Full text of the old items: [list before the merge](archive/worklist_before_merge_2027_01_02.md).
 
 ## 2027-01-01

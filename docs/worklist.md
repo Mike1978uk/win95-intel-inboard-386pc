@@ -10,6 +10,19 @@ Retro, always: after each batch of releases, one whole-machine retro (Sonnet) ca
 No gain is too small (owner). Leads for the next retro: locked memory (measured 12-03, no clear gain), timer cost, background disk cost, BIOS in the processor's cache. -> docs/captures/2026-12-03_locked_ram_bed/README.md
 Each session: [replies to look for](replies_to_check.md). Faults with nothing to do until they happen again: [watch list](watch_list.md).
 
+## Running order (proposed 01-02)
+
+One stage at a time, one job per session, each with a clear finish. A new idea gets a line on its item and waits for its stage.
+
+1. **Steady:** stuck DOS sessions; dock sound with disk and network busy; XT-IDE error recovery.
+2. **Publish:** published drivers side by side; licences; the dated release; offers to BlueSCSI.
+3. **Drives:** DOS access to the SCSI drives; CD writing and the scanner; USB cards' last tests; #18; #51; 86Box SCSI follow-ups.
+4. **BlueSCSI:** memory saving (makes room for stage 5); dock leftovers; tray and Control Panel; any wireless printer.
+5. **Sound and video:** MP3 files; internet radio; the browser; WarpStream video.
+6. **Graphics:** finish Mach8 drawing; the monitor trip; DirectSound; Mach32; 86Box video follow-ups.
+
+The `### Later` items come after these, unless a stage needs one.
+
 ## Do first
 
 - [ ] **DOS sessions that stick** *local* - they block shutdown, twice so far. One stuck with no cut connection (01-01). Next: make it happen in a bed, then fix it; offer the fix to the V9x Remote Agent. -> docs/captures/2026-12-29_stuck_dos_session/README.md, docs/captures/2027-01-01_sound_disk_network/README.md
@@ -41,8 +54,8 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 - [ ] **#50 BlueSCSI features on every SCSI card (owner, 12-29)** - network, sound, printing and USB cards on the TMC, ST01 and WD33C93 cards, in 86Box first; the T130B shortcuts in `TMCX.MPD` and `TMCASPI.SYS`. -> features/bluescsi.md
 - [ ] **#50 Remote control and files (owner, 12-11 to 12-13)** - one page on the BlueSCSI's own address: status, log, restart, firmware and disk images; then a light agent over SCSI, phone as keyboard and mouse, a light remote desktop, file shares. -> docs/bluescsi_remote_ideas_2026_12_13.md, docs/restart_hangs_2026_12_11.md
 - [ ] **#50 Bluetooth** - stereo by ear with no Wi-Fi set; a headset from DOS alone, paired from `bluescsi.ini`; then gamepad, tethering, microphone. -> docs/bluetooth_plan.md, docs/dos_windows_driver_pairing.md
-- [ ] **#50 Video and USB webcam (owner, 01-02)** - WarpStream is the target for video in the browser. No helper PC: only video already in a format the 5160 or Pico can handle; first try WarpStream's lowest stream on the 5160 (176x144, through ProtoWeb's proxy) in Windows Media Player; if that is too slow, our own player (owner). Webcam only if it has a low enough mode: the Sonix offers 320x240 at the BlueSCSI's USB speed, no smaller. -> docs/video_via_pico_research_2026_12_07.md
-- [ ] **Music and game sound from the BlueSCSI (owner, 12-27)** *local* - MP3 files, then internet radio, through a Media Player device; can the Pico play AdLib music beside disk and network? -> docs/resources_and_sources.md
+- [ ] **#50 Video and USB webcam (owner, 01-02)** - WarpStream is the target for video in the browser. No helper PC: only video already in a format the 5160 or Pico can handle; first try WarpStream's lowest stream on the 5160 (176x144, through ProtoWeb's proxy) in Windows Media Player; if that is too slow, our own player (owner): plain Windows drawing so it works on any card, faster through DirectDraw, extras for the Mach8 and Mach32; try TCPMP first. Could the BlueSCSI do the sound (see the music item)? Webcam only if it has a low enough mode: the Sonix offers 320x240 at the BlueSCSI's USB speed, no smaller. -> docs/video_via_pico_research_2026_12_07.md
+- [ ] **Music and game sound from the BlueSCSI (owner, 12-27)** *local* - order agreed 01-02: dock sound under load first, then MP3 files from the SD card through a Media Player device, internet radio, then sound for video. Does an MP3 decoder fit in its memory? Can the Pico play AdLib music beside disk and network? -> docs/resources_and_sources.md
 
 ## SCSI cards and disks
 
