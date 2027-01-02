@@ -1,0 +1,3 @@
+C:\WINDOWS\TEMP\DISPLOL.DRV handle 1AE7
+entries 1ac7:f184 1ac7:f170 1ac7:f1de 1ac7:f1f2 1ac7:f206
+realize style 1: 

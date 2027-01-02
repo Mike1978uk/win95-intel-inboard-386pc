@@ -1,0 +1,10 @@
+C:\WINDOWS\TEMP\DISPLNE.DRV handle 1A3F
+entries 1a47:3b23 1a47:3b00 1a47:3b79 1a47:3b9c 1a47:3bbf
+realize style 1: answer 0 stack ok
+realize style 2: answer 0 stack ok
+realize style 5: answer 0 stack ok
+get palette: stack ok
+get translate: stack ok
+set translate: stack ok
+enum: stack ok
+DONE

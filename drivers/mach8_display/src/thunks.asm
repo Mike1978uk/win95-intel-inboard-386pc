@@ -7,13 +7,24 @@
 ; DIB_xxxExt takes one extra last parameter: pop the return address, push the
 ; parameter, put the return address back, jump. AX, ECX and ES carry no
 ; Pascal arguments, so they are free.
-DIBTHK  macro   name, param
+;
+; param is NULL after Disable, and the DIB Engine reads through it unchecked. GDI
+; still calls then: a DOS session's window outlives the screen at shutdown. So the
+; answer is 0, with the caller's argbytes taken off the stack.
+DIBTHK  macro   name, param, argbytes
+local   live
 extrn   DIB_&name&Ext : far
 public  name
 name:
         mov     ax, DGROUP
         mov     es, ax
         assume  es:DGROUP
+        cmp     word ptr param+2, 0
+        jne     live
+        xor     ax, ax
+        xor     dx, dx
+        retf    argbytes
+live:
         pop     ecx
         push    param
         push    ecx
@@ -47,14 +58,52 @@ DGROUP  group   _DATA
 _TEXT   segment public 'CODE'
 
 extrn   M8PXFLUSH : far
-extrn   M8PXREALIZE : far
-extrn   DIB_RealizeObjectExt : far
 extrn   DIB_DibBltExt : far
 
 .386
 assume  ds:nothing, es:nothing
 
-DIBTHK  EnumObj,                _m8_pdevice
+; DibBlt is GetDIBits / SetDIBits on a bitmap.
+public  DibBlt
+DibBlt:
+        call    far ptr M8PXFLUSH
+        mov     ax, DGROUP
+        mov     es, ax
+        assume  es:DGROUP
+        pop     ecx
+        push    _m8_palettized
+        push    ecx
+        jmp     DIB_DibBltExt
+        assume  es:nothing
+
+; The driver's SetCursor is M8SetCursor in C: windows.h declares USER's
+; SetCursor with another signature.
+extrn   M8SETCURSOR : far
+public  SetCursor
+SetCursor:
+        jmp     M8SETCURSOR
+
+DIBFWD  ColorInfo
+DIBFWD  EnumDFonts
+DIBFWD  DeviceMode
+DIBFWD  GetCharWidth
+DIBFWD  DeviceBitmap
+DIBFWD  SetAttribute
+DIBFWD  CreateDIBitmap
+DIBFWD  SelectBitmap
+PXFWD   BitmapBits
+DIBFWD  Inquire
+
+_TEXT   ends
+
+; The entries that hand on _m8_pdevice. Not in _TEXT: it is within bytes of 64 KB.
+M8DD_TEXT segment public 'CODE'
+assume  ds:nothing, es:nothing
+
+extrn   M8PXREALIZE : far
+extrn   DIB_RealizeObjectExt : far
+
+DIBTHK  EnumObj,                _m8_pdevice, 14
 ; RealizeObject(lpDestDev, iStyle, lpInObj, lpOutObj, lpTextXForm), Pascal: a
 ; pattern brush reads its bitmap, so M8PXREALIZE(iStyle, lpInObj) looks first.
 ; It acts only on a bitmap's deletion and a BS_PATTERN brush: every other
@@ -80,50 +129,29 @@ rlz_px:
         push    word ptr [bp+14]
         call    far ptr M8PXREALIZE
 rlz_fwd:
+        mov     dx, [bp+18]
         pop     bp
         mov     ax, DGROUP
         mov     es, ax
         assume  es:DGROUP
+        ; After Disable (see DIBTHK) nothing new is realized. A deletion, style
+        ; below 0, goes on: the DIB Engine does not read the device for one.
+        cmp     word ptr _m8_pdevice+2, 0
+        jne     rlz_live
+        test    dx, dx
+        js      rlz_live
+        xor     ax, ax
+        retf    18
+rlz_live:
         pop     ecx
         push    _m8_pdevice
         push    ecx
         jmp     DIB_RealizeObjectExt
         assume  es:nothing
+DIBTHK  GetPalette,             _m8_pdevice, 8
+DIBTHK  SetPaletteTranslate,    _m8_pdevice, 4
+DIBTHK  GetPaletteTranslate,    _m8_pdevice, 4
 
-; DibBlt is GetDIBits / SetDIBits on a bitmap.
-public  DibBlt
-DibBlt:
-        call    far ptr M8PXFLUSH
-        mov     ax, DGROUP
-        mov     es, ax
-        assume  es:DGROUP
-        pop     ecx
-        push    _m8_palettized
-        push    ecx
-        jmp     DIB_DibBltExt
-        assume  es:nothing
-DIBTHK  GetPalette,             _m8_pdevice
-DIBTHK  SetPaletteTranslate,    _m8_pdevice
-DIBTHK  GetPaletteTranslate,    _m8_pdevice
-
-; The driver's SetCursor is M8SetCursor in C: windows.h declares USER's
-; SetCursor with another signature.
-extrn   M8SETCURSOR : far
-public  SetCursor
-SetCursor:
-        jmp     M8SETCURSOR
-
-DIBFWD  ColorInfo
-DIBFWD  EnumDFonts
-DIBFWD  DeviceMode
-DIBFWD  GetCharWidth
-DIBFWD  DeviceBitmap
-DIBFWD  SetAttribute
-DIBFWD  CreateDIBitmap
-DIBFWD  SelectBitmap
-PXFWD   BitmapBits
-DIBFWD  Inquire
-
-_TEXT   ends
+M8DD_TEXT ends
 
 end
