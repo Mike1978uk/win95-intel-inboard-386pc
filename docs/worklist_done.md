@@ -6,6 +6,8 @@ Done items moved out of the work list, newest first; search, do not load.
 
 Source: `git show 6f92739:docs/worklist.md` (44 `[x]` entries, including the "Done 10-10" section). Full text of each is there.
 
+- [x] **P1-S and #57 "apply it everywhere" reminders** - dropped 01-02 (owner): the retro after each batch does this and is a rule.
+
 - [x] **D6 Windows on the card's VGA half** - dropped 01-02 (owner): the Mach8 driver works, no fallback needed.
 
 - [x] **WD33C93 drivers, DOS and Windows 95** (01-02) - three cards, version 2 published; the DOS one has run on a real WDATXT-FASST. Tester for the 3Plus: [replies](replies_to_check.md). -> dist/wd33c93/README.md

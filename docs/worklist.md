@@ -6,6 +6,7 @@ The one list, sorted 2027-01-02: like things are one item, and every open GitHub
 Detail lives in the linked doc. Codes in brackets are the old item names; their full text is in the [list before the merge](archive/worklist_before_merge_2027_01_02.md).
 Done items move to `docs/worklist_done.md` in the commit that lands them, with any leftover as its own short item.
 Mach8 changes follow `docs/mach8_driver_method.md`: bed for pixels, card for speed (`tools\m8_card_cycle.ps1`).
+Retro, always: after each batch of releases, one whole-machine retro (Sonnet) carries every new technique to the other parts - do more with less.
 Each session: [replies to look for](replies_to_check.md). Faults with nothing to do until they happen again: [watch list](watch_list.md).
 
 ## Do first
@@ -87,4 +88,3 @@ Each session: [replies to look for](replies_to_check.md). Faults with nothing to
 - [ ] **Online video and a USB webcam on the 5160** (#50) - video pages through a converter on another PC; the webcam needs new firmware. -> docs/video_via_pico_research_2026_12_07.md
 - [ ] **T130B driver: CD-RW and scanner by interrupt** - done for the Zip (12-21); the BlueSCSI is faster polled. These two were never measured; on hold since 12-24. -> docs/captures/2026-12-21_t130x_waits/README.md
 - [ ] **Small system speed-ups** (#57) - less locked memory, timer cost, background disk cost, BIOS in the processor's cache. Only locked memory was measured (12-03): no clear gain. -> docs/captures/2026-12-03_locked_ram_bed/README.md
-- [ ] **"Apply it everywhere" reminders** (P1-S, #57) - reuse each Mach8 gain elsewhere; the retros already do this. -> docs/cross_driver_levers_2026_11_01.md

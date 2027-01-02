@@ -2,7 +2,7 @@
 
 **Agents:** Opus does drivers and diagnosis; Haiku every commit and push; Sonnet research and write-ups; no Fable unless the owner says so.
 
-**Goal:** finish started work before new work. Work list: sorted 01-02, 43 open.
+**Goal:** finish started work before new work. Work list: sorted 01-02, 42 open.
 
 **Next, in order**
 1. Stuck DOS sessions: make one stick in a bed, then fix it. It blocks shutdown. [Run](captures/2027-01-01_sound_disk_network/README.md). Until fixed, no long DOS copies on the 5160.
@@ -19,7 +19,7 @@
 - Plan check before risky builds; handovers under 250 words.
 
 **Waiting on the owner**
-- The seven under "Drop?" on the work list; a dated kit without Windows, or an image; the Bluetooth licence; close issues #47, #57, #60?
+- The six under "Drop?" on the work list; a dated kit without Windows, or an image; the Bluetooth licence; close issues #47, #57, #60?
 - Edit the first post of the [WD33C93 thread](https://www.vogons.org/viewtopic.php?t=113611)? It still says "not on a real card".
 - Read the [lost-byte report](draft_bluescsi_lost_byte_2026_12_31.md) and the [retro](retrospective_2026_12_31b.md).
 - May `86box_noatn/` be removed?
